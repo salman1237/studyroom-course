@@ -5,10 +5,30 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **D demo** (P0 complete). P1 (full app) is **locked** until the client approves the demo.
-- Features: 26 / 54 passing (P0 7, D 29, P1 18). Active: none (F036 passing). Blocked: none. **Phase P0 complete.**
+- Features: 27 / 54 passing (P0 7, D 29, P1 18). Active: none (F037 passing). Blocked: none. **Phase P0 complete.**
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
+0. F037 passing (D-035). `lib/domain/timer.dart` (elapsed never goes down; on Android counted from the
+   boot clock saved with every tick/tap, so clock changes running, asleep or killed change nothing; wall clock only
+   after a restart or without a boot clock, Q-19), `core/platform/exam_clock.dart` + `MainActivity.kt` channel
+   `studyroom/boot_clock`, `features/exam/domain/exam_paper.dart`, `core/db/exam_store.dart` + drift schema 4,
+   `features/exam/data/exam_controller.dart`, `core/content/rules_asset.dart` (one rules loader). Sign-out wipes the
+   exam tables. **Review round 1:** content review PASS (36 answer sheets × the server's grading: 0 differences) with
+   2 should-fixes; code review FAIL: (1) no test proved drift is written before the state (two reorder mutants
+   survived), (2) a clock set back while killed or asleep gave time back. Both fixed: failing-store tests + a
+   state-snapshot test; the boot clock. Also: an exam that can't be graded/parsed on reopen is handed in ungraded
+   (never left running, which blocked every new mock); a failed reopen submit is retried by the ticker; index declared
+   on the table; store stream closed; logs in the phone test reduced to "phase n passed". Tests: timer 22, exam 89
+   (controller + paper), db upgrades v1/v2/v3→4; all pass. 26 mutations: 25 caught, the survivor was an unreachable
+   branch (removed); the code re-review's own run found 2 more survivors (submit without a boot reading; a forward
+   change while killed), now tested. Code re-review PASS; content re-review PASS
+   (36 sheets × course-service again: 0 differences; ungraded hand-ins keep every answer row). Last fix: a rules file
+   that can't be read hands the exam in ungraded too (tested). Phone (TMRV07P5G / Android 16): upgrades 2→3 and 3→4 ran on the real app database (target
+   picker, Papers in BN, Course home, leave demo: no errors); kill test phases 1-3 pass with the boot clock saved.
+   Run: build `-t integration_test/exam_kill_test.dart`, install, launch, `am force-stop`, relaunch within the
+   minute, `am force-stop`, wait > 1 min, relaunch; `logcat -s flutter` shows `F037 phase <n> passed`. Normal build
+   reinstalled, phone restored, screenshots deleted.
 0. F036 passing (D-034): `features/papers/domain/paper_rows.dart` (`PaperRow`: best percent per paper,
    downloaded, updated = saved release ≠ listed release, exact negative marking), `presentation/papers_screen.dart`
    (`papersListProvider`; course title and count, per paper: year (+ set label), language version, questions ·
@@ -267,6 +287,17 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 - Q-04 (study-room leaderboard timeframes and shape) before F043.
 
 ## Noticed (out of scope for the active feature)
+- F038 (from F037): nothing reads `examControllerProvider` until a screen does; at launch (signed in or demo) the app
+  must read it so a running exam reopens (route to `/exam/:attemptId` or Course home's Continue) and an exam past
+  its end time is submitted. The exam screen calls `tick()` when the app returns to the foreground
+  (AppLifecycleListener) and asks "Leave exam? The timer keeps running." on back. Course home/Past papers must be
+  invalidated on start/submit. The start sheet passes `demo` (GuestSession) and the target course id to `start`.
+- F038/F039 (from the F037 re-review): an exam can be handed in **ungraded** (`ExamState.result` null, no
+  `attempt_results` row; the parse-failure path even returns null at once, with time possibly left). The result
+  screen and Course home must handle a submitted exam without a local result and tell the student it will be marked
+  when it syncs; F039's queue sends such sessions without `client_result`.
+- F039/F044 (from F037): sign-out wipes exams, so a running or unsynced attempt is lost: the sign-out dialog must say
+  so (or sync first). F039's queue must skip `demo = true` sessions and pin each attempt to its owner (uid).
 - F037/F039 (from F035 and its reviews): replace `courseActivitySourceProvider`'s `NothingStoredYet` with drift
   (running exam from `exam_sessions`, the phone's one, never filtered by course; mocks with their attempt ids;
   coverage already rounded to 1 decimal; minutes capped per Q-15). `courseHomeProvider` is a one-shot future kept

@@ -5,6 +5,8 @@ import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studyroom_course/core/db/app_database.dart';
+import 'package:studyroom_course/core/db/exam_store.dart';
+import 'package:studyroom_course/domain/timer.dart';
 
 void main() {
   // Each test opens its own executor (memory, or its own file); the restart test needs two at once.
@@ -96,6 +98,155 @@ void main() {
     await v1.setPreference(Preference.targetCourseId, 'DU-A-bn');
     expect(await v1.preference(Preference.targetCourseId), 'DU-A-bn');
     final version = await v1.customSelect('PRAGMA user_version').getSingle();
-    expect(version.data.values.single, 2);
+    expect(version.data.values.single, 4);
+  });
+
+  test('a version 2 database (F031) is upgraded in place: bundles and the target stay, exams can be stored', () async {
+    final dir = await Directory.systemTemp.createTemp('studyroom_db_v2');
+    addTearDown(() => dir.delete(recursive: true));
+    final file = File('${dir.path}/studyroom.sqlite');
+    // The schema version 2 shipped (F031), written as drift wrote it.
+    final v2 = AppDatabase(
+      NativeDatabase(
+        file,
+        setup: (raw) {
+          if (raw.userVersion != 0) return;
+          raw.execute(
+            'CREATE TABLE bundles (note_code TEXT NOT NULL, release TEXT NOT NULL, etag TEXT NULL, '
+            'json TEXT NOT NULL, downloaded_at INTEGER NOT NULL, PRIMARY KEY (note_code))',
+          );
+          raw.execute(
+            'CREATE TABLE catalog_cache (key TEXT NOT NULL, json TEXT NOT NULL, fetched_at INTEGER NOT NULL, '
+            'PRIMARY KEY (key))',
+          );
+          raw.execute('CREATE TABLE preferences (key TEXT NOT NULL, value TEXT NOT NULL, PRIMARY KEY (key))');
+          raw.execute("INSERT INTO bundles VALUES ('DU_B_2025-26', 'v1', NULL, '{\"q\": 1}', 1798000000)");
+          raw.execute("INSERT INTO preferences VALUES ('targetCourseId', 'DU-B-bn')");
+          raw.userVersion = 2;
+        },
+      ),
+    );
+    addTearDown(v2.close);
+    expect((await v2.bundle('DU_B_2025-26'))!.json, '{"q": 1}');
+    expect(await v2.preference(Preference.targetCourseId), 'DU-B-bn');
+    final store = ExamStore(v2);
+    Future<void> start(String id) => store.create(
+      ExamSessionsCompanion.insert(
+        attemptId: id,
+        courseId: 'DU-B-bn',
+        noteCode: 'DU_B_2025-26',
+        release: 'v1',
+        mode: 'mock',
+        demo: false,
+        startedAt: t0,
+        endAt: t0.add(const Duration(minutes: 45)),
+        seenMs: 0,
+        status: 'running',
+        bundle: '{}',
+      ),
+    );
+    await start('a1');
+    await store.saveAnswer(
+      attemptId: 'a1',
+      questionId: 'q1',
+      choice: 'B',
+      flagged: false,
+      at: t0,
+      seen: Duration.zero,
+      boot: null,
+    );
+    expect((await store.answers('a1')).single.choice, 'B');
+    final running = await store.running();
+    expect((running!.startedAt.toUtc(), running.endAt.toUtc()), (t0, t0.add(const Duration(minutes: 45))));
+    await expectLater(
+      v2.customStatement(
+        "INSERT INTO exam_sessions (attempt_id, course_id, note_code, release, mode, demo, started_at, end_at, "
+        "seen_ms, status, bundle) VALUES ('raw', 'x', 'x', 'x', 'mock', 0, 0, 0, 0, 'running', '{}')",
+      ),
+      throwsA(isA<SqliteException>()),
+      reason: 'the upgrade adds the one-running-exam index too',
+    );
+    final version = await v2.customSelect('PRAGMA user_version').getSingle();
+    expect(version.data.values.single, 4);
+  });
+
+  test('a version 3 database (F037 first build) gains the boot clock columns; a running exam in it stays', () async {
+    final dir = await Directory.systemTemp.createTemp('studyroom_db_v3');
+    addTearDown(() => dir.delete(recursive: true));
+    final file = File('${dir.path}/studyroom.sqlite');
+    final v3 = AppDatabase(
+      NativeDatabase(
+        file,
+        setup: (raw) {
+          if (raw.userVersion != 0) return;
+          raw.execute(
+            'CREATE TABLE bundles (note_code TEXT NOT NULL, release TEXT NOT NULL, etag TEXT NULL, '
+            'json TEXT NOT NULL, downloaded_at INTEGER NOT NULL, PRIMARY KEY (note_code))',
+          );
+          raw.execute(
+            'CREATE TABLE catalog_cache (key TEXT NOT NULL, json TEXT NOT NULL, fetched_at INTEGER NOT NULL, '
+            'PRIMARY KEY (key))',
+          );
+          raw.execute('CREATE TABLE preferences (key TEXT NOT NULL, value TEXT NOT NULL, PRIMARY KEY (key))');
+          raw.execute(
+            'CREATE TABLE exam_sessions (attempt_id TEXT NOT NULL, course_id TEXT NOT NULL, note_code TEXT NOT NULL, '
+            'release TEXT NOT NULL, mode TEXT NOT NULL, demo INTEGER NOT NULL CHECK (demo IN (0, 1)), '
+            'started_at INTEGER NOT NULL, end_at INTEGER NOT NULL, seen_ms INTEGER NOT NULL, submitted_at INTEGER NULL, '
+            'status TEXT NOT NULL, bundle TEXT NOT NULL, PRIMARY KEY (attempt_id))',
+          );
+          raw.execute(
+            'CREATE TABLE exam_answers (attempt_id TEXT NOT NULL REFERENCES exam_sessions (attempt_id) ON DELETE CASCADE, '
+            'question_id TEXT NOT NULL, choice TEXT NULL, flagged INTEGER NOT NULL CHECK (flagged IN (0, 1)), '
+            'updated_at INTEGER NOT NULL, PRIMARY KEY (attempt_id, question_id))',
+          );
+          raw.execute(
+            'CREATE TABLE attempt_results (attempt_id TEXT NOT NULL REFERENCES exam_sessions (attempt_id) ON DELETE '
+            'CASCADE, result_json TEXT NOT NULL, source TEXT NOT NULL, PRIMARY KEY (attempt_id))',
+          );
+          raw.execute("CREATE UNIQUE INDEX one_running_exam ON exam_sessions (status) WHERE status = 'running'");
+          raw.execute(
+            "INSERT INTO exam_sessions VALUES ('a1', 'DU-B-bn', 'DU_B_2025-26', 'v1', 'mock', 1, 1798016400, "
+            "1798019100, 600000, NULL, 'running', '{}')",
+          );
+          raw.execute("INSERT INTO exam_answers VALUES ('a1', 'q1', 'C', 1, 1798016500)");
+          raw.userVersion = 3;
+        },
+      ),
+    );
+    addTearDown(v3.close);
+    final store = ExamStore(v3);
+    final running = (await store.running())!;
+    expect((running.attemptId, running.seenMs, running.bootCount, running.bootMs), ('a1', 600000, null, null));
+    expect((await store.answers('a1')).single.choice, 'C');
+    await store.saveSeen('a1', const Duration(minutes: 11), const BootReading(3, Duration(hours: 2)));
+    final saved = (await store.running())!;
+    expect((saved.seenMs, saved.bootCount, saved.bootMs), (660000, 3, 7200000));
+    final version = await v3.customSelect('PRAGMA user_version').getSingle();
+    expect(version.data.values.single, 4);
+  });
+
+  test('answers and results go with their exam (foreign keys on)', () async {
+    final store = ExamStore(db);
+    await store.create(
+      ExamSessionsCompanion.insert(
+        attemptId: 'a1',
+        courseId: 'x',
+        noteCode: 'x',
+        release: 'x',
+        mode: 'mock',
+        demo: false,
+        startedAt: t0,
+        endAt: t0.add(const Duration(minutes: 1)),
+        seenMs: 0,
+        status: 'running',
+        bundle: '{}',
+      ),
+    );
+    await expectLater(
+      db.customStatement(
+        "INSERT INTO exam_answers (attempt_id, question_id, choice, flagged, updated_at) VALUES ('nope', 'q', 'A', 0, 0)",
+      ),
+      throwsA(isA<SqliteException>()),
+    );
   });
 }

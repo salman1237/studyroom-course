@@ -1,9 +1,6 @@
-import 'dart:convert';
-
-import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../domain/readiness.dart';
+import '../../../core/content/rules_asset.dart';
 import '../../onboarding/data/target_controller.dart';
 import '../../papers/data/catalog.dart';
 import '../../papers/data/papers_repository.dart';
@@ -28,12 +25,6 @@ class NothingStoredYet implements CourseActivitySource {
 final homeClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 
 final courseActivitySourceProvider = Provider<CourseActivitySource>((ref) => const NothingStoredYet());
-
-/// The readiness rules shipped with the app (assets/grading/rules.json, the same file course-service uses).
-final readinessRulesProvider = FutureProvider<ReadinessRules>((ref) async {
-  final text = await rootBundle.loadString('assets/grading/rules.json', cache: false); // read once per launch
-  return ReadinessRules.fromJson(jsonDecode(text) as Map<String, Object?>);
-});
 
 /// Everything Course home shows for the chosen target.
 class CourseHome {

@@ -49,23 +49,104 @@ enum Preference {
   targetCourseId,
 }
 
-@DriftDatabase(tables: [Bundles, CatalogCache, Preferences])
+/// A mock as started on this phone (Exam_Engine_Spec §3, FR-4.4/4.5). Private: wiped at sign-out (Rule B6). At most
+/// one row is `running` (a partial unique index). Times are whole seconds in UTC.
+@DataClassName('StoredExam')
+@TableIndex.sql("CREATE UNIQUE INDEX one_running_exam ON exam_sessions (status) WHERE status = 'running'")
+class ExamSessions extends Table {
+  /// Client-generated UUID v4, the attempt id course-service keys on (idempotency).
+  TextColumn get attemptId => text()();
+
+  /// The target the exam was started from.
+  TextColumn get courseId => text()();
+  TextColumn get noteCode => text()();
+  TextColumn get release => text()();
+
+  /// `mock` (practice and drill come with F041).
+  TextColumn get mode => text()();
+
+  /// Started in a demo session: never sent to course-service.
+  BoolColumn get demo => boolean()();
+  DateTimeColumn get startedAt => dateTime()();
+
+  /// Saved before question 1 and never changed.
+  DateTimeColumn get endAt => dateTime()();
+
+  /// The largest elapsed time read so far, in milliseconds: a clock moved backward never gives it back.
+  IntColumn get seenMs => integer()();
+
+  /// The phone's boot count and boot clock (ms) when [seenMs] was saved (D-035); null without a boot clock.
+  IntColumn get bootCount => integer().nullable()();
+  IntColumn get bootMs => integer().nullable()();
+  DateTimeColumn get submittedAt => dateTime().nullable()();
+
+  /// `running`, `submitted` or `synced`.
+  TextColumn get status => text()();
+
+  /// The paper exactly as started (its own release), whatever later replaces the set in `bundles` (D-030).
+  TextColumn get bundle => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {attemptId};
+}
+
+/// One question's state in an exam, written on every tap before the screen changes (FR-4.5).
+@DataClassName('StoredAnswer')
+class ExamAnswers extends Table {
+  TextColumn get attemptId => text().references(ExamSessions, #attemptId, onDelete: KeyAction.cascade)();
+  TextColumn get questionId => text()();
+
+  /// A-D, or null (blank).
+  TextColumn get choice => text().nullable()();
+  BoolColumn get flagged => boolean()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {attemptId, questionId};
+}
+
+/// The result of a submitted exam: graded on the phone first (`local`); the server's result replaces it (F039). An exam
+/// the phone could not grade (rules changed by an update) has no row until the server grades it.
+@DataClassName('StoredResult')
+class AttemptResults extends Table {
+  TextColumn get attemptId => text().references(ExamSessions, #attemptId, onDelete: KeyAction.cascade)();
+  TextColumn get resultJson => text()();
+
+  /// `local` or `server`.
+  TextColumn get source => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {attemptId};
+}
+
+@DriftDatabase(tables: [Bundles, CatalogCache, Preferences, ExamSessions, ExamAnswers, AttemptResults])
 class AppDatabase extends _$AppDatabase {
   /// Tests open `NativeDatabase.memory()`.
   AppDatabase(super.executor);
 
   AppDatabase.onDevice() : super(driftDatabase(name: 'studyroom'));
 
-  /// 1: bundles, catalog_cache (F032). 2: preferences (F031).
+  /// 1: bundles, catalog_cache (F032). 2: preferences (F031). 3: exam_sessions, exam_answers, attempt_results (F037).
+  /// 4: exam_sessions.boot_count, boot_ms (F037, D-035).
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) => m.createAll(),
     onUpgrade: (m, from, to) async {
       if (from < 2) await m.createTable(preferences);
+      if (from < 3) {
+        await m.createTable(examSessions); // already with the version 4 columns
+        await m.createTable(examAnswers);
+        await m.createTable(attemptResults);
+        await m.create(oneRunningExam);
+      } else if (from < 4) {
+        await m.addColumn(examSessions, examSessions.bootCount);
+        await m.addColumn(examSessions, examSessions.bootMs);
+      }
     },
+    beforeOpen: (details) => customStatement('PRAGMA foreign_keys = ON'),
   );
 
   Future<StoredBundle?> bundle(String noteCode) =>

@@ -712,16 +712,1289 @@ class PreferencesCompanion extends UpdateCompanion<StoredPreference> {
   }
 }
 
+class $ExamSessionsTable extends ExamSessions with TableInfo<$ExamSessionsTable, StoredExam> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ExamSessionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _attemptIdMeta = const VerificationMeta('attemptId');
+  @override
+  late final GeneratedColumn<String> attemptId = GeneratedColumn<String>(
+    'attempt_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _courseIdMeta = const VerificationMeta('courseId');
+  @override
+  late final GeneratedColumn<String> courseId = GeneratedColumn<String>(
+    'course_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _noteCodeMeta = const VerificationMeta('noteCode');
+  @override
+  late final GeneratedColumn<String> noteCode = GeneratedColumn<String>(
+    'note_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _releaseMeta = const VerificationMeta('release');
+  @override
+  late final GeneratedColumn<String> release = GeneratedColumn<String>(
+    'release',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _modeMeta = const VerificationMeta('mode');
+  @override
+  late final GeneratedColumn<String> mode = GeneratedColumn<String>(
+    'mode',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _demoMeta = const VerificationMeta('demo');
+  @override
+  late final GeneratedColumn<bool> demo = GeneratedColumn<bool>(
+    'demo',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("demo" IN (0, 1))'),
+  );
+  static const VerificationMeta _startedAtMeta = const VerificationMeta('startedAt');
+  @override
+  late final GeneratedColumn<DateTime> startedAt = GeneratedColumn<DateTime>(
+    'started_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _endAtMeta = const VerificationMeta('endAt');
+  @override
+  late final GeneratedColumn<DateTime> endAt = GeneratedColumn<DateTime>(
+    'end_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _seenMsMeta = const VerificationMeta('seenMs');
+  @override
+  late final GeneratedColumn<int> seenMs = GeneratedColumn<int>(
+    'seen_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bootCountMeta = const VerificationMeta('bootCount');
+  @override
+  late final GeneratedColumn<int> bootCount = GeneratedColumn<int>(
+    'boot_count',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _bootMsMeta = const VerificationMeta('bootMs');
+  @override
+  late final GeneratedColumn<int> bootMs = GeneratedColumn<int>(
+    'boot_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _submittedAtMeta = const VerificationMeta('submittedAt');
+  @override
+  late final GeneratedColumn<DateTime> submittedAt = GeneratedColumn<DateTime>(
+    'submitted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bundleMeta = const VerificationMeta('bundle');
+  @override
+  late final GeneratedColumn<String> bundle = GeneratedColumn<String>(
+    'bundle',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    attemptId,
+    courseId,
+    noteCode,
+    release,
+    mode,
+    demo,
+    startedAt,
+    endAt,
+    seenMs,
+    bootCount,
+    bootMs,
+    submittedAt,
+    status,
+    bundle,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'exam_sessions';
+  @override
+  VerificationContext validateIntegrity(Insertable<StoredExam> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('attempt_id')) {
+      context.handle(_attemptIdMeta, attemptId.isAcceptableOrUnknown(data['attempt_id']!, _attemptIdMeta));
+    } else if (isInserting) {
+      context.missing(_attemptIdMeta);
+    }
+    if (data.containsKey('course_id')) {
+      context.handle(_courseIdMeta, courseId.isAcceptableOrUnknown(data['course_id']!, _courseIdMeta));
+    } else if (isInserting) {
+      context.missing(_courseIdMeta);
+    }
+    if (data.containsKey('note_code')) {
+      context.handle(_noteCodeMeta, noteCode.isAcceptableOrUnknown(data['note_code']!, _noteCodeMeta));
+    } else if (isInserting) {
+      context.missing(_noteCodeMeta);
+    }
+    if (data.containsKey('release')) {
+      context.handle(_releaseMeta, release.isAcceptableOrUnknown(data['release']!, _releaseMeta));
+    } else if (isInserting) {
+      context.missing(_releaseMeta);
+    }
+    if (data.containsKey('mode')) {
+      context.handle(_modeMeta, mode.isAcceptableOrUnknown(data['mode']!, _modeMeta));
+    } else if (isInserting) {
+      context.missing(_modeMeta);
+    }
+    if (data.containsKey('demo')) {
+      context.handle(_demoMeta, demo.isAcceptableOrUnknown(data['demo']!, _demoMeta));
+    } else if (isInserting) {
+      context.missing(_demoMeta);
+    }
+    if (data.containsKey('started_at')) {
+      context.handle(_startedAtMeta, startedAt.isAcceptableOrUnknown(data['started_at']!, _startedAtMeta));
+    } else if (isInserting) {
+      context.missing(_startedAtMeta);
+    }
+    if (data.containsKey('end_at')) {
+      context.handle(_endAtMeta, endAt.isAcceptableOrUnknown(data['end_at']!, _endAtMeta));
+    } else if (isInserting) {
+      context.missing(_endAtMeta);
+    }
+    if (data.containsKey('seen_ms')) {
+      context.handle(_seenMsMeta, seenMs.isAcceptableOrUnknown(data['seen_ms']!, _seenMsMeta));
+    } else if (isInserting) {
+      context.missing(_seenMsMeta);
+    }
+    if (data.containsKey('boot_count')) {
+      context.handle(_bootCountMeta, bootCount.isAcceptableOrUnknown(data['boot_count']!, _bootCountMeta));
+    }
+    if (data.containsKey('boot_ms')) {
+      context.handle(_bootMsMeta, bootMs.isAcceptableOrUnknown(data['boot_ms']!, _bootMsMeta));
+    }
+    if (data.containsKey('submitted_at')) {
+      context.handle(_submittedAtMeta, submittedAt.isAcceptableOrUnknown(data['submitted_at']!, _submittedAtMeta));
+    }
+    if (data.containsKey('status')) {
+      context.handle(_statusMeta, status.isAcceptableOrUnknown(data['status']!, _statusMeta));
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    if (data.containsKey('bundle')) {
+      context.handle(_bundleMeta, bundle.isAcceptableOrUnknown(data['bundle']!, _bundleMeta));
+    } else if (isInserting) {
+      context.missing(_bundleMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {attemptId};
+  @override
+  StoredExam map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StoredExam(
+      attemptId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}attempt_id'])!,
+      courseId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}course_id'])!,
+      noteCode: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}note_code'])!,
+      release: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}release'])!,
+      mode: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}mode'])!,
+      demo: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}demo'])!,
+      startedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}started_at'])!,
+      endAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}end_at'])!,
+      seenMs: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}seen_ms'])!,
+      bootCount: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}boot_count']),
+      bootMs: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}boot_ms']),
+      submittedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}submitted_at']),
+      status: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}status'])!,
+      bundle: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}bundle'])!,
+    );
+  }
+
+  @override
+  $ExamSessionsTable createAlias(String alias) {
+    return $ExamSessionsTable(attachedDatabase, alias);
+  }
+}
+
+class StoredExam extends DataClass implements Insertable<StoredExam> {
+  /// Client-generated UUID v4, the attempt id course-service keys on (idempotency).
+  final String attemptId;
+
+  /// The target the exam was started from.
+  final String courseId;
+  final String noteCode;
+  final String release;
+
+  /// `mock` (practice and drill come with F041).
+  final String mode;
+
+  /// Started in a demo session: never sent to course-service.
+  final bool demo;
+  final DateTime startedAt;
+
+  /// Saved before question 1 and never changed.
+  final DateTime endAt;
+
+  /// The largest elapsed time read so far, in milliseconds: a clock moved backward never gives it back.
+  final int seenMs;
+
+  /// The phone's boot count and boot clock (ms) when [seenMs] was saved (D-035); null without a boot clock.
+  final int? bootCount;
+  final int? bootMs;
+  final DateTime? submittedAt;
+
+  /// `running`, `submitted` or `synced`.
+  final String status;
+
+  /// The paper exactly as started (its own release), whatever later replaces the set in `bundles` (D-030).
+  final String bundle;
+  const StoredExam({
+    required this.attemptId,
+    required this.courseId,
+    required this.noteCode,
+    required this.release,
+    required this.mode,
+    required this.demo,
+    required this.startedAt,
+    required this.endAt,
+    required this.seenMs,
+    this.bootCount,
+    this.bootMs,
+    this.submittedAt,
+    required this.status,
+    required this.bundle,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['attempt_id'] = Variable<String>(attemptId);
+    map['course_id'] = Variable<String>(courseId);
+    map['note_code'] = Variable<String>(noteCode);
+    map['release'] = Variable<String>(release);
+    map['mode'] = Variable<String>(mode);
+    map['demo'] = Variable<bool>(demo);
+    map['started_at'] = Variable<DateTime>(startedAt);
+    map['end_at'] = Variable<DateTime>(endAt);
+    map['seen_ms'] = Variable<int>(seenMs);
+    if (!nullToAbsent || bootCount != null) {
+      map['boot_count'] = Variable<int>(bootCount);
+    }
+    if (!nullToAbsent || bootMs != null) {
+      map['boot_ms'] = Variable<int>(bootMs);
+    }
+    if (!nullToAbsent || submittedAt != null) {
+      map['submitted_at'] = Variable<DateTime>(submittedAt);
+    }
+    map['status'] = Variable<String>(status);
+    map['bundle'] = Variable<String>(bundle);
+    return map;
+  }
+
+  ExamSessionsCompanion toCompanion(bool nullToAbsent) {
+    return ExamSessionsCompanion(
+      attemptId: Value(attemptId),
+      courseId: Value(courseId),
+      noteCode: Value(noteCode),
+      release: Value(release),
+      mode: Value(mode),
+      demo: Value(demo),
+      startedAt: Value(startedAt),
+      endAt: Value(endAt),
+      seenMs: Value(seenMs),
+      bootCount: bootCount == null && nullToAbsent ? const Value.absent() : Value(bootCount),
+      bootMs: bootMs == null && nullToAbsent ? const Value.absent() : Value(bootMs),
+      submittedAt: submittedAt == null && nullToAbsent ? const Value.absent() : Value(submittedAt),
+      status: Value(status),
+      bundle: Value(bundle),
+    );
+  }
+
+  factory StoredExam.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StoredExam(
+      attemptId: serializer.fromJson<String>(json['attemptId']),
+      courseId: serializer.fromJson<String>(json['courseId']),
+      noteCode: serializer.fromJson<String>(json['noteCode']),
+      release: serializer.fromJson<String>(json['release']),
+      mode: serializer.fromJson<String>(json['mode']),
+      demo: serializer.fromJson<bool>(json['demo']),
+      startedAt: serializer.fromJson<DateTime>(json['startedAt']),
+      endAt: serializer.fromJson<DateTime>(json['endAt']),
+      seenMs: serializer.fromJson<int>(json['seenMs']),
+      bootCount: serializer.fromJson<int?>(json['bootCount']),
+      bootMs: serializer.fromJson<int?>(json['bootMs']),
+      submittedAt: serializer.fromJson<DateTime?>(json['submittedAt']),
+      status: serializer.fromJson<String>(json['status']),
+      bundle: serializer.fromJson<String>(json['bundle']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'attemptId': serializer.toJson<String>(attemptId),
+      'courseId': serializer.toJson<String>(courseId),
+      'noteCode': serializer.toJson<String>(noteCode),
+      'release': serializer.toJson<String>(release),
+      'mode': serializer.toJson<String>(mode),
+      'demo': serializer.toJson<bool>(demo),
+      'startedAt': serializer.toJson<DateTime>(startedAt),
+      'endAt': serializer.toJson<DateTime>(endAt),
+      'seenMs': serializer.toJson<int>(seenMs),
+      'bootCount': serializer.toJson<int?>(bootCount),
+      'bootMs': serializer.toJson<int?>(bootMs),
+      'submittedAt': serializer.toJson<DateTime?>(submittedAt),
+      'status': serializer.toJson<String>(status),
+      'bundle': serializer.toJson<String>(bundle),
+    };
+  }
+
+  StoredExam copyWith({
+    String? attemptId,
+    String? courseId,
+    String? noteCode,
+    String? release,
+    String? mode,
+    bool? demo,
+    DateTime? startedAt,
+    DateTime? endAt,
+    int? seenMs,
+    Value<int?> bootCount = const Value.absent(),
+    Value<int?> bootMs = const Value.absent(),
+    Value<DateTime?> submittedAt = const Value.absent(),
+    String? status,
+    String? bundle,
+  }) => StoredExam(
+    attemptId: attemptId ?? this.attemptId,
+    courseId: courseId ?? this.courseId,
+    noteCode: noteCode ?? this.noteCode,
+    release: release ?? this.release,
+    mode: mode ?? this.mode,
+    demo: demo ?? this.demo,
+    startedAt: startedAt ?? this.startedAt,
+    endAt: endAt ?? this.endAt,
+    seenMs: seenMs ?? this.seenMs,
+    bootCount: bootCount.present ? bootCount.value : this.bootCount,
+    bootMs: bootMs.present ? bootMs.value : this.bootMs,
+    submittedAt: submittedAt.present ? submittedAt.value : this.submittedAt,
+    status: status ?? this.status,
+    bundle: bundle ?? this.bundle,
+  );
+  StoredExam copyWithCompanion(ExamSessionsCompanion data) {
+    return StoredExam(
+      attemptId: data.attemptId.present ? data.attemptId.value : this.attemptId,
+      courseId: data.courseId.present ? data.courseId.value : this.courseId,
+      noteCode: data.noteCode.present ? data.noteCode.value : this.noteCode,
+      release: data.release.present ? data.release.value : this.release,
+      mode: data.mode.present ? data.mode.value : this.mode,
+      demo: data.demo.present ? data.demo.value : this.demo,
+      startedAt: data.startedAt.present ? data.startedAt.value : this.startedAt,
+      endAt: data.endAt.present ? data.endAt.value : this.endAt,
+      seenMs: data.seenMs.present ? data.seenMs.value : this.seenMs,
+      bootCount: data.bootCount.present ? data.bootCount.value : this.bootCount,
+      bootMs: data.bootMs.present ? data.bootMs.value : this.bootMs,
+      submittedAt: data.submittedAt.present ? data.submittedAt.value : this.submittedAt,
+      status: data.status.present ? data.status.value : this.status,
+      bundle: data.bundle.present ? data.bundle.value : this.bundle,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StoredExam(')
+          ..write('attemptId: $attemptId, ')
+          ..write('courseId: $courseId, ')
+          ..write('noteCode: $noteCode, ')
+          ..write('release: $release, ')
+          ..write('mode: $mode, ')
+          ..write('demo: $demo, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('endAt: $endAt, ')
+          ..write('seenMs: $seenMs, ')
+          ..write('bootCount: $bootCount, ')
+          ..write('bootMs: $bootMs, ')
+          ..write('submittedAt: $submittedAt, ')
+          ..write('status: $status, ')
+          ..write('bundle: $bundle')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    attemptId,
+    courseId,
+    noteCode,
+    release,
+    mode,
+    demo,
+    startedAt,
+    endAt,
+    seenMs,
+    bootCount,
+    bootMs,
+    submittedAt,
+    status,
+    bundle,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StoredExam &&
+          other.attemptId == this.attemptId &&
+          other.courseId == this.courseId &&
+          other.noteCode == this.noteCode &&
+          other.release == this.release &&
+          other.mode == this.mode &&
+          other.demo == this.demo &&
+          other.startedAt == this.startedAt &&
+          other.endAt == this.endAt &&
+          other.seenMs == this.seenMs &&
+          other.bootCount == this.bootCount &&
+          other.bootMs == this.bootMs &&
+          other.submittedAt == this.submittedAt &&
+          other.status == this.status &&
+          other.bundle == this.bundle);
+}
+
+class ExamSessionsCompanion extends UpdateCompanion<StoredExam> {
+  final Value<String> attemptId;
+  final Value<String> courseId;
+  final Value<String> noteCode;
+  final Value<String> release;
+  final Value<String> mode;
+  final Value<bool> demo;
+  final Value<DateTime> startedAt;
+  final Value<DateTime> endAt;
+  final Value<int> seenMs;
+  final Value<int?> bootCount;
+  final Value<int?> bootMs;
+  final Value<DateTime?> submittedAt;
+  final Value<String> status;
+  final Value<String> bundle;
+  final Value<int> rowid;
+  const ExamSessionsCompanion({
+    this.attemptId = const Value.absent(),
+    this.courseId = const Value.absent(),
+    this.noteCode = const Value.absent(),
+    this.release = const Value.absent(),
+    this.mode = const Value.absent(),
+    this.demo = const Value.absent(),
+    this.startedAt = const Value.absent(),
+    this.endAt = const Value.absent(),
+    this.seenMs = const Value.absent(),
+    this.bootCount = const Value.absent(),
+    this.bootMs = const Value.absent(),
+    this.submittedAt = const Value.absent(),
+    this.status = const Value.absent(),
+    this.bundle = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ExamSessionsCompanion.insert({
+    required String attemptId,
+    required String courseId,
+    required String noteCode,
+    required String release,
+    required String mode,
+    required bool demo,
+    required DateTime startedAt,
+    required DateTime endAt,
+    required int seenMs,
+    this.bootCount = const Value.absent(),
+    this.bootMs = const Value.absent(),
+    this.submittedAt = const Value.absent(),
+    required String status,
+    required String bundle,
+    this.rowid = const Value.absent(),
+  }) : attemptId = Value(attemptId),
+       courseId = Value(courseId),
+       noteCode = Value(noteCode),
+       release = Value(release),
+       mode = Value(mode),
+       demo = Value(demo),
+       startedAt = Value(startedAt),
+       endAt = Value(endAt),
+       seenMs = Value(seenMs),
+       status = Value(status),
+       bundle = Value(bundle);
+  static Insertable<StoredExam> custom({
+    Expression<String>? attemptId,
+    Expression<String>? courseId,
+    Expression<String>? noteCode,
+    Expression<String>? release,
+    Expression<String>? mode,
+    Expression<bool>? demo,
+    Expression<DateTime>? startedAt,
+    Expression<DateTime>? endAt,
+    Expression<int>? seenMs,
+    Expression<int>? bootCount,
+    Expression<int>? bootMs,
+    Expression<DateTime>? submittedAt,
+    Expression<String>? status,
+    Expression<String>? bundle,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (attemptId != null) 'attempt_id': attemptId,
+      if (courseId != null) 'course_id': courseId,
+      if (noteCode != null) 'note_code': noteCode,
+      if (release != null) 'release': release,
+      if (mode != null) 'mode': mode,
+      if (demo != null) 'demo': demo,
+      if (startedAt != null) 'started_at': startedAt,
+      if (endAt != null) 'end_at': endAt,
+      if (seenMs != null) 'seen_ms': seenMs,
+      if (bootCount != null) 'boot_count': bootCount,
+      if (bootMs != null) 'boot_ms': bootMs,
+      if (submittedAt != null) 'submitted_at': submittedAt,
+      if (status != null) 'status': status,
+      if (bundle != null) 'bundle': bundle,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ExamSessionsCompanion copyWith({
+    Value<String>? attemptId,
+    Value<String>? courseId,
+    Value<String>? noteCode,
+    Value<String>? release,
+    Value<String>? mode,
+    Value<bool>? demo,
+    Value<DateTime>? startedAt,
+    Value<DateTime>? endAt,
+    Value<int>? seenMs,
+    Value<int?>? bootCount,
+    Value<int?>? bootMs,
+    Value<DateTime?>? submittedAt,
+    Value<String>? status,
+    Value<String>? bundle,
+    Value<int>? rowid,
+  }) {
+    return ExamSessionsCompanion(
+      attemptId: attemptId ?? this.attemptId,
+      courseId: courseId ?? this.courseId,
+      noteCode: noteCode ?? this.noteCode,
+      release: release ?? this.release,
+      mode: mode ?? this.mode,
+      demo: demo ?? this.demo,
+      startedAt: startedAt ?? this.startedAt,
+      endAt: endAt ?? this.endAt,
+      seenMs: seenMs ?? this.seenMs,
+      bootCount: bootCount ?? this.bootCount,
+      bootMs: bootMs ?? this.bootMs,
+      submittedAt: submittedAt ?? this.submittedAt,
+      status: status ?? this.status,
+      bundle: bundle ?? this.bundle,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (attemptId.present) {
+      map['attempt_id'] = Variable<String>(attemptId.value);
+    }
+    if (courseId.present) {
+      map['course_id'] = Variable<String>(courseId.value);
+    }
+    if (noteCode.present) {
+      map['note_code'] = Variable<String>(noteCode.value);
+    }
+    if (release.present) {
+      map['release'] = Variable<String>(release.value);
+    }
+    if (mode.present) {
+      map['mode'] = Variable<String>(mode.value);
+    }
+    if (demo.present) {
+      map['demo'] = Variable<bool>(demo.value);
+    }
+    if (startedAt.present) {
+      map['started_at'] = Variable<DateTime>(startedAt.value);
+    }
+    if (endAt.present) {
+      map['end_at'] = Variable<DateTime>(endAt.value);
+    }
+    if (seenMs.present) {
+      map['seen_ms'] = Variable<int>(seenMs.value);
+    }
+    if (bootCount.present) {
+      map['boot_count'] = Variable<int>(bootCount.value);
+    }
+    if (bootMs.present) {
+      map['boot_ms'] = Variable<int>(bootMs.value);
+    }
+    if (submittedAt.present) {
+      map['submitted_at'] = Variable<DateTime>(submittedAt.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (bundle.present) {
+      map['bundle'] = Variable<String>(bundle.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExamSessionsCompanion(')
+          ..write('attemptId: $attemptId, ')
+          ..write('courseId: $courseId, ')
+          ..write('noteCode: $noteCode, ')
+          ..write('release: $release, ')
+          ..write('mode: $mode, ')
+          ..write('demo: $demo, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('endAt: $endAt, ')
+          ..write('seenMs: $seenMs, ')
+          ..write('bootCount: $bootCount, ')
+          ..write('bootMs: $bootMs, ')
+          ..write('submittedAt: $submittedAt, ')
+          ..write('status: $status, ')
+          ..write('bundle: $bundle, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ExamAnswersTable extends ExamAnswers with TableInfo<$ExamAnswersTable, StoredAnswer> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ExamAnswersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _attemptIdMeta = const VerificationMeta('attemptId');
+  @override
+  late final GeneratedColumn<String> attemptId = GeneratedColumn<String>(
+    'attempt_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES exam_sessions (attempt_id) ON DELETE CASCADE'),
+  );
+  static const VerificationMeta _questionIdMeta = const VerificationMeta('questionId');
+  @override
+  late final GeneratedColumn<String> questionId = GeneratedColumn<String>(
+    'question_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _choiceMeta = const VerificationMeta('choice');
+  @override
+  late final GeneratedColumn<String> choice = GeneratedColumn<String>(
+    'choice',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _flaggedMeta = const VerificationMeta('flagged');
+  @override
+  late final GeneratedColumn<bool> flagged = GeneratedColumn<bool>(
+    'flagged',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("flagged" IN (0, 1))'),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [attemptId, questionId, choice, flagged, updatedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'exam_answers';
+  @override
+  VerificationContext validateIntegrity(Insertable<StoredAnswer> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('attempt_id')) {
+      context.handle(_attemptIdMeta, attemptId.isAcceptableOrUnknown(data['attempt_id']!, _attemptIdMeta));
+    } else if (isInserting) {
+      context.missing(_attemptIdMeta);
+    }
+    if (data.containsKey('question_id')) {
+      context.handle(_questionIdMeta, questionId.isAcceptableOrUnknown(data['question_id']!, _questionIdMeta));
+    } else if (isInserting) {
+      context.missing(_questionIdMeta);
+    }
+    if (data.containsKey('choice')) {
+      context.handle(_choiceMeta, choice.isAcceptableOrUnknown(data['choice']!, _choiceMeta));
+    }
+    if (data.containsKey('flagged')) {
+      context.handle(_flaggedMeta, flagged.isAcceptableOrUnknown(data['flagged']!, _flaggedMeta));
+    } else if (isInserting) {
+      context.missing(_flaggedMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {attemptId, questionId};
+  @override
+  StoredAnswer map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StoredAnswer(
+      attemptId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}attempt_id'])!,
+      questionId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}question_id'])!,
+      choice: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}choice']),
+      flagged: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}flagged'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+    );
+  }
+
+  @override
+  $ExamAnswersTable createAlias(String alias) {
+    return $ExamAnswersTable(attachedDatabase, alias);
+  }
+}
+
+class StoredAnswer extends DataClass implements Insertable<StoredAnswer> {
+  final String attemptId;
+  final String questionId;
+
+  /// A-D, or null (blank).
+  final String? choice;
+  final bool flagged;
+  final DateTime updatedAt;
+  const StoredAnswer({
+    required this.attemptId,
+    required this.questionId,
+    this.choice,
+    required this.flagged,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['attempt_id'] = Variable<String>(attemptId);
+    map['question_id'] = Variable<String>(questionId);
+    if (!nullToAbsent || choice != null) {
+      map['choice'] = Variable<String>(choice);
+    }
+    map['flagged'] = Variable<bool>(flagged);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  ExamAnswersCompanion toCompanion(bool nullToAbsent) {
+    return ExamAnswersCompanion(
+      attemptId: Value(attemptId),
+      questionId: Value(questionId),
+      choice: choice == null && nullToAbsent ? const Value.absent() : Value(choice),
+      flagged: Value(flagged),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory StoredAnswer.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StoredAnswer(
+      attemptId: serializer.fromJson<String>(json['attemptId']),
+      questionId: serializer.fromJson<String>(json['questionId']),
+      choice: serializer.fromJson<String?>(json['choice']),
+      flagged: serializer.fromJson<bool>(json['flagged']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'attemptId': serializer.toJson<String>(attemptId),
+      'questionId': serializer.toJson<String>(questionId),
+      'choice': serializer.toJson<String?>(choice),
+      'flagged': serializer.toJson<bool>(flagged),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  StoredAnswer copyWith({
+    String? attemptId,
+    String? questionId,
+    Value<String?> choice = const Value.absent(),
+    bool? flagged,
+    DateTime? updatedAt,
+  }) => StoredAnswer(
+    attemptId: attemptId ?? this.attemptId,
+    questionId: questionId ?? this.questionId,
+    choice: choice.present ? choice.value : this.choice,
+    flagged: flagged ?? this.flagged,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  StoredAnswer copyWithCompanion(ExamAnswersCompanion data) {
+    return StoredAnswer(
+      attemptId: data.attemptId.present ? data.attemptId.value : this.attemptId,
+      questionId: data.questionId.present ? data.questionId.value : this.questionId,
+      choice: data.choice.present ? data.choice.value : this.choice,
+      flagged: data.flagged.present ? data.flagged.value : this.flagged,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StoredAnswer(')
+          ..write('attemptId: $attemptId, ')
+          ..write('questionId: $questionId, ')
+          ..write('choice: $choice, ')
+          ..write('flagged: $flagged, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(attemptId, questionId, choice, flagged, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StoredAnswer &&
+          other.attemptId == this.attemptId &&
+          other.questionId == this.questionId &&
+          other.choice == this.choice &&
+          other.flagged == this.flagged &&
+          other.updatedAt == this.updatedAt);
+}
+
+class ExamAnswersCompanion extends UpdateCompanion<StoredAnswer> {
+  final Value<String> attemptId;
+  final Value<String> questionId;
+  final Value<String?> choice;
+  final Value<bool> flagged;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const ExamAnswersCompanion({
+    this.attemptId = const Value.absent(),
+    this.questionId = const Value.absent(),
+    this.choice = const Value.absent(),
+    this.flagged = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ExamAnswersCompanion.insert({
+    required String attemptId,
+    required String questionId,
+    this.choice = const Value.absent(),
+    required bool flagged,
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : attemptId = Value(attemptId),
+       questionId = Value(questionId),
+       flagged = Value(flagged),
+       updatedAt = Value(updatedAt);
+  static Insertable<StoredAnswer> custom({
+    Expression<String>? attemptId,
+    Expression<String>? questionId,
+    Expression<String>? choice,
+    Expression<bool>? flagged,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (attemptId != null) 'attempt_id': attemptId,
+      if (questionId != null) 'question_id': questionId,
+      if (choice != null) 'choice': choice,
+      if (flagged != null) 'flagged': flagged,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ExamAnswersCompanion copyWith({
+    Value<String>? attemptId,
+    Value<String>? questionId,
+    Value<String?>? choice,
+    Value<bool>? flagged,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return ExamAnswersCompanion(
+      attemptId: attemptId ?? this.attemptId,
+      questionId: questionId ?? this.questionId,
+      choice: choice ?? this.choice,
+      flagged: flagged ?? this.flagged,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (attemptId.present) {
+      map['attempt_id'] = Variable<String>(attemptId.value);
+    }
+    if (questionId.present) {
+      map['question_id'] = Variable<String>(questionId.value);
+    }
+    if (choice.present) {
+      map['choice'] = Variable<String>(choice.value);
+    }
+    if (flagged.present) {
+      map['flagged'] = Variable<bool>(flagged.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExamAnswersCompanion(')
+          ..write('attemptId: $attemptId, ')
+          ..write('questionId: $questionId, ')
+          ..write('choice: $choice, ')
+          ..write('flagged: $flagged, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $AttemptResultsTable extends AttemptResults with TableInfo<$AttemptResultsTable, StoredResult> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AttemptResultsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _attemptIdMeta = const VerificationMeta('attemptId');
+  @override
+  late final GeneratedColumn<String> attemptId = GeneratedColumn<String>(
+    'attempt_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES exam_sessions (attempt_id) ON DELETE CASCADE'),
+  );
+  static const VerificationMeta _resultJsonMeta = const VerificationMeta('resultJson');
+  @override
+  late final GeneratedColumn<String> resultJson = GeneratedColumn<String>(
+    'result_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [attemptId, resultJson, source];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'attempt_results';
+  @override
+  VerificationContext validateIntegrity(Insertable<StoredResult> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('attempt_id')) {
+      context.handle(_attemptIdMeta, attemptId.isAcceptableOrUnknown(data['attempt_id']!, _attemptIdMeta));
+    } else if (isInserting) {
+      context.missing(_attemptIdMeta);
+    }
+    if (data.containsKey('result_json')) {
+      context.handle(_resultJsonMeta, resultJson.isAcceptableOrUnknown(data['result_json']!, _resultJsonMeta));
+    } else if (isInserting) {
+      context.missing(_resultJsonMeta);
+    }
+    if (data.containsKey('source')) {
+      context.handle(_sourceMeta, source.isAcceptableOrUnknown(data['source']!, _sourceMeta));
+    } else if (isInserting) {
+      context.missing(_sourceMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {attemptId};
+  @override
+  StoredResult map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StoredResult(
+      attemptId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}attempt_id'])!,
+      resultJson: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}result_json'])!,
+      source: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}source'])!,
+    );
+  }
+
+  @override
+  $AttemptResultsTable createAlias(String alias) {
+    return $AttemptResultsTable(attachedDatabase, alias);
+  }
+}
+
+class StoredResult extends DataClass implements Insertable<StoredResult> {
+  final String attemptId;
+  final String resultJson;
+
+  /// `local` or `server`.
+  final String source;
+  const StoredResult({required this.attemptId, required this.resultJson, required this.source});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['attempt_id'] = Variable<String>(attemptId);
+    map['result_json'] = Variable<String>(resultJson);
+    map['source'] = Variable<String>(source);
+    return map;
+  }
+
+  AttemptResultsCompanion toCompanion(bool nullToAbsent) {
+    return AttemptResultsCompanion(attemptId: Value(attemptId), resultJson: Value(resultJson), source: Value(source));
+  }
+
+  factory StoredResult.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StoredResult(
+      attemptId: serializer.fromJson<String>(json['attemptId']),
+      resultJson: serializer.fromJson<String>(json['resultJson']),
+      source: serializer.fromJson<String>(json['source']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'attemptId': serializer.toJson<String>(attemptId),
+      'resultJson': serializer.toJson<String>(resultJson),
+      'source': serializer.toJson<String>(source),
+    };
+  }
+
+  StoredResult copyWith({String? attemptId, String? resultJson, String? source}) => StoredResult(
+    attemptId: attemptId ?? this.attemptId,
+    resultJson: resultJson ?? this.resultJson,
+    source: source ?? this.source,
+  );
+  StoredResult copyWithCompanion(AttemptResultsCompanion data) {
+    return StoredResult(
+      attemptId: data.attemptId.present ? data.attemptId.value : this.attemptId,
+      resultJson: data.resultJson.present ? data.resultJson.value : this.resultJson,
+      source: data.source.present ? data.source.value : this.source,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StoredResult(')
+          ..write('attemptId: $attemptId, ')
+          ..write('resultJson: $resultJson, ')
+          ..write('source: $source')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(attemptId, resultJson, source);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StoredResult &&
+          other.attemptId == this.attemptId &&
+          other.resultJson == this.resultJson &&
+          other.source == this.source);
+}
+
+class AttemptResultsCompanion extends UpdateCompanion<StoredResult> {
+  final Value<String> attemptId;
+  final Value<String> resultJson;
+  final Value<String> source;
+  final Value<int> rowid;
+  const AttemptResultsCompanion({
+    this.attemptId = const Value.absent(),
+    this.resultJson = const Value.absent(),
+    this.source = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AttemptResultsCompanion.insert({
+    required String attemptId,
+    required String resultJson,
+    required String source,
+    this.rowid = const Value.absent(),
+  }) : attemptId = Value(attemptId),
+       resultJson = Value(resultJson),
+       source = Value(source);
+  static Insertable<StoredResult> custom({
+    Expression<String>? attemptId,
+    Expression<String>? resultJson,
+    Expression<String>? source,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (attemptId != null) 'attempt_id': attemptId,
+      if (resultJson != null) 'result_json': resultJson,
+      if (source != null) 'source': source,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AttemptResultsCompanion copyWith({
+    Value<String>? attemptId,
+    Value<String>? resultJson,
+    Value<String>? source,
+    Value<int>? rowid,
+  }) {
+    return AttemptResultsCompanion(
+      attemptId: attemptId ?? this.attemptId,
+      resultJson: resultJson ?? this.resultJson,
+      source: source ?? this.source,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (attemptId.present) {
+      map['attempt_id'] = Variable<String>(attemptId.value);
+    }
+    if (resultJson.present) {
+      map['result_json'] = Variable<String>(resultJson.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AttemptResultsCompanion(')
+          ..write('attemptId: $attemptId, ')
+          ..write('resultJson: $resultJson, ')
+          ..write('source: $source, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $BundlesTable bundles = $BundlesTable(this);
   late final $CatalogCacheTable catalogCache = $CatalogCacheTable(this);
   late final $PreferencesTable preferences = $PreferencesTable(this);
+  late final $ExamSessionsTable examSessions = $ExamSessionsTable(this);
+  late final $ExamAnswersTable examAnswers = $ExamAnswersTable(this);
+  late final $AttemptResultsTable attemptResults = $AttemptResultsTable(this);
+  late final Index oneRunningExam = Index(
+    'one_running_exam',
+    'CREATE UNIQUE INDEX one_running_exam ON exam_sessions (status) WHERE status = \'running\'',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables => allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
-  List<DatabaseSchemaEntity> get allSchemaEntities => [bundles, catalogCache, preferences];
+  List<DatabaseSchemaEntity> get allSchemaEntities => [
+    bundles,
+    catalogCache,
+    preferences,
+    examSessions,
+    examAnswers,
+    attemptResults,
+    oneRunningExam,
+  ];
+  @override
+  StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName('exam_sessions', limitUpdateKind: UpdateKind.delete),
+      result: [TableUpdate('exam_answers', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName('exam_sessions', limitUpdateKind: UpdateKind.delete),
+      result: [TableUpdate('attempt_results', kind: UpdateKind.delete)],
+    ),
+  ]);
 }
 
 typedef $$BundlesTableCreateCompanionBuilder = BundlesCompanion Function({
@@ -1126,6 +2399,931 @@ typedef $$PreferencesTableProcessedTableManager =
       StoredPreference,
       PrefetchHooks Function()
     >;
+typedef $$ExamSessionsTableCreateCompanionBuilder = ExamSessionsCompanion Function({
+  required String attemptId,
+  required String courseId,
+  required String noteCode,
+  required String release,
+  required String mode,
+  required bool demo,
+  required DateTime startedAt,
+  required DateTime endAt,
+  required int seenMs,
+  Value<int?> bootCount,
+  Value<int?> bootMs,
+  Value<DateTime?> submittedAt,
+  required String status,
+  required String bundle,
+  Value<int> rowid,
+});
+typedef $$ExamSessionsTableUpdateCompanionBuilder = ExamSessionsCompanion Function({
+  Value<String> attemptId,
+  Value<String> courseId,
+  Value<String> noteCode,
+  Value<String> release,
+  Value<String> mode,
+  Value<bool> demo,
+  Value<DateTime> startedAt,
+  Value<DateTime> endAt,
+  Value<int> seenMs,
+  Value<int?> bootCount,
+  Value<int?> bootMs,
+  Value<DateTime?> submittedAt,
+  Value<String> status,
+  Value<String> bundle,
+  Value<int> rowid,
+});
+
+final class $$ExamSessionsTableReferences extends BaseReferences<_$AppDatabase, $ExamSessionsTable, StoredExam> {
+  $$ExamSessionsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$ExamAnswersTable, List<StoredAnswer>> _examAnswersRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(db.examAnswers, aliasName: 'exam_sessions__attempt_id__exam_answers__attempt_id');
+
+  $$ExamAnswersTableProcessedTableManager get examAnswersRefs {
+    final manager = $$ExamAnswersTableTableManager(
+      $_db,
+      $_db.examAnswers,
+    ).filter((f) => f.attemptId.attemptId.sqlEquals($_itemColumn<String>('attempt_id')!));
+
+    final cache = $_typedResult.readTableOrNull(_examAnswersRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$AttemptResultsTable, List<StoredResult>> _attemptResultsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.attemptResults,
+        aliasName: 'exam_sessions__attempt_id__attempt_results__attempt_id',
+      );
+
+  $$AttemptResultsTableProcessedTableManager get attemptResultsRefs {
+    final manager = $$AttemptResultsTableTableManager(
+      $_db,
+      $_db.attemptResults,
+    ).filter((f) => f.attemptId.attemptId.sqlEquals($_itemColumn<String>('attempt_id')!));
+
+    final cache = $_typedResult.readTableOrNull(_attemptResultsRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+}
+
+class $$ExamSessionsTableFilterComposer extends Composer<_$AppDatabase, $ExamSessionsTable> {
+  $$ExamSessionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get attemptId =>
+      $composableBuilder(column: $table.attemptId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get courseId =>
+      $composableBuilder(column: $table.courseId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get noteCode =>
+      $composableBuilder(column: $table.noteCode, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get release =>
+      $composableBuilder(column: $table.release, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get mode => $composableBuilder(column: $table.mode, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get demo => $composableBuilder(column: $table.demo, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get startedAt =>
+      $composableBuilder(column: $table.startedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get endAt =>
+      $composableBuilder(column: $table.endAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get seenMs =>
+      $composableBuilder(column: $table.seenMs, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get bootCount =>
+      $composableBuilder(column: $table.bootCount, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get bootMs =>
+      $composableBuilder(column: $table.bootMs, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get submittedAt =>
+      $composableBuilder(column: $table.submittedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get bundle =>
+      $composableBuilder(column: $table.bundle, builder: (column) => ColumnFilters(column));
+
+  Expression<bool> examAnswersRefs(Expression<bool> Function($$ExamAnswersTableFilterComposer f) f) {
+    final $$ExamAnswersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.attemptId,
+      referencedTable: $db.examAnswers,
+      getReferencedColumn: (t) => t.attemptId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$ExamAnswersTableFilterComposer(
+            $db: $db,
+            $table: $db.examAnswers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> attemptResultsRefs(Expression<bool> Function($$AttemptResultsTableFilterComposer f) f) {
+    final $$AttemptResultsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.attemptId,
+      referencedTable: $db.attemptResults,
+      getReferencedColumn: (t) => t.attemptId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$AttemptResultsTableFilterComposer(
+            $db: $db,
+            $table: $db.attemptResults,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$ExamSessionsTableOrderingComposer extends Composer<_$AppDatabase, $ExamSessionsTable> {
+  $$ExamSessionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get attemptId =>
+      $composableBuilder(column: $table.attemptId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get courseId =>
+      $composableBuilder(column: $table.courseId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get noteCode =>
+      $composableBuilder(column: $table.noteCode, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get release =>
+      $composableBuilder(column: $table.release, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get mode =>
+      $composableBuilder(column: $table.mode, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get demo =>
+      $composableBuilder(column: $table.demo, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get startedAt =>
+      $composableBuilder(column: $table.startedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get endAt =>
+      $composableBuilder(column: $table.endAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get seenMs =>
+      $composableBuilder(column: $table.seenMs, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get bootCount =>
+      $composableBuilder(column: $table.bootCount, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get bootMs =>
+      $composableBuilder(column: $table.bootMs, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get submittedAt =>
+      $composableBuilder(column: $table.submittedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get bundle =>
+      $composableBuilder(column: $table.bundle, builder: (column) => ColumnOrderings(column));
+}
+
+class $$ExamSessionsTableAnnotationComposer extends Composer<_$AppDatabase, $ExamSessionsTable> {
+  $$ExamSessionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get attemptId => $composableBuilder(column: $table.attemptId, builder: (column) => column);
+
+  GeneratedColumn<String> get courseId => $composableBuilder(column: $table.courseId, builder: (column) => column);
+
+  GeneratedColumn<String> get noteCode => $composableBuilder(column: $table.noteCode, builder: (column) => column);
+
+  GeneratedColumn<String> get release => $composableBuilder(column: $table.release, builder: (column) => column);
+
+  GeneratedColumn<String> get mode => $composableBuilder(column: $table.mode, builder: (column) => column);
+
+  GeneratedColumn<bool> get demo => $composableBuilder(column: $table.demo, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get startedAt => $composableBuilder(column: $table.startedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get endAt => $composableBuilder(column: $table.endAt, builder: (column) => column);
+
+  GeneratedColumn<int> get seenMs => $composableBuilder(column: $table.seenMs, builder: (column) => column);
+
+  GeneratedColumn<int> get bootCount => $composableBuilder(column: $table.bootCount, builder: (column) => column);
+
+  GeneratedColumn<int> get bootMs => $composableBuilder(column: $table.bootMs, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get submittedAt =>
+      $composableBuilder(column: $table.submittedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get status => $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get bundle => $composableBuilder(column: $table.bundle, builder: (column) => column);
+
+  Expression<T> examAnswersRefs<T extends Object>(Expression<T> Function($$ExamAnswersTableAnnotationComposer a) f) {
+    final $$ExamAnswersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.attemptId,
+      referencedTable: $db.examAnswers,
+      getReferencedColumn: (t) => t.attemptId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$ExamAnswersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.examAnswers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> attemptResultsRefs<T extends Object>(
+    Expression<T> Function($$AttemptResultsTableAnnotationComposer a) f,
+  ) {
+    final $$AttemptResultsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.attemptId,
+      referencedTable: $db.attemptResults,
+      getReferencedColumn: (t) => t.attemptId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$AttemptResultsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.attemptResults,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$ExamSessionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ExamSessionsTable,
+          StoredExam,
+          $$ExamSessionsTableFilterComposer,
+          $$ExamSessionsTableOrderingComposer,
+          $$ExamSessionsTableAnnotationComposer,
+          $$ExamSessionsTableCreateCompanionBuilder,
+          $$ExamSessionsTableUpdateCompanionBuilder,
+          (StoredExam, $$ExamSessionsTableReferences),
+          StoredExam,
+          PrefetchHooks Function({bool examAnswersRefs, bool attemptResultsRefs})
+        > {
+  $$ExamSessionsTableTableManager(_$AppDatabase db, $ExamSessionsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$ExamSessionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$ExamSessionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$ExamSessionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> attemptId = const Value.absent(),
+                Value<String> courseId = const Value.absent(),
+                Value<String> noteCode = const Value.absent(),
+                Value<String> release = const Value.absent(),
+                Value<String> mode = const Value.absent(),
+                Value<bool> demo = const Value.absent(),
+                Value<DateTime> startedAt = const Value.absent(),
+                Value<DateTime> endAt = const Value.absent(),
+                Value<int> seenMs = const Value.absent(),
+                Value<int?> bootCount = const Value.absent(),
+                Value<int?> bootMs = const Value.absent(),
+                Value<DateTime?> submittedAt = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String> bundle = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ExamSessionsCompanion(
+                attemptId: attemptId,
+                courseId: courseId,
+                noteCode: noteCode,
+                release: release,
+                mode: mode,
+                demo: demo,
+                startedAt: startedAt,
+                endAt: endAt,
+                seenMs: seenMs,
+                bootCount: bootCount,
+                bootMs: bootMs,
+                submittedAt: submittedAt,
+                status: status,
+                bundle: bundle,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String attemptId,
+                required String courseId,
+                required String noteCode,
+                required String release,
+                required String mode,
+                required bool demo,
+                required DateTime startedAt,
+                required DateTime endAt,
+                required int seenMs,
+                Value<int?> bootCount = const Value.absent(),
+                Value<int?> bootMs = const Value.absent(),
+                Value<DateTime?> submittedAt = const Value.absent(),
+                required String status,
+                required String bundle,
+                Value<int> rowid = const Value.absent(),
+              }) => ExamSessionsCompanion.insert(
+                attemptId: attemptId,
+                courseId: courseId,
+                noteCode: noteCode,
+                release: release,
+                mode: mode,
+                demo: demo,
+                startedAt: startedAt,
+                endAt: endAt,
+                seenMs: seenMs,
+                bootCount: bootCount,
+                bootMs: bootMs,
+                submittedAt: submittedAt,
+                status: status,
+                bundle: bundle,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) =>
+                    (e.readTable<$ExamSessionsTable, StoredExam>(table), $$ExamSessionsTableReferences(db, table, e)),
+              )
+              .toList(),
+          prefetchHooksCallback: ({examAnswersRefs = false, attemptResultsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (examAnswersRefs) db.examAnswers, if (attemptResultsRefs) db.attemptResults],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (examAnswersRefs)
+                    await $_getPrefetchedDataByColumns<StoredExam, $ExamSessionsTable, StoredAnswer, $ExamAnswersTable>(
+                      currentTable: table,
+                      referencedTable: $$ExamSessionsTableReferences._examAnswersRefsTable(db),
+                      managerFromTypedResult: (p0) => $$ExamSessionsTableReferences(db, table, p0).examAnswersRefs,
+                      currentColumn: 'attempt_id',
+                      referencedColumn: 'attempt_id',
+                      typedResults: items,
+                    ),
+                  if (attemptResultsRefs)
+                    await $_getPrefetchedDataByColumns<
+                      StoredExam,
+                      $ExamSessionsTable,
+                      StoredResult,
+                      $AttemptResultsTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$ExamSessionsTableReferences._attemptResultsRefsTable(db),
+                      managerFromTypedResult: (p0) => $$ExamSessionsTableReferences(db, table, p0).attemptResultsRefs,
+                      currentColumn: 'attempt_id',
+                      referencedColumn: 'attempt_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ExamSessionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ExamSessionsTable,
+      StoredExam,
+      $$ExamSessionsTableFilterComposer,
+      $$ExamSessionsTableOrderingComposer,
+      $$ExamSessionsTableAnnotationComposer,
+      $$ExamSessionsTableCreateCompanionBuilder,
+      $$ExamSessionsTableUpdateCompanionBuilder,
+      (StoredExam, $$ExamSessionsTableReferences),
+      StoredExam,
+      PrefetchHooks Function({bool examAnswersRefs, bool attemptResultsRefs})
+    >;
+typedef $$ExamAnswersTableCreateCompanionBuilder = ExamAnswersCompanion Function({
+  required String attemptId,
+  required String questionId,
+  Value<String?> choice,
+  required bool flagged,
+  required DateTime updatedAt,
+  Value<int> rowid,
+});
+typedef $$ExamAnswersTableUpdateCompanionBuilder = ExamAnswersCompanion Function({
+  Value<String> attemptId,
+  Value<String> questionId,
+  Value<String?> choice,
+  Value<bool> flagged,
+  Value<DateTime> updatedAt,
+  Value<int> rowid,
+});
+
+final class $$ExamAnswersTableReferences extends BaseReferences<_$AppDatabase, $ExamAnswersTable, StoredAnswer> {
+  $$ExamAnswersTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $ExamSessionsTable _attemptIdTable(_$AppDatabase db) =>
+      db.examSessions.createAlias('exam_answers__attempt_id__exam_sessions__attempt_id');
+
+  $$ExamSessionsTableProcessedTableManager get attemptId {
+    final $_column = $_itemColumn<String>('attempt_id')!;
+
+    final manager = $$ExamSessionsTableTableManager(
+      $_db,
+      $_db.examSessions,
+    ).filter((f) => f.attemptId.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_attemptIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$ExamAnswersTableFilterComposer extends Composer<_$AppDatabase, $ExamAnswersTable> {
+  $$ExamAnswersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get questionId =>
+      $composableBuilder(column: $table.questionId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get choice =>
+      $composableBuilder(column: $table.choice, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get flagged =>
+      $composableBuilder(column: $table.flagged, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+
+  $$ExamSessionsTableFilterComposer get attemptId {
+    final $$ExamSessionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.attemptId,
+      referencedTable: $db.examSessions,
+      getReferencedColumn: (t) => t.attemptId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$ExamSessionsTableFilterComposer(
+            $db: $db,
+            $table: $db.examSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ExamAnswersTableOrderingComposer extends Composer<_$AppDatabase, $ExamAnswersTable> {
+  $$ExamAnswersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get questionId =>
+      $composableBuilder(column: $table.questionId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get choice =>
+      $composableBuilder(column: $table.choice, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get flagged =>
+      $composableBuilder(column: $table.flagged, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+
+  $$ExamSessionsTableOrderingComposer get attemptId {
+    final $$ExamSessionsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.attemptId,
+      referencedTable: $db.examSessions,
+      getReferencedColumn: (t) => t.attemptId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$ExamSessionsTableOrderingComposer(
+            $db: $db,
+            $table: $db.examSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ExamAnswersTableAnnotationComposer extends Composer<_$AppDatabase, $ExamAnswersTable> {
+  $$ExamAnswersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get questionId => $composableBuilder(column: $table.questionId, builder: (column) => column);
+
+  GeneratedColumn<String> get choice => $composableBuilder(column: $table.choice, builder: (column) => column);
+
+  GeneratedColumn<bool> get flagged => $composableBuilder(column: $table.flagged, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt => $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$ExamSessionsTableAnnotationComposer get attemptId {
+    final $$ExamSessionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.attemptId,
+      referencedTable: $db.examSessions,
+      getReferencedColumn: (t) => t.attemptId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$ExamSessionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.examSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ExamAnswersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ExamAnswersTable,
+          StoredAnswer,
+          $$ExamAnswersTableFilterComposer,
+          $$ExamAnswersTableOrderingComposer,
+          $$ExamAnswersTableAnnotationComposer,
+          $$ExamAnswersTableCreateCompanionBuilder,
+          $$ExamAnswersTableUpdateCompanionBuilder,
+          (StoredAnswer, $$ExamAnswersTableReferences),
+          StoredAnswer,
+          PrefetchHooks Function({bool attemptId})
+        > {
+  $$ExamAnswersTableTableManager(_$AppDatabase db, $ExamAnswersTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$ExamAnswersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$ExamAnswersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$ExamAnswersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> attemptId = const Value.absent(),
+                Value<String> questionId = const Value.absent(),
+                Value<String?> choice = const Value.absent(),
+                Value<bool> flagged = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ExamAnswersCompanion(
+                attemptId: attemptId,
+                questionId: questionId,
+                choice: choice,
+                flagged: flagged,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String attemptId,
+                required String questionId,
+                Value<String?> choice = const Value.absent(),
+                required bool flagged,
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => ExamAnswersCompanion.insert(
+                attemptId: attemptId,
+                questionId: questionId,
+                choice: choice,
+                flagged: flagged,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) =>
+                    (e.readTable<$ExamAnswersTable, StoredAnswer>(table), $$ExamAnswersTableReferences(db, table, e)),
+              )
+              .toList(),
+          prefetchHooksCallback: ({attemptId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (attemptId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.attemptId,
+                        referencedTable: $$ExamAnswersTableReferences._attemptIdTable(db),
+                        referencedColumn: $$ExamAnswersTableReferences._attemptIdTable(db).attemptId,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ExamAnswersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ExamAnswersTable,
+      StoredAnswer,
+      $$ExamAnswersTableFilterComposer,
+      $$ExamAnswersTableOrderingComposer,
+      $$ExamAnswersTableAnnotationComposer,
+      $$ExamAnswersTableCreateCompanionBuilder,
+      $$ExamAnswersTableUpdateCompanionBuilder,
+      (StoredAnswer, $$ExamAnswersTableReferences),
+      StoredAnswer,
+      PrefetchHooks Function({bool attemptId})
+    >;
+typedef $$AttemptResultsTableCreateCompanionBuilder = AttemptResultsCompanion Function({
+  required String attemptId,
+  required String resultJson,
+  required String source,
+  Value<int> rowid,
+});
+typedef $$AttemptResultsTableUpdateCompanionBuilder = AttemptResultsCompanion Function({
+  Value<String> attemptId,
+  Value<String> resultJson,
+  Value<String> source,
+  Value<int> rowid,
+});
+
+final class $$AttemptResultsTableReferences extends BaseReferences<_$AppDatabase, $AttemptResultsTable, StoredResult> {
+  $$AttemptResultsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $ExamSessionsTable _attemptIdTable(_$AppDatabase db) =>
+      db.examSessions.createAlias('attempt_results__attempt_id__exam_sessions__attempt_id');
+
+  $$ExamSessionsTableProcessedTableManager get attemptId {
+    final $_column = $_itemColumn<String>('attempt_id')!;
+
+    final manager = $$ExamSessionsTableTableManager(
+      $_db,
+      $_db.examSessions,
+    ).filter((f) => f.attemptId.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_attemptIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$AttemptResultsTableFilterComposer extends Composer<_$AppDatabase, $AttemptResultsTable> {
+  $$AttemptResultsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get resultJson =>
+      $composableBuilder(column: $table.resultJson, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => ColumnFilters(column));
+
+  $$ExamSessionsTableFilterComposer get attemptId {
+    final $$ExamSessionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.attemptId,
+      referencedTable: $db.examSessions,
+      getReferencedColumn: (t) => t.attemptId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$ExamSessionsTableFilterComposer(
+            $db: $db,
+            $table: $db.examSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AttemptResultsTableOrderingComposer extends Composer<_$AppDatabase, $AttemptResultsTable> {
+  $$AttemptResultsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get resultJson =>
+      $composableBuilder(column: $table.resultJson, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => ColumnOrderings(column));
+
+  $$ExamSessionsTableOrderingComposer get attemptId {
+    final $$ExamSessionsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.attemptId,
+      referencedTable: $db.examSessions,
+      getReferencedColumn: (t) => t.attemptId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$ExamSessionsTableOrderingComposer(
+            $db: $db,
+            $table: $db.examSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AttemptResultsTableAnnotationComposer extends Composer<_$AppDatabase, $AttemptResultsTable> {
+  $$AttemptResultsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get resultJson => $composableBuilder(column: $table.resultJson, builder: (column) => column);
+
+  GeneratedColumn<String> get source => $composableBuilder(column: $table.source, builder: (column) => column);
+
+  $$ExamSessionsTableAnnotationComposer get attemptId {
+    final $$ExamSessionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.attemptId,
+      referencedTable: $db.examSessions,
+      getReferencedColumn: (t) => t.attemptId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$ExamSessionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.examSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AttemptResultsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AttemptResultsTable,
+          StoredResult,
+          $$AttemptResultsTableFilterComposer,
+          $$AttemptResultsTableOrderingComposer,
+          $$AttemptResultsTableAnnotationComposer,
+          $$AttemptResultsTableCreateCompanionBuilder,
+          $$AttemptResultsTableUpdateCompanionBuilder,
+          (StoredResult, $$AttemptResultsTableReferences),
+          StoredResult,
+          PrefetchHooks Function({bool attemptId})
+        > {
+  $$AttemptResultsTableTableManager(_$AppDatabase db, $AttemptResultsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$AttemptResultsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$AttemptResultsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$AttemptResultsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> attemptId = const Value.absent(),
+            Value<String> resultJson = const Value.absent(),
+            Value<String> source = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) => AttemptResultsCompanion(attemptId: attemptId, resultJson: resultJson, source: source, rowid: rowid),
+          createCompanionCallback:
+              ({
+                required String attemptId,
+                required String resultJson,
+                required String source,
+                Value<int> rowid = const Value.absent(),
+              }) => AttemptResultsCompanion.insert(
+                attemptId: attemptId,
+                resultJson: resultJson,
+                source: source,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AttemptResultsTable, StoredResult>(table),
+                  $$AttemptResultsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({attemptId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (attemptId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.attemptId,
+                        referencedTable: $$AttemptResultsTableReferences._attemptIdTable(db),
+                        referencedColumn: $$AttemptResultsTableReferences._attemptIdTable(db).attemptId,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$AttemptResultsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AttemptResultsTable,
+      StoredResult,
+      $$AttemptResultsTableFilterComposer,
+      $$AttemptResultsTableOrderingComposer,
+      $$AttemptResultsTableAnnotationComposer,
+      $$AttemptResultsTableCreateCompanionBuilder,
+      $$AttemptResultsTableUpdateCompanionBuilder,
+      (StoredResult, $$AttemptResultsTableReferences),
+      StoredResult,
+      PrefetchHooks Function({bool attemptId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -1133,4 +3331,7 @@ class $AppDatabaseManager {
   $$BundlesTableTableManager get bundles => $$BundlesTableTableManager(_db, _db.bundles);
   $$CatalogCacheTableTableManager get catalogCache => $$CatalogCacheTableTableManager(_db, _db.catalogCache);
   $$PreferencesTableTableManager get preferences => $$PreferencesTableTableManager(_db, _db.preferences);
+  $$ExamSessionsTableTableManager get examSessions => $$ExamSessionsTableTableManager(_db, _db.examSessions);
+  $$ExamAnswersTableTableManager get examAnswers => $$ExamAnswersTableTableManager(_db, _db.examAnswers);
+  $$AttemptResultsTableTableManager get attemptResults => $$AttemptResultsTableTableManager(_db, _db.attemptResults);
 }

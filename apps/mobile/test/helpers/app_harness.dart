@@ -1,3 +1,5 @@
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,6 +9,7 @@ import 'package:studyroom_course/core/api/campus365_api.dart';
 import 'package:studyroom_course/core/auth/private_data.dart';
 import 'package:studyroom_course/core/auth/token_store.dart';
 import 'package:studyroom_course/core/config/app_config.dart';
+import 'package:studyroom_course/core/db/app_database.dart';
 import 'package:studyroom_course/core/db/target_store.dart';
 import 'package:studyroom_course/features/course_home/data/course_home_data.dart';
 import 'package:studyroom_course/features/papers/data/papers_repository.dart';
@@ -20,6 +23,14 @@ class FixedLocale extends AppLocale {
 
   @override
   Locale? build() => _locale;
+}
+
+/// An empty on-device database in memory, closed when the test ends (the real one needs the phone's file system).
+AppDatabase memoryDatabase() {
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+  final db = AppDatabase(NativeDatabase.memory());
+  addTearDown(db.close);
+  return db;
 }
 
 const testConfig = AppConfig(courseApiBase: 'http://course.test', c365ApiBase: 'https://c365.test', demoMode: true);
@@ -52,6 +63,7 @@ Future<void> pumpApp(
         campus365ApiProvider.overrideWithValue(api ?? FakeCampus365Api()),
         tokenStoreProvider.overrideWithValue(tokens ?? MemoryTokenStore(token)),
         appConfigProvider.overrideWithValue(config),
+        appDatabaseProvider.overrideWithValue(memoryDatabase()),
         if (privateData != null) privateDataProvider.overrideWithValue(privateData),
         targetStoreProvider.overrideWithValue(target ?? MemoryTargetStore('DU-A-bn')),
         papersRepositoryProvider.overrideWithValue(papers ?? FakePapersRepository()),
@@ -77,6 +89,7 @@ Future<void> pumpAppNoSettle(
         campus365ApiProvider.overrideWithValue(api),
         tokenStoreProvider.overrideWithValue(tokens),
         appConfigProvider.overrideWithValue(testConfig),
+        appDatabaseProvider.overrideWithValue(memoryDatabase()),
         targetStoreProvider.overrideWithValue(MemoryTargetStore('DU-A-bn')),
         papersRepositoryProvider.overrideWithValue(FakePapersRepository()),
       ],

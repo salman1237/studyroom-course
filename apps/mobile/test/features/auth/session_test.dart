@@ -1,6 +1,8 @@
 // F030: launch check via /auth/me with one refresh, sign in, demo, sign out (FR-1.1–FR-1.4). Fakes only.
 import 'dart:async';
 
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studyroom_course/core/api/campus365_api.dart';
@@ -8,8 +10,11 @@ import 'package:studyroom_course/core/auth/private_data.dart';
 import 'package:studyroom_course/core/auth/session.dart';
 import 'package:studyroom_course/core/auth/token_store.dart';
 import 'package:studyroom_course/core/config/app_config.dart';
+import 'package:studyroom_course/core/db/app_database.dart';
+import 'package:studyroom_course/core/db/exam_store.dart';
 
 import '../../helpers/auth_fakes.dart';
+import '../../helpers/exam_fakes.dart';
 
 const demoConfig = AppConfig(courseApiBase: 'http://course.test', c365ApiBase: 'https://c365.test', demoMode: true);
 
@@ -32,10 +37,17 @@ void main() {
     return c;
   }
 
+  late AppDatabase db;
+  late ExamStore exams;
+
   setUp(() {
     api = FakeCampus365Api();
     tokens = MemoryTokenStore();
+    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+    db = AppDatabase(NativeDatabase.memory());
+    exams = ExamStore(db);
   });
+  tearDown(() => db.close());
 
   group('launch check (FR-1.3)', () {
     test('no stored token: signed out, nothing called', () async {
@@ -217,8 +229,45 @@ void main() {
     test('the real PrivateData wipe clears the token and the chosen target', () async {
       tokens.token = 'test-token';
       final target = MemoryTargetStore('DU-A-bn');
-      await PrivateData(tokens, target).wipe();
+      await PrivateData(tokens, target, exams).wipe();
       expect((tokens.token, target.courseId), (null, null));
+    });
+
+    test('the wipe also removes every exam, answer and result on the phone (F037)', () async {
+      final t0 = DateTime.utc(2026, 12, 23, 9);
+      await exams.create(
+        ExamSessionsCompanion.insert(
+          attemptId: 'a1',
+          courseId: 'DU-A-bn',
+          noteCode: 'TEST_2025-26',
+          release: 'v1-test',
+          mode: 'mock',
+          demo: false,
+          startedAt: t0,
+          endAt: t0.add(const Duration(minutes: 45)),
+          seenMs: 0,
+          status: 'running',
+          bundle: paperText(),
+        ),
+      );
+      await exams.saveAnswer(
+        attemptId: 'a1',
+        questionId: 'q1',
+        choice: 'A',
+        flagged: true,
+        at: t0,
+        seen: Duration.zero,
+        boot: null,
+      );
+      await exams.submit(attemptId: 'a1', submittedAt: t0, seen: Duration.zero, resultJson: '{}');
+      var cleared = 0;
+      final sub = exams.cleared.listen((_) => cleared++);
+      addTearDown(sub.cancel);
+      await PrivateData(tokens, MemoryTargetStore('DU-A-bn'), exams).wipe();
+      expect(await db.select(db.examSessions).get(), isEmpty);
+      expect(await db.select(db.examAnswers).get(), isEmpty);
+      expect(await db.select(db.attemptResults).get(), isEmpty);
+      expect(cleared, 1);
     });
 
     test('one part failing to clear: the others are still cleared, then the failure is thrown', () async {
@@ -226,25 +275,25 @@ void main() {
         ..token = 'test-token'
         ..failClear = true;
       final target = MemoryTargetStore('DU-A-bn');
-      await expectLater(PrivateData(tokens, target).wipe(), throwsA(isA<Exception>()));
+      await expectLater(PrivateData(tokens, target, exams).wipe(), throwsA(isA<Exception>()));
       expect(target.courseId, isNull);
       tokens.failClear = false;
       target
         ..courseId = 'DU-A-bn'
         ..failClear = true;
-      await expectLater(PrivateData(tokens, target).wipe(), throwsA(isA<Exception>()));
+      await expectLater(PrivateData(tokens, target, exams).wipe(), throwsA(isA<Exception>()));
       expect(tokens.token, isNull);
     });
 
     test('forgetTarget clears only the target, and a failed clear is not an error', () async {
       tokens.token = 'test-token';
       final target = MemoryTargetStore('DU-A-bn');
-      await PrivateData(tokens, target).forgetTarget();
+      await PrivateData(tokens, target, exams).forgetTarget();
       expect((tokens.token, target.courseId), ('test-token', null));
       target
         ..courseId = 'DU-A-bn'
         ..failClear = true;
-      await PrivateData(tokens, target).forgetTarget(); // completes
+      await PrivateData(tokens, target, exams).forgetTarget(); // completes
       expect(target.clears, 2);
     });
 

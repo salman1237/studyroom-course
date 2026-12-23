@@ -1,0 +1,104 @@
+// F037: reading a bundle for the exam (the grading mapping of D-029).
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:studyroom_course/domain/grading.dart';
+import 'package:studyroom_course/features/exam/domain/exam_paper.dart';
+
+import '../../helpers/exam_fakes.dart';
+
+void main() {
+  final rules = GradingRules.fromJson(
+    jsonDecode(File('assets/grading/rules.json').readAsStringSync()) as Map<String, Object?>,
+  );
+
+  group('the real demo bundles', () {
+    final files = Directory('assets/demo').listSync().whereType<File>().where((f) => f.path.endsWith('.json')).toList()
+      ..sort((a, b) => a.path.compareTo(b.path));
+
+    test('there are four', () => expect(files, hasLength(4)));
+
+    for (final f in files) {
+      test('${f.uri.pathSegments.last}: every question read as the bundle says, and gradable', () {
+        final text = f.readAsStringSync();
+        final json = jsonDecode(text) as Map<String, Object?>;
+        final items = (json['questions']! as List).cast<Map<String, Object?>>();
+        final paper = ExamPaper.parse(text)..checkGradable(rules);
+        expect((paper.noteCode, paper.release, paper.language), (json['note_code'], json['release'], json['language']));
+        expect(paper.durationMin, json['duration_min']);
+        expect(paper.negativeMarking.format(2), (json['negative_marking']! as num).toStringAsFixed(2));
+        expect(paper.questions, hasLength(items.length));
+        for (var i = 0; i < items.length; i++) {
+          final q = paper.questions[i];
+          final j = items[i];
+          expect((q.id, q.num, q.subject, q.answer, q.held), (j['id'], j['num'], j['subject'], j['answer'], j['held']));
+          expect(q.bonus, j['bonus_reason'] != null);
+          expect(q.json, j);
+        }
+      });
+    }
+
+    test('DU_A_2025-26 has 6 held questions and −0.25', () {
+      final paper = ExamPaper.parse(File('assets/demo/DU_A_2025-26@v2-2026-12-13.json').readAsStringSync());
+      expect(paper.questions.where((q) => q.held), hasLength(6));
+      expect(paper.negativeMarking.format(2), '0.25');
+      expect(paper.durationMin, 45);
+    });
+  });
+
+  group('refused', () {
+    void refuses(String text, String why) =>
+        expect(() => ExamPaper.parse(text), throwsA(isA<ExamPaperError>()), reason: why);
+
+    Map<String, Object?> base() => jsonDecode(paperText()) as Map<String, Object?>;
+    String edit(void Function(Map<String, Object?> j) change) {
+      final j = base();
+      change(j);
+      return jsonEncode(j);
+    }
+
+    String editQ(void Function(Map<String, Object?> q) change) =>
+        edit((j) => change((j['questions']! as List).first as Map<String, Object?>));
+
+    test('not JSON, not an object', () {
+      refuses('{', 'not JSON');
+      refuses('[]', 'not an object');
+    });
+
+    test('paper fields', () {
+      refuses(edit((j) => j.remove('note_code')), 'note_code');
+      refuses(edit((j) => j['release'] = ''), 'release');
+      refuses(edit((j) => j['language'] = 'fr'), 'language');
+      refuses(edit((j) => j['duration_min'] = 0), 'duration 0');
+      refuses(edit((j) => j['duration_min'] = '45'), 'duration as text');
+      refuses(edit((j) => j['questions'] = []), 'no questions');
+      refuses(edit((j) => j['negative_marking'] = -0.25), 'negative marking below 0');
+      refuses(edit((j) => j['negative_marking'] = '0.25'), 'negative marking as text');
+      refuses(edit((j) => j['negative_marking'] = 1e-7), 'a number with no plain decimal text');
+    });
+
+    test('question fields', () {
+      refuses(editQ((q) => q['id'] = 7), 'id');
+      refuses(editQ((q) => q['num'] = '1'), 'num');
+      refuses(editQ((q) => q['subject'] = ''), 'subject');
+      refuses(editQ((q) => q.remove('held')), 'held missing');
+      refuses(editQ((q) => q['answer'] = 'E'), 'answer outside A-D');
+      refuses(editQ((q) => (q['options']! as Map).remove('D')), 'an option missing');
+      refuses(
+        paperText(questions: [('q1', 'physics', 'A', false, false), ('q1', 'math', 'B', false, false)]),
+        'the same id twice',
+      );
+    });
+
+    test('a scorable question without a key, or marks finer than the rules, cannot be graded', () {
+      final noKey = ExamPaper.parse(paperText(questions: [('q1', 'physics', null, false, false)]));
+      expect(() => noKey.checkGradable(rules), throwsA(isA<ExamPaperError>()));
+      final fine = ExamPaper.parse(paperText(negativeMarking: 0.125));
+      expect(() => fine.checkGradable(rules), throwsA(isA<ExamPaperError>()));
+      ExamPaper.parse(paperText(questions: [('q1', 'physics', null, true, false)])).checkGradable(rules); // held
+      ExamPaper.parse(paperText(questions: [('q1', 'physics', null, false, true)])).checkGradable(rules); // bonus
+      ExamPaper.parse(paperText(negativeMarking: 0)).checkGradable(rules);
+    });
+  });
+}

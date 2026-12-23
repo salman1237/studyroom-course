@@ -38,14 +38,15 @@ rolled-back transaction, fixture `db_session`) and `course_test_migrations` (emp
 | `bundles` | `note_code` PK, `release`, `etag`, `json` text, `downloaded_at` | public content; survives sign-out; one row per set, so a new release replaces the old answer keys (F032) |
 | `preferences` | `key` PK, `value` text | plain preferences (F031: `targetCourseId`); never a token, uid or answer; the target is cleared at sign-out |
 | `catalog_cache` | `key` PK (`courses`, `course:<course_id>`), `json` text, `fetched_at` | the last course list and course details from course-service, so the papers list opens offline; public content, survives sign-out (F032) |
-| `exam_sessions` | `attempt_id` PK, `note_code`, `release`, `mode`, `started_at`, `end_at`, `submitted_at` null, `status` (`running`/`submitted`/`synced`) | one running mock at a time |
-| `exam_answers` | `attempt_id`, `question_id`, `choice` null, `flagged`, `updated_at` | written on every tap |
-| `attempt_results` | `attempt_id` PK, `result_json`, `source` (`local`/`server`) | |
+| `exam_sessions` | `attempt_id` PK (UUID v4), `course_id`, `note_code`, `release`, `mode`, `demo`, `started_at`, `end_at`, `seen_ms`, `boot_count` null, `boot_ms` null, `submitted_at` null, `status` (`running`/`submitted`/`synced`), `bundle` text | one running mock at a time (partial unique index `one_running_exam`); `seen_ms` = largest elapsed time read, `boot_count`/`boot_ms` = Android's boot clock read with it (D-035); `bundle` = the paper exactly as started, so a new release in `bundles` never changes a running or unsynced attempt (F037) |
+| `exam_answers` | `attempt_id` FK (cascade), `question_id`, `choice` null, `flagged`, `updated_at`; PK (`attempt_id`, `question_id`) | written on every tap, before the screen changes (F037) |
+| `attempt_results` | `attempt_id` PK FK (cascade), `result_json`, `source` (`local`/`server`) | the phone's grading at submit (F037); no row for an exam the phone could not grade (handed in ungraded); the server's replaces it (F039) |
 | `sync_queue` | `id`, `kind` (`attempt`), `attempt_id`, `tries`, `next_try_at`, `last_error_code` | exponential backoff; no PII in errors |
 | `question_stats` | `question_id`, `note_code`, `subject_id`, `last_outcome`, `right_count`, `seen_count` | drives drills and coverage |
 | `study_minutes` | `date` (local), `minutes` | counted only while an exam/practice screen is in the foreground |
 
 Secure storage (not drift): `c365_access_token`, `c365_user_uid`. Plain preferences: language, theme, chosen target, demo flag.
 Sign-out wipes secure storage and every table except `bundles` and `catalog_cache` (Rule B6). The drift database is
-`lib/core/db/app_database.dart` (schema version 1 at F032, 2 at F031 with `preferences`; later features add their tables with a migration step,
+`lib/core/db/app_database.dart` (schema version 1 at F032, 2 at F031 with `preferences`, 3 at F037 with the exam tables and
+`PRAGMA foreign_keys = ON`, 4 with the boot clock columns; later features add their tables with a migration step,
 tested by opening a file written at the previous version).

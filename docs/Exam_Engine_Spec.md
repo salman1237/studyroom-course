@@ -47,6 +47,14 @@ For each question `q` with the student's choice `c` (`null` = blank):
 - If the app was killed and reopened after `end_at`: submit immediately with the saved answers.
 - Device clock changes: use monotonic elapsed time while the app runs; on resume, if the wall clock moved backward,
   keep the larger elapsed value (never give extra time).
+- As built (F037, D-035, `lib/domain/timer.dart`): elapsed never goes down and is saved with the exam on every tick
+  and tap, together with Android's boot clock (time since start-up, counting deep sleep, untouched by clock changes).
+  With a boot clock reading from the same boot, elapsed = saved + boot clock since (across a kill and through sleep)
+  and the wall clock is not read, so moving the clock either way changes nothing. After a phone restart, or without a
+  boot clock, the wall clock counts the time away (the limits are Open_Questions Q-19). Times are whole seconds in
+  UTC (`started_at` truncated: on the wall-clock fallback an exam can end up to 1 s early, never late).
+- `submitted_at` = `started_at` + min(elapsed, duration), so it is never before `started_at` and never after `end_at`
+  (answers stop at the end time; a phone reopened days later still sends a valid attempt).
 - `time_taken_seconds = min(submitted_at, end_at) − started_at`.
 
 ## 4. Answer state

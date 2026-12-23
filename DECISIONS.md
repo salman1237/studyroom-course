@@ -500,3 +500,50 @@ bundles carry inline SVG, null answers and null explanations.** (F014)
   `numeric(4,2)` already do), so no screen shows a raw or rounded mark (content review).
 - On a stored list offline, a paper not on the phone says it needs internet, not "Downloads when you open it".
 - Rows are not tappable yet: opening a paper is F038's start sheet.
+
+**D-035 (2026-12-23) Exam controller and timer (F037).**
+- Timer (`lib/domain/timer.dart`, pure Dart): elapsed never goes down and is saved with the exam (`seen_ms`) on every
+  tick (1 s) and tap, with Android's boot clock read at that moment (`boot_count`, `boot_ms`: `SystemClock.
+  elapsedRealtime()` and `Settings.Global.BOOT_COUNT` over the `studyroom/boot_clock` channel in `MainActivity.kt`; no
+  dependency). With a boot reading from the same boot, elapsed = the saved value + the boot clock since, and the wall
+  clock is not read: moving the clock back or forward, with the app running, asleep or killed, changes nothing
+  (review: a Dart stopwatch restarts with the process and stops in deep sleep, so the first build gave time back to
+  a student who killed the app and set the clock back). Within a run the stopwatch also counts, so time moves on
+  between boot readings. After a restart, or without a boot clock (iOS for now), the wall clock − `started_at` counts
+  the time away and the saved value stands; those limits are Open_Questions Q-19 (ASSUMED). This keeps Exam_Engine_
+  Spec §3's "monotonic while the app runs" (a forward time correction no longer shortens an exam on Android).
+- Times are whole seconds in UTC (`started_at` truncated at start), so what drift saves reads back identical.
+  `submitted_at` = `started_at` + min(elapsed, duration): never before `started_at` (F020 refuses that for good) and
+  never past `end_at`, so a phone reopened more than 7 days later still sends an attempt course-service accepts.
+- `ExamController` (`features/exam/data/exam_controller.dart`, a kept-alive `AsyncNotifier`): `build` reopens the
+  phone's running exam with its answers, flags and end time, and submits it at once if the end time has passed (if
+  that write fails, the exam stays open and the next tick submits it); `start` saves the session (end time, boot
+  reading, the paper's bundle text) before the state shows question 1; `choose` (tap the chosen option again →
+  blank), `toggleFlag`, `tick` and `submit` write to drift first, then change the state (tests inject a failing store
+  and check nothing is shown). All changes run one after the other (two quick taps choose, then clear). A tap after
+  the end time is not saved: it submits the exam. One running exam per phone: checked in the transaction and by a
+  partial unique index declared on the table (`@TableIndex.sql`).
+- The paper is pinned: `exam_sessions.bundle` keeps the bundle text the exam started with (D-030 carry-over), so a new
+  release replacing `bundles` never changes a running or unsynced attempt. `ExamPaper.parse` reads it with the D-029
+  mapping (`bonus = bonus_reason != null`, negative marking from the number's shortest decimal text) into read-only
+  question maps, and `start` refuses a paper the engine can't grade.
+- An exam the phone can no longer run (an update changed the rules or the parser since it started) is handed in
+  **ungraded**: status submitted with its saved answers and no `attempt_results` row, so course-service grades it
+  (F039). It is never left running, which would block every new mock until sign-out (content and code review). The
+  same holds when the shipped rules file can't be read (a broken build; the rules providers no longer retry). If the
+  ungraded hand-in write itself fails, the next launch tries again; a failed graded reopen submit is retried by the
+  next tick.
+- Submit grades on the phone (Dart engine, shipped rules; one `rulesFileProvider` now feeds both the grading and the
+  readiness rules) and stores the session as submitted plus `attempt_results` (`source = local`: the golden-shape
+  result, outcomes, `time_taken_seconds`, `time_up`) in one transaction; an exam is submitted once. The sync queue and
+  server result are F039. Sessions record `course_id` and `demo` (a demo attempt is never to be sent to course-service).
+- Sign-out wipes the three tables (`PrivateData`, Rule B6) and the store's `cleared` event drops the exam held in
+  memory; a tap or tick still in flight writes nothing (every write checks the exam is still running; tested at the
+  controller with the wipe at several delays).
+- Attempt ids are UUID v4 from `Random.secure`. Schema 3 (exam tables) and 4 (boot clock columns): the first build
+  of this feature reached the test phone at 3, so 4 is a real upgrade step, tested from a version 3 file.
+- Device check: `integration_test/exam_kill_test.dart`, three launches with real `am force-stop` kills (a 1-minute copy
+  of DU_B_2025-26): the boot clock is read and saved on Android; same attempt, answers, flag and end time after the
+  kill; submitted at the end time when reopened after it (2.00 / 3.4 %, matching the key). The demo build was
+  installed over the schema-2 app and later over schema 3: both upgrades ran, the target picker, Papers (BN) and
+  Course home open, leaving the demo (the wipe) runs, no errors.
