@@ -33,15 +33,40 @@ class CatalogCache extends Table {
   Set<Column<Object>> get primaryKey => {key};
 }
 
-@DriftDatabase(tables: [Bundles, CatalogCache])
+/// Small settings by key (Data_Model §2 "plain preferences"): the chosen target (F031). Never a token, a uid or an
+/// answer (Rule B3). Keys are the [Preference] names.
+@DataClassName('StoredPreference')
+class Preferences extends Table {
+  TextColumn get key => text()();
+  TextColumn get value => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {key};
+}
+
+enum Preference {
+  /// The course id the student chose (`DU-A-bn`); cleared at sign-out.
+  targetCourseId,
+}
+
+@DriftDatabase(tables: [Bundles, CatalogCache, Preferences])
 class AppDatabase extends _$AppDatabase {
   /// Tests open `NativeDatabase.memory()`.
   AppDatabase(super.executor);
 
   AppDatabase.onDevice() : super(driftDatabase(name: 'studyroom'));
 
+  /// 1: bundles, catalog_cache (F032). 2: preferences (F031).
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) => m.createAll(),
+    onUpgrade: (m, from, to) async {
+      if (from < 2) await m.createTable(preferences);
+    },
+  );
 
   Future<StoredBundle?> bundle(String noteCode) =>
       (select(bundles)..where((b) => b.noteCode.equals(noteCode))).getSingleOrNull();
@@ -70,6 +95,14 @@ class AppDatabase extends _$AppDatabase {
       into(catalogCache).insertOnConflictUpdate(CatalogCacheCompanion.insert(key: key, json: json, fetchedAt: at));
 
   Future<void> forget(String key) => (delete(catalogCache)..where((c) => c.key.equals(key))).go();
+
+  Future<String?> preference(Preference key) async =>
+      (await (select(preferences)..where((p) => p.key.equals(key.name))).getSingleOrNull())?.value;
+
+  Future<void> setPreference(Preference key, String value) =>
+      into(preferences).insertOnConflictUpdate(PreferencesCompanion.insert(key: key.name, value: value));
+
+  Future<void> clearPreference(Preference key) => (delete(preferences)..where((p) => p.key.equals(key.name))).go();
 }
 
 final appDatabaseProvider = Provider<AppDatabase>((ref) {

@@ -7,6 +7,7 @@ import '../../../core/api/campus365_api.dart';
 import '../../../core/auth/session.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/widgets/notice.dart';
 
 /// Sign in with a Campus365 account (FR-1.1), or "Try the demo" when DEMO_MODE is on (FR-1.2).
 /// The email and password are kept only in the text fields and the one login request: never stored or logged.
@@ -96,7 +97,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                       Text(l10n.signInSubtitle, style: theme.textTheme.bodyLarge, textAlign: TextAlign.center),
                       const SizedBox(height: AppSpacing.xl),
                       if (message != null) ...[
-                        _Notice(message: message, isError: _failure != null),
+                        Notice(message: message, isError: _failure != null),
                         const SizedBox(height: AppSpacing.lg),
                       ],
                       TextFormField(
@@ -172,39 +173,6 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 ),
               ),
             ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// An error (icon + words, Rule E5) or an information line, read out by screen readers when it appears.
-class _Notice extends StatelessWidget {
-  const _Notice({required this.message, required this.isError});
-
-  final String message;
-  final bool isError;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final background = isError ? scheme.errorContainer : scheme.secondaryContainer;
-    final foreground = isError ? scheme.onErrorContainer : scheme.onSecondaryContainer;
-    return Semantics(
-      liveRegion: true,
-      child: DecoratedBox(
-        decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(AppRadius.sm)),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Row(
-            children: [
-              Icon(isError ? Icons.error_outline : Icons.info_outline, color: foreground),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Text(message, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: foreground)),
-              ),
-            ],
           ),
         ),
       ),

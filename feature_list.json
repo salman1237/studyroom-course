@@ -446,7 +446,15 @@
         "F030",
         "F032"
       ],
-      "state": "not_started"
+      "state": "passing",
+      "started_at": "2026-12-23T14:17:58",
+      "evidence": {
+        "verified_at": "2026-12-23T15:16:28",
+        "command": "cd apps/mobile && flutter test test/features/onboarding",
+        "commit": "942c870",
+        "dirty": true,
+        "full_check": true
+      }
     },
     {
       "id": "F032",

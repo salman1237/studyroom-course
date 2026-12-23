@@ -151,6 +151,7 @@ void main() {
       expect(c.read(sessionProvider).value, isA<SignedIn>().having((s) => s.user?.uid, 'uid', testUid));
       expect(tokens.token, 'test-token');
       expect(api.calls, ['login', 'me test-token']);
+      expect(privateData.targetForgets, 1); // a choice left from the demo isn't this student's
     });
 
     test(
@@ -174,6 +175,7 @@ void main() {
           );
           expect(c.read(sessionProvider).value, isA<SignedOut>());
           expect(tokens.token, isNull);
+          expect(privateData.targetForgets, 0); // a failed sign-in keeps the phone as it was
           expect(api.calls.where((c) => c == 'login'), hasLength(1)); // never retried
         }
       },
@@ -212,10 +214,38 @@ void main() {
       expect(tokens.token, isNull);
     });
 
-    test('the real PrivateData wipe clears the token', () async {
+    test('the real PrivateData wipe clears the token and the chosen target', () async {
       tokens.token = 'test-token';
-      await PrivateData(tokens).wipe();
+      final target = MemoryTargetStore('DU-A-bn');
+      await PrivateData(tokens, target).wipe();
+      expect((tokens.token, target.courseId), (null, null));
+    });
+
+    test('one part failing to clear: the others are still cleared, then the failure is thrown', () async {
+      tokens
+        ..token = 'test-token'
+        ..failClear = true;
+      final target = MemoryTargetStore('DU-A-bn');
+      await expectLater(PrivateData(tokens, target).wipe(), throwsA(isA<Exception>()));
+      expect(target.courseId, isNull);
+      tokens.failClear = false;
+      target
+        ..courseId = 'DU-A-bn'
+        ..failClear = true;
+      await expectLater(PrivateData(tokens, target).wipe(), throwsA(isA<Exception>()));
       expect(tokens.token, isNull);
+    });
+
+    test('forgetTarget clears only the target, and a failed clear is not an error', () async {
+      tokens.token = 'test-token';
+      final target = MemoryTargetStore('DU-A-bn');
+      await PrivateData(tokens, target).forgetTarget();
+      expect((tokens.token, target.courseId), ('test-token', null));
+      target
+        ..courseId = 'DU-A-bn'
+        ..failClear = true;
+      await PrivateData(tokens, target).forgetTarget(); // completes
+      expect(target.clears, 2);
     });
 
     test('a failing wipe still ends the session and reaches the caller', () async {

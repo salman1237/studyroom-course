@@ -36,6 +36,7 @@ rolled-back transaction, fixture `db_session`) and `course_test_migrations` (emp
 | Table | Columns | Notes |
 |---|---|---|
 | `bundles` | `note_code` PK, `release`, `etag`, `json` text, `downloaded_at` | public content; survives sign-out; one row per set, so a new release replaces the old answer keys (F032) |
+| `preferences` | `key` PK, `value` text | plain preferences (F031: `targetCourseId`); never a token, uid or answer; the target is cleared at sign-out |
 | `catalog_cache` | `key` PK (`courses`, `course:<course_id>`), `json` text, `fetched_at` | the last course list and course details from course-service, so the papers list opens offline; public content, survives sign-out (F032) |
 | `exam_sessions` | `attempt_id` PK, `note_code`, `release`, `mode`, `started_at`, `end_at`, `submitted_at` null, `status` (`running`/`submitted`/`synced`) | one running mock at a time |
 | `exam_answers` | `attempt_id`, `question_id`, `choice` null, `flagged`, `updated_at` | written on every tap |
@@ -46,4 +47,5 @@ rolled-back transaction, fixture `db_session`) and `course_test_migrations` (emp
 
 Secure storage (not drift): `c365_access_token`, `c365_user_uid`. Plain preferences: language, theme, chosen target, demo flag.
 Sign-out wipes secure storage and every table except `bundles` and `catalog_cache` (Rule B6). The drift database is
-`lib/core/db/app_database.dart` (schema version 1 at F032; later features add their tables with a migration step).
+`lib/core/db/app_database.dart` (schema version 1 at F032, 2 at F031 with `preferences`; later features add their tables with a migration step,
+tested by opening a file written at the previous version).

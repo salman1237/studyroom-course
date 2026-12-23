@@ -119,6 +119,8 @@ class SessionController extends AsyncNotifier<Session> {
     final token = await _api.login(email: email, password: password);
     final user = await _api.me(token);
     if (_stale(generation)) return; // signed out (or in again) meanwhile
+    await ref.read(privateDataProvider).forgetTarget();
+    if (_stale(generation)) return;
     await _tokens.write(token);
     state = AsyncData(SignedIn(user: user));
   }

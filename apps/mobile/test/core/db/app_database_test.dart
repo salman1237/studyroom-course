@@ -57,4 +57,45 @@ void main() {
     addTearDown(again.close);
     expect((await again.bundle('DU_B_2025-26'))!.json, '{"q": 1}');
   });
+
+  test('preferences: set, replace, clear', () async {
+    expect(await db.preference(Preference.targetCourseId), isNull);
+    await db.setPreference(Preference.targetCourseId, 'DU-A-bn');
+    await db.setPreference(Preference.targetCourseId, 'DU-A-en');
+    expect(await db.preference(Preference.targetCourseId), 'DU-A-en');
+    expect(await db.select(db.preferences).get(), hasLength(1));
+    await db.clearPreference(Preference.targetCourseId);
+    expect(await db.preference(Preference.targetCourseId), isNull);
+  });
+
+  test('a version 1 database (F032) is upgraded in place: stored bundles stay, preferences work', () async {
+    final dir = await Directory.systemTemp.createTemp('studyroom_db_v1');
+    addTearDown(() => dir.delete(recursive: true));
+    final file = File('${dir.path}/studyroom.sqlite');
+    // The schema version 1 shipped (F032), written as drift wrote it, with one stored bundle.
+    final v1 = AppDatabase(
+      NativeDatabase(
+        file,
+        setup: (raw) {
+          if (raw.userVersion != 0) return;
+          raw.execute(
+            'CREATE TABLE bundles (note_code TEXT NOT NULL, release TEXT NOT NULL, etag TEXT NULL, '
+            'json TEXT NOT NULL, downloaded_at INTEGER NOT NULL, PRIMARY KEY (note_code))',
+          );
+          raw.execute(
+            'CREATE TABLE catalog_cache (key TEXT NOT NULL, json TEXT NOT NULL, fetched_at INTEGER NOT NULL, '
+            'PRIMARY KEY (key))',
+          );
+          raw.execute("INSERT INTO bundles VALUES ('DU_B_2025-26', 'v1', '\"v1:abc\"', '{\"q\": 1}', 1798000000)");
+          raw.userVersion = 1;
+        },
+      ),
+    );
+    addTearDown(v1.close);
+    expect((await v1.bundle('DU_B_2025-26'))!.json, '{"q": 1}');
+    await v1.setPreference(Preference.targetCourseId, 'DU-A-bn');
+    expect(await v1.preference(Preference.targetCourseId), 'DU-A-bn');
+    final version = await v1.customSelect('PRAGMA user_version').getSingle();
+    expect(version.data.values.single, 2);
+  });
 }

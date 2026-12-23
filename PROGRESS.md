@@ -5,10 +5,37 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **D demo** (P0 complete). P1 (full app) is **locked** until the client approves the demo.
-- Features: 22 / 54 passing (P0 7, D 29, P1 18). Active: none. Blocked: none. **Phase P0 complete.**
+- Features: 23 / 54 passing (P0 7, D 29, P1 18). Active: none. Blocked: none. **Phase P0 complete.**
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
+0. F031 passing (D-031): `/target` picker (university → unit → version only when both exist), `TargetController` +
+   drift `preferences` table (schema v2, migration from v1), router sends a session without a target to the picker,
+   sign-out wipes the choice (PrivateData clears every part, then throws the first failure), `Notice` moved to
+   `core/widgets`. 27 tests in `test/features/onboarding` (grouping/sort/empty courses dropped; controller: per
+   session, signed out never reads, unreadable → none, save before show, wiped → next student has none; redirect
+   table; screen EN+BN: first run → picker without bottom bar, DU → Unit A → English → Course home, one-version unit
+   chosen directly, back button and system back step up, demo asks too with badge, Bangla digits, loading/offline
+   with and without a stored list/general error/empty/save failure, text scale 2.0, change later with the current
+   one marked, a change opened from another page returns there, one back button, a slow save writes once with the
+   choices disabled, a demo choice is forgotten at a form sign-in) + wipe, forgetTarget and migration tests. 211 app
+   tests (JSON reporter). 14 mutations, all caught (one after making the signed-out
+   guard observable). Found while testing and fixed: at 2× text the offline notice squeezed the list (now one
+   scrolling list); replacing a target re-routed and rebuilt the pushed picker (the router now refreshes only when a
+   target appears/disappears/loads, and the picker navigates with the router taken before saving).
+   device check: TMRV07P5G / Android 16 (BS88823AA14C0601334): installed, no integration_test change, EN+BN checked on
+   the real demo assets (Try the demo → picker with Demo badge → DU → Unit A/B with counts → versions with course
+   titles → system back steps up → Bangla version → Course home; force-stop + relaunch + Try the demo → straight to
+   Course home (saved in drift); Leave the demo → choice wiped → picker again; Bangla: headings, A/B ইউনিট, ১টি/২টি
+   digits, ইংরেজি ভার্সন → কোর্স হোম), no crash, app log clean. Not checkable on the phone: the signed-in picker
+   (course-service isn't reachable through the tunnel; the offline/error states are widget-tested).
+   Code review PASS; its should-fixes applied: one back button (app bar back steps up from step 2; its tooltip is
+   Material's `backButtonTooltip`, the label `BackButtonIcon` announces, so the `back` key was dropped), subtitle in
+   ARB (`targetChoiceSubtitle`), a sign-in from the form forgets a leftover target (D-031), Q-16 (university names,
+   BN unit letters), tests for the return path and the slow save (the reviewer's 4 surviving mutations now caught;
+   "router taken before saving" is defensive, as the narrower refresh already prevents the rebuild). Re-checked on
+   the phone EN+BN: one back button ("Back" / "ফিরে যান") steps up, subtitles "Bangla version · 1 past paper" /
+   "বাংলা ভার্সন · ১টি বিগত প্রশ্নপত্র", Bangla flow → কোর্স হোম, no crash; phone restored.
 0. F032 passing (D-030): `lib/core/api/course_api.dart`, `lib/core/db/app_database.dart` (drift: `bundles`,
    `catalog_cache`), `lib/features/papers/data/` (catalog models, Remote and Demo repositories, provider by session),
    `scripts/sync_assets.py` now ships `content/catalog/demo_sets.json` as `assets/catalog/`. 44 tests in
@@ -156,6 +183,8 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 - Q-04 (study-room leaderboard timeframes and shape) before F043.
 
 ## Noticed (out of scope for the active feature)
+- F035 Course home must handle a saved target that is no longer in the course list (a withdrawn course, or a demo
+  target after the real catalogue changes): today it counts as chosen, with no tick in the picker (F031 review).
 - Progress tests (F021) import the attempts tests' fixtures under a file-level `noqa: F401, F811`; moving the shared
   fixtures to `tests/modules/conftest.py` would end the coupling. No test covers a mock longer than 180 minutes (all
   demo papers are 45): add one if a longer paper is imported.
@@ -202,6 +231,8 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 - `content/catalog/subjects.json` labels and `content/catalog/demo_sets.json` course titles (drafted 2026-12-23).
 - `apps/mobile/lib/l10n/app_bn.arb` (F030): sign-in screen, validation and error messages, Try the demo, Demo badge,
   sign out confirmation (27 strings, keys `launchChecking` … `cancel`, `signInServerBusy`, `signOutIncomplete`).
+- `apps/mobile/lib/l10n/app_bn.arb` (F031): target picker (18 strings, keys `targetTitle` … `targetSaveFailed`,
+  `tryAgain`, `targetChoiceSubtitle`). Check especially "{code} ইউনিট" with a Latin letter (A ইউনিট) vs ক/খ ইউনিট, and "ভার্সন".
 
 ## Known issues
 - Physical phone (2026-12-23): TMRV07P5G, Android 16 (API 36), arm64, id `BS88823AA14C0601334`. It is plugged into the

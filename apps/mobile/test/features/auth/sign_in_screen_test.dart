@@ -93,11 +93,13 @@ void main() {
       expect(find.text('আপনার পাসওয়ার্ড লিখুন।'), findsOneWidget);
     });
 
-    testWidgets('signing in goes to Course home and stores the token; no Demo badge', (tester) async {
+    testWidgets('signing in stores the token and asks for the target (a fresh sign-in chooses); no Demo badge', (
+      tester,
+    ) async {
       await pumpSignedOut(tester);
       await fillIn(tester, email: '  $testEmail ');
       await tapText(tester, 'Sign in');
-      expect(appBar('Course home'), findsOneWidget);
+      expect(appBar('Choose your target'), findsOneWidget);
       expect(tokens.token, 'test-token');
       expect(api.calls, ['login', 'me test-token']);
       expect(api.logins, [(testEmail, testPassword)]); // the email is trimmed; the password is sent as typed
@@ -118,7 +120,7 @@ void main() {
       login.complete('test-token');
       await tester.pumpAndSettle();
       expect(api.calls.where((c) => c == 'login'), hasLength(1));
-      expect(appBar('Course home'), findsOneWidget);
+      expect(appBar('Choose your target'), findsOneWidget);
     });
 
     for (final (error, en, bn) in const [

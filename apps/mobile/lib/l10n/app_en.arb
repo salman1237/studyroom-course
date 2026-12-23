@@ -151,5 +151,97 @@
   "signOutIncomplete": "You're signed out, but some data couldn't be removed from this phone. Please sign in and out again.",
   "@signOutIncomplete": {
     "description": "Sign out ended the session but the wipe failed."
+  },
+  "targetTitle": "Choose your target",
+  "@targetTitle": {
+    "description": "Target picker screen title (FR-2.1)."
+  },
+  "targetChooseUniversity": "Which university are you preparing for?",
+  "@targetChooseUniversity": {
+    "description": "Step 1 heading."
+  },
+  "targetChooseUnit": "Which unit?",
+  "@targetChooseUnit": {
+    "description": "Step 2 heading."
+  },
+  "targetChooseVersion": "Which version?",
+  "@targetChooseVersion": {
+    "description": "Step 3 heading: Bangla or English version of the unit."
+  },
+  "targetUnit": "Unit {code}",
+  "@targetUnit": {
+    "description": "A unit by its code, e.g. Unit A.",
+    "placeholders": {
+      "code": {
+        "type": "String",
+        "example": "A"
+      }
+    }
+  },
+  "targetVersionBn": "Bangla version",
+  "@targetVersionBn": {
+    "description": "The Bangla-medium version of a unit."
+  },
+  "targetVersionEn": "English version",
+  "@targetVersionEn": {
+    "description": "The English-medium version of a unit."
+  },
+  "targetBothVersions": "Bangla and English versions",
+  "@targetBothVersions": {
+    "description": "Unit subtitle when both versions exist."
+  },
+  "targetPaperCount": "{count, plural, one{{count} past paper} other{{count} past papers}}",
+  "@targetPaperCount": {
+    "description": "Number of past papers in a course.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "targetCurrent": "Current target",
+  "@targetCurrent": {
+    "description": "Semantics label for the currently chosen target's check mark."
+  },
+  "targetLoading": "Loading targets",
+  "@targetLoading": {
+    "description": "Semantics label while the list loads."
+  },
+  "targetOffline": "You're offline. This is the list saved on this phone.",
+  "@targetOffline": {
+    "description": "Banner when the stored course list is shown."
+  },
+  "targetLoadFailedOffline": "Can't load the targets without internet. Connect and try again.",
+  "@targetLoadFailedOffline": {
+    "description": "Error when offline and nothing is stored."
+  },
+  "targetLoadFailed": "The targets couldn't be loaded. Please try again.",
+  "@targetLoadFailed": {
+    "description": "Generic load error."
+  },
+  "targetNone": "No targets are available yet.",
+  "@targetNone": {
+    "description": "Empty state: no course has past papers."
+  },
+  "targetSaveFailed": "Your choice couldn't be saved. Please try again.",
+  "@targetSaveFailed": {
+    "description": "Snack bar when saving the target fails."
+  },
+  "tryAgain": "Try again",
+  "@tryAgain": {
+    "description": "Generic retry button."
+  },
+  "targetChoiceSubtitle": "{label} · {papers}",
+  "@targetChoiceSubtitle": {
+    "description": "Second line of a target choice: a version or course title, then the paper count.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "papers": {
+        "type": "String"
+      }
+    }
   }
 }

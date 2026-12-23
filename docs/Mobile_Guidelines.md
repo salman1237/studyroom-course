@@ -49,7 +49,8 @@ Bottom navigation: **Home · Papers · Practice · Progress**. Exam, result and 
 - Every screen shown while signed in or in demo mode uses `core/widgets/app_top_bar.dart` (`AppTopBar`), which carries
   the Demo badge (FR-1.2). Exam/result/review screens too.
 - Session and redirects: `core/auth/session.dart`, `app/router.dart` (D-028). The sign-in form commits autofill only on
-  success.
+  success. A session without a chosen target is sent to `/target` (`features/onboarding`, D-031); the router refreshes
+  only when a target appears, disappears or is being read, never when one replaces another.
 
 ## 4. State
 - Riverpod v3: `Notifier` / `AsyncNotifier`; repositories exposed as providers; override them in tests.

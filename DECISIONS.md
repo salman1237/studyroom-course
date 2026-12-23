@@ -419,3 +419,23 @@ bundles carry inline SVG, null answers and null explanations.** (F014)
   synced) and check `bundle.release == session.release` on resume, grading (F039) and review (F040). **F036** —
   `papersRepositoryProvider` is the remote one while the session loads: screens `watch` it. The demo's
   `academicYear` is the printed label (`2025–26`); never show or match on it.
+
+**D-031 (2026-12-23) Choosing a target (F031).**
+- The target is a course id (`DU-A-bn`) in a drift `preferences` table (schema v2; v1 databases are migrated in place,
+  tested). No new package: Data_Model's "plain preferences" are drift rows. It is cleared at sign-out with the other
+  private data (Rule B6); leaving the demo clears it too. A sign-in from the form also forgets it first
+  (`PrivateData.forgetTarget`, best effort): a demo choice survives killing the app, and a token refused at launch keeps
+  the target (D-028), so either could otherwise carry into the next sign-in. The cost: a student whose token expired
+  chooses again. Relaunching keeps the target.
+- `TargetController` re-reads the store whenever the session changes and is null while signed out (it never reads
+  then). An unreadable store reads as "not chosen". `choose` saves first and shows the choice only after the save.
+- Redirect order: session first (launch check → sign-in), then the target: still reading → wait; none → `/target`;
+  chosen → sign-in/launch go home and `/target` stays open (changing it from Settings, F044).
+- The picker groups `courses()` (course-service, its stored copy offline, or the demo assets) by university and unit,
+  drops courses without sets, puts Bangla before English, and shows the version step only when both exist. Labels:
+  the university code (as the catalogue has no university name; Q-16), "Unit {code}", the version, then the course
+  title and paper count (`targetChoiceSubtitle`, so word order is in the ARB). Bangla digits come from the plural's
+  `decimalPattern` format. From step 2 the app bar's back steps up a step (as system back does), so there is one back
+  button; a change returns to the page the picker was opened from (Settings, F044), else Course home.
+- `PrivateData.wipe` clears every part even if one fails, then throws the first failure (the sign-out message D-028).
+

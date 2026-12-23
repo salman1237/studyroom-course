@@ -7,8 +7,11 @@ import 'package:studyroom_course/core/api/campus365_api.dart';
 import 'package:studyroom_course/core/auth/private_data.dart';
 import 'package:studyroom_course/core/auth/token_store.dart';
 import 'package:studyroom_course/core/config/app_config.dart';
+import 'package:studyroom_course/core/db/target_store.dart';
+import 'package:studyroom_course/features/papers/data/papers_repository.dart';
 
 import 'auth_fakes.dart';
+import 'papers_fakes.dart';
 
 class FixedLocale extends AppLocale {
   FixedLocale(this._locale);
@@ -20,8 +23,9 @@ class FixedLocale extends AppLocale {
 
 const testConfig = AppConfig(courseApiBase: 'http://course.test', c365ApiBase: 'https://c365.test', demoMode: true);
 
-/// The whole app (router, session, theme) with fake Campus365 and token storage. A stored `test-token` (the
-/// default) signs in at launch; `token: null` starts at the sign-in screen.
+/// The whole app (router, session, theme) with fake Campus365, token and target storage. A stored `test-token` (the
+/// default) signs in at launch; `token: null` starts at the sign-in screen. A chosen target `DU-A-bn` (the default)
+/// opens Course home; `target: MemoryTargetStore()` starts at the target picker. [papers] replaces the course list.
 Future<void> pumpApp(
   WidgetTester tester, {
   Locale? locale = const Locale('en'),
@@ -31,6 +35,9 @@ Future<void> pumpApp(
   MemoryTokenStore? tokens,
   AppConfig config = testConfig,
   SpyPrivateData? privateData,
+  MemoryTargetStore? target,
+  PapersRepository? papers,
+  bool settle = true,
 }) async {
   tester.platformDispatcher.textScaleFactorTestValue = textScale;
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
@@ -42,11 +49,13 @@ Future<void> pumpApp(
         tokenStoreProvider.overrideWithValue(tokens ?? MemoryTokenStore(token)),
         appConfigProvider.overrideWithValue(config),
         if (privateData != null) privateDataProvider.overrideWithValue(privateData),
+        targetStoreProvider.overrideWithValue(target ?? MemoryTargetStore('DU-A-bn')),
+        papersRepositoryProvider.overrideWithValue(papers ?? FakePapersRepository()),
       ],
       child: const App(),
     ),
   );
-  await tester.pumpAndSettle();
+  if (settle) await tester.pumpAndSettle();
 }
 
 /// Like [pumpApp] but stops after the first frame, for screens shown while something is pending.
@@ -62,6 +71,8 @@ Future<void> pumpAppNoSettle(
         campus365ApiProvider.overrideWithValue(api),
         tokenStoreProvider.overrideWithValue(tokens),
         appConfigProvider.overrideWithValue(testConfig),
+        targetStoreProvider.overrideWithValue(MemoryTargetStore('DU-A-bn')),
+        papersRepositoryProvider.overrideWithValue(FakePapersRepository()),
       ],
       child: const App(),
     ),

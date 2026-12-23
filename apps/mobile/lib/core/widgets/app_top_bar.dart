@@ -7,10 +7,13 @@ import 'demo_badge.dart';
 
 /// The app bar every signed-in or demo screen uses, so the Demo badge is on every screen in demo mode (FR-1.2).
 class AppTopBar extends ConsumerWidget implements PreferredSizeWidget {
-  const AppTopBar({required this.title, this.actions = const [], super.key});
+  const AppTopBar({required this.title, this.actions = const [], this.leading, super.key});
 
   final String title;
   final List<Widget> actions;
+
+  /// Replaces the automatic back button (e.g. a back that steps up inside the screen).
+  final Widget? leading;
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
@@ -19,6 +22,7 @@ class AppTopBar extends ConsumerWidget implements PreferredSizeWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final guest = ref.watch(sessionProvider).value is GuestSession;
     return AppBar(
+      leading: leading,
       title: Text(title, overflow: TextOverflow.ellipsis),
       actions: [
         if (guest)

@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:studyroom_course/core/api/campus365_api.dart';
 import 'package:studyroom_course/core/auth/private_data.dart';
 import 'package:studyroom_course/core/auth/token_store.dart';
+import 'package:studyroom_course/core/db/target_store.dart';
 
 /// Synthetic values only (Campus365_Integration §7): never a real token or account.
 const testUid = '00000000-0000-4000-8000-000000000001';
@@ -42,7 +45,11 @@ class SpyPrivateData implements PrivateData {
 
   final MemoryTokenStore tokens;
   int wipes = 0;
+  int targetForgets = 0;
   bool fail = false;
+
+  @override
+  Future<void> forgetTarget() async => targetForgets++;
 
   @override
   Future<void> wipe() async {
@@ -90,5 +97,43 @@ class FakeCampus365Api implements Campus365Api {
   Future<void> logout(String token) {
     calls.add('logout $token');
     return onLogout();
+  }
+}
+
+/// The chosen target in memory (F031). `DU-A-bn` is a made-up choice for tests that need one.
+class MemoryTargetStore implements TargetStore {
+  MemoryTargetStore([this.courseId]);
+
+  String? courseId;
+  bool failRead = false;
+  bool failWrite = false;
+  bool failClear = false;
+  int writes = 0;
+  int reads = 0;
+  int clears = 0;
+
+  /// When set, a write waits for it (a slow save).
+  Completer<void>? holdWrite;
+
+  @override
+  Future<String?> read() async {
+    reads++;
+    if (failRead) throw Exception('unreadable');
+    return courseId;
+  }
+
+  @override
+  Future<void> write(String courseId) async {
+    writes++;
+    await holdWrite?.future;
+    if (failWrite) throw Exception('unwritable');
+    this.courseId = courseId;
+  }
+
+  @override
+  Future<void> clear() async {
+    clears++;
+    if (failClear) throw Exception('uncleared');
+    courseId = null;
   }
 }
