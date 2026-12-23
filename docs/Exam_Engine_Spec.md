@@ -1,0 +1,82 @@
+# Exam Engine Spec
+
+**Read when:** touching the timer, OMR, grading, held/bonus questions, results or readiness.
+Numbers live in `content/grading/rules.json`; test vectors in `content/grading/golden_cases.json`.
+Both engines (Python `app/domain/grading.py`, Dart `lib/domain/grading.dart`) must pass every golden case.
+
+## 1. Modes
+| Mode | Timed | Scored | Shows answers | Phase |
+|---|---|---|---|---|
+| `mock` (past paper) | yes, set's `duration_min` | yes, with negative marking | after submit | D |
+| `practice` (instant explanation) | no | no mark, accuracy only | after each answer | D |
+| `drill` (subject drill) | no | accuracy only | after each answer | D |
+| `ranked_mock` | yes | server only | after submit; answers withheld | P1 |
+
+## 2. Marking (mock)
+For each question `q` with the student's choice `c` (`null` = blank):
+
+| Case | Mark |
+|---|---|
+| `q.held == true` | not scored: 0, excluded from `scored_total` (held wins over bonus) |
+| `q.bonus_reason` set | `+1` whatever `c` is (blank included) |
+| `c == null` | `0` |
+| `c == q.answer` | `+1` |
+| `c != q.answer` | `−negative_marking` (from the bundle) |
+
+- `scored_total = count(questions where not held)`
+- `mark = Σ marks`, rounded to 2 decimals **only for display**; store the exact value as a decimal string
+  (e.g. `"61.75"`) to avoid float drift between Dart and Python.
+- `percent = max(0, mark / scored_total × 100)`, rounded half-up to 1 decimal. If `scored_total == 0`: percent `0`.
+- Counts reported: `right`, `wrong`, `blank`, `bonus`, `held`. `right + wrong + blank + held == total` (bonus questions are
+  counted in right/wrong/blank by the student's choice and also in `bonus`).
+- **Per subject:** the same formulas over that subject's questions.
+
+## 3. Timer
+- On start: `end_at = now_utc + duration_min`. Save `started_at` and `end_at` before showing question 1.
+- Remaining time = `end_at − now_utc`, recomputed every second from the clock (never a decrementing counter).
+- At ≤ 0: auto-submit with the saved answers; the result says "Time's up".
+- If the app was killed and reopened after `end_at`: submit immediately with the saved answers.
+- Device clock changes: use monotonic elapsed time while the app runs; on resume, if the wall clock moved backward,
+  keep the larger elapsed value (never give extra time).
+- `time_taken_seconds = min(submitted_at, end_at) − started_at`.
+
+## 4. Answer state
+- Tap an option → it's chosen (saved at once). Tap the chosen option again → cleared (blank).
+- Flag is independent of the answer.
+- An answer to a `held` question can be given (the student doesn't know it's held during a mock) but is never scored. The
+  "Under review" badge is shown only in review.
+
+## 5. Results and comparison
+- Result screen data = the grading output + time taken + the previous attempt of the same `note_code` (any release).
+- If the release changed since the previous attempt, show "Updated paper" next to the comparison.
+- The server result replaces the local one when it arrives; if `mark` differs, show the server value without alarm and
+  log `grade_mismatch` (non-PII).
+
+## 6. Readiness (estimate, 0–100)
+Per target (course), from the student's own attempts:
+- `A` = mean percent of the **last 3 mocks** in this course (0 if none).
+- `C` = coverage: share of the course's non-held questions answered correctly at least once (0–100).
+- `S` = consistency: `min(100, minutes studied in the last 7 days / 300 × 100)` (300 min/week = 100).
+- `readiness = round(0.6·A + 0.3·C + 0.1·S)`.
+- Show "—" (not 0) until the first mock is submitted. Always labelled "estimate".
+- Weights live in `content/grading/rules.json` (`readiness`), with golden cases.
+
+## 7. Practice / drill selection
+- Pool: non-held questions from the target's downloaded sets matching the subject.
+- Order: never answered → previously wrong → previously right (random within each group, with a seeded RNG in tests).
+- Show the correct answer and explanation right after each answer; record per-question outcomes for coverage and accuracy.
+
+## 8. Golden cases (must include)
+1. All right → mark = total, percent 100.
+2. All wrong with 0.25 → mark = −0.25·total, percent clamped to 0.
+3. All blank → 0.
+4. Mixed with JU 0.2 negative marking.
+5. One held question answered correctly → excluded from the mark and from `scored_total`.
+6. A bonus question left blank → +1.
+7. Every question held → `scored_total` 0, percent 0, no division error.
+8. Per-subject breakdown sums to the total.
+9. Readiness with no mocks → null; with 1, 2 and 3+ mocks.
+10. Decimal output: 61.75 stays `"61.75"` in both engines.
+11. Percent 12.25 rounds half-up to 12.3 (floats or banker's rounding give 12.2).
+12. A question both held and bonus is held (not scored).
+13. A bonus question answered wrongly gives +1 and is counted as wrong and as bonus.

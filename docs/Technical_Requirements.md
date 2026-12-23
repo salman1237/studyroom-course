@@ -1,0 +1,69 @@
+# Technical Requirements
+
+**Read when:** adding a dependency, tool, environment variable, port or service.
+Ask the human before adding anything not listed here (Rule G6). Check each package's current docs for the
+version in the lock file before using an API.
+
+## 1. Runtimes and tools
+| Tool | Version | Notes |
+|---|---|---|
+| Python | 3.12 | backend, pinned in `apps/backend/.python-version` |
+| uv | latest | dependency manager; `uv.lock` is committed |
+| PostgreSQL | 16 | via `infra/docker-compose.yml` |
+| Docker + Compose | v2 | local infra and smoke tests |
+| Flutter | **pin at F005** | Run `flutter --version` on the build VM, record the exact version in DECISIONS.md and `apps/mobile/README.md`, and set `environment: flutter:` in `pubspec.yaml` (CI reads it). Check whether that version imports Material from `package:flutter/material.dart` or a separate package before writing widgets. |
+| Git Bash | any | Windows: scripts are bash; `feature.py` finds Git Bash automatically |
+| Python (harness) | 3.10+ | `scripts/*.py` are stdlib only |
+
+**Flutter is optional on a machine that doesn't build the app.** `init.sh` and `verify.sh` skip the mobile steps with
+a SKIP line when `flutter` isn't on PATH. The build VM must have Flutter, the Android SDK and an emulator or device.
+
+## 2. Backend packages (course-service)
+| Need | Package |
+|---|---|
+| Web framework | `fastapi`, `uvicorn[standard]` |
+| Settings | `pydantic-settings` |
+| DB | `sqlalchemy[asyncio]` 2.x, `asyncpg`, `alembic` |
+| HTTP client (Campus365, importer) | `httpx` |
+| HTML parsing (importer) | `selectolax` or `beautifulsoup4` + `lxml`: choose one in F012 and record it |
+| MathML → LaTeX | decide in F013 by a short spike: an XSLT (`mmltex`) through `lxml`, or a maintained Python converter. Record the choice, the licence and failure handling in DECISIONS.md |
+| Logging | `structlog` |
+| Tests | `pytest`, `pytest-asyncio`, `respx` (mock Campus365), `httpx` test client |
+| Quality | `ruff`, `mypy` (strict) |
+
+## 3. Mobile packages
+| Need | Package |
+|---|---|
+| State | `flutter_riverpod` (v3: `Notifier`/`AsyncNotifier`, not `StateNotifier`) |
+| Navigation | `go_router` |
+| HTTP | `dio` |
+| Local DB (exam state, attempts queue, bundles) | `drift` (+ `drift_dev`, `build_runner`) |
+| Secure token storage | `flutter_secure_storage` |
+| Maths | `flutter_math_fork` |
+| HTML subset (bold, sub/sup, line breaks, tables) | `flutter_widget_from_html_core`, or a small custom renderer; decide in F034 |
+| SVG diagrams | `flutter_svg` |
+| l10n | `flutter_localizations`, `intl`, ARB files with `flutter gen-l10n` |
+| Tests | `flutter_test`, `integration_test`, `mocktail` |
+
+## 4. Environment variables (course-service)
+Names only; values live in `.env` (not committed). Defaults in `.env.example` are for local dev.
+| Name | Example | Meaning |
+|---|---|---|
+| `APP_ENV` | `local` | local / ci / staging / production |
+| `DATABASE_URL` | `postgresql+asyncpg://course:course@localhost:5433/course` | async DSN |
+| `C365_API_BASE` | `https://betapi.campus365.app` | Campus365 API base URL (beta for the demo) |
+| `C365_ME_CACHE_SECONDS` | `60` | TTL for token validation cache |
+| `C365_TIMEOUT_SECONDS` | `10` | outbound HTTP timeout |
+| `PUBLICATIONS_BASE` | `https://publications.campus365.pro` | question bank base URL (importer only) |
+| `CORS_ORIGINS` | `` | empty for mobile-only |
+| `LOG_LEVEL` | `INFO` | |
+
+Mobile build-time config uses `--dart-define`: `COURSE_API_BASE`, `C365_API_BASE`, `DEMO_MODE` (true/false).
+Never commit a `.env` or a `--dart-define` file with real values.
+
+## 5. Checks
+| App | Static | Unit |
+|---|---|---|
+| backend | `ruff check`, `ruff format --check`, `mypy --strict app` | `pytest -q` |
+| mobile | `flutter analyze`, `dart format --set-exit-if-changed lib test` | `flutter test` |
+| harness | `feature.py validate`, `check_l10n.py`, `check_bundles.py`, `check_grading.py` | n/a |

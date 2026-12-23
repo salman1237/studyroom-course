@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+*.png binary
+*.jpg binary
+*.ttf binary
+*.otf binary
+# recorded external inputs: keep exact bytes
+content/fixtures/publications/** -text
+packages/campus365-openapi/** -text

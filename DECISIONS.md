@@ -1,0 +1,45 @@
+# DECISIONS
+
+Append-only. One entry per decision a future session must not re-litigate. Newest at the bottom.
+Format: **D-nnn (date) Title**: decision. *Why:* … *Revisit if:* …
+
+**D-001 (2026-12-23) Demo first, gated full app.** Phase D builds a working demo; P1 is locked in `feature_list.json`
+(`gates.P1`) until a human runs `feature.py gate P1 --by <name>` after the client approves. Agents can't open it
+(permission deny + hook). *Why:* the client decides on the full app after seeing the demo. *Revisit if:* the client
+asks for a different milestone.
+
+**D-002 (2026-12-23) Microservice: course-service + Flutter app; Campus365 owns identity.** course-service (FastAPI,
+PostgreSQL) owns course content, attempts, grading and progress. Users are Campus365 users: the app signs in against
+Campus365 and course-service validates the same bearer token via `GET /api/v1/auth/me` (cached 60 s). No passwords and
+no user accounts in course-service. *Why:* one account for students; no duplicate identity system. *Revisit if:* the
+Campus365 team offers service-to-service auth or token introspection.
+
+**D-003 (2026-12-23) Read-only Campus365 integration in phase D.** Only login, refresh, me, logout, study-room
+leaderboard and health. No XP sync, study-library writes or CampusMate until P1 (Q-02, Q-08, Q-09). *Why:* there is no
+documented way for an external service to award XP, and writes to a real platform need agreement.
+
+**D-004 (2026-12-23) Import, don't proxy, the question bank.** An importer CLI pulls sets from
+publications.campus365.pro (catalogue JSON + the `EXAM` object in each offline exam page) into versioned, immutable
+bundles. *Why:* offline use, stable releases for grading history, no runtime dependency on the publications site.
+
+**D-005 (2026-12-23) One grading source, two engines.** `content/grading/rules.json` + `golden_cases.json` drive Python
+(server, source of truth) and Dart (instant offline result). Decimal strings, half-up rounding, held before bonus.
+*Why:* students see a mark immediately offline, and the server mark must agree.
+
+**D-006 (2026-12-23) No Redis or queue in phase D.** Token validation uses an in-process TTL cache. *Revisit if:*
+course-service runs more than one instance (P1).
+
+**D-007 (2026-12-23) Demo bundles include answers.** Phase D bundles ship answers and explanations so the demo works
+offline (Q-06). P1 adds ranked mocks with server-only answers.
+
+**D-008 (2026-12-23) Ports.** course-service 8100, Postgres host port 5433, so it can run next to other local projects.
+
+**D-009 (2026-12-23) Subject lookups are NFC-normalised.** The same Bangla word arrives in different Unicode forms
+(`য়` U+09DF vs `য` + `়`). Lookup keys are normalised; question content is stored exactly as received.
+
+**D-010 (2026-12-23) Flutter version pinned on the build VM.** This harness was written on a machine without Flutter.
+F005 records the exact `flutter --version` and pins it in `pubspec.yaml` (`environment.flutter`), which CI reads. Agents
+must check the installed SDK's docs instead of assuming APIs (e.g. where Material is imported from).
+
+**D-011 (2026-12-23) Private repository.** The question bank is the client's content and demo bundles are committed, so
+the repo stays private. Making it public needs the client's written OK.

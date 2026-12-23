@@ -1,0 +1,2132 @@
+{
+ "schema": "studyroom.grading.golden/1",
+ "$note": "Shared test vectors for app/domain/grading.py and lib/domain/grading.dart. Validated by scripts/check_grading.py. Change only through the grading-rules skill.",
+ "grading": [
+  {
+   "id": "G01_all_right",
+   "description": "Every answer right",
+   "input": {
+    "negative_marking": "0.25",
+    "questions": [
+     {
+      "id": "q01",
+      "subject": "physics",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q02",
+      "subject": "physics",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q03",
+      "subject": "physics",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q04",
+      "subject": "physics",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     }
+    ],
+    "answers": {
+     "q01": "A",
+     "q02": "A",
+     "q03": "A",
+     "q04": "A"
+    }
+   },
+   "expected": {
+    "mark": "4.00",
+    "percent": "100.0",
+    "scored_total": 4,
+    "counts": {
+     "right": 4,
+     "wrong": 0,
+     "blank": 0,
+     "bonus": 0,
+     "held": 0
+    },
+    "by_subject": {
+     "physics": {
+      "mark": "4.00",
+      "percent": "100.0",
+      "right": 4,
+      "wrong": 0,
+      "blank": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "G02_all_wrong_clamped",
+   "description": "Every answer wrong with 0.25 negative marking; percent clamps to 0",
+   "input": {
+    "negative_marking": "0.25",
+    "questions": [
+     {
+      "id": "q01",
+      "subject": "physics",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q02",
+      "subject": "physics",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q03",
+      "subject": "physics",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q04",
+      "subject": "physics",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     }
+    ],
+    "answers": {
+     "q01": "B",
+     "q02": "B",
+     "q03": "B",
+     "q04": "B"
+    }
+   },
+   "expected": {
+    "mark": "-1.00",
+    "percent": "0.0",
+    "scored_total": 4,
+    "counts": {
+     "right": 0,
+     "wrong": 4,
+     "blank": 0,
+     "bonus": 0,
+     "held": 0
+    },
+    "by_subject": {
+     "physics": {
+      "mark": "-1.00",
+      "percent": "0.0",
+      "right": 0,
+      "wrong": 4,
+      "blank": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "G03_all_blank",
+   "description": "Nothing answered",
+   "input": {
+    "negative_marking": "0.25",
+    "questions": [
+     {
+      "id": "q01",
+      "subject": "physics",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q02",
+      "subject": "physics",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q03",
+      "subject": "physics",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q04",
+      "subject": "physics",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     }
+    ],
+    "answers": {
+     "q01": null,
+     "q02": null,
+     "q03": null,
+     "q04": null
+    }
+   },
+   "expected": {
+    "mark": "0.00",
+    "percent": "0.0",
+    "scored_total": 4,
+    "counts": {
+     "right": 0,
+     "wrong": 0,
+     "blank": 4,
+     "bonus": 0,
+     "held": 0
+    },
+    "by_subject": {
+     "physics": {
+      "mark": "0.00",
+      "percent": "0.0",
+      "right": 0,
+      "wrong": 0,
+      "blank": 4
+     }
+    }
+   }
+  },
+  {
+   "id": "G04_ju_0_2_mixed",
+   "description": "JU-style 0.2 negative marking: 3 right, 1 wrong, 1 blank",
+   "input": {
+    "negative_marking": "0.2",
+    "questions": [
+     {
+      "id": "q01",
+      "subject": "physics",
+      "answer": "C",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q02",
+      "subject": "physics",
+      "answer": "C",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q03",
+      "subject": "physics",
+      "answer": "C",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q04",
+      "subject": "physics",
+      "answer": "C",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q05",
+      "subject": "physics",
+      "answer": "C",
+      "held": false,
+      "bonus": false
+     }
+    ],
+    "answers": {
+     "q01": "C",
+     "q02": "C",
+     "q03": "C",
+     "q04": "A",
+     "q05": null
+    }
+   },
+   "expected": {
+    "mark": "2.80",
+    "percent": "56.0",
+    "scored_total": 5,
+    "counts": {
+     "right": 3,
+     "wrong": 1,
+     "blank": 1,
+     "bonus": 0,
+     "held": 0
+    },
+    "by_subject": {
+     "physics": {
+      "mark": "2.80",
+      "percent": "56.0",
+      "right": 3,
+      "wrong": 1,
+      "blank": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "G05_held_excluded",
+   "description": "A held question answered correctly is not scored and leaves scored_total",
+   "input": {
+    "negative_marking": "0.25",
+    "questions": [
+     {
+      "id": "q01",
+      "subject": "physics",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q02",
+      "subject": "physics",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q03",
+      "subject": "physics",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q04",
+      "subject": "physics",
+      "answer": "D",
+      "held": true,
+      "bonus": false
+     }
+    ],
+    "answers": {
+     "q01": "A",
+     "q02": "A",
+     "q03": "B",
+     "q04": "D"
+    }
+   },
+   "expected": {
+    "mark": "1.75",
+    "percent": "58.3",
+    "scored_total": 3,
+    "counts": {
+     "right": 2,
+     "wrong": 1,
+     "blank": 0,
+     "bonus": 0,
+     "held": 1
+    },
+    "by_subject": {
+     "physics": {
+      "mark": "1.75",
+      "percent": "58.3",
+      "right": 2,
+      "wrong": 1,
+      "blank": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "G06_bonus_blank",
+   "description": "A bonus question left blank still gives +1",
+   "input": {
+    "negative_marking": "0.25",
+    "questions": [
+     {
+      "id": "q01",
+      "subject": "chemistry",
+      "answer": "B",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q02",
+      "subject": "chemistry",
+      "answer": "B",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q03",
+      "subject": "chemistry",
+      "answer": "C",
+      "held": false,
+      "bonus": true
+     }
+    ],
+    "answers": {
+     "q01": "B",
+     "q02": "A",
+     "q03": null
+    }
+   },
+   "expected": {
+    "mark": "1.75",
+    "percent": "58.3",
+    "scored_total": 3,
+    "counts": {
+     "right": 1,
+     "wrong": 1,
+     "blank": 1,
+     "bonus": 1,
+     "held": 0
+    },
+    "by_subject": {
+     "chemistry": {
+      "mark": "1.75",
+      "percent": "58.3",
+      "right": 1,
+      "wrong": 1,
+      "blank": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "G07_all_held",
+   "description": "Every question held: scored_total 0, percent 0, no division error",
+   "input": {
+    "negative_marking": "0.25",
+    "questions": [
+     {
+      "id": "q01",
+      "subject": "math",
+      "answer": "A",
+      "held": true,
+      "bonus": false
+     },
+     {
+      "id": "q02",
+      "subject": "math",
+      "answer": "B",
+      "held": true,
+      "bonus": false
+     }
+    ],
+    "answers": {
+     "q01": "A",
+     "q02": null
+    }
+   },
+   "expected": {
+    "mark": "0.00",
+    "percent": "0.0",
+    "scored_total": 0,
+    "counts": {
+     "right": 0,
+     "wrong": 0,
+     "blank": 0,
+     "bonus": 0,
+     "held": 2
+    },
+    "by_subject": {
+     "math": {
+      "mark": "0.00",
+      "percent": "0.0",
+      "right": 0,
+      "wrong": 0,
+      "blank": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "G08_by_subject",
+   "description": "Per-subject breakdown; subjects sum to the total",
+   "input": {
+    "negative_marking": "0.25",
+    "questions": [
+     {
+      "id": "q01",
+      "subject": "physics",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q02",
+      "subject": "physics",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q03",
+      "subject": "physics",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q04",
+      "subject": "chemistry",
+      "answer": "B",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q05",
+      "subject": "chemistry",
+      "answer": "B",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q06",
+      "subject": "chemistry",
+      "answer": "B",
+      "held": false,
+      "bonus": false
+     }
+    ],
+    "answers": {
+     "q01": "A",
+     "q02": "C",
+     "q03": null,
+     "q04": "B",
+     "q05": "B",
+     "q06": "D"
+    }
+   },
+   "expected": {
+    "mark": "2.50",
+    "percent": "41.7",
+    "scored_total": 6,
+    "counts": {
+     "right": 3,
+     "wrong": 2,
+     "blank": 1,
+     "bonus": 0,
+     "held": 0
+    },
+    "by_subject": {
+     "physics": {
+      "mark": "0.75",
+      "percent": "25.0",
+      "right": 1,
+      "wrong": 1,
+      "blank": 1
+     },
+     "chemistry": {
+      "mark": "1.75",
+      "percent": "58.3",
+      "right": 2,
+      "wrong": 1,
+      "blank": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "G09_decimal_61_75",
+   "description": "90 questions, 66 right, 17 wrong, 7 blank: mark stays the string 61.75",
+   "input": {
+    "negative_marking": "0.25",
+    "questions": [
+     {
+      "id": "q01",
+      "subject": "physics",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q02",
+      "subject": "physics",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q03",
+      "subject": "physics",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q04",
+      "subject": "physics",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q05",
+      "subject": "physics",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q06",
+      "subject": "physics",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q07",
+      "subject": "physics",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q08",
+      "subject": "physics",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q09",
+      "subject": "physics",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q10",
+      "subject": "physics",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q11",
+      "subject": "physics",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q12",
+      "subject": "physics",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q13",
+      "subject": "physics",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q14",
+      "subject": "physics",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q15",
+      "subject": "physics",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q16",
+      "subject": "chemistry",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q17",
+      "subject": "chemistry",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q18",
+      "subject": "chemistry",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q19",
+      "subject": "chemistry",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q20",
+      "subject": "chemistry",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q21",
+      "subject": "chemistry",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q22",
+      "subject": "chemistry",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q23",
+      "subject": "chemistry",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q24",
+      "subject": "chemistry",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q25",
+      "subject": "chemistry",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q26",
+      "subject": "chemistry",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q27",
+      "subject": "chemistry",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q28",
+      "subject": "chemistry",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q29",
+      "subject": "chemistry",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q30",
+      "subject": "chemistry",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q31",
+      "subject": "math",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q32",
+      "subject": "math",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q33",
+      "subject": "math",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q34",
+      "subject": "math",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q35",
+      "subject": "math",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q36",
+      "subject": "math",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q37",
+      "subject": "math",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q38",
+      "subject": "math",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q39",
+      "subject": "math",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q40",
+      "subject": "math",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q41",
+      "subject": "math",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q42",
+      "subject": "math",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q43",
+      "subject": "math",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q44",
+      "subject": "math",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q45",
+      "subject": "math",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q46",
+      "subject": "biology",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q47",
+      "subject": "biology",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q48",
+      "subject": "biology",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q49",
+      "subject": "biology",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q50",
+      "subject": "biology",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q51",
+      "subject": "biology",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q52",
+      "subject": "biology",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q53",
+      "subject": "biology",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q54",
+      "subject": "biology",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q55",
+      "subject": "biology",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q56",
+      "subject": "biology",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q57",
+      "subject": "biology",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q58",
+      "subject": "biology",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q59",
+      "subject": "biology",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q60",
+      "subject": "biology",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q61",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q62",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q63",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q64",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q65",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q66",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q67",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q68",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q69",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q70",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q71",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q72",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q73",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q74",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q75",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q76",
+      "subject": "english",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q77",
+      "subject": "english",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q78",
+      "subject": "english",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q79",
+      "subject": "english",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q80",
+      "subject": "english",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q81",
+      "subject": "english",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q82",
+      "subject": "english",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q83",
+      "subject": "english",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q84",
+      "subject": "english",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q85",
+      "subject": "english",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q86",
+      "subject": "english",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q87",
+      "subject": "english",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q88",
+      "subject": "english",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q89",
+      "subject": "english",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q90",
+      "subject": "english",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     }
+    ],
+    "answers": {
+     "q01": "A",
+     "q02": "A",
+     "q03": "A",
+     "q04": "A",
+     "q05": "A",
+     "q06": "A",
+     "q07": "A",
+     "q08": "A",
+     "q09": "A",
+     "q10": "A",
+     "q11": "A",
+     "q12": "A",
+     "q13": "A",
+     "q14": "A",
+     "q15": "A",
+     "q16": "A",
+     "q17": "A",
+     "q18": "A",
+     "q19": "A",
+     "q20": "A",
+     "q21": "A",
+     "q22": "A",
+     "q23": "A",
+     "q24": "A",
+     "q25": "A",
+     "q26": "A",
+     "q27": "A",
+     "q28": "A",
+     "q29": "A",
+     "q30": "A",
+     "q31": "A",
+     "q32": "A",
+     "q33": "A",
+     "q34": "A",
+     "q35": "A",
+     "q36": "A",
+     "q37": "A",
+     "q38": "A",
+     "q39": "A",
+     "q40": "A",
+     "q41": "A",
+     "q42": "A",
+     "q43": "A",
+     "q44": "A",
+     "q45": "A",
+     "q46": "A",
+     "q47": "A",
+     "q48": "A",
+     "q49": "A",
+     "q50": "A",
+     "q51": "A",
+     "q52": "A",
+     "q53": "A",
+     "q54": "A",
+     "q55": "A",
+     "q56": "A",
+     "q57": "A",
+     "q58": "A",
+     "q59": "A",
+     "q60": "A",
+     "q61": "A",
+     "q62": "A",
+     "q63": "A",
+     "q64": "A",
+     "q65": "A",
+     "q66": "A",
+     "q67": "B",
+     "q68": "B",
+     "q69": "B",
+     "q70": "B",
+     "q71": "B",
+     "q72": "B",
+     "q73": "B",
+     "q74": "B",
+     "q75": "B",
+     "q76": "B",
+     "q77": "B",
+     "q78": "B",
+     "q79": "B",
+     "q80": "B",
+     "q81": "B",
+     "q82": "B",
+     "q83": "B",
+     "q84": null,
+     "q85": null,
+     "q86": null,
+     "q87": null,
+     "q88": null,
+     "q89": null,
+     "q90": null
+    }
+   },
+   "expected": {
+    "mark": "61.75",
+    "percent": "68.6",
+    "scored_total": 90,
+    "counts": {
+     "right": 66,
+     "wrong": 17,
+     "blank": 7,
+     "bonus": 0,
+     "held": 0
+    },
+    "by_subject": {
+     "physics": {
+      "mark": "15.00",
+      "percent": "100.0",
+      "right": 15,
+      "wrong": 0,
+      "blank": 0
+     },
+     "chemistry": {
+      "mark": "15.00",
+      "percent": "100.0",
+      "right": 15,
+      "wrong": 0,
+      "blank": 0
+     },
+     "math": {
+      "mark": "15.00",
+      "percent": "100.0",
+      "right": 15,
+      "wrong": 0,
+      "blank": 0
+     },
+     "biology": {
+      "mark": "15.00",
+      "percent": "100.0",
+      "right": 15,
+      "wrong": 0,
+      "blank": 0
+     },
+     "bangla": {
+      "mark": "3.75",
+      "percent": "25.0",
+      "right": 6,
+      "wrong": 9,
+      "blank": 0
+     },
+     "english": {
+      "mark": "-2.00",
+      "percent": "0.0",
+      "right": 0,
+      "wrong": 8,
+      "blank": 7
+     }
+    }
+   }
+  },
+  {
+   "id": "G10_half_up_rounding",
+   "description": "Percent 12.25 rounds half-up to 12.3 (float or banker's rounding gives 12.2)",
+   "input": {
+    "negative_marking": "0.2",
+    "questions": [
+     {
+      "id": "q01",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q02",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q03",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q04",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q05",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q06",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q07",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q08",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q09",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q10",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q11",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q12",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q13",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q14",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q15",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q16",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q17",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q18",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q19",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q20",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q21",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q22",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q23",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q24",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q25",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q26",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q27",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q28",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q29",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q30",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q31",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q32",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q33",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q34",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q35",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q36",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q37",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q38",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q39",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q40",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q41",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q42",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q43",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q44",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q45",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q46",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q47",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q48",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q49",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q50",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q51",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q52",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q53",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q54",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q55",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q56",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q57",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q58",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q59",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q60",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q61",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q62",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q63",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q64",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q65",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q66",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q67",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q68",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q69",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q70",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q71",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q72",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q73",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q74",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q75",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q76",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q77",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q78",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q79",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q80",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     }
+    ],
+    "answers": {
+     "q01": "A",
+     "q02": "A",
+     "q03": "A",
+     "q04": "A",
+     "q05": "A",
+     "q06": "A",
+     "q07": "A",
+     "q08": "A",
+     "q09": "A",
+     "q10": "A",
+     "q11": "B",
+     "q12": null,
+     "q13": null,
+     "q14": null,
+     "q15": null,
+     "q16": null,
+     "q17": null,
+     "q18": null,
+     "q19": null,
+     "q20": null,
+     "q21": null,
+     "q22": null,
+     "q23": null,
+     "q24": null,
+     "q25": null,
+     "q26": null,
+     "q27": null,
+     "q28": null,
+     "q29": null,
+     "q30": null,
+     "q31": null,
+     "q32": null,
+     "q33": null,
+     "q34": null,
+     "q35": null,
+     "q36": null,
+     "q37": null,
+     "q38": null,
+     "q39": null,
+     "q40": null,
+     "q41": null,
+     "q42": null,
+     "q43": null,
+     "q44": null,
+     "q45": null,
+     "q46": null,
+     "q47": null,
+     "q48": null,
+     "q49": null,
+     "q50": null,
+     "q51": null,
+     "q52": null,
+     "q53": null,
+     "q54": null,
+     "q55": null,
+     "q56": null,
+     "q57": null,
+     "q58": null,
+     "q59": null,
+     "q60": null,
+     "q61": null,
+     "q62": null,
+     "q63": null,
+     "q64": null,
+     "q65": null,
+     "q66": null,
+     "q67": null,
+     "q68": null,
+     "q69": null,
+     "q70": null,
+     "q71": null,
+     "q72": null,
+     "q73": null,
+     "q74": null,
+     "q75": null,
+     "q76": null,
+     "q77": null,
+     "q78": null,
+     "q79": null,
+     "q80": null
+    }
+   },
+   "expected": {
+    "mark": "9.80",
+    "percent": "12.3",
+    "scored_total": 80,
+    "counts": {
+     "right": 10,
+     "wrong": 1,
+     "blank": 69,
+     "bonus": 0,
+     "held": 0
+    },
+    "by_subject": {
+     "bangla": {
+      "mark": "9.80",
+      "percent": "12.3",
+      "right": 10,
+      "wrong": 1,
+      "blank": 69
+     }
+    }
+   }
+  },
+  {
+   "id": "G11_held_beats_bonus",
+   "description": "A question that is both held and bonus is held: not scored",
+   "input": {
+    "negative_marking": "0.25",
+    "questions": [
+     {
+      "id": "q01",
+      "subject": "english",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q02",
+      "subject": "english",
+      "answer": "B",
+      "held": true,
+      "bonus": true
+     }
+    ],
+    "answers": {
+     "q01": "A",
+     "q02": null
+    }
+   },
+   "expected": {
+    "mark": "1.00",
+    "percent": "100.0",
+    "scored_total": 1,
+    "counts": {
+     "right": 1,
+     "wrong": 0,
+     "blank": 0,
+     "bonus": 0,
+     "held": 1
+    },
+    "by_subject": {
+     "english": {
+      "mark": "1.00",
+      "percent": "100.0",
+      "right": 1,
+      "wrong": 0,
+      "blank": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "G12_bonus_wrong",
+   "description": "A bonus question answered wrongly still gives +1 and counts as wrong and bonus",
+   "input": {
+    "negative_marking": "0.25",
+    "questions": [
+     {
+      "id": "q01",
+      "subject": "gk",
+      "answer": "D",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q02",
+      "subject": "gk",
+      "answer": "D",
+      "held": false,
+      "bonus": true
+     }
+    ],
+    "answers": {
+     "q01": "D",
+     "q02": "A"
+    }
+   },
+   "expected": {
+    "mark": "2.00",
+    "percent": "100.0",
+    "scored_total": 2,
+    "counts": {
+     "right": 1,
+     "wrong": 1,
+     "blank": 0,
+     "bonus": 1,
+     "held": 0
+    },
+    "by_subject": {
+     "gk": {
+      "mark": "2.00",
+      "percent": "100.0",
+      "right": 1,
+      "wrong": 1,
+      "blank": 0
+     }
+    }
+   }
+  }
+ ],
+ "readiness": [
+  {
+   "id": "R01_no_mocks",
+   "description": "No mock yet: readiness is null (shown as —)",
+   "input": {
+    "mock_percents_oldest_first": [],
+    "coverage_percent": "0",
+    "minutes_last_7_days": 0
+   },
+   "expected": null
+  },
+  {
+   "id": "R02_one_mock",
+   "description": "One mock 50%, coverage 20%, 150 minutes",
+   "input": {
+    "mock_percents_oldest_first": [
+     "50.0"
+    ],
+    "coverage_percent": "20",
+    "minutes_last_7_days": 150
+   },
+   "expected": 41
+  },
+  {
+   "id": "R03_two_mocks",
+   "description": "Two mocks (avg 65), coverage 40%, 300 minutes",
+   "input": {
+    "mock_percents_oldest_first": [
+     "60.0",
+     "70.0"
+    ],
+    "coverage_percent": "40",
+    "minutes_last_7_days": 300
+   },
+   "expected": 61
+  },
+  {
+   "id": "R04_last_three_only",
+   "description": "Four mocks: only the last three count; minutes capped at 100%",
+   "input": {
+    "mock_percents_oldest_first": [
+     "10.0",
+     "60.0",
+     "70.0",
+     "80.0"
+    ],
+    "coverage_percent": "50",
+    "minutes_last_7_days": 600
+   },
+   "expected": 67
+  }
+ ]
+}

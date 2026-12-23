@@ -1,0 +1,43 @@
+# PROGRESS
+
+Read at session start. Update at session end (the stop-gate hook enforces it).
+Keep it short: this is a handoff note, not a diary. Move older sessions to "Log" at the bottom.
+
+## Status
+- Phase: **P0 setup** (then **D demo**). P1 (full app) is **locked** until the client approves the demo.
+- Features: 0 / 54 passing (P0 7, D 29, P1 18). Active: none.
+- Harness: written and self-checked on 2026-12-23 (see Log). No app code yet.
+
+## Next steps
+1. `python scripts/feature.py start F001` → `python scripts/feature.py verify F001` (harness self-checks), then commit.
+2. F002 backend skeleton (FastAPI, uv, ruff, mypy, pytest), then F003 compose, F004 DB + Alembic.
+3. On the build VM (Flutter installed): F005 mobile skeleton, pin the Flutter version, then F007 asset sync.
+4. Importer chain F010 → F015 (uses `content/fixtures/publications/`), then F015's real demo import.
+
+## Blocked
+- none
+
+## Open questions that will matter soon
+- Q-01a (Campus365 login response shape): F016 can be built with the assumed shape; a human must confirm it before
+  F030 is tried on a real device. See `docs/Campus365_Integration.md` §6.
+- Q-04 (study-room leaderboard timeframes and shape) before F043.
+
+## Noticed (out of scope for the active feature)
+- none
+
+## BN to review (Bangla drafted by an agent)
+- `content/catalog/subjects.json` labels and `content/catalog/demo_sets.json` course titles (drafted 2026-12-23).
+
+## Known issues
+- none
+
+## Log
+### 2026-12-23 — harness created
+- Built from the "Harness Engineering" workshop structure: CLAUDE.md (router) + AGENTS.md, docs/ (one topic per file),
+  .claude/ (settings, 5 hooks, 8 skills, 2 sub-agents), feature_list.json with a human-only demo gate, PROGRESS.md,
+  DECISIONS.md, init.sh, scripts/ (verify.sh, feature.py, review_diff.py, check_grading.py, check_bundles.py, check_l10n.py).
+- Facts gathered: Campus365 beta OpenAPI snapshot (804 paths, Bearer auth, many `any` responses); question bank catalogue
+  (91 sets, 88 published) and two exam pages saved as fixtures; subject strings need NFC normalisation; DU Unit-A 2025-26
+  is a 45-minute paper.
+- Evidence: `python scripts/check_grading.py` → OK (12 grading + 4 readiness cases, all matching hand-computed values);
+  `python scripts/feature.py validate` → OK (54 features); `bash scripts/verify.sh check` → OK (app sections SKIP).

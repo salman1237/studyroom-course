@@ -1,0 +1,393 @@
+{
+  "$note": "WIP=1. States: not_started -> active -> passing | blocked. Only `python scripts/feature.py verify <ID>` (or a human `approve` for manual items) may set passing; hook-enforced. Size: one session per item. Phase P1 is locked until a human runs `feature.py gate P1 --by <name>` after the client approves the demo.",
+  "project": "StudyRoom Admission Course",
+  "updated": "2026-12-23",
+  "gates": {
+    "P1": {
+      "requires_phase": "D",
+      "description": "Client approved the demo (docs/Demo_Script.md)",
+      "approved_by": null,
+      "approved_at": null
+    }
+  },
+  "features": [
+    {
+      "id": "F001", "phase": "P0", "module": "platform", "app": "repo",
+      "behavior": "Repo initialised: harness self-checks pass (feature list, grading golden cases, bundle schema, l10n parity) and `bash init.sh --no-infra` reaches READY on a machine without Flutter",
+      "fr": "-",
+      "verification": "python scripts/feature.py validate && python scripts/check_grading.py && python scripts/check_bundles.py && python scripts/check_l10n.py",
+      "depends_on": [], "state": "not_started"
+    },
+    {
+      "id": "F002", "phase": "P0", "module": "platform", "app": "backend",
+      "behavior": "course-service skeleton: FastAPI app factory, pydantic-settings config, structlog (no PII), error envelope, GET /api/v1/health; ruff, ruff format, mypy --strict and pytest green",
+      "fr": "FR-11.1",
+      "verification": "cd apps/backend && uv run pytest tests/test_health.py -q && uv run mypy --strict app && uv run ruff check .",
+      "depends_on": ["F001"], "state": "not_started"
+    },
+    {
+      "id": "F003", "phase": "P0", "module": "platform", "app": "infra",
+      "behavior": "infra/docker-compose.yml: postgres 16 (host 5433) + course-service (8100) with healthchecks; GET /api/v1/health/ready returns 200 when the DB is up and 503 when it is down",
+      "fr": "FR-11.1",
+      "verification": "bash scripts/verify.sh smoke",
+      "depends_on": ["F002"], "state": "not_started"
+    },
+    {
+      "id": "F004", "phase": "P0", "module": "platform", "app": "backend",
+      "behavior": "Async SQLAlchemy 2.0 session, Alembic env and initial migration for every table in docs/Data_Model.md §1, test DB fixture with per-test rollback, migration upgrade/downgrade/upgrade test",
+      "fr": "-",
+      "verification": "cd apps/backend && uv run pytest tests/test_db.py tests/test_migrations.py -q",
+      "depends_on": ["F003"], "state": "not_started"
+    },
+    {
+      "id": "F005", "phase": "P0", "module": "platform", "app": "mobile",
+      "behavior": "Flutter skeleton: SDK version pinned (DECISIONS.md, apps/mobile/README.md, pubspec.yaml environment.flutter read by CI), app id, go_router shell with Home/Papers/Practice/Progress tabs, theme tokens light+dark, EN/BN l10n via gen-l10n, Riverpod ProviderScope; analyze, format and test green",
+      "fr": "FR-9.1",
+      "verification": "cd apps/mobile && flutter test test/app_smoke_test.dart",
+      "depends_on": ["F001"], "state": "not_started"
+    },
+    {
+      "id": "F006", "phase": "P0", "module": "platform", "app": "backend+ci",
+      "behavior": "OpenAPI export (app/export_openapi.py) committed to packages/api-contract/openapi.json with a drift check; GitHub Actions CI runs verify.sh contract and verify.sh check on every push and PR",
+      "fr": "NFR-M1, NFR-M2",
+      "verification": "bash scripts/verify.sh contract",
+      "depends_on": ["F002"], "state": "not_started"
+    },
+    {
+      "id": "F007", "phase": "P0", "module": "platform", "app": "mobile",
+      "behavior": "verify.sh sync copies content/grading/*.json to apps/mobile/assets/grading/ and demo bundles to apps/mobile/assets/demo/; verify.sh static fails when a copy drifts from its source",
+      "fr": "NFR-M3",
+      "verification": "bash scripts/verify.sh sync && bash scripts/verify.sh static",
+      "depends_on": ["F005"], "state": "not_started"
+    },
+    {
+      "id": "F010", "phase": "D", "module": "importer", "app": "backend",
+      "behavior": "Subject map: content/catalog/subjects.json covers every subject string in the catalogue fixture; app/importer/subjects.py maps a string to a subject_id and fails with ERROR/WHY/FIX on an unknown string",
+      "fr": "FR-10.4",
+      "verification": "cd apps/backend && uv run pytest tests/importer/test_subjects.py -q",
+      "depends_on": ["F002"], "state": "not_started"
+    },
+    {
+      "id": "F011", "phase": "D", "module": "importer", "app": "backend",
+      "behavior": "Importer reads the catalogue (dashboard_data.json notes[] and universities[]) into typed models; `python -m app.importer catalog` lists published sets; tests use content/fixtures/publications, no network",
+      "fr": "FR-10.1",
+      "verification": "cd apps/backend && uv run pytest tests/importer/test_catalog.py -q",
+      "depends_on": ["F002"], "state": "not_started"
+    },
+    {
+      "id": "F012", "phase": "D", "module": "importer", "app": "backend",
+      "behavior": "Parse a set's offline exam HTML: extract the `const EXAM` object as JSON without eval, validate question count, answers A-D and option keys, return a typed model; clear ERROR/WHY/FIX on any mismatch",
+      "fr": "FR-10.2",
+      "verification": "cd apps/backend && uv run pytest tests/importer/test_exam_html.py -q",
+      "depends_on": ["F011"], "state": "not_started"
+    },
+    {
+      "id": "F013", "phase": "D", "module": "importer", "app": "backend",
+      "behavior": "MathML to LaTeX conversion wrapped as <tex>, with latex_ok=false and the original MathML kept on failure; golden fixtures in content/fixtures/mathml; converter choice recorded in DECISIONS.md",
+      "fr": "FR-10.3",
+      "verification": "cd apps/backend && uv run pytest tests/importer/test_mathml.py -q",
+      "depends_on": ["F012"], "state": "not_started"
+    },
+    {
+      "id": "F014", "phase": "D", "module": "importer", "app": "backend",
+      "behavior": "Bundle builder: cleaned HTML subset, subject ids, twin link, release slug, source_hash; output validates against content/catalog/bundle.schema.json",
+      "fr": "FR-10.5",
+      "verification": "(cd apps/backend && uv run pytest tests/importer/test_bundle.py -q) && python scripts/check_bundles.py",
+      "depends_on": ["F010", "F013"], "state": "not_started"
+    },
+    {
+      "id": "F015", "phase": "D", "module": "importer", "app": "backend",
+      "behavior": "`import --demo` imports content/catalog/demo_sets.json into the DB (idempotent; a new release adds a release row), `--write-bundles` writes content/bundles/, `--dry-run` writes nothing; import_run report stored. The real demo bundles are generated once from the live site and committed",
+      "fr": "FR-10.5, FR-10.6",
+      "verification": "(cd apps/backend && uv run pytest tests/importer/test_import_cli.py -q) && python scripts/check_bundles.py --require-demo",
+      "depends_on": ["F004", "F014"], "state": "not_started"
+    },
+    {
+      "id": "F016", "phase": "D", "module": "campus365", "app": "backend",
+      "behavior": "Campus365 client (httpx): login, refresh, me, logout, study-room leaderboard; defensive parsing per Q-01a/Q-04; respx tests for 200, 401, timeout, 5xx and unknown shape; tokens never logged",
+      "fr": "FR-1.1, FR-8.1",
+      "verification": "cd apps/backend && uv run pytest tests/clients/test_campus365.py -q",
+      "depends_on": ["F002"], "state": "not_started"
+    },
+    {
+      "id": "F017", "phase": "D", "module": "auth", "app": "backend",
+      "behavior": "current_learner dependency: Bearer token validated through cached Campus365 /auth/me (sha256 key, TTL), learner upserted; 401 auth_required/token_invalid, 503 identity_unavailable; GET /api/v1/me",
+      "fr": "NFR-S2, FR-11",
+      "verification": "cd apps/backend && uv run pytest tests/modules/auth -q",
+      "depends_on": ["F004", "F016"], "state": "not_started"
+    },
+    {
+      "id": "F018", "phase": "D", "module": "courses", "app": "backend",
+      "behavior": "GET /api/v1/courses, /api/v1/courses/{course_id} (sets with year, set label, language, counts, duration, negative marking, release) and /api/v1/sets/{note_code}/bundle with ETag and 304",
+      "fr": "FR-11.2, NFR-P2",
+      "verification": "cd apps/backend && uv run pytest tests/modules/courses -q",
+      "depends_on": ["F015", "F017"], "state": "not_started"
+    },
+    {
+      "id": "F019", "phase": "D", "module": "grading", "app": "backend",
+      "behavior": "Python grading engine (app/domain/grading.py) passes every case in content/grading/golden_cases.json, including held, bonus, all-held, JU 0.2 marking, per-subject breakdown and decimal strings",
+      "fr": "FR-5.1",
+      "verification": "cd apps/backend && uv run pytest tests/domain/test_grading.py -q",
+      "depends_on": ["F002"], "state": "not_started"
+    },
+    {
+      "id": "F020", "phase": "D", "module": "attempts", "app": "backend",
+      "behavior": "POST /api/v1/attempts (server grading, idempotent by attempt_id: same payload 200, different payload 409, grade_matches_client), GET /api/v1/attempts and /api/v1/attempts/{id}",
+      "fr": "FR-11.3, FR-5.4, NFR-R3",
+      "verification": "cd apps/backend && uv run pytest tests/modules/attempts -q",
+      "depends_on": ["F018", "F019"], "state": "not_started"
+    },
+    {
+      "id": "F021", "phase": "D", "module": "progress", "app": "backend",
+      "behavior": "GET /api/v1/me/progress?course_id=: accuracy by subject, mock count, best and last mark per set, readiness components A (last 3 mocks) and C (coverage)",
+      "fr": "FR-11.4, FR-7.1, FR-7.2",
+      "verification": "cd apps/backend && uv run pytest tests/modules/progress -q",
+      "depends_on": ["F020"], "state": "not_started"
+    },
+    {
+      "id": "F030", "phase": "D", "module": "auth", "app": "mobile",
+      "behavior": "Sign-in screen: Campus365 email/password login, Try the demo (guest, Demo badge), token in flutter_secure_storage, launch check via /auth/me with one refresh, sign out wipes private data; EN/BN widget tests with a fake API",
+      "fr": "FR-1.1, FR-1.2, FR-1.3, FR-1.4",
+      "verification": "cd apps/mobile && flutter test test/features/auth",
+      "depends_on": ["F005"], "state": "not_started"
+    },
+    {
+      "id": "F031", "phase": "D", "module": "onboarding", "app": "mobile",
+      "behavior": "Choose target: university, unit, language (twins where both exist); saved, changeable from Settings",
+      "fr": "FR-2.1, FR-2.3",
+      "verification": "cd apps/mobile && flutter test test/features/onboarding",
+      "depends_on": ["F030", "F032"], "state": "not_started"
+    },
+    {
+      "id": "F032", "phase": "D", "module": "content", "app": "mobile",
+      "behavior": "course-service client + drift database: list courses and sets, download bundles with ETag, demo bundles from assets in demo mode, sets readable offline",
+      "fr": "FR-3.2, NFR-R1",
+      "verification": "cd apps/mobile && flutter test test/core/db test/features/papers/data",
+      "depends_on": ["F005", "F007"], "state": "not_started"
+    },
+    {
+      "id": "F033", "phase": "D", "module": "content", "app": "mobile",
+      "behavior": "RichQuestion widget renders the bundle HTML subset, <tex> maths (inline/display, horizontal scroll), SVG and the latex_ok=false fallback; tested on real demo bundle questions in Bangla and English at text scale 1.0 and 2.0",
+      "fr": "FR-3.3",
+      "verification": "cd apps/mobile && flutter test test/core/widgets/rich_question_test.dart",
+      "depends_on": ["F007"], "state": "not_started"
+    },
+    {
+      "id": "F034", "phase": "D", "module": "grading", "app": "mobile",
+      "behavior": "Dart grading engine (lib/domain/grading.dart) passes every case in assets/grading/golden_cases.json, same outputs as Python",
+      "fr": "FR-5.1, NFR-M3",
+      "verification": "cd apps/mobile && flutter test test/domain/grading_test.dart",
+      "depends_on": ["F007"], "state": "not_started"
+    },
+    {
+      "id": "F035", "phase": "D", "module": "course_home", "app": "mobile",
+      "behavior": "Course home: target name, readiness ring (— before the first mock), Continue (running exam or next paper), shortcuts; friendly first step for new students",
+      "fr": "FR-2.2, FR-7.4",
+      "verification": "cd apps/mobile && flutter test test/features/course_home",
+      "depends_on": ["F031"], "state": "not_started"
+    },
+    {
+      "id": "F036", "phase": "D", "module": "papers", "app": "mobile",
+      "behavior": "Past papers list: year, set label, language, counts, duration, negative marking, best score, downloaded state, Updated badge, source line",
+      "fr": "FR-3.1, FR-3.4",
+      "verification": "cd apps/mobile && flutter test test/features/papers/presentation",
+      "depends_on": ["F032"], "state": "not_started"
+    },
+    {
+      "id": "F037", "phase": "D", "module": "exam", "app": "mobile",
+      "behavior": "Exam controller: end time saved before Q1, remaining time from the clock, every tap saved to drift, resume after app kill with the same end time, auto-submit at zero or on reopen after end time, no extra time when the clock moves back",
+      "fr": "FR-4.4, FR-4.5, NFR-R2",
+      "verification": "cd apps/mobile && flutter test test/domain/timer_test.dart test/features/exam/exam_controller_test.dart",
+      "depends_on": ["F032", "F034"], "state": "not_started"
+    },
+    {
+      "id": "F038", "phase": "D", "module": "exam", "app": "mobile",
+      "behavior": "Start sheet (duration, negative marking, count), exam screen (options ক-ঘ/A-D, tap again clears, flag, subject chip, timer, answered count), OMR sheet with subject filter and jump, submit confirmation with blanks count",
+      "fr": "FR-4.1, FR-4.2, FR-4.3, FR-4.6",
+      "verification": "cd apps/mobile && flutter test test/features/exam/presentation",
+      "depends_on": ["F033", "F037"], "state": "not_started"
+    },
+    {
+      "id": "F039", "phase": "D", "module": "result", "app": "mobile",
+      "behavior": "Result screen (mark, percent, right/wrong/blank/held, subjects, time, comparison with the last attempt) and the attempts sync queue (exactly-once, backoff, server result replaces local)",
+      "fr": "FR-5.1, FR-5.4, NFR-R3",
+      "verification": "cd apps/mobile && flutter test test/features/result",
+      "depends_on": ["F038"], "state": "not_started"
+    },
+    {
+      "id": "F040", "phase": "D", "module": "review", "app": "mobile",
+      "behavior": "Review screen: student answer, correct answer, explanation, held and bonus badges, colour+icon+words, filters all/wrong/blank/flagged/subject",
+      "fr": "FR-5.2, FR-5.3",
+      "verification": "cd apps/mobile && flutter test test/features/review",
+      "depends_on": ["F039"], "state": "not_started"
+    },
+    {
+      "id": "F041", "phase": "D", "module": "practice", "app": "mobile",
+      "behavior": "Subject drill: choose subject and count, pool from downloaded sets (unanswered, then wrong, then right), instant explanation after each answer, question stats updated",
+      "fr": "FR-6.1, FR-4.7",
+      "verification": "cd apps/mobile && flutter test test/features/practice",
+      "depends_on": ["F033", "F034", "F032"], "state": "not_started"
+    },
+    {
+      "id": "F042", "phase": "D", "module": "progress", "app": "mobile",
+      "behavior": "Progress screen: accuracy by subject, mocks, best/last per set, minutes this week, readiness (estimate), weakest subject only after 10 answers with a Practise button, empty state for new students",
+      "fr": "FR-7.1, FR-7.2, FR-7.3, FR-7.4",
+      "verification": "cd apps/mobile && flutter test test/features/progress",
+      "depends_on": ["F039"], "state": "not_started"
+    },
+    {
+      "id": "F043", "phase": "D", "module": "leaderboard", "app": "mobile",
+      "behavior": "Campus365 Study Room leaderboard (weekly/monthly/all, own row, defensive parsing, Not available on unknown shape); hidden in demo mode",
+      "fr": "FR-8.1",
+      "verification": "cd apps/mobile && flutter test test/features/leaderboard",
+      "depends_on": ["F030"], "state": "not_started"
+    },
+    {
+      "id": "F044", "phase": "D", "module": "settings", "app": "mobile",
+      "behavior": "Settings: language EN/BN without restart, theme light/dark/system, change target, sign out, About (version, disclaimer, sources)",
+      "fr": "FR-9.1",
+      "verification": "cd apps/mobile && flutter test test/features/settings",
+      "depends_on": ["F030"], "state": "not_started"
+    },
+    {
+      "id": "F045", "phase": "D", "module": "e2e", "app": "mobile+backend",
+      "behavior": "integration_test exam flow in demo mode passes on an emulator (start, answer, restore after restart, submit, result, review); signed-in flow against the local stack with a fake Campus365",
+      "fr": "NFR-R1, NFR-R2",
+      "verification": "bash scripts/verify.sh e2e",
+      "depends_on": ["F021", "F035", "F036", "F040", "F041", "F042", "F043", "F044"], "state": "not_started"
+    },
+    {
+      "id": "F046", "phase": "D", "module": "demo", "app": "mobile",
+      "behavior": "Demo ready: demo APK installed on a real Android phone, docs/Demo_Script.md walk-through passes, cold start measured (NFR-P3) and recorded in PROGRESS.md",
+      "fr": "Roadmap D",
+      "verification": "manual: walk through docs/Demo_Script.md on a real Android phone and record the cold-start time in PROGRESS.md",
+      "depends_on": ["F045"], "state": "not_started"
+    },
+    {
+      "id": "F050", "phase": "P1", "module": "exam", "app": "backend+mobile",
+      "behavior": "Ranked mock: bundle without answers/explanations, server-only grading, answers released after submit",
+      "fr": "FR-4.8",
+      "verification": "cd apps/backend && uv run pytest tests/modules/ranked -q",
+      "depends_on": ["F046"], "state": "not_started"
+    },
+    {
+      "id": "F051", "phase": "P1", "module": "importer", "app": "backend",
+      "behavior": "Import every published set and schedule a daily catalogue sync; new targets appear as courses",
+      "fr": "FR-2.4, FR-10.7",
+      "verification": "cd apps/backend && uv run pytest tests/importer/test_import_all.py -q",
+      "depends_on": ["F046"], "state": "not_started"
+    },
+    {
+      "id": "F052", "phase": "P1", "module": "corrections", "app": "backend+mobile",
+      "behavior": "Corrections: a new release re-grades stored attempts on changed questions and the app notifies the student of the mark change",
+      "fr": "FR-16",
+      "verification": "cd apps/backend && uv run pytest tests/modules/corrections -q",
+      "depends_on": ["F051"], "state": "not_started"
+    },
+    {
+      "id": "F053", "phase": "P1", "module": "practice", "app": "mobile",
+      "behavior": "Fix my mistakes: wrong and blank questions from all modes; leave the list after a correct answer",
+      "fr": "FR-6.2",
+      "verification": "cd apps/mobile && flutter test test/features/mistakes",
+      "depends_on": ["F046"], "state": "not_started"
+    },
+    {
+      "id": "F054", "phase": "P1", "module": "practice", "app": "mobile",
+      "behavior": "Flash cards from question, answer and explanation with Know it / Again (swipe and buttons)",
+      "fr": "FR-6.3",
+      "verification": "cd apps/mobile && flutter test test/features/flashcards",
+      "depends_on": ["F046"], "state": "not_started"
+    },
+    {
+      "id": "F055", "phase": "P1", "module": "campus365", "app": "backend",
+      "behavior": "Course XP and activity sync to Campus365 through the endpoint agreed in Q-02 (outbox, idempotent, retries)",
+      "fr": "FR-15, FR-8.2",
+      "verification": "cd apps/backend && uv run pytest tests/modules/xp_sync -q",
+      "depends_on": ["F046"], "state": "not_started"
+    },
+    {
+      "id": "F056", "phase": "P1", "module": "doubts", "app": "backend+mobile",
+      "behavior": "Doubts per question as decided in Q-08",
+      "fr": "FR-12",
+      "verification": "cd apps/mobile && flutter test test/features/doubts",
+      "depends_on": ["F046"], "state": "not_started"
+    },
+    {
+      "id": "F057", "phase": "P1", "module": "campusmate", "app": "mobile",
+      "behavior": "Explain with CampusMate (POST /api/v1/campusmate/message), AI answers labelled, limits per Q-09",
+      "fr": "FR-13",
+      "verification": "cd apps/mobile && flutter test test/features/campusmate",
+      "depends_on": ["F046"], "state": "not_started"
+    },
+    {
+      "id": "F058", "phase": "P1", "module": "access", "app": "backend+mobile",
+      "behavior": "Course access and pricing as decided in Q-03",
+      "fr": "FR-14",
+      "verification": "cd apps/backend && uv run pytest tests/modules/access -q",
+      "depends_on": ["F046"], "state": "not_started"
+    },
+    {
+      "id": "F059", "phase": "P1", "module": "reminders", "app": "mobile",
+      "behavior": "Daily study reminder (local notification at a chosen time) and streak",
+      "fr": "FR-9.2, FR-17",
+      "verification": "cd apps/mobile && flutter test test/features/reminders",
+      "depends_on": ["F046"], "state": "not_started"
+    },
+    {
+      "id": "F060", "phase": "P1", "module": "privacy", "app": "backend+mobile",
+      "behavior": "Delete my course data: DELETE /api/v1/me and the Settings action",
+      "fr": "FR-9.3",
+      "verification": "cd apps/backend && uv run pytest tests/modules/privacy -q",
+      "depends_on": ["F046"], "state": "not_started"
+    },
+    {
+      "id": "F061", "phase": "P1", "module": "reports", "app": "backend+mobile",
+      "behavior": "Report this question, routed as decided in Q-07",
+      "fr": "FR-5.5",
+      "verification": "cd apps/backend && uv run pytest tests/modules/reports -q",
+      "depends_on": ["F046"], "state": "not_started"
+    },
+    {
+      "id": "F062", "phase": "P1", "module": "observability", "app": "mobile+backend",
+      "behavior": "Crash reporting and analytics with consent and no PII",
+      "fr": "FR-18, NFR-S3",
+      "verification": "cd apps/mobile && flutter test test/core/analytics",
+      "depends_on": ["F046"], "state": "not_started"
+    },
+    {
+      "id": "F063", "phase": "P1", "module": "content", "app": "mobile",
+      "behavior": "Downloads screen: storage per set, delete a download",
+      "fr": "FR-3.5",
+      "verification": "cd apps/mobile && flutter test test/features/downloads",
+      "depends_on": ["F046"], "state": "not_started"
+    },
+    {
+      "id": "F064", "phase": "P1", "module": "auth", "app": "mobile",
+      "behavior": "Social sign-in through Campus365 if Q-05 confirms mobile redirect support",
+      "fr": "FR-1.5",
+      "verification": "cd apps/mobile && flutter test test/features/auth/social",
+      "depends_on": ["F046"], "state": "not_started"
+    },
+    {
+      "id": "F065", "phase": "P1", "module": "performance", "app": "backend",
+      "behavior": "Load test: p95 under 300 ms for reads and 800 ms for attempt submit at 50 concurrent users; numbers recorded",
+      "fr": "NFR-P1",
+      "verification": "manual: run the load test in docs/Non_Functional_Requirements.md and record the numbers in PROGRESS.md",
+      "depends_on": ["F050"], "state": "not_started"
+    },
+    {
+      "id": "F066", "phase": "P1", "module": "release", "app": "mobile",
+      "behavior": "Android release: signing (keys outside git), store listing, privacy policy, data deletion link, Play Console checklist",
+      "fr": "FR-19",
+      "verification": "manual: release build installed from the Play internal testing track",
+      "depends_on": ["F052", "F055", "F058", "F060", "F062"], "state": "not_started"
+    },
+    {
+      "id": "F067", "phase": "P1", "module": "release", "app": "mobile",
+      "behavior": "iOS build on a Mac: signing, TestFlight upload",
+      "fr": "FR-19",
+      "verification": "manual: TestFlight build installed on an iPhone",
+      "depends_on": ["F066"], "state": "not_started"
+    }
+  ]
+}

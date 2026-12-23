@@ -1,0 +1,116 @@
+# Functional Requirements
+
+**Read when:** building a feature. Every FR maps to one or more items in `feature_list.json` (field `fr`).
+**Phase:** `D` = demo (build now). `P1` = full app (locked until the client approves the demo).
+
+## FR-1 Sign-in and session
+| Id | Phase | Requirement |
+|---|---|---|
+| FR-1.1 | D | A student signs in with their Campus365 email and password. The app calls Campus365 `POST /api/v1/auth/login` and stores the returned access token in secure storage. Wrong credentials show a clear message; nothing is logged. |
+| FR-1.2 | D | **Try the demo** button: enters guest demo mode with the bundled demo sets. A "Demo" badge is always visible, and nothing is synced. |
+| FR-1.3 | D | On launch, a stored token is checked with `GET /api/v1/auth/me`. A valid token goes to Course home; an invalid one tries `POST /api/v1/auth/refresh` once, then returns to sign-in. |
+| FR-1.4 | D | Sign out calls `POST /api/v1/auth/logout` (best effort), then wipes the token and private data (Rule B6). |
+| FR-1.5 | P1 | Social sign-in (Google) via Campus365 social auth, if the Campus365 team confirms mobile redirect support (Q-05). |
+| FR-1.6 | P1 | "Create account" and "Forgot password" open the Campus365 web pages (no in-app signup in v1). |
+
+## FR-2 Course and target
+| Id | Phase | Requirement |
+|---|---|---|
+| FR-2.1 | D | Choose a target: university → unit → language (Bangla/English where both exist). The choice is saved and can be changed in Settings. |
+| FR-2.2 | D | **Course home:** target name, readiness ring (FR-7.2), "Continue" (an unfinished exam, or the next suggested paper), and shortcuts to Past papers, Practice and Progress. |
+| FR-2.3 | D | Demo targets: **DU Unit-A** (Bangla + English) and one Bangla-only target (DU Unit-B or JU Unit-A), as listed in `content/catalog/demo_sets.json`. |
+| FR-2.4 | P1 | All published targets from the question bank (DU A/B/C/D/FA/IBA, JU A/D/H, then new universities as they publish). |
+
+## FR-3 Content: sets, bundles, offline
+| Id | Phase | Requirement |
+|---|---|---|
+| FR-3.1 | D | **Past papers list** for the target: year, set label (JU), language, question count, duration, negative marking, best score, and an "Updated" badge when a set's release changed. |
+| FR-3.2 | D | A set's bundle downloads once and works offline (airplane mode). The list shows which sets are downloaded. |
+| FR-3.3 | D | Questions render Bangla, English, maths (LaTeX from MathML) and simple formatting correctly, at text scale 1.0–2.0. |
+| FR-3.4 | D | Every question shows its source line ("Past admission question, <university> <year>") and never claims to be official (Rule A4). |
+| FR-3.5 | P1 | **Downloads screen:** storage used per set, delete a download. |
+
+## FR-4 Exam (timed mock)
+Full rules: `docs/Exam_Engine_Spec.md`.
+| Id | Phase | Requirement |
+|---|---|---|
+| FR-4.1 | D | Start a past paper as a mock with the set's own duration and negative marking. A start sheet shows both, plus the question count, before the timer starts. |
+| FR-4.2 | D | Exam screen: question, four options (ক খ গ ঘ or A B C D following the set's language), subject chip, timer, answered count, flag, previous/next. Tapping the chosen option again clears it. |
+| FR-4.3 | D | **OMR sheet:** numbered grid (answered / flagged / blank); tap to jump. Filter by subject. |
+| FR-4.4 | D | The timer uses the saved end time. Leaving or killing the app doesn't stop it; at zero the exam submits itself. |
+| FR-4.5 | D | Answers are saved on every tap. A killed app reopens the running exam with the same answers and end time. |
+| FR-4.6 | D | Submit asks for confirmation and shows the number left blank. |
+| FR-4.7 | D | **Instant explanation mode** (practice): after each answer, show correct/wrong and the explanation; not timed and not counted as a mock. |
+| FR-4.8 | P1 | Ranked mock: answers are withheld until submit and graded only on the server. |
+
+## FR-5 Result and review
+| Id | Phase | Requirement |
+|---|---|---|
+| FR-5.1 | D | Result: mark, percent, right / wrong / blank / not scored (held), per-subject breakdown, time taken, and comparison with the previous attempt of the same set. |
+| FR-5.2 | D | Review every question: the student's answer, the correct answer, and the explanation. Correct/wrong uses colour, icon and words (Rule E5). Held questions show "Under review, not scored"; bonus questions show the reason. |
+| FR-5.3 | D | Filter the review: all / wrong / blank / flagged / by subject. |
+| FR-5.4 | D | Attempts sync to course-service; the server mark is the source of truth (Architecture §4). |
+| FR-5.5 | P1 | "Report this question" sends the set code, question id and reason to course-service, which forwards it to the publications corrections queue (Q-07). |
+
+## FR-6 Practice
+| Id | Phase | Requirement |
+|---|---|---|
+| FR-6.1 | D | **Subject drill:** choose a subject and a count (10/20/30); questions are drawn from the target's downloaded sets, preferring ones not yet answered correctly. Instant explanation mode. |
+| FR-6.2 | P1 | **Fix my mistakes:** wrong and blank questions from all modes; a question leaves the list after it's answered correctly. |
+| FR-6.3 | P1 | **Flash cards** from question + answer + explanation; swipe or buttons for "Know it" / "Again". |
+| FR-6.4 | P1 | **Topic drills** after topic tagging (Content_Pipeline §7). |
+
+## FR-7 Progress
+| Id | Phase | Requirement |
+|---|---|---|
+| FR-7.1 | D | Progress screen: accuracy by subject, number of mocks, best and last mark per set, minutes studied this week. Every number comes from stored attempts. |
+| FR-7.2 | D | **Readiness** per target (0–100): see `docs/Exam_Engine_Spec.md` §6. Shown with the words "estimate". |
+| FR-7.3 | D | The weakest subject is named only after ≥ 10 answers in it, with a "Practise" button (FR-6.1). |
+| FR-7.4 | D | A new student sees a friendly first step ("Take your first mock") instead of empty charts. |
+
+## FR-8 Leaderboard
+| Id | Phase | Requirement |
+|---|---|---|
+| FR-8.1 | D | Show the Campus365 **Study Room leaderboard** (`GET /api/v1/study-libraries/leaderboard?timeframe=`) with Weekly / Monthly / All time tabs and the student's own row. Read-only. Hidden in guest mode. |
+| FR-8.2 | P1 | Course XP is sent to Campus365 so it appears on the same leaderboard (blocked on Q-02). |
+
+## FR-9 Settings
+| Id | Phase | Requirement |
+|---|---|---|
+| FR-9.1 | D | Language (English / বাংলা), theme (light / dark / system), change target, sign out, and About (version, disclaimer, sources). |
+| FR-9.2 | P1 | Daily study reminder (local notification, chosen time). |
+| FR-9.3 | P1 | Delete my course data (calls `DELETE /api/v1/me` on course-service). |
+
+## FR-10 Importer (course-service CLI)
+Full spec: `docs/Content_Pipeline.md`.
+| Id | Phase | Requirement |
+|---|---|---|
+| FR-10.1 | D | Read the set catalogue from `GET {PUBLICATIONS_BASE}/data/dashboard_data.json` (`notes[]`). |
+| FR-10.2 | D | Parse a set's offline exam HTML (`offline_html_url`) and extract the embedded `EXAM` object. |
+| FR-10.3 | D | Convert MathML in stems, options and explanations to LaTeX; keep the original when conversion fails and flag it. |
+| FR-10.4 | D | Map free-text subject names to a fixed `subject_id` list (`content/catalog/subjects.json`). |
+| FR-10.5 | D | Write a validated bundle (`content/bundles/<note_code>@<release>.json`) and upsert it into the DB. Re-running is idempotent. |
+| FR-10.6 | D | `--demo` imports exactly the sets in `content/catalog/demo_sets.json`. |
+| FR-10.7 | P1 | Import every published set on a schedule; detect release changes and re-grade affected attempts (FR-16). |
+
+## FR-11 course-service API
+Catalogue: `docs/API_Design.md`.
+| Id | Phase | Requirement |
+|---|---|---|
+| FR-11.1 | D | Health: `GET /api/v1/health` (liveness) and `/api/v1/health/ready` (DB reachable). |
+| FR-11.2 | D | Courses and sets: list courses, course detail with sets, set bundle with ETag. |
+| FR-11.3 | D | Attempts: submit (idempotent by `attempt_id`), list my attempts, attempt detail. |
+| FR-11.4 | D | Progress: my progress per course. |
+| FR-11.5 | P1 | Reports, data deletion, ranked-mock endpoints. |
+
+## FR-12..19 Full app only (P1)
+| Id | Requirement |
+|---|---|
+| FR-12 | Doubts per question using the Campus365 study-room doubts API, or a course-service equivalent (Q-08) |
+| FR-13 | "Explain this" through CampusMate (`POST /api/v1/campusmate/message`), with AI answers labelled (Q-09) |
+| FR-14 | Course access and pricing (free past papers; paid features through Campus Wallet / study-room subscription, Q-03) |
+| FR-15 | XP and activity sync to Campus365 (Q-02) |
+| FR-16 | Corrections: a new set release re-grades past attempts on changed questions and notifies the student |
+| FR-17 | Push or local reminders, streaks |
+| FR-18 | Crash reporting and analytics with consent, no PII |
+| FR-19 | Play Store release: signing, store listing, privacy policy, account/data deletion |

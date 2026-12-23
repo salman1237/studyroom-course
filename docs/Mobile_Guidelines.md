@@ -1,0 +1,83 @@
+# Mobile Guidelines (Flutter)
+
+**Read when:** writing any Flutter code. Also read Rules §C and §E.
+
+## 1. Version and setup (build VM)
+- Pin the Flutter SDK at F005: record `flutter --version` in DECISIONS.md and `apps/mobile/README.md`, and set
+  `environment: flutter: "<exact version>"` in `pubspec.yaml` (CI reads it through `flutter-version-file`).
+- Check the installed SDK's docs before using an API. Don't rely on remembered APIs: check package docs for the version
+  in `pubspec.lock`.
+- Android first (minSdk from the Flutter default of the pinned version; targetSdk = what Google Play currently requires,
+  checked at release). iOS builds need a Mac (P1).
+- App id: `app.campus365.studyroom.course`. **Confirm with the human before the first store upload** (it can't change later, Q-10).
+
+## 2. Structure
+```
+lib/
+  main.dart                    reads --dart-define, runs ProviderScope(App())
+  app/ router.dart, routes.dart, theme/ (tokens.dart, theme.dart), app.dart
+  core/
+    api/course_api.dart        dio client for course-service (generated models or hand-written from openapi.json)
+    api/campus365_api.dart     dio client for Campus365 (login, refresh, me, logout, leaderboard ONLY)
+    auth/                      session controller, token storage, 401 refresh interceptor
+    db/                        drift database + DAOs
+    l10n/                      context.l10n extension, digit formatting
+    widgets/                   RichQuestion, OptionTile, PressButton, EmptyState, ErrorState, DemoBadge
+  domain/ grading.dart, timer.dart, readiness.dart (pure Dart)
+  features/
+    auth/ onboarding/ course_home/ papers/ exam/ result/ review/ practice/ progress/ leaderboard/ settings/
+```
+
+## 3. Routes (go_router)
+| Path | Screen | Notes |
+|---|---|---|
+| `/signin` | Sign in + "Try the demo" | |
+| `/target` | Choose university → unit → language | first run, and from Settings |
+| `/` | Course home | requires session or demo |
+| `/papers` | Past papers list | |
+| `/papers/:noteCode/start` | Start sheet (rules) | |
+| `/exam/:attemptId` | Exam | full screen; back asks "Leave exam? The timer keeps running." |
+| `/exam/:attemptId/omr` | OMR sheet | |
+| `/result/:attemptId` | Result | |
+| `/review/:attemptId` | Review | `?filter=wrong` |
+| `/practice` | Subject drill setup → questions | |
+| `/progress` | Progress | |
+| `/leaderboard` | Campus365 Study Room leaderboard | hidden in demo mode |
+| `/settings` | Settings | |
+Bottom navigation: **Home · Papers · Practice · Progress**. Exam, result and review hide the bottom bar.
+
+## 4. State
+- Riverpod v3: `Notifier` / `AsyncNotifier`; repositories exposed as providers; override them in tests.
+- `ExamController` owns one running exam; it writes every change to drift before updating the UI state.
+- No global mutable singletons.
+
+## 5. Design system
+- Tokens in `app/theme/tokens.dart` (colours light/dark, spacing 4/8/12/16/24/32, radius 12/16/24, durations 80/200/300 ms).
+- Fonts: a Bangla-capable family for both scripts (e.g. Hind Siliguri for body, a rounded display font for headings),
+  bundled as assets with their OFL licence files.
+- Answer states: correct = green + check icon + "Correct"; wrong = red + cross icon + "Wrong"; blank = grey + dash +
+  "Not answered"; held = amber + info icon + "Under review, not scored".
+- Bangla option letters ক খ গ ঘ for Bangla sets; A B C D for English sets.
+
+## 6. RichQuestion (stems, options, explanations)
+- Input: the bundle's cleaned HTML subset with `<tex>` maths (Content_Pipeline §3).
+- Render text runs and `<tex>` with `flutter_math_fork` (inline and display). Wrap long maths in a horizontal scroll;
+  never clip.
+- `latex_ok: false` fields: show the raw text with maths removed plus a small "Formula shown in simplified form" note,
+  and record a non-PII `math_fallback{question_id}` event. **Never** a web view inside lists.
+- `svg`: render with `flutter_svg`, max height 240 dp, tap to zoom.
+- Test with golden fixtures from `content/bundles/` covering Bangla, English, maths, tables and SVG.
+
+## 7. Testing
+- Widget tests per screen in **EN and BN**, with key states: loading, empty, error, offline, data.
+- Text scale 2.0 on a 360×690 surface for: exam, OMR, result, review, course home.
+- `domain/` unit tests with a fake clock; grading reads `assets/grading/golden_cases.json` (synced copy).
+- `integration_test/exam_flow_test.dart`: demo mode → start a demo set → answer → kill/restore state → submit → result → review.
+- Mock Campus365 and course-service with fakes; never call real servers in tests.
+
+## 8. Build flavours (phase D)
+- `--dart-define=DEMO_MODE=true` shows "Try the demo" and the Demo badge.
+- `--dart-define=COURSE_API_BASE=http://10.0.2.2:8100` for the Android emulator against local course-service.
+- `--dart-define=C365_API_BASE=https://betapi.campus365.app`.
+- Demo APK: `flutter build apk --release --dart-define=DEMO_MODE=true ...` (debug signing for the demo only; real
+  signing keys are P1 and never committed).

@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Harness checks (always)
+        run: |
+          python scripts/feature.py validate
+          python scripts/check_grading.py
+          python scripts/check_bundles.py
+          python scripts/check_l10n.py
+
+      - name: Review diff (pull requests)
+        if: github.event_name == 'pull_request'
+        run: python scripts/review_diff.py --base origin/${{ github.base_ref }}
+
+      - name: Set up uv
+        if: hashFiles('apps/backend/pyproject.toml') != ''
+        uses: astral-sh/setup-uv@v8
+
+      - name: Set up Flutter (version pinned in apps/mobile/pubspec.yaml environment.flutter, F005)
+        if: hashFiles('apps/mobile/pubspec.yaml') != ''
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: apps/mobile/pubspec.yaml
+          channel: stable
+
+      - name: Install backend deps
+        if: hashFiles('apps/backend/pyproject.toml') != ''
+        run: uv sync
+        working-directory: apps/backend
+
+      - name: Install mobile deps
+        if: hashFiles('apps/mobile/pubspec.yaml') != ''
+        run: flutter pub get && flutter gen-l10n
+        working-directory: apps/mobile
+
+      - name: Start postgres
+        if: hashFiles('infra/docker-compose.yml') != ''
+        run: docker compose -f infra/docker-compose.yml up -d --wait postgres
+
+      - name: Backend env and migrations
+        if: hashFiles('apps/backend/alembic.ini') != ''
+        run: cp .env.example apps/backend/.env && cd apps/backend && uv run alembic upgrade head
+
+      - name: Verify contract
+        if: hashFiles('apps/backend/pyproject.toml') != ''
+        run: bash scripts/verify.sh contract
+
+      - name: Verify check
+        run: bash scripts/verify.sh check

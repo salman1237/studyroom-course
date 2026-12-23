@@ -1,0 +1,17 @@
+{
+  "$note": "Sets imported for the phase D demo (Q-11). Change this file to change the demo; then re-run `uv run python -m app.importer import --demo --write-bundles`.",
+  "courses": [
+    {"id": "DU-A-bn", "university_code": "DU", "unit_code": "A", "language": "bn",
+     "title": {"en": "DU Unit-A (Science), Bangla version", "bn": "ঢাবি ক ইউনিট (বিজ্ঞান), বাংলা ভার্সন"}},
+    {"id": "DU-A-en", "university_code": "DU", "unit_code": "A", "language": "en",
+     "title": {"en": "DU Unit-A (Science), English version", "bn": "ঢাবি ক ইউনিট (বিজ্ঞান), ইংরেজি ভার্সন"}},
+    {"id": "DU-B-bn", "university_code": "DU", "unit_code": "B", "language": "bn",
+     "title": {"en": "DU Unit-B (Humanities)", "bn": "ঢাবি খ ইউনিট (মানবিক)"}}
+  ],
+  "sets": [
+    {"note_code": "DU_A_2025-26", "course_id": "DU-A-bn", "twin_note_code": "DU_A_2025-26_EN"},
+    {"note_code": "DU_A_2025-26_EN", "course_id": "DU-A-en", "twin_note_code": "DU_A_2025-26"},
+    {"note_code": "DU_A_2024-25", "course_id": "DU-A-bn", "twin_note_code": "DU_A_2024-25_EN"},
+    {"note_code": "DU_B_2025-26", "course_id": "DU-B-bn", "twin_note_code": null}
+  ]
+}

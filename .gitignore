@@ -1,0 +1,40 @@
+# secrets and signing
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.p12
+key.properties
+local.properties
+google-services.json
+GoogleService-Info.plist
+dart_defines*.json
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# flutter / dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+*.iml
+.idea/
+apps/mobile/android/.gradle/
+apps/mobile/ios/Pods/
+
+# harness temp
+.feature_list.*.tmp
+
+# os / editors
+.DS_Store
+Thumbs.db
+.vscode/

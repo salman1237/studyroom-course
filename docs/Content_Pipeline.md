@@ -1,0 +1,149 @@
+# Content Pipeline (question bank → course-service → app)
+
+**Read when:** working on the importer, bundles, MathML, subjects or corrections.
+
+## 1. Source
+- **Site:** `https://publications.campus365.pro` (Campus365 publication house). The live dashboard lists every
+  question set ("note") with its status, quality scores and files.
+- **Catalogue:** `GET /data/dashboard_data.json` → top-level keys `generated_at_utc`, `backend`, `links`, `summary`,
+  `next_in_queue`, `universities[]`, `source_fidelity_summary[]`, `accuracy_summary[]`, `notes[]`, `reference_library`,
+  `events`, `file_catalog`.
+- **`notes[]` fields used:** `note_code`, `university_code`, `university_name`, `unit_code`, `unit_label`, `academic_year`,
+  `set_label`, `edition_version`, `title_en`, `title_bn`, `subjects_json` (a JSON string), `total_questions`,
+  `bonus_questions`, `has_explanations`, `status` (`PUBLISHED` / `UPCOMING` / …), `latest_qa_score`,
+  `offline_html_url`, `local_pdf_url`, `updated_at`, `published_at`.
+- **`universities[]`:** `university_code`, `name_en`, `negative_marking_default` (DU 0.25, JU 0.2, RU 0.2, others 0.25).
+- **Questions:** each set's offline exam page (`offline_html_url`) embeds a JS object `const EXAM = {...}` (valid JSON):
+
+| EXAM field | Meaning |
+|---|---|
+| `note_code`, `release_version` (e.g. `"v1 (14 Dec 2026)"`) | set id and its release |
+| `university_en/bn`, `unit_display_en/bn`, `academic_year_en/bn` | display labels |
+| `duration_min`, `negative_marking` | exam rules for this set |
+| `language_primary` (`bn`/`en`), `source_en/bn` | language and source line |
+| `subjects[]` | subject names, free text |
+| `questions[]` | see below |
+
+| question field | Meaning |
+|---|---|
+| `num`, `id` | position and stable id (e.g. `dua202627_1_01`) |
+| `subject` | free text (needs mapping) |
+| `q_html` | stem as HTML; may contain MathML `<math>` |
+| `svg` | optional inline diagram |
+| `options` | `{"A": html, "B": html, "C": html, "D": html}` (may contain MathML) |
+| `answer` | `"A"`–`"D"` |
+| `explanation` | HTML, may contain MathML |
+| `held` | `true` = answer under review → **not scored** |
+| `bonus_reason` | optional; bonus question → full mark to everyone |
+
+Observed in DU Unit-A 2026-27 (BN): 90 questions, 15 per subject × 6, 28 with MathML in options, explanations use MathML.
+
+## 2. Catalogue facts (2026-12-23)
+- 91 sets listed: 88 published, 3 upcoming. DU Unit-A/B/C/D/FA/IBA, JU Unit-A/D/H (JU has several printed sets per year).
+- DU Unit-A has Bangla and English **twin** versions of the same paper (`DU_A_2025-26` and `DU_A_2025-26_EN`, etc.).
+- About 7,844 audited MCQs; 7 corrected questions and 222 answers under review on the corrections page
+  (`/corrections.html`).
+- The summary says 88/102 while the list shows 91 sets. Always count from `notes[]` with `status == "PUBLISHED"`.
+
+## 3. Bundle format (what the app consumes)
+`content/bundles/<note_code>@<release_slug>.json`, validated by `scripts/check_bundles.py` against
+`content/catalog/bundle.schema.json`.
+
+```jsonc
+{
+  "schema": "studyroom.bundle/1",
+  "note_code": "DU_A_2025-26",
+  "release": "v1-2026-12-14",            // slug of release_version
+  "source_hash": "sha256:…",             // hash of the EXAM JSON we parsed
+  "university": {"code": "DU", "en": "University of Dhaka", "bn": "ঢাকা বিশ্ববিদ্যালয়"},
+  "unit": {"code": "A", "en": "Science Unit (Unit A)", "bn": "বিজ্ঞান ইউনিট"},
+  "academic_year": {"en": "2025–26", "bn": "২০২৫–২৬"},
+  "set_label": null,                     // JU: "Set-I" etc.
+  "language": "bn",                      // primary language
+  "twin_note_code": "DU_A_2025-26_EN",   // the other-language version, if any
+  "duration_min": 45,                    // from the set (DU_A 2025-26 is 45 min)
+  "negative_marking": 0.25,
+  "source": {"en": "…", "bn": "…"},
+  "subjects": ["physics", "chemistry", "math", "biology", "bangla", "english"],
+  "questions": [
+    {
+      "id": "dua202526_1_01", "num": 1, "subject": "physics",
+      "stem": {"html": "…", "latex_ok": true},
+      "options": {"A": {"html": "…"}, "B": {"html": "…"}, "C": {"html": "…"}, "D": {"html": "…"}},
+      "answer": "B",
+      "explanation": {"html": "…"},
+      "svg": null,
+      "held": false,
+      "bonus_reason": null
+    }
+  ]
+}
+```
+
+- **HTML subset after cleaning:** `p, br, b, strong, i, em, sub, sup, span, table, tr, td, th, ul, ol, li, img`
+  (data URIs only) and inline maths as `<tex>…</tex>` (display maths as `<tex display>…</tex>`). Everything else is
+  stripped. No scripts, no event attributes, no external URLs.
+- **Never change meaning:** text, answer letters and option order stay exactly as in the source (Rule A1).
+
+## 4. Importer (`apps/backend/app/importer`)
+```
+uv run python -m app.importer catalog                 # print published sets (code, release, counts)
+uv run python -m app.importer import --demo           # import sets in content/catalog/demo_sets.json
+uv run python -m app.importer import DU_A_2025-26     # import one set
+uv run python -m app.importer import --all            # P1
+  options: --dry-run (parse + validate, write nothing)  --write-bundles (also write content/bundles/)
+```
+Steps per set:
+1. Fetch the catalogue entry; skip unless `status == "PUBLISHED"`.
+2. Fetch `offline_html_url`. **It is a relative path** (e.g. `files/publications/University_of_Dhaka/...html`):
+   URL-encode it and join it with `PUBLICATIONS_BASE`. Find `const EXAM = ` and parse the balanced JSON object
+   (don't `eval`). Test fixtures: `content/fixtures/publications/DU_B_2025-26.offline.html` (no maths) and
+   `DU_A_2025-26_EN.offline.html` (295 `<math>` elements).
+3. Validate the counts: `len(questions) == total_questions`; every `answer` in A–D; option keys exactly A–D.
+   A mismatch aborts that set with `ERROR / WHY / FIX`.
+4. Convert MathML → LaTeX (§5) and clean the HTML (§3).
+5. Map subjects (§6).
+6. Build the bundle, compute `source_hash`, validate it against the schema.
+7. Upsert `question_set` + `question` rows in one transaction. Same `note_code` + same `source_hash` → no-op.
+   A new release → new `question_set_release` row; the previous release is kept for attempt history.
+8. With `--write-bundles`, write the bundle file (pretty JSON, UTF-8, sorted keys) for the demo and tests.
+
+**Network etiquette:** one request at a time, a 1 s delay between set pages, `User-Agent: studyroom-course-importer`,
+and retries with backoff on 5xx only. Tests never hit the network: they use `content/fixtures/publications/`.
+
+## 5. MathML → LaTeX
+- Convert each `<math>` element to LaTeX; wrap it as `<tex>…</tex>`.
+- If conversion fails or produces invalid LaTeX (the importer test renders it through a LaTeX sanity check), keep the
+  original MathML inside `<mathml>…</mathml>`, set `latex_ok: false` on that field, and count it in the import report.
+  The app shows a `latex_ok: false` field through a fallback renderer (Mobile_Guidelines §6).
+- Golden cases: `content/fixtures/mathml/*.xml` → expected `.tex`. Add a case for every bug you fix.
+
+## 6. Subjects
+`content/catalog/subjects.json` maps every subject string seen in the catalogue to one `subject_id` with labels:
+`physics, chemistry, math, biology, bangla, english, gk, ict, general_science, accounting, business_org, finance,
+marketing, production_management_marketing, …`. An unknown subject string makes the import fail with a FIX telling
+you to add it to the map (and to ask the human if its meaning is unclear).
+
+**Normalise Unicode to NFC before every comparison.** The same Bangla word arrives in different forms: in
+`DU_A_2025-26_EN` the question subject `রসায়ন` uses `য়` (U+09DF) while the catalogue uses `য` + `়` (U+09AF U+09BC).
+They look identical but don't match as raw strings. Question subjects may also differ from the catalogue's
+`subjects_json` (e.g. `উচ্চতর গণিত (Higher Mathematics)` vs `উচ্চতর গণিত (Mathematics)`), so map each question's own
+`subject`, not the set-level list. Question text and options are stored as received (no normalisation of content,
+Rule A1); only lookup keys are normalised.
+
+Fixture facts worth a test: `DU_B_2025-26` has 60 questions, 45 min, 2 held; `DU_A_2025-26_EN` has 90 questions,
+**45 min** (not 90), release `v2 (13 Dec 2026)`, 4 held.
+
+## 7. Topics (P1)
+Questions have only a subject. Topic tagging (NCTB chapter) is a P1 pipeline using the publication house's indexed
+reference textbooks, with a teacher's check. Not in the demo.
+
+## 8. Corrections (P1)
+A changed `release_version` means answers or text changed. The importer stores the new release, finds questions whose
+answer/held/bonus changed, re-grades stored attempts on those questions (server), and the app shows "An answer in
+<set> was corrected; your mark changed from X to Y".
+
+## 9. Rights
+The question bank belongs to Campus365 (the client). Bundles in `content/bundles/` are committed **only for the demo
+sets** and this repository stays **private**. Never publish bundles or this repo publicly without the client's
+written OK.

@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
+  <title>DU Unit-A 2025-26 (English-Version) — Campus365 Offline Interactive Exam</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --blue: #0066ff;
+      --cyan: #00d2ff;
+      --purple: #7c3aed;
+      --pink: #ec4899;
+      --emerald: #059669;
+      --emerald-bg: #ecfdf5;
+      --rose: #e11d48;
+      --rose-bg: #fff1f2;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --grad: linear-gradient(135deg, #00d2ff 0%, #0066ff 38%, #7c3aed 72%, #ec4899 100%);
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #263248;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --emerald-bg: rgba(5, 150, 105, 0.16);
+      --rose-bg: rgba(225, 29, 72, 0.16);
+      --amber-bg: rgba(217, 119, 6, 0.16);
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: "Noto Sans Bengali", "Hind Siliguri", "SolaimanLipi", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.55;
+      -webkit-tap-highlight-color: transparent;
+    }
+    math { font-size: 1.05em; }
+
+    /* Sticky Exam Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(15, 23, 42, 0.96); color: #fff;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 10px 14px;
+    }
+    .topbar-inner {
+      max-width: 980px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .badge-365 {
+      width: 34px; height: 34px; border-radius: 9px; background: var(--grad);
+      display: grid; place-items: center; font-weight: 800; font-size: 14px; flex-shrink: 0;
+    }
+    .brand-t { font-weight: 700; font-size: 14.5px; line-height: 1.25; }
+    .brand-s { font-size: 11.5px; color: #94a3b8; }
+
+    .controls { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .timer-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2);
+      padding: 6px 11px; border-radius: 9px; font-weight: 700; font-size: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+    .timer-pill.warn { background: #b45309; border-color: #f59e0b; }
+    .timer-pill.danger { background: #be123c; border-color: #fb7185; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 7px 12px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text);
+      font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .btn-dark { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.18); color: #fff; }
+    .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn-success { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+    .btn-danger { background: var(--rose); border-color: var(--rose); color: #fff; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    /* Progress Strip */
+    .prog-strip { height: 4px; background: rgba(255,255,255,0.12); width: 100%; }
+    .prog-fill { height: 100%; width: 0%; background: var(--grad); transition: width 0.25s ease; }
+
+    .wrap { max-width: 980px; margin: 0 auto; padding: 14px 12px 96px; }
+
+    /* Exam Info Banner */
+    .banner {
+      background: var(--grad); color: #fff; border-radius: 16px;
+      padding: 16px 18px; margin-bottom: 14px;
+    }
+    .banner h1 { margin: 0 0 4px; font-size: 19px; line-height: 1.3; }
+    .banner p { margin: 0; font-size: 12.5px; opacity: 0.94; }
+    .mode-bar {
+      margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+    }
+    .pill-tag {
+      background: rgba(15,23,42,0.32); border: 1px solid rgba(255,255,255,0.22);
+      padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 600;
+    }
+
+    /* Subject Filter Pills */
+    .subj-bar {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .subj-bar::-webkit-scrollbar { display: none; }
+    .subj-pill {
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      padding: 6px 12px; border-radius: 99px; font-family: inherit; font-size: 12.5px;
+      font-weight: 600; white-space: nowrap; cursor: pointer;
+    }
+    .subj-pill.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+    /* Result Dashboard Card */
+    .result-card {
+      display: none; background: var(--surface); border: 2px solid var(--blue);
+      border-radius: 16px; padding: 18px; margin-bottom: 16px; box-shadow: var(--shadow);
+    }
+    .result-card.show { display: block; }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 10px; margin: 12px 0;
+    }
+    .kpi {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 11px; padding: 10px 12px; text-align: center;
+    }
+    .kpi-l { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .kpi-v { font-size: 22px; font-weight: 800; margin-top: 2px; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-2); color: var(--muted); font-weight: 700; }
+
+    /* Question Cards */
+    .q-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px 15px; margin-bottom: 12px; box-shadow: var(--shadow);
+    }
+    .q-card.st-correct { border-color: var(--emerald); }
+    .q-card.st-wrong { border-color: var(--rose); }
+    .q-card.st-skipped { border-color: var(--amber); }
+
+    .q-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 8px; font-size: 12px; color: var(--muted);
+    }
+    .q-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 28px; height: 24px; padding: 0 7px; border-radius: 7px;
+      background: var(--surface-2); color: var(--blue); font-weight: 800; font-size: 12.5px;
+    }
+    .q-text { font-size: 15px; font-weight: 600; margin-bottom: 10px; }
+    .q-svg { margin: 8px 0 10px; text-align: center; }
+    .q-svg svg { max-width: 100%; height: auto; }
+
+    .opts-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 8px;
+    }
+    .opt-btn {
+      display: flex; align-items: flex-start; gap: 9px; text-align: left;
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1.5px solid var(--border); background: var(--surface-2);
+      color: var(--text); font-family: inherit; font-size: 14px; cursor: pointer;
+      transition: border-color 0.12s, background 0.12s;
+    }
+    .opt-btn:hover { border-color: var(--blue); }
+    .opt-bubble {
+      width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+      border: 1.5px solid var(--muted); display: grid; place-items: center;
+      font-weight: 700; font-size: 12.5px; margin-top: 1px;
+    }
+    .opt-btn.selected {
+      border-color: var(--blue); background: rgba(0, 102, 255, 0.11);
+    }
+    .opt-btn.selected .opt-bubble {
+      background: var(--blue); border-color: var(--blue); color: #fff;
+    }
+    .opt-btn.is-correct {
+      border-color: var(--emerald); background: var(--emerald-bg);
+    }
+    .opt-btn.is-correct .opt-bubble {
+      background: var(--emerald); border-color: var(--emerald); color: #fff;
+    }
+    .opt-btn.is-wrong {
+      border-color: var(--rose); background: var(--rose-bg);
+    }
+    .opt-btn.is-wrong .opt-bubble {
+      background: var(--rose); border-color: var(--rose); color: #fff;
+    }
+
+    .exp-box {
+      display: none; margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+      background: var(--surface-2); border-left: 3.5px solid var(--blue); font-size: 13.5px;
+    }
+    .exp-box.show { display: block; }
+    .exp-tag { font-weight: 800; font-size: 12px; color: var(--blue); margin-bottom: 4px; }
+
+    /* Bottom Floating Action Bar */
+    .bottom-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
+      background: var(--surface); border-top: 1px solid var(--border);
+      padding: 10px 14px; box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+    }
+    .bottom-inner {
+      max-width: 980px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+
+    /* OMR Drawer Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.72); z-index: 90;
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal-bg.open { display: flex; }
+    .drawer {
+      background: var(--surface); color: var(--text); width: 100%; max-width: 780px;
+      max-height: 82vh; border-radius: 18px 18px 0 0; display: flex; flex-direction: column;
+      overflow: hidden;
+    }
+    .drawer-head {
+      padding: 13px 16px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .drawer-body {
+      padding: 14px 16px; overflow-y: auto;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px;
+    }
+    .omr-row {
+      display: flex; align-items: center; gap: 5px; padding: 5px 7px;
+      border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2);
+    }
+    .omr-q { font-weight: 800; font-size: 12px; width: 24px; cursor: pointer; color: var(--blue); }
+    .omr-b {
+      width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--muted);
+      background: var(--surface); color: var(--text); font-size: 11.5px; font-weight: 700;
+      cursor: pointer; padding: 0;
+    }
+    .omr-b.sel { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .omr-b.ok { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+    .omr-b.bad { background: var(--rose); border-color: var(--rose); color: #fff; }
+
+    .footer-note {
+      margin-top: 24px; padding: 14px; border-radius: 12px;
+      background: var(--surface); border: 1px solid var(--border);
+      font-size: 12px; color: var(--muted); text-align: justify;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="badge-365">365</div>
+        <div>
+          <div class="brand-t" id="hdr-title">Campus365 Offline Exam</div>
+          <div class="brand-s">100% Offline · Auto-Graded OMR · Verified Explanations</div>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="timer-pill" id="timer-box">⏱ <span id="timer-txt">45:00</span></div>
+        <button class="btn btn-dark btn-sm" id="btn-pause" type="button">Pause</button>
+        <button class="btn btn-dark btn-sm" id="btn-theme" type="button">Dark</button>
+      </div>
+    </div>
+    <div class="prog-strip"><div class="prog-fill" id="prog-fill"></div></div>
+  </header>
+
+  <main class="wrap">
+    <div class="banner">
+      <h1 id="exam-title"></h1>
+      <p id="exam-sub"></p>
+      <div class="mode-bar">
+        <span class="pill-tag" id="pill-meta"></span>
+        <label class="pill-tag" style="cursor:pointer;">
+          <input type="checkbox" id="chk-instant" style="vertical-align:middle;margin-right:4px;" />
+          Instant Explanation Mode
+        </label>
+        <span class="pill-tag">Tap selected option again to skip</span>
+      </div>
+    </div>
+
+    <!-- RESULT DASHBOARD (Shown after Submit) -->
+    <section id="result-card" class="result-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <h2 style="margin:0;font-size:18px;">📊 ফলাফল ও বিশ্লেষণ (Offline Exam Result)</h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-sm" type="button" onclick="setReviewFilter('ALL')">All</button>
+          <button class="btn btn-sm" type="button" onclick="setReviewFilter('WRONG')">Wrong Only</button>
+          <button class="btn btn-sm" type="button" onclick="setReviewFilter('SKIPPED')">Skipped</button>
+          <button class="btn btn-sm" type="button" onclick="setReviewFilter('CORRECT')">Correct</button>
+        </div>
+      </div>
+      <div class="kpi-grid" id="result-kpis"></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Subject</th><th>Total</th><th>Correct</th><th>Wrong</th><th>Skipped</th><th>Net Score</th></tr></thead>
+          <tbody id="result-subj-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="subj-bar" id="subj-bar"></div>
+    <div id="questions-root"></div>
+
+    <div class="footer-note" id="footer-note"></div>
+  </main>
+
+  <div class="bottom-bar">
+    <div class="bottom-inner">
+      <button class="btn btn-sm" id="btn-omr" type="button">🟣 OMR Sheet (<span id="ans-count">0</span>/<span id="tot-count">0</span>)</button>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-danger btn-sm" id="btn-reset" type="button">Reset</button>
+        <button class="btn btn-success" id="btn-submit" type="button">Submit &amp; Check Score ✓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OMR DRAWER -->
+  <div id="omr-modal" class="modal-bg">
+    <div class="drawer">
+      <div class="drawer-head">
+        <strong>Interactive OMR Bubble Sheet (Tap Q# to jump or tap bubble)</strong>
+        <button class="btn btn-primary btn-sm" type="button" onclick="toggleOmr(false)">Close</button>
+      </div>
+      <div class="drawer-body" id="omr-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    const EXAM = {"note_code": "DU_A_2025-26_EN", "release_version": "v2 (13 Dec 2026)", "corrections_url": "https://publications.campus365.pro/corrections.html", "checked_basis": true, "university_en": "University of Dhaka", "university_bn": "ঢাকা বিশ্ববিদ্যালয়", "unit_display_en": "Science Unit (Unit A / Ka)", "unit_display_bn": "বিজ্ঞান ইউনিট (‘ক’ ইউনিট)", "academic_year_en": "2025–26", "academic_year_bn": "২০২৫–২৬", "duration_min": 45, "negative_marking": 0.25, "language_primary": "en", "source_en": "University of Dhaka (DU) Admission Examination 2025–26, Science Unit (Unit A, held 27 December 2025)", "source_bn": "ঢাকা বিশ্ববিদ্যালয়ের ২০২৫–২৬ শিক্ষাবর্ষের ভর্তি পরীক্ষা, বিজ্ঞান ইউনিট (‘ক’ ইউনিট, ২৭ ডিসেম্বর ২০২৫)", "subjects": ["পদার্থবিজ্ঞান (Physics)", "রসায়ন (Chemistry)", "উচ্চতর গণিত (Higher Mathematics)", "জীববিজ্ঞান (Biology)", "বাংলা (Bangla)", "English"], "questions": [{"num": 1, "id": "du25a_01", "subject": "পদার্থবিজ্ঞান (Physics)", "q_html": "Applying a certain force <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>F<\/mi><\/math> on two objects of masses <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mi>m<\/mi><mn>1<\/mn><\/msub><\/math> and <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mi>m<\/mi><mn>2<\/mn><\/msub><\/math> results in <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mn>12<\/mn><mtext>&#160;m/s<\/mtext><msup><mrow/><mn>2<\/mn><\/msup><\/math> and <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mn>3.30<\/mn><mtext>&#160;m/s<\/mtext><msup><mrow/><mn>2<\/mn><\/msup><\/math> accelerations, respectively. What will be the acceleration when the same force <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>F<\/mi><\/math> is applied on an object of mass <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mo>(<\/mo><msub><mi>m<\/mi><mn>2<\/mn><\/msub><mo>−<\/mo><msub><mi>m<\/mi><mn>1<\/mn><\/msub><mo>)<\/mo><\/math>?", "svg": "", "options": {"A": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mfrac><mrow><msub><mi>m<\/mi><mn>2<\/mn><\/msub><mo>×<\/mo><mn>3.30<\/mn><\/mrow><mrow><msub><mi>m<\/mi><mn>1<\/mn><\/msub><mo>−<\/mo><msub><mi>m<\/mi><mn>2<\/mn><\/msub><\/mrow><\/mfrac><\/math>", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mfrac><mrow><msub><mi>m<\/mi><mn>1<\/mn><\/msub><mo>×<\/mo><mn>3.30<\/mn><\/mrow><mrow><msub><mi>m<\/mi><mn>2<\/mn><\/msub><mo>−<\/mo><msub><mi>m<\/mi><mn>1<\/mn><\/msub><\/mrow><\/mfrac><\/math>", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mfrac><mrow><msub><mi>m<\/mi><mn>2<\/mn><\/msub><mo>×<\/mo><mn>12<\/mn><\/mrow><mrow><msub><mi>m<\/mi><mn>2<\/mn><\/msub><mo>−<\/mo><msub><mi>m<\/mi><mn>1<\/mn><\/msub><\/mrow><\/mfrac><\/math>", "D": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mfrac><mrow><msub><mi>m<\/mi><mn>1<\/mn><\/msub><mo>×<\/mo><mn>12<\/mn><\/mrow><mrow><msub><mi>m<\/mi><mn>2<\/mn><\/msub><mo>−<\/mo><msub><mi>m<\/mi><mn>1<\/mn><\/msub><\/mrow><\/mfrac><\/math>"}, "answer": "D", "explanation": "By Newton's second law, <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>F<\/mi><mo>=<\/mo><msub><mi>m<\/mi><mn>1<\/mn><\/msub><mo>×<\/mo><mn>12<\/mn><mo>=<\/mo><msub><mi>m<\/mi><mn>2<\/mn><\/msub><mo>×<\/mo><mn>3.30<\/mn><\/math>. Hence for mass <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mi>m<\/mi><mn>2<\/mn><\/msub><mo>−<\/mo><msub><mi>m<\/mi><mn>1<\/mn><\/msub><\/math>, the acceleration is <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>a<\/mi><mo>=<\/mo><mfrac><mi>F<\/mi><mrow><msub><mi>m<\/mi><mn>2<\/mn><\/msub><mo>−<\/mo><msub><mi>m<\/mi><mn>1<\/mn><\/msub><\/mrow><\/mfrac><mo>=<\/mo><mfrac><mrow><msub><mi>m<\/mi><mn>1<\/mn><\/msub><mo>×<\/mo><mn>12<\/mn><\/mrow><mrow><msub><mi>m<\/mi><mn>2<\/mn><\/msub><mo>−<\/mo><msub><mi>m<\/mi><mn>1<\/mn><\/msub><\/mrow><\/mfrac><\/math>.", "held": false, "bonus_reason": ""}, {"num": 2, "id": "du25a_02", "subject": "পদার্থবিজ্ঞান (Physics)", "q_html": "A massless spring with force constant <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>k<\/mi><\/math> launches a ball of mass <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>m<\/mi><\/math>. In order for the ball to reach a speed <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>v<\/mi><\/math>, by what displacement <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>x<\/mi><\/math> should the spring be compressed?", "svg": "", "options": {"A": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>x<\/mi><mo>=<\/mo><mi>v<\/mi><msqrt><mfrac><mi>m<\/mi><mi>k<\/mi><\/mfrac><\/msqrt><\/math>", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>x<\/mi><mo>=<\/mo><msup><mi>v<\/mi><mn>2<\/mn><\/msup><msqrt><mfrac><mi>k<\/mi><mi>m<\/mi><\/mfrac><\/msqrt><\/math>", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>x<\/mi><mo>=<\/mo><mfrac><mrow><mi>v<\/mi><mi>k<\/mi><\/mrow><mi>m<\/mi><\/mfrac><\/math>", "D": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>x<\/mi><mo>=<\/mo><mi>v<\/mi><msqrt><mfrac><mi>k<\/mi><mi>m<\/mi><\/mfrac><\/msqrt><\/math>"}, "answer": "A", "explanation": "By conservation of mechanical energy, elastic potential energy converts to kinetic energy: <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mfrac><mn>1<\/mn><mn>2<\/mn><\/mfrac><mi>k<\/mi><msup><mi>x<\/mi><mn>2<\/mn><\/msup><mo>=<\/mo><mfrac><mn>1<\/mn><mn>2<\/mn><\/mfrac><mi>m<\/mi><msup><mi>v<\/mi><mn>2<\/mn><\/msup><mo>⇒<\/mo><mi>x<\/mi><mo>=<\/mo><mi>v<\/mi><msqrt><mfrac><mi>m<\/mi><mi>k<\/mi><\/mfrac><\/msqrt><\/math>.", "held": false, "bonus_reason": ""}, {"num": 3, "id": "du25a_03", "subject": "পদার্থবিজ্ঞান (Physics)", "q_html": "Which of the following is the multiplication result of two binary numbers 1110.11 and 101.10?", "svg": "", "options": {"A": "110001.101", "B": "101000.1001", "C": "1010001.001", "D": "1010011.001"}, "answer": "C", "explanation": "Converting to decimal, <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mn>1110.11<\/mn><mn>2<\/mn><\/msub><mo>=<\/mo><mn>14.75<\/mn><\/math> and <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mn>101.10<\/mn><mn>2<\/mn><\/msub><mo>=<\/mo><mn>5.5<\/mn><\/math>; their product is <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mn>14.75<\/mn><mo>×<\/mo><mn>5.5<\/mn><mo>=<\/mo><mn>81.125<\/mn><mo>=<\/mo><msub><mn>1010001.001<\/mn><mn>2<\/mn><\/msub><\/math>.", "held": false, "bonus_reason": ""}, {"num": 4, "id": "du25a_04", "subject": "পদার্থবিজ্ঞান (Physics)", "q_html": "In Young's double-slit experiment, if the frequency of the source light is doubled while keeping other parameters unchanged, what change will be found in the fringe width?", "svg": "", "options": {"A": "Will become half", "B": "Will become double", "C": "Will become one-fourth", "D": "It will remain the same"}, "answer": "A", "explanation": "Fringe width is <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>β<\/mi><mo>=<\/mo><mfrac><mrow><mi>λ<\/mi><mi>D<\/mi><\/mrow><mi>d<\/mi><\/mfrac><mo>=<\/mo><mfrac><mrow><mi>c<\/mi><mi>D<\/mi><\/mrow><mrow><mi>f<\/mi><mi>d<\/mi><\/mrow><\/mfrac><\/math>. Doubling frequency <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>f<\/mi><\/math> halves wavelength <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>λ<\/mi><\/math>, so fringe width <strong>becomes half<\/strong>.", "held": false, "bonus_reason": ""}, {"num": 5, "id": "du25a_05", "subject": "পদার্থবিজ্ঞান (Physics)", "q_html": "An object is thrown with kinetic energy <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>E<\/mi><\/math> at an angle of 45° with the horizontal. What will be the kinetic energy of the object at the highest point?", "svg": "", "options": {"A": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mn>2<\/mn><mi>E<\/mi><\/math>", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mfrac><mi>E<\/mi><mn>2<\/mn><\/mfrac><\/math>", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mn>0<\/mn><\/math>", "D": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>E<\/mi><\/math>"}, "answer": "B", "explanation": "At the highest point, vertical velocity vanishes and <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mi>v<\/mi><mi>x<\/mi><\/msub><mo>=<\/mo><msub><mi>v<\/mi><mn>0<\/mn><\/msub><mi>cos<\/mi><mn>45<\/mn><mo>°<\/mo><\/math>. Thus kinetic energy is <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>E<\/mi><msup><mi>cos<\/mi><mn>2<\/mn><\/msup><mn>45<\/mn><mo>°<\/mo><mo>=<\/mo><mfrac><mi>E<\/mi><mn>2<\/mn><\/mfrac><\/math>.", "held": false, "bonus_reason": ""}, {"num": 6, "id": "du25a_06", "subject": "পদার্থবিজ্ঞান (Physics)", "q_html": "A cylindrical wire of length <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>L<\/mi><\/math> and cross-sectional area <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>A<\/mi><\/math> has Young's modulus <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>Y<\/mi><\/math> and stress <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>S<\/mi><\/math>. What is the total elastic energy stored in the wire?", "svg": "", "options": {"A": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mfrac><mrow><msup><mi>S<\/mi><mn>2<\/mn><\/msup><mi>A<\/mi><mi>L<\/mi><mi>Y<\/mi><\/mrow><mn>2<\/mn><\/mfrac><\/math>", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mfrac><mrow><mi>Y<\/mi><msup><mi>L<\/mi><mn>2<\/mn><\/msup><\/mrow><mrow><mn>2<\/mn><mi>S<\/mi><mi>A<\/mi><\/mrow><\/mfrac><\/math>", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mfrac><mrow><msup><mi>S<\/mi><mn>2<\/mn><\/msup><mi>A<\/mi><mi>L<\/mi><\/mrow><mrow><mn>2<\/mn><mi>Y<\/mi><\/mrow><\/mfrac><\/math>", "D": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mfrac><mrow><mi>Y<\/mi><mi>A<\/mi><\/mrow><mrow><mn>2<\/mn><mi>S<\/mi><mi>L<\/mi><\/mrow><\/mfrac><\/math>"}, "answer": "C", "explanation": "Elastic potential energy per unit volume is <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>u<\/mi><mo>=<\/mo><mfrac><mn>1<\/mn><mn>2<\/mn><\/mfrac><mo>×<\/mo><mtext>stress<\/mtext><mo>×<\/mo><mtext>strain<\/mtext><mo>=<\/mo><mfrac><msup><mi>S<\/mi><mn>2<\/mn><\/msup><mrow><mn>2<\/mn><mi>Y<\/mi><\/mrow><\/mfrac><\/math>. Multiplying by volume <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>A<\/mi><mi>L<\/mi><\/math> gives <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>U<\/mi><mo>=<\/mo><mfrac><mrow><msup><mi>S<\/mi><mn>2<\/mn><\/msup><mi>A<\/mi><mi>L<\/mi><\/mrow><mrow><mn>2<\/mn><mi>Y<\/mi><\/mrow><\/mfrac><\/math>.", "held": false, "bonus_reason": ""}, {"num": 7, "id": "du25a_07", "subject": "পদার্থবিজ্ঞান (Physics)", "q_html": "A student is given two different resistors <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mi>R<\/mi><mn>1<\/mn><\/msub><\/math> and <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mi>R<\/mi><mn>2<\/mn><\/msub><\/math>. By using these resistors in different connections, he can obtain 3 Ω, 4 Ω, 12 Ω, and 16 Ω resistances. What are the values of <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mi>R<\/mi><mn>1<\/mn><\/msub><\/math> and <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mi>R<\/mi><mn>2<\/mn><\/msub><\/math>?", "svg": "", "options": {"A": "3 Ω, 4 Ω", "B": "2 Ω, 12 Ω", "C": "3 Ω, 16 Ω", "D": "4 Ω, 12 Ω"}, "answer": "D", "explanation": "Individually <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mi>R<\/mi><mn>1<\/mn><\/msub><mo>=<\/mo><mn>4<\/mn><mtext>&#160;Ω<\/mtext><\/math> and <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mi>R<\/mi><mn>2<\/mn><\/msub><mo>=<\/mo><mn>12<\/mn><mtext>&#160;Ω<\/mtext><\/math>; in series they give <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mn>4<\/mn><mo>+<\/mo><mn>12<\/mn><mo>=<\/mo><mn>16<\/mn><mtext>&#160;Ω<\/mtext><\/math>, and in parallel <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mfrac><mrow><mn>4<\/mn><mo>×<\/mo><mn>12<\/mn><\/mrow><mrow><mn>4<\/mn><mo>+<\/mo><mn>12<\/mn><\/mrow><\/mfrac><mo>=<\/mo><mn>3<\/mn><mtext>&#160;Ω<\/mtext><\/math>.", "held": false, "bonus_reason": ""}, {"num": 8, "id": "du25a_08", "subject": "পদার্থবিজ্ঞান (Physics)", "q_html": "A meter stick moves past an observer with a speed of <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mn>0.8<\/mn><mi>c<\/mi><\/math>. In the observer's reference frame, how long does the stick take to pass the observer?", "svg": "", "options": {"A": "2.5 ns", "B": "5.2 ns", "C": "2.4 ns", "D": "4.2 ns"}, "answer": "A", "explanation": "Contracted length is <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>L<\/mi><mo>=<\/mo><msub><mi>L<\/mi><mn>0<\/mn><\/msub><msqrt><mrow><mn>1<\/mn><mo>−<\/mo><msup><mn>0.8<\/mn><mn>2<\/mn><\/msup><\/mrow><\/msqrt><mo>=<\/mo><mn>0.6<\/mn><mtext>&#160;m<\/mtext><\/math>. Passage time is <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>t<\/mi><mo>=<\/mo><mfrac><mi>L<\/mi><mrow><mn>0.8<\/mn><mi>c<\/mi><\/mrow><\/mfrac><mo>=<\/mo><mfrac><mn>0.6<\/mn><mrow><mn>2.4<\/mn><mo>×<\/mo><msup><mn>10<\/mn><mn>8<\/mn><\/msup><\/mrow><\/mfrac><mo>=<\/mo><mn>2.5<\/mn><mtext>&#160;ns<\/mtext><\/math>.", "held": false, "bonus_reason": ""}, {"num": 9, "id": "du25a_09", "subject": "পদার্থবিজ্ঞান (Physics)", "q_html": "A heat engine does positive work and loses energy in each cycle, but it does not take any energy. Which law of thermodynamics does the engine violate?", "svg": "", "options": {"A": "Third Law", "B": "Second Law", "C": "First Law", "D": "Zeroth Law"}, "answer": "C", "explanation": "A cyclic engine (<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>Δ<\/mi><mi>U<\/mi><mo>=<\/mo><mn>0<\/mn><\/math>) doing positive work while rejecting energy without energy input creates energy from nothing, violating the <strong>First Law<\/strong> of Thermodynamics.", "held": false, "bonus_reason": ""}, {"num": 10, "id": "du25a_10", "subject": "পদার্থবিজ্ঞান (Physics)", "q_html": "Which of the following logic gates is equivalent to the diode circuit shown below?<div style=\"margin:5px 0 4px;\"><svg width=\"160\" height=\"72\" viewBox=\"0 0 160 72\" xmlns=\"http://www.w3.org/2000/svg\" style=\"display:inline-block;vertical-align:middle;\"><g stroke=\"#0F172A\" stroke-width=\"1.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"16\" cy=\"18\" r=\"2.6\" fill=\"#FFFFFF\"/><line x1=\"18.6\" y1=\"18\" x2=\"42\" y2=\"18\"/><polygon points=\"42,10 42,26 57,18\" fill=\"#EFF6FF\" stroke=\"#0066FF\"/><line x1=\"57\" y1=\"10\" x2=\"57\" y2=\"26\" stroke=\"#0066FF\" stroke-width=\"1.8\"/><line x1=\"57\" y1=\"18\" x2=\"138\" y2=\"18\"/><circle cx=\"140.6\" cy=\"18\" r=\"2.6\" fill=\"#FFFFFF\"/><circle cx=\"16\" cy=\"48\" r=\"2.6\" fill=\"#FFFFFF\"/><line x1=\"18.6\" y1=\"48\" x2=\"42\" y2=\"48\"/><polygon points=\"42,40 42,56 57,48\" fill=\"#EFF6FF\" stroke=\"#0066FF\"/><line x1=\"57\" y1=\"40\" x2=\"57\" y2=\"56\" stroke=\"#0066FF\" stroke-width=\"1.8\"/><polyline points=\"57,48 82,48 82,18\"/><circle cx=\"82\" cy=\"18\" r=\"2.4\" fill=\"#0F172A\"/><circle cx=\"108\" cy=\"18\" r=\"2.4\" fill=\"#0F172A\"/><polyline points=\"108,18 108,27 113,30 103,34 113,38 103,42 113,46 108,49 108,58\"/><line x1=\"98\" y1=\"58\" x2=\"118\" y2=\"58\"/><line x1=\"102\" y1=\"62\" x2=\"114\" y2=\"62\"/><line x1=\"106\" y1=\"66\" x2=\"110\" y2=\"66\"/><\/g><text x=\"12\" y=\"31\" font-family=\"Outfit,sans-serif\" font-size=\"10\" font-weight=\"700\" fill=\"#0F172A\">A<\/text><text x=\"12\" y=\"61\" font-family=\"Outfit,sans-serif\" font-size=\"10\" font-weight=\"700\" fill=\"#0F172A\">B<\/text><text x=\"137\" y=\"32\" font-family=\"Outfit,sans-serif\" font-size=\"10\" font-weight=\"700\" fill=\"#0F172A\">C<\/text><\/svg><\/div>", "svg": "", "options": {"A": "NOR", "B": "OR", "C": "AND", "D": "NAND"}, "answer": "B", "explanation": "With two forward-oriented diodes feeding a common pull-down resistor, output <strong>C<\/strong> is HIGH whenever A or B (or both) is HIGH, implementing an <strong>OR<\/strong> gate.", "held": false, "bonus_reason": ""}, {"num": 11, "id": "du25a_11", "subject": "পদার্থবিজ্ঞান (Physics)", "q_html": "If <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mo>|<\/mo><mover><mi>A<\/mi><mo>→<\/mo><\/mover><mo>+<\/mo><mover><mi>B<\/mi><mo>→<\/mo><\/mover><mo>|<\/mo><mo>=<\/mo><mo>|<\/mo><mover><mi>A<\/mi><mo>→<\/mo><\/mover><mo>−<\/mo><mover><mi>B<\/mi><mo>→<\/mo><\/mover><mo>|<\/mo><\/math>, then what will be the angle between <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mover><mi>A<\/mi><mo>→<\/mo><\/mover><\/math> and <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mover><mi>B<\/mi><mo>→<\/mo><\/mover><\/math>?", "svg": "", "options": {"A": "90°", "B": "180°", "C": "0°", "D": "45°"}, "answer": "A", "explanation": "Squaring <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mo>|<\/mo><mover><mi>A<\/mi><mo>→<\/mo><\/mover><mo>+<\/mo><mover><mi>B<\/mi><mo>→<\/mo><\/mover><mo>|<\/mo><mo>=<\/mo><mo>|<\/mo><mover><mi>A<\/mi><mo>→<\/mo><\/mover><mo>−<\/mo><mover><mi>B<\/mi><mo>→<\/mo><\/mover><mo>|<\/mo><\/math> yields <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mn>4<\/mn><mi>A<\/mi><mi>B<\/mi><mi>cos<\/mi><mi>θ<\/mi><mo>=<\/mo><mn>0<\/mn><mo>⇒<\/mo><mi>θ<\/mi><mo>=<\/mo><mn>90<\/mn><mo>°<\/mo><\/math>.", "held": false, "bonus_reason": ""}, {"num": 12, "id": "du25a_12", "subject": "পদার্থবিজ্ঞান (Physics)", "q_html": "Charging a parallel-plate capacitor results in a potential difference of <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>x<\/mi><\/math> volt between its two plates. The distance between the plates is halved and the potential difference is doubled. What will be the ratio of the energy stored in these two states?", "svg": "", "options": {"A": "4:1", "B": "1:8", "C": "1:2", "D": "1:4"}, "answer": "B", "explanation": "Halving plate separation doubles capacitance (<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mi>C<\/mi><mn>2<\/mn><\/msub><mo>=<\/mo><mn>2<\/mn><msub><mi>C<\/mi><mn>1<\/mn><\/msub><\/math>) and doubling voltage multiplies <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msup><mi>V<\/mi><mn>2<\/mn><\/msup><\/math> by 4. From <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>U<\/mi><mo>=<\/mo><mfrac><mn>1<\/mn><mn>2<\/mn><\/mfrac><mi>C<\/mi><msup><mi>V<\/mi><mn>2<\/mn><\/msup><\/math>, <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mi>U<\/mi><mn>2<\/mn><\/msub><mo>=<\/mo><mn>8<\/mn><msub><mi>U<\/mi><mn>1<\/mn><\/msub><\/math>, giving <strong>1:8<\/strong>.", "held": false, "bonus_reason": ""}, {"num": 13, "id": "du25a_13", "subject": "পদার্থবিজ্ঞান (Physics)", "q_html": "There are four different containers, each containing 0.5 mole of the following gases. Which gas will be at the highest temperature?", "svg": "", "options": {"A": "3.0 L of krypton at 300 kPa", "B": "6.0 L of neon at 160 kPa", "C": "8.0 L of helium at 120 kPa", "D": "4.0 L of argon at 250 kPa"}, "answer": "D", "explanation": "Since <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>n<\/mi><mo>=<\/mo><mn>0.5<\/mn><mtext>&#160;mol<\/mtext><\/math> is identical, <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>T<\/mi><mo>=<\/mo><mfrac><mrow><mi>P<\/mi><mi>V<\/mi><\/mrow><mrow><mi>n<\/mi><mi>R<\/mi><\/mrow><\/mfrac><mo>∝<\/mo><mi>P<\/mi><mi>V<\/mi><\/math>. Argon has the largest <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>P<\/mi><mi>V<\/mi><mo>=<\/mo><mn>250<\/mn><mo>×<\/mo><mn>4.0<\/mn><mo>=<\/mo><mn>1000<\/mn><mtext>&#160;kPa·L<\/mtext><\/math> (vs. 900, 960, 960).", "held": false, "bonus_reason": ""}, {"num": 14, "id": "du25a_14", "subject": "পদার্থবিজ্ঞান (Physics)", "q_html": "A satellite of mass <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>m<\/mi><\/math> revolves around the Earth at a height <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>x<\/mi><\/math> from the surface of the Earth, where the radius of the Earth is <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>R<\/mi><\/math>. If the gravitational acceleration on the surface of the Earth is <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>g<\/mi><\/math>, then what is the orbital speed of the satellite?", "svg": "", "options": {"A": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msqrt><mfrac><mrow><mi>g<\/mi><msup><mi>R<\/mi><mn>2<\/mn><\/msup><\/mrow><msup><mrow><mo>(<\/mo><mi>R<\/mi><mo>+<\/mo><mi>x<\/mi><mo>)<\/mo><\/mrow><mn>2<\/mn><\/msup><\/mfrac><\/msqrt><\/math>", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msqrt><mfrac><mrow><mi>g<\/mi><msup><mi>R<\/mi><mn>2<\/mn><\/msup><\/mrow><mrow><mi>R<\/mi><mo>−<\/mo><mi>x<\/mi><\/mrow><\/mfrac><\/msqrt><\/math>", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msqrt><mfrac><mrow><mi>g<\/mi><mi>x<\/mi><\/mrow><mrow><mi>R<\/mi><mo>−<\/mo><mi>x<\/mi><\/mrow><\/mfrac><\/msqrt><\/math>", "D": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msqrt><mfrac><mrow><mi>g<\/mi><msup><mi>x<\/mi><mn>2<\/mn><\/msup><\/mrow><msup><mrow><mo>(<\/mo><mi>R<\/mi><mo>+<\/mo><mi>x<\/mi><mo>)<\/mo><\/mrow><mn>2<\/mn><\/msup><\/mfrac><\/msqrt><\/math>"}, "answer": null, "explanation": "<strong>Bonus*:<\/strong> True orbital speed at height <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>x<\/mi><\/math> is <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>v<\/mi><mo>=<\/mo><msqrt><mfrac><mrow><mi>G<\/mi><mi>M<\/mi><\/mrow><mrow><mi>R<\/mi><mo>+<\/mo><mi>x<\/mi><\/mrow><\/mfrac><\/msqrt><mo>=<\/mo><msqrt><mfrac><mrow><mi>g<\/mi><msup><mi>R<\/mi><mn>2<\/mn><\/msup><\/mrow><mrow><mi>R<\/mi><mo>+<\/mo><mi>x<\/mi><\/mrow><\/mfrac><\/msqrt><\/math>. None of options A–D matches (A squares the denominator; B uses <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>R<\/mi><mo>−<\/mo><mi>x<\/mi><\/math>).", "held": true, "bonus_reason": ""}, {"num": 15, "id": "du25a_15", "subject": "পদার্থবিজ্ঞান (Physics)", "q_html": "According to the Bohr model, in a hydrogen atom, what will be the linear momentum of the electron at the orbit of radius <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mi>r<\/mi><mi>n<\/mi><\/msub><\/math>? (Here, <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>n<\/mi><\/math> is the principal quantum number and <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>ħ<\/mi><mo>=<\/mo><mfrac><mi>h<\/mi><mrow><mn>2<\/mn><mi>π<\/mi><\/mrow><\/mfrac><\/math> is the reduced Planck's constant.)", "svg": "", "options": {"A": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>n<\/mi><mi>ħ<\/mi><\/math>", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mfrac><mrow><mi>n<\/mi><mi>ħ<\/mi><\/mrow><msub><mi>r<\/mi><mi>n<\/mi><\/msub><\/mfrac><\/math>", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msup><mi>n<\/mi><mn>2<\/mn><\/msup><msub><mi>r<\/mi><mi>n<\/mi><\/msub><mi>ħ<\/mi><\/math>", "D": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>n<\/mi><msub><mi>r<\/mi><mi>n<\/mi><\/msub><mi>ħ<\/mi><\/math>"}, "answer": "B", "explanation": "By Bohr's quantization condition, angular momentum is <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>L<\/mi><mo>=<\/mo><mi>p<\/mi><msub><mi>r<\/mi><mi>n<\/mi><\/msub><mo>=<\/mo><mi>n<\/mi><mi>ħ<\/mi><\/math>, so linear momentum is <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>p<\/mi><mo>=<\/mo><mfrac><mrow><mi>n<\/mi><mi>ħ<\/mi><\/mrow><msub><mi>r<\/mi><mi>n<\/mi><\/msub><\/mfrac><\/math>.", "held": false, "bonus_reason": ""}, {"num": 16, "id": "du25a_16", "subject": "রসায়ন (Chemistry)", "q_html": "Which test is used to identify phenol?", "svg": "", "options": {"A": "Liebermann", "B": "Carbylamine", "C": "Lucas reagent", "D": "Tollens' reagent"}, "answer": "A", "explanation": "<strong>Liebermann's nitroso test<\/strong> (sodium nitrite in conc. H<sub>2<\/sub>SO<sub>4<\/sub> followed by dilution and NaOH) produces characteristic color changes specifically identifying phenol.", "held": false, "bonus_reason": ""}, {"num": 17, "id": "du25a_17", "subject": "রসায়ন (Chemistry)", "q_html": "Which of the following gases is formed in a car engine during fuel combustion and contributes to acid rain?", "svg": "", "options": {"A": "NO", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>CO<\/mtext><mn>2<\/mn><\/msub><\/math>", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>C<\/mtext><mn>8<\/mn><\/msub><msub><mtext>H<\/mtext><mn>18<\/mn><\/msub><\/math>", "D": "CO"}, "answer": "A", "explanation": "High engine combustion temperatures oxidize atmospheric <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>N<\/mtext><mn>2<\/mn><\/msub><\/math> and <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>O<\/mtext><mn>2<\/mn><\/msub><\/math> to <strong>NO<\/strong>, which oxidizes to <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>NO<\/mtext><mn>2<\/mn><\/msub><\/math> and forms nitric acid (<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>HNO<\/mtext><mn>3<\/mn><\/msub><\/math>) in acid rain.", "held": false, "bonus_reason": ""}, {"num": 18, "id": "du25a_18", "subject": "রসায়ন (Chemistry)", "q_html": "Which of the following has the highest number of unpaired electrons?", "svg": "", "options": {"A": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mmultiscripts><mtext>Mn<\/mtext><mprescripts/><mn>25<\/mn><none/><\/mmultiscripts><\/math>", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mmultiscripts><mtext>Co<\/mtext><none/><mrow><mn>3<\/mn><mo>+<\/mo><\/mrow><mprescripts/><mn>27<\/mn><none/><\/mmultiscripts><\/math>", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mmultiscripts><mtext>Fe<\/mtext><none/><mrow><mn>2<\/mn><mo>+<\/mo><\/mrow><mprescripts/><mn>26<\/mn><none/><\/mmultiscripts><\/math>", "D": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mmultiscripts><mtext>Cr<\/mtext><mprescripts/><mn>24<\/mn><none/><\/mmultiscripts><\/math>"}, "answer": "D", "explanation": "Chromium (<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mmultiscripts><mtext>Cr<\/mtext><mprescripts/><mn>24<\/mn><none/><\/mmultiscripts><\/math>) has configuration <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mtext>[Ar]<\/mtext><mn>3<\/mn><msup><mi>d<\/mi><mn>5<\/mn><\/msup><mn>4<\/mn><msup><mi>s<\/mi><mn>1<\/mn><\/msup><\/math> with <strong>6 unpaired electrons<\/strong>, exceeding Mn (5), <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msup><mtext>Co<\/mtext><mrow><mn>3<\/mn><mo>+<\/mo><\/mrow><\/msup><\/math> (4), and <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msup><mtext>Fe<\/mtext><mrow><mn>2<\/mn><mo>+<\/mo><\/mrow><\/msup><\/math> (4).", "held": false, "bonus_reason": ""}, {"num": 19, "id": "du25a_19", "subject": "রসায়ন (Chemistry)", "q_html": "What is the unit of the equilibrium constant <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mi>K<\/mi><mi>c<\/mi><\/msub><\/math> for the reaction <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msup><mtext>Ag<\/mtext><mo>+<\/mo><\/msup><mo>(<\/mo><mtext>aq<\/mtext><mo>)<\/mo><mo>+<\/mo><msup><mtext>Fe<\/mtext><mrow><mn>2<\/mn><mo>+<\/mo><\/mrow><\/msup><mo>(<\/mo><mtext>aq<\/mtext><mo>)<\/mo><mo>⇌<\/mo><msup><mtext>Fe<\/mtext><mrow><mn>3<\/mn><mo>+<\/mo><\/mrow><\/msup><mo>(<\/mo><mtext>aq<\/mtext><mo>)<\/mo><mo>+<\/mo><mtext>Ag<\/mtext><mo>(<\/mo><mtext>s<\/mtext><mo>)<\/mo><\/math>?", "svg": "", "options": {"A": "No unit", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mtext>mol<\/mtext><mspace width=\"2px\"/><msup><mtext>L<\/mtext><mrow><mo>−<\/mo><mn>1<\/mn><\/mrow><\/msup><\/math>", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mtext>L<\/mtext><mspace width=\"2px\"/><msup><mtext>mol<\/mtext><mrow><mo>−<\/mo><mn>1<\/mn><\/mrow><\/msup><\/math>", "D": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msup><mtext>mol<\/mtext><mn>2<\/mn><\/msup><mspace width=\"2px\"/><msup><mtext>L<\/mtext><mrow><mo>−<\/mo><mn>2<\/mn><\/mrow><\/msup><\/math>"}, "answer": "C", "explanation": "Omitting pure solid Ag(s), <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mi>K<\/mi><mi>c<\/mi><\/msub><mo>=<\/mo><mfrac><mrow><mo>[<\/mo><msup><mtext>Fe<\/mtext><mrow><mn>3<\/mn><mo>+<\/mo><\/mrow><\/msup><mo>]<\/mo><\/mrow><mrow><mo>[<\/mo><msup><mtext>Ag<\/mtext><mo>+<\/mo><\/msup><mo>]<\/mo><mo>[<\/mo><msup><mtext>Fe<\/mtext><mrow><mn>2<\/mn><mo>+<\/mo><\/mrow><\/msup><mo>]<\/mo><\/mrow><\/mfrac><\/math>; its unit is <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mfrac><mrow><mtext>mol<\/mtext><mspace width=\"2px\"/><msup><mtext>L<\/mtext><mrow><mo>−<\/mo><mn>1<\/mn><\/mrow><\/msup><\/mrow><msup><mrow><mo>(<\/mo><mtext>mol<\/mtext><mspace width=\"2px\"/><msup><mtext>L<\/mtext><mrow><mo>−<\/mo><mn>1<\/mn><\/mrow><\/msup><mo>)<\/mo><\/mrow><mn>2<\/mn><\/msup><\/mfrac><mo>=<\/mo><mtext>L<\/mtext><mspace width=\"2px\"/><msup><mtext>mol<\/mtext><mrow><mo>−<\/mo><mn>1<\/mn><\/mrow><\/msup><\/math>.", "held": false, "bonus_reason": ""}, {"num": 20, "id": "du25a_20", "subject": "রসায়ন (Chemistry)", "q_html": "Which compound does not form a coordinate bond?", "svg": "", "options": {"A": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>H<\/mtext><mn>2<\/mn><\/msub><mtext>O<\/mtext><\/math>", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>CCl<\/mtext><mn>4<\/mn><\/msub><\/math>", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>NH<\/mtext><mn>3<\/mn><\/msub><\/math>", "D": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>BCl<\/mtext><mn>3<\/mn><\/msub><\/math>"}, "answer": "B", "explanation": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>H<\/mtext><mn>2<\/mn><\/msub><mtext>O<\/mtext><\/math> and <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>NH<\/mtext><mn>3<\/mn><\/msub><\/math> donate lone pairs and <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>BCl<\/mtext><mn>3<\/mn><\/msub><\/math> accepts one, whereas carbon in <strong><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>CCl<\/mtext><mn>4<\/mn><\/msub><\/math><\/strong> has no lone pair or vacant d-orbitals to form coordinate bonds.", "held": false, "bonus_reason": ""}, {"num": 21, "id": "du25a_21", "subject": "রসায়ন (Chemistry)", "q_html": "Under the same conditions, 1.0 g of which metal produces the highest volume of <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>H<\/mtext><mn>2<\/mn><\/msub><\/math> gas in the reaction with aqueous HCl?", "svg": "", "options": {"A": "Na", "B": "Ca", "C": "K", "D": "Mg"}, "answer": "D", "explanation": "Per 1.0 g of metal, moles of <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>H<\/mtext><mn>2<\/mn><\/msub><\/math> equal <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mfrac><mtext>valency<\/mtext><mrow><mn>2<\/mn><mi>M<\/mi><\/mrow><\/mfrac><\/math>: <strong>Mg<\/strong> (<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mfrac><mn>1<\/mn><mn>24.3<\/mn><\/mfrac><mo>≈<\/mo><mn>0.041<\/mn><mtext>&#160;mol<\/mtext><\/math>) beats Ca (0.025), Na (0.022), and K (0.013).", "held": false, "bonus_reason": ""}, {"num": 22, "id": "du25a_22", "subject": "রসায়ন (Chemistry)", "q_html": "Which of the following is not aromatic?", "svg": "", "options": {"A": "<svg width=\"60\" height=\"44\" viewBox=\"0 0 60 44\" xmlns=\"http://www.w3.org/2000/svg\" style=\"vertical-align:middle;\"><polygon points=\"10,8 50,8 30,39\" fill=\"none\" stroke=\"#0F172A\" stroke-width=\"1.7\" stroke-linejoin=\"round\"/><line x1=\"17\" y1=\"12.5\" x2=\"43\" y2=\"12.5\" stroke=\"#0066FF\" stroke-width=\"1.7\"/><text x=\"30\" y=\"30\" text-anchor=\"middle\" font-family=\"Outfit,sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#0F172A\">+<\/text><\/svg>", "B": "<svg width=\"60\" height=\"50\" viewBox=\"0 0 60 50\" xmlns=\"http://www.w3.org/2000/svg\" style=\"vertical-align:middle;\"><polyline points=\"23,32 12,24 16,8 44,8 48,24 37,32\" fill=\"none\" stroke=\"#0F172A\" stroke-width=\"1.7\" stroke-linejoin=\"round\"/><line x1=\"19\" y1=\"11.5\" x2=\"16\" y2=\"23\" stroke=\"#0066FF\" stroke-width=\"1.7\"/><line x1=\"41\" y1=\"11.5\" x2=\"44\" y2=\"23\" stroke=\"#0066FF\" stroke-width=\"1.7\"/><text x=\"30\" y=\"36\" text-anchor=\"middle\" font-family=\"Outfit,sans-serif\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0F172A\">N<\/text><line x1=\"30\" y1=\"37.5\" x2=\"30\" y2=\"41.5\" stroke=\"#0F172A\" stroke-width=\"1.4\"/><text x=\"30\" y=\"49\" text-anchor=\"middle\" font-family=\"Outfit,sans-serif\" font-size=\"9.5\" font-weight=\"600\" fill=\"#0F172A\">H<\/text><\/svg>", "C": "<svg width=\"60\" height=\"44\" viewBox=\"0 0 60 44\" xmlns=\"http://www.w3.org/2000/svg\" style=\"vertical-align:middle;\"><rect x=\"14\" y=\"8\" width=\"32\" height=\"28\" fill=\"none\" stroke=\"#0F172A\" stroke-width=\"1.7\" stroke-linejoin=\"round\"/><line x1=\"19\" y1=\"12.5\" x2=\"41\" y2=\"12.5\" stroke=\"#0066FF\" stroke-width=\"1.7\"/><text x=\"39\" y=\"31\" text-anchor=\"middle\" font-family=\"Outfit,sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#0F172A\">+<\/text><\/svg>", "D": "<svg width=\"82\" height=\"44\" viewBox=\"0 0 82 44\" xmlns=\"http://www.w3.org/2000/svg\" style=\"vertical-align:middle;\"><polygon points=\"23,6 41,14 41,30 23,38 5,30 5,14\" fill=\"none\" stroke=\"#0F172A\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><polygon points=\"59,6 77,14 77,30 59,38 41,30 41,14\" fill=\"none\" stroke=\"#0F172A\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><circle cx=\"23\" cy=\"22\" r=\"8.2\" fill=\"none\" stroke=\"#0066FF\" stroke-width=\"1.5\"/><circle cx=\"59\" cy=\"22\" r=\"8.2\" fill=\"none\" stroke=\"#0066FF\" stroke-width=\"1.5\"/><\/svg>"}, "answer": "C", "explanation": "Cyclopropenyl cation (2π), pyrrole (6π), and naphthalene (10π) obey Hückel's rule with full conjugation; <strong>cyclobutenyl cation (C)<\/strong> contains an <em>sp<\/em><sup>3<\/sup> carbon that breaks cyclic conjugation, so it is non-aromatic.", "held": false, "bonus_reason": ""}, {"num": 23, "id": "du25a_23", "subject": "রসায়ন (Chemistry)", "q_html": "Which of the following is not a food preservative?", "svg": "", "options": {"A": "Sugar", "B": "Butylated hydroxyanisole", "C": "Sodium sulfate", "D": "Sodium sulfite"}, "answer": "C", "explanation": "Sugar, BHA (antioxidant), and sodium sulfite (E221) are standard food preservatives, whereas <strong>sodium sulfate<\/strong> (Na<sub>2<\/sub>SO<sub>4<\/sub>) is an inert salt not used as a food preservative.", "held": false, "bonus_reason": ""}, {"num": 24, "id": "du25a_24", "subject": "রসায়ন (Chemistry)", "q_html": "Which of the following ions is the smallest?", "svg": "", "options": {"A": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msup><mtext>Al<\/mtext><mrow><mn>3<\/mn><mo>+<\/mo><\/mrow><\/msup><\/math>", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msup><mtext>Mg<\/mtext><mrow><mn>2<\/mn><mo>+<\/mo><\/mrow><\/msup><\/math>", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msup><mtext>Na<\/mtext><mo>+<\/mo><\/msup><\/math>", "D": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msup><mtext>K<\/mtext><mo>+<\/mo><\/msup><\/math>"}, "answer": "A", "explanation": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msup><mtext>Al<\/mtext><mrow><mn>3<\/mn><mo>+<\/mo><\/mrow><\/msup><\/math>, <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msup><mtext>Mg<\/mtext><mrow><mn>2<\/mn><mo>+<\/mo><\/mrow><\/msup><\/math>, and <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msup><mtext>Na<\/mtext><mo>+<\/mo><\/msup><\/math> are isoelectronic (10 e<sup>−<\/sup>, 2 shells); having the highest nuclear charge (<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>Z<\/mi><mo>=<\/mo><mn>13<\/mn><\/math>), <strong><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msup><mtext>Al<\/mtext><mrow><mn>3<\/mn><mo>+<\/mo><\/mrow><\/msup><\/math><\/strong> is smallest.", "held": false, "bonus_reason": ""}, {"num": 25, "id": "du25a_25", "subject": "রসায়ন (Chemistry)", "q_html": "What is formed when <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>C<\/mtext><mn>6<\/mn><\/msub><msub><mtext>H<\/mtext><mn>5<\/mn><\/msub><mtext>CHO<\/mtext><\/math> is heated with <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mtext>Zn<\/mtext><mo>·<\/mo><mtext>Hg<\/mtext><\/math> amalgam and concentrated HCl?", "svg": "", "options": {"A": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>C<\/mtext><mn>6<\/mn><\/msub><msub><mtext>H<\/mtext><mn>5<\/mn><\/msub><mtext>OH<\/mtext><\/math>", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>C<\/mtext><mn>6<\/mn><\/msub><msub><mtext>H<\/mtext><mn>6<\/mn><\/msub><\/math>", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>C<\/mtext><mn>6<\/mn><\/msub><msub><mtext>H<\/mtext><mn>5<\/mn><\/msub><msub><mtext>CH<\/mtext><mn>3<\/mn><\/msub><\/math>", "D": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>C<\/mtext><mn>6<\/mn><\/msub><msub><mtext>H<\/mtext><mn>5<\/mn><\/msub><msub><mtext>OC<\/mtext><mn>6<\/mn><\/msub><msub><mtext>H<\/mtext><mn>5<\/mn><\/msub><\/math>"}, "answer": "C", "explanation": "Heating benzaldehyde (<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>C<\/mtext><mn>6<\/mn><\/msub><msub><mtext>H<\/mtext><mn>5<\/mn><\/msub><mtext>CHO<\/mtext><\/math>) with <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mtext>Zn<\/mtext><mo>·<\/mo><mtext>Hg<\/mtext><\/math> and conc. HCl performs <strong>Clemmensen reduction<\/strong>, reducing −CHO to −CH<sub>3<\/sub> to yield toluene (<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>C<\/mtext><mn>6<\/mn><\/msub><msub><mtext>H<\/mtext><mn>5<\/mn><\/msub><msub><mtext>CH<\/mtext><mn>3<\/mn><\/msub><\/math>).", "held": false, "bonus_reason": ""}, {"num": 26, "id": "du25a_26", "subject": "রসায়ন (Chemistry)", "q_html": "In the balanced reaction <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>a<\/mi><msub><mtext>KClO<\/mtext><mn>3<\/mn><\/msub><mover><mo>→<\/mo><mi>Δ<\/mi><\/mover><mi>b<\/mi><msub><mtext>KClO<\/mtext><mn>4<\/mn><\/msub><mo>+<\/mo><mi>c<\/mi><mtext>KCl<\/mtext><\/math>, what is the value of <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>b<\/mi><mo>:<\/mo><mi>c<\/mi><\/math>?", "svg": "", "options": {"A": "2:3", "B": "1:2", "C": "3:2", "D": "3:1"}, "answer": "D", "explanation": "Balancing thermal disproportionation gives <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mn>4<\/mn><msub><mtext>KClO<\/mtext><mn>3<\/mn><\/msub><mover><mo>→<\/mo><mi>Δ<\/mi><\/mover><mn>3<\/mn><msub><mtext>KClO<\/mtext><mn>4<\/mn><\/msub><mo>+<\/mo><mtext>KCl<\/mtext><\/math>; hence <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>b<\/mi><mo>=<\/mo><mn>3<\/mn><\/math>, <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>c<\/mi><mo>=<\/mo><mn>1<\/mn><\/math>, and <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>b<\/mi><mo>:<\/mo><mi>c<\/mi><mo>=<\/mo><mn>3<\/mn><mo>:<\/mo><mn>1<\/mn><\/math>.", "held": false, "bonus_reason": ""}, {"num": 27, "id": "du25a_27", "subject": "রসায়ন (Chemistry)", "q_html": "Which of the following organic compounds does not participate in the iodoform test?", "svg": "", "options": {"A": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>CH<\/mtext><mn>3<\/mn><\/msub><mtext>CH(OH)<\/mtext><msub><mtext>CH<\/mtext><mn>3<\/mn><\/msub><\/math>", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>CH<\/mtext><mn>3<\/mn><\/msub><msub><mtext>CH<\/mtext><mn>2<\/mn><\/msub><mtext>CO<\/mtext><msub><mtext>CH<\/mtext><mn>2<\/mn><\/msub><msub><mtext>CH<\/mtext><mn>3<\/mn><\/msub><\/math>", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>CH<\/mtext><mn>3<\/mn><\/msub><msub><mtext>CH<\/mtext><mn>2<\/mn><\/msub><mtext>OH<\/mtext><\/math>", "D": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>CH<\/mtext><mn>3<\/mn><\/msub><mtext>CO<\/mtext><msub><mtext>CH<\/mtext><mn>2<\/mn><\/msub><msub><mtext>CH<\/mtext><mn>3<\/mn><\/msub><\/math>"}, "answer": "B", "explanation": "The iodoform test requires a <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>CH<\/mtext><mn>3<\/mn><\/msub><mtext>CO<\/mtext><mo>−<\/mo><\/math> or <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>CH<\/mtext><mn>3<\/mn><\/msub><mtext>CH(OH)<\/mtext><mo>−<\/mo><\/math> group; pentan-3-one (<strong><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>CH<\/mtext><mn>3<\/mn><\/msub><msub><mtext>CH<\/mtext><mn>2<\/mn><\/msub><mtext>CO<\/mtext><msub><mtext>CH<\/mtext><mn>2<\/mn><\/msub><msub><mtext>CH<\/mtext><mn>3<\/mn><\/msub><\/math><\/strong>) lacks both and gives a negative test.", "held": false, "bonus_reason": ""}, {"num": 28, "id": "du25a_28", "subject": "রসায়ন (Chemistry)", "q_html": "Which statement is correct about the Galvanic cell <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mtext>Zn<\/mtext><mo>(<\/mo><mtext>s<\/mtext><mo>)<\/mo><mo>/<\/mo><msup><mtext>Zn<\/mtext><mrow><mn>2<\/mn><mo>+<\/mo><\/mrow><\/msup><mo>(<\/mo><mtext>aq<\/mtext><mo>)<\/mo><mspace width=\"3px\"/><mo>∥<\/mo><mspace width=\"3px\"/><msup><mtext>Cu<\/mtext><mrow><mn>2<\/mn><mo>+<\/mo><\/mrow><\/msup><mo>(<\/mo><mtext>aq<\/mtext><mo>)<\/mo><mo>/<\/mo><mtext>Cu<\/mtext><mo>(<\/mo><mtext>s<\/mtext><mo>)<\/mo><\/math>?", "svg": "", "options": {"A": "Oxidation takes place at the Cu-electrode.", "B": "The Cu-electrode is the anode.", "C": "The cell reaction is <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msup><mtext>Zn<\/mtext><mrow><mn>2<\/mn><mo>+<\/mo><\/mrow><\/msup><mo>(<\/mo><mtext>aq<\/mtext><mo>)<\/mo><mo>+<\/mo><mtext>Cu<\/mtext><mo>(<\/mo><mtext>s<\/mtext><mo>)<\/mo><mo>→<\/mo><mtext>Zn<\/mtext><mo>(<\/mo><mtext>s<\/mtext><mo>)<\/mo><mo>+<\/mo><msup><mtext>Cu<\/mtext><mrow><mn>2<\/mn><mo>+<\/mo><\/mrow><\/msup><mo>(<\/mo><mtext>aq<\/mtext><mo>)<\/mo><\/math>.", "D": "Electrons flow from the Zn- to the Cu-electrode."}, "answer": "D", "explanation": "In the Daniell cell notation, oxidation occurs at the left-hand <strong>Zn anode<\/strong> and reduction at the right-hand Cu cathode, so <strong>electrons flow externally from Zn to Cu<\/strong>.", "held": false, "bonus_reason": ""}, {"num": 29, "id": "du25a_29", "subject": "রসায়ন (Chemistry)", "q_html": "Which of the following molecules has a permanent dipole?", "svg": "", "options": {"A": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>SF<\/mtext><mn>4<\/mn><\/msub><\/math>", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>BF<\/mtext><mn>3<\/mn><\/msub><\/math>", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>SiF<\/mtext><mn>4<\/mn><\/msub><\/math>", "D": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>XeF<\/mtext><mn>4<\/mn><\/msub><\/math>"}, "answer": "A", "explanation": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>BF<\/mtext><mn>3<\/mn><\/msub><\/math> (trigonal planar), <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>SiF<\/mtext><mn>4<\/mn><\/msub><\/math> (tetrahedral), and <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>XeF<\/mtext><mn>4<\/mn><\/msub><\/math> (square planar) are symmetric with zero dipole; <strong><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>SF<\/mtext><mn>4<\/mn><\/msub><\/math><\/strong> has a seesaw geometry with one lone pair, giving a permanent dipole.", "held": false, "bonus_reason": ""}, {"num": 30, "id": "du25a_30", "subject": "রসায়ন (Chemistry)", "q_html": "Which are the best reagent and reaction condition for the formation of <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>CH<\/mtext><mn>3<\/mn><\/msub><msub><mtext>CH<\/mtext><mn>2<\/mn><\/msub><msub><mtext>NH<\/mtext><mn>2<\/mn><\/msub><\/math> from <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>CH<\/mtext><mn>3<\/mn><\/msub><msub><mtext>CONH<\/mtext><mn>2<\/mn><\/msub><\/math>?", "svg": "", "options": {"A": "Lithium aluminum hydride (<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>LiAlH<\/mtext><mn>4<\/mn><\/msub><\/math>) in dry ether", "B": "Sodium borohydride (<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>NaBH<\/mtext><mn>4<\/mn><\/msub><\/math>) in dry ether", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>NaBH<\/mtext><mn>4<\/mn><\/msub><\/math> in alcohol", "D": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>LiAlH<\/mtext><mn>4<\/mn><\/msub><\/math> in alcohol"}, "answer": "A", "explanation": "Reducing an amide (<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>CH<\/mtext><mn>3<\/mn><\/msub><msub><mtext>CONH<\/mtext><mn>2<\/mn><\/msub><\/math>) to a primary amine requires strong <strong><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>LiAlH<\/mtext><mn>4<\/mn><\/msub><\/math> in dry ether<\/strong>; <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>NaBH<\/mtext><mn>4<\/mn><\/msub><\/math> cannot reduce amides and alcohol decomposes <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mtext>LiAlH<\/mtext><mn>4<\/mn><\/msub><\/math>.", "held": false, "bonus_reason": ""}, {"num": 31, "id": "du25a_31", "subject": "উচ্চতর গণিত (Higher Mathematics)", "q_html": "For what value of <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>x<\/mi><\/math> will <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>f<\/mi><mo>(<\/mo><mi>x<\/mi><mo>)<\/mo><mo>=<\/mo><msup><mi>sin<\/mi><mn>3<\/mn><\/msup><mi>x<\/mi><mi>cos<\/mi><mi>x<\/mi><\/math>, <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mn>0<\/mn><mo>&lt;<\/mo><mi>x<\/mi><mo>&lt;<\/mo><mi>π<\/mi><\/math>, be the smallest?", "svg": "", "options": {"A": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mn>0<\/mn><\/math>", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mfrac><mrow><mn>2<\/mn><mi>π<\/mi><\/mrow><mn>3<\/mn><\/mfrac><\/math>", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mfrac><mi>π<\/mi><mn>3<\/mn><\/mfrac><\/math>", "D": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mfrac><mi>π<\/mi><mn>4<\/mn><\/mfrac><\/math>"}, "answer": "B", "explanation": "Setting <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>f<\/mi><mo>′<\/mo><mo>(<\/mo><mi>x<\/mi><mo>)<\/mo><mo>=<\/mo><msup><mi>sin<\/mi><mn>2<\/mn><\/msup><mi>x<\/mi><mo>(<\/mo><mn>3<\/mn><msup><mi>cos<\/mi><mn>2<\/mn><\/msup><mi>x<\/mi><mo>−<\/mo><msup><mi>sin<\/mi><mn>2<\/mn><\/msup><mi>x<\/mi><mo>)<\/mo><mo>=<\/mo><mn>0<\/mn><\/math> gives <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>x<\/mi><mo>=<\/mo><mfrac><mi>π<\/mi><mn>3<\/mn><\/mfrac><mo>,<\/mo><mspace width=\"2px\"/><mfrac><mrow><mn>2<\/mn><mi>π<\/mi><\/mrow><mn>3<\/mn><\/mfrac><\/math>. At <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>x<\/mi><mo>=<\/mo><mfrac><mrow><mn>2<\/mn><mi>π<\/mi><\/mrow><mn>3<\/mn><\/mfrac><\/math>, <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>f<\/mi><mo>=<\/mo><mo>−<\/mo><mfrac><mrow><mn>3<\/mn><msqrt><mn>3<\/mn><\/msqrt><\/mrow><mn>16<\/mn><\/mfrac><\/math> is the minimum.", "held": false, "bonus_reason": ""}, {"num": 32, "id": "du25a_32", "subject": "উচ্চতর গণিত (Higher Mathematics)", "q_html": "What is the value of <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><munder><mi>lim<\/mi><mrow><mi>x<\/mi><mo>→<\/mo><mn>0<\/mn><\/mrow><\/munder><mfrac><mrow><msup><mn>8<\/mn><mi>x<\/mi><\/msup><mo>−<\/mo><msup><mn>2<\/mn><mi>x<\/mi><\/msup><\/mrow><mi>x<\/mi><\/mfrac><\/math>?", "svg": "", "options": {"A": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>ln<\/mi><mn>4<\/mn><\/math>", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>ln<\/mi><mn>16<\/mn><\/math>", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>ln<\/mi><mn>2<\/mn><\/math>", "D": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mn>1<\/mn><\/math>"}, "answer": "A", "explanation": "Using L'Hôpital's rule (or <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><munder><mi>lim<\/mi><mrow><mi>x<\/mi><mo>→<\/mo><mn>0<\/mn><\/mrow><\/munder><mfrac><mrow><msup><mi>a<\/mi><mi>x<\/mi><\/msup><mo>−<\/mo><mn>1<\/mn><\/mrow><mi>x<\/mi><\/mfrac><mo>=<\/mo><mi>ln<\/mi><mi>a<\/mi><\/math>), the limit equals <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>ln<\/mi><mn>8<\/mn><mo>−<\/mo><mi>ln<\/mi><mn>2<\/mn><mo>=<\/mo><mi>ln<\/mi><mfrac><mn>8<\/mn><mn>2<\/mn><\/mfrac><mo>=<\/mo><mi>ln<\/mi><mn>4<\/mn><\/math>.", "held": false, "bonus_reason": ""}, {"num": 33, "id": "du25a_33", "subject": "উচ্চতর গণিত (Higher Mathematics)", "q_html": "What is the value of <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mo>∫<\/mo><mfrac><mrow><mi>d<\/mi><mi>x<\/mi><\/mrow><mrow><msup><mi>x<\/mi><mn>2<\/mn><\/msup><mo>+<\/mo><mn>6<\/mn><mi>x<\/mi><mo>+<\/mo><mn>25<\/mn><\/mrow><\/mfrac><\/math>?", "svg": "", "options": {"A": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msup><mi>tan<\/mi><mrow><mo>−<\/mo><mn>1<\/mn><\/mrow><\/msup><mrow><mo>(<\/mo><mfrac><mrow><mi>x<\/mi><mo>+<\/mo><mn>3<\/mn><\/mrow><mn>4<\/mn><\/mfrac><mo>)<\/mo><\/mrow><mo>+<\/mo><mi>c<\/mi><\/math>", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mfrac><mn>1<\/mn><mn>4<\/mn><\/mfrac><msup><mi>tan<\/mi><mrow><mo>−<\/mo><mn>1<\/mn><\/mrow><\/msup><mrow><mo>(<\/mo><mfrac><mrow><mi>x<\/mi><mo>+<\/mo><mn>3<\/mn><\/mrow><mn>4<\/mn><\/mfrac><mo>)<\/mo><\/mrow><mo>+<\/mo><mi>c<\/mi><\/math>", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mfrac><mn>1<\/mn><mn>4<\/mn><\/mfrac><msup><mi>tan<\/mi><mrow><mo>−<\/mo><mn>1<\/mn><\/mrow><\/msup><mrow><mo>(<\/mo><mfrac><mn>4<\/mn><mrow><mi>x<\/mi><mo>+<\/mo><mn>3<\/mn><\/mrow><\/mfrac><mo>)<\/mo><\/mrow><mo>+<\/mo><mi>c<\/mi><\/math>", "D": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>ln<\/mi><mrow><mo>(<\/mo><mfrac><mrow><mi>x<\/mi><mo>+<\/mo><mn>3<\/mn><\/mrow><mn>4<\/mn><\/mfrac><mo>)<\/mo><\/mrow><mo>+<\/mo><mi>c<\/mi><\/math>"}, "answer": "B", "explanation": "Completing the square gives <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msup><mi>x<\/mi><mn>2<\/mn><\/msup><mo>+<\/mo><mn>6<\/mn><mi>x<\/mi><mo>+<\/mo><mn>25<\/mn><mo>=<\/mo><msup><mrow><mo>(<\/mo><mi>x<\/mi><mo>+<\/mo><mn>3<\/mn><mo>)<\/mo><\/mrow><mn>2<\/mn><\/msup><mo>+<\/mo><msup><mn>4<\/mn><mn>2<\/mn><\/msup><\/math>, so <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mo>∫<\/mo><mfrac><mrow><mi>d<\/mi><mi>x<\/mi><\/mrow><mrow><msup><mrow><mo>(<\/mo><mi>x<\/mi><mo>+<\/mo><mn>3<\/mn><mo>)<\/mo><\/mrow><mn>2<\/mn><\/msup><mo>+<\/mo><msup><mn>4<\/mn><mn>2<\/mn><\/msup><\/mrow><\/mfrac><mo>=<\/mo><mfrac><mn>1<\/mn><mn>4<\/mn><\/mfrac><msup><mi>tan<\/mi><mrow><mo>−<\/mo><mn>1<\/mn><\/mrow><\/msup><mrow><mo>(<\/mo><mfrac><mrow><mi>x<\/mi><mo>+<\/mo><mn>3<\/mn><\/mrow><mn>4<\/mn><\/mfrac><mo>)<\/mo><\/mrow><mo>+<\/mo><mi>c<\/mi><\/math>.", "held": false, "bonus_reason": ""}, {"num": 34, "id": "du25a_34", "subject": "উচ্চতর গণিত (Higher Mathematics)", "q_html": "If <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>A<\/mi><mo>=<\/mo><mrow><mo>[<\/mo><mtable><mtr><mtd><mn>1<\/mn><\/mtd><mtd><mn>0<\/mn><\/mtd><mtd><mn>0<\/mn><\/mtd><\/mtr><mtr><mtd><mn>0<\/mn><\/mtd><mtd><mn>2<\/mn><\/mtd><mtd><mn>0<\/mn><\/mtd><\/mtr><mtr><mtd><mn>0<\/mn><\/mtd><mtd><mn>0<\/mn><\/mtd><mtd><mn>3<\/mn><\/mtd><\/mtr><\/mtable><mo>]<\/mo><\/mrow><\/math>, what is the determinant of the matrix <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>k<\/mi><mi>A<\/mi><\/math>, where <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>k<\/mi><\/math> is a scalar?", "svg": "", "options": {"A": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mn>6<\/mn><mi>k<\/mi><\/math>", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mn>3<\/mn><msup><mi>k<\/mi><mn>3<\/mn><\/msup><\/math>", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mn>6<\/mn><msup><mi>k<\/mi><mn>3<\/mn><\/msup><\/math>", "D": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mn>5<\/mn><msup><mi>k<\/mi><mn>3<\/mn><\/msup><\/math>"}, "answer": "C", "explanation": "For the 3×3 diagonal matrix <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>A<\/mi><\/math>, <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mo>|<\/mo><mi>A<\/mi><mo>|<\/mo><mo>=<\/mo><mn>1<\/mn><mo>×<\/mo><mn>2<\/mn><mo>×<\/mo><mn>3<\/mn><mo>=<\/mo><mn>6<\/mn><\/math>. Using <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mo>|<\/mo><mi>k<\/mi><mi>A<\/mi><mo>|<\/mo><mo>=<\/mo><msup><mi>k<\/mi><mn>3<\/mn><\/msup><mo>|<\/mo><mi>A<\/mi><mo>|<\/mo><\/math>, we obtain <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mn>6<\/mn><msup><mi>k<\/mi><mn>3<\/mn><\/msup><\/math>.", "held": false, "bonus_reason": ""}, {"num": 35, "id": "du25a_35", "subject": "উচ্চতর গণিত (Higher Mathematics)", "q_html": "If <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>A<\/mi><\/math> and <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>B<\/mi><\/math> are positive acute angles, and <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>tan<\/mi><mi>A<\/mi><mo>=<\/mo><mfrac><mn>1<\/mn><mn>2<\/mn><\/mfrac><\/math> and <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>tan<\/mi><mi>B<\/mi><mo>=<\/mo><mfrac><mn>1<\/mn><mn>3<\/mn><\/mfrac><\/math>, then what is <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>A<\/mi><mo>+<\/mo><mi>B<\/mi><\/math>?", "svg": "", "options": {"A": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mfrac><mi>π<\/mi><mn>6<\/mn><\/mfrac><\/math>", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mfrac><mi>π<\/mi><mn>4<\/mn><\/mfrac><\/math>", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mn>0<\/mn><\/math>", "D": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mfrac><mi>π<\/mi><mn>3<\/mn><\/mfrac><\/math>"}, "answer": "B", "explanation": "Applying <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>tan<\/mi><mo>(<\/mo><mi>A<\/mi><mo>+<\/mo><mi>B<\/mi><mo>)<\/mo><mo>=<\/mo><mfrac><mrow><mi>tan<\/mi><mi>A<\/mi><mo>+<\/mo><mi>tan<\/mi><mi>B<\/mi><\/mrow><mrow><mn>1<\/mn><mo>−<\/mo><mi>tan<\/mi><mi>A<\/mi><mi>tan<\/mi><mi>B<\/mi><\/mrow><\/mfrac><mo>=<\/mo><mfrac><mrow><mn>1<\/mn><mo>/<\/mo><mn>2<\/mn><mo>+<\/mo><mn>1<\/mn><mo>/<\/mo><mn>3<\/mn><\/mrow><mrow><mn>1<\/mn><mo>−<\/mo><mn>1<\/mn><mo>/<\/mo><mn>6<\/mn><\/mrow><\/mfrac><mo>=<\/mo><mn>1<\/mn><\/math>. Since <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>A<\/mi><mo>,<\/mo><mspace width=\"2px\"/><mi>B<\/mi><\/math> are acute, <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>A<\/mi><mo>+<\/mo><mi>B<\/mi><mo>=<\/mo><mfrac><mi>π<\/mi><mn>4<\/mn><\/mfrac><\/math>.", "held": false, "bonus_reason": ""}, {"num": 36, "id": "du25a_36", "subject": "উচ্চতর গণিত (Higher Mathematics)", "q_html": "The perpendicular bisector of the line segment joining the points (8, 5) and (−4, −3) intersects the <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>y<\/mi><\/math>-axis at what point?", "svg": "", "options": {"A": "(0, 4)", "B": "(0, 3)", "C": "(0, 2)", "D": "(0, −4)"}, "answer": "A", "explanation": "Midpoint is (2, 1) and segment slope is <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mfrac><mn>8<\/mn><mn>12<\/mn><\/mfrac><mo>=<\/mo><mfrac><mn>2<\/mn><mn>3<\/mn><\/mfrac><\/math>, so the perpendicular bisector is <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>y<\/mi><mo>−<\/mo><mn>1<\/mn><mo>=<\/mo><mo>−<\/mo><mfrac><mn>3<\/mn><mn>2<\/mn><\/mfrac><mo>(<\/mo><mi>x<\/mi><mo>−<\/mo><mn>2<\/mn><mo>)<\/mo><\/math>; at <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>x<\/mi><mo>=<\/mo><mn>0<\/mn><\/math>, <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>y<\/mi><mo>=<\/mo><mn>4<\/mn><\/math> → <strong>(0, 4)<\/strong>.", "held": false, "bonus_reason": ""}, {"num": 37, "id": "du25a_37", "subject": "উচ্চতর গণিত (Higher Mathematics)", "q_html": "If <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>θ<\/mi><mo>=<\/mo><msup><mi>sin<\/mi><mrow><mo>−<\/mo><mn>1<\/mn><\/mrow><\/msup><mrow><mo>(<\/mo><mfrac><mn>3<\/mn><mn>5<\/mn><\/mfrac><mo>)<\/mo><\/mrow><\/math>, then <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mfrac><mrow><mn>1<\/mn><mo>−<\/mo><msup><mi>tan<\/mi><mn>2<\/mn><\/msup><mi>θ<\/mi><\/mrow><mrow><mn>1<\/mn><mo>+<\/mo><msup><mi>tan<\/mi><mn>2<\/mn><\/msup><mi>θ<\/mi><\/mrow><\/mfrac><mo>=<\/mo><mo>?<\/mo><\/math>", "svg": "", "options": {"A": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mfrac><mn>7<\/mn><mn>25<\/mn><\/mfrac><\/math>", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mfrac><mn>7<\/mn><mn>16<\/mn><\/mfrac><\/math>", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mfrac><mn>41<\/mn><mn>25<\/mn><\/mfrac><\/math>", "D": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mfrac><mn>41<\/mn><mn>16<\/mn><\/mfrac><\/math>"}, "answer": "A", "explanation": "By double-angle identity, <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mfrac><mrow><mn>1<\/mn><mo>−<\/mo><msup><mi>tan<\/mi><mn>2<\/mn><\/msup><mi>θ<\/mi><\/mrow><mrow><mn>1<\/mn><mo>+<\/mo><msup><mi>tan<\/mi><mn>2<\/mn><\/msup><mi>θ<\/mi><\/mrow><\/mfrac><mo>=<\/mo><mi>cos<\/mi><mn>2<\/mn><mi>θ<\/mi><mo>=<\/mo><mn>1<\/mn><mo>−<\/mo><mn>2<\/mn><msup><mi>sin<\/mi><mn>2<\/mn><\/msup><mi>θ<\/mi><\/math>. With <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>sin<\/mi><mi>θ<\/mi><mo>=<\/mo><mfrac><mn>3<\/mn><mn>5<\/mn><\/mfrac><\/math>, this equals <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mn>1<\/mn><mo>−<\/mo><mfrac><mn>18<\/mn><mn>25<\/mn><\/mfrac><mo>=<\/mo><mfrac><mn>7<\/mn><mn>25<\/mn><\/mfrac><\/math>.", "held": false, "bonus_reason": ""}, {"num": 38, "id": "du25a_38", "subject": "উচ্চতর গণিত (Higher Mathematics)", "q_html": "If <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msubsup><mo>∫<\/mo><mn>0<\/mn><mn>1<\/mn><\/msubsup><mi>f<\/mi><mo>(<\/mo><mi>x<\/mi><mo>)<\/mo><mspace width=\"2px\"/><mi>d<\/mi><mi>x<\/mi><mo>=<\/mo><mn>2<\/mn><\/math> and <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msubsup><mo>∫<\/mo><mn>0<\/mn><mn>5<\/mn><\/msubsup><mi>f<\/mi><mo>(<\/mo><mi>x<\/mi><mo>)<\/mo><mspace width=\"2px\"/><mi>d<\/mi><mi>x<\/mi><mo>=<\/mo><mn>1<\/mn><\/math>, then <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msubsup><mo>∫<\/mo><mn>1<\/mn><mn>5<\/mn><\/msubsup><mi>f<\/mi><mo>(<\/mo><mi>x<\/mi><mo>)<\/mo><mspace width=\"2px\"/><mi>d<\/mi><mi>x<\/mi><mo>=<\/mo><mo>?<\/mo><\/math>", "svg": "", "options": {"A": "3", "B": "1", "C": "−1", "D": "0"}, "answer": "C", "explanation": "By additivity of definite integrals, <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msubsup><mo>∫<\/mo><mn>1<\/mn><mn>5<\/mn><\/msubsup><mi>f<\/mi><mo>(<\/mo><mi>x<\/mi><mo>)<\/mo><mspace width=\"2px\"/><mi>d<\/mi><mi>x<\/mi><mo>=<\/mo><msubsup><mo>∫<\/mo><mn>0<\/mn><mn>5<\/mn><\/msubsup><mi>f<\/mi><mo>(<\/mo><mi>x<\/mi><mo>)<\/mo><mspace width=\"2px\"/><mi>d<\/mi><mi>x<\/mi><mo>−<\/mo><msubsup><mo>∫<\/mo><mn>0<\/mn><mn>1<\/mn><\/msubsup><mi>f<\/mi><mo>(<\/mo><mi>x<\/mi><mo>)<\/mo><mspace width=\"2px\"/><mi>d<\/mi><mi>x<\/mi><mo>=<\/mo><mn>1<\/mn><mo>−<\/mo><mn>2<\/mn><mo>=<\/mo><mo>−<\/mo><mn>1<\/mn><\/math>.", "held": false, "bonus_reason": ""}, {"num": 39, "id": "du25a_39", "subject": "উচ্চতর গণিত (Higher Mathematics)", "q_html": "If <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mn>5<\/mn><msup><mi>y<\/mi><mn>2<\/mn><\/msup><mo>+<\/mo><mi>sin<\/mi><mi>y<\/mi><mo>=<\/mo><msup><mi>x<\/mi><mn>2<\/mn><\/msup><\/math>, then <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mfrac><mrow><mi>d<\/mi><mi>y<\/mi><\/mrow><mrow><mi>d<\/mi><mi>x<\/mi><\/mrow><\/mfrac><mo>=<\/mo><mo>?<\/mo><\/math>", "svg": "", "options": {"A": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mfrac><mi>x<\/mi><mrow><mn>5<\/mn><mi>y<\/mi><mo>+<\/mo><mi>cos<\/mi><mi>y<\/mi><\/mrow><\/mfrac><\/math>", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mfrac><mrow><mn>2<\/mn><mi>x<\/mi><\/mrow><mrow><mn>5<\/mn><mi>y<\/mi><mo>−<\/mo><mi>cos<\/mi><mi>y<\/mi><\/mrow><\/mfrac><\/math>", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mfrac><mrow><mn>2<\/mn><mi>y<\/mi><\/mrow><mrow><mn>5<\/mn><mi>y<\/mi><mo>−<\/mo><mi>cos<\/mi><mi>y<\/mi><\/mrow><\/mfrac><\/math>", "D": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mfrac><mrow><mn>2<\/mn><mi>x<\/mi><\/mrow><mrow><mn>10<\/mn><mi>y<\/mi><mo>+<\/mo><mi>cos<\/mi><mi>y<\/mi><\/mrow><\/mfrac><\/math>"}, "answer": "D", "explanation": "Differentiating implicitly with respect to <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>x<\/mi><\/math> gives <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mo>(<\/mo><mn>10<\/mn><mi>y<\/mi><mo>+<\/mo><mi>cos<\/mi><mi>y<\/mi><mo>)<\/mo><mfrac><mrow><mi>d<\/mi><mi>y<\/mi><\/mrow><mrow><mi>d<\/mi><mi>x<\/mi><\/mrow><\/mfrac><mo>=<\/mo><mn>2<\/mn><mi>x<\/mi><\/math>, whence <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mfrac><mrow><mi>d<\/mi><mi>y<\/mi><\/mrow><mrow><mi>d<\/mi><mi>x<\/mi><\/mrow><\/mfrac><mo>=<\/mo><mfrac><mrow><mn>2<\/mn><mi>x<\/mi><\/mrow><mrow><mn>10<\/mn><mi>y<\/mi><mo>+<\/mo><mi>cos<\/mi><mi>y<\/mi><\/mrow><\/mfrac><\/math>.", "held": false, "bonus_reason": ""}, {"num": 40, "id": "du25a_40", "subject": "উচ্চতর গণিত (Higher Mathematics)", "q_html": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>R<\/mi><\/math> is the resultant of two forces <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>P<\/mi><\/math> and <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>Q<\/mi><\/math> passing through the origin. If <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>P<\/mi><mo>=<\/mo><mi>Q<\/mi><mo>=<\/mo><mi>R<\/mi><\/math>, then what is the angle between <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>P<\/mi><\/math> and <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>Q<\/mi><\/math>?", "svg": "", "options": {"A": "60°", "B": "120°", "C": "90°", "D": "180°"}, "answer": "B", "explanation": "From <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msup><mi>R<\/mi><mn>2<\/mn><\/msup><mo>=<\/mo><msup><mi>P<\/mi><mn>2<\/mn><\/msup><mo>+<\/mo><msup><mi>Q<\/mi><mn>2<\/mn><\/msup><mo>+<\/mo><mn>2<\/mn><mi>P<\/mi><mi>Q<\/mi><mi>cos<\/mi><mi>α<\/mi><\/math> with <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>P<\/mi><mo>=<\/mo><mi>Q<\/mi><mo>=<\/mo><mi>R<\/mi><\/math>, we get <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>cos<\/mi><mi>α<\/mi><mo>=<\/mo><mo>−<\/mo><mfrac><mn>1<\/mn><mn>2<\/mn><\/mfrac><mo>⇒<\/mo><mi>α<\/mi><mo>=<\/mo><mn>120<\/mn><mo>°<\/mo><\/math>.", "held": false, "bonus_reason": ""}, {"num": 41, "id": "du25a_41", "subject": "উচ্চতর গণিত (Higher Mathematics)", "q_html": "If 5 boys and 4 girls participate in a running competition, what is the probability that a boy comes 1st and a girl comes 2nd?", "svg": "", "options": {"A": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mfrac><mn>5<\/mn><mn>18<\/mn><\/mfrac><\/math>", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mfrac><mn>3<\/mn><mn>4<\/mn><\/mfrac><\/math>", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mfrac><mn>1<\/mn><mn>2<\/mn><\/mfrac><\/math>", "D": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mfrac><mn>1<\/mn><mn>4<\/mn><\/mfrac><\/math>"}, "answer": "A", "explanation": "Out of 9 equally likely runners, <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>P<\/mi><mo>(<\/mo><mtext>1st boy, 2nd girl<\/mtext><mo>)<\/mo><mo>=<\/mo><mfrac><mn>5<\/mn><mn>9<\/mn><\/mfrac><mo>×<\/mo><mfrac><mn>4<\/mn><mn>8<\/mn><\/mfrac><mo>=<\/mo><mfrac><mn>20<\/mn><mn>72<\/mn><\/mfrac><mo>=<\/mo><mfrac><mn>5<\/mn><mn>18<\/mn><\/mfrac><\/math>.", "held": false, "bonus_reason": ""}, {"num": 42, "id": "du25a_42", "subject": "উচ্চতর গণিত (Higher Mathematics)", "q_html": "What is the minimum distance from the point (4, −3) to the circle <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msup><mi>x<\/mi><mn>2<\/mn><\/msup><mo>+<\/mo><msup><mi>y<\/mi><mn>2<\/mn><\/msup><mo>−<\/mo><mn>8<\/mn><mi>x<\/mi><mo>−<\/mo><mn>6<\/mn><mi>y<\/mi><mo>+<\/mo><mn>9<\/mn><mo>=<\/mo><mn>0<\/mn><\/math>?", "svg": "", "options": {"A": "1", "B": "3", "C": "4", "D": "2"}, "answer": "D", "explanation": "The circle has center (4, 3) and radius <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>r<\/mi><mo>=<\/mo><msqrt><mrow><msup><mn>4<\/mn><mn>2<\/mn><\/msup><mo>+<\/mo><msup><mn>3<\/mn><mn>2<\/mn><\/msup><mo>−<\/mo><mn>9<\/mn><\/mrow><\/msqrt><mo>=<\/mo><mn>4<\/mn><\/math>. Distance from (4, −3) to (4, 3) is 6, so minimum distance is <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mn>6<\/mn><mo>−<\/mo><mn>4<\/mn><mo>=<\/mo><mn>2<\/mn><\/math>.", "held": false, "bonus_reason": ""}, {"num": 43, "id": "du25a_43", "subject": "উচ্চতর গণিত (Higher Mathematics)", "q_html": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msup><mi>y<\/mi><mn>2<\/mn><\/msup><mo>+<\/mo><mn>8<\/mn><mi>x<\/mi><mo>−<\/mo><mn>2<\/mn><mi>y<\/mi><mo>−<\/mo><mn>23<\/mn><mo>=<\/mo><mn>0<\/mn><\/math> is the equation of a parabola. What is the equation of its directrix?", "svg": "", "options": {"A": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>x<\/mi><mo>−<\/mo><mn>3<\/mn><mo>=<\/mo><mn>0<\/mn><\/math>", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>y<\/mi><mo>−<\/mo><mn>3<\/mn><mo>=<\/mo><mn>0<\/mn><\/math>", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>x<\/mi><mo>−<\/mo><mn>5<\/mn><mo>=<\/mo><mn>0<\/mn><\/math>", "D": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>y<\/mi><mo>−<\/mo><mn>5<\/mn><mo>=<\/mo><mn>0<\/mn><\/math>"}, "answer": "C", "explanation": "Rewriting as <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msup><mrow><mo>(<\/mo><mi>y<\/mi><mo>−<\/mo><mn>1<\/mn><mo>)<\/mo><\/mrow><mn>2<\/mn><\/msup><mo>=<\/mo><mo>−<\/mo><mn>8<\/mn><mo>(<\/mo><mi>x<\/mi><mo>−<\/mo><mn>3<\/mn><mo>)<\/mo><\/math> gives vertex (3, 1) and <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>a<\/mi><mo>=<\/mo><mo>−<\/mo><mn>2<\/mn><\/math>; the directrix is <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>x<\/mi><mo>=<\/mo><mn>3<\/mn><mo>−<\/mo><mo>(<\/mo><mo>−<\/mo><mn>2<\/mn><mo>)<\/mo><mo>=<\/mo><mn>5<\/mn><mo>⇒<\/mo><mi>x<\/mi><mo>−<\/mo><mn>5<\/mn><mo>=<\/mo><mn>0<\/mn><\/math>.", "held": false, "bonus_reason": ""}, {"num": 44, "id": "du25a_44", "subject": "উচ্চতর গণিত (Higher Mathematics)", "q_html": "If <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>f<\/mi><mo>(<\/mo><mi>x<\/mi><mo>)<\/mo><mo>=<\/mo><msup><mi>x<\/mi><mn>2<\/mn><\/msup><mo>−<\/mo><mn>1<\/mn><\/math> and <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>g<\/mi><mo>(<\/mo><mi>x<\/mi><mo>)<\/mo><mo>=<\/mo><msqrt><mi>x<\/mi><\/msqrt><\/math>, then what is the domain of <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mo>(<\/mo><mi>g<\/mi><mo>∘<\/mo><mi>f<\/mi><mo>)<\/mo><mo>(<\/mo><mi>x<\/mi><mo>)<\/mo><\/math>?", "svg": "", "options": {"A": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>ℝ<\/mi><\/math>", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>x<\/mi><mo>≥<\/mo><mn>0<\/mn><\/math>", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mo>−<\/mo><mn>1<\/mn><mo>&lt;<\/mo><mi>x<\/mi><mo>&lt;<\/mo><mn>1<\/mn><\/math>", "D": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>x<\/mi><mo>≤<\/mo><mo>−<\/mo><mn>1<\/mn><\/math> or <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>x<\/mi><mo>≥<\/mo><mn>1<\/mn><\/math>"}, "answer": "D", "explanation": "The composite function is <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mo>(<\/mo><mi>g<\/mi><mo>∘<\/mo><mi>f<\/mi><mo>)<\/mo><mo>(<\/mo><mi>x<\/mi><mo>)<\/mo><mo>=<\/mo><msqrt><mrow><msup><mi>x<\/mi><mn>2<\/mn><\/msup><mo>−<\/mo><mn>1<\/mn><\/mrow><\/msqrt><\/math>, which requires <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msup><mi>x<\/mi><mn>2<\/mn><\/msup><mo>−<\/mo><mn>1<\/mn><mo>≥<\/mo><mn>0<\/mn><\/math>, i.e., <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>x<\/mi><mo>≤<\/mo><mo>−<\/mo><mn>1<\/mn><\/math> or <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>x<\/mi><mo>≥<\/mo><mn>1<\/mn><\/math>.", "held": false, "bonus_reason": ""}, {"num": 45, "id": "du25a_45", "subject": "উচ্চতর গণিত (Higher Mathematics)", "q_html": "Which term is independent of <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>x<\/mi><\/math> in the expansion of <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msup><mrow><mo>(<\/mo><mi>x<\/mi><mo>−<\/mo><mfrac><mn>1<\/mn><mi>x<\/mi><\/mfrac><mo>)<\/mo><\/mrow><mn>8<\/mn><\/msup><\/math>?", "svg": "", "options": {"A": "1", "B": "5", "C": "3", "D": "4"}, "answer": "B", "explanation": "General term <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mi>T<\/mi><mrow><mi>r<\/mi><mo>+<\/mo><mn>1<\/mn><\/mrow><\/msub><mo>=<\/mo><msup><mrow><mo>(<\/mo><mo>−<\/mo><mn>1<\/mn><mo>)<\/mo><\/mrow><mi>r<\/mi><\/msup><mrow><mo>(<\/mo><mfrac linethickness=\"0\"><mn>8<\/mn><mi>r<\/mi><\/mfrac><mo>)<\/mo><\/mrow><msup><mi>x<\/mi><mrow><mn>8<\/mn><mo>−<\/mo><mn>2<\/mn><mi>r<\/mi><\/mrow><\/msup><\/math>; setting <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mn>8<\/mn><mo>−<\/mo><mn>2<\/mn><mi>r<\/mi><mo>=<\/mo><mn>0<\/mn><\/math> yields <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>r<\/mi><mo>=<\/mo><mn>4<\/mn><\/math>, so the <strong>5th term<\/strong> (<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mi>T<\/mi><mn>5<\/mn><\/msub><mo>=<\/mo><mn>70<\/mn><\/math>) is independent of <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>x<\/mi><\/math>.", "held": false, "bonus_reason": ""}, {"num": 46, "id": "du25a_46", "subject": "জীববিজ্ঞান (Biology)", "q_html": "Which part of the body does the Ampulla of Vater open into?", "svg": "", "options": {"A": "Stomach", "B": "Colon", "C": "Rectum", "D": "Duodenum"}, "answer": "D", "explanation": "The hepatopancreatic ampulla (<strong>Ampulla of Vater<\/strong>), formed by the union of the common bile duct and pancreatic duct, opens into the <strong>duodenum<\/strong>.", "held": false, "bonus_reason": ""}, {"num": 47, "id": "du25a_47", "subject": "জীববিজ্ঞান (Biology)", "q_html": "In which type of inflorescence are ray florets and disk florets present?", "svg": "", "options": {"A": "Capitulum", "B": "Spikelet", "C": "Cymose", "D": "Spike"}, "answer": null, "explanation": "In a <strong>capitulum<\/strong> (head) inflorescence—characteristic of Asteraceae like sunflower and marigold—the flattened receptacle bears peripheral <strong>ray florets<\/strong> and central <strong>disk florets<\/strong>.", "held": true, "bonus_reason": ""}, {"num": 48, "id": "du25a_48", "subject": "জীববিজ্ঞান (Biology)", "q_html": "Which is an effective method to increase the number of endangered plants?", "svg": "", "options": {"A": "Grafting", "B": "Layering", "C": "Cutting", "D": "Tissue Culture"}, "answer": "D", "explanation": "<strong>Plant tissue culture<\/strong> (micropropagation) enables rapid, mass clonal multiplication of rare and endangered plant species from minimal explants under sterile conditions.", "held": false, "bonus_reason": ""}, {"num": 49, "id": "du25a_49", "subject": "জীববিজ্ঞান (Biology)", "q_html": "Which of the following is not a living fossil?", "svg": "", "options": {"A": "Platypus", "B": "Gavialis", "C": "Limulus", "D": "Latimeria"}, "answer": "B", "explanation": "<em>Platypus<\/em>, <em>Limulus<\/em> (horseshoe crab), and <em>Latimeria<\/em> (coelacanth) are textbook living fossils, whereas <strong><em>Gavialis<\/em><\/strong> (gharial) is not classified as a living fossil.", "held": false, "bonus_reason": ""}, {"num": 50, "id": "du25a_50", "subject": "জীববিজ্ঞান (Biology)", "q_html": "Which of the following is called the pacemaker of the heart?", "svg": "", "options": {"A": "Atrio-ventricular node", "B": "Purkinje fiber", "C": "Sino-atrial node", "D": "Bundle of His"}, "answer": "C", "explanation": "The <strong>sino-atrial (SA) node<\/strong> in the right atrial wall spontaneously initiates rhythmic cardiac impulses, earning it the name natural pacemaker of the heart.", "held": false, "bonus_reason": ""}, {"num": 51, "id": "du25a_51", "subject": "জীববিজ্ঞান (Biology)", "q_html": "Which is a semi-autonomous cell organelle?", "svg": "", "options": {"A": "Golgi body", "B": "Ribosome", "C": "Nucleus", "D": "Chloroplast"}, "answer": "D", "explanation": "<strong>Chloroplasts<\/strong> (along with mitochondria) contain their own circular DNA and 70S ribosomes and replicate independently, making them semi-autonomous organelles.", "held": false, "bonus_reason": ""}, {"num": 52, "id": "du25a_52", "subject": "জীববিজ্ঞান (Biology)", "q_html": "In which phylum are true tagmata found in animals?", "svg": "", "options": {"A": "Mollusca", "B": "Porifera", "C": "Annelida", "D": "Arthropoda"}, "answer": "D", "explanation": "True tagmatization—fusion of segments into distinct functional body regions (tagmata like head, thorax, abdomen)—is a defining feature of phylum <strong>Arthropoda<\/strong>.", "held": false, "bonus_reason": ""}, {"num": 53, "id": "du25a_53", "subject": "জীববিজ্ঞান (Biology)", "q_html": "Which of the following is not a sex-linked disorder?", "svg": "", "options": {"A": "Hemophilia", "B": "Red-Green Color Blindness", "C": "Thalassemia", "D": "Duchenne Muscular Dystrophy"}, "answer": "C", "explanation": "Hemophilia, red-green color blindness, and Duchenne muscular dystrophy are X-linked recessive disorders, whereas <strong>thalassemia<\/strong> is an autosomal recessive hemoglobin disorder.", "held": false, "bonus_reason": ""}, {"num": 54, "id": "du25a_54", "subject": "জীববিজ্ঞান (Biology)", "q_html": "The inherent ability of every living plant cell to develop into a full-fledged plant is called—", "svg": "", "options": {"A": "Micropropagation", "B": "In-vitro culture", "C": "Totipotency", "D": "Meristem culture"}, "answer": "C", "explanation": "<strong>Totipotency<\/strong> is the inherent genetic capacity of any living plant cell to regenerate into a complete, fertile plant under suitable in-vitro culture conditions.", "held": false, "bonus_reason": ""}, {"num": 55, "id": "du25a_55", "subject": "জীববিজ্ঞান (Biology)", "q_html": "The part of the grasshopper's compound eye that works like a lens is the—", "svg": "", "options": {"A": "Corneagen cells", "B": "Rhabdom", "C": "Cornea", "D": "Crystalline cone cell"}, "answer": "C", "explanation": "Each ommatidium of a grasshopper's compound eye is topped by a transparent, biconvex hexagonal cuticular <strong>cornea<\/strong> that acts like a lens to refract light.", "held": false, "bonus_reason": ""}, {"num": 56, "id": "du25a_56", "subject": "জীববিজ্ঞান (Biology)", "q_html": "Which of the following is covered with perichondrium?", "svg": "", "options": {"A": "Cartilage", "B": "Lungs", "C": "Bone", "D": "Heart"}, "answer": "A", "explanation": "<strong>Cartilage<\/strong> is surrounded by a dense fibrous connective tissue membrane called the <strong>perichondrium<\/strong> (bones have periosteum, lungs have pleura, and the heart has pericardium).", "held": false, "bonus_reason": ""}, {"num": 57, "id": "du25a_57", "subject": "জীববিজ্ঞান (Biology)", "q_html": "Which bacteria causes rice blight disease?", "svg": "", "options": {"A": "<em>Bacillus subtilis<\/em>", "B": "<em>Xanthomonas oryzae<\/em>", "C": "<em>Pyricularia oryzae<\/em>", "D": "<em>Escherichia coli<\/em>"}, "answer": "B", "explanation": "Bacterial leaf blight of rice is caused by the Gram-negative bacterium <strong><em>Xanthomonas oryzae<\/em><\/strong> (whereas <em>Pyricularia oryzae<\/em> is a fungus causing rice blast).", "held": false, "bonus_reason": ""}, {"num": 58, "id": "du25a_58", "subject": "জীববিজ্ঞান (Biology)", "q_html": "When the level of oxygen in the blood decreases, which hormone is secreted?", "svg": "", "options": {"A": "Erythropoietin", "B": "Oxytocin", "C": "Melatonin", "D": "Cortisol"}, "answer": "A", "explanation": "When blood oxygen drops (hypoxia), specialized kidney cells secrete <strong>erythropoietin (EPO)<\/strong>, stimulating red bone marrow to increase red blood cell production.", "held": false, "bonus_reason": ""}, {"num": 59, "id": "du25a_59", "subject": "জীববিজ্ঞান (Biology)", "q_html": "Where is the algal layer of the coralloid root of <em>Cycas<\/em> located?", "svg": "", "options": {"A": "Middle cortex", "B": "Phloem tissue", "C": "Epidermis", "D": "Pericycle"}, "answer": "A", "explanation": "In the coralloid roots of <em>Cycas<\/em>, the nitrogen-fixing cyanobacterial zone (containing <em>Anabaena<\/em> and <em>Nostoc<\/em>) resides inside the <strong>middle cortex<\/strong>.", "held": false, "bonus_reason": ""}, {"num": 60, "id": "du25a_60", "subject": "জীববিজ্ঞান (Biology)", "q_html": "In which phase of the cell cycle is histone protein synthesized?", "svg": "", "options": {"A": "G<sub>1<\/sub> phase", "B": "S phase", "C": "M phase", "D": "G<sub>2<\/sub> phase"}, "answer": "B", "explanation": "During the <strong>S (Synthesis) phase<\/strong> of interphase, DNA replicates and <strong>histone proteins<\/strong> are synthesized simultaneously to package new DNA into nucleosomes.", "held": false, "bonus_reason": ""}, {"num": 61, "id": "du25a_61", "subject": "বাংলা (Bangla)", "q_html": "‘সবাই মিলে সত্যিই আমরা বাংলাকে বিক্রি করে দিচ্ছি না তো?’ –এটি কার সংলাপ?", "svg": "", "options": {"A": "সিরাজউদ্দৌলা", "B": "মিরজাফর", "C": "উমিচাঁদ", "D": "মোহনলাল"}, "answer": "B", "explanation": "সিকান্দার আবু জাফরের ‘সিরাজউদ্দৌলা’ নাটকের দ্বিতীয় অঙ্কের তৃতীয় দৃশ্যে ষড়যন্ত্রের দলিলে স্বাক্ষর করার সময় শঙ্কিত হয়ে <strong>মিরজাফর<\/strong> সংলাপটি বলেছিলেন।", "held": false, "bonus_reason": ""}, {"num": 62, "id": "du25a_62", "subject": "বাংলা (Bangla)", "q_html": "আপনার সত্যকে পথপ্রদর্শক কাণ্ডারি বলে জানা—", "svg": "", "options": {"A": "মিথ্যে নয়", "B": "অবিনয় নয়", "C": "অপৌরুষ নয়", "D": "দম্ভ নয়"}, "answer": "D", "explanation": "কাজী নজরুল ইসলামের ‘আমার পথ’ প্রবন্ধ অনুসারে আপনার সত্যকে গুরু বা পথপ্রদর্শক কাণ্ডারি বলে জানা <strong>দম্ভ নয়<\/strong> (বরং আত্মনির্ভরতা ও সত্যনিষ্ঠা)।", "held": false, "bonus_reason": ""}, {"num": 63, "id": "du25a_63", "subject": "বাংলা (Bangla)", "q_html": "আওয়ালপুর ও মহব্বতনগর গ্রামের মাঝখানে কোন গাছ আছে?", "svg": "", "options": {"A": "তেঁতুল", "B": "অশোক", "C": "তাল", "D": "কদম"}, "answer": null, "explanation": "সৈয়দ ওয়ালীউল্লাহর ‘লালসালু’ উপন্যাসে আওয়ালপুর ও মহব্বতনগর গ্রামের মধ্যবর্তী স্থানে একটি পুরোনো <strong>তেঁতুল<\/strong> গাছের উল্লেখ রয়েছে।", "held": true, "bonus_reason": ""}, {"num": 64, "id": "du25a_64", "subject": "বাংলা (Bangla)", "q_html": "কোনটি ‘মার্তণ্ড’ শব্দের সন্ধি বিচ্ছেদ?", "svg": "", "options": {"A": "মার্ত + উণ্ড", "B": "মার্ত + আণ্ড", "C": "মার্ত + উন্ড", "D": "মার্ত + অণ্ড"}, "answer": "D", "explanation": "‘মার্তণ্ড’ (সূর্য) একটি নিপাতনে সিদ্ধ স্বরসন্ধিজাত শব্দ, যার প্রমিত সন্ধি বিচ্ছেদ হলো <strong>মার্ত + অণ্ড<\/strong>।", "held": false, "bonus_reason": ""}, {"num": 65, "id": "du25a_65", "subject": "বাংলা (Bangla)", "q_html": "‘সুকঠিন’ শব্দে ‘সু’ উপসর্গ কোন অর্থে ব্যবহৃত হয়েছে?", "svg": "", "options": {"A": "আতিশয্য", "B": "উত্তম", "C": "সহজ", "D": "মহত্তম"}, "answer": "A", "explanation": "‘সুকঠিন’ (অত্যন্ত বা অতিশয় কঠিন) শব্দটিতে সংস্কৃত ‘সু’ উপসর্গটি আধিক্য বা <strong>আতিশয্য<\/strong> অর্থে ব্যবহৃত হয়েছে।", "held": false, "bonus_reason": ""}, {"num": 66, "id": "du25a_66", "subject": "বাংলা (Bangla)", "q_html": "‘পৌষমাস’ শব্দটি কোন বিশেষ অর্থে ব্যবহৃত হয়?", "svg": "", "options": {"A": "শীতের সূচনা", "B": "দুঃসময়", "C": "সুসময়", "D": "আকাল"}, "answer": "C", "explanation": "‘কারো পৌষমাস, কারো সর্বনাশ’ প্রবাদের সূত্র ধরে বাংলায় <strong>‘পৌষমাস’<\/strong> শব্দটি বিশেষ অর্থে <strong>সুসময়<\/strong> বা সৌভাগ্যের কাল বোঝাতে ব্যবহৃত হয়।", "held": false, "bonus_reason": ""}, {"num": 67, "id": "du25a_67", "subject": "বাংলা (Bangla)", "q_html": "নিচের কোন শব্দটি ‘মুখর’ শব্দের সমার্থক?", "svg": "", "options": {"A": "পঞ্চকূট", "B": "পঞ্চকণ্ঠ", "C": "পঞ্চব্যঞ্জন", "D": "পঞ্চমুখ"}, "answer": "D", "explanation": "‘মুখর’ অর্থ বাচাল বা প্রশংসায় উচ্চকিত; প্রদত্ত বিকল্পগুলোর মধ্যে <strong>‘পঞ্চমুখ’<\/strong> (প্রশংসায় মুখর) এর যথার্থ সমার্থক শব্দ।", "held": false, "bonus_reason": ""}, {"num": 68, "id": "du25a_68", "subject": "বাংলা (Bangla)", "q_html": "‘যারা ধার্মিক, তারা সুখী’—এটি কোন ধরনের বাক্য?", "svg": "", "options": {"A": "জটিল", "B": "যৌগিক", "C": "সরল", "D": "মিশ্র-যৌগিক"}, "answer": "A", "explanation": "সাপেক্ষ সর্বনাম (‘যারা... তারা’) দ্বারা একটি আশ্রিত ও একটি প্রধান খণ্ডবাক্য যুক্ত থাকায় ‘যারা ধার্মিক, তারা সুখী’ একটি <strong>জটিল বাক্য<\/strong>।", "held": false, "bonus_reason": ""}, {"num": 69, "id": "du25a_69", "subject": "বাংলা (Bangla)", "q_html": "‘মম বাঁশরীর তানে পাশরি’—এখানে ‘পাশরি’ বলতে বোঝায়—", "svg": "", "options": {"A": "বিভ্রান্ত হওয়া", "B": "বিস্মৃত হওয়া", "C": "জেগে ওঠা", "D": "জাগানো"}, "answer": "B", "explanation": "কাজী নজরুল ইসলামের ‘বিদ্রোহী’ কবিতায় ব্যবহৃত <strong>‘পাশরি’<\/strong> (পাশরা ক্রিয়া থেকে) শব্দটির অর্থ ভুলে যাওয়া বা <strong>বিস্মৃত হওয়া<\/strong>।", "held": false, "bonus_reason": ""}, {"num": 70, "id": "du25a_70", "subject": "বাংলা (Bangla)", "q_html": "‘Cartoon’ শব্দটির বাংলা পরিভাষা কোনটি?", "svg": "", "options": {"A": "বাক্স", "B": "শিশুচিত্র", "C": "ব্যঙ্গচিত্র", "D": "চলচ্চিত্র"}, "answer": "C", "explanation": "বাংলা একাডেমি ও প্রমিত পরিভাষা অনুযায়ী ইংরেজি <strong>Cartoon<\/strong> শব্দের সঠিক বাংলা প্রতিশব্দ হলো <strong>ব্যঙ্গচিত্র<\/strong>।", "held": false, "bonus_reason": ""}, {"num": 71, "id": "du25a_71", "subject": "বাংলা (Bangla)", "q_html": "‘কেয়ার কাঁটা’ কী ধরনের রচনা?", "svg": "", "options": {"A": "গল্পগ্রন্থ", "B": "কাব্যগ্রন্থ", "C": "উপন্যাস", "D": "স্মৃতিকথা"}, "answer": "A", "explanation": "<strong>‘কেয়ার কাঁটা’<\/strong> (১৯৩৭) হলো কবি ও সাহিত্যিক বেগম সুফিয়া কামাল রচিত একটি বিখ্যাত <strong>গল্পগ্রন্থ<\/strong>।", "held": false, "bonus_reason": ""}, {"num": 72, "id": "du25a_72", "subject": "বাংলা (Bangla)", "q_html": "কোন বানানগুচ্ছ শুদ্ধ?", "svg": "", "options": {"A": "প্রবাহমান, শিকার, ইতপূর্বে", "B": "ভৌগোলিক, প্রাণিবিদ্যা, পুণ্য", "C": "সঙ্কীর্ণ, ব্রাক্ষণ, বিভুতিভূষণ", "D": "শস্য, নিস্ফল, বাহুল্যতা"}, "answer": "B", "explanation": "<strong>‘ভৌগোলিক, প্রাণিবিদ্যা, পুণ্য’<\/strong> তিনটি বানানই শুদ্ধ; অন্য গুচ্ছগুলোতে প্রবহমান, ইতঃপূর্বে, ব্রাহ্মণ, বিভূতিভূষণ, নিষ্ফল ও বাহুল্য বানানগুলো অশুদ্ধ।", "held": false, "bonus_reason": ""}, {"num": 73, "id": "du25a_73", "subject": "বাংলা (Bangla)", "q_html": "বহুব্রীহি সমাসের দৃষ্টান্ত—", "svg": "", "options": {"A": "জীবন্মৃত", "B": "আমরণ", "C": "জলে-স্থলে", "D": "চৌরাস্তা"}, "answer": "A", "explanation": "‘জীবিত থেকেও যে মৃত = <strong>জীবন্মৃত<\/strong>’ হলো নিপাতনে সিদ্ধ <strong>বহুব্রীহি সমাস<\/strong>; আমরণ অব্যয়ীভাব, জলে-স্থলে অলুক দ্বন্দ্ব এবং চৌরাস্তা দ্বিগু সমাস।", "held": false, "bonus_reason": ""}, {"num": 74, "id": "du25a_74", "subject": "বাংলা (Bangla)", "q_html": "‘সওগাত’ শব্দটির উৎসভাষা—", "svg": "", "options": {"A": "আরবি", "B": "ফারসি", "C": "তুর্কি", "D": "হিন্দি"}, "answer": "C", "explanation": "বাংলা একাডেমির অভিধান ও প্রমিত ব্যাকরণ অনুযায়ী উপহার বা উপঢৌকন অর্থে ব্যবহৃত <strong>‘সওগাত’<\/strong> শব্দটির উৎসভাষা <strong>তুর্কি<\/strong>।", "held": false, "bonus_reason": ""}, {"num": 75, "id": "du25a_75", "subject": "বাংলা (Bangla)", "q_html": "‘সাধারণ’ শব্দের প্রমিত উচ্চারণ—", "svg": "", "options": {"A": "সাধারণ", "B": "সাধারোন", "C": "শাধারণ", "D": "শাধারোন্"}, "answer": "D", "explanation": "আদ্য ‘স’ তালব্য ‘শ’-এর মতো, মধ্য ‘র’-অ সংবৃত ‘ও’-কারান্ত এবং অন্ত্য ‘ণ’ হসন্ত ‘ন্’ উচ্চারিত হওয়ায় ‘সাধারণ’-এর প্রমিত উচ্চারণ <strong>শাধারোন্<\/strong>।", "held": false, "bonus_reason": ""}, {"num": 76, "id": "du25a_76", "subject": "English", "q_html": "The drone flew _______ the park, capturing footage of the mini marathon event.", "svg": "", "options": {"A": "over", "B": "of", "C": "up", "D": "on"}, "answer": "A", "explanation": "The preposition <strong>over<\/strong> expresses movement across the airspace above a location (<em>flew over the park<\/em>).", "held": false, "bonus_reason": ""}, {"num": 77, "id": "du25a_77", "subject": "English", "q_html": "The word 'especially' is a/an —", "svg": "", "options": {"A": "adjective", "B": "adverb", "C": "noun", "D": "verb"}, "answer": "B", "explanation": "<strong>Especially<\/strong> modifies verbs, adjectives, or adverbs to mean 'particularly' or 'to a great extent', making it an <strong>adverb<\/strong>.", "held": false, "bonus_reason": ""}, {"num": 78, "id": "du25a_78", "subject": "English", "q_html": "Excessive screen time can _______ poor eyesight among children.", "svg": "", "options": {"A": "mystify", "B": "accelerate", "C": "mitigate", "D": "saturate"}, "answer": "B", "explanation": "<strong>Accelerate<\/strong> means to hasten or speed up a process, fitting the context that excessive screen time worsens eyesight faster (whereas <em>mitigate<\/em> means lessen).", "held": false, "bonus_reason": ""}, {"num": 79, "id": "du25a_79", "subject": "English", "q_html": "Which figure of speech do you find in the expression \"jaws of death\" in 'The Charge of the Light Brigade'?", "svg": "", "options": {"A": "simile", "B": "paradox", "C": "refrain", "D": "metaphor"}, "answer": "D", "explanation": "In Tennyson's poem, <strong>\"jaws of death\"<\/strong> directly equates death to a devouring beast without using <em>like<\/em> or <em>as<\/em>, which is a <strong>metaphor<\/strong>.", "held": false, "bonus_reason": ""}, {"num": 80, "id": "du25a_80", "subject": "English", "q_html": "We must take decisions based on ________.", "svg": "", "options": {"A": "informations", "B": "some informations", "C": "information", "D": "many informations"}, "answer": "C", "explanation": "<strong>Information<\/strong> is an uncountable noun in standard English and never takes a plural <em>-s<\/em> or the countable quantifier <em>many<\/em>.", "held": false, "bonus_reason": ""}, {"num": 81, "id": "du25a_81", "subject": "English", "q_html": "The antonym of 'dynamic' is —", "svg": "", "options": {"A": "stagnant", "B": "daring", "C": "chaotic", "D": "optimistic"}, "answer": "A", "explanation": "<strong>Dynamic<\/strong> denotes energetic motion and progress; its direct antonym is <strong>stagnant<\/strong> (motionless, inactive, and lacking growth).", "held": false, "bonus_reason": ""}, {"num": 82, "id": "du25a_82", "subject": "English", "q_html": "I _______ do this before the deadline.", "svg": "", "options": {"A": "may have", "B": "could have", "C": "ought to", "D": "should have"}, "answer": "C", "explanation": "Because the bare infinitive <em>do<\/em> follows the blank, perfect modals (<em>may/could/should have<\/em> + V<sub>3<\/sub>) are ungrammatical; only <strong>ought to<\/strong> takes a base verb.", "held": false, "bonus_reason": ""}, {"num": 83, "id": "du25a_83", "subject": "English", "q_html": "'Demented' means —", "svg": "", "options": {"A": "sad", "B": "insane", "C": "ungrateful", "D": "watchful"}, "answer": "B", "explanation": "<strong>Demented<\/strong> means driven to behave irrationally due to madness or severe mental derangement, synonymous with <strong>insane<\/strong>.", "held": false, "bonus_reason": ""}, {"num": 84, "id": "du25a_84", "subject": "English", "q_html": "________ ecotourism is becoming popular, we must remain cautious about its adverse effects.", "svg": "", "options": {"A": "However", "B": "Additionally", "C": "Although", "D": "Nonetheless"}, "answer": "C", "explanation": "Joining two clauses separated only by a comma requires a subordinating conjunction of contrast (<strong>Although<\/strong>); conjunctive adverbs (<em>However, Nonetheless<\/em>) cause a comma splice.", "held": false, "bonus_reason": ""}, {"num": 85, "id": "du25a_85", "subject": "English", "q_html": "I wish you _______ all the food! I am hungry.", "svg": "", "options": {"A": "hadn't eaten", "B": "ate", "C": "have eaten", "D": "didn't eat"}, "answer": "A", "explanation": "Expressing regret about a completed past action after <em>I wish<\/em> requires the <strong>past perfect<\/strong> negative: <strong>hadn't eaten<\/strong> (explaining why the speaker is now hungry).", "held": false, "bonus_reason": ""}, {"num": 86, "id": "du25a_86", "subject": "English", "q_html": "Choose the correct spelling.", "svg": "", "options": {"A": "narcissistic", "B": "pronounciation", "C": "accomodate", "D": "wierd"}, "answer": "A", "explanation": "<strong>Narcissistic<\/strong> is spelled correctly; the other three contain errors (correct forms: <em>pronunciation<\/em>, <em>accommodate<\/em>, <em>weird<\/em>).", "held": false, "bonus_reason": ""}, {"num": 87, "id": "du25a_87", "subject": "English", "q_html": "She is widely known to be a ________ of classical music.", "svg": "", "options": {"A": "devoted", "B": "devotional", "C": "devotion", "D": "devotee"}, "answer": "D", "explanation": "After the indefinite article <em>a<\/em>, a singular countable person noun is required: <strong>devotee<\/strong> (an enthusiastic admirer or follower of classical music).", "held": false, "bonus_reason": ""}, {"num": 88, "id": "du25a_88", "subject": "English", "q_html": "People who are averse _______ hard work generally do not succeed _______ life.", "svg": "", "options": {"A": "to, will", "B": "from, in", "C": "by, for", "D": "to, in"}, "answer": "D", "explanation": "Standard fixed prepositions are <strong>averse to<\/strong> (strongly opposed to) and <strong>succeed in<\/strong> (achieve success in life).", "held": false, "bonus_reason": ""}, {"num": 89, "id": "du25a_89", "subject": "English", "q_html": "Identify the wrong sentence.", "svg": "", "options": {"A": "If I am elected, I will bring peace in the country.", "B": "If I am elected, I would bring peace in the country.", "C": "If I was elected, I would have brought peace in the country.", "D": "If elected, I will bring peace to the country."}, "answer": null, "explanation": "<strong>Bonus*:<\/strong> Both <strong>B<\/strong> (mixes present <em>am<\/em> with past modal <em>would<\/em>) and <strong>C<\/strong> (mixes simple past <em>was<\/em> with third-conditional <em>would have brought<\/em>) are grammatically wrong, leaving no single unique wrong sentence.", "held": true, "bonus_reason": ""}, {"num": 90, "id": "du25a_90", "subject": "English", "q_html": "The effect of painkillers _______ after about two hours.", "svg": "", "options": {"A": "run down", "B": "work out", "C": "wears off", "D": "take off"}, "answer": "C", "explanation": "The phrasal verb <strong>wears off<\/strong> means gradually fades or loses effect (agreeing with the singular subject <em>The effect<\/em>).", "held": false, "bonus_reason": ""}]};
+    const STORE_KEY = "c365_offline_exam_" + EXAM.note_code;
+    const OPT_LABELS = EXAM.language_primary === "bn" ? { A: "ক", B: "খ", C: "গ", D: "ঘ" } : { A: "A", B: "B", C: "C", D: "D" };
+
+    let state = {
+      answers: {},
+      submitted: false,
+      instantMode: false,
+      remainingSec: EXAM.duration_min * 60,
+      paused: false,
+      subjectFilter: "ALL",
+      reviewFilter: "ALL",
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+      if (saved && typeof saved === "object") {
+        state = Object.assign(state, saved);
+      }
+    } catch (_) {}
+
+    function saveState() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function fmtTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
+    }
+
+    function updateTimerUI() {
+      const el = document.getElementById("timer-txt");
+      const box = document.getElementById("timer-box");
+      el.textContent = fmtTime(state.remainingSec);
+      box.classList.remove("warn", "danger");
+      if (!state.submitted) {
+        if (state.remainingSec <= 60) box.classList.add("danger");
+        else if (state.remainingSec <= 300) box.classList.add("warn");
+      }
+      document.getElementById("btn-pause").textContent = state.paused ? "Resume" : "Pause";
+    }
+
+    setInterval(() => {
+      if (state.submitted || state.paused) return;
+      if (state.remainingSec > 0) {
+        state.remainingSec--;
+        updateTimerUI();
+        if (state.remainingSec % 5 === 0) saveState();
+      } else {
+        submitExam(true);
+      }
+    }, 1000);
+
+    function updateProgress() {
+      const answered = Object.keys(state.answers).length;
+      const total = EXAM.questions.length;
+      document.getElementById("ans-count").textContent = answered;
+      document.getElementById("tot-count").textContent = total;
+      document.getElementById("prog-fill").style.width = ((answered / Math.max(total, 1)) * 100).toFixed(1) + "%";
+    }
+
+    function selectOption(qNum, opt) {
+      if (state.submitted) return;
+      if (state.answers[qNum] === opt) {
+        delete state.answers[qNum];
+      } else {
+        state.answers[qNum] = opt;
+      }
+      saveState();
+      updateProgress();
+      renderQuestions();
+      renderOmr();
+    }
+
+    function computeResult() {
+      let correct = 0, wrong = 0, skipped = 0, bonus = 0;
+      const bySubj = {};
+      EXAM.questions.forEach((q) => {
+        if (!bySubj[q.subject]) bySubj[q.subject] = { total: 0, c: 0, w: 0, s: 0, b: 0 };
+        const st = bySubj[q.subject];
+        st.total++;
+        const picked = state.answers[q.num];
+        if (q.held) {
+          st.total--; return;  // answer under review: not scored
+        } else if (q.answer === null) {
+          bonus++; st.b++;
+        } else if (!picked) {
+          skipped++; st.s++;
+        } else if (picked === q.answer) {
+          correct++; st.c++;
+        } else {
+          wrong++; st.w++;
+        }
+      });
+      const negDed = wrong * EXAM.negative_marking;
+      const net = (correct + bonus) - negDed;
+      const attempted = correct + wrong;
+      const acc = attempted > 0 ? ((correct / attempted) * 100).toFixed(1) : "0.0";
+      const elapsedSec = (EXAM.duration_min * 60) - state.remainingSec;
+      return { correct, wrong, skipped, bonus, negDed, net, acc, elapsedSec, bySubj };
+    }
+
+    function renderResultCard() {
+      const card = document.getElementById("result-card");
+      if (!state.submitted) {
+        card.classList.remove("show");
+        return;
+      }
+      card.classList.add("show");
+      const r = computeResult();
+      const total = EXAM.questions.length;
+      document.getElementById("result-kpis").innerHTML = [
+        { l: "Net Score", v: `${r.net.toFixed(2)} / ${total}`, c: "var(--blue)" },
+        { l: "Correct", v: r.bonus > 0 ? `${r.correct} (+${r.bonus}★)` : r.correct, c: "var(--emerald)" },
+        { l: "Wrong", v: `${r.wrong} (-${r.negDed.toFixed(2)})`, c: "var(--rose)" },
+        { l: "Skipped", v: r.skipped, c: "var(--amber)" },
+        { l: "Accuracy", v: `${r.acc}%`, c: "var(--purple)" },
+        { l: "Time Used", v: fmtTime(r.elapsedSec), c: "var(--text)" },
+      ].map((k) => `<div class="kpi"><div class="kpi-l">${k.l}</div><div class="kpi-v" style="color:${k.c}">${k.v}</div></div>`).join("");
+
+      document.getElementById("result-subj-tbody").innerHTML = Object.entries(r.bySubj)
+        .map(([subj, st]) => {
+          const net = (st.c + st.b) - (st.w * EXAM.negative_marking);
+          return `<tr><td><strong>${subj}</strong></td><td>${st.total}</td><td>${st.c}${st.b ? ` (+${st.b}★)` : ""}</td><td>${st.w}</td><td>${st.s}</td><td><strong>${net.toFixed(2)}</strong></td></tr>`;
+        }).join("");
+    }
+
+    function submitExam(auto = false) {
+      if (state.submitted) return;
+      if (!auto) {
+        const ansCount = Object.keys(state.answers).length;
+        if (!confirm(`Submit exam now? You have answered ${ansCount} of ${EXAM.questions.length} questions.`)) return;
+      }
+      state.submitted = true;
+      state.paused = true;
+      saveState();
+      updateTimerUI();
+      renderResultCard();
+      renderQuestions();
+      renderOmr();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetExam() {
+      if (!confirm("Reset all answers and restart the timer?")) return;
+      state = {
+        answers: {},
+        submitted: false,
+        instantMode: document.getElementById("chk-instant").checked,
+        remainingSec: EXAM.duration_min * 60,
+        paused: false,
+        subjectFilter: "ALL",
+        reviewFilter: "ALL",
+      };
+      saveState();
+      updateTimerUI();
+      updateProgress();
+      renderSubjectBar();
+      renderResultCard();
+      renderQuestions();
+      renderOmr();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function setSubjectFilter(subj) {
+      state.subjectFilter = subj;
+      renderSubjectBar();
+      renderQuestions();
+    }
+
+    function setReviewFilter(rf) {
+      state.reviewFilter = rf;
+      renderQuestions();
+    }
+
+    function renderSubjectBar() {
+      const items = ["ALL", ...EXAM.subjects];
+      document.getElementById("subj-bar").innerHTML = items
+        .map((s) => `<button class="subj-pill ${state.subjectFilter === s ? "active" : ""}" type="button" onclick='setSubjectFilter(${JSON.stringify(s)})'>${s === "ALL" ? `All (${EXAM.questions.length})` : s}</button>`)
+        .join("");
+    }
+
+    function renderQuestions() {
+      const root = document.getElementById("questions-root");
+      const showExpGlobal = state.submitted;
+      const htmlParts = [];
+
+      EXAM.questions.forEach((q) => {
+        if (state.subjectFilter !== "ALL" && q.subject !== state.subjectFilter) return;
+        const picked = state.answers[q.num];
+        const reveal = showExpGlobal || (state.instantMode && Boolean(picked));
+
+        let status = "UNANSWERED";
+        if (q.held) status = "HELD";
+        else if (q.answer === null) status = "BONUS";
+        else if (!picked) status = "SKIPPED";
+        else if (picked === q.answer) status = "CORRECT";
+        else status = "WRONG";
+
+        if (state.submitted && state.reviewFilter !== "ALL") {
+          if (state.reviewFilter === "WRONG" && status !== "WRONG") return;
+          if (state.reviewFilter === "SKIPPED" && status !== "SKIPPED") return;
+          if (state.reviewFilter === "CORRECT" && status !== "CORRECT" && status !== "BONUS") return;
+        }
+
+        let cardCls = "q-card";
+        if (reveal) {
+          if (status === "CORRECT" || status === "BONUS") cardCls += " st-correct";
+          else if (status === "WRONG") cardCls += " st-wrong";
+          else cardCls += " st-skipped";
+        }
+
+        const optsHtml = ["A", "B", "C", "D"].map((opt) => {
+          let cls = "opt-btn";
+          if (!reveal) {
+            if (picked === opt) cls += " selected";
+          } else {
+            if (q.answer === opt) cls += " is-correct";
+            else if (picked === opt && opt !== q.answer) cls += " is-wrong";
+          }
+          return `<button class="${cls}" type="button" onclick="selectOption(${q.num}, '${opt}')">
+            <span class="opt-bubble">${OPT_LABELS[opt]}</span>
+            <span>${q.options[opt]}</span>
+          </button>`;
+        }).join("");
+
+        const ansLabel = q.held ? "Under review (not scored)" : q.answer ? `${OPT_LABELS[q.answer]} (${q.answer})` : `Bonus* (Full Credit)${q.bonus_reason ? " · " + q.bonus_reason : ""}`;
+        const statusBadge = reveal
+          ? (status === "HELD" ? "⏳ Under review · not scored" : status === "CORRECT" ? "✅ Correct" : status === "BONUS" ? "★ Bonus*" : status === "WRONG" ? `❌ Wrong · Ans: ${ansLabel}` : `⚪ Skipped · Ans: ${ansLabel}`)
+          : (picked ? `Marked: ${OPT_LABELS[picked]}` : "Not answered");
+
+        htmlParts.push(`<article id="qcard-${q.num}" class="${cardCls}">
+          <div class="q-head">
+            <div><span class="q-num">${q.num}</span> <span>${q.subject}</span></div>
+            <strong>${statusBadge}</strong>
+          </div>
+          <div class="q-text">${q.q_html}</div>
+          ${q.svg ? `<div class="q-svg">${q.svg}</div>` : ""}
+          <div class="opts-grid">${optsHtml}</div>
+          <div class="exp-box ${reveal ? "show" : ""}">
+            <div class="exp-tag">ব্যাখ্যা / Explanation · সঠিক উত্তর: ${ansLabel}</div>
+            <div>${q.held ? "Answer under review: our automated checks could not yet prove this answer, so it is not scored." : (q.explanation || "")}</div>
+          </div>
+        </article>`);
+      });
+
+      root.innerHTML = htmlParts.length ? htmlParts.join("") : `<div class="q-card"><p style="margin:0;color:var(--muted);">No questions match the current filter.</p></div>`;
+    }
+
+    function renderOmr() {
+      const grid = document.getElementById("omr-grid");
+      grid.innerHTML = EXAM.questions.map((q) => {
+        const picked = state.answers[q.num];
+        const btns = ["A", "B", "C", "D"].map((opt) => {
+          let cls = "omr-b";
+          if (!state.submitted) {
+            if (picked === opt) cls += " sel";
+          } else {
+            if (q.answer === opt) cls += " ok";
+            else if (picked === opt && opt !== q.answer) cls += " bad";
+          }
+          return `<button class="${cls}" type="button" onclick="selectOption(${q.num}, '${opt}')">${OPT_LABELS[opt]}</button>`;
+        }).join("");
+        return `<div class="omr-row"><span class="omr-q" onclick="jumpToQ(${q.num})">${q.num}.</span>${btns}</div>`;
+      }).join("");
+    }
+
+    function toggleOmr(open) {
+      document.getElementById("omr-modal").classList.toggle("open", open);
+    }
+
+    function jumpToQ(num) {
+      state.subjectFilter = "ALL";
+      state.reviewFilter = "ALL";
+      renderSubjectBar();
+      renderQuestions();
+      toggleOmr(false);
+      const el = document.getElementById("qcard-" + num);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    // Boot
+    document.getElementById("hdr-title").textContent = `${EXAM.university_en} · ${EXAM.academic_year_en}`;
+    document.getElementById("exam-title").textContent = `${EXAM.university_bn} (${EXAM.academic_year_bn}) — ${EXAM.unit_display_bn}`;
+    document.getElementById("exam-sub").textContent = `${EXAM.university_en} · ${EXAM.unit_display_en} · ${EXAM.academic_year_en}`;
+    document.getElementById("pill-meta").textContent = `${EXAM.questions.length} MCQs · ${EXAM.duration_min} Min · −${EXAM.negative_marking} Negative`;
+    document.getElementById("footer-note").innerHTML =
+      `<strong>প্রশ্নের উৎস:</strong> ${EXAM.source_bn}। শিক্ষামূলক উদ্দেশ্যে Campus365 কর্তৃক স্বতন্ত্রভাবে সংকলিত, শ্রেণিবিন্যাস ও ব্যাখ্যাসহ প্রস্তুতকৃত। মূল প্রশ্নের স্বত্ব সংশ্লিষ্ট স্বত্বাধিকারীর নিকট সংরক্ষিত। এটি বিশ্ববিদ্যালয়ের কোনো আনুষ্ঠানিক প্রকাশনা নয়।<br/><br/>` +
+      `<strong>Source:</strong> ${EXAM.source_en}. Independently compiled, categorized and explained by Campus365 (https://campus365.app) for educational purposes. Original question rights remain with the respective rights holders. Not an official university publication.<br/><br/>` +
+      `<strong>Release ${EXAM.release_version}.</strong> ${EXAM.checked_basis ? "Answer key re-checked on 13 December 2026; corrected answers carry a note." : "Every answer was checked by three blind AI solvers (Claude models) and a maths engine or a textbook line."} Questions marked "Under review" are not scored. Report an error or see corrections: <a href="${EXAM.corrections_url}">${EXAM.corrections_url}</a>`;
+
+    const chkInstant = document.getElementById("chk-instant");
+    chkInstant.checked = state.instantMode;
+    chkInstant.addEventListener("change", () => {
+      state.instantMode = chkInstant.checked;
+      saveState();
+      renderQuestions();
+    });
+
+    document.getElementById("btn-pause").addEventListener("click", () => {
+      if (state.submitted) return;
+      state.paused = !state.paused;
+      saveState();
+      updateTimerUI();
+    });
+
+    const themeBtn = document.getElementById("btn-theme");
+    const savedTheme = localStorage.getItem("c365_exam_theme") || "light";
+    if (savedTheme === "dark") document.documentElement.setAttribute("data-theme", "dark");
+    themeBtn.textContent = document.documentElement.getAttribute("data-theme") === "dark" ? "Light" : "Dark";
+    themeBtn.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("c365_exam_theme", next);
+      themeBtn.textContent = next === "dark" ? "Light" : "Dark";
+    });
+
+    document.getElementById("btn-omr").addEventListener("click", () => toggleOmr(true));
+    document.getElementById("omr-modal").addEventListener("click", (e) => {
+      if (e.target.id === "omr-modal") toggleOmr(false);
+    });
+    document.getElementById("btn-submit").addEventListener("click", () => submitExam(false));
+    document.getElementById("btn-reset").addEventListener("click", resetExam);
+
+    updateTimerUI();
+    updateProgress();
+    renderSubjectBar();
+    renderResultCard();
+    renderQuestions();
+    renderOmr();
+  </script>
+</body>
+</html>
