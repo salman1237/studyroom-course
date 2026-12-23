@@ -78,3 +78,13 @@ only, Exam_Engine_Spec §1); P1's `ranked_mock` must revisit that CHECK. An atte
 composite FK so a release can't be graded against the wrong set. Test databases (`course_test`,
 `course_test_migrations`) are created when missing and rebuilt/emptied with Alembic; the repo hook forbids destructive
 SQL from the shell, so local resets are `docker compose -f infra/docker-compose.yml down -v` by a human.
+
+**D-017 (2026-12-23) Flutter 3.50.3 pinned; Material comes from `package:material_ui`.** Pinned SDK: Flutter 3.50.3
+(stable, framework 493b58a7f9, Dart 3.14.3), in `apps/mobile/pubspec.yaml` `environment.flutter` (CI reads it).
+In this version `package:flutter/material.dart` and `cupertino.dart` are deprecated (since 3.47) in favour of the pub
+packages `material_ui` / `cupertino_ui`; `flutter create` already depends on `material_ui`. All app code imports
+`package:material_ui/material_ui.dart`; gen-l10n output already uses `material_ui`'s `GlobalMaterialLocalizations`, so
+the app uses `AppLocalizations.localizationsDelegates` and does not depend on `flutter_localizations` (which would
+bring the legacy Material delegates). Check third-party widget packages for `flutter/material.dart` use; the
+`material_ui` migration bridge exists if one needs it. App id `app.campus365.studyroom.course` (Q-10: confirm before the
+first store upload). Formatter width 120 (same as the backend); gen-l10n runs with `format: true`.

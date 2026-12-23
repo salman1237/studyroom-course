@@ -104,7 +104,9 @@
       "depends_on": [
         "F001"
       ],
-      "state": "not_started"
+      "state": "blocked",
+      "started_at": "2026-12-23T07:49:47",
+      "blocked_reason": "physical phone is locked/dozing: §9 on-screen check needs it unlocked (installed OK, no crash)"
     },
     {
       "id": "F006",
@@ -117,7 +119,15 @@
       "depends_on": [
         "F002"
       ],
-      "state": "not_started"
+      "state": "passing",
+      "started_at": "2026-12-23T07:57:24",
+      "evidence": {
+        "verified_at": "2026-12-23T07:58:28",
+        "command": "bash scripts/verify.sh contract",
+        "commit": "0672add",
+        "dirty": true,
+        "full_check": true
+      }
     },
     {
       "id": "F007",

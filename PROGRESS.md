@@ -5,18 +5,23 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **P0 setup** (then **D demo**). P1 (full app) is **locked** until the client approves the demo.
-- Features: 4 / 54 passing (P0 7, D 29, P1 18). Active: none.
+- Features: 5 / 54 passing (P0 7, D 29, P1 18). Active: none. Blocked: F005 (phone locked).
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
-1. F006: `app/export_openapi.py` + `packages/api-contract/openapi.json` + drift check; CI runs `verify.sh contract` and
-   `check` (CI's "Verify contract" step fails until then). Docker only via `sg docker -c "..."` until the next login.
-2. F005 mobile skeleton (Flutter 3.50.3 here): pin the version, then the physical-phone check (Testing_Standards §9,
-   phone via `export ANDROID_ADB_SERVER_PORT=5038`), then F007 asset sync.
+1. Watch CI for the F006 push (`gh run list --limit 3`): first run where `verify.sh check` executes in CI (backend tests
+   against CI's Postgres). Fix forward if red.
+2. F005: waiting for the phone to be unlocked (see Blocked). Then F007 (asset sync) depends on F005.
 3. Importer chain F010 → F015 (uses `content/fixtures/publications/`), then F015's real demo import.
 
 ## Blocked
-- none
+- **F005** (Flutter skeleton): built, automated checks green (analyze, format, 7 smoke tests), debug APK installed on the
+  phone (TMRV07P5G, Android 16) and running with no crash. The §9 on-screen check couldn't run: the phone is locked and
+  dozing. Human: unlock it and turn on Developer options → "Stay awake" (screen on while charging); then
+  `feature.py unblock F005`, screenshot each tab in EN and BN, `feature.py verify F005`, commit. Files are uncommitted in
+  `apps/mobile/` on purpose (only verified work is committed). Before committing F005: `review_diff.py` flags iOS
+  asset names like `Icon-App-20x20@2x.png` as e-mail addresses (false positive in its regex: fix the checker or ask the
+  human) and the template's TODO comments in `android/app/build.gradle.kts` (Rule G4: replace with real values/notes).
 
 ## Open questions that will matter soon
 - Q-01a (Campus365 login response shape): F016 can be built with the assumed shape; a human must confirm it before
@@ -34,6 +39,7 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 
 ## BN to review (Bangla drafted by an agent)
+- `apps/mobile/lib/l10n/app_bn.arb` (F005): app title, tab labels, screen titles, placeholder line.
 - `content/catalog/subjects.json` labels and `content/catalog/demo_sets.json` course titles (drafted 2026-12-23).
 
 ## Known issues
@@ -44,6 +50,16 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   `~/.local/bin` (not on PATH) and the docker group is not active (`permission denied` on the socket).
 
 ## Log
+### 2026-12-23 — F006 passing
+- `app/export_openapi.py` (deterministic: sorted keys, fixed settings) → `packages/api-contract/openapi.json`;
+  drift checked by `verify.sh contract` and by `tests/test_export_openapi.py` (so `verify.sh check` catches it too).
+- CI: push on every branch + PR, with a concurrency group. Before this, CI failed at "Verify contract" since F002, so its
+  "Verify check" step had never run. Evidence: `feature.py verify F006` → OK (60 backend tests).
+
+### 2026-12-23 — F005 built, blocked on the phone
+- Flutter 3.50.3 skeleton (D-017: Material from `package:material_ui`), APK installed and running on the phone; the
+  on-screen check is waiting for the phone to be unlocked.
+
 ### 2026-12-23 — F004 passing
 - Models for all 9 Data_Model §1 tables, Alembic async env, migration `0001`, `db_session` per-test rollback fixture,
   migration round trip + drift tests (incl. CHECK constraints, which Alembic ignores). Decisions: D-016.
