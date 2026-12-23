@@ -35,6 +35,8 @@ is **locked** until a human approves the demo gate (`python scripts/feature.py g
 
 ## End (clock out)
 1. `bash scripts/verify.sh check` must be green.
+   A feature that changes `apps/mobile` is also installed and checked on the connected **physical phone**
+   (`docs/Testing_Standards.md` §9). No phone → block the feature, don't skip the check.
 2. `python scripts/feature.py verify <ID>`. Only this command moves a feature to `passing`.
 3. Update `PROGRESS.md` (done / doing / blocked / next steps) and `DECISIONS.md` if you decided anything.
 4. Commit only verified work (`F0xx: <behavior>`), then `git push`. Never force-push or rewrite history.

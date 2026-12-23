@@ -49,3 +49,10 @@ the repo stays private. Making it public needs the client's written OK.
 `actions/setup-python@v7`, `astral-sh/setup-uv@v10.4.2` (no floating major tag), `subosito/flutter-action@v2`.
 GitHub resolves every `uses:` at job start, even for steps skipped by `if:`. Check tags with
 `gh api repos/<owner>/<action>/git/ref/tags/<tag>` before changing them.
+
+**D-013 (2026-12-23) Every mobile feature is checked on the physical phone.** At the human's request, a feature that
+changes `apps/mobile` is installed (debug APK) on the physical Android phone connected to the build machine, its
+`integration_test` runs there, and the feature is checked by hand in EN + BN before `feature.py verify`
+(`docs/Testing_Standards.md` §9). No phone → the feature is blocked, never verified without the check. *Why:* fakes and
+emulators miss real-device bugs, and students use real phones. *Revisit if:* the human drops the requirement or a device
+farm replaces it.

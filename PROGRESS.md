@@ -22,7 +22,10 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 - Q-04 (study-room leaderboard timeframes and shape) before F043.
 
 ## Noticed (out of scope for the active feature)
-- none
+- `scripts/verify.sh e2e` runs `flutter test integration_test` without `-d`; with the Linux desktop and Chrome targets
+  also listed, Flutter will refuse or pick the wrong device. It should take the phone's id (D-013).
+- No phone is visible to `adb devices` on this dev machine (a cloud VM): connect one over wireless debugging before F005
+  is verified (`docs/Testing_Standards.md` §9).
 
 ## BN to review (Bangla drafted by an agent)
 - `content/catalog/subjects.json` labels and `content/catalog/demo_sets.json` course titles (drafted 2026-12-23).

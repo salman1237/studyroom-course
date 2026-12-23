@@ -4,7 +4,8 @@
 before approving F046 and the gate.
 
 ## Before the meeting
-1. `bash scripts/verify.sh all` is green on the build VM (with an emulator attached for e2e).
+1. `bash scripts/verify.sh all` is green on the build VM (with the physical phone or an emulator attached for e2e), and
+   every mobile feature has a device check line in PROGRESS.md (`docs/Testing_Standards.md` §9).
 2. course-service is reachable from the phone (local network or a temporary staging host). Bundles for the demo sets are imported:
    `cd apps/backend && uv run python -m app.importer import --demo`.
 3. Install the demo APK (`docs/Mobile_Guidelines.md` §8). Sign in once with a Campus365 **test** account on the beta API.

@@ -74,10 +74,14 @@ Bottom navigation: **Home · Papers · Practice · Progress**. Exam, result and 
 - `domain/` unit tests with a fake clock; grading reads `assets/grading/golden_cases.json` (synced copy).
 - `integration_test/exam_flow_test.dart`: demo mode → start a demo set → answer → kill/restore state → submit → result → review.
 - Mock Campus365 and course-service with fakes; never call real servers in tests.
+- Every mobile feature is also installed and checked on the connected physical phone before `feature.py verify`
+  (`docs/Testing_Standards.md` §9).
 
 ## 8. Build flavours (phase D)
 - `--dart-define=DEMO_MODE=true` shows "Try the demo" and the Demo badge.
 - `--dart-define=COURSE_API_BASE=http://10.0.2.2:8100` for the Android emulator against local course-service.
+- `--dart-define=COURSE_API_BASE=http://localhost:8100` on a **physical phone**, after `adb -s <id> reverse tcp:8100 tcp:8100`
+  (`docs/Testing_Standards.md` §9).
 - `--dart-define=C365_API_BASE=https://betapi.campus365.app`.
 - Demo APK: `flutter build apk --release --dart-define=DEMO_MODE=true ...` (debug signing for the demo only; real
   signing keys are P1 and never committed).

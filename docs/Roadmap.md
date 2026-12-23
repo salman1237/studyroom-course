@@ -17,7 +17,8 @@ Build **only** what the current phase lists. Ideas go to "Future" below and are 
 `feature.py start` refuses any P1 feature until the gate is approved. Agents can't approve it (permission deny + hook).
 
 ## Phase D: what "done" means
-- All `P0` and `D` features `passing`; `bash scripts/verify.sh all` green on the build VM (with an emulator for e2e).
+- All `P0` and `D` features `passing`; `bash scripts/verify.sh all` green on the build VM (with the physical phone or an emulator for e2e); every mobile feature installed and checked on
+  the physical phone (`docs/Testing_Standards.md` §9).
 - A demo APK installed on a real Android phone; the `manual:` demo feature (F046) approved by the human after walking through
   `docs/Demo_Script.md`.
 - Demo content: the sets in `content/catalog/demo_sets.json` (DU Unit-A Bangla + English, and one Bangla-only target).

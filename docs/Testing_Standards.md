@@ -8,6 +8,7 @@
 | L1 static | lint, types, format, l10n parity, bundle schema, grading golden parity, feature list invariants | `bash scripts/verify.sh static` | every edit loop |
 | L2 runtime | backend pytest (with a real Postgres from compose), flutter test, smoke: compose up + `/health/ready` | `bash scripts/verify.sh unit`, `smoke` | every feature |
 | L3 end-to-end | `integration_test` on an emulator/device: demo exam flow; backend + app against local stack | `bash scripts/verify.sh e2e` | before the demo gate and every P1 milestone |
+| Device | install the debug APK on the connected **physical phone**, run `integration_test` there, check the feature by hand in EN + BN (§9) | `adb` + `flutter test integration_test -d <id>` | every feature that changes `apps/mobile`, before `feature.py verify` |
 
 `bash scripts/verify.sh check` = L1 + L2 unit (clock-in/clock-out). `bash scripts/verify.sh all` = everything.
 Unit tests mock the boundaries, so interface, state and environment bugs only show up in L3. Don't skip L3 at the gate.
@@ -46,6 +47,52 @@ Scripts print `ERROR / WHY / FIX`. When the reviewer repeats the same comment tw
 
 ## 8. The clean-exit checklist (every feature)
 - Build passes; all tests pass, including the old ones.
+- Mobile features: installed and checked on the connected physical phone, evidence line in PROGRESS.md (§9).
 - PROGRESS.md and the feature list are updated (through `feature.py`).
 - No debug code, stray files or skipped tests.
 - The standard startup path (`bash init.sh`, `verify.sh check`) still works.
+
+## 9. Physical device check (every mobile feature)
+Unit and widget tests use fakes and a test surface, and an emulator is not a phone. From F005 on, **every feature that
+changes `apps/mobile`** is installed and checked on the physical Android phone connected to the build machine **before**
+`python scripts/feature.py verify <ID>`. Backend-only features skip this section.
+
+1. **Find the phone.** `adb devices -l` must list it in state `device` (not `unauthorized` or `offline`); `flutter devices`
+   shows the same id. Use that id as `<id>` below; never let Flutter pick a device (the desktop and Chrome targets are
+   listed too).
+   - Not listed over USB: unlock the phone, accept the "Allow USB debugging" prompt, try another cable/port.
+   - The build machine is remote (no USB): on the phone, Developer options → Wireless debugging →
+     "Pair device with pairing code", then `adb pair <ip>:<pair-port>` and `adb connect <ip>:<port>`. Phone and machine
+     must reach each other on the network.
+   - Still no phone: **don't claim a device check.** Run `python scripts/feature.py block <ID> "no physical device connected"`,
+     add it to PROGRESS.md "Blocked", ask the human to connect the phone, and take the next ready feature. Unblock once
+     the phone is back.
+2. **Point the app at the backend** (only if the feature calls course-service): start the local stack
+   (`docker compose -f infra/docker-compose.yml up -d --wait`), run `adb -s <id> reverse tcp:8100 tcp:8100`, and build with
+   `--dart-define=COURSE_API_BASE=http://localhost:8100`. `10.0.2.2` works only on the emulator. Campus365 calls use the
+   beta API (`--dart-define=C365_API_BASE=https://betapi.campus365.app`) with a **test** account, never a personal one.
+3. **Build and install** the debug APK:
+   ```bash
+   cd apps/mobile
+   flutter build apk --debug --dart-define=DEMO_MODE=true   # + the defines from step 2
+   adb -s <id> install -r build/app/outputs/flutter-apk/app-debug.apk
+   ```
+   An install failure (signature clash, `INSTALL_FAILED_*`) is a failed check: fix it (`adb -s <id> uninstall <app id>`
+   for a stale debug build), don't skip it.
+4. **Run the on-device tests.** When `apps/mobile/integration_test/` exists, this must pass on the phone:
+   `flutter test integration_test -d <id> --dart-define=DEMO_MODE=true` (+ the defines from step 2).
+5. **Check the feature by hand on the phone.**
+   - `adb -s <id> logcat -c`, then open the app: `adb -s <id> shell monkey -p <app id> -c android.intent.category.LAUNCHER 1`.
+   - Walk through the feature's behaviour from `feature_list.json` in **EN and BN**, including its error/empty/offline
+     state where the feature has one (airplane mode for offline). Look at screenshots
+     (`adb -s <id> exec-out screencap -p > <scratch dir>/<ID>-<step>.png`): the behaviour is visible, no overflow
+     stripes, Bangla glyphs and digits render, tap targets are usable.
+   - Crash check: `adb -s <id> logcat -d -b crash` shows nothing for the app, and `adb -s <id> logcat -d` shows no
+     `FlutterError` / uncaught exception from it.
+6. **Record the evidence** in the feature's PROGRESS.md log entry, one line:
+   `device check: <model> / Android <version> (<id>): installed, integration_test <n> passed, EN+BN checked, no crash`.
+   Model and version: `adb -s <id> shell getprop ro.product.model` and `getprop ro.build.version.release`.
+
+Screenshots and logcat dumps stay in a scratch directory outside the repo and are never committed: they can show
+account data. If the human must look at something only they can judge (feel, Bangla wording), say so in PROGRESS.md
+"BN to review" or ask them; the feature can still be verified once the steps above pass.
