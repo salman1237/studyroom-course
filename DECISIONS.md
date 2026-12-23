@@ -107,3 +107,24 @@ together: `len(questions) == total_questions` (verified equal on 4 live sets, he
 catalogue `bonus_questions`, `num` = 1..n in order, unique ids, option keys exactly A, B, C, D in that order. The EXAM
 object is read with `json.JSONDecoder.raw_decode`, so F012 needs no HTML parser; that library choice moves to F014,
 which cleans the HTML.
+
+**D-019 (2026-12-23) MathML → LaTeX: our own small, strict converter (`app/importer/mathml.py`), no new dependency.**
+Spike (F013): the two listed options didn't fit. mmltex (Yaroshevich's XSLT 1.0 MathML Library) dates from 2001-03, its
+author no longer supports it, it targets MathML 2.0, and its MIT-style licence adds a renaming clause. `mml2tex` on PyPI
+wraps the transpect XSLT 2.0 stylesheets (lxml runs only XSLT 1.0, so it needs Saxon/Java), has one release (0.1.0) and
+no licence on PyPI. Neither keeps its output inside what the app's renderer (`flutter_math_fork`) supports. The question
+bank uses ~23 presentation-MathML elements, so the converter covers exactly those and emits only allow-listed commands;
+an unknown element, attribute (per-element allow-list), mathvariant or symbol, a token element with child elements, text
+the renderer can't draw faithfully, or output failing the sanity check (`latex_problems`: balance, allow-list, a lone
+trailing `\`, double super/subscripts) keeps the original as `<mathml>…</mathml>` with `latex_ok: false` (never a
+guess); so does any MathML that isn't a complete `<math>…</math>` (unclosed, prefixed). **Bangla words inside a formula
+fail** (a single Bangla letter such as `ও` is fine): flutter_math_fork lays out text one code point at a time, so vowel
+signs, nukta and conjuncts can't be shaped (F013 content review, widget test). In the demo set DU_A_2025-26 this hits
+two explanations (611208, 611222), which show the app's fallback. Evidence: 804 of 806 formulas in three Unit-A sets
+(fixture DU_A_2025-26_EN: 295/295; live DU_A_2025-26 and DU_A_2024-25_EN) convert, the 2 others being those Bangla
+words; all 804, the golden `.tex` and a probe per allow-listed command parse and render with flutter_math_fork 0.7.4 on
+Flutter 3.50.3, and what `latex_problems` rejects the renderer rejects too. That check ran in a **scratch** Flutter
+project (not committed: the app gets flutter_math_fork in F033, which must add a Dart test rendering
+`content/fixtures/mathml/*.tex`). Source quirks kept as published (Rule A1): `sin` typed as three italic letters,
+`<mrow/>` bases, "KCIO". Judgement calls: a bare `<` in `<mo>` (invalid XML in the source) is escaped before parsing;
+ε/φ map to `\varepsilon`/`\varphi` (the published glyphs). Licence: our code; no third-party code vendored.

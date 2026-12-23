@@ -128,6 +128,11 @@ and retries with backoff on 5xx only. Tests never hit the network: they use `con
   original MathML inside `<mathml>…</mathml>`, set `latex_ok: false` on that field, and count it in the import report.
   The app shows a `latex_ok: false` field through a fallback renderer (Mobile_Guidelines §6).
 - Golden cases: `content/fixtures/mathml/*.xml` → expected `.tex`. Add a case for every bug you fix.
+- Converter: `app/importer/mathml.py` (D-019). It emits only `ALLOWED_COMMANDS` (all render in `flutter_math_fork`);
+  anything outside its element, attribute and symbol tables fails safe (`latex_ok: false`). A Bangla *word* inside a
+  formula fails too (the renderer can't shape it); a single Bangla letter becomes `\text{…}`. A bare `<` in `<mo>`
+  (invalid XML in the source) is escaped before parsing; nothing else is repaired.
+- A golden case is `<name>.xml` with either `<name>.tex` (expected LaTeX) or `<name>.fail` (expected failure reason).
 
 ## 6. Subjects
 `content/catalog/subjects.json` maps every subject string seen in the catalogue to one `subject_id` with labels:

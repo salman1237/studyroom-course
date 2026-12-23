@@ -4,12 +4,20 @@ Read at session start. Update at session end (the stop-gate hook enforces it).
 Keep it short: this is a handoff note, not a diary. Move older sessions to "Log" at the bottom.
 
 ## Status
-- Phase: **P0 setup** (then **D demo**). P1 (full app) is **locked** until the client approves the demo.
-- Features: 10 / 54 passing (P0 7, D 29, P1 18). Active: none. Blocked: none. **Phase P0 complete.**
+- Phase: **D demo** (P0 complete). P1 (full app) is **locked** until the client approves the demo.
+- Features: 11 / 54 passing (P0 7, D 29, P1 18). Active: none (next F014). Blocked: none. **Phase P0 complete.**
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
-1. F013 (MathML → LaTeX) → F014 → F015. Carry-overs:
+1. F014 (bundle builder) → F015. Carry-overs:
+   - **F033 (device):** Bangla *words* in formulas now fail safe (DU_A_2025-26 611208, 611222 explanations show the
+     fallback). Single letters (`ও`, 611213/611242) stay `\text{ও}`: confirm they render on the phone. Possible
+     improvement (needs a device check): split a formula at a top-level Bangla word into `<tex>` + text + `<tex>`.
+     `Math.tex` needs an inherited text style with fontSize and color. Add a Dart test rendering
+     `content/fixtures/mathml/*.tex` (the renderer check so far ran only in a scratch project).
+   - F014: the HTML cleaner must sanitize the inside of `<mathml>` too (it is raw source MathML); a field flagged for
+     leftover MathML (unclosed/prefixed `<math>`) keeps that markup raw, so the cleaner must strip or wrap it. Run
+     `convert_math_in_html` once on the raw source only (not idempotent on its own output).
    - **Null answers (D-018):** held questions (all of them) and some bonus questions have `answer: null`. F014 must
      allow it in `bundle.schema.json`, F015 needs migration 0002 (`question.answer` nullable + CHECK), F019/F034 need
      a golden case for a held null answer; the null-answer *bonus* case waits for **Q-14** (OPEN: how it is counted;
@@ -61,6 +69,16 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   `~/.local/bin` (not on PATH) and the docker group is not active (`permission denied` on the socket).
 
 ## Log
+### 2026-12-23 — F013 passing
+- `app/importer/mathml.py`: own strict MathML → LaTeX converter (D-019), no dependency. `<tex>`/`<tex display>`, or
+  `<mathml>original</mathml>` + `latex_ok: false` on any failure. Per-element attribute allow-list, strict mathvariant,
+  token children fail, double-script and lone-`\` checks, leftover-MathML check, Bangla words fail (renderer can't
+  shape them). 18 golden cases in `content/fixtures/mathml/` (17 `.tex`, 1 `.fail`), 148 tests.
+- Review: code review FAIL ×2 (4 blockers: silent drops in tokens, `\sqrt[` brackets, trailing `\`, unmatched
+  MathML; then `voffset` faking a script) → fixed → PASS. Content review FAIL (Bangla words garbled; double scripts
+  accepted) → fixed → PASS. A false "confirmed on the device" comment of mine was caught and removed.
+- Evidence: 804/806 formulas of DU_A_2025-26_EN (fixture), DU_A_2025-26 and DU_A_2024-25_EN (live) convert; the 2 are
+  Bangla-word explanations (611208, 611222). Scratch flutter_math_fork 0.7.4 parses/renders all outputs (983 strings).
 ### 2026-12-23 — F007 passing (P0 complete)
 - `scripts/sync_assets.py` (`sync`/`check`) replaces the bash copy/drift code in verify.sh: fails closed on a broken
   `demo_sets.json` (nothing deleted), syncs every `content/grading/*.json`, removes/flags any copy without a source
