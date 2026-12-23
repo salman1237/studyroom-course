@@ -482,3 +482,21 @@ bundles carry inline SVG, null answers and null explanations.** (F014)
   picker (the stale-target note from F031).
 - The rules asset is read with `cache: false`: `rootBundle`'s cache kept a future from an earlier widget test and hung
   the next one; it is read once per launch anyway.
+
+**D-034 (2026-12-23) Past papers list (F036).**
+- Rows come from the papers repository's course (newest first, as course-service lists them), its `downloaded()`
+  releases and the same `CourseActivitySource` as Course home (best percent per paper from the stored mocks).
+- **Updated** (FR-3.1): the release saved on this phone is not the one listed. A newer version downloads when the
+  paper is opened (F032); the badge is said in words under the facts too. A set never downloaded has no badge (the
+  student has nothing older to compare with).
+- **Source line** (FR-3.4, Rule A4; Open_Questions Q-18, ASSUMED): "Past admission test, {course title}, {year}" from
+  the listing, so every row has one, downloaded or not; never "official". The bundle's fuller `source` line is the
+  exam and review screens'.
+- No Updated badge on a stored list shown offline (code review): that list may be older than a paper downloaded
+  since, and would claim a newer version the phone already has.
+- Negative marking is read exactly from its decimal text and shown as short as it is exact (0.20 → "0.2"); numbers
+  already as decimal text (percent, negative mark) get Bangla digits through `core/l10n/digits.dart`, never a double.
+- `SetSummary` refuses a negative mark that is not a decimal ≥ 0 with at most 2 places (as the demo repository and
+  `numeric(4,2)` already do), so no screen shows a raw or rounded mark (content review).
+- On a stored list offline, a paper not on the phone says it needs internet, not "Downloads when you open it".
+- Rows are not tappable yet: opening a paper is F038's start sheet.

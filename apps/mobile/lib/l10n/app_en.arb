@@ -394,5 +394,111 @@
         "type": "String"
       }
     }
+  },
+  "papersHeld": "{count, plural, one{{count} question under review, not scored} other{{count} questions under review, not scored}}",
+  "@papersHeld": {
+    "description": "Held questions in a paper (shown, never scored).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "papersBonus": "{count, plural, one{{count} bonus question} other{{count} bonus questions}}",
+  "@papersBonus": {
+    "description": "Bonus questions in a paper (everyone gets the mark).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "papersNegative": "−{value} for each wrong answer",
+  "@papersNegative": {
+    "description": "Negative marking of a paper; value is a decimal already in the display language's digits.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "papersNoNegative": "No negative marking",
+  "@papersNoNegative": {
+    "description": "A paper without negative marking."
+  },
+  "papersBest": "Best: {percent}%",
+  "@papersBest": {
+    "description": "The student's best mock percent on this paper; percent is already in the display language's digits.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "papersNotTaken": "Not taken yet",
+  "@papersNotTaken": {
+    "description": "No mock on this paper yet."
+  },
+  "papersDownloaded": "Saved on this phone, works offline",
+  "@papersDownloaded": {
+    "description": "The paper's bundle is downloaded (FR-3.2)."
+  },
+  "papersNotDownloaded": "Downloads when you open it",
+  "@papersNotDownloaded": {
+    "description": "The paper is not on the phone yet."
+  },
+  "papersUpdated": "Updated",
+  "@papersUpdated": {
+    "description": "Badge: the paper has a newer release than the copy on this phone."
+  },
+  "papersUpdatedNote": "A newer version of this paper is available. It downloads when you open it.",
+  "@papersUpdatedNote": {
+    "description": "Explains the Updated badge; also its screen-reader text."
+  },
+  "papersSource": "Past admission test, {course}, {year}",
+  "@papersSource": {
+    "description": "Source line of a paper (FR-3.4). Never say official (Rule A4).",
+    "placeholders": {
+      "course": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "papersTwinEn": "Also available in English",
+  "@papersTwinEn": {
+    "description": "The paper has an English version in another course."
+  },
+  "papersTwinBn": "Also available in Bangla",
+  "@papersTwinBn": {
+    "description": "The paper has a Bangla version in another course."
+  },
+  "papersLoading": "Loading past papers",
+  "@papersLoading": {
+    "description": "Semantics label while the list loads."
+  },
+  "papersOffline": "You're offline. This is the list saved on this phone.",
+  "@papersOffline": {
+    "description": "Banner when the stored copy of the list is shown."
+  },
+  "papersLoadFailedOffline": "Can't load the past papers without internet. Connect and try again.",
+  "@papersLoadFailedOffline": {
+    "description": "Error when offline and nothing is stored."
+  },
+  "papersLoadFailed": "The past papers couldn't be loaded. Please try again.",
+  "@papersLoadFailed": {
+    "description": "Generic load error."
+  },
+  "papersNone": "This course has no past papers yet.",
+  "@papersNone": {
+    "description": "Empty list."
+  },
+  "papersNeedsInternet": "Not on this phone yet. Connect to the internet to download it.",
+  "@papersNeedsInternet": {
+    "description": "Offline, on the stored list: a paper that is not downloaded can't be opened until online."
   }
 }

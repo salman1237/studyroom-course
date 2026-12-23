@@ -23,15 +23,29 @@ final testCourses = [
 ];
 
 /// A made-up set like the demo's (60 questions, 45 min unless given).
-SetSummary testSet(String noteCode, String year, {String language = 'bn', int questions = 60, String? setLabel}) =>
-    SetSummary.fromJson({
-      ...setJson(noteCode: noteCode),
-      'academic_year': year,
-      'year_label': {'en': year.replaceAll('-', '–'), 'bn': _bnDigits(year.replaceAll('-', '–'))},
-      'language': language,
-      'question_count': questions,
-      'set_label': setLabel,
-    });
+SetSummary testSet(
+  String noteCode,
+  String year, {
+  String language = 'bn',
+  int questions = 60,
+  String? setLabel,
+  int held = 2,
+  int bonus = 0,
+  String negative = '0.25',
+  String release = 'v1-2026-12-14',
+  String? twin,
+}) => SetSummary.fromJson({
+  ...setJson(noteCode: noteCode, release: release),
+  'academic_year': year,
+  'year_label': {'en': year.replaceAll('-', '–'), 'bn': _bnDigits(year.replaceAll('-', '–'))},
+  'language': language,
+  'question_count': questions,
+  'set_label': setLabel,
+  'held_count': held,
+  'bonus_count': bonus,
+  'negative_marking': negative,
+  'twin_note_code': twin,
+});
 
 String _bnDigits(String s) => s.replaceAllMapped(RegExp('[0-9]'), (m) => '০১২৩৪৫৬৭৮৯'[int.parse(m[0]!)]);
 
@@ -56,6 +70,9 @@ class FakePapersRepository implements PapersRepository {
   Object? courseFailWith;
   Completer<void>? pending;
   Completer<void>? detailPending;
+
+  /// note_code → release saved on this phone ([downloaded]).
+  Map<String, String> stored = {};
   int courseCalls = 0;
   int detailCalls = 0;
 
@@ -88,5 +105,5 @@ class FakePapersRepository implements PapersRepository {
   Future<Bundle> bundle(String noteCode) => throw UnimplementedError();
 
   @override
-  Future<Map<String, String>> downloaded() async => const {};
+  Future<Map<String, String>> downloaded() async => Map.of(stored);
 }

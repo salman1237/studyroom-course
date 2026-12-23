@@ -5,10 +5,32 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **D demo** (P0 complete). P1 (full app) is **locked** until the client approves the demo.
-- Features: 25 / 54 passing (P0 7, D 29, P1 18). Active: none (F035 passing). Blocked: none. **Phase P0 complete.**
+- Features: 26 / 54 passing (P0 7, D 29, P1 18). Active: none (F036 passing). Blocked: none. **Phase P0 complete.**
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
+0. F036 passing (D-034): `features/papers/domain/paper_rows.dart` (`PaperRow`: best percent per paper,
+   downloaded, updated = saved release ≠ listed release, exact negative marking), `presentation/papers_screen.dart`
+   (`papersListProvider`; course title and count, per paper: year (+ set label), language version, questions ·
+   minutes, held and bonus counts, negative marking or none, English/Bangla twin, best or "Not taken yet", saved or
+   "Downloads when you open it", Updated badge + note, source line; offline banner, errors, target no longer served,
+   empty, pull to refresh), `core/l10n/digits.dart`. 18 new strings. Tests: `test/features/papers/domain` (4) and
+   `test/features/papers/presentation` (17, EN and BN, every state, text scale 2.0 both languages); all app tests
+   pass. 8 mutations, all caught. Device check (TMRV07P5G / Android 16, demo build): EN with the real demo data (DU
+   Unit-A 2025–26: Bangla version, 89 questions, 6 under review, −0.25, "Also available in English"; 2024–25: 90
+   questions, no twin line (its English twin is not shipped); both saved), BN at
+   font 2.0 in dark mode. **The phone showed the fact icons left at 20 dp beside doubled text** → they scale with the
+   text now (a test checks 20 → 40); re-checked on the phone. Phone restored, screenshots deleted.
+   Code review PASS. Should-fixes applied: the screen test's best mock is now in the middle (a "last mock" mutation
+   survived the verify command before, caught now); no Updated badge on a stored list offline (it may be older than
+   the saved paper; tested); the list's source line recorded as Q-18 ASSUMED; a no-op assertion removed; the domain
+   test reuses `testMock`. Moving `CourseActivitySource`/`MockRecord` out of course_home → Noticed for F037.
+   Content review PASS (every row of the 3 demo courses matched against the bundles, EN and BN). Should-fixes applied:
+   `SetSummary` refuses a malformed negative mark (abc, -0.25, 0.333, "", 1e-1; tested); offline, a paper not on the
+   phone says "Not on this phone yet. Connect to the internet to download it." (tested); the held line says
+   "questions under review". Held-and-bonus counted as bonus in course-service → Noticed. 19 strings in all. 3 more
+   mutations, all caught. Final build re-installed on the phone: the list shows "6 questions under review, not
+   scored", no error in the log; phone restored.
 0. F035 passing (D-033): `features/course_home/domain/home.dart` (`CourseActivity`, `RunningExam`,
    `MockRecord`, `nextStep`: running exam first, even from another course; else the newest paper without a mock; else
    the one whose latest mock is the oldest (Q-17 ASSUMED); `readinessWith` via the Dart engine), `data/
@@ -251,6 +273,13 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   alive in the Home branch: invalidate it on start/submit or make the source a `Stream`, or readiness and Continue go
   stale. A running exam from another course shows no paper name: carry the year label in `RunningExam`. "Time is up"
   says the answers will be submitted: F037 must do that (auto-submit at `end_at`, also on reopen).
+- F018/F032 (from the F036 content review): a question both held and bonus is counted in `bonus_count`
+  (course-service `courses/repo.py:85` and the demo repository): the list would say "1 under review" and "1 bonus
+  question" for it, while held always wins (golden case 12) and D-018 says bonus excludes held. Count bonus as
+  `bonus and not held` in both, with tests. No demo set has such a question.
+- F037 (from the F036 review): `CourseActivitySource`/`MockRecord` are shared by Course home and Past papers; move
+  them out of `features/course_home` (e.g. `lib/domain/` + `core/`) when F037/F039 put drift behind them.
+- F038 (from F036): make the Past papers rows open the start sheet (they are not tappable yet).
 - F038 (from F035): register `/exam/:attemptId` and point Course home's paper button at `/papers/:noteCode/start` (it
   opens the list for now) **before the demo**; the start sheet shows held questions ("6 under review, not scored" for
   DU_A_2025-26).
@@ -323,6 +352,8 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   sign out confirmation (27 strings, keys `launchChecking` … `cancel`, `signInServerBusy`, `signOutIncomplete`).
 - `apps/mobile/lib/l10n/app_bn.arb` (F033): `mathFallbackNote` "সূত্রটি সরল আকারে দেখানো হয়েছে", `diagramZoom`
   "চিত্র। বড় করে দেখতে ট্যাপ করুন।", `close` "বন্ধ করুন", `diagramIncomplete` "এই চিত্রের কিছু অংশ হয়তো দেখানো যাচ্ছে না।", `figureNotShown` "এই প্রশ্নের একটি চিত্র দেখানো যাচ্ছে না।".
+- `apps/mobile/lib/l10n/app_bn.arb` (F036): Past papers (19 strings, keys `papersHeld` … `papersNone`). Check especially
+  "পর্যালোচনাধীন, নম্বর গণনা হবে না", "নেগেটিভ মার্কিং" and "হালনাগাদ".
 - `apps/mobile/lib/l10n/app_bn.arb` (F035): Course home (24 strings, keys `homeReadinessLabel` … `homeChooseTarget`,
   `homePaperName` "{year} ভর্তি পরীক্ষা", `homePaperWithSet`). Check especially "মক টেস্ট", "প্রস্তুতি (আনুমানিক)" and
   "যেখানে যাবেন" (the shortcuts heading).

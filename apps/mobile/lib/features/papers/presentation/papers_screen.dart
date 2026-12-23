@@ -1,14 +1,263 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/routes.dart';
+import '../../../app/theme/tokens.dart';
+import '../../../core/api/course_api.dart';
+import '../../../core/l10n/digits.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../core/widgets/section_placeholder.dart';
+import '../../../core/widgets/app_top_bar.dart';
+import '../../../core/widgets/notice.dart';
+import '../../../domain/exact.dart';
+import '../../course_home/data/course_home_data.dart';
+import '../../onboarding/data/target_controller.dart';
+import '../data/catalog.dart';
+import '../data/papers_repository.dart';
+import '../domain/paper_rows.dart';
 
-class PapersScreen extends StatelessWidget {
+/// The chosen course's papers, with what is stored on this phone.
+class PapersList {
+  const PapersList({required this.course, required this.rows, required this.offline});
+
+  final CourseSummary course;
+  final List<PaperRow> rows;
+
+  /// The stored course list, because course-service can't be reached.
+  final bool offline;
+}
+
+/// Past papers for the chosen target. Throws what the papers repository throws.
+final papersListProvider = FutureProvider.autoDispose<PapersList>((ref) async {
+  // Every watch before the first await; then one load after the other, so a failure reaches the screen as itself.
+  final target = ref.watch(targetProvider.future);
+  final papers = ref.watch(papersRepositoryProvider);
+  final source = ref.watch(courseActivitySourceProvider);
+  final courseId = await target;
+  if (courseId == null) throw StateError('Past papers without a target'); // the router never shows it then
+  final catalog = await papers.course(courseId);
+  final stored = await papers.downloaded();
+  final activity = await source.read(courseId);
+  return PapersList(
+    course: catalog.value.course,
+    rows: paperRows(catalog.value.sets, stored, activity.mocks),
+    offline: catalog.offline,
+  );
+}, retry: (_, _) => null);
+
+/// Past papers (FR-3.1, FR-3.2, FR-3.4): year, set label, language, counts, duration, negative marking, best score,
+/// downloaded state, an "Updated" badge and the source line. Opening a paper is the start sheet's (F038).
+class PapersScreen extends ConsumerWidget {
   const PapersScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final list = ref.watch(papersListProvider);
+    return Scaffold(
+      appBar: AppTopBar(title: l10n.papersTitle),
+      body: SafeArea(
+        child: switch (list) {
+          AsyncData(:final value) => RefreshIndicator(
+            onRefresh: () => ref.refresh(papersListProvider.future),
+            child: _List(value),
+          ),
+          AsyncError(:final error) => _Failed(error),
+          _ => Center(
+            child: Semantics(label: l10n.papersLoading, child: const CircularProgressIndicator()),
+          ),
+        },
+      ),
+    );
+  }
+}
+
+class _Failed extends ConsumerWidget {
+  const _Failed(this.error);
+
+  final Object error;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final gone = error is CourseApiNotFound; // the chosen course is no longer served: choose again
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(AppSpacing.xl),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Notice(
+              message: switch (error) {
+                CourseApiNotFound() => l10n.homeTargetGone,
+                CourseApiUnavailable() => l10n.papersLoadFailedOffline,
+                _ => l10n.papersLoadFailed,
+              },
+              isError: true,
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            FilledButton(
+              onPressed: gone ? () => context.push(Routes.target) : () => ref.invalidate(papersListProvider),
+              child: Text(gone ? l10n.homeChooseTarget : l10n.tryAgain),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _List extends StatelessWidget {
+  const _List(this.list);
+
+  final PapersList list;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return SectionPlaceholder(title: l10n.papersTitle, message: l10n.sectionComingSoon);
+    final theme = Theme.of(context);
+    final language = Localizations.localeOf(context).languageCode;
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(), // pull to refresh even when the list is short
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      children: [
+        if (list.offline) ...[Notice(message: l10n.papersOffline), const SizedBox(height: AppSpacing.md)],
+        Semantics(header: true, child: Text(list.course.title.of(language), style: theme.textTheme.titleLarge)),
+        const SizedBox(height: AppSpacing.xs),
+        Text(l10n.targetPaperCount(list.rows.length), style: theme.textTheme.bodyMedium),
+        const SizedBox(height: AppSpacing.md),
+        if (list.rows.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+            child: Text(l10n.papersNone, textAlign: TextAlign.center, style: theme.textTheme.bodyLarge),
+          ),
+        for (final row in list.rows) _PaperCard(row, list.course, showUpdated: !list.offline),
+      ],
+    );
   }
+}
+
+/// A decimal (at most 2 places, as SetSummary allows) as short as it is exact ("0.25", "0.2", "1"), in the display
+/// language's digits. Never through a double.
+String _decimal(Exact value, String language) {
+  final places = [0, 1, 2].firstWhere(value.fits);
+  return localDigits(value.format(places), language);
+}
+
+class _PaperCard extends StatelessWidget {
+  const _PaperCard(this.row, this.course, {required this.showUpdated});
+
+  final PaperRow row;
+  final CourseSummary course;
+
+  /// Not on a stored list shown offline: it may be older than a paper downloaded since, and claim a newer version
+  /// that the phone already has.
+  final bool showUpdated;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final language = Localizations.localeOf(context).languageCode;
+    final set = row.set;
+    final year = set.yearLabel.of(language);
+    final name = set.setLabel == null
+        ? l10n.homePaperName(year)
+        : l10n.homePaperWithSet(l10n.homePaperName(year), set.setLabel!);
+    final negative = row.negativeMarking;
+    final best = row.best;
+    final counts = [
+      l10n.homePaperFacts(set.questionCount, set.durationMin),
+      if (set.heldCount > 0) l10n.papersHeld(set.heldCount),
+      if (set.bonusCount > 0) l10n.papersBonus(set.bonusCount),
+    ];
+    final twin = set.twinNoteCode == null ? null : (set.language == 'bn' ? l10n.papersTwinEn : l10n.papersTwinBn);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.xs,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Semantics(header: true, child: Text(name, style: theme.textTheme.titleMedium)),
+                if (showUpdated && row.updated) _UpdatedBadge(),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Text(set.language == 'bn' ? l10n.targetVersionBn : l10n.targetVersionEn),
+            for (final line in counts) Text(line),
+            // Always readable: SetSummary refuses any other negative mark.
+            if (negative != null)
+              Text(negative == Exact.zero ? l10n.papersNoNegative : l10n.papersNegative(_decimal(negative, language))),
+            if (twin != null) Text(twin),
+            const SizedBox(height: AppSpacing.sm),
+            _Fact(
+              icon: best == null ? Icons.remove : Icons.emoji_events_outlined,
+              text: best == null
+                  ? l10n.papersNotTaken
+                  : l10n.papersBest(localDigits(best.halfUp(1).format(1), language)),
+            ),
+            _Fact(
+              icon: row.downloaded ? Icons.offline_pin_outlined : Icons.cloud_download_outlined,
+              text: row.downloaded
+                  ? l10n.papersDownloaded
+                  : (showUpdated ? l10n.papersNotDownloaded : l10n.papersNeedsInternet),
+            ),
+            if (showUpdated && row.updated) _Fact(icon: Icons.update, text: l10n.papersUpdatedNote),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              l10n.papersSource(course.title.of(language), year),
+              style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _UpdatedBadge extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return ExcludeSemantics(
+      // The note under the facts says it in full for screen readers.
+      child: DecoratedBox(
+        decoration: BoxDecoration(color: scheme.tertiaryContainer, borderRadius: BorderRadius.circular(AppRadius.sm)),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+          child: Text(
+            context.l10n.papersUpdated,
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(color: scheme.onTertiaryContainer),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Fact extends StatelessWidget {
+  const _Fact({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: AppSpacing.xs),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Grows with the text, so it still reads as a sign next to large text (the phone check at 2.0).
+        ExcludeSemantics(child: Icon(icon, size: MediaQuery.textScalerOf(context).scale(20))),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(child: Text(text)),
+      ],
+    ),
+  );
 }

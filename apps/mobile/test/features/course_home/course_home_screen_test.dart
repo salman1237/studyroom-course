@@ -10,36 +10,18 @@ import 'package:studyroom_course/app/router.dart';
 import 'package:studyroom_course/core/api/course_api.dart';
 import 'package:studyroom_course/core/widgets/demo_badge.dart';
 import 'package:studyroom_course/domain/exact.dart';
-import 'package:studyroom_course/features/course_home/data/course_home_data.dart';
 import 'package:studyroom_course/features/course_home/domain/home.dart';
 import 'package:studyroom_course/features/course_home/presentation/course_home_screen.dart';
 import 'package:studyroom_course/features/onboarding/presentation/target_screen.dart';
 
+import '../../helpers/activity_fakes.dart';
 import '../../helpers/app_harness.dart';
 import '../../helpers/auth_fakes.dart';
 import '../../helpers/papers_fakes.dart';
 
-class FakeActivity implements CourseActivitySource {
-  FakeActivity([CourseActivity? value]) : value = value ?? CourseActivity.none;
-
-  CourseActivity value;
-  final reads = <String>[];
-
-  @override
-  Future<CourseActivity> read(String courseId) async {
-    reads.add(courseId);
-    return value;
-  }
-}
-
 final now = DateTime.utc(2026, 12, 23, 10);
 
-MockRecord mock(String noteCode, String percent, int day) => MockRecord(
-  attemptId: 'attempt-$noteCode-$day',
-  noteCode: noteCode,
-  percent: Exact.tryParse(percent)!,
-  submittedAt: DateTime.utc(2026, 12, day),
-);
+MockRecord mock(String noteCode, String percent, int day) => testMock(noteCode, percent, day);
 
 /// 2 mocks (60, 70 → A 65), coverage 40, 150 minutes (S 50): 0.6·65 + 0.3·40 + 0.1·50 = 56.
 CourseActivity twoMocks() => CourseActivity(

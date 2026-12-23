@@ -3,6 +3,8 @@ library;
 
 import 'dart:convert';
 
+import '../../../domain/exact.dart';
+
 /// A response from course-service (or a demo asset) without the fields the app needs.
 final class CatalogShapeError implements Exception {
   const CatalogShapeError(this.what);
@@ -43,6 +45,15 @@ T _field<T>(Map<Object?, Object?> json, String key, String what) {
   final value = json[key];
   if (value is T) return value;
   throw CatalogShapeError('$what.$key');
+}
+
+/// A negative mark as course-service writes it: a decimal string, ≥ 0, at most 2 places (`numeric(4,2)`). Anything
+/// else is refused here, so no screen ever shows a raw or rounded mark.
+String _negativeMarking(Map<Object?, Object?> json, String what) {
+  final text = _field<String>(json, 'negative_marking', what);
+  final value = Exact.tryParse(text);
+  if (value == null || value.isNegative || !value.fits(2)) throw CatalogShapeError('$what.negative_marking');
+  return text;
 }
 
 String _language(Map<Object?, Object?> json, String what) {
@@ -126,7 +137,7 @@ class SetSummary {
       bonusCount: _field<int>(json, 'bonus_count', 'set'),
       durationMin: _field<int>(json, 'duration_min', 'set'),
       // A decimal string ("0.25"): parse it with Exact, never compare it as text or read it as a double.
-      negativeMarking: _field<String>(json, 'negative_marking', 'set'),
+      negativeMarking: _negativeMarking(json, 'set'),
       twinNoteCode: twin as String?,
     );
   }

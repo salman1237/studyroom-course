@@ -172,6 +172,21 @@ void main() {
       }
     });
 
+    test('a negative mark that is not a decimal ≥ 0 with at most 2 places is refused, never shown', () async {
+      for (final text in ['abc', '-0.25', '0.333', '', '1e-1']) {
+        final body = courseDetailJson();
+        (body['sets']! as List<Map<String, Object?>>).single['negative_marking'] = text;
+        adapter.reply = json(200, body);
+        await expectLater(api.course('DU-B-bn'), throwsA_<CourseApiRequestError>(200), reason: text);
+      }
+      for (final text in ['0.00', '0.2', '0.25', '1']) {
+        final body = courseDetailJson();
+        (body['sets']! as List<Map<String, Object?>>).single['negative_marking'] = text;
+        adapter.reply = json(200, body);
+        expect((await api.course('DU-B-bn')).sets.single.negativeMarking, text, reason: text);
+      }
+    });
+
     test('an id that is not a plain code is never put in the path', () async {
       for (final id in ['../me', 'DU-B-bn?x=1', 'DU B', '']) {
         await expectLater(api.course(id), throwsA_<CourseApiNotFound>(), reason: id);
