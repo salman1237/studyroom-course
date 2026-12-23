@@ -228,3 +228,18 @@ bundles carry inline SVG, null answers and null explanations.** (F014)
   the httpx error that holds the bearer header; a non-ASCII token is refused as unauthorized before sending. Redirects are not followed, so the
   bearer token never goes to another host. Exception names follow the skill (`Campus365Unavailable`, …), with a
   ruff N818 exception.
+
+**D-023 (2026-12-23) `current_learner`: Campus365 `/auth/me` behind an in-process cache; fail closed (F017).**
+- Anything that keeps Campus365 from confirming a token (timeout, network, 408/429/5xx, any other status, an unknown
+  `/auth/me` shape) is 503 `identity_unavailable` with `Retry-After`. Only 401/403 mean `token_invalid`. A shape
+  error is not treated as a bad token: it is our parser or their change, and telling the student to sign in again
+  would not help.
+- The learner row is upserted on each cache miss (at most once per token per TTL), before the identity is cached,
+  so a failed upsert (503 `db_unavailable`, including asyncpg's bare `OSError`s for a refused connection or DNS) is
+  retried on the next request. The upsert commits the request session, so `current_learner` refuses a session with
+  pending changes (it must resolve before any write). `AppError` gained read-only class-level `headers` for
+  `WWW-Authenticate` and `Retry-After`; `DatabaseUnavailableError` moved to `core/errors.py` (health and auth use it).
+- The cache is per process (one uvicorn worker in phase D); a shared cache is not needed until course-service scales
+  out (P1).
+- Test settings point Campus365 at `https://c365.invalid`, so a test that forgets to mock it fails instead of calling
+  the real API.

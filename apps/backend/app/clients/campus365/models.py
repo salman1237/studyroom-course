@@ -9,6 +9,10 @@ from pydantic import SecretStr
 class AccessToken:
     value: SecretStr  # repr/str print '**********', so a token never reaches a log by accident
 
+    @classmethod
+    def of(cls, raw: str) -> "AccessToken":
+        return cls(SecretStr(raw))
+
     def bearer(self) -> str:
         return f"Bearer {self.value.get_secret_value()}"
 

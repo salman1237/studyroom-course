@@ -317,7 +317,15 @@
         "F004",
         "F016"
       ],
-      "state": "not_started"
+      "state": "passing",
+      "started_at": "2026-12-23T10:23:49",
+      "evidence": {
+        "verified_at": "2026-12-23T10:35:41",
+        "command": "cd apps/backend && uv run pytest tests/modules/auth -q",
+        "commit": "b96b478",
+        "dirty": true,
+        "full_check": true
+      }
     },
     {
       "id": "F018",

@@ -6,7 +6,9 @@
 ## 1. Conventions
 - Base path `/api/v1`. JSON only, UTF-8. snake_case fields. Timestamps ISO-8601 UTC (`2026-12-23T10:00:00Z`).
 - **Auth:** every route except health needs `Authorization: Bearer <Campus365 access token>`
-  (`docs/Campus365_Integration.md` §3). The dependency `current_learner` returns `{uid, username}`.
+  (`docs/Campus365_Integration.md` §3). The dependency `current_learner` returns `{uid, username}`. It may commit the
+  request's session (the learner upsert on a cache miss), so it must resolve before anything in the request writes; it
+  refuses a session with pending changes. The contract marks bearer routes with the `HTTPBearer` security scheme.
 - **Errors (one envelope):**
   ```json
   {"error": {"code": "set_not_found", "message": "No question set DU_A_1999-00.", "details": {}}}
@@ -30,7 +32,7 @@
 |---|---|---|---|---|---|
 | GET | `/api/v1/health` | none | D | F002 | liveness `{"status": "ok"}` |
 | GET | `/api/v1/health/ready` | none | D | F003 | DB reachable → 200, else 503 |
-| GET | `/api/v1/me` | bearer | D | F017 | `{uid, username}` as seen by course-service (debug/handshake) |
+| GET | `/api/v1/me` | bearer | D | F017 | `{uid, username}` as seen by course-service (debug/handshake); 401 `auth_required`/`token_invalid`, 503 `identity_unavailable` |
 | GET | `/api/v1/courses` | bearer | D | F018 | list courses (targets) with set counts and languages |
 | GET | `/api/v1/courses/{course_id}` | bearer | D | F018 | course detail + sets (code, year, set label, language, counts, duration, negative marking, release) |
 | GET | `/api/v1/sets/{note_code}/bundle` | bearer | D | F018 | the full bundle (phase D includes answers + explanations); ETag/304 |

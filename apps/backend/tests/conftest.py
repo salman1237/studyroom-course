@@ -19,7 +19,8 @@ TEST_DB = "course_test"
 
 @pytest.fixture
 def settings() -> Settings:
-    return Settings(_env_file=None, app_env="ci", log_level="INFO")
+    # c365.invalid can never resolve: a test that forgets to mock Campus365 fails instead of calling the real API
+    return Settings(_env_file=None, app_env="ci", log_level="INFO", c365_api_base="https://c365.invalid")
 
 
 @pytest.fixture

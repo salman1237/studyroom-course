@@ -50,6 +50,32 @@
         "title": "HealthStatus",
         "type": "object"
       },
+      "Me": {
+        "description": "The learner as course-service sees them (API_Design §2): only what course-service keeps (Rule B2).",
+        "properties": {
+          "uid": {
+            "title": "Uid",
+            "type": "string"
+          },
+          "username": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Username"
+          }
+        },
+        "required": [
+          "uid",
+          "username"
+        ],
+        "title": "Me",
+        "type": "object"
+      },
       "ReadyStatus": {
         "properties": {
           "database": {
@@ -69,6 +95,13 @@
         ],
         "title": "ReadyStatus",
         "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "description": "A Campus365 access token",
+        "scheme": "bearer",
+        "type": "http"
       }
     }
   },
@@ -130,6 +163,53 @@
         "summary": "Readiness",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/api/v1/me": {
+      "get": {
+        "description": "The signed-in learner as course-service sees them (a handshake for the app). 401 `auth_required` /\n`token_invalid`; 503 `identity_unavailable` when Campus365 can't confirm the token.",
+        "operationId": "get_me_api_v1_me_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Me",
+        "tags": [
+          "me"
         ]
       }
     }

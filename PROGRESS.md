@@ -5,10 +5,14 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **D demo** (P0 complete). P1 (full app) is **locked** until the client approves the demo.
-- Features: 14 / 54 passing (P0 7, D 29, P1 18). Active: none (F016 done; next from `feature.py next`). Blocked: none. **Phase P0 complete.**
+- Features: 15 / 54 passing (P0 7, D 29, P1 18). Active: none (F017 done; next from `feature.py next`). Blocked: none. **Phase P0 complete.**
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
+0. F017 built (`app/modules/auth/`, D-023): 26 tests (cache hit/expiry/TTL 0, upsert, 401 x8, 503 x8, logs hold a
+   uid_hash only); contract regenerated. Review round 1 FAILED (DB down gave 500; no test caught a missing commit):
+   fixed with mutation-checked tests, plus a pending-writes guard and the bearer scheme in the contract. Re-review
+   PASSED. **F017 done.**
 1. F016 built (`app/clients/campus365/`, D-022): 93 respx tests (200/401/403/timeout/network/5xx/408/429/unknown
    shape, no tokens in logs or exception chains). Review round 1 FAILED (guessed `xp`/`points` leaderboard names);
    fixed: only documented names. Re-review PASSED. **F016 done.** Shapes stay assumed until Q-01a/Q-04. For F017:
@@ -55,6 +59,9 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 - Q-04 (study-room leaderboard timeframes and shape) before F043.
 
 ## Noticed (out of scope for the active feature)
+- Auth (F017 review): a cache hit doesn't check the learner row still exists; P1 `DELETE /api/v1/me` must also drop
+  that learner's cache entries. Failed tokens are never cached, so random bearer tokens each cost one Campus365 call:
+  a rate-limit item for P1.
 - Rule I4 and the `campus365-call` skill (step 5) say "401 → refresh once → retry once" with no app/backend split.
   D-022 keeps that flow in the app only (course-service must not refresh the app's token). Human: please clarify I4
   and the skill (protected files) so a later agent doesn't "fix" the backend.

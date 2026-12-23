@@ -68,6 +68,17 @@
    - Timeout/5xx → 503 `identity_unavailable`, with a `Retry-After` header. Never fall back to "trust the token".
 4. Never log the token or the `/auth/me` body. Log `uid_hash` only.
 
+Implemented in F017 (`app/modules/auth/`, `current_learner`, `GET /api/v1/me`):
+- 401 `auth_required` (with `WWW-Authenticate: Bearer`) for a missing header, another scheme or an empty token; the
+  scheme is case-insensitive. 401 `token_invalid` (`WWW-Authenticate: Bearer error="invalid_token"`) for 401/403 from
+  Campus365 and for a token that can't be sent as a header.
+- 503 `identity_unavailable` (`Retry-After: 5`) for a timeout, network error, 408/429/5xx, any other unexpected status
+  and an unknown `/auth/me` shape (logged as `c365_shape_error{endpoint}`): course-service can't confirm the token,
+  so it never trusts it. If the learner upsert fails (any DB or connection error, including asyncpg's bare
+  `OSError`s), 503 `db_unavailable`, not cached.
+- The learner is upserted on each cache miss (`username` kept current, `last_seen_at` moved), then cached. The cache
+  is in-process, keyed by `sha256(token)`, bounded (10,000 entries), TTL `C365_ME_CACHE_SECONDS` (0 disables it).
+
 ## 4. Guest demo mode (phase D only)
 - The app runs without any Campus365 call. Content comes from the demo bundles shipped in
   `apps/mobile/assets/demo/` (a copy of `content/bundles/` for the demo sets, made by `verify.sh sync`).

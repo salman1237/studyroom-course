@@ -6,7 +6,7 @@ from fastapi import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import SessionDep
-from app.core.errors import AppError
+from app.core.errors import DatabaseUnavailableError
 from app.modules.health import repo
 
 log = structlog.get_logger()
@@ -14,11 +14,6 @@ log = structlog.get_logger()
 # SQLAlchemy closes a cancelled pooled connection with its own 2 s grace, so the worst case is this + 2 s: kept under
 # the compose healthcheck timeout (5 s).
 READY_TIMEOUT_SECONDS = 2.5
-
-
-class DatabaseUnavailableError(AppError):
-    status_code = 503
-    code = "db_unavailable"
 
 
 class HealthService:

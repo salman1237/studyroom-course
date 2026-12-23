@@ -1,7 +1,8 @@
 """One error envelope for every response: {"error": {"code", "message", "details"}} (Rule D4, API_Design §1)."""
 
 import time
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Mapping
+from types import MappingProxyType
 from typing import Any, ClassVar
 
 import structlog
@@ -29,11 +30,17 @@ class AppError(Exception):
 
     status_code: ClassVar[int] = 400
     code: ClassVar[str] = "bad_request"
+    headers: ClassVar[Mapping[str, str]] = MappingProxyType({})  # e.g. WWW-Authenticate on 401, Retry-After on 503
 
     def __init__(self, message: str, details: dict[str, Any] | None = None) -> None:
         super().__init__(message)
         self.message = message
         self.details = details or {}
+
+
+class DatabaseUnavailableError(AppError):
+    status_code = 503
+    code = "db_unavailable"
 
 
 _HTTP_CODES = {
@@ -79,7 +86,9 @@ def route_template(request: Request) -> str:
 
 
 async def _app_error(_request: Request, exc: AppError) -> JSONResponse:
-    return error_response(exc.status_code, exc.code, exc.message, exc.details)
+    response = error_response(exc.status_code, exc.code, exc.message, exc.details)
+    response.headers.update(exc.headers)
+    return response
 
 
 async def _http_error(_request: Request, exc: StarletteHTTPException) -> Response:
