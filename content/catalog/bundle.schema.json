@@ -9,15 +9,15 @@
   "additionalProperties": false,
   "properties": {
     "schema": {"const": "studyroom.bundle/1"},
-    "note_code": {"type": "string", "pattern": "^[A-Z]{2,6}_[A-Z]{1,4}_\\d{4}-\\d{2}(_[A-Z0-9]+)*$"},
-    "release": {"type": "string", "pattern": "^v\\d+(-\\d{4}-\\d{2}-\\d{2})?$"},
+    "note_code": {"$ref": "#/$defs/note_code"},
+    "release": {"type": "string", "pattern": "^v[0-9]+(-[0-9]{4}-[0-9]{2}-[0-9]{2})?$"},
     "source_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
     "university": {"$ref": "#/$defs/coded_label"},
     "unit": {"$ref": "#/$defs/coded_label"},
     "academic_year": {"$ref": "#/$defs/label"},
     "set_label": {"type": ["string", "null"]},
     "language": {"enum": ["bn", "en"]},
-    "twin_note_code": {"type": ["string", "null"]},
+    "twin_note_code": {"oneOf": [{"$ref": "#/$defs/note_code"}, {"type": "null"}]},
     "duration_min": {"type": "integer", "minimum": 1, "maximum": 300},
     "negative_marking": {"type": "number", "minimum": 0, "maximum": 1},
     "source": {"$ref": "#/$defs/label"},
@@ -25,15 +25,21 @@
     "questions": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/question"}}
   },
   "$defs": {
-    "label": {"type": "object", "required": ["en", "bn"], "properties": {"en": {"type": "string"}, "bn": {"type": "string"}}},
-    "coded_label": {"type": "object", "required": ["code", "en", "bn"],
-                    "properties": {"code": {"type": "string"}, "en": {"type": "string"}, "bn": {"type": "string"}}},
-    "rich": {"type": "object", "required": ["html"], "additionalProperties": false,
+    "note_code": {"type": "string", "pattern": "^[A-Z]{2,6}_[A-Z]{1,4}_[0-9]{4}-[0-9]{2}(_[A-Z0-9]+)*$"},
+    "label": {"type": "object", "required": ["en", "bn"], "additionalProperties": false,
+              "properties": {"en": {"type": "string"}, "bn": {"type": "string"}}},
+    "coded_label": {"type": "object", "required": ["code", "en", "bn"], "additionalProperties": false,
+                    "properties": {"code": {"type": "string", "minLength": 1}, "en": {"type": "string"},
+                                   "bn": {"type": "string"}}},
+    "rich": {"type": "object", "required": ["html", "latex_ok"], "additionalProperties": false,
              "properties": {"html": {"type": "string"}, "latex_ok": {"type": "boolean"}}},
     "question": {
       "type": "object",
       "required": ["id", "num", "subject", "stem", "options", "answer", "explanation", "held"],
       "additionalProperties": false,
+      "if": {"properties": {"answer": {"type": "null"}}, "required": ["answer"]},
+      "then": {"anyOf": [{"properties": {"held": {"const": true}}},
+                         {"properties": {"bonus_reason": {"type": "string"}}, "required": ["bonus_reason"]}]},
       "properties": {
         "id": {"type": "string"},
         "num": {"type": "integer", "minimum": 1},
@@ -42,11 +48,13 @@
         "options": {"type": "object", "required": ["A", "B", "C", "D"], "additionalProperties": false,
                     "properties": {"A": {"$ref": "#/$defs/rich"}, "B": {"$ref": "#/$defs/rich"},
                                    "C": {"$ref": "#/$defs/rich"}, "D": {"$ref": "#/$defs/rich"}}},
-        "answer": {"enum": ["A", "B", "C", "D"]},
-        "explanation": {"$ref": "#/$defs/rich"},
+        "answer": {"description": "null only on a held or bonus question (D-018); scripts/check_bundles.py enforces it",
+                   "enum": ["A", "B", "C", "D", null]},
+        "explanation": {"description": "null when the source has none",
+                        "oneOf": [{"$ref": "#/$defs/rich"}, {"type": "null"}]},
         "svg": {"type": ["string", "null"]},
         "held": {"type": "boolean"},
-        "bonus_reason": {"type": ["string", "null"]}
+        "bonus_reason": {"description": "plain text, shown as text (never as HTML)", "type": ["string", "null"]}
       }
     }
   }

@@ -54,7 +54,7 @@ Observed in DU Unit-A 2026-27 (BN): 90 questions, 15 per subject × 6, 28 with M
   "schema": "studyroom.bundle/1",
   "note_code": "DU_A_2025-26",
   "release": "v1-2026-12-14",            // slug of release_version
-  "source_hash": "sha256:…",             // hash of the EXAM JSON we parsed
+  "source_hash": "sha256:…",             // sha256 of the EXAM JSON as canonical JSON (sorted keys, no spaces)
   "university": {"code": "DU", "en": "University of Dhaka", "bn": "ঢাকা বিশ্ববিদ্যালয়"},
   "unit": {"code": "A", "en": "Science Unit (Unit A)", "bn": "বিজ্ঞান ইউনিট"},
   "academic_year": {"en": "2025–26", "bn": "২০২৫–২৬"},
@@ -80,9 +80,16 @@ Observed in DU Unit-A 2026-27 (BN): 90 questions, 15 per subject × 6, 28 with M
 }
 ```
 
-- **HTML subset after cleaning:** `p, br, b, strong, i, em, sub, sup, span, table, tr, td, th, ul, ol, li, img`
-  (data URIs only) and inline maths as `<tex>…</tex>` (display maths as `<tex display>…</tex>`). Everything else is
-  stripped. No scripts, no event attributes, no external URLs.
+- **HTML subset after cleaning** (`app/importer/html_clean.py`, D-020): `p, br, b, strong, i, em, u, sub, sup, span,
+  table, tr, td, th, ul, ol, li, img` (data URIs only; `td/th` keep `colspan/rowspan`), inline maths as `<tex>…</tex>`
+  (display maths as `<tex display>…</tex>`), `<mathml>…</mathml>` for a formula that could not be converted
+  (`latex_ok: false`), and inline `<svg>` diagrams (shapes, text, local markers; no scripts, links, styles or external
+  `url()`). Every removal goes into the import report; a removal that could change what a student sees (lost text,
+  underline, colour or style; an unknown element; an unclosed formatting tag) **refuses the set**: look at it on the
+  site, then either list the markup as harmless (with a test) or report it upstream. Harmless: layout-only `style` on
+  wrappers, `class`/`id`, event attributes, `div`/`figure` → `<p>`, comments, `script`/`style`. A `<` that starts no
+  tag (`0<x<1`) is kept as text. No event attributes, no external URLs in the output.
+- **Nulls:** `answer` is null only on a held or bonus question (D-018); `explanation` is null when the source has none.
 - **Never change meaning:** text, answer letters and option order stay exactly as in the source (Rule A1).
 
 ## 4. Importer (`apps/backend/app/importer`)

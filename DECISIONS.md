@@ -128,3 +128,50 @@ project (not committed: the app gets flutter_math_fork in F033, which must add a
 `content/fixtures/mathml/*.tex`). Source quirks kept as published (Rule A1): `sin` typed as three italic letters,
 `<mrow/>` bases, "KCIO". Judgement calls: a bare `<` in `<mo>` (invalid XML in the source) is escaped before parsing;
 ε/φ map to `\varepsilon`/`\varphi` (the published glyphs). Licence: our code; no third-party code vendored.
+
+**D-020 (2026-12-23) Bundle builder: HTML cleaned by our own allow-list re-serializer on the stdlib `html.parser`;
+bundles carry inline SVG, null answers and null explanations.** (F014)
+- *Cleaner* (`app/importer/html_clean.py`): the output is rebuilt from an allow-list (tags, per-tag attributes, checked
+  values) with all text and attribute values re-escaped, so whatever the source sends, only listed markup reaches the
+  app. **Fail-safe like the maths converter:** every removal is recorded, and a *lossy* one (text dropped or made
+  invisible, formatting such as `<u>`/colour/`style` lost, an unknown element, an unclosed or mis-nested formatting
+  tag, CDATA) **refuses the whole set** with ERROR/WHY/FIX. Harmless removals are only reported (BundleReport
+  .html_removed): layout-only `style` (margin/padding/display/vertical-align) on wrappers, `class`/`id`/`lang`/`title`,
+  event handlers, `div`/`figure` becoming `<p>`, comments, `script`/`style`/`template`. A `<` that starts no
+  well-formed tag (`0<x<1`) is the source's less-than sign and is kept as text (html.parser would swallow the rest of
+  the field). `<u>` is in the subset ("underlined word" questions). Raw `<tex>`/`<mathml>` in a source field refuses
+  the set (only the converter writes them). The F014 code review's first round found the original cleaner dropping
+  text after a stray `<` or `<embed>`, unseen by a test oracle built on the same parser; fidelity is now tested with
+  an independent oracle (regex tag strip). The second round found malformed or prefixed tags (`<o:p>`,
+  `<img …"alt=…>`, `<m:math>`, `<br / >`) passing as harmless: they would show as literal markup. Now a `<` with a
+  `>` after it that is no well-formed tag, and any unfinished `<!`/`<?` (a browser hides text up to the next `>`), is
+  lossy; implied ends of `li`/`td`/`th`/`tr`/`p` close as HTML does; `<input value>` is lossy. **Backstop:** the
+  builder compares each field's visible text before and after (that independent regex oracle, maths elements set
+  aside) and refuses the set on any difference, so a cleaner bug can't silently change what a student reads.
+  The oracle strips only what HTML reads as a tag (`<` + ASCII letter, `/`, `!`, `?`; quoted values may hold `<`/`>`),
+  so a correct `a < b and c > d`, `alt="a<b"` or a Bangla inequality builds (round-3 review, PASS). The `svg` field
+  gets the same forged-markup check and backstop.
+  Chosen over the two options in
+  Technical_Requirements: BeautifulSoup+lxml would add two dependencies and lxml's HTML parser mishandles inline SVG;
+  selectolax would add one and still needs the same allow-list walk. We need custom vocabularies (`<tex>`, `<mathml>`
+  with presentation MathML inside, inline SVG with case-sensitive attribute names restored: `viewBox`, `refX`, …), so
+  the walk is ours either way. On all 1961 fields of four real sets: text identical before/after (independent oracle),
+  output idempotent, no lossy removal. Edge behaviour of html.parser has changed in CPython security releases; the
+  lossy rule makes any such difference fail an import rather than change content, and the edge cases are tested.
+- *Inline SVG stays* (14 diagrams in the Unit-A sets: circuit questions, graph options; the source's `svg` field is
+  always empty): shapes, text and local `marker` links only; no scripts, links, `style`, `foreignObject` or external
+  `url()`. The app must render `<svg>` inside rich HTML (F033).
+- *Schema* (`studyroom.bundle/1`, no bundle published yet): `answer` may be null, but only on a held or bonus question
+  (D-018; schema `if/then`, the model and `scripts/check_bundles.py` all enforce it); `explanation` may be null (the
+  source has none) rather than an empty rich object; `latex_ok` is required on every rich field; `bonus_reason` is
+  plain text, never HTML; codes and releases use ASCII digits only; label objects allow no extra keys.
+- *Identity*: `release` = slug of `release_version` ("v2 (13 Dec 2026)" → `v2-2026-12-13`; any other form or an
+  impossible date fails); `source_hash` = sha256 of the EXAM object as canonical JSON (sorted keys, no spaces), so a
+  page re-formatted without a content change re-imports as a no-op; the builder re-parses the raw JSON and refuses it
+  unless it equals the checked set (a stale raw would give a stale hash); `unit.code` = the catalogue's `Unit_A` without the prefix, and it must equal
+  the unit part of the note code (else the build fails). The twin is passed in by the caller, which reads
+  `content/catalog/demo_sets.json` (F015).
+- *Validation*: a Pydantic `Bundle` mirrors the schema; tests validate every built bundle against
+  `content/catalog/bundle.schema.json` with `jsonschema` (new **dev** dependency, + `types-jsonschema`) and against
+  `scripts/check_bundles.py`. The live demo set DU_A_2025-26 builds and validates (89 questions, 6 held with null
+  answers, 2 maths fallbacks).

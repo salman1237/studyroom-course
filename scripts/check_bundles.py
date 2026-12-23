@@ -5,7 +5,7 @@
   python scripts/check_bundles.py --require-demo  also require a bundle for every set in content/catalog/demo_sets.json
 
 Mirrors content/catalog/bundle.schema.json with the standard library only, plus content rules:
-answer keys A-D, unique ids, subjects from content/catalog/subjects.json, safe HTML subset.
+answer keys A-D (null only on a held/bonus question), unique ids, subjects from content/catalog/subjects.json, safe HTML subset.
 Exit 1 on any ERROR.
 """
 from __future__ import annotations
@@ -27,9 +27,10 @@ if hasattr(sys.stdout, "reconfigure"):
 REQUIRED = ("schema", "note_code", "release", "source_hash", "university", "unit", "academic_year", "language",
             "duration_min", "negative_marking", "source", "subjects", "questions")
 Q_REQUIRED = ("id", "num", "subject", "stem", "options", "answer", "explanation", "held")
+NOTE_CODE = re.compile(r"[A-Z]{2,6}_[A-Z]{1,4}_[0-9]{4}-[0-9]{2}(_[A-Z0-9]+)*")
 UNSAFE = [
     (re.compile(r"<\s*script", re.I), "a <script> tag"),
-    (re.compile(r"\son[a-z]+\s*=", re.I), "an inline event attribute (onclick= ...)"),
+    (re.compile(r"<[^<>]*\son[a-z]+\s*=", re.I), "an inline event attribute (onclick= ...)"),  # inside a tag only
     (re.compile(r"(src|href)\s*=\s*['\"]?\s*(https?:|javascript:)", re.I), "an external URL or javascript: link"),
     (re.compile(r"<\s*(iframe|object|embed|style|link)\b", re.I), "a disallowed tag"),
 ]
@@ -42,6 +43,8 @@ def rich_errors(where: str, value: Any) -> list[str]:
     extra = set(value) - {"html", "latex_ok"}
     if extra:
         out.append(f"{where}: unexpected keys {sorted(extra)}")
+    if not isinstance(value.get("latex_ok"), bool):
+        out.append(f"{where}: latex_ok must be true/false")
     for rx, what in UNSAFE:
         if rx.search(value["html"]):
             out.append(f"{where}: contains {what}")
@@ -62,10 +65,15 @@ def check_bundle(path: Path, subject_ids: set[str]) -> list[str]:
     expected_name = f"{b['note_code']}@{b['release']}.json"
     if name != expected_name:
         errs.append(f"{name}: file name must be {expected_name}")
-    if not re.fullmatch(r"v\d+(-\d{4}-\d{2}-\d{2})?", str(b["release"])):
+    if not re.fullmatch(r"v[0-9]+(-[0-9]{4}-[0-9]{2}-[0-9]{2})?", str(b["release"])):
         errs.append(f"{name}: release '{b['release']}' must look like v2-2026-12-13")
     if not re.fullmatch(r"sha256:[0-9a-f]{64}", str(b["source_hash"])):
         errs.append(f"{name}: source_hash must be sha256:<64 hex>")
+    twin = b.get("twin_note_code")
+    if twin is not None and not (isinstance(twin, str) and NOTE_CODE.fullmatch(twin) and twin != b["note_code"]):
+        errs.append(f"{name}: twin_note_code {twin!r} must be another set's note code or null")
+    if not NOTE_CODE.fullmatch(str(b["note_code"])):
+        errs.append(f"{name}: note_code {b['note_code']!r} is not like DU_A_2025-26")
     if b["language"] not in ("bn", "en"):
         errs.append(f"{name}: language must be bn or en")
     if not isinstance(b["duration_min"], int) or not 1 <= b["duration_min"] <= 300:
@@ -89,15 +97,19 @@ def check_bundle(path: Path, subject_ids: set[str]) -> list[str]:
         if q["id"] in ids:
             errs.append(f"{where}: duplicate question id")
         ids.add(q["id"])
-        if q["answer"] not in ("A", "B", "C", "D"):
-            errs.append(f"{where}: answer must be A-D, got {q['answer']!r}")
+        if q["answer"] is None:
+            if q.get("held") is not True and q.get("bonus_reason") is None:
+                errs.append(f"{where}: answer is null but the question is neither held nor bonus (D-018)")
+        elif q["answer"] not in ("A", "B", "C", "D"):
+            errs.append(f"{where}: answer must be A-D (or null on a held/bonus question), got {q['answer']!r}")
         if not isinstance(q["options"], dict) or sorted(q["options"]) != ["A", "B", "C", "D"]:
             errs.append(f"{where}: options must have exactly A, B, C, D")
         else:
             for k, v in q["options"].items():
                 errs += rich_errors(f"{where} option {k}", v)
         errs += rich_errors(f"{where} stem", q["stem"])
-        errs += rich_errors(f"{where} explanation", q["explanation"])
+        if q["explanation"] is not None:
+            errs += rich_errors(f"{where} explanation", q["explanation"])
         if not isinstance(q["held"], bool):
             errs.append(f"{where}: held must be true/false")
         if q["subject"] not in b["subjects"]:

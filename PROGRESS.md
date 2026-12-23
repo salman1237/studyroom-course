@@ -5,30 +5,34 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **D demo** (P0 complete). P1 (full app) is **locked** until the client approves the demo.
-- Features: 11 / 54 passing (P0 7, D 29, P1 18). Active: none (next F014). Blocked: none. **Phase P0 complete.**
+- Features: 11 / 54 passing (P0 7, D 29, P1 18). Active: **F014** (bundle builder). Blocked: none. **Phase P0 complete.**
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
-1. F014 (bundle builder) → F015. Carry-overs:
+1. F014 built (`bundle.py`, `html_clean.py`, D-020). Code review FAILED twice (round 1: text lost after a stray
+   `<` or `<embed>`, a blind oracle; round 2: malformed/prefixed tags, unfinished `<!`/`<?`, implied `li`/`td` ends,
+   `<input value>`); all fixed, plus a visible-text backstop in the builder. Round 3 PASSED; its should-fixes
+   (false refusals of correct `<`/`>` text, quote-aware oracle, svg checks) applied. Content review PASSED; live
+   bundle byte-identical after every rework; 1961 real fields: 0 text changes, nothing lossy. **F014 done.** Then F015. Carry-overs:
    - **F033 (device):** Bangla *words* in formulas now fail safe (DU_A_2025-26 611208, 611222 explanations show the
      fallback). Single letters (`ও`, 611213/611242) stay `\text{ও}`: confirm they render on the phone. Possible
      improvement (needs a device check): split a formula at a top-level Bangla word into `<tex>` + text + `<tex>`.
      `Math.tex` needs an inherited text style with fontSize and color. Add a Dart test rendering
      `content/fixtures/mathml/*.tex` (the renderer check so far ran only in a scratch project).
-   - F014: the HTML cleaner must sanitize the inside of `<mathml>` too (it is raw source MathML); a field flagged for
-     leftover MathML (unclosed/prefixed `<math>`) keeps that markup raw, so the cleaner must strip or wrap it. Run
-     `convert_math_in_html` once on the raw source only (not idempotent on its own output).
+   - **F033 (app):** rich HTML holds inline `<svg>` diagrams (render with flutter_svg; their colours are fixed dark
+     `#0F172A`, so give diagrams a light backing in dark mode), `<u>` underlines, `<mathml>` (fallback: hide, show the
+     note) and `explanation: null`; `answer: null` on held/bonus questions (D-020).
+   - F015: call `convert_math_in_html` once on the raw source only (not idempotent on its own output) — `build_bundle`
+     does this; store `BundleReport` (latex fallbacks, removed HTML) in the import_run report.
    - **Null answers (D-018):** held questions (all of them) and some bonus questions have `answer: null`. F014 must
-     allow it in `bundle.schema.json`, F015 needs migration 0002 (`question.answer` nullable + CHECK), F019/F034 need
-     a golden case for a held null answer; the null-answer *bonus* case waits for **Q-14** (OPEN: how it is counted;
-     no demo set has one). Until F014/F015, a real demo bundle cannot validate (fails closed).
-   - F014: `explanation` may be None (blank) but the schema wants a `rich` object; `source_hash` needs the raw EXAM
-     JSON (`extract_exam_json`), which `ExamSet` doesn't keep; keep inline `<svg>` in stems/options (DU_A Q22) and empty
-     option text (DU_A_2024-25_EN Q31 D is `""`); non-NFC text stays as published.
+     allow it in `bundle.schema.json` (done in F014), F015 needs migration 0002 (`question.answer` nullable + CHECK),
+     F019/F034 need a golden case for a held null answer; the null-answer *bonus* case waits for **Q-14** (OPEN: how
+     it is counted; no demo set has one).
+   - F015: `build_bundle` needs the raw EXAM JSON (`extract_exam_json`) for `source_hash`, which `ExamSet` doesn't keep.
    - F014/F015: scoring uses each set's EXAM `negative_marking` (Rule A3); the university default is only a fallback.
    - F015: sync ships **every** `content/bundles/<code>@*.json`, so `--write-bundles` must remove the previous
      release's file (old answer keys must never ship); the old release stays in the DB only.
-   - F015: `demo_sets.json` says `"unit_code": "A"` while the catalogue says `"Unit_A"` (map explicitly);
+   - F015: `demo_sets.json` says `"unit_code": "A"` while the catalogue says `"Unit_A"` (`bundle.unit_code()` maps it);
      `Catalog.get()` also returns UPCOMING notes, so check `is_published` (§4 step 1).
 2. Phase D continues after the importer chain: `feature.py next` picks the order.
 
@@ -41,6 +45,10 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 - Q-04 (study-room leaderboard timeframes and shape) before F043.
 
 ## Noticed (out of scope for the active feature)
+- html_clean (F014 review nit): adversarial `<scr<script>ipt>…` is escaped to text with no lossy flag, while a browser
+  would show only part of it. Not in any real source; revisit if the importer ever takes untrusted authors.
+- html_clean depends on html.parser edge behaviour that has changed across CPython patch releases; the lossy rule and
+  the visible-text backstop make a change fail an import, never alter content. `<figure>` may leave an empty `<p></p>`.
 - Starlette's TestClient warns that `httpx` is deprecated for it and asks for `httpx2` (not in Technical_Requirements §2;
   needs the human's OK per G6 before switching).
 - `verify.sh check` now needs Postgres on 5433 (backend tests use the real DB, Testing_Standards §1), so

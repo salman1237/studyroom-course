@@ -1,0 +1,450 @@
+"""F014: build the bundle (cleaned HTML, subject ids, twin, release slug, source_hash); it validates against
+content/catalog/bundle.schema.json and scripts/check_bundles.py. Content is never changed (Rule A1). No network."""
+
+import copy
+import html as html_lib
+import importlib.util
+import json
+import re
+from pathlib import Path
+from types import ModuleType
+from typing import Any
+
+import jsonschema
+import pytest
+
+from app.importer.bundle import (
+    BuiltBundle,
+    Bundle,
+    BundleError,
+    build_bundle,
+    release_slug,
+    source_hash,
+    unit_code,
+)
+from app.importer.catalog import Catalog, CatalogNote
+from app.importer.exam_html import ExamSet, extract_exam_json, parse_exam_html
+from app.importer.paths import content_dir
+from app.importer.subjects import SubjectMap, UnknownSubjectError
+
+ROOT = content_dir().parent
+FIXTURES = content_dir() / "fixtures" / "publications"
+CATALOG = Catalog.load(FIXTURES / "dashboard_data.sample.json")
+SUBJECTS = SubjectMap.load()
+SCHEMA = json.loads((content_dir() / "catalog" / "bundle.schema.json").read_text(encoding="utf-8"))
+GOLDEN_BANGLA_WORD = (
+    (content_dir() / "fixtures" / "mathml" / "13_bangla_text_in_formula.xml").read_text("utf-8").strip()
+)
+
+
+def _check_bundles_module() -> ModuleType:
+    spec = importlib.util.spec_from_file_location("check_bundles", ROOT / "scripts" / "check_bundles.py")
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+CHECK_BUNDLES = _check_bundles_module()
+TEX = re.compile(r"<tex(?: display)?>")  # not <text> (SVG)
+
+
+def visible_text(markup: str, maths: str) -> str:
+    """Text a reader sees, by a regex tag strip independent of the cleaner's parser; `maths` regions removed."""
+    markup = re.sub(maths, "", markup, flags=re.S | re.I)
+    markup = re.sub(r"<!--.*?-->", "", markup, flags=re.S)
+    return html_lib.unescape(re.sub(r"<[^<>]*>", "", markup))
+
+
+SOURCE_MATHS = r"<math\b.*?</math\s*>"
+BUNDLE_MATHS = r"<tex\b[^>]*>.*?</tex>|<mathml>.*?</mathml>"
+
+
+def page(name: str) -> str:
+    return (FIXTURES / name).read_text(encoding="utf-8")
+
+
+def build(
+    note_code: str, *, twin: str | None = None, mutate: Any = None
+) -> tuple[BuiltBundle, dict[str, Any], ExamSet]:
+    """Build a fixture set's bundle; `mutate(raw_exam)` changes the EXAM JSON first (re-checked by the F012 parser)."""
+    raw = extract_exam_json(page(f"{note_code}.offline.html"))
+    if mutate:
+        mutate(raw)
+    note = CATALOG.get(note_code)
+    exam = ExamSet.model_validate(raw)
+    return build_bundle(exam, raw, note, SUBJECTS, twin_note_code=twin), raw, exam
+
+
+def written(bundle: Bundle) -> dict[str, Any]:
+    data: dict[str, Any] = json.loads(bundle.to_json())
+    return data
+
+
+def assert_valid(bundle: Bundle, tmp_path: Path) -> None:
+    data = written(bundle)
+    jsonschema.Draft202012Validator(SCHEMA).validate(data)
+    path = tmp_path / bundle.file_name
+    path.write_text(bundle.to_json(), encoding="utf-8")
+    assert CHECK_BUNDLES.check_bundle(path, set(SUBJECTS.ids)) == []
+
+
+DU_B, DU_B_RAW, DU_B_EXAM = build("DU_B_2025-26")
+DU_A_EN, DU_A_EN_RAW, DU_A_EN_EXAM = build("DU_A_2025-26_EN", twin="DU_A_2025-26")
+
+
+# --- release slug, source hash, unit code -------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("version", "slug"),
+    [("v2 (13 Dec 2026)", "v2-2026-12-13"), ("v1 (14 Dec 2026)", "v1-2026-12-14"), ("v3", "v3"),
+     (" v10 (1 Jan 2027) ", "v10-2027-01-01")],
+)  # fmt: skip
+def test_release_slug(version: str, slug: str) -> None:
+    assert release_slug(version) == slug
+
+
+@pytest.mark.parametrize(
+    "version",
+    ["2 (13 Dec 2026)", "v2 (13 Dek 2026)", "v2 13 Dec 2026", "", "v2 (2026-12-13)", "v২ (১৩ Dec ২০২৬)",
+     "v2 (31 Feb 2026)", "v2 (0 Dec 2026)"],
+)  # fmt: skip
+def test_unknown_release_format_is_rejected(version: str) -> None:
+    with pytest.raises(ValueError, match="release_version"):
+        release_slug(version)
+
+
+def test_source_hash_ignores_formatting_but_not_content() -> None:
+    reordered = json.loads(json.dumps(DU_B_RAW, indent=4, sort_keys=True))
+    assert source_hash(reordered) == source_hash(DU_B_RAW)
+    assert re.fullmatch(r"sha256:[0-9a-f]{64}", source_hash(DU_B_RAW))
+    changed = copy.deepcopy(DU_B_RAW)
+    first = next(q for q in changed["questions"] if q["answer"])
+    first["answer"] = "A" if first["answer"] != "A" else "B"
+    assert source_hash(changed) != source_hash(DU_B_RAW)
+
+
+def test_unit_code_comes_from_the_catalogue_and_must_match_the_note_code() -> None:
+    assert unit_code(CATALOG.get("DU_A_2025-26")) == "A"
+    assert unit_code(CATALOG.get("DU_B_2025-26")) == "B"
+    wrong = CatalogNote.model_validate({**CATALOG.get("DU_B_2025-26").model_dump(by_alias=True), "unit_code": "Unit_A"})
+    with pytest.raises(ValueError, match="does not match"):
+        unit_code(wrong)
+
+
+# --- the recorded fixtures ----------------------------------------------------------------------------------------
+
+
+def test_fixture_bundles_validate_against_the_schema_and_check_bundles(tmp_path: Path) -> None:
+    assert_valid(DU_B.bundle, tmp_path)
+    assert_valid(DU_A_EN.bundle, tmp_path)
+
+
+def test_fixture_facts() -> None:
+    b, a = DU_B.bundle, DU_A_EN.bundle
+    assert (len(b.questions), b.duration_min, sum(q.held for q in b.questions)) == (60, 45, 2)
+    assert (len(a.questions), a.duration_min, sum(q.held for q in a.questions)) == (90, 45, 4)
+    assert a.release == "v2-2026-12-13"
+    assert a.file_name == "DU_A_2025-26_EN@v2-2026-12-13.json"
+    assert (a.twin_note_code, b.twin_note_code) == ("DU_A_2025-26", None)
+    assert (a.university.code, a.unit.code, b.unit.code) == ("DU", "A", "B")
+    assert a.language == "en" and b.language == "bn"
+    assert a.negative_marking == float(DU_A_EN_EXAM.negative_marking)  # from the set (Rule A3)
+    assert a.source.en == DU_A_EN_EXAM.source_en and a.source.bn == DU_A_EN_EXAM.source_bn
+    assert DU_B.report.held == 2 and DU_A_EN.report.held == 4
+
+
+def test_subjects_are_known_ids_in_first_seen_order() -> None:
+    for built, exam in ((DU_B, DU_B_EXAM), (DU_A_EN, DU_A_EN_EXAM)):
+        expected: list[str] = []
+        for q in exam.questions:
+            subject_id = SUBJECTS.subject_id(q.subject)
+            expected += [] if subject_id in expected else [subject_id]
+        assert built.bundle.subjects == expected
+        assert set(built.bundle.subjects) <= SUBJECTS.ids
+        assert [q.subject for q in built.bundle.questions] == [SUBJECTS.subject_id(q.subject) for q in exam.questions]
+
+
+def test_answers_flags_and_order_are_carried_over_exactly() -> None:
+    for built, exam in ((DU_B, DU_B_EXAM), (DU_A_EN, DU_A_EN_EXAM)):
+        assert [(q.id, q.num, q.answer, q.held, q.bonus_reason) for q in built.bundle.questions] == [
+            (q.id, q.num, q.answer, q.held, q.bonus_reason) for q in exam.questions
+        ]
+
+
+def fields_of(q_source: Any) -> dict[str, str | None]:
+    return {"stem": q_source.q_html, "explanation": q_source.explanation,
+            **{f"option {k}": v for k, v in q_source.options.items()}}  # fmt: skip
+
+
+def test_text_is_unchanged_apart_from_maths() -> None:
+    for built, exam in ((DU_B, DU_B_EXAM), (DU_A_EN, DU_A_EN_EXAM)):
+        for out, src in zip(built.bundle.questions, exam.questions, strict=True):
+            rich = {"stem": out.stem, "explanation": out.explanation,
+                    **{f"option {k}": getattr(out.options, k) for k in "ABCD"}}  # fmt: skip
+            for name, source in fields_of(src).items():
+                if source is None:
+                    assert rich[name] is None
+                    continue
+                got = rich[name]
+                assert got is not None
+                assert visible_text(got.html, BUNDLE_MATHS) == visible_text(source, SOURCE_MATHS), (out.id, name)
+                assert len(TEX.findall(got.html)) == len(re.findall(r"<math\b", source)), (out.id, name)
+
+
+def test_every_formula_of_the_english_fixture_is_latex() -> None:
+    questions = DU_A_EN.bundle.questions
+    fields = [f for q in questions for f in (q.stem, q.explanation, q.options.A, q.options.B, q.options.C, q.options.D)]
+    assert all(f.latex_ok for f in fields if f is not None)
+    assert DU_A_EN.report.latex_fallbacks == []
+    assert sum(len(TEX.findall(f.html)) for f in fields if f is not None) == 295  # Content_Pipeline §5
+
+
+def test_inline_svg_diagrams_are_kept() -> None:
+    q10 = next(q for q in DU_A_EN.bundle.questions if q.id == "du25a_10")
+    assert "<svg" in q10.stem.html and 'viewBox="0 0 160 72"' in q10.stem.html
+    q22 = next(q for q in DU_A_EN.bundle.questions if q.id == "du25a_22")
+    assert all("<svg" in getattr(q22.options, k).html for k in "ABCD")
+    assert all("style=" not in q.stem.html for q in DU_A_EN.bundle.questions)
+
+
+def test_json_is_sorted_pretty_and_deterministic() -> None:
+    text = DU_A_EN.bundle.to_json()
+    assert text.endswith("}\n") and text.startswith('{\n  "academic_year"')
+    again, _, _ = build("DU_A_2025-26_EN", twin="DU_A_2025-26")
+    assert again.bundle.to_json() == text
+    assert written(DU_A_EN.bundle)["schema"] == "studyroom.bundle/1"
+
+
+def test_schema_is_valid_and_agrees_with_the_model() -> None:
+    jsonschema.Draft202012Validator.check_schema(SCHEMA)
+    model_fields = {f.alias or name for name, f in Bundle.model_fields.items()}
+    assert model_fields == set(SCHEMA["properties"]) == set(SCHEMA["required"]) | {"set_label", "twin_note_code"}
+    defs = SCHEMA["$defs"]
+    question = written(DU_B.bundle)["questions"][0]
+    assert set(question) == set(defs["question"]["properties"])
+    assert set(question["stem"]) == set(defs["rich"]["required"]) == {"html", "latex_ok"}
+    assert all(defs[name]["additionalProperties"] is False for name in ("rich", "label", "coded_label", "question"))
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        (lambda b: b.update(twin_note_code="du_a"), "twin_note_code"),
+        (lambda b: b.update(release="v২"), "release"),
+        (lambda b: b["questions"][0]["stem"].pop("latex_ok"), "latex_ok"),
+        (lambda b: b["university"].update(extra="x"), "university"),
+    ],
+)
+def test_schema_and_check_bundles_reject_what_the_model_rejects(change: Any, message: str, tmp_path: Path) -> None:
+    data = written(DU_B.bundle)
+    change(data)
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.Draft202012Validator(SCHEMA).validate(data)
+    with pytest.raises(ValueError):
+        Bundle.model_validate(data)
+    if message != "university":  # check_bundles mirrors the content rules, not every key
+        path = tmp_path / DU_B.bundle.file_name
+        path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        assert any(message in e for e in CHECK_BUNDLES.check_bundle(path, set(SUBJECTS.ids)))
+
+
+def test_check_bundles_does_not_take_plain_text_for_an_event_attribute(tmp_path: Path) -> None:
+    def text(raw: dict[str, Any]) -> None:
+        raw["questions"][0]["q_html"] = "If one = 1 and some onion = 2, find x."
+
+    built, _, _ = build("DU_B_2025-26", mutate=text)
+    assert_valid(built.bundle, tmp_path)
+
+
+# --- null answers, blank explanations, fallbacks, removed HTML ----------------------------------------------------
+
+
+def _held_null_answer_and_blank_explanation(raw: dict[str, Any]) -> None:
+    held = next(q for q in raw["questions"] if q["held"])
+    held["answer"] = None
+    held["explanation"] = ""
+
+
+def test_held_question_with_null_answer_and_no_explanation(tmp_path: Path) -> None:
+    built, _, _ = build("DU_B_2025-26", mutate=_held_null_answer_and_blank_explanation)
+    held = next(q for q in built.bundle.questions if q.held)
+    assert held.answer is None and held.explanation is None
+    assert_valid(built.bundle, tmp_path)
+
+
+def test_a_null_answer_on_a_scored_question_is_rejected_everywhere(tmp_path: Path) -> None:
+    data = written(DU_B.bundle)
+    scored = next(q for q in data["questions"] if not q["held"])
+    scored["answer"] = None
+    path = tmp_path / DU_B.bundle.file_name
+    path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    assert any("neither held nor bonus" in e for e in CHECK_BUNDLES.check_bundle(path, set(SUBJECTS.ids)))
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.Draft202012Validator(SCHEMA).validate(data)
+    with pytest.raises(ValueError, match="neither held nor bonus"):
+        Bundle.model_validate(data)
+
+
+def test_a_bonus_question_with_no_answer_is_kept_and_counted(tmp_path: Path) -> None:
+    def bonus(raw: dict[str, Any]) -> None:
+        q = next(q for q in raw["questions"] if not q["held"])
+        q["answer"], q["bonus_reason"] = None, "No option is correct"
+
+    built, _, _ = build("DU_B_2025-26", mutate=bonus)
+    q = next(q for q in built.bundle.questions if q.bonus_reason)
+    assert (q.answer, q.held, q.bonus_reason) == (None, False, "No option is correct")
+    assert (built.report.bonus, built.report.held) == (1, 2)
+    assert_valid(built.bundle, tmp_path)
+
+
+def test_the_svg_field_is_cleaned_too(tmp_path: Path) -> None:
+    def svg(raw: dict[str, Any]) -> None:
+        raw["questions"][0]["svg"] = '<svg viewBox="0 0 9 9" onload="x()"><circle r="1"/></svg>'
+
+    built, _, _ = build("DU_B_2025-26", mutate=svg)
+    assert built.bundle.questions[0].svg == '<svg viewBox="0 0 9 9"><circle r="1"/></svg>'
+    assert [(i.field, i.detail) for i in built.report.html_removed] == [("svg", "<svg onload>")]
+    assert_valid(built.bundle, tmp_path)
+
+
+def test_a_formula_that_cannot_convert_is_reported_and_kept(tmp_path: Path) -> None:
+    def add_formula(raw: dict[str, Any]) -> None:
+        raw["questions"][0]["explanation"] = "see " + GOLDEN_BANGLA_WORD
+
+    built, _, _ = build("DU_B_2025-26", mutate=add_formula)
+    q = built.bundle.questions[0]
+    assert q.explanation is not None and not q.explanation.latex_ok
+    assert q.explanation.html.startswith("see <mathml><math")
+    assert [(i.question_id, i.field) for i in built.report.latex_fallbacks] == [(q.id, "explanation")]
+    assert_valid(built.bundle, tmp_path)
+
+
+def test_harmless_html_is_removed_and_reported(tmp_path: Path) -> None:
+    def add_markup(raw: dict[str, Any]) -> None:
+        raw["questions"][0]["q_html"] += (
+            '<div style="margin:0">tail</div><script>alert(1)</script><b onclick="x()">b</b>'
+        )
+
+    built, _, _ = build("DU_B_2025-26", mutate=add_markup)
+    stem = built.bundle.questions[0].stem.html
+    assert stem.endswith("<p>tail</p><b>b</b>")
+    issue = built.report.html_removed[0]
+    assert issue.field == "stem" and "<script> and its content" in issue.detail and "<b onclick>" in issue.detail
+    assert_valid(built.bundle, tmp_path)
+
+
+@pytest.mark.parametrize(
+    ("markup", "problem"),
+    [
+        ('<span style="text-decoration:underline">go</span>', "<span style>"),  # meaning would change
+        ("<x-word>y</x-word>", "unknown element <x-word>"),
+        ("if a<b and b>c then", "<b and>"),  # text would be lost
+        ("<tex>\\href{javascript:x}{y}</tex>", "only our maths converter may write"),  # forged maths markup
+        ("<mathml>raw</mathml>", "only our maths converter may write"),
+        ("text<o:p></o:p>", "malformed or prefixed tag"),  # MS Word leftovers would show as text
+        ('<img src="data:image/png;base64,AAAA"alt="graph">', "malformed or prefixed tag"),
+        ("<m:math><m:mi>x</m:mi></m:math>", "malformed or prefixed tag"),
+        (" x <! y and more words", "malformed or prefixed tag"),  # an unfinished <! would eat the rest
+        (" a <!-- open comment and more words", "malformed or prefixed tag"),
+    ],
+)
+def test_a_lossy_or_forged_field_refuses_the_whole_set(markup: str, problem: str) -> None:
+    def add(raw: dict[str, Any]) -> None:
+        raw["questions"][3]["options"]["B"] += markup
+
+    with pytest.raises(BundleError, match="bundle not built") as info:
+        build("DU_B_2025-26", mutate=add)
+    message = str(info.value)
+    assert problem in message and "option B" in message
+    assert "\nWHY    " in message and "\nFIX    " in message
+
+
+def test_the_visible_text_backstop_catches_a_cleaner_bug(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Even if the cleaner silently dropped text, the independent check refuses the set."""
+    import app.importer.bundle as bundle_module
+    from app.importer.html_clean import CleanResult
+
+    monkeypatch.setattr(bundle_module, "clean_html", lambda markup: CleanResult(html=markup[:-3]))
+    with pytest.raises(BundleError, match="the visible text would change"):
+        build("DU_B_2025-26")
+
+
+def test_a_stray_less_than_in_text_is_kept(tmp_path: Path) -> None:
+    def add(raw: dict[str, Any]) -> None:
+        raw["questions"][0]["q_html"] = "If 0<x<1 then find y"
+
+    built, _, _ = build("DU_B_2025-26", mutate=add)
+    assert built.bundle.questions[0].stem.html == "If 0&lt;x&lt;1 then find y"
+    assert_valid(built.bundle, tmp_path)
+
+
+@pytest.mark.parametrize(
+    ("stem", "kept"),
+    [
+        ("if a < b and c > d", "if a &lt; b and c &gt; d"),  # the backstop must not refuse a correct inequality
+        ('<img src="data:image/png;base64,AAAA" alt="a<b">', '<img src="data:image/png;base64,AAAA" alt="a&lt;b">'),
+        ("\u0995<\u0996 \u0996>\u0997", "\u0995&lt;\u0996 \u0996&gt;\u0997"),  # Bangla letters around < and >
+    ],
+)
+def test_correct_less_than_and_greater_than_signs_build(stem: str, kept: str) -> None:
+    def add(raw: dict[str, Any]) -> None:
+        raw["questions"][0]["q_html"] = stem
+
+    built, _, _ = build("DU_B_2025-26", mutate=add)
+    assert built.bundle.questions[0].stem.html == kept
+
+
+def test_the_svg_field_gets_the_same_checks() -> None:
+    def add(raw: dict[str, Any]) -> None:
+        raw["questions"][0]["svg"] = "<tex>x</tex>"
+
+    with pytest.raises(BundleError, match="only our maths converter may write"):
+        build("DU_B_2025-26", mutate=add)
+
+
+# --- errors -------------------------------------------------------------------------------------------------------
+
+
+def test_unknown_subject_fails_with_a_fix() -> None:
+    def rename(raw: dict[str, Any]) -> None:
+        raw["questions"][0]["subject"] = "Astrology"
+
+    with pytest.raises(UnknownSubjectError, match="Astrology"):
+        build("DU_B_2025-26", mutate=rename)
+
+
+def test_page_and_note_must_be_the_same_set() -> None:
+    raw = extract_exam_json(page("DU_B_2025-26.offline.html"))
+    exam = ExamSet.model_validate(raw)
+    with pytest.raises(BundleError, match="different sets") as info:
+        build_bundle(exam, raw, CATALOG.get("DU_A_2025-26"), SUBJECTS, twin_note_code=None)
+    assert "\nWHY    " in str(info.value) and "\nFIX    " in str(info.value)
+
+
+def test_a_set_cannot_be_its_own_twin() -> None:
+    with pytest.raises(BundleError, match="own twin"):
+        build("DU_B_2025-26", twin="DU_B_2025-26")
+
+
+def test_bad_release_version_is_an_error() -> None:
+    def bad(raw: dict[str, Any]) -> None:
+        raw["release_version"] = "second edition"
+
+    with pytest.raises(BundleError, match="release_version"):
+        build("DU_B_2025-26", mutate=bad)
+
+
+def test_source_hash_is_of_the_raw_exam_and_a_stale_raw_is_refused() -> None:
+    assert DU_B.bundle.source_hash == source_hash(DU_B_RAW)
+    stale = copy.deepcopy(DU_B_RAW)
+    q = next(q for q in stale["questions"] if q["answer"])
+    q["answer"] = "A" if q["answer"] != "A" else "B"
+    with pytest.raises(BundleError, match="not the one the checked set was parsed from"):
+        build_bundle(DU_B_EXAM, stale, CATALOG.get("DU_B_2025-26"), SUBJECTS, twin_note_code=None)
+
+
+def test_parse_then_build_matches_the_f012_parser() -> None:
+    exam = parse_exam_html(page("DU_B_2025-26.offline.html"), CATALOG.get("DU_B_2025-26"))
+    assert exam == DU_B_EXAM

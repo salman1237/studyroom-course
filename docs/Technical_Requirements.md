@@ -25,10 +25,10 @@ a SKIP line when `flutter` isn't on PATH. The build VM must have Flutter, the An
 | Settings | `pydantic-settings` |
 | DB | `sqlalchemy[asyncio]` 2.x, `asyncpg`, `alembic` |
 | HTTP client (Campus365, importer) | `httpx` |
-| HTML parsing (importer) | `selectolax` or `beautifulsoup4` + `lxml`: choose one in F014 (HTML cleaning) and record it (D-018: F012 needs none) |
+| HTML cleaning (importer) | stdlib `html.parser` + our allow-list re-serializer, `app/importer/html_clean.py` (no dependency, D-020) |
 | MathML → LaTeX | `app/importer/mathml.py`, our own strict converter (no dependency); output limited to commands `flutter_math_fork` renders (D-019) |
 | Logging | `structlog` |
-| Tests | `pytest`, `pytest-asyncio`, `respx` (mock Campus365), `httpx` test client |
+| Tests | `pytest`, `pytest-asyncio`, `respx` (mock Campus365), `httpx` test client, `jsonschema` (+ `types-jsonschema`: bundles vs `bundle.schema.json`) |
 | Quality | `ruff`, `mypy` (strict) |
 
 ## 3. Mobile packages

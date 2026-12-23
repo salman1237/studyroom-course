@@ -252,7 +252,15 @@
         "F010",
         "F013"
       ],
-      "state": "not_started"
+      "state": "passing",
+      "started_at": "2026-12-23T09:19:47",
+      "evidence": {
+        "verified_at": "2026-12-23T09:50:33",
+        "command": "(cd apps/backend && uv run pytest tests/importer/test_bundle.py -q) && python scripts/check_bundles.py",
+        "commit": "9f3366d",
+        "dirty": true,
+        "full_check": true
+      }
     },
     {
       "id": "F015",
