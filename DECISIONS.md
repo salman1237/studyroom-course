@@ -291,3 +291,30 @@ bundles carry inline SVG, null answers and null explanations.** (F014)
 - **For F020:** the course-service image ships only `app/` (Dockerfile), so `content/grading/rules.json` is not in it.
   F020 must get the rules into the image (e.g. a synced, checked copy, or a repo-root build context) and fail at
   start-up if they are missing or refused.
+
+**D-026 (2026-12-23) Attempts: server grading, idempotency and what is stored (F020).**
+- Grading reads the release's stored `question` rows and its `numeric(4,2)` negative marking, never the bundle's JSON
+  float (D-025). A test on a 0.2 paper fails if the float is used.
+- **Rules in the image:** `scripts/sync_assets.py` also copies `content/grading/rules.json` to
+  `apps/backend/app/domain/rules.json` (`verify.sh check` fails if they differ), and `create_app` loads it: missing
+  or refused rules stop start-up instead of grading with wrong numbers. Chosen over a repo-root Docker build context,
+  which would send the whole repo to every build; the mobile assets already work this way (F007).
+- Idempotency (Rule D6): insert-or-ignore on `attempt_id`. A lost race is answered as a replay of the stored row, so
+  two identical concurrent submits give one attempt. Another learner's `attempt_id` is a plain 409 (no hint that it
+  exists); someone else's attempt reads as 404.
+- Practice/drill are graded over the questions shown and store no mark (the DB CHECK allows a mark only for mocks).
+  A multi-set drill is one attempt per set.
+- Every graded question gets an `attempt_answer` row (mock: all of the paper, blanks too), with the choice as sent,
+  so review, coverage and a future re-grade (P1 corrections) need nothing else. Outcomes are by choice (D-025).
+- The submit upserts the learner row (insert-or-ignore): a cached identity whose row is gone must not turn a submit
+  into a 500. Only connection-level DB errors are 503 (retry); constraint errors stay 500 so a bug is not retried
+  forever.
+- An attempt on a set that is hidden from the catalogue (inactive course, not published) is still accepted while its
+  release exists: the student took it offline, and a lost attempt costs real marks.
+- Reviews (code + content, both PASS) led to: `by_subject` returned in paper order (JSONB reorders keys);
+  `client_percent` stored (migration 0003) so a percent-only app bug is a mismatch; the hash ignores a mock's null
+  answers and decimal spelling; absolute time bounds (2020-2100, ≤ 7 days) so huge dates are 422, not an overflow
+  500 (not "now"-relative: a phone with a wrong clock must not lose an attempt); a grading failure on valid input is
+  500 (server data or rules; the app keeps it queued), never 422; 503 on the read routes; the POST response is built
+  from what was committed (no read-back that could fail after the commit); start-up refuses rules whose decimal places
+  differ from the `attempt` columns.

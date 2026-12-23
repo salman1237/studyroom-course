@@ -17,7 +17,7 @@
   |---|---|
   | 400 | `bad_request` |
   | 401 | `auth_required`, `token_invalid` |
-  | 404 | `course_not_found`, `set_not_found`, `attempt_not_found` |
+  | 404 | `course_not_found`, `set_not_found`, `release_not_found`, `attempt_not_found` |
   | 409 | `attempt_conflict` (same `attempt_id`, different payload) |
   | 422 | `validation_error` (Pydantic details in `details`) |
   | 503 | `identity_unavailable`, `db_unavailable` |
@@ -106,6 +106,36 @@ Response `200`:
 ```
 Rules: unknown question ids → 422; answers outside A–D or null → 422; `release` must exist for that set (an older
 release is allowed and graded against that release).
+
+**F020 details (D-026):**
+- Unknown fields are refused (422). Times must carry a timezone, lie in 2020-2100, with `started_at ≤ submitted_at ≤
+  started_at + 7 days`. At most 500 answers and 500 flags; a flag must name a question of the paper (practice/drill:
+  one of the answered questions). **The app must never send `submitted_at` before `started_at`** (a clock moved
+  backward): derive it from monotonic elapsed time (Exam_Engine_Spec §3), or the attempt is refused for good.
+- `client_result.mark`/`percent` are decimal strings (`"61.75"`, `"68.6"`), never JSON numbers. `grade_matches_client`
+  is `true` when the mark (and the percent, if sent) equal the server's; `null` without a `client_result` and for
+  practice/drill. A mismatch logs
+  `grade_mismatch` (attempt id, set, release only) and the server's result stands.
+- **mock:** graded over the whole paper; a question missing from `answers` is blank. `time_taken_seconds` =
+  `min(submitted_at, started_at + duration_min) − started_at` (a late upload is not time taken).
+- **practice / drill:** graded over the questions in `answers` only (the ones shown; `null` = skipped). `mark`,
+  `percent` and the per-subject marks are `null` (accuracy only, Exam_Engine_Spec §1); `time_taken_seconds` is not
+  capped. A drill that drew questions from several sets is sent as **one attempt per set** (each with its own
+  `attempt_id`), since an attempt names one release.
+- Idempotency: the payload is hashed canonically (times in UTC, answers by id, flags sorted, a mock's `null` answers
+  dropped since missing = blank, client decimals at fixed places: `"61.7"` = `"61.70"`), so the same attempt sent
+  again with another offset, key order or spelling is the same. **The app resends the queued payload unchanged**; on
+  `409` it reads `GET /attempts/{attempt_id}` (its own stored attempt) instead of dropping the result. Same id + same hash → `200` with the stored result
+  (not re-graded). Same id + different payload, **or another learner's id**, → `409 attempt_conflict` (no details).
+- `404 set_not_found` (no such set) / `release_not_found` (the set exists, the release does not). `500 internal_error`
+  when the stored paper or the rules cannot grade valid input (logged as `grading_failed`; nothing stored): the app
+  keeps the attempt queued. `503 db_unavailable` on every attempts route when the database is down.
+- `by_subject` lists subjects in paper order (first question of each subject), in every response.
+- `GET /api/v1/attempts?course_id=&note_code=&page=&per_page=` → `{"items": [<result>], "page", "per_page",
+  "total"}`, my attempts only, newest `submitted_at` first. `GET /api/v1/attempts/{attempt_id}` → the result plus
+  `answers: [{question_id, num, choice, outcome, flagged}]` in paper order; someone else's id → `404
+  attempt_not_found`. Stored outcomes are `right`/`wrong`/`blank`/`held` by the student's choice (`bonus` is not used
+  yet; Q-14).
 
 ## 4. Versioning
 Breaking changes need `/api/v2`. Additive fields are allowed in v1; the app must ignore unknown fields.

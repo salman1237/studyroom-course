@@ -14,6 +14,7 @@ from urllib.parse import unquote
 
 import httpx
 import pytest
+from alembic.script import ScriptDirectory
 from sqlalchemy import URL, event, func, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -31,7 +32,7 @@ from app.importer.run import RunResult, SetError, SetResult, build_demo_set, run
 from app.importer.subjects import SubjectMap
 from app.modules.content.models import Question, QuestionSet, QuestionSetRelease
 from app.modules.courses.models import Course, University
-from tests.db_utils import engine_for, ensure_database
+from tests.db_utils import alembic_config, engine_for, ensure_database
 
 ROOT = content_dir().parent
 PUBLICATIONS = ROOT / "content" / "fixtures" / "publications"
@@ -600,7 +601,9 @@ async def test_editing_a_twin_of_an_imported_release_is_refused_by_name(
 
 async def test_the_database_check_refuses_an_unmigrated_schema(migrated_db_url: URL) -> None:
     empty = await ensure_database("course_test_unmigrated")  # never migrated: no alembic_version table
-    for url, problem in [(empty, "the database is at no revision, the code needs 0002"), (migrated_db_url, None)]:
+    head = ScriptDirectory.from_config(alembic_config(migrated_db_url)).get_current_head()  # the newest migration
+    assert head is not None
+    for url, problem in [(empty, f"the database is at no revision, the code needs {head}"), (migrated_db_url, None)]:
         engine = engine_for(url)
         try:
             if problem is None:

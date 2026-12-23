@@ -1,5 +1,8 @@
 """Copy grading files and demo bundles into the app, or check the copies (F007, docs/Testing_Standards.md §5).
 
+Also copies content/grading/rules.json to apps/backend/app/domain/rules.json: the course-service image ships only
+`app/`, and server grading (F020) must use the same rules as the app (D-026).
+
     python scripts/sync_assets.py sync    # write apps/mobile/assets/{grading,demo}; remove copies without a source
     python scripts/sync_assets.py check   # fail if a copy is missing, differs, or has no source
 
@@ -68,6 +71,14 @@ def expected_copies(root: Path) -> dict[Path, Path]:
             "Restore content/grading/rules.json and golden_cases.json.",
         )
     expected = {assets / "grading" / src.name: src for src in grading}
+    rules = root / "content" / "grading" / "rules.json"
+    if not rules.is_file():
+        raise _fail(
+            "content/grading/rules.json is missing",
+            "course-service grades every attempt with it (Rule A5).",
+            "Restore content/grading/rules.json from git.",
+        )
+    expected[root / "apps" / "backend" / "app" / "domain" / "rules.json"] = rules
     for code in demo_codes(root):
         for src in sorted((root / "content" / "bundles").glob(f"{escape(code)}@*.json")):
             expected[assets / "demo" / src.name] = src
@@ -124,7 +135,10 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
     try:
         if args.command == "sync":
             copied, removed = sync(root)
-            print(f"synced {copied} file(s) into apps/mobile/assets/ (removed {removed} without a source)")
+            print(
+                f"synced {copied} file(s) into apps/mobile/assets/ and apps/backend/app/domain/ "
+                f"(removed {removed} without a source)"
+            )
         problems = check(root)
     except (SyncError, OSError) as exc:
         print(exc, file=sys.stderr)

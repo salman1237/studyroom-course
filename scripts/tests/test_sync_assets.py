@@ -50,6 +50,15 @@ class SyncAssetsTest(unittest.TestCase):
         )
         self.assertEqual(self.run_main("check"), (0, ""))
 
+    def test_sync_copies_the_rules_to_the_backend_and_check_catches_an_edit(self) -> None:
+        self.assertEqual(self.run_main("sync"), (0, ""))
+        backend = self.root / "apps/backend/app/domain/rules.json"
+        self.assertEqual(backend.read_text(encoding="utf-8"), '{"r": 1}')
+        backend.write_text('{"r": 2}', encoding="utf-8")
+        code, err = self.run_main("check")
+        self.assertEqual(code, 1)
+        self.assertIn("apps/backend/app/domain/rules.json differs", err)
+
     def test_check_fails_on_an_edited_copy(self) -> None:
         self.run_main("sync")
         (self.assets / "grading/rules.json").write_text('{"r": 2}', encoding="utf-8")

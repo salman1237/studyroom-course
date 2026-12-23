@@ -1,6 +1,479 @@
 {
   "components": {
     "schemas": {
+      "AnswerOut": {
+        "properties": {
+          "choice": {
+            "anyOf": [
+              {
+                "enum": [
+                  "A",
+                  "B",
+                  "C",
+                  "D"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Choice"
+          },
+          "flagged": {
+            "title": "Flagged",
+            "type": "boolean"
+          },
+          "num": {
+            "title": "Num",
+            "type": "integer"
+          },
+          "outcome": {
+            "enum": [
+              "right",
+              "wrong",
+              "blank",
+              "held",
+              "bonus"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "question_id": {
+            "title": "Question Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question_id",
+          "num",
+          "choice",
+          "outcome",
+          "flagged"
+        ],
+        "title": "AnswerOut",
+        "type": "object"
+      },
+      "AttemptDetail": {
+        "properties": {
+          "answers": {
+            "description": "Per graded question, in paper order",
+            "items": {
+              "$ref": "#/components/schemas/AnswerOut"
+            },
+            "title": "Answers",
+            "type": "array"
+          },
+          "attempt_id": {
+            "format": "uuid",
+            "title": "Attempt Id",
+            "type": "string"
+          },
+          "by_subject": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SubjectOut"
+            },
+            "title": "By Subject",
+            "type": "object"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/CountsOut"
+          },
+          "grade_matches_client": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null when the client sent no result, or not a mock",
+            "title": "Grade Matches Client"
+          },
+          "mark": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Decimal string; mocks only (practice and drill are accuracy only)",
+            "title": "Mark"
+          },
+          "mode": {
+            "enum": [
+              "mock",
+              "practice",
+              "drill"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "note_code": {
+            "title": "Note Code",
+            "type": "string"
+          },
+          "percent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Decimal string; mocks only",
+            "title": "Percent"
+          },
+          "release": {
+            "title": "Release",
+            "type": "string"
+          },
+          "scored_total": {
+            "title": "Scored Total",
+            "type": "integer"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "submitted_at": {
+            "format": "date-time",
+            "title": "Submitted At",
+            "type": "string"
+          },
+          "time_taken_seconds": {
+            "title": "Time Taken Seconds",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "attempt_id",
+          "note_code",
+          "release",
+          "mode",
+          "started_at",
+          "submitted_at",
+          "time_taken_seconds",
+          "mark",
+          "percent",
+          "scored_total",
+          "counts",
+          "by_subject",
+          "grade_matches_client",
+          "answers"
+        ],
+        "title": "AttemptDetail",
+        "type": "object"
+      },
+      "AttemptIn": {
+        "additionalProperties": false,
+        "properties": {
+          "answers": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "A",
+                    "B",
+                    "C",
+                    "D"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "description": "question id → choice or null (blank). Mock: a missing question is blank. Practice/drill: the questions shown, null if skipped.",
+            "maxProperties": 500,
+            "propertyNames": {
+              "maxLength": 64,
+              "minLength": 1
+            },
+            "title": "Answers",
+            "type": "object"
+          },
+          "attempt_id": {
+            "description": "Client-generated; the same id with the same payload is a safe retry",
+            "format": "uuid",
+            "title": "Attempt Id",
+            "type": "string"
+          },
+          "client_result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClientResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "flags": {
+            "items": {
+              "maxLength": 64,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 500,
+            "title": "Flags",
+            "type": "array"
+          },
+          "mode": {
+            "enum": [
+              "mock",
+              "practice",
+              "drill"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "note_code": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Note Code",
+            "type": "string"
+          },
+          "release": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Release",
+            "type": "string"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "submitted_at": {
+            "format": "date-time",
+            "title": "Submitted At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "attempt_id",
+          "note_code",
+          "release",
+          "mode",
+          "started_at",
+          "submitted_at",
+          "answers"
+        ],
+        "title": "AttemptIn",
+        "type": "object"
+      },
+      "AttemptPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AttemptResult"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "per_page": {
+            "title": "Per Page",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "per_page",
+          "total"
+        ],
+        "title": "AttemptPage",
+        "type": "object"
+      },
+      "AttemptResult": {
+        "properties": {
+          "attempt_id": {
+            "format": "uuid",
+            "title": "Attempt Id",
+            "type": "string"
+          },
+          "by_subject": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SubjectOut"
+            },
+            "title": "By Subject",
+            "type": "object"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/CountsOut"
+          },
+          "grade_matches_client": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null when the client sent no result, or not a mock",
+            "title": "Grade Matches Client"
+          },
+          "mark": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Decimal string; mocks only (practice and drill are accuracy only)",
+            "title": "Mark"
+          },
+          "mode": {
+            "enum": [
+              "mock",
+              "practice",
+              "drill"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "note_code": {
+            "title": "Note Code",
+            "type": "string"
+          },
+          "percent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Decimal string; mocks only",
+            "title": "Percent"
+          },
+          "release": {
+            "title": "Release",
+            "type": "string"
+          },
+          "scored_total": {
+            "title": "Scored Total",
+            "type": "integer"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "submitted_at": {
+            "format": "date-time",
+            "title": "Submitted At",
+            "type": "string"
+          },
+          "time_taken_seconds": {
+            "title": "Time Taken Seconds",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "attempt_id",
+          "note_code",
+          "release",
+          "mode",
+          "started_at",
+          "submitted_at",
+          "time_taken_seconds",
+          "mark",
+          "percent",
+          "scored_total",
+          "counts",
+          "by_subject",
+          "grade_matches_client"
+        ],
+        "title": "AttemptResult",
+        "type": "object"
+      },
+      "ClientResult": {
+        "additionalProperties": false,
+        "description": "What the app's own grading showed (Dart engine); compared, never trusted.",
+        "properties": {
+          "mark": {
+            "examples": [
+              "61.75"
+            ],
+            "pattern": "^-?\\d{1,5}(\\.\\d{1,2})?$",
+            "title": "Mark",
+            "type": "string"
+          },
+          "percent": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{1,3}(\\.\\d)?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              "68.6"
+            ],
+            "title": "Percent"
+          }
+        },
+        "required": [
+          "mark"
+        ],
+        "title": "ClientResult",
+        "type": "object"
+      },
+      "CountsOut": {
+        "properties": {
+          "blank": {
+            "title": "Blank",
+            "type": "integer"
+          },
+          "bonus": {
+            "title": "Bonus",
+            "type": "integer"
+          },
+          "held": {
+            "title": "Held",
+            "type": "integer"
+          },
+          "right": {
+            "title": "Right",
+            "type": "integer"
+          },
+          "wrong": {
+            "title": "Wrong",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "right",
+          "wrong",
+          "blank",
+          "bonus",
+          "held"
+        ],
+        "title": "CountsOut",
+        "type": "object"
+      },
       "CourseDetail": {
         "properties": {
           "id": {
@@ -357,6 +830,55 @@
         "title": "SetSummary",
         "type": "object"
       },
+      "SubjectOut": {
+        "properties": {
+          "blank": {
+            "title": "Blank",
+            "type": "integer"
+          },
+          "mark": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mocks only",
+            "title": "Mark"
+          },
+          "percent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mocks only",
+            "title": "Percent"
+          },
+          "right": {
+            "title": "Right",
+            "type": "integer"
+          },
+          "wrong": {
+            "title": "Wrong",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "mark",
+          "percent",
+          "right",
+          "wrong",
+          "blank"
+        ],
+        "title": "SubjectOut",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -413,6 +935,285 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/attempts": {
+      "get": {
+        "description": "My attempts, newest submitted first.",
+        "operationId": "list_attempts_api_v1_attempts_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "course_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Course Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "note_code",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Note Code"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 10000,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "per_page",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Per Page",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttemptPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Attempts",
+        "tags": [
+          "attempts"
+        ]
+      },
+      "post": {
+        "description": "Grade and store an attempt. Retrying with the same `attempt_id` and payload returns the stored result (200);\na different payload under that id is 409 `attempt_conflict`. 404 `set_not_found` / `release_not_found`.",
+        "operationId": "submit_attempt_api_v1_attempts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttemptIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttemptResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Submit Attempt",
+        "tags": [
+          "attempts"
+        ]
+      }
+    },
+    "/api/v1/attempts/{attempt_id}": {
+      "get": {
+        "description": "One of my attempts with per-question outcomes. Someone else's attempt is 404 `attempt_not_found`.",
+        "operationId": "get_attempt_api_v1_attempts__attempt_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "attempt_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Attempt Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttemptDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Attempt",
+        "tags": [
+          "attempts"
+        ]
+      }
+    },
     "/api/v1/courses": {
       "get": {
         "description": "Active courses (targets) with how many sets have an imported release.",

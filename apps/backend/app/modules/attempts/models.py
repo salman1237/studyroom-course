@@ -65,6 +65,7 @@ class Attempt(Base):
     by_subject: Mapped[dict[str, Any]] = mapped_column(JSONB)
     payload_hash: Mapped[str] = mapped_column(Text)
     client_mark: Mapped[Decimal | None] = mapped_column(Numeric(7, 2))
+    client_percent: Mapped[Decimal | None] = mapped_column(Numeric(5, 1))
     created_at: Mapped[CreatedAt]
 
 

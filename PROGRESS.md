@@ -5,10 +5,25 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **D demo** (P0 complete). P1 (full app) is **locked** until the client approves the demo.
-- Features: 17 / 54 passing (P0 7, D 29, P1 18). Active: none (F019 done; next from `feature.py next`). Blocked: none. **Phase P0 complete.**
+- Features: 18 / 54 passing (P0 7, D 29, P1 18). Active: none (F020 done; next from `feature.py next`). Blocked: none. **Phase P0 complete.**
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
+0. F020 built (`app/modules/attempts/`, D-026): tests on the imported DU_B paper (expected marks from the engine on
+   the committed bundle; 0.2 marking from the DB column; held never scored; time cap; practice/drill without marks;
+   idempotent replay incl. timezone/key order; 409 on other payload or other learner; lost-race replay; 404/422 codes;
+   my-attempts list/detail; cached learner without a row; DB outage 503; refused rules stop start-up). rules.json now
+   synced into `app/domain/` for the image. 13 mutations: 12 caught, 1 equivalent. Content review PASSED (24 mocks
+   on the 4 real papers = engine and reference). Code review PASSED. Their should-fixes, all applied (D-026): subject
+   order, `client_percent` (migration 0003), hash normalisation, time bounds, 500/503 split, POST built from the
+   committed row, decimal-place check at start-up, 7 more mutations caught. Re-review FAILED on one point: the first
+   POST echoed the client's offset (+06:00) while replay/GET gave UTC; fixed (stored in UTC) with a test, plus the
+   hash's note_code tested directly, "-0.00" = "0", no exception text in `grading_failed`. 76 tests. Image rebuilt
+   with this code and smoke OK. Round 3 PASSED. **F020 done.**
+   **Carry to the app:** F032 resends the queued payload unchanged and on 409 reads `GET /attempts/{id}`; F037 builds
+   `submitted_at` from monotonic time (never before `started_at`); F040 shows "Bonus" from the bundle (review rows
+   carry no held/bonus flag). **F021:** practice/drill time is uncapped (≤ 7 days); cap or trim it before it feeds
+   "minutes studied" and readiness.
 0. F019 built (`app/domain/grading.py`, `readiness.py`, D-025): 70 tests: all 12 grading + 4 readiness golden cases,
    exact percent/half-up ties, no "-0.00", refused input and rules, every demo bundle graded against its own key
    (100%), all blank (0) and all wrong (-0.25 each). 10 mutations, each caught (one only after adding a 0.125 tie
@@ -74,6 +89,10 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 - Q-04 (study-room leaderboard timeframes and shape) before F043.
 
 ## Noticed (out of scope for the active feature)
+- Courses routes (F018): a DB outage on a read is a 500, not the advertised 503, and `page` has no upper bound (a huge
+  page overflows the offset: 500). The attempts routes handle both (F020). `.claude/hooks/protect_files.py` guards
+  the mobile copies but not `apps/backend/app/domain/rules.json` (the sync check still catches a drift); the
+  `verify.sh` step label "mobile assets == sources" now covers that copy too. Human: decide whether to extend the hook.
 - Grading (F019 review): `scripts/check_grading.py`'s reference hard-codes blank = 0 and percent floor = 0 instead of
   reading `blank_mark`/`percent_floor`; correct for today's rules.json, but it would not catch a change to those two
   values. Fix through the grading-rules skill. F021 needs readiness inputs A and C separately (the engine returns the
