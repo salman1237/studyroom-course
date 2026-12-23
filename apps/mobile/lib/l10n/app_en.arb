@@ -1102,5 +1102,188 @@
         "type": "String"
       }
     }
+  },
+  "practiceLoading": "Loading practice",
+  "@practiceLoading": {
+    "description": "Practice: shown (to screen readers) while the downloaded papers are read."
+  },
+  "practiceLoadFailed": "Practice couldn't be opened. Try again.",
+  "@practiceLoadFailed": {
+    "description": "Practice: the course or the papers on this phone couldn't be read."
+  },
+  "practiceDrillHeading": "Subject drill",
+  "@practiceDrillHeading": {
+    "description": "Practice: heading of the subject drill setup."
+  },
+  "practiceDrillIntro": "Questions from the papers on this phone, the ones you haven't answered yet first. After each answer you see the correct answer and the explanation. Not timed and not a mock.",
+  "@practiceDrillIntro": {
+    "description": "Practice: what a subject drill is (FR-6.1, FR-4.7)."
+  },
+  "practiceNoPapers": "There are no papers on this phone yet. Open a past paper once to download it, then practise its questions here.",
+  "@practiceNoPapers": {
+    "description": "Practice: nothing downloaded for the chosen target."
+  },
+  "practiceGoToPapers": "Go to Past papers",
+  "@practiceGoToPapers": {
+    "description": "Practice: button to the Papers tab when nothing is downloaded."
+  },
+  "practiceSubjectLabel": "Subject",
+  "@practiceSubjectLabel": {
+    "description": "Practice: heading above the subject choices."
+  },
+  "practiceSubjectChip": "{subject} ({count})",
+  "@practiceSubjectChip": {
+    "description": "Practice: a subject choice with how many of its questions are on this phone.",
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceCountLabel": "Number of questions",
+  "@practiceCountLabel": {
+    "description": "Practice: heading above the 10/20/30 choices."
+  },
+  "practiceCountChip": "{count}",
+  "@practiceCountChip": {
+    "description": "Practice: a question count choice (10, 20 or 30), in the display language's digits.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceOnlyAvailable": "{count, plural, one{{count} question in this subject is on this phone, so the drill will have {count}.} other{{count} questions in this subject are on this phone, so the drill will have {count}.}}",
+  "@practiceOnlyAvailable": {
+    "description": "Practice: the chosen subject has fewer questions than the chosen count.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "practiceStart": "Start practice",
+  "@practiceStart": {
+    "description": "Practice: starts the drill."
+  },
+  "practiceStartFailed": "Practice couldn't be started. Try again.",
+  "@practiceStartFailed": {
+    "description": "Practice: the drill couldn't be drawn or saved."
+  },
+  "drillProgress": "Question {number} of {total}",
+  "@drillProgress": {
+    "description": "Drill: which question this is.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "drillFrom": "From: {source}",
+  "@drillFrom": {
+    "description": "Drill: the paper this question comes from (its source line, Rule A4).",
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "drillSkip": "Skip",
+  "@drillSkip": {
+    "description": "Drill: go on without answering (shows the answer and explanation)."
+  },
+  "drillSkipped": "Skipped",
+  "@drillSkipped": {
+    "description": "Drill: outcome of a skipped question."
+  },
+  "drillNext": "Next question",
+  "@drillNext": {
+    "description": "Drill: button after an answer."
+  },
+  "drillSeeSummary": "See summary",
+  "@drillSeeSummary": {
+    "description": "Drill: button after the last answer."
+  },
+  "drillEnd": "End practice",
+  "@drillEnd": {
+    "description": "Drill: leaves the drill (after asking)."
+  },
+  "drillEndTitle": "End this practice?",
+  "@drillEndTitle": {
+    "description": "Drill: confirmation title when leaving early."
+  },
+  "drillEndBody": "Your answers so far are kept.",
+  "@drillEndBody": {
+    "description": "Drill: confirmation text when leaving early."
+  },
+  "drillKeepGoing": "Keep practising",
+  "@drillKeepGoing": {
+    "description": "Drill: stay in the drill."
+  },
+  "drillSaveFailed": "Your answer couldn't be saved. Try again.",
+  "@drillSaveFailed": {
+    "description": "Drill: saving an answer failed; nothing is shown as answered."
+  },
+  "drillSummaryTitle": "Practice done",
+  "@drillSummaryTitle": {
+    "description": "Drill: summary heading."
+  },
+  "drillSummaryRight": "Right: {count}",
+  "@drillSummaryRight": {
+    "description": "Drill summary: answers right.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "drillSummaryWrong": "Wrong: {count}",
+  "@drillSummaryWrong": {
+    "description": "Drill summary: answers wrong.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "drillSummarySkipped": "Skipped: {count}",
+  "@drillSummarySkipped": {
+    "description": "Drill summary: questions skipped.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "drillSummaryDone": "{done} of {total} questions done",
+  "@drillSummaryDone": {
+    "description": "Drill summary: how many questions were answered or skipped.",
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "drillBackToPractice": "Back to Practice",
+  "@drillBackToPractice": {
+    "description": "Drill: back to the practice setup."
+  },
+  "drillGone": "This practice isn't open any more.",
+  "@drillGone": {
+    "description": "Drill: the drill screen was opened without a drill in progress."
+  },
+  "signOutUnsentPractice": "Practice answers that haven't been sent yet will be lost too.",
+  "@signOutUnsentPractice": {
+    "description": "Sign-out dialog: queued or open drill answers would be wiped (F041)."
   }
 }

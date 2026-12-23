@@ -661,7 +661,15 @@
         "F034",
         "F032"
       ],
-      "state": "not_started"
+      "state": "passing",
+      "started_at": "2026-12-23T22:38:22",
+      "evidence": {
+        "verified_at": "2026-12-23T23:54:52",
+        "command": "cd apps/mobile && flutter test test/features/practice",
+        "commit": "8e9fb77",
+        "dirty": true,
+        "full_check": true
+      }
     },
     {
       "id": "F042",

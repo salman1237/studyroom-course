@@ -36,17 +36,21 @@ class _SignOutButtonState extends ConsumerState<SignOutButton> {
 
   Future<bool> _confirm() async {
     final int unsent;
+    final bool practice;
     try {
-      unsent = await ref.read(examStoreProvider).queuedCount();
+      final store = ref.read(examStoreProvider);
+      unsent = await store.queuedCount();
+      practice = await store.unsentPractice();
     } on Object {
       // can't tell: the usual warning still says answers on the phone are removed
-      return _ask(0);
+      return _ask(0, practice: false);
     }
-    return _ask(unsent);
+    return _ask(unsent, practice: practice);
   }
 
-  /// [unsent] mocks not yet sent to course-service would be lost (Rule B6 wipes them): the dialog says so.
-  Future<bool> _ask(int unsent) async {
+  /// [unsent] mocks, and practice answers ([practice]), not yet sent to course-service would be lost (Rule B6 wipes
+  /// them): the dialog says so.
+  Future<bool> _ask(int unsent, {required bool practice}) async {
     if (!mounted) return false;
     final l10n = context.l10n;
     final yes = await showDialog<bool>(
@@ -55,7 +59,11 @@ class _SignOutButtonState extends ConsumerState<SignOutButton> {
         scrollable: true,
         title: Text(l10n.signOutConfirmTitle),
         content: Text(
-          unsent > 0 ? '${l10n.signOutConfirmBody}\n\n${l10n.signOutUnsent(unsent)}' : l10n.signOutConfirmBody,
+          [
+            l10n.signOutConfirmBody,
+            if (unsent > 0) l10n.signOutUnsent(unsent),
+            if (practice) l10n.signOutUnsentPractice,
+          ].join('\n\n'),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l10n.cancel)),

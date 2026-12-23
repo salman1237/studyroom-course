@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -62,7 +64,7 @@ class ExamSessions extends Table {
   TextColumn get noteCode => text()();
   TextColumn get release => text()();
 
-  /// `mock` (practice and drill come with F041).
+  /// `mock`, or `drill` (F041: one session per set a subject drill draws from).
   TextColumn get mode => text()();
 
   /// Started in a demo session: never sent to course-service.
@@ -85,7 +87,7 @@ class ExamSessions extends Table {
   IntColumn get bootMs => integer().nullable()();
   DateTimeColumn get submittedAt => dateTime().nullable()();
 
-  /// `running`, `submitted` or `synced`.
+  /// `running` (a mock), `drilling` (an open drill session), `submitted` or `synced` ([ExamStatus]).
   TextColumn get status => text()();
 
   /// The paper exactly as started (its own release), whatever later replaces the set in `bundles` (D-030).
@@ -178,6 +180,11 @@ class AppDatabase extends _$AppDatabase {
   Future<StoredBundle?> bundle(String noteCode) =>
       (select(bundles)..where((b) => b.noteCode.equals(noteCode))).getSingleOrNull();
 
+  final _bundleSaved = StreamController<void>.broadcast(sync: true);
+
+  /// Fires after [saveBundle]: a set downloaded or replaced by a new release (practice reads its papers again, F041).
+  Stream<void> get bundleSaved => _bundleSaved.stream;
+
   /// note_code → release of every stored bundle.
   Future<Map<String, String>> storedReleases() async {
     final rows = await (selectOnly(bundles)..addColumns([bundles.noteCode, bundles.release])).get();
@@ -191,9 +198,18 @@ class AppDatabase extends _$AppDatabase {
     required String? etag,
     required String json,
     required DateTime at,
-  }) => into(bundles).insertOnConflictUpdate(
-    BundlesCompanion.insert(noteCode: noteCode, release: release, etag: Value(etag), json: json, downloadedAt: at),
-  );
+  }) async {
+    await into(bundles).insertOnConflictUpdate(
+      BundlesCompanion.insert(noteCode: noteCode, release: release, etag: Value(etag), json: json, downloadedAt: at),
+    );
+    _bundleSaved.add(null);
+  }
+
+  @override
+  Future<void> close() async {
+    await _bundleSaved.close();
+    return super.close();
+  }
 
   Future<CachedCatalog?> cached(String key) =>
       (select(catalogCache)..where((c) => c.key.equals(key))).getSingleOrNull();

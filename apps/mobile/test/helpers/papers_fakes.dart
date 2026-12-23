@@ -104,9 +104,11 @@ class FakePapersRepository implements PapersRepository {
   /// Note code → bundle text served by [bundle]; [bundleFailWith] is thrown instead when set.
   final bundles = <String, String>{};
   Object? bundleFailWith;
+  int bundleCalls = 0;
 
   @override
   Future<Bundle> bundle(String noteCode) async {
+    bundleCalls++;
     if (bundleFailWith case final error?) throw error;
     final text = bundles[noteCode];
     if (text == null) throw const CourseApiNotFound('bundle');
@@ -115,4 +117,14 @@ class FakePapersRepository implements PapersRepository {
 
   @override
   Future<Map<String, String>> downloaded() async => Map.of(stored);
+
+  /// Note code → text of the copy on this phone when it differs from what [bundle] serves (an older release).
+  final storedTexts = <String, String>{};
+
+  /// [storedTexts], else [bundles], text of a set in [stored].
+  @override
+  Future<Bundle?> storedBundle(String noteCode) async {
+    final text = storedTexts[noteCode] ?? bundles[noteCode];
+    return stored.containsKey(noteCode) && text != null ? Bundle.parse(noteCode, text) : null;
+  }
 }

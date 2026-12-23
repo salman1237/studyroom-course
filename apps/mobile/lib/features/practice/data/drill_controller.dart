@@ -1,0 +1,302 @@
+import 'dart:async';
+import 'dart:math';
+
+import 'package:drift/drift.dart' show Value;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/auth/session.dart';
+import '../../../core/auth/token_store.dart';
+import '../../../core/content/rules_asset.dart';
+import '../../../core/db/app_database.dart';
+import '../../../core/db/exam_store.dart';
+import '../../../domain/grading.dart';
+import '../../exam/data/exam_controller.dart' show newAttemptId;
+import '../../exam/domain/exam_paper.dart';
+import '../../result/data/attempt_sync.dart';
+import '../../result/domain/attempt_payload.dart';
+import '../domain/drill.dart';
+
+/// Now, for drill times (overridden in tests).
+final drillClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
+/// A new random source for each drill's order (tests pass a seeded one).
+final drillRandomProvider = Provider<Random Function()>((ref) => Random.new);
+
+/// A subject drill in progress or just finished (FR-6.1, FR-4.7): the questions drawn, what was answered, and the
+/// outcome of each answer by the result's engine.
+final class DrillState {
+  const DrillState({
+    required this.courseId,
+    required this.subject,
+    required this.count,
+    required this.demo,
+    required this.questions,
+    required this.sessions,
+    required this.index,
+    required this.answers,
+    required this.outcomes,
+    required this.finished,
+  });
+
+  final String courseId;
+  final String subject;
+
+  /// The count asked for (a smaller pool gives fewer [questions]).
+  final int count;
+  final bool demo;
+  final List<DrillQuestion> questions;
+
+  /// note code → the attempt id of this drill's session for that set (one attempt per set, API_Design §3).
+  final Map<String, String> sessions;
+
+  /// The question shown.
+  final int index;
+
+  /// question index → the choice (null: skipped), for every question answered or skipped.
+  final Map<int, String?> answers;
+
+  /// question index → right/wrong (absent: skipped or not answered yet).
+  final Map<int, Outcome> outcomes;
+
+  /// Ended (every question done, or ended early): the summary is shown.
+  final bool finished;
+
+  DrillQuestion get current => questions[index];
+  bool get currentDone => answers.containsKey(index);
+  bool get last => index == questions.length - 1;
+  int get right => outcomes.values.where((o) => o == Outcome.right).length;
+  int get wrong => outcomes.values.where((o) => o == Outcome.wrong).length;
+  int get skipped => answers.values.where((c) => c == null).length;
+
+  DrillState copyWith({int? index, Map<int, String?>? answers, Map<int, Outcome>? outcomes, bool? finished}) =>
+      DrillState(
+        courseId: courseId,
+        subject: subject,
+        count: count,
+        demo: demo,
+        questions: questions,
+        sessions: sessions,
+        index: index ?? this.index,
+        answers: answers ?? this.answers,
+        outcomes: outcomes ?? this.outcomes,
+        finished: finished ?? this.finished,
+      );
+}
+
+/// There is nothing to drill: no downloaded question in that subject.
+class DrillEmpty implements Exception {
+  const DrillEmpty();
+}
+
+/// Runs subject drills. Every answer is saved (as a `drill` session of its set, D-039) before the screen shows how it
+/// went, so the order of the next drill counts it even if the app is closed. Ending a drill closes its sessions with
+/// what was answered and queues them for course-service (never in the demo); sessions left open by a closed app are
+/// closed the same way at the next drill or practice screen.
+class DrillController extends Notifier<DrillState?> {
+  late ExamStore _store;
+  Future<void> _queue = Future.value();
+
+  @override
+  DrillState? build() {
+    _store = ref.watch(examStoreProvider);
+    // A drill belongs to one session: demo or not, and whose (a sign-out and another student's sign-in).
+    ref.watch(sessionProvider.select((s) => (s.value is GuestSession, s.value is SignedOut)));
+    final wiped = _store.cleared.listen((_) => state = null);
+    ref.onDispose(wiped.cancel);
+    return null;
+  }
+
+  bool get _demo => ref.read(sessionProvider).value is GuestSession;
+
+  /// Draws a drill of [count] questions in [subject] from [papers] (the target's downloaded papers; [texts]: note code
+  /// → the bundle text each was read from, kept with its session) and opens it. Throws [DrillEmpty] when nothing can
+  /// be drawn.
+  Future<void> start({
+    required String courseId,
+    required String subject,
+    required int count,
+    required List<ExamPaper> papers,
+    required Map<String, String> texts,
+  }) => _serial(() async {
+    await _closeOpen();
+    final demo = _demo;
+    final rules = await ref.read(gradingRulesProvider.future);
+    final history = lastOutcomes(await _past(courseId, demo), rules);
+    final drawn = drawDrill(
+      papers: papers,
+      subject: subject,
+      count: count,
+      history: history,
+      random: ref.read(drillRandomProvider)(),
+    );
+    if (drawn.isEmpty) throw const DrillEmpty();
+    final owner = demo ? null : await _owner();
+    final now = _now();
+    final sessions = <String, String>{};
+    final rows = <ExamSessionsCompanion>[];
+    for (final q in drawn) {
+      if (sessions.containsKey(q.noteCode)) continue;
+      final id = newAttemptId();
+      sessions[q.noteCode] = id;
+      rows.add(
+        ExamSessionsCompanion.insert(
+          attemptId: id,
+          courseId: courseId,
+          noteCode: q.paper.noteCode,
+          release: q.paper.release,
+          mode: 'drill',
+          demo: demo,
+          ownerUid: Value(owner),
+          startedAt: now,
+          endAt: now, // untimed
+          seenMs: 0,
+          status: ExamStatus.drilling.name,
+          bundle: texts[q.noteCode]!,
+        ),
+      );
+    }
+    await _store.createDrill(rows);
+    state = DrillState(
+      courseId: courseId,
+      subject: subject,
+      count: count,
+      demo: demo,
+      questions: drawn,
+      sessions: sessions,
+      index: 0,
+      answers: const {},
+      outcomes: const {},
+      finished: false,
+    );
+  });
+
+  /// Answers the question shown with [choice] (A-D), or skips it (null). Saved first; then the outcome is shown with
+  /// the correct answer and the explanation. A question is answered once.
+  Future<void> answer(String? choice) => _serial(() async {
+    final s = state;
+    if (s == null || s.finished || s.currentDone) return;
+    if (choice != null && !choices.contains(choice)) throw ArgumentError.value(choice, 'choice', 'A-D');
+    final q = s.current;
+    await _store.saveDrillAnswer(
+      attemptId: s.sessions[q.noteCode]!,
+      questionId: q.question.id,
+      choice: choice,
+      at: _now(),
+    );
+    final rules = await ref.read(gradingRulesProvider.future);
+    final outcome = drillOutcome(q, choice, rules);
+    if (!identical(state, s)) return; // wiped (sign-out) or replaced meanwhile: never bring an old drill back
+    state = s.copyWith(answers: {...s.answers, s.index: choice}, outcomes: {...s.outcomes, s.index: ?outcome});
+  });
+
+  /// The next question, or the summary after the last one.
+  Future<void> next() async {
+    final s = state;
+    if (s == null || s.finished || !s.currentDone) return;
+    if (s.last) return end();
+    state = s.copyWith(index: s.index + 1);
+  }
+
+  /// Ends the drill (after the last question, or early): its sessions are closed with what was answered.
+  Future<void> end() => _serial(() async {
+    final s = state;
+    if (s == null || s.finished) return;
+    await _close(s.sessions.values.toList(), demo: s.demo);
+    if (identical(state, s)) state = s.copyWith(finished: true);
+    _changed(demo: s.demo);
+  });
+
+  /// Forgets a finished drill (back to the setup).
+  void clear() {
+    if (state?.finished ?? false) state = null;
+  }
+
+  /// Closes drill sessions a closed app left open (they keep what was answered).
+  Future<void> closeLeftovers() => _serial(_closeOpen);
+
+  Future<void> _closeOpen() async {
+    final current = state;
+    final mine = current == null || current.finished ? const <String>{} : current.sessions.values.toSet();
+    // One drill's sessions were opened together: same course, owner, session kind and start.
+    final drills = <(String, String?, bool, DateTime), List<String>>{};
+    for (final exam in await _store.openDrills()) {
+      if (mine.contains(exam.attemptId)) continue;
+      drills.putIfAbsent((exam.courseId, exam.ownerUid, exam.demo, exam.startedAt), () => []).add(exam.attemptId);
+    }
+    var sent = false;
+    var closed = false;
+    for (final MapEntry(key: (_, _, demo, _), value: ids) in drills.entries) {
+      final kept = await _close(ids, demo: demo);
+      closed = closed || kept.isNotEmpty;
+      sent = sent || (kept.isNotEmpty && !demo);
+    }
+    if (closed) _changed(demo: !sent);
+  }
+
+  Future<List<String>> _close(List<String> attemptIds, {required bool demo}) => _store.closeDrill(
+    attemptIds,
+    payload: demo
+        ? null
+        : (exam, answers) => drillPayload(
+            attemptId: exam.attemptId,
+            noteCode: exam.noteCode,
+            release: exam.release,
+            startedAt: exam.startedAt,
+            submittedAt: exam.submittedAt!,
+            answers: {for (final a in answers) a.questionId: a.choice},
+          ),
+  );
+
+  void _changed({required bool demo}) {
+    ref.read(syncRevisionProvider.notifier).bump(); // Course home and progress read their numbers again
+    if (!demo) unawaited(ref.read(attemptSyncProvider).run());
+  }
+
+  /// Every submitted attempt of [courseId] in this session (mocks and drills) with its answers.
+  Future<List<PastAttempt>> _past(String courseId, bool demo) async {
+    final exams = [
+      for (final (exam, _) in await _store.submittedMocks(courseId, demo: demo)) exam,
+      ...await _store.submittedDrills(courseId, demo: demo),
+    ];
+    final past = <PastAttempt>[];
+    for (final exam in exams) {
+      final ExamPaper paper;
+      try {
+        paper = ExamPaper.parse(exam.bundle);
+      } on ExamPaperError {
+        continue; // a paper this build can't read: its answers don't order drills
+      }
+      past.add(
+        PastAttempt(
+          paper: paper,
+          answers: {for (final a in await _store.answers(exam.attemptId)) a.questionId: a.choice},
+          at: exam.submittedAt ?? exam.startedAt,
+        ),
+      );
+    }
+    return past;
+  }
+
+  Future<String?> _owner() async {
+    if (ref.read(sessionProvider).value case SignedIn(:final user?)) return user.uid;
+    try {
+      return await ref.read(uidStoreProvider).read();
+    } on Object {
+      return null;
+    }
+  }
+
+  /// Whole seconds in UTC, as exams are stored.
+  DateTime _now() {
+    final now = ref.read(drillClockProvider)();
+    return DateTime.fromMillisecondsSinceEpoch(now.millisecondsSinceEpoch ~/ 1000 * 1000, isUtc: true);
+  }
+
+  Future<T> _serial<T>(Future<T> Function() work) {
+    final run = _queue.then((_) => work());
+    _queue = run.then<void>((_) {}, onError: (_) {});
+    return run;
+  }
+}
+
+final drillControllerProvider = NotifierProvider<DrillController, DrillState?>(DrillController.new);

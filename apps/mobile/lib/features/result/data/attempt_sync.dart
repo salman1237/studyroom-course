@@ -157,7 +157,7 @@ class AttemptSync {
     final Object? json;
     try {
       json = jsonDecode(text);
-      AttemptResult.fromJson(json);
+      checkServerResult(json);
     } on FormatException {
       await _later(row, 'bad_response', refused: true);
       return true;
@@ -199,6 +199,19 @@ class AttemptSync {
     _timer?.cancel();
     _timer = Timer(next.difference(now), () => unawaited(run()));
   }
+}
+
+/// Throws [FormatException] unless [json] is a result course-service would send: a mock's as the result screen reads
+/// it ([AttemptResult]); a drill's or practice's has no mark (accuracy only, API_Design §3), only its counts.
+void checkServerResult(Object? json) {
+  if (json is Map && (json['mode'] == 'drill' || json['mode'] == 'practice')) {
+    final counts = json['counts'];
+    if (counts is! Map || ['right', 'wrong', 'blank'].any((k) => counts[k] is! int)) {
+      throw const FormatException('result: counts');
+    }
+    return;
+  }
+  AttemptResult.fromJson(json);
 }
 
 /// Whether course-service's stored attempt [resultText] (GET /attempts/{id}, with its answers) is the one in

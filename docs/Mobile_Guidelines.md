@@ -39,8 +39,9 @@ lib/
 | `/exam/:attemptId` | Exam | full screen; back asks "Leave exam? The timer keeps running." |
 | `/exam/:attemptId/omr` | OMR sheet | |
 | `/result/:attemptId` | Result | |
-| `/review/:attemptId` | Review | `?filter=wrong` |
-| `/practice` | Subject drill setup → questions | |
+| `/review/:attemptId` | Review | `?filter=wrong&subject=physics` |
+| `/practice` | Subject drill setup | `?subject=physics` (FR-7.3's Practise button) |
+| `/practice/drill` | Subject drill, one question at a time (FR-4.7) | full screen; back asks "End this practice?" and keeps what was answered |
 | `/progress` | Progress | |
 | `/leaderboard` | Campus365 Study Room leaderboard | hidden in demo mode |
 | `/settings` | Settings | |

@@ -5,11 +5,18 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **D demo** (P0 complete). P1 (full app) is **locked** until the client approves the demo.
-- Features: 30 / 54 passing (P0 7, D 29, P1 18). Active: none (next F041). Blocked: none. **Phase P0 complete.**
+- Features: 31 / 54 passing (P0 7, D 29, P1 18). Active: none (F041 passing; next F042). Blocked: none. **Phase P0 complete.**
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
-0. **Next: F041.** F040 passing (review screen, D-038): `/review/:attemptId` from the result screen; same engine as the
+0. **Next: F042** (Progress screen). F041 passing (subject drill, D-039): `/practice` setup, `/practice/drill`,
+   drill sessions in `exam_sessions` (mode drill, status drilling), queued per set, order derived from stored attempts,
+   bonus and held left out, a newer listed release fetched once (offline the stored copy), setup re-read on every
+   bundle save (`AppDatabase.bundleSaved`, not a drift watch: those hang widget tests). Course home counts drills.
+   Reviews: code FAIL → PASS (stale setup fixed; refetch cap and save-signal test added), content FAIL (hang) → PASS.
+   43 practice tests, 610 app tests; mutants 20+5+1, all but 2 equivalent caught. Phone: EN 1.0 + BN 2.0 drill
+   (wrong ক → ঘ 3 : 1 correct, explanation), 0 Flutter errors, phone restored to 1.0 / system language.
+   F040 passing (review screen, D-038): `/review/:attemptId` from the result screen; same engine as the
    result; held/bonus badges, filters with counts, subject chips. Reviews: content PASS, code PASS (should-fixes done:
    GradingError without retry, unreadable explanation said so, held explanation hidden (Q-20), "Right", subject
    link, more tests); content re-check PASS. 24 review tests, 566 app tests; 14/14 mutants. Phone (TMRV07P5G):
@@ -389,6 +396,8 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 
 ## BN to review (Bangla drafted by an agent)
+- `apps/mobile/lib/l10n/app_bn.arb` (F041): practice setup and drill (31 strings, keys `practiceLoading` … Also `practiceOnlyAvailable` (awkward as one plural, reword freely) and `signOutUnsentPractice`; `practiceDrillIntro` now ends "টাইমার নেই, মক পরীক্ষাও নয়।".
+  `drillGone`). Check especially "বিষয়ভিত্তিক অনুশীলন", "বাদ দিন" (Skip) and the intro sentence.
 - `apps/mobile/lib/l10n/app_bn.arb` (F040): review screen (27 strings, keys `reviewTitle` … `reviewOptionLabel`,
   `reviewHeldExplanation`, `reviewExplanationUnreadable`).
   Check especially "উত্তর পর্যালোচনা", the filter names and "এই প্রশ্নের কোনো ব্যাখ্যা নেই".
@@ -423,6 +432,12 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   `~/.local/bin` (not on PATH) and the docker group is not active (`permission denied` on the socket).
 
 ## Log
+### 2026-12-23 — F041 passing
+Subject drill (D-039). Pool from downloaded sets (not held, not bonus, with a key), order never → wrong → right,
+instant explanation, one attempt per set queued like mocks (demo never), time split across sets, Course home counts
+drills (180 min cap, Q-15). Reviews PASS after fixes. Phone checked EN and BN 2.0; human asked why the phone's text was
+big: it was the 2.0 font-scale check, restored right away (restore the phone immediately after each check).
+
 ### 2026-12-23 — F040 passing
 Review screen (D-038): every question with your answer, the correct answer (never for held or bonus) and the
 explanation (hidden for held, Q-20); filters all/wrong/not answered/flagged with counts and subject chips; same

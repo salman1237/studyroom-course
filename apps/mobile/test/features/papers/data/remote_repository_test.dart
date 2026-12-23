@@ -62,6 +62,23 @@ void main() {
       expect((rows.single.release, rows.single.etag, rows.single.json), ('v2-2026-12-20', '"v2:bbbb"', v2));
     });
 
+    test(
+      'a download or a new release fires bundleSaved (Practice reads its papers again, F041); 304 does not',
+      () async {
+        var saved = 0;
+        final sub = db.bundleSaved.listen((_) => saved++);
+        addTearDown(sub.cancel);
+        await repo.bundle(code);
+        expect(saved, 1);
+        adapter.reply = text(304, '');
+        await repo.bundle(code);
+        expect(saved, 1); // nothing saved, nothing to read again
+        adapter.reply = text(200, v2, headers: tag('"v2:bbbb"'));
+        await repo.bundle(code);
+        expect(saved, 2);
+      },
+    );
+
     test('offline (airplane mode, timeout, 503): the stored copy opens', () async {
       await repo.bundle(code);
       for (final reply in [offline, dioFails(DioExceptionType.connectionTimeout), json(503, {})]) {

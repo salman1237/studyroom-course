@@ -645,3 +645,43 @@ bundles carry inline SVG, null answers and null explanations.** (F014)
   ("can't be shown in this version of the app"), never "no explanation". The outcome word is "Right", as on the
   result screen.
 - Mutation checks: 14 mutants, 14 caught.
+
+**D-039 (2026-12-23) Subject drill (F041).** `/practice` (setup) → `/practice/drill` (full screen).
+- **Pool:** the target's sets **downloaded to this phone** (`PapersRepository.storedBundle`; no download from
+  Practice), questions of the chosen subject that are not held, not bonus and have an answer key. A bonus question
+  is left out (no option is shown as correct for one, D-018/D-038; without a key it can never be answered right,
+  Q-14; no demo set has one). Count 10/20/30; a smaller pool gives a shorter drill and the setup says so.
+- **Network:** the course's set list is read as Course home reads it (`papers.course`, its stored copy offline), so
+  Practice opens offline once the course has been read. A set whose stored release is older than the release the
+  course lists is fetched again (as Start does for a mock), once per release per app run, so a server still answering
+  an older release can't make the setup fetch in a loop; offline the stored copy is used and the next read retries. The setup is read again
+  whenever a bundle is saved (`AppDatabase.bundleSaved`, a plain signal, not a drift `watch()` stream, which never
+  completes in widget tests): a paper downloaded from Past papers, or a new release, joins the pool without a
+  restart.
+- **Order (Exam_Engine_Spec §7):** never answered → last answered wrong → last answered right, shuffled within each
+  group (`drillRandomProvider`, seeded in tests). "Last answered" is derived, not a `question_stats` table: the
+  session's stored mocks and drills are graded with the result's engine and the latest attempt that answered a
+  question (not blank, not skipped, not held) decides. One source of truth: it can't drift from the attempts, a
+  correction re-grade (P1) changes it with them, and the sign-out wipe takes it.
+- **Stored like an attempt:** one `exam_sessions` row per set drawn (`mode = drill`, `status = drilling`, untimed),
+  created at Start; every answer (or skip, saved as null) is written before the outcome shows. Ending (after the last
+  question, or "End practice" after asking) closes the drill's sessions **together**: a set with no answers is
+  removed; each other set becomes one attempt (API_Design §3: one release per attempt) and, signed in, is queued in
+  the same transaction with a `mode: drill` body (every shown question, null = skipped; no flags, no client mark)
+  and sent by the F039 queue; the demo never queues. Sessions a killed app left open are closed the same way when
+  Practice next opens.
+- **Time:** course-service sums time taken per attempt, so a drill across two sets must not count its minutes twice.
+  Answers are taken in time order from the drill's start; each one's time is since the answer before it (a clock
+  moved back adds nothing); a set's attempt is submitted at its own last answer and started that much earlier
+  (never before the drill started). Time left open after the last answer is not counted.
+- **Changes earlier features:** Course home's minutes and coverage (F035/F039, `StoredActivity`) now count drills
+  too (a drill session at most 180 minutes, Q-15), as course-service counts any mode. The sign-out warning (F030/F039)
+  names unsent practice apart from unsent mocks.
+- **Instant explanation (FR-4.7):** an option is tapped once; then right / wrong / skipped in colour, icon and words,
+  "Your answer" and "Correct answer" on the options (and in the screen-reader labels), the explanation (or "no
+  explanation" / "can't be shown", as the review), and Next / See summary. The summary counts right, wrong, skipped
+  and done. A drill's server result has no mark (accuracy only): the sync accepts it by its counts.
+- Mutation checks: 20 mutants, 18 caught; after review, 5 more (bonus left out, newer release fetched, figure
+  notice, the save signal fired and watched), 5 caught. Two equivalent: skipping a blank in "last answered" (the engine already
+  grades a blank as blank, never right or wrong) and an answered option staying tappable (the controller answers a
+  question once). A third survivor showed a redundant check (the downloaded list beside the stored bundle), removed.

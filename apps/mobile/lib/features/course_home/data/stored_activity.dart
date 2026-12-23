@@ -14,8 +14,10 @@ import 'course_home_data.dart';
 /// progress counts it (Exam_Engine_Spec §6, D-027): demo mocks in demo mode, the signed-in student's otherwise.
 ///
 /// - mocks: every submitted mock with a result (the server's once it arrives), with its stored percent;
-/// - coverage: questions answered right at least once in any of them, over the course's non-held questions;
-/// - minutes: time taken in mocks submitted in the last 7 days (a mock's time is at most its duration).
+/// - coverage: questions answered right at least once in any mock or drill (F041), over the course's non-held
+///   questions;
+/// - minutes: time taken in mocks and drills submitted in the last 7 days (a mock's time is at most its duration, a
+///   drill session's at most [drillCap], Q-15).
 ///
 /// A question is "right" by grading the stored answers against the paper the mock ran (the same engine as the
 /// result); held questions of that paper never count. As course-service counts it, only questions scored in the
@@ -48,6 +50,9 @@ class StoredActivity implements CourseActivitySource {
 
   static const _window = Duration(days: 7);
 
+  /// The most one practice or drill attempt counts as studied (Q-15, as course-service).
+  static const drillCap = Duration(minutes: 180);
+
   @override
   Future<CourseActivity> read(String courseId, List<SetSummary> sets) async {
     final submitted = await _store.submittedMocks(courseId, demo: _demo);
@@ -74,9 +79,16 @@ class StoredActivity implements CourseActivitySource {
         seconds += end.difference(exam.startedAt).inSeconds.clamp(0, 1 << 31);
       }
     }
+    final drills = await _store.submittedDrills(courseId, demo: _demo);
+    for (final drill in drills) {
+      final submittedAt = drill.submittedAt;
+      if (submittedAt == null || submittedAt.isBefore(since) || submittedAt.isAfter(now)) continue;
+      final taken = submittedAt.difference(drill.startedAt);
+      seconds += (taken > drillCap ? drillCap : taken).inSeconds.clamp(0, 1 << 31);
+    }
     return CourseActivity(
       mocks: mocks,
-      coveragePercent: await _coverage(submitted.map((e) => e.$1), sets),
+      coveragePercent: await _coverage([...submitted.map((e) => e.$1), ...drills], sets),
       minutesLast7Days: seconds ~/ 60,
     );
   }

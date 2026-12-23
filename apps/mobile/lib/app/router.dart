@@ -14,6 +14,7 @@ import '../features/result/presentation/result_screen.dart';
 import '../features/onboarding/data/target_controller.dart';
 import '../features/onboarding/presentation/target_screen.dart';
 import '../features/papers/presentation/papers_screen.dart';
+import '../features/practice/presentation/drill_screen.dart';
 import '../features/practice/presentation/practice_screen.dart';
 import '../features/progress/presentation/progress_screen.dart';
 import 'routes.dart';
@@ -79,6 +80,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           subject: state.uri.queryParameters['subject'],
         ),
       ),
+      GoRoute(path: Routes.drill, builder: (context, state) => const DrillScreen()),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) => AppShell(navigationShell: navigationShell),
         branches: [
@@ -89,7 +91,12 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [GoRoute(path: Routes.papers, builder: (context, state) => const PapersScreen())],
           ),
           StatefulShellBranch(
-            routes: [GoRoute(path: Routes.practice, builder: (context, state) => const PracticeScreen())],
+            routes: [
+              GoRoute(
+                path: Routes.practice,
+                builder: (context, state) => PracticeScreen(subject: state.uri.queryParameters['subject']),
+              ),
+            ],
           ),
           StatefulShellBranch(
             routes: [GoRoute(path: Routes.progress, builder: (context, state) => const ProgressScreen())],

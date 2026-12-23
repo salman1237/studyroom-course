@@ -36,6 +36,10 @@ abstract interface class PapersRepository {
 
   /// note_code → release of every set that opens offline.
   Future<Map<String, String>> downloaded();
+
+  /// The set's bundle as stored on this phone, without the network (practice draws only from these, FR-6.1); null
+  /// when it isn't downloaded or can't be read.
+  Future<Bundle?> storedBundle(String noteCode);
 }
 
 class RemotePapersRepository implements PapersRepository {
@@ -110,6 +114,12 @@ class RemotePapersRepository implements PapersRepository {
   @override
   Future<Map<String, String>> downloaded() => _db.storedReleases();
 
+  @override
+  Future<Bundle?> storedBundle(String noteCode) async {
+    final row = await _db.bundle(noteCode);
+    return row == null ? null : _parseStored(noteCode, row.json);
+  }
+
   /// The stored copy stands in when course-service can't be reached ([CourseApiUnavailable]) or something else
   /// answered for it ([CourseApiRequestError]: a captive portal's redirect or HTML page). Never on 401 (sign in
   /// again) or 404 (no longer served).
@@ -172,6 +182,9 @@ class DemoPapersRepository implements PapersRepository {
   Future<Map<String, String>> downloaded() async => {
     for (final b in (await _demo).bundles.values) b.noteCode: b.release,
   };
+
+  @override
+  Future<Bundle?> storedBundle(String noteCode) async => (await _demo).bundles[noteCode];
 
   Future<_Demo> _load() async {
     final catalog = jsonDecode(await _assets.loadString(catalogAsset));

@@ -9,6 +9,12 @@ abstract final class Routes {
   static const String home = '/';
   static const String papers = '/papers';
   static const String practice = '/practice';
+
+  /// Practice with [subject] chosen (FR-7.3's "Practise" button).
+  static String practiceIn(String subject) => Uri(path: practice, queryParameters: {'subject': subject}).toString();
+
+  /// A subject drill in progress (FR-6.1, FR-4.7): full screen, no bottom bar.
+  static const String drill = '/practice/drill';
   static const String progress = '/progress';
 
   /// A paper's start sheet (FR-4.1): its rules, then Start.

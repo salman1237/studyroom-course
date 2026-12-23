@@ -16,7 +16,9 @@ class ExamNotRunning implements Exception {
   const ExamNotRunning();
 }
 
-enum ExamStatus { running, submitted, synced }
+/// `running`: a mock being taken (one at a time). `drilling`: an open drill session (F041), any number, never timed.
+/// `submitted`: handed in, waiting for course-service (or a demo attempt). `synced`: the server's result is stored.
+enum ExamStatus { running, submitted, synced, drilling }
 
 /// The exams kept on this phone (drift `exam_sessions`, `exam_answers`, `attempt_results`). Private data: [clear] is
 /// part of the sign-out wipe. Every write to a running exam checks it is still running, in the same transaction.
@@ -115,6 +117,117 @@ class ExamStore {
         .insert(AttemptResultsCompanion.insert(attemptId: attemptId, resultJson: resultJson, source: 'local'));
   });
 
+  /// Opens a drill (F041): one `drilling` session per set it draws from, together.
+  Future<void> createDrill(List<ExamSessionsCompanion> sessions) => _db.transaction(() async {
+    for (final s in sessions) {
+      await _db.into(_db.examSessions).insert(s.copyWith(status: Value(ExamStatus.drilling.name)));
+    }
+  });
+
+  /// One drill answer ([choice] null: skipped), saved before the screen shows how it went. Throws [ExamNotRunning]
+  /// when the drill session is no longer open (closed, or wiped at sign-out).
+  Future<void> saveDrillAnswer({
+    required String attemptId,
+    required String questionId,
+    required String? choice,
+    required DateTime at,
+  }) => _db.transaction(() async {
+    final open = await (_db.select(
+      _db.examSessions,
+    )..where((e) => e.attemptId.equals(attemptId) & e.status.equals(ExamStatus.drilling.name))).getSingleOrNull();
+    if (open == null) throw const ExamNotRunning();
+    await _db
+        .into(_db.examAnswers)
+        .insertOnConflictUpdate(
+          ExamAnswersCompanion.insert(
+            attemptId: attemptId,
+            questionId: questionId,
+            choice: Value(choice),
+            flagged: false,
+            updatedAt: at,
+          ),
+        );
+  });
+
+  /// Closes the open sessions of one drill ([attemptIds]: one per set) with what was answered, together. Each set's
+  /// attempt carries only the time spent on its own questions, so a drill across sets is never counted twice
+  /// (course-service sums time taken per attempt): answers are taken in time order from the drill's start, each one's
+  /// time is since the answer before it (never negative: a clock moved back adds nothing); a set's attempt is
+  /// submitted at its last answer and started that much earlier. With [payload] (null in the demo) each is queued in
+  /// the same transaction. A session with no answers is removed. Returns the ids kept.
+  Future<List<String>> closeDrill(
+    List<String> attemptIds, {
+    required String Function(StoredExam exam, List<StoredAnswer> answers)? payload,
+  }) => _db.transaction(() async {
+    final open = await (_db.select(
+      _db.examSessions,
+    )..where((e) => e.attemptId.isIn(attemptIds) & e.status.equals(ExamStatus.drilling.name))).get();
+    if (open.isEmpty) return const <String>[];
+    final given = {for (final exam in open) exam.attemptId: await answers(exam.attemptId)};
+    final timeline = [
+      for (final MapEntry(key: id, value: list) in given.entries)
+        for (final a in list) (id, a.updatedAt),
+    ]..sort((a, b) => a.$2.compareTo(b.$2));
+    var previous = open.map((e) => e.startedAt).reduce((a, b) => a.isBefore(b) ? a : b);
+    final spent = <String, Duration>{};
+    final last = <String, DateTime>{};
+    for (final (id, at) in timeline) {
+      final t = at.isAfter(previous) ? at : previous;
+      spent[id] = (spent[id] ?? Duration.zero) + t.difference(previous);
+      last[id] = t;
+      previous = t;
+    }
+    final kept = <String>[];
+    for (final exam in open) {
+      final submittedAt = last[exam.attemptId];
+      if (submittedAt == null) {
+        await (_db.delete(_db.examSessions)..where((e) => e.attemptId.equals(exam.attemptId))).go();
+        continue;
+      }
+      final startedAt = submittedAt.subtract(spent[exam.attemptId]!);
+      await (_db.update(_db.examSessions)..where((e) => e.attemptId.equals(exam.attemptId))).write(
+        ExamSessionsCompanion(
+          status: Value(ExamStatus.submitted.name),
+          startedAt: Value(startedAt),
+          submittedAt: Value(submittedAt),
+        ),
+      );
+      if (payload != null) {
+        final closed = exam.copyWith(startedAt: startedAt, submittedAt: Value(submittedAt));
+        await _db
+            .into(_db.syncQueue)
+            .insert(
+              SyncQueueCompanion.insert(
+                kind: 'attempt',
+                attemptId: exam.attemptId,
+                payload: payload(closed, given[exam.attemptId]!),
+                tries: 0,
+                nextTryAt: submittedAt,
+              ),
+            );
+      }
+      kept.add(exam.attemptId);
+    }
+    return kept;
+  });
+
+  /// Every drill session still open (left by a closed app), whatever its course.
+  Future<List<StoredExam>> openDrills() =>
+      (_db.select(_db.examSessions)..where((e) => e.status.equals(ExamStatus.drilling.name))).get();
+
+  /// Every submitted drill session in [courseId] ([demo] or not), oldest first.
+  Future<List<StoredExam>> submittedDrills(String courseId, {required bool demo}) =>
+      (_db.select(_db.examSessions)
+            ..where(
+              (e) =>
+                  e.courseId.equals(courseId) &
+                  e.mode.equals('drill') &
+                  e.demo.equals(demo) &
+                  e.status.isIn([ExamStatus.submitted.name, ExamStatus.synced.name]),
+            )
+            ..orderBy([(e) => OrderingTerm.asc(e.submittedAt), (e) => OrderingTerm.asc(e.attemptId)]))
+          .get();
+
   /// Every submitted mock in [courseId] started in a demo session or not ([demo]), oldest first, with its result
   /// (null while it has none: handed in ungraded and not yet graded by course-service).
   Future<List<(StoredExam, StoredResult?)>> submittedMocks(String courseId, {required bool demo}) async {
@@ -178,9 +291,28 @@ class ExamStore {
   }
 
   /// How many submitted attempts haven't reached course-service yet (sign-out says they would be lost).
-  Future<int> queuedCount() async {
+  Future<int> queuedCount({String mode = 'mock'}) async {
     final count = _db.syncQueue.id.count();
-    return (await (_db.selectOnly(_db.syncQueue)..addColumns([count])).getSingle()).read(count) ?? 0;
+    final query =
+        _db.selectOnly(_db.syncQueue).join([
+            innerJoin(
+              _db.examSessions,
+              _db.examSessions.attemptId.equalsExp(_db.syncQueue.attemptId),
+              useColumns: false,
+            ),
+          ])
+          ..addColumns([count])
+          ..where(_db.examSessions.mode.equals(mode));
+    return (await query.getSingle()).read(count) ?? 0;
+  }
+
+  /// Practice answers a sign-out would lose: a drill attempt still queued, or a drill left open (not the demo's).
+  Future<bool> unsentPractice() async {
+    if (await queuedCount(mode: 'drill') > 0) return true;
+    final open = await (_db.select(
+      _db.examSessions,
+    )..where((e) => e.status.equals(ExamStatus.drilling.name) & e.demo.equals(false))).get();
+    return open.isNotEmpty;
   }
 
   /// course-service's result for [attemptId] replaces the phone's, the exam is marked synced and leaves the queue,

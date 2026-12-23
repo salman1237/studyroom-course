@@ -33,6 +33,30 @@ String attemptPayload({
   });
 }
 
+/// The `POST /api/v1/attempts` body for one set of a drill (F041, API_Design §3): `mode: drill`, every question shown
+/// in [answers] (null = skipped; course-service grades over these only), no flags and no client mark (accuracy only).
+String drillPayload({
+  required String attemptId,
+  required String noteCode,
+  required String release,
+  required DateTime startedAt,
+  required DateTime submittedAt,
+  required Map<String, String?> answers,
+}) {
+  if (submittedAt.isBefore(startedAt)) throw ArgumentError.value(submittedAt, 'submittedAt', 'before startedAt');
+  final ids = answers.keys.toList()..sort();
+  return jsonEncode({
+    'attempt_id': attemptId,
+    'note_code': noteCode,
+    'release': release,
+    'mode': 'drill',
+    'started_at': _utc(startedAt),
+    'submitted_at': _utc(submittedAt),
+    'answers': {for (final id in ids) id: answers[id]},
+    'flags': const <String>[],
+  });
+}
+
 /// `2026-12-23T09:00:00Z`: whole seconds (the exam stores whole seconds), always UTC.
 String _utc(DateTime t) {
   final u = t.toUtc();
