@@ -1,0 +1,62 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/auth/session.dart';
+import '../../../core/l10n/l10n.dart';
+
+/// Sign out (FR-1.4) or leave the demo. Signing out asks first: it removes the student's data from this phone.
+/// Disabled while signing out (logout can take up to 5 s). Settings (F044) will hold it too.
+class SignOutButton extends ConsumerStatefulWidget {
+  const SignOutButton({super.key});
+
+  @override
+  ConsumerState<SignOutButton> createState() => _SignOutButtonState();
+}
+
+class _SignOutButtonState extends ConsumerState<SignOutButton> {
+  bool _busy = false;
+
+  Future<void> _signOut(bool guest) async {
+    if (_busy) return;
+    if (!guest && !await _confirm()) return;
+    if (!mounted) return;
+    // the app-wide messenger outlives this screen, which closes when the session ends
+    final messenger = ScaffoldMessenger.of(context);
+    final incomplete = context.l10n.signOutIncomplete;
+    setState(() => _busy = true);
+    try {
+      await ref.read(sessionProvider.notifier).signOut();
+    } on Exception {
+      messenger.showSnackBar(SnackBar(content: Text(incomplete)));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<bool> _confirm() async {
+    final l10n = context.l10n;
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.signOutConfirmTitle),
+        content: Text(l10n.signOutConfirmBody),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l10n.cancel)),
+          FilledButton(onPressed: () => Navigator.of(context).pop(true), child: Text(l10n.signOut)),
+        ],
+      ),
+    );
+    return yes ?? false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final guest = ref.watch(sessionProvider).value is GuestSession;
+    return IconButton(
+      icon: Icon(guest ? Icons.exit_to_app : Icons.logout),
+      tooltip: guest ? l10n.leaveDemo : l10n.signOut,
+      onPressed: _busy ? null : () => _signOut(guest),
+    );
+  }
+}

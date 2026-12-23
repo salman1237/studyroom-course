@@ -1,0 +1,33 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/theme/tokens.dart';
+import '../auth/session.dart';
+import 'demo_badge.dart';
+
+/// The app bar every signed-in or demo screen uses, so the Demo badge is on every screen in demo mode (FR-1.2).
+class AppTopBar extends ConsumerWidget implements PreferredSizeWidget {
+  const AppTopBar({required this.title, this.actions = const [], super.key});
+
+  final String title;
+  final List<Widget> actions;
+
+  @override
+  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final guest = ref.watch(sessionProvider).value is GuestSession;
+    return AppBar(
+      title: Text(title, overflow: TextOverflow.ellipsis),
+      actions: [
+        if (guest)
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+            child: Center(child: DemoBadge()),
+          ),
+        ...actions,
+      ],
+    );
+  }
+}

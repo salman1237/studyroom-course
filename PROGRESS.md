@@ -5,10 +5,25 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **D demo** (P0 complete). P1 (full app) is **locked** until the client approves the demo.
-- Features: 19 / 54 passing (P0 7, D 29, P1 18). Active: none (next: `feature.py next`). Blocked: none. **Phase P0 complete.**
+- Features: 19 / 54 passing (P0 7, D 29, P1 18). Active: F030 (built, in review). Blocked: none. **Phase P0 complete.**
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
+0. F030 built (D-028): Campus365 dio client, secure token store, `SessionController`, router redirects, sign-in
+   screen, launch screen, `AppTopBar` with the Demo badge, sign out (confirm, logout best effort, wipe). 57 tests in
+   `test/features/auth` (client: token fallbacks, status mapping, limits unsent, no secrets in errors; session: launch
+   me → refresh once → sign in again, offline stays signed in, expiry keeps private data, sign in/out, demo only with
+   DEMO_MODE; widgets EN+BN: validation, errors with icon, busy state, demo badge on every tab, launch screen,
+   expired notice, sign-out confirm, autofill only on success, text scale 2.0). 10 mutations, all caught.
+   device check: TMRV07P5G / Android 16 (BS88823AA14C0601334): installed, no integration_test yet, EN+BN checked
+   (sign-in, validation, wrong login against the beta API with a made-up account, offline in airplane mode, demo +
+   badge on all tabs, leave demo), no crash. Found on the phone and fixed: leaving the form offered to save a refused
+   password (autofill). Not checkable without a test account: a real successful sign-in and sign out (Q-01a).
+   Code review FAILED: blocker = no real sign-in checked (Q-01a, needs a human test account). Its should-fixes are
+   applied (D-028 "After review"): generations against races, storage failures, no retry, wipe spy tests (sign out
+   wipes, expiry doesn't), email trim, no log interceptor, server-busy message, sign-out busy/failing wipe, Android
+   data extraction rules. 84 tests; the reviewer's 5 surviving mutations now caught (retry removal is equivalent:
+   the launch check can no longer throw).
 0. F021 built (`app/modules/progress/`, D-027, Q-15 ASSUMED): 12 tests through real POSTs on the imported DU_B paper
    (new student → null readiness; two mocks → counts, best/last, A, C, minutes, readiness = engine; last-3 rule;
    held/blank not answers; coverage once per question and across releases; practice not a mock, capped 180 min;
@@ -143,6 +158,8 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 ## BN to review (Bangla drafted by an agent)
 - `apps/mobile/lib/l10n/app_bn.arb` (F005): app title, tab labels, screen titles, placeholder line.
 - `content/catalog/subjects.json` labels and `content/catalog/demo_sets.json` course titles (drafted 2026-12-23).
+- `apps/mobile/lib/l10n/app_bn.arb` (F030): sign-in screen, validation and error messages, Try the demo, Demo badge,
+  sign out confirmation (27 strings, keys `launchChecking` … `cancel`, `signInServerBusy`, `signOutIncomplete`).
 
 ## Known issues
 - Physical phone (2026-12-23): TMRV07P5G, Android 16 (API 36), arm64, id `BS88823AA14C0601334`. It is plugged into the
