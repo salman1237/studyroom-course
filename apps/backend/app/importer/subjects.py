@@ -2,6 +2,8 @@
 
 The same subject arrives in many spellings and in different Unicode forms of the same Bangla text, so lookups compare
 `lookup_key()` values (NFC, spaces collapsed, case-folded). Question content is never normalised (Rule A1): only keys.
+Note that NFC *decomposes* the precomposed Bangla YYA U+09DF into U+09AF U+09BC (a composition exclusion),
+which is the form the catalogue uses.
 """
 
 import json
@@ -11,7 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Self
 
-from app.importer.paths import SUBJECTS_FILE
+from app.importer.paths import subjects_file
 
 _SPACES = re.compile(r"\s+")
 
@@ -29,11 +31,14 @@ class UnknownSubjectError(ValueError):
         self.raw = raw
         self.context = context
         where = f" ({context})" if context else ""
+        nfc = unicodedata.normalize("NFC", raw).strip()
+        code_points = " ".join(f"U+{ord(c):04X}" for c in raw if ord(c) > 0x7F)
+        shown = f"\n       code points: {code_points}" if code_points else ""
         super().__init__(
-            f"ERROR  unknown subject {raw!r}{where}\n"
+            f"ERROR  unknown subject {raw!r}{where}{shown}\n"
             "WHY    Every question needs a subject_id for drills and progress; the importer never guesses one.\n"
-            "FIX    Add this exact string as an alias of the right subject in content/catalog/subjects.json "
-            "(any Unicode form is fine). If its meaning is unclear, ask the human."
+            f"FIX    Add {json.dumps(nfc, ensure_ascii=False)} (its NFC form) as an alias of the right subject in "
+            "content/catalog/subjects.json. If its meaning is unclear, ask the human."
         )
 
 
@@ -44,27 +49,45 @@ class Subject:
     bn: str
 
 
+def _invalid(path: Path, problem: str) -> SubjectMapError:
+    return SubjectMapError(
+        f"ERROR  {path}: {problem}\n"
+        "WHY    The importer maps every question's subject through this file.\n"
+        'FIX    Each entry needs "en", "bn" and a list of "aliases" (NFC strings), and an alias may belong to one '
+        "subject only."
+    )
+
+
 class SubjectMap:
     def __init__(self, subjects: dict[str, Subject], keys: dict[str, str]) -> None:
         self._subjects = subjects
         self._keys = keys
 
     @classmethod
-    def load(cls, path: Path = SUBJECTS_FILE) -> Self:
-        data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+    def load(cls, path: Path | None = None) -> Self:
+        path = path or subjects_file()
+        try:
+            data: Any = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise _invalid(path, f"cannot read it ({type(exc).__name__})") from exc
+        entries = data.get("subjects") if isinstance(data, dict) else None
+        if not isinstance(entries, dict) or not entries:
+            raise _invalid(path, 'missing the "subjects" object')
         subjects: dict[str, Subject] = {}
         keys: dict[str, str] = {}
-        for subject_id, entry in data["subjects"].items():
-            subjects[subject_id] = Subject(id=subject_id, en=entry["en"], bn=entry["bn"])
-            for alias in [subject_id, entry["en"], *entry["aliases"]]:
-                key = lookup_key(alias)
-                owner = keys.setdefault(key, subject_id)
+        for subject_id, entry in entries.items():
+            if not isinstance(entry, dict):
+                raise _invalid(path, f"{subject_id!r} is not an object")
+            en, bn, aliases = entry.get("en"), entry.get("bn"), entry.get("aliases")
+            if not isinstance(en, str) or not isinstance(bn, str) or not en.strip() or not bn.strip():
+                raise _invalid(path, f'{subject_id!r} needs non-empty "en" and "bn" labels')
+            if not isinstance(aliases, list) or not all(isinstance(a, str) for a in aliases):
+                raise _invalid(path, f'{subject_id!r} needs an "aliases" list of strings')
+            subjects[subject_id] = Subject(id=subject_id, en=en, bn=bn)
+            for alias in [en, *aliases]:
+                owner = keys.setdefault(lookup_key(alias), subject_id)
                 if owner != subject_id:
-                    raise SubjectMapError(
-                        f"ERROR  {path}: alias {alias!r} belongs to both {owner!r} and {subject_id!r}\n"
-                        "WHY    A subject string must map to exactly one subject_id.\n"
-                        "FIX    Keep the alias under one subject only."
-                    )
+                    raise _invalid(path, f"alias {alias!r} belongs to both {owner!r} and {subject_id!r}")
         return cls(subjects, keys)
 
     @property

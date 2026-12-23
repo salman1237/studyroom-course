@@ -187,7 +187,7 @@
       "aliases": [
         "Other"
       ],
-      "review": "The catalogue lists 'Other' for 6 sets. Check those sets' question subjects in F010 and map them to real subjects if possible; otherwise keep 'other' and note it in PROGRESS.md."
+      "review": "F010 (2026-12-23): the catalogue lists 'Other' at set level for 6 JU_D sets (2021-22 S2/S5/S6/S7, 2017-18 S1/S2), none in the demo. Their questions' own subject strings decide each question's subject_id when they are imported (F012+); keep 'other' only for a question whose own subject is 'Other'."
     }
   }
 }
