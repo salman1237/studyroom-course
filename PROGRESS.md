@@ -5,12 +5,11 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **P0 setup** (then **D demo**). P1 (full app) is **locked** until the client approves the demo.
-- Features: 0 / 54 passing (P0 7, D 29, P1 18). Active: none.
+- Features: 1 / 54 passing (P0 7, D 29, P1 18). Active: none.
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
-1. `python scripts/feature.py start F001` → `python scripts/feature.py verify F001` (harness self-checks), then commit.
-2. F002 backend skeleton (FastAPI, uv, ruff, mypy, pytest), then F003 compose, F004 DB + Alembic.
+1. F002 backend skeleton (FastAPI, uv, ruff, mypy, pytest), then F003 compose, F004 DB + Alembic.
 3. On the build VM (Flutter installed): F005 mobile skeleton, pin the Flutter version, then F007 asset sync.
 4. Importer chain F010 → F015 (uses `content/fixtures/publications/`), then F015's real demo import.
 
@@ -29,9 +28,13 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 - `content/catalog/subjects.json` labels and `content/catalog/demo_sets.json` course titles (drafted 2026-12-23).
 
 ## Known issues
-- none
+- Dev machine (2026-12-23): `python`, `uv`, `docker` installed mid-session. Until the next login, `uv` is only in
+  `~/.local/bin` (not on PATH) and the docker group is not active (`permission denied` on the socket).
 
 ## Log
+### 2026-12-23 — F001 passing
+- Harness self-checks green; `bash init.sh --no-infra` → READY (Flutter 3.50.3 present on this machine).
+
 ### 2026-12-23 — harness created
 - Built from the "Harness Engineering" workshop structure: CLAUDE.md (router) + AGENTS.md, docs/ (one topic per file),
   .claude/ (settings, 5 hooks, 8 skills, 2 sub-agents), feature_list.json with a human-only demo gate, PROGRESS.md,
