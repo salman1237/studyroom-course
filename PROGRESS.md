@@ -5,10 +5,30 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **D demo** (P0 complete). P1 (full app) is **locked** until the client approves the demo.
-- Features: 21 / 54 passing (P0 7, D 29, P1 18). Active: none. Blocked: none. **Phase P0 complete.**
+- Features: 22 / 54 passing (P0 7, D 29, P1 18). Active: none. Blocked: none. **Phase P0 complete.**
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
+0. F032 passing (D-030): `lib/core/api/course_api.dart`, `lib/core/db/app_database.dart` (drift: `bundles`,
+   `catalog_cache`), `lib/features/papers/data/` (catalog models, Remote and Demo repositories, provider by session),
+   `scripts/sync_assets.py` now ships `content/catalog/demo_sets.json` as `assets/catalog/`. 44 tests in
+   `test/core/db` + `test/features/papers/data` (client: bearer, paging to total, refusal past 20 pages, statuses,
+   shapes, no token → nothing sent, unsafe ids/tags never sent, 304 without a tag; store: exact text, one row per set,
+   restart on disk; remote: first download, ETag revalidation, new release replaces, offline/timeout/503 → stored copy,
+   nothing stored → error, damaged copy re-downloaded, 401/404 no fallback, offline lists marked with fetched_at, 404
+   course forgotten; demo: real assets → 3 courses, counts 89/6 and 90/0 etc., twin only when shipped, every set opens
+   byte-identical, fail closed on two releases/bad name/bad negative marking; provider: guest → demo, signed in →
+   remote). 173 app tests. 14 mutations, all caught.
+   Code review PASS (demo catalogue = course-service field by field on the real DB, only `academic_year` text
+   differs; ETag round trip 304 on all 4 sets). Its should-fixes applied: tests for an `en` set, bonus, set label and
+   both sort orders against file order (its 5 surviving mutations now caught), captive portal (302 / HTML 200) falls
+   back to the stored copy, negative marking must be a JSON number, shape errors instead of casts, the device test
+   uses a temp file it deletes (the old leftover file removed from the phone), carry-overs to F036/F037 in D-030.
+   47 F032 tests. Device test rerun on the phone: 2 passed; normal demo build reinstalled, no crash.
+   device check: TMRV07P5G / Android 16 (BS88823AA14C0601334): integration_test 2 passed on the phone (drift on
+   Android: stored bundle read back after closing the database; the 4 demo sets load from the APK), run as the app
+   entry point because the VM service can't cross the tunnel (Testing_Standards §9 step 4); normal demo build
+   reinstalled, starts, no crash. No screen uses the repository yet (the papers list is F036); EN/BN not applicable.
 0. F030 passing (D-028, merged from branch `f030-signin-awaiting-q01a` after the real sign-in): Campus365 dio client, secure token store, `SessionController`, router redirects, sign-in
    screen, launch screen, `AppTopBar` with the Demo badge, sign out (confirm, logout best effort, wipe). 57 tests in
    `test/features/auth` (client: token fallbacks, status mapping, limits unsent, no secrets in errors; session: launch

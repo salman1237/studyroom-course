@@ -460,7 +460,15 @@
         "F005",
         "F007"
       ],
-      "state": "not_started"
+      "state": "passing",
+      "started_at": "2026-12-23T13:40:48",
+      "evidence": {
+        "verified_at": "2026-12-23T14:17:48",
+        "command": "cd apps/mobile && flutter test test/core/db test/features/papers/data",
+        "commit": "192c24e",
+        "dirty": true,
+        "full_check": true
+      }
     },
     {
       "id": "F033",

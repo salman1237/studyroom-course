@@ -1,9 +1,9 @@
-"""Copy grading files and demo bundles into the app, or check the copies (F007, docs/Testing_Standards.md §5).
+"""Copy grading files, the demo catalogue and demo bundles into the app, or check the copies (F007, F032).
 
 Also copies content/grading/rules.json to apps/backend/app/domain/rules.json: the course-service image ships only
 `app/`, and server grading (F020) must use the same rules as the app (D-026).
 
-    python scripts/sync_assets.py sync    # write apps/mobile/assets/{grading,demo}; remove copies without a source
+    python scripts/sync_assets.py sync    # write apps/mobile/assets/{grading,catalog,demo}; remove copies without a source
     python scripts/sync_assets.py check   # fail if a copy is missing, differs, or has no source
 
 Fails closed: the expected file list is built (and validated) before anything is deleted or compared, so a missing or
@@ -79,7 +79,10 @@ def expected_copies(root: Path) -> dict[Path, Path]:
             "Restore content/grading/rules.json from git.",
         )
     expected[root / "apps" / "backend" / "app" / "domain" / "rules.json"] = rules
-    for code in demo_codes(root):
+    codes = demo_codes(root)  # validates demo_sets.json before it is shipped
+    # demo mode lists courses and sets from it (F032): the same titles and twins the importer gives course-service
+    expected[assets / "catalog" / "demo_sets.json"] = root / "content" / "catalog" / "demo_sets.json"
+    for code in codes:
         for src in sorted((root / "content" / "bundles").glob(f"{escape(code)}@*.json")):
             expected[assets / "demo" / src.name] = src
     return expected
@@ -87,7 +90,7 @@ def expected_copies(root: Path) -> dict[Path, Path]:
 
 def _copy_dirs(root: Path) -> list[Path]:
     assets = root / "apps" / "mobile" / "assets"
-    return [assets / "grading", assets / "demo"]
+    return [assets / "grading", assets / "catalog", assets / "demo"]
 
 
 def _present(root: Path) -> list[Path]:

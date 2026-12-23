@@ -31,6 +31,8 @@ environment:
 # versions available, run `flutter pub outdated`.
 dependencies:
   dio: ^5.11.1
+  drift: ^2.36.0
+  drift_flutter: ^0.3.1
   flutter:
     sdk: flutter
   flutter_riverpod: ^3.5.0
@@ -38,9 +40,10 @@ dependencies:
   go_router: ^18.2.1
   intl: ^0.20.3
   material_ui: ^1.1.0
-
 dev_dependencies:
   flutter_test:
+    sdk: flutter
+  integration_test:
     sdk: flutter
 
   # The "flutter_lints" package below contains a set of recommended lints to
@@ -49,6 +52,8 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  drift_dev: ^2.36.0
+  build_runner: ^2.17.2
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -65,6 +70,7 @@ flutter:
   # Synced copies (bash scripts/verify.sh sync); never edit them: the sources live in content/.
   assets:
     - assets/grading/
+    - assets/catalog/
     - assets/demo/
 
   # An image asset can refer to one or more resolution-specific "variants", see

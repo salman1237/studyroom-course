@@ -93,6 +93,10 @@ changes `apps/mobile`** is installed and checked on the physical Android phone c
    for a stale debug build), don't skip it.
 4. **Run the on-device tests.** When `apps/mobile/integration_test/` exists, this must pass on the phone:
    `flutter test integration_test -d <id> --dart-define=DEMO_MODE=true` (+ the defines from step 2).
+   Through a tunnelled adb server this fails with `Connection refused` on 127.0.0.1 (the VM service port is forwarded
+   to the human's computer, not the build machine). Then run each file as the app instead and read its result from
+   the phone's log: `flutter build apk --debug -t integration_test/<file>.dart` (+ defines), install, launch,
+   `adb -s <id> logcat -d -s flutter` must end with `All tests passed!`. Reinstall the normal build afterwards.
 5. **Check the feature by hand on the phone.**
    - `adb -s <id> logcat -c`, then open the app: `adb -s <id> shell monkey -p <app id> -c android.intent.category.LAUNCHER 1`.
    - Walk through the feature's behaviour from `feature_list.json` in **EN and BN**, including its error/empty/offline

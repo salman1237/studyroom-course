@@ -1,0 +1,199 @@
+import 'dart:convert';
+
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../features/papers/data/catalog.dart';
+import '../auth/token_store.dart';
+import '../config/app_config.dart';
+
+/// Errors from course-service. Messages carry the endpoint and status only: never a token or a body.
+sealed class CourseApiException implements Exception {
+  const CourseApiException(this.endpoint, [this.status]);
+
+  final String endpoint;
+  final int? status;
+
+  @override
+  String toString() => '$runtimeType($endpoint${status == null ? '' : ', $status'})';
+}
+
+/// No stored token, or course-service refused it (401): the student must sign in again.
+final class CourseApiUnauthorized extends CourseApiException {
+  const CourseApiUnauthorized(super.endpoint, [super.status]);
+}
+
+/// 404: the course or set is not (or no longer) served.
+final class CourseApiNotFound extends CourseApiException {
+  const CourseApiNotFound(super.endpoint, [super.status]);
+}
+
+/// Timeout, no connection, 408, 429 or 5xx (503 `identity_unavailable`/`db_unavailable`): stored copies still work.
+final class CourseApiUnavailable extends CourseApiException {
+  const CourseApiUnavailable(super.endpoint, [super.status]);
+}
+
+/// Any other status, or a 2xx without what the app needs.
+final class CourseApiRequestError extends CourseApiException {
+  const CourseApiRequestError(super.endpoint, [super.status]);
+}
+
+/// `GET /api/v1/sets/{note_code}/bundle`: the stored copy is current (304), or a new body with its tag.
+sealed class BundleResponse {
+  const BundleResponse();
+}
+
+final class BundleNotModified extends BundleResponse {
+  const BundleNotModified();
+}
+
+final class BundleBody extends BundleResponse {
+  const BundleBody(this.bundle, this.etag);
+
+  final Bundle bundle;
+
+  /// The `ETag` header as sent (`"<release>:<hash>"`), or null when course-service sent none.
+  final String? etag;
+}
+
+final _headerSafe = RegExp(r'^[\x21-\x7E]+$');
+final _noteCode = RegExp(r'^[A-Za-z0-9_\-]+$');
+
+/// The app's course-service client (docs/API_Design.md §2): courses, course detail and set bundles. Every call sends
+/// the Campus365 bearer token from [TokenStore]; nothing is cached here (that is the repository's job).
+class CourseApi {
+  CourseApi(this._dio, this._tokens);
+
+  factory CourseApi.forBase(String baseUrl, TokenStore tokens) => CourseApi(
+    Dio(
+      BaseOptions(
+        baseUrl: baseUrl,
+        connectTimeout: const Duration(seconds: 15),
+        sendTimeout: const Duration(seconds: 15),
+        receiveTimeout: const Duration(seconds: 30), // a bundle is ~0.5 MB
+        followRedirects: false, // a redirect would carry the Authorization header elsewhere
+        validateStatus: (_) => true, // statuses are mapped here, not thrown by dio
+        responseType: ResponseType.plain, // a bundle is stored as the exact text served
+      ),
+    ),
+    tokens,
+  );
+
+  final Dio _dio;
+  final TokenStore _tokens;
+
+  @visibleForTesting
+  Dio get dio => _dio;
+
+  static const maxPages = 20;
+
+  /// Every course, following `GET /api/v1/courses?page=&per_page=100` until `total` is reached (at most [maxPages]).
+  Future<List<CourseSummary>> courses() async {
+    const endpoint = 'courses';
+    final items = <CourseSummary>[];
+    for (var page = 1; page <= maxPages; page++) {
+      final body = _object(endpoint, await _get(endpoint, '/api/v1/courses', query: {'page': page, 'per_page': 100}));
+      final pageItems = body['items'];
+      final total = body['total'];
+      if (pageItems is! List || total is! int) throw const CourseApiRequestError(endpoint, 200);
+      try {
+        items.addAll(pageItems.map(CourseSummary.fromJson));
+      } on CatalogShapeError {
+        throw const CourseApiRequestError(endpoint, 200);
+      }
+      if (items.length >= total || pageItems.isEmpty) return items;
+    }
+    throw const CourseApiRequestError(endpoint, 200); // more pages than any real catalogue: refuse, don't truncate
+  }
+
+  /// `GET /api/v1/courses/{course_id}`: the course with its sets, newest first.
+  Future<CourseDetail> course(String courseId) async {
+    const endpoint = 'course';
+    if (!_noteCode.hasMatch(courseId)) throw const CourseApiNotFound(endpoint);
+    final body = _object(endpoint, await _get(endpoint, '/api/v1/courses/$courseId'));
+    try {
+      return CourseDetail.fromJson(body);
+    } on CatalogShapeError {
+      throw const CourseApiRequestError(endpoint, 200);
+    }
+  }
+
+  /// `GET /api/v1/sets/{note_code}/bundle`, revalidating a stored copy with `If-None-Match: <etag>`.
+  Future<BundleResponse> bundle(String noteCode, {String? ifNoneMatch}) async {
+    const endpoint = 'bundle';
+    if (!_noteCode.hasMatch(noteCode)) throw const CourseApiNotFound(endpoint);
+    final sendTag = ifNoneMatch != null && _headerSafe.hasMatch(ifNoneMatch) ? ifNoneMatch : null;
+    final response = await _send(endpoint, '/api/v1/sets/$noteCode/bundle', ifNoneMatch: sendTag);
+    final status = response.statusCode ?? 0;
+    if (status == 304) {
+      if (sendTag == null) throw const CourseApiRequestError(endpoint, 304);
+      return const BundleNotModified();
+    }
+    _check(endpoint, status);
+    final text = response.data;
+    if (text is! String) throw CourseApiRequestError(endpoint, status);
+    try {
+      final etag = response.headers.value('etag');
+      return BundleBody(Bundle.parse(noteCode, text), etag != null && _headerSafe.hasMatch(etag) ? etag : null);
+    } on CatalogShapeError {
+      throw CourseApiRequestError(endpoint, status);
+    }
+  }
+
+  Future<String?> _get(String endpoint, String path, {Map<String, Object?>? query}) async {
+    final response = await _send(endpoint, path, query: query);
+    final status = response.statusCode ?? 0;
+    _check(endpoint, status);
+    return response.data;
+  }
+
+  Future<Response<String>> _send(
+    String endpoint,
+    String path, {
+    Map<String, Object?>? query,
+    String? ifNoneMatch,
+  }) async {
+    final String? token;
+    try {
+      token = await _tokens.read();
+    } on Object {
+      throw CourseApiUnauthorized(endpoint); // unreadable storage reads as signed out, as in SessionController
+    }
+    if (token == null || !_headerSafe.hasMatch(token)) throw CourseApiUnauthorized(endpoint);
+    try {
+      return await _dio.get<String>(
+        path,
+        queryParameters: query,
+        options: Options(headers: {'Authorization': 'Bearer $token', 'If-None-Match': ?ifNoneMatch}),
+      );
+    } on DioException {
+      // The exception (and its request, which holds the Authorization header) is dropped, never chained or logged.
+      throw CourseApiUnavailable(endpoint);
+    }
+  }
+
+  void _check(String endpoint, int status) {
+    if (status >= 200 && status < 300) return;
+    if (status == 401) throw CourseApiUnauthorized(endpoint, status);
+    if (status == 404) throw CourseApiNotFound(endpoint, status);
+    if (status == 408 || status == 429 || status >= 500) throw CourseApiUnavailable(endpoint, status);
+    throw CourseApiRequestError(endpoint, status);
+  }
+
+  Map<Object?, Object?> _object(String endpoint, String? text) {
+    if (text != null) {
+      try {
+        final data = jsonDecode(text);
+        if (data is Map) return data;
+      } on FormatException {
+        // falls through
+      }
+    }
+    throw CourseApiRequestError(endpoint, 200);
+  }
+}
+
+final courseApiProvider = Provider<CourseApi>(
+  (ref) => CourseApi.forBase(ref.watch(appConfigProvider).courseApiBase, ref.watch(tokenStoreProvider)),
+);

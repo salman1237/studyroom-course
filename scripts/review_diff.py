@@ -119,7 +119,11 @@ def review(files: dict[str, dict[str, list[tuple[int, str]]]], deleted: list[str
         add(Finding("ERROR", "content/grading/", 0, "grading rules changed without golden cases",
                     "Rule A5: both engines are tested against the golden cases.",
                     "Use the grading-rules skill: update content/grading/golden_cases.json and run check_grading.py."))
-    synced = {"apps/mobile/assets/grading/": "content/grading/", "apps/mobile/assets/demo/": "content/bundles/"}
+    synced = {
+        "apps/mobile/assets/grading/": "content/grading/",
+        "apps/mobile/assets/catalog/": "content/catalog/",
+        "apps/mobile/assets/demo/": "content/bundles/",
+    }
     for p in files:
         for copy_dir, src_dir in synced.items():
             if not p.startswith(copy_dir) or p.endswith("/.gitkeep"):
@@ -129,7 +133,7 @@ def review(files: dict[str, dict[str, list[tuple[int, str]]]], deleted: list[str
             copy, source = ROOT / p, ROOT / src_dir / p[len(copy_dir):]
             if copy.exists() and not (source.exists() and copy.read_bytes() == source.read_bytes()):
                 add(Finding("ERROR", p, 0, "synced copy differs from its source",
-                            "apps/mobile/assets/{grading,demo} are generated copies of content/.",
+                            "apps/mobile/assets/{grading,catalog,demo} are generated copies of content/.",
                             "Edit the source under content/, then run: bash scripts/verify.sh sync"))
 
     for path, d in files.items():

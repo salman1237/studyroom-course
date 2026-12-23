@@ -1,49 +1,11 @@
 // F030: the app's Campus365 client. Every response is faked by a dio adapter; nothing calls the real API.
-import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studyroom_course/core/api/campus365_api.dart';
 
 import '../../helpers/auth_fakes.dart';
-
-typedef Reply = ResponseBody Function(RequestOptions request);
-
-class FakeAdapter implements HttpClientAdapter {
-  FakeAdapter(this.reply);
-
-  Reply reply;
-  final requests = <RequestOptions>[];
-
-  @override
-  Future<ResponseBody> fetch(
-    RequestOptions options,
-    Stream<Uint8List>? requestStream,
-    Future<void>? cancelFuture,
-  ) async {
-    requests.add(options);
-    return reply(options);
-  }
-
-  @override
-  void close({bool force = false}) {}
-}
-
-Reply json(int status, Object? body) =>
-    (_) => ResponseBody.fromString(
-      jsonEncode(body),
-      status,
-      headers: {
-        Headers.contentTypeHeader: [Headers.jsonContentType],
-      },
-    );
-
-Reply text(int status, String body) =>
-    (_) => ResponseBody.fromString(body, status);
-
-Reply dioFails(DioExceptionType type) =>
-    (request) => throw DioException(requestOptions: request, type: type);
+import '../../helpers/fake_http.dart';
 
 const me = {
   'uid': testUid,

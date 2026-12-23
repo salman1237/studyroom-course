@@ -390,3 +390,32 @@ bundles carry inline SVG, null answers and null explanations.** (F014)
 - Carry-over to the feature that first grades a bundle on the phone (F037): `bonus = bonus_reason != null` and the
   negative marking from the JSON value's text, as in the test; answers from JSON must reach `grade` as `String?` with
   a `GradingError` (not a `TypeError`) for anything else.
+
+**D-030 (2026-12-23) Course-service client and on-device store (F032).**
+- `lib/core/api/course_api.dart` calls only the three F018 routes (courses, course detail, set bundle) with the stored
+  Campus365 token; the same error mapping as the Campus365 client: 401 → `CourseApiUnauthorized`, 404 → `NotFound`,
+  408/429/5xx/timeout/offline → `Unavailable`, anything else (or a 2xx without the needed fields) → `RequestError`.
+  Errors carry the endpoint and status only; no redirects, no logging interceptor. Ids that aren't plain codes are
+  never put in a path. The course list follows pages of 100 to `total` and refuses (never truncates) past 20 pages.
+- Bundles are fetched as text and stored exactly as served, after checking `schema`, `note_code`, `release` and a
+  `questions` list (the question model is F033's). One row per set in drift `bundles`: a new release replaces the old
+  one, so old answer keys are never kept on the phone. A stored copy is revalidated with `If-None-Match`; 304 serves it.
+  A damaged stored copy is never served and never sent as a tag.
+- Offline fallback on `Unavailable` and on `RequestError` (something else answered for course-service: a captive
+  portal's redirect or HTML page): the stored bundle, or the last course list/detail from `catalog_cache` (marked
+  `offline`, with `fetched_at`). 401 and 404 never fall back; a 404 course is also dropped from the cache.
+- Demo session → `DemoPapersRepository`: the shipped `assets/catalog/demo_sets.json` (newly synced from
+  `content/catalog/` by `scripts/sync_assets.py`) and `assets/demo/` bundles, built the way course-service builds its
+  answers (D-024): counts from the bundle's questions (bonus = `bonus_reason != null`), twin only when shipped, negative
+  marking as a two-place decimal string read from the JSON number's text. The demo has no catalogue year: sets sort by
+  the printed English year label, newest first. A set shipped twice, or a file name that isn't its release, fails
+  closed.
+- `catalog_cache` is a new drift table (Data_Model §2): public content, kept at sign-out like `bundles`.
+- On the phone through the tunnel, `flutter test integration_test -d` can't reach the VM service; the integration test
+  runs as the app entry point and reports to logcat instead (Testing_Standards §9 step 4).
+- Carry-overs (code review): **F037** — one row per set means a new release can replace the bundle an unsynced or
+  running attempt was taken on, and course-service serves only the current release. The exam must keep the questions
+  of its own release (copy the attempt's bundle with the session, or keep the pinned release until the attempt is
+  synced) and check `bundle.release == session.release` on resume, grading (F039) and review (F040). **F036** —
+  `papersRepositoryProvider` is the remote one while the session loads: screens `watch` it. The demo's
+  `academicYear` is the printed label (`2025–26`); never show or match on it.

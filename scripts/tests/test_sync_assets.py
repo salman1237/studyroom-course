@@ -46,9 +46,24 @@ class SyncAssetsTest(unittest.TestCase):
     def test_sync_copies_grading_and_only_demo_bundles(self) -> None:
         self.assertEqual(self.run_main("sync"), (0, ""))
         self.assertEqual(
-            self.shipped(), {"grading/rules.json", "grading/golden_cases.json", "demo/DU_A_2025-26@v1-2026-12-14.json"}
+            self.shipped(),
+            {
+                "grading/rules.json",
+                "grading/golden_cases.json",
+                "catalog/demo_sets.json",
+                "demo/DU_A_2025-26@v1-2026-12-14.json",
+            },
         )
         self.assertEqual(self.run_main("check"), (0, ""))
+
+    def test_the_demo_catalogue_is_shipped_and_check_catches_an_edit(self) -> None:
+        self.assertEqual(self.run_main("sync"), (0, ""))
+        copy = self.assets / "catalog/demo_sets.json"
+        self.assertEqual(copy.read_bytes(), (self.root / "content/catalog/demo_sets.json").read_bytes())
+        copy.write_text('{"sets": []}', encoding="utf-8")
+        code, err = self.run_main("check")
+        self.assertEqual(code, 1)
+        self.assertIn("apps/mobile/assets/catalog/demo_sets.json differs", err)
 
     def test_sync_copies_the_rules_to_the_backend_and_check_catches_an_edit(self) -> None:
         self.assertEqual(self.run_main("sync"), (0, ""))
@@ -80,15 +95,17 @@ class SyncAssetsTest(unittest.TestCase):
 
     def test_stale_release_and_stray_files_are_flagged_and_removed_by_sync(self) -> None:
         self.run_main("sync")
-        for name in ["demo/DU_A_2025-26@v0-old.json", "demo/notes.txt", "grading/old_rules.json", "demo/sub/x.json"]:
+        strays = ["demo/DU_A_2025-26@v0-old.json", "demo/notes.txt", "grading/old_rules.json", "demo/sub/x.json",
+                  "catalog/old.json"]  # fmt: skip
+        for name in strays:
             self.write(f"apps/mobile/assets/{name}", "{}")
         code, err = self.run_main("check")
         self.assertEqual(code, 1)
-        for name in ["v0-old", "notes.txt", "old_rules.json", "sub/x.json"]:
+        for name in ["v0-old", "notes.txt", "old_rules.json", "sub/x.json", "catalog/old.json"]:
             self.assertIn(name, err)
         self.assertEqual(self.run_main("sync"), (0, ""))
         self.assertNotIn("demo/DU_A_2025-26@v0-old.json", self.shipped())
-        self.assertEqual(len(self.shipped()), 3)
+        self.assertEqual(len(self.shipped()), 4)
         self.assertFalse((self.assets / "demo/sub").exists())  # emptied folder removed
         self.assertTrue((self.assets / "demo").is_dir())
 
