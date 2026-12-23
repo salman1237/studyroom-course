@@ -195,7 +195,15 @@
       "depends_on": [
         "F011"
       ],
-      "state": "not_started"
+      "state": "passing",
+      "started_at": "2026-12-23T08:14:14",
+      "evidence": {
+        "verified_at": "2026-12-23T08:25:55",
+        "command": "cd apps/backend && uv run pytest tests/importer/test_exam_html.py -q",
+        "commit": "20faadd",
+        "dirty": true,
+        "full_check": true
+      }
     },
     {
       "id": "F013",

@@ -88,3 +88,22 @@ the app uses `AppLocalizations.localizationsDelegates` and does not depend on `f
 bring the legacy Material delegates). Check third-party widget packages for `flutter/material.dart` use; the
 `material_ui` migration bridge exists if one needs it. App id `app.campus365.studyroom.course` (Q-10: confirm before the
 first store upload). Formatter width 120 (same as the backend); gen-l10n runs with `format: true`.
+
+**D-018 (2026-12-23) Held and bonus questions may have no answer key; the exam parser checks strictly (F012).**
+On the live site every held question has `answer: null` (DU_A_2025-26: 6, DU_B_2025-26: 2, DU_A_2025-26_EN: 4,
+DU_A_2024-25_EN: 5) and a bonus question with no correct option also has `answer: null` (DU_A_2024-25_EN Q31). The
+*mark* of a held or bonus question never depends on the answer (Exam_Engine_Spec §2), so the parser accepts null **only**
+for a held or bonus question and rejects it anywhere else; the importer never invents an answer. How a null-answer bonus
+is *counted* (right/wrong/blank) and whether it enters practice pools and coverage is undecided: **Q-14 (OPEN)**. No demo
+set has such a question. The source page calls a non-held question bonus when its answer is null; our spec uses
+`bonus_reason`. So the parser also rejects a `bonus_reason` on a non-held question that has an answer, and question-level
+keys it doesn't know (a new field could change marking). A non-held question with `answer: null` and no `bonus_reason`
+is bonus on the source page but rejected here, on purpose (fails closed; don't "fix" it in F014). The bonus count compared
+with the catalogue leaves out held questions (held wins over bonus). Follow-ups (each in its own
+feature): F014 lets `answer` be null in `bundle.schema.json` for held/bonus questions; F015 adds migration 0002 making
+`question.answer` nullable with a CHECK (`answer IN (A-D) OR held OR bonus`); F019/F034 add a golden case with a null
+answer on a held question; the null-answer bonus case waits for Q-14 (grading-rules skill). Other strict checks, all fatal for the set and reported
+together: `len(questions) == total_questions` (verified equal on 4 live sets, held and bonus included), bonus count ==
+catalogue `bonus_questions`, `num` = 1..n in order, unique ids, option keys exactly A, B, C, D in that order. The EXAM
+object is read with `json.JSONDecoder.raw_decode`, so F012 needs no HTML parser; that library choice moves to F014,
+which cleans the HTML.

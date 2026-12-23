@@ -5,14 +5,20 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **P0 setup** (then **D demo**). P1 (full app) is **locked** until the client approves the demo.
-- Features: 7 / 54 passing (P0 7, D 29, P1 18). Active: none. Blocked: F005 (phone locked).
+- Features: 8 / 54 passing (P0 7, D 29, P1 18). Active: none. Blocked: F005 (phone locked).
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
-1. F012 (exam HTML parser) → F013 → F014 → F015. Carry-overs from the F011 review:
-   - F012: live `DU_A_2025-26` says 89 questions and `DU_A_2024-25_EN` 88 + 1 bonus; check against a real EXAM whether
-     `total_questions` counts held/bonus questions before treating a count mismatch as fatal.
-   - F012/F015: scoring uses each set's EXAM `negative_marking` (Rule A3); the university default is only a fallback.
+1. F012 built (`app/importer/exam_html.py`; both live pages parse, content review: 0 mismatches on 4 pages). Waiting on the reviewers, then
+   `feature.py verify F012` and commit. Then F013 → F014 → F015. Carry-overs:
+   - **Null answers (D-018):** held questions (all of them) and some bonus questions have `answer: null`. F014 must
+     allow it in `bundle.schema.json`, F015 needs migration 0002 (`question.answer` nullable + CHECK), F019/F034 need
+     a golden case for a held null answer; the null-answer *bonus* case waits for **Q-14** (OPEN: how it is counted;
+     no demo set has one). Until F014/F015, a real demo bundle cannot validate (fails closed).
+   - F014: `explanation` may be None (blank) but the schema wants a `rich` object; `source_hash` needs the raw EXAM
+     JSON (`extract_exam_json`), which `ExamSet` doesn't keep; keep inline `<svg>` in stems/options (DU_A Q22) and empty
+     option text (DU_A_2024-25_EN Q31 D is `""`); non-NFC text stays as published.
+   - F014/F015: scoring uses each set's EXAM `negative_marking` (Rule A3); the university default is only a fallback.
    - F015: `demo_sets.json` says `"unit_code": "A"` while the catalogue says `"Unit_A"` (map explicitly);
      `Catalog.get()` also returns UPCOMING notes, so check `is_published` (§4 step 1).
 2. F005: waiting for the phone to be unlocked (see Blocked). Then F007 (asset sync) depends on F005.

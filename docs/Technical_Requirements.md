@@ -25,7 +25,7 @@ a SKIP line when `flutter` isn't on PATH. The build VM must have Flutter, the An
 | Settings | `pydantic-settings` |
 | DB | `sqlalchemy[asyncio]` 2.x, `asyncpg`, `alembic` |
 | HTTP client (Campus365, importer) | `httpx` |
-| HTML parsing (importer) | `selectolax` or `beautifulsoup4` + `lxml`: choose one in F012 and record it |
+| HTML parsing (importer) | `selectolax` or `beautifulsoup4` + `lxml`: choose one in F014 (HTML cleaning) and record it (D-018: F012 needs none) |
 | MathML → LaTeX | decide in F013 by a short spike: an XSLT (`mmltex`) through `lxml`, or a maintained Python converter. Record the choice, the licence and failure handling in DECISIONS.md |
 | Logging | `structlog` |
 | Tests | `pytest`, `pytest-asyncio`, `respx` (mock Campus365), `httpx` test client |

@@ -31,7 +31,7 @@
 | `q_html` | stem as HTML; may contain MathML `<math>` |
 | `svg` | optional inline diagram |
 | `options` | `{"A": html, "B": html, "C": html, "D": html}` (may contain MathML) |
-| `answer` | `"A"`–`"D"` |
+| `answer` | `"A"`–`"D"`; `null` only on a held or bonus question (D-018) |
 | `explanation` | HTML, may contain MathML |
 | `held` | `true` = answer under review → **not scored** |
 | `bonus_reason` | optional; bonus question → full mark to everyone |
@@ -101,8 +101,10 @@ Steps per set:
    URL-encode it and join it with `PUBLICATIONS_BASE`. Find `const EXAM = ` and parse the balanced JSON object
    (don't `eval`). Test fixtures: `content/fixtures/publications/DU_B_2025-26.offline.html` (no maths) and
    `DU_A_2025-26_EN.offline.html` (295 `<math>` elements).
-3. Validate the counts: `len(questions) == total_questions`; every `answer` in A–D; option keys exactly A–D.
-   A mismatch aborts that set with `ERROR / WHY / FIX`.
+3. Validate (`app/importer/exam_html.py`): `len(questions) == total_questions` (held and bonus included); bonus count
+   == `bonus_questions`; `num` 1..n in order; unique ids; option keys exactly A, B, C, D in order; every `answer` in
+   A–D, or `null` on a held/bonus question only (D-018). Any mismatch aborts that set with `ERROR / WHY / FIX` listing
+   every problem.
 4. Convert MathML → LaTeX (§5) and clean the HTML (§3).
 5. Map subjects (§6).
 6. Build the bundle, compute `source_hash`, validate it against the schema.

@@ -1,0 +1,213 @@
+"""A set's offline exam page → typed `ExamSet` (FR-10.2, docs/Content_Pipeline.md §1 and §4 steps 2-3).
+
+The page embeds `const EXAM = {...};` as valid JSON. It is decoded with `json.JSONDecoder.raw_decode` from the marker,
+never evaluated. Every check runs and all problems are reported together; any problem rejects the whole set, because a
+wrong answer key or a missing question costs students marks. Text is kept exactly as received (Rule A1): the only
+change is that empty optional strings (`svg`, `explanation`, `bonus_reason`) become None.
+
+Answers (D-018): a held question (answer under review) or a bonus question may have `answer: null` (seen on the live
+site: every held question, and a bonus question with no correct option). Any other question needs A-D. The *mark* of a
+held or bonus question never depends on the answer (Exam_Engine_Spec §2); how a null-answer bonus is *counted*
+(right/wrong) is undecided (Q-14). The source page treats a non-held question as bonus when its answer is null, so a
+`bonus_reason` on a question that has an answer is rejected: the two definitions must never disagree silently.
+
+Unknown keys: ignored at the top level, rejected on a question (a new question field, e.g. a second answer, could
+change marking and must never be dropped silently).
+"""
+
+import json
+import re
+from decimal import Decimal
+from typing import Any, Literal, Self
+from urllib.parse import quote
+
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StrictBool,
+    StrictInt,
+    ValidationError,
+    field_validator,
+    model_validator,
+)
+
+from app.importer.catalog import CatalogNote
+from app.importer.fetch import Fetcher
+
+EXAM_MARKER = "const EXAM = "
+_MARKER = re.compile(r"\bconst\s+EXAM\s*=\s*")
+CHOICES = ("A", "B", "C", "D")
+Choice = Literal["A", "B", "C", "D"]
+_MAX_LISTED = 15
+
+
+class ExamParseError(ValueError):
+    pass
+
+
+def _exam_error(note_code: str, problems: list[str]) -> ExamParseError:
+    listed = "\n".join(f"       - {p}" for p in problems[:_MAX_LISTED])
+    more = f"\n       … and {len(problems) - _MAX_LISTED} more" if len(problems) > _MAX_LISTED else ""
+    return ExamParseError(
+        f"ERROR  {note_code}: the exam page failed {len(problems)} check(s)\n{listed}{more}\n"
+        "WHY    A wrong answer key or a missing question costs students real marks, so a set is imported only when "
+        "every check passes.\n"
+        "FIX    Open the set's offline page and compare it with docs/Content_Pipeline.md §1 and §4. A problem in the "
+        "source goes to the question bank team; never fix questions or answers by hand (Rule A1)."
+    )
+
+
+def _blank_to_none(value: object) -> object:
+    return None if isinstance(value, str) and not value.strip() else value
+
+
+class ExamQuestion(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    num: StrictInt = Field(ge=1)
+    id: str
+    subject: str
+    q_html: str
+    svg: str | None = None
+    options: dict[str, str]
+    answer: Choice | None  # required key; null only for held/bonus questions
+    explanation: str | None = None
+    held: StrictBool  # required: a missing flag must never make a held question scored
+    bonus_reason: str | None = None
+
+    _blank = field_validator("svg", "explanation", "bonus_reason", mode="before")(_blank_to_none)
+
+    @field_validator("id", "subject")
+    @classmethod
+    def _not_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("must not be empty")
+        return value
+
+    @field_validator("options")
+    @classmethod
+    def _exactly_a_to_d(cls, value: dict[str, str]) -> dict[str, str]:
+        if tuple(value) != CHOICES:
+            raise ValueError(f"keys must be exactly A, B, C, D in order, got {', '.join(value) or 'none'}")
+        return value
+
+    @model_validator(mode="after")
+    def _answer_or_held_or_bonus(self) -> Self:
+        if self.answer is None and not self.held and self.bonus_reason is None:
+            raise ValueError("answer is null but the question is neither held nor bonus")
+        if self.bonus_reason is not None and self.answer is not None and not self.held:
+            raise ValueError(
+                "bonus_reason is set but the question has an answer; the source page would score it normally (Q-14)"
+            )
+        return self
+
+
+class ExamSet(BaseModel):
+    model_config = ConfigDict(extra="ignore", frozen=True)
+
+    note_code: str = Field(min_length=1)
+    release_version: str = Field(min_length=1)
+    university_en: str
+    university_bn: str
+    unit_display_en: str
+    unit_display_bn: str
+    academic_year_en: str
+    academic_year_bn: str
+    duration_min: StrictInt = Field(gt=0, le=600)
+    negative_marking: Decimal = Field(ge=0, le=1)
+    language_primary: Literal["bn", "en"]
+    source_en: str = Field(min_length=1)  # FR-3.4 / Rule A4: every set shows its source line
+    source_bn: str = Field(min_length=1)
+    corrections_url: str | None = None
+    subjects: list[str] = Field(default_factory=list)
+    questions: list[ExamQuestion]
+
+    @field_validator("negative_marking", mode="before")
+    @classmethod
+    def _json_number(cls, value: object) -> object:
+        if isinstance(value, bool) or not isinstance(value, int | float):
+            raise ValueError("expected a JSON number")
+        return value
+
+
+def extract_exam_json(html: str) -> dict[str, Any]:
+    """The `const EXAM = {...}` object as parsed JSON. Raises ValueError with the reason."""
+    matches = list(_MARKER.finditer(html))
+    if not matches:
+        raise ValueError("no `const EXAM = {...}` object found on the page")
+    if len(matches) > 1:
+        raise ValueError(f"`const EXAM =` appears {len(matches)} times; expected exactly 1")
+    try:
+        exam, _ = json.JSONDecoder().raw_decode(html, matches[0].end())
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"the EXAM object is not valid JSON ({exc.msg} at line {exc.lineno})") from None
+    if not isinstance(exam, dict):
+        raise ValueError("the EXAM value is not a JSON object")
+    return exam
+
+
+def _label(raw: dict[str, Any], loc: tuple[int | str, ...]) -> str:
+    # ("questions", 6, "answer") → "Q7 answer", using the question's own num when it has one.
+    if len(loc) >= 2 and loc[0] == "questions" and isinstance(loc[1], int):
+        questions = raw.get("questions")
+        num: object = None
+        if isinstance(questions, list) and loc[1] < len(questions) and isinstance(questions[loc[1]], dict):
+            num = questions[loc[1]].get("num")
+        prefix = f"Q{num}" if isinstance(num, int) else f"questions[{loc[1]}]"
+        rest = ".".join(str(p) for p in loc[2:])
+        return f"{prefix} {rest}".strip()
+    return ".".join(str(p) for p in loc) or "EXAM"
+
+
+def _validation_problems(raw: dict[str, Any], exc: ValidationError) -> list[str]:
+    problems = []
+    for error in exc.errors(include_url=False, include_input=False):
+        message = error["msg"].removeprefix("Value error, ")
+        problems.append(f"{_label(raw, tuple(error['loc']))}: {message}")
+    return problems
+
+
+def _consistency_problems(exam: ExamSet, note: CatalogNote) -> list[str]:
+    problems = []
+    if exam.note_code != note.note_code:
+        problems.append(f"the page is for {exam.note_code}, but the catalogue entry is {note.note_code}")
+    if len(exam.questions) != note.total_questions:
+        problems.append(
+            f"{len(exam.questions)} questions on the page, catalogue total_questions is {note.total_questions}"
+        )
+    nums = [q.num for q in exam.questions]
+    if nums != list(range(1, len(nums) + 1)):
+        problems.append("question num values are not 1..n in order (duplicate, missing or out of order)")
+    ids = [q.id for q in exam.questions]
+    duplicates = sorted({i for i in ids if ids.count(i) > 1})
+    if duplicates:
+        problems.append(f"duplicate question id: {', '.join(duplicates)}")
+    bonus = sum(q.bonus_reason is not None and not q.held for q in exam.questions)  # held wins over bonus
+    if bonus != note.bonus_questions:
+        problems.append(f"{bonus} bonus question(s) on the page, catalogue bonus_questions is {note.bonus_questions}")
+    return problems
+
+
+def parse_exam_html(html: str, note: CatalogNote) -> ExamSet:
+    """Parse and check the offline exam page of `note`. Raises ExamParseError listing every problem."""
+    try:
+        raw = extract_exam_json(html)
+    except ValueError as exc:
+        raise _exam_error(note.note_code, [str(exc)]) from None
+    try:
+        exam = ExamSet.model_validate(raw)
+    except ValidationError as exc:
+        raise _exam_error(note.note_code, _validation_problems(raw, exc)) from None
+    problems = _consistency_problems(exam, note)
+    if problems:
+        raise _exam_error(note.note_code, problems)
+    return exam
+
+
+def fetch_exam(fetcher: Fetcher, note: CatalogNote) -> ExamSet:
+    """Fetch and parse the offline exam page of a PUBLISHED catalogue note."""
+    if not note.is_published or not note.offline_html_url:
+        raise _exam_error(note.note_code, [f"status is {note.status}; only PUBLISHED sets are imported"])
+    html = fetcher.get_text("/" + quote(note.offline_html_url, safe="/"))
+    return parse_exam_html(html, note)
