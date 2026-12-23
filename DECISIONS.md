@@ -439,3 +439,29 @@ bundles carry inline SVG, null answers and null explanations.** (F014)
   button; a change returns to the page the picker was opened from (Settings, F044), else Course home.
 - `PrivateData.wipe` clears every part even if one fails, then throws the first failure (the sign-out message D-028).
 
+
+**D-032 (2026-12-23) Question content renderer (F033).**
+- Our own small renderer (`core/widgets/rich_question.dart`) on dart-lang's `html` parser, not
+  `flutter_widget_from_html_core`: the subset is ours (`<tex>`, `<mathml>`, inline `<svg>`), every element needs our own
+  handling anyway, and the parser keeps SVG's case-sensitive attribute names (`viewBox`, `refX`). New packages:
+  `flutter_math_fork` 0.7.4, `flutter_svg` 2.6.0, `html` 0.15.8 (all listed in Technical_Requirements §3).
+- Inline maths: `Math.texBreak` parts as baseline-aligned WidgetSpans. A part wider than the line (64 parts of the demo
+  sets at Bangla 2.0 on a 360 dp phone, 3 at English 1.0; code review) is shrunk to fit, but never below its size at
+  text scale 1.0, then scrolls sideways with the hidden side faded under a chevron (`RenderFitOrScroll`: keeps the
+  baseline, which SingleChildScrollView doesn't report). In 534432 the options differ only at the end of the root, so
+  a scroll nobody can see would not do. Tables use fixed column widths
+  (≥ 120 dp, shared across the line, scrolling when wider): intrinsic widths would measure inline formulas, which
+  flutter_math_fork can't do ahead of layout (RenderLine has no dry baseline). A table with spans goes row by row.
+- `<mathml>` (latex_ok false) is linearised to readable text, never removed (the F015 content review: 534404's stem *is*
+  the formula). Every MathML token of the 6 demo fields is checked on screen.
+- **Markers**: the phone check showed Q534399 (pendulum acceleration) with its arrowheads missing, which is the answer.
+  flutter_svg ignores `<marker>`, so `expandSvgMarkers` places each one following SVG 1.1 §11.6 for what the demo needs
+  and a little more: orient auto/auto-start-reverse/angle, refX/refY, markerUnits with the line's inherited
+  stroke-width, a marker viewBox; line, polyline, polygon, path without arcs. A head takes its paint from the marker
+  and its ancestors (written on the group), not from around the shape. Not done: clipping to the marker viewport (no
+  demo marker reaches past it). What it can't place is said under the diagram. All 20 marker references in the demo
+  sets are placed; the content review matched them to a browser's pixels.
+- Text scale: Flutter scales a WidgetSpan's child by the text scale itself; maths and sub/superscripts inside text are
+  drawn at scale 1 (the phone check at 2.0 showed them 4× too big; a test now measures the on-screen ratio).
+- The question model (answer, held, bonus) is not F033's: F037 reads it with the grading mapping (D-029). F033 adds only
+  `RichField` (html + latex_ok).

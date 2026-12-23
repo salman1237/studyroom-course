@@ -489,7 +489,15 @@
       "depends_on": [
         "F007"
       ],
-      "state": "not_started"
+      "state": "passing",
+      "started_at": "2026-12-23T15:16:40",
+      "evidence": {
+        "verified_at": "2026-12-23T16:49:35",
+        "command": "cd apps/mobile && flutter test test/core/widgets/rich_question_test.dart",
+        "commit": "e5ed29e",
+        "dirty": true,
+        "full_check": true
+      }
     },
     {
       "id": "F034",

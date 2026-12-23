@@ -5,10 +5,51 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **D demo** (P0 complete). P1 (full app) is **locked** until the client approves the demo.
-- Features: 23 / 54 passing (P0 7, D 29, P1 18). Active: none. Blocked: none. **Phase P0 complete.**
+- Features: 24 / 54 passing (P0 7, D 29, P1 18). Active: none (F033 passing). Blocked: none. **Phase P0 complete.**
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
+0. F033 passing (D-032): `core/content/rich_field.dart` (`RichField` html + latex_ok), `core/widgets/
+   rich_question.dart` (our renderer on `html`: p/br/b/strong/i/em/u/span/sub/sup, lists, tables (fixed columns, spans
+   row by row), data-URI img, inline `<svg>`, `<tex>` inline via `texBreak` + baseline-keeping sideways scroll, display
+   `<tex display>` scrolling, `<mathml>` linearised with real scripts + note + `onMathFallback` once per field),
+   `core/content/svg_markers.dart` (flutter_svg draws no markers: placed as `<g>`; unplaceable → note). Packages
+   flutter_math_fork 0.7.4, flutter_svg 2.6.0, html 0.15.8. Strings: mathFallbackNote, diagramZoom, close,
+   diagramIncomplete, figureNotShown. Tests: `test/core/widgets/rich_question_test.dart` (52: all 1974 fields of the 4 bundles at EN
+   1.0 / BN 2.0 on 360×690, fallback exactly on the 6 latex_ok-false fields, every MathML token shown, 534404 reaction
+   order + Δ above the arrow, styles, scripts, lists, tables, images, long/unbreakable/display maths, all 37 golden
+   `.tex`, maths size ×2 at scale 2, diagrams light backing/240 dp/zoom/heads drawn/incomplete note) and
+   `test/core/content/svg_markers_test.dart` (8: the real Q534399 heads and transforms, all 20 demo references,
+   polyline mid/start-reverse, fixed orient/userSpaceOnUse/viewBox, path C/Q/T/relative/closed, shape transform,
+   unplaceable cases). 16 mutations: 15 caught after strengthening 3 tests; 1 equivalent (an arc returning no
+   vertices is refused by the empty-vertices check too).
+   device check: TMRV07P5G / Android 16: `integration_test/rich_question_test.dart` built as the app (tunnel, §9 step
+   4): all 329 questions rendered on the phone at EN 1.0 and BN 2.0 with no error, "All tests passed!"; held screens
+   screenshotted and looked at: 534404 fallback reaction readable (CH₃CONH₂ + Br₂ + 4KOH →^Δ …) with the note;
+   534399 diagrams on white in light and dark. **The first run showed its arrowheads missing** (flutter_svg has no
+   markers) → `svg_markers.dart`; re-run shows all 4 options' arrows. 534432 maths (roots, fractions, subscripts,
+   inline wrap) clean; 611213 `\text{ও}` renders; BN at 2.0: **the first run showed inline maths 4× too big**
+   (double text scaling) → fixed, re-run matches the words. No crash; normal demo build reinstalled, phone restored.
+   Content review PASS (all 20 arrowheads match a browser's placement and pixels; 1968 fields linearised
+   independently, 0 mismatches; every MathML token kept; answers untouched). Its should-fixes applied: mover/munder
+   now stacked (the Δ centred above the arrow, on the text baseline via `IgnoreBaseline`), single-letter `mi` italic
+   only for Latin/Greek (the Bangla ০ in 534480 stays upright); tests for both, 3 more mutations caught.
+   Code review FAIL, all fixed: (1) the sideways scroll's drawing was untested and (2) gave no sign of hidden content
+   (64 inline parts overflow at BN 2.0; 534432's options differ at the end) → `RenderFitOrScroll`: shrink to fit down
+   to the 1.0 size, then clip + fade + chevron on the hidden side, tests on the paint calls (clip, offset transform,
+   chevrons) and the shrink; (3) an image with whitespace in its base64 vanished → whitespace stripped, any figure that
+   can't be drawn (img, unparseable SVG) says "A figure in this question can't be shown." (`figureNotShown`). Also: all
+   14 demo SVGs asserted drawn (non-zero, no note), heads take the marker's paint and the line's inherited stroke
+   width, blocks inside sub/sup keep reading order, tests for display-maths scale, the 240 dp cap, table columns,
+   mspace. 16 more mutations (the reviewer's 8 survivors among them), all caught.
+   Phone re-check after the fixes (2026-12-23): all 329 questions again with no error; the Δ sits just above the
+   arrow (534404); 534432 options and 611226 at BN 2.0 wrap at operators and fit the width; normal demo build
+   reinstalled, stay-awake off, app locale reset, screenshots deleted.
+   Code re-review PASS (all 3 blockers fixed, each with a test that fails without it). Should-fixes applied: the fade
+   mask tested (a `ShaderMaskLayer` only while something is hidden; clear exactly on the hidden sides), the shrink floor
+   tested at scale 2.0 (scale 0.5, same on-screen width as at 1.0), a shrunk part's baseline, a latex_ok=false field
+   with no `<mathml>` gets the note; the reviewer's 5 surviving mutations now all caught. Display maths and tables
+   without the edge sign → Noticed (none in the demo).
 0. F031 passing (D-031): `/target` picker (university → unit → version only when both exist), `TargetController` +
    drift `preferences` table (schema v2, migration from v1), router sends a session without a target to the picker,
    sign-out wipes the choice (PrivateData clears every part, then throws the first failure), `Notice` moved to
@@ -183,6 +224,22 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 - Q-04 (study-room leaderboard timeframes and shape) before F043.
 
 ## Noticed (out of scope for the active feature)
+- F037 (from F033 review): the formula sideways-drag will compete with a horizontal question pager; the question-level
+  `svg` field (always null in the demo) is not drawn by RichQuestion, so F037 owns it; RichQuestion must not sit in
+  IntrinsicWidth/IntrinsicHeight (AlertDialog content). Hit-testing inside a scrolled formula isn't tested (nothing
+  in a formula is tappable).
+- Display maths and wide tables (F033 code re-review): they scroll in a plain `SingleChildScrollView`, without the
+  fade and chevron inline maths has (`RenderFitOrScroll`). The demo sets have 0 display `<tex>` and 0 tables, but the
+  importer emits `<tex display>` for `display="block"`: give them the same edge sign before such content ships (P1).
+- MathML fallback (F033 content review; none occur in the demo sets): `mathvariant="bold"` is ignored (vector
+  notation), `mfenced` uses only its first separator, `menclose` shows only its content (a strike would be lost),
+  accents (x̄, v⃗ as `mover`) stack but aren't drawn as accents. DU_A_2024-25 Q534409's formula has a baseline `2`
+  after `(NH₄)` (`<mo>)</mo><mn>2</mn>`), as published: report upstream (Q-13).
+- DU_A_2025-26 Q611208's stem starts with "।" (danda) where the source seems to mean the length symbol `l`
+  ("। দৈর্ঘ্য ও A প্রস্থচ্ছেদের…"); kept as published (Rule A1); report upstream (Q-13).
+- Screen readers: flutter_math_fork draws formulas without a spoken label; F037/F040 (exam, review) should give each
+  question a readable label (e.g. the formula source or a spoken form). F033 wires `onMathFallback`; no analytics
+  module exists yet to record `math_fallback{question_id}` (the exam screen passes the id when it does).
 - F035 Course home must handle a saved target that is no longer in the course list (a withdrawn course, or a demo
   target after the real catalogue changes): today it counts as chosen, with no tick in the picker (F031 review).
 - Progress tests (F021) import the attempts tests' fixtures under a file-level `noqa: F401, F811`; moving the shared
@@ -231,6 +288,8 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 - `content/catalog/subjects.json` labels and `content/catalog/demo_sets.json` course titles (drafted 2026-12-23).
 - `apps/mobile/lib/l10n/app_bn.arb` (F030): sign-in screen, validation and error messages, Try the demo, Demo badge,
   sign out confirmation (27 strings, keys `launchChecking` … `cancel`, `signInServerBusy`, `signOutIncomplete`).
+- `apps/mobile/lib/l10n/app_bn.arb` (F033): `mathFallbackNote` "সূত্রটি সরল আকারে দেখানো হয়েছে", `diagramZoom`
+  "চিত্র। বড় করে দেখতে ট্যাপ করুন।", `close` "বন্ধ করুন", `diagramIncomplete` "এই চিত্রের কিছু অংশ হয়তো দেখানো যাচ্ছে না।", `figureNotShown` "এই প্রশ্নের একটি চিত্র দেখানো যাচ্ছে না।".
 - `apps/mobile/lib/l10n/app_bn.arb` (F031): target picker (18 strings, keys `targetTitle` … `targetSaveFailed`,
   `tryAgain`, `targetChoiceSubtitle`). Check especially "{code} ইউনিট" with a Latin letter (A ইউনিট) vs ক/খ ইউনিট, and "ভার্সন".
 

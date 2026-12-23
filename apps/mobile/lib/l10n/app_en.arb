@@ -243,5 +243,25 @@
         "type": "String"
       }
     }
+  },
+  "mathFallbackNote": "Formula shown in simplified form",
+  "@mathFallbackNote": {
+    "description": "Under a question field whose formula could not be fully rendered (shown as readable text instead)."
+  },
+  "diagramZoom": "Diagram. Tap to enlarge.",
+  "@diagramZoom": {
+    "description": "Screen-reader label of a diagram or image in a question; tapping opens it full screen."
+  },
+  "close": "Close",
+  "@close": {
+    "description": "Close button tooltip."
+  },
+  "diagramIncomplete": "Part of this diagram may not be shown.",
+  "@diagramIncomplete": {
+    "description": "Under a diagram the app could not draw completely (e.g. an arrowhead it cannot place)."
+  },
+  "figureNotShown": "A figure in this question can't be shown.",
+  "@figureNotShown": {
+    "description": "In place of an image or diagram the app cannot draw."
   }
 }

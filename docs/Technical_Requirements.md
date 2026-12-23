@@ -40,7 +40,7 @@ a SKIP line when `flutter` isn't on PATH. The build VM must have Flutter, the An
 | Local DB (exam state, attempts queue, bundles) | `drift` (+ `drift_dev`, `build_runner`) |
 | Secure token storage | `flutter_secure_storage` |
 | Maths | `flutter_math_fork` |
-| HTML subset (bold, sub/sup, line breaks, tables) | `flutter_widget_from_html_core`, or a small custom renderer; decide in F034 |
+| HTML subset (bold, sub/sup, line breaks, tables) | our own renderer `core/widgets/rich_question.dart` on `html` (dart-lang's HTML5 parser) (D-032) |
 | SVG diagrams | `flutter_svg` |
 | l10n | `flutter_localizations`, `intl`, ARB files with `flutter gen-l10n` |
 | Tests | `flutter_test`, `integration_test`, `mocktail` |

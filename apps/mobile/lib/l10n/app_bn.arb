@@ -55,5 +55,10 @@
   "targetNone": "এখনো কোনো লক্ষ্য নেই।",
   "targetSaveFailed": "আপনার পছন্দ সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।",
   "tryAgain": "আবার চেষ্টা করুন",
-  "targetChoiceSubtitle": "{label} · {papers}"
+  "targetChoiceSubtitle": "{label} · {papers}",
+  "mathFallbackNote": "সূত্রটি সরল আকারে দেখানো হয়েছে",
+  "diagramZoom": "চিত্র। বড় করে দেখতে ট্যাপ করুন।",
+  "close": "বন্ধ করুন",
+  "diagramIncomplete": "এই চিত্রের কিছু অংশ হয়তো দেখানো যাচ্ছে না।",
+  "figureNotShown": "এই প্রশ্নের একটি চিত্র দেখানো যাচ্ছে না।"
 }

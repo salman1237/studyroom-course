@@ -67,11 +67,23 @@ Bottom navigation: **Home · Papers · Practice · Progress**. Exam, result and 
 
 ## 6. RichQuestion (stems, options, explanations)
 - Input: the bundle's cleaned HTML subset with `<tex>` maths (Content_Pipeline §3).
-- Render text runs and `<tex>` with `flutter_math_fork` (inline and display). Wrap long maths in a horizontal scroll;
-  never clip.
-- `latex_ok: false` fields: show the raw text with maths removed plus a small "Formula shown in simplified form" note,
-  and record a non-PII `math_fallback{question_id}` event. **Never** a web view inside lists.
-- `svg`: render with `flutter_svg`, max height 240 dp, tap to zoom.
+- Render text runs and `<tex>` with `flutter_math_fork` (inline and display). Inline formulas break at relations and
+  operators like text (`texBreak`). A part wider than the line is first shrunk to fit, never below its size at text
+  scale 1.0; what still doesn't fit scrolls sideways, with the hidden side faded under a chevron. Display maths
+  and wide tables scroll sideways too, but without the fade and chevron yet (none occur in the demo sets; logged
+  in PROGRESS "Noticed"). Inline content never clips without showing there is more.
+- Never put a RichQuestion with maths inside `IntrinsicWidth`/`IntrinsicHeight` (an `AlertDialog`'s content uses
+  `IntrinsicWidth`): flutter_math_fork has no dry layout and throws there.
+  Inside text, maths and sub/superscripts are drawn at scale 1: Flutter scales a WidgetSpan's child by the text scale.
+- `latex_ok: false` fields (`<mathml>`): never drop the formula. Show it as readable text (tokens as written, real
+  sub/superscripts, `(a)/(b)`, `√(…)`, an over-script such as the Δ on a reaction arrow as a superscript) plus a small
+  "Formula shown in simplified form" note, and record a non-PII `math_fallback{question_id}` event (`onMathFallback`).
+  **Never** a web view inside lists.
+- `svg`: render with `flutter_svg` on a white backing (the source draws in fixed dark colours), max height 240 dp, tap
+  to zoom. flutter_svg draws no `<marker>`: `core/content/svg_markers.dart` places each marker as a plain `<g>` first;
+  a marker it can't place (an arc, an unknown id) shows "Part of this diagram may not be shown." under the diagram.
+- An image (data URIs only, whitespace in the base64 allowed) or an SVG that can't be drawn shows "A figure in this
+  question can't be shown.", never an empty space.
 - Test with golden fixtures from `content/bundles/` covering Bangla, English, maths, tables and SVG.
 
 ## 7. Testing
