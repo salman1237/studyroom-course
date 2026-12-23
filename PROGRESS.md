@@ -5,11 +5,15 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **D demo** (P0 complete). P1 (full app) is **locked** until the client approves the demo.
-- Features: 13 / 54 passing (P0 7, D 29, P1 18). Active: none (F015 done; next from `feature.py next`). Blocked: none. **Phase P0 complete.**
+- Features: 14 / 54 passing (P0 7, D 29, P1 18). Active: none (F016 done; next from `feature.py next`). Blocked: none. **Phase P0 complete.**
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
-1. F015 built (`run.py`, `store.py`, `demo.py`, `import` subcommand, migration `0002`, D-021); 26 tests. Real run:
+1. F016 built (`app/clients/campus365/`, D-022): 93 respx tests (200/401/403/timeout/network/5xx/408/429/unknown
+   shape, no tokens in logs or exception chains). Review round 1 FAILED (guessed `xp`/`points` leaderboard names);
+   fixed: only documented names. Re-review PASSED. **F016 done.** Shapes stay assumed until Q-01a/Q-04. For F017:
+   reject a missing/empty bearer with `auth_required` before calling the client.
+2. F015 built (`run.py`, `store.py`, `demo.py`, `import` subcommand, migration `0002`, D-021); 26 tests. Real run:
    4/4 demo sets imported into the dev DB and written to `content/bundles/` (synced to the app); a re-run is
    `unchanged` with byte-identical bundles. Content review PASSED (329/329 questions vs source and DB). Code review
    FAILED (errors mis-reported as "no database"; university row rewritten on every run; importer change could
@@ -51,6 +55,9 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 - Q-04 (study-room leaderboard timeframes and shape) before F043.
 
 ## Noticed (out of scope for the active feature)
+- Rule I4 and the `campus365-call` skill (step 5) say "401 → refresh once → retry once" with no app/backend split.
+  D-022 keeps that flow in the app only (course-service must not refresh the app's token). Human: please clarify I4
+  and the skill (protected files) so a later agent doesn't "fix" the backend.
 - MathML (F013 follow-up): DU_A_2024-25 Q534404/534409 use `<math class="wrs_chemistry">` (5 formulas, all fall back to
   `<mathml>` only because `class` is not allowed on `<math>`). Their single-letter symbols already carry
   `mathvariant="normal"` (content review), so allowing and ignoring that class would convert them unchanged: add a

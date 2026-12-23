@@ -207,3 +207,24 @@ bundles carry inline SVG, null answers and null explanations.** (F014)
   allows no `class` on `<math>`; the content review found every single-letter symbol in them already marked
   `mathvariant="normal"`, so converting them with the class ignored would not change how they look (F013 follow-up in
   PROGRESS). Plus 3 Bangla-word fallbacks. Content review PASSED all 329 questions against the sources and the DB.
+
+**D-022 (2026-12-23) Campus365 backend client: async httpx, typed errors, no server-side refresh (F016).**
+- `app/clients/campus365/` is the only place course-service calls Campus365 (Rule I1). Every path it uses is checked
+  against the spec snapshot by a test. Phase D calls are read-only (login, refresh, me, logout, study-room leaderboard,
+  health; Rule I3).
+- *No refresh in course-service.* The skill's "401 → refresh once → retry once" is the app's flow (it owns the
+  session). course-service only receives a token per request; a server-side refresh would mint a token the app never
+  gets, and with a "sliding session" might end the app's own. So the backend maps 401/403 to `Campus365Unauthorized`
+  and never retries; `refresh()` exists for the app-side flow's contract and tests.
+- *Defensive parsing* of the `any` responses: the Q-01a token lookup (its documented default), and for the
+  leaderboard only the names of the documented global `LeaderboardResponse`/`LeaderboardEntry` (`entries`, `rank`,
+  `display_name`/`username`, `total_points`). The first draft also accepted `xp`/`points` and list/`data` layouts and
+  edited Q-04 to match; the review rejected that as inventing fields (a lifetime `xp` would show as a weekly score),
+  so they were removed and asked as a question in Q-04. Anything else raises `Campus365ShapeError` without the
+  payload. Fixtures marked `*.assumed.json` are not confirmed shapes.
+- Login input outside `UserLoginModel`'s limits is refused before sending; only 400/401/403/422 mean
+  `Campus365InvalidCredentials` (never retried); 408/429/5xx are unavailable and other 4xx are request errors, so an
+  outage or a wrong base URL never says "wrong password". Errors are raised outside `except` blocks, so none chains to
+  the httpx error that holds the bearer header; a non-ASCII token is refused as unauthorized before sending. Redirects are not followed, so the
+  bearer token never goes to another host. Exception names follow the skill (`Campus365Unavailable`, …), with a
+  ruff N818 exception.

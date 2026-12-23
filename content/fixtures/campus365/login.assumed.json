@@ -1,0 +1,5 @@
+{
+  "$assumed": "Shape NOT confirmed (Q-01a): the spec types the login response as any. Replace with a redacted real response once a human confirms it (Campus365_Integration §6).",
+  "access_token": "test-token",
+  "token_type": "bearer"
+}

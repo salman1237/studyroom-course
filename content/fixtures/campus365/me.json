@@ -1,0 +1,16 @@
+{
+  "uid": "00000000-0000-4000-8000-000000000001",
+  "username": "test_student",
+  "first_name": "Test",
+  "last_name": "Student",
+  "email": "test@example.com",
+  "phone": null,
+  "address": null,
+  "dob": null,
+  "role": "student",
+  "is_verified": true,
+  "is_active": true,
+  "has_password": true,
+  "timezone": "Asia/Dhaka",
+  "profile_picture": null
+}

@@ -36,6 +36,29 @@
 | Wallet | `GET /api/v1/wallet/balance` | show the Campus Credits balance (Q-03) |
 | Social sign-in | `/api/v1/auth/social/login/{provider}` | web redirect flow; mobile support unknown (Q-05) |
 
+## 2a. The backend client (`apps/backend/app/clients/campus365/`, F016)
+- `Campus365Client` (httpx, async): `login`, `refresh`, `me`, `logout`, `study_room_leaderboard`, `health`. Base URL
+  `C365_API_BASE` (https required when `APP_ENV` is staging/production), timeout `C365_TIMEOUT_SECONDS`, redirects
+  not followed (they would carry the `Authorization` header).
+- Errors: `Campus365Unavailable` (timeout, network error, 408, 429, 5xx), `Campus365Unauthorized` (401/403, or a token
+  that can't be sent as a header), `Campus365InvalidCredentials` (login 400/401/403/422, or email/password outside
+  `UserLoginModel` limits: never sent, never retried), `Campus365RequestError` (other 4xx, e.g. a 404 from a wrong
+  base URL, or an unknown leaderboard timeframe), `Campus365ShapeError` (2xx without what we need). Messages carry the
+  endpoint name and status only, never a token or a body, and no error chains (`__cause__`/`__context__`) to the httpx
+  exception, whose request holds the `Authorization` header.
+- Parsing of `any` responses (defaults until §6 is filled in): token = `access_token`, then `token`, then
+  `data.access_token` (Q-01a; also for refresh). Leaderboard (Q-04): only the documented global
+  `LeaderboardResponse` layout, an object with `entries`, each with `rank` (int), `display_name` or `username`, and
+  `total_points` (int); `current_user_entry` and `total_participants` optional. No other name or layout is guessed:
+  a lifetime score shown as a weekly one would mislead students, so anything else is "Not available". `me` keeps
+  `uid` (canonical UUID) and `username` only.
+- `login` and `refresh` have no caller in course-service yet (the app signs in with its own dio client); they exist
+  because F016 names them and for a P1 smoke script.
+- `logout` treats 401/403 as success (the session is already over).
+- course-service never refreshes a token itself: the token belongs to the app, and a server-side refresh would mint a
+  token the app never receives (and might end the app's session). Refresh-once-then-sign-out is the app's job (§5).
+- Logging: one `c365_call` event per request (endpoint name, status or outcome, duration). No URL query, token or body.
+
 ## 3. How course-service validates a token
 1. Read `Authorization: Bearer <t>`. Missing → 401 `auth_required`.
 2. Look up `sha256(t)` in the in-process TTL cache (`C365_ME_CACHE_SECONDS`, default 60). Hit → use the cached `uid`.
