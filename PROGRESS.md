@@ -5,16 +5,15 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **P0 setup** (then **D demo**). P1 (full app) is **locked** until the client approves the demo.
-- Features: 2 / 54 passing (P0 7, D 29, P1 18). Active: none.
+- Features: 3 / 54 passing (P0 7, D 29, P1 18). Active: none.
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
-1. F003 compose (postgres 16 on 5433 + course-service on 8100, `/health/ready`). Docker works in this session only via
-   `sg docker -c "..."` until the next login. Run course-service with `uvicorn --factory app.main:create_app`.
-2. F004 DB + Alembic, then F006 contract export + CI.
-3. F005 mobile skeleton (Flutter 3.50.3 here): pin the version, then the physical-phone check (Testing_Standards §9),
+1. F004 DB + Alembic on top of `app/core/db.py` (D-015), then F006 contract export + CI. Docker: `sg docker -c "..."`
+   until the next login; the stack is up (`docker compose -f infra/docker-compose.yml ps`).
+2. F005 mobile skeleton (Flutter 3.50.3 here): pin the version, then the physical-phone check (Testing_Standards §9),
    then F007 asset sync.
-4. Importer chain F010 → F015 (uses `content/fixtures/publications/`), then F015's real demo import.
+3. Importer chain F010 → F015 (uses `content/fixtures/publications/`), then F015's real demo import.
 
 ## Blocked
 - none
@@ -27,6 +26,9 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 ## Noticed (out of scope for the active feature)
 - Starlette's TestClient warns that `httpx` is deprecated for it and asks for `httpx2` (not in Technical_Requirements §2;
   needs the human's OK per G6 before switching).
+- `verify.sh check` now needs Postgres on 5433 (backend tests use the real DB, Testing_Standards §1), so
+  `bash init.sh --no-infra` ends NOT READY unless the DB already runs; the `--no-infra` help doesn't say so. init.sh
+  also runs `compose up --wait` without `--build` (stale course-service image after code changes). Seen in F003 review.
 - `scripts/verify.sh e2e` runs `flutter test integration_test` without `-d`; with the Linux desktop and Chrome targets
   also listed, Flutter will refuse or pick the wrong device. It should take the phone's id (D-013).
 
@@ -42,6 +44,12 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   `~/.local/bin` (not on PATH) and the docker group is not active (`permission denied` on the socket).
 
 ## Log
+### 2026-12-23 — F003 passing
+- `infra/docker-compose.yml` (postgres:16.16 on 127.0.0.1:5433, course-service on 127.0.0.1:8100, healthchecks),
+  `apps/backend/Dockerfile` (non-root, `uv sync --locked`), `GET /api/v1/health/ready` (200 / 503 `db_unavailable`).
+- Evidence: `verify.sh smoke` PASS; manual: postgres stopped → 503, `/health` 200, restart → 200; 27 backend tests.
+  Reviewer: PASS; its should-fixes applied (readiness worst case < 5 s + hang test, `pg_isready -h`, pinned tags).
+
 ### 2026-12-23 — F002 passing
 - course-service skeleton in `apps/backend`: app factory (`uvicorn --factory app.main:create_app`), pydantic-settings,
   structlog with PII redaction for structlog *and* stdlib/uvicorn loggers, one error envelope, `GET /api/v1/health`.

@@ -1,0 +1,48 @@
+# Local stack (F003): postgres 16 on host 5433 and course-service on host 8100 (DECISIONS D-008).
+# Ports bind to 127.0.0.1 only. Values default to the local-dev ones in .env.example; nothing here is a real secret.
+#   docker compose -f infra/docker-compose.yml up -d --build --wait
+name: studyroom-course
+
+services:
+  postgres:
+    image: postgres:16.16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-course}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-course}
+      POSTGRES_DB: ${POSTGRES_DB:-course}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      start_period: 5s
+
+  course-service:
+    build: ../apps/backend
+    environment:
+      APP_ENV: local
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-course}:${POSTGRES_PASSWORD:-course}@postgres:5432/${POSTGRES_DB:-course}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    ports:
+      - "127.0.0.1:8100:8100"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8100/api/v1/health/ready', timeout=3).status == 200 else 1)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+      start_interval: 1s
+
+volumes:
+  pgdata:

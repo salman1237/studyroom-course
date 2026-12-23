@@ -64,3 +64,8 @@ as `loc`/`type`, input-derived keys masked). uvicorn's access log is disabled; t
 template. Run with `uvicorn --factory app.main:create_app`; startup re-applies logging so uvicorn's `dictConfig` can't
 undo it. *Why:* the reviewer reproduced leaks of input values through exception text and uvicorn's plain traceback.
 *Revisit if:* a log shipper with its own scrubbing is adopted (keep this anyway).
+
+**D-015 (2026-12-23) DB session plumbing lives in `app/core/db.py` since F003.** `/health/ready` needed a session to
+keep api → service → repo, so `create_engine`, `create_sessionmaker`, `get_session` and `SessionDep` exist already.
+F004 builds on them (models, Alembic, test fixtures) and must not add a second session factory. Image tags are pinned to
+exact versions (`postgres:16.16`, `python:3.12.16-slim`, `uv:0.14.0`) and the image syncs with `uv sync --locked`.

@@ -8,7 +8,7 @@ from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _BACKEND_DIR = Path(__file__).resolve().parents[2]
-_REPO_ROOT = _BACKEND_DIR.parents[1]
+_REPO_ROOT = _BACKEND_DIR.parent.parent  # in the container (/srv) this is `/`, which has no dotenv file
 LOCAL_DATABASE_URL = "postgresql+asyncpg://course:course@localhost:5433/course"
 
 
