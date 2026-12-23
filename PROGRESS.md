@@ -5,10 +5,21 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **D demo** (P0 complete). P1 (full app) is **locked** until the client approves the demo.
-- Features: 19 / 54 passing (P0 7, D 29, P1 18). Active: none (next: `feature.py next`). Blocked: F030 (Q-01a). **Phase P0 complete.**
+- Features: 19 / 54 passing (P0 7, D 29, P1 18). Active: F034 (built, in review). Blocked: F030 (Q-01a). **Phase P0 complete.**
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
+0. F034 passing (D-029): `lib/domain/exact.dart`, `grading.dart`, `readiness.dart`. 40 tests in
+   `test/domain/grading_test.dart` (all 12 grading + 4 readiness golden cases, subject order, outcomes and count
+   identity, -0.00, held-only subject, every refusal the Python engine has on plain ASCII decimals, OTHER_RULES / OTHER_READINESS with the
+   Python test's numbers, exact half-up where a double would fail, the 4 real demo bundles). Cross-check Python vs
+   Dart on 10,000 random inputs: 0 differences. 12 mutations caught (1 control equivalent).
+   device check: TMRV07P5G / Android 16 (BS88823AA14C0601334): main build installed and started, no crash; the engine
+   has no screen yet (it runs on the phone from F037/F045's integration_test).
+   Content review PASS (132 answer sheets on the 4 real papers, Dart = Python). Code review PASS (32,000-case parity
+   with random rules, 0 differences outside the decimal-string class in D-029; 37/43 mutations caught). Its
+   should-fixes applied: extra precedence entry, `format` guard, `grade([])`, the Python percent table, readiness
+   0.5 → 1, refused strings `5.` `1E-1` `1_0` `১`; both surviving mutations now caught. Carry-over to F037 in D-029.
 0. F021 built (`app/modules/progress/`, D-027, Q-15 ASSUMED): 12 tests through real POSTs on the imported DU_B paper
    (new student → null readiness; two mocks → counts, best/last, A, C, minutes, readiness = engine; last-3 rule;
    held/blank not answers; coverage once per question and across releases; practice not a mock, capped 180 min;

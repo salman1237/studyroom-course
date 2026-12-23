@@ -337,3 +337,23 @@ bundles carry inline SVG, null answers and null explanations.** (F014)
 - Coverage counts each (set, question) once. Bonus questions without a key (Q-14) are in the denominator for now.
 - Minutes count attempts submitted in [now − 7 days, now]: a phone clock set ahead adds nothing. "Last" mock still
   follows the stored `submitted_at`.
+
+**D-029 (2026-12-23) Dart grading and readiness engines (F034).**
+- `lib/domain/grading.dart` and `readiness.dart` mirror `app/domain/grading.py` and `readiness.py` line for line: the
+  same precedence, counts, refusals (unknown rule keys, schema, precedence, rounding, non-string decimals, places
+  0–6, values more precise than `mark_decimals`, negative marking < 0 or too precise, duplicate ids, missing keys on a
+  scorable question, unknown answers, choices outside A–D) and outputs (`toJson()` = the golden `expected` shape).
+- Exact arithmetic with our own `Exact` (BigInt fraction, `lib/domain/exact.dart`), no dependency and no double: a
+  value comes only from a plain decimal **string** (`Exact.tryParse`); a JSON number from a bundle is passed as its
+  text (`'${bundle['negative_marking']}'`), never its binary value. Half-up is floor(x·10^p + ½), as in Python.
+- Evidence beyond the 12 + 4 golden cases: a one-off cross-check of 5,000 random papers and 5,000 random readiness
+  inputs, Python vs Dart, gave 0 differences (marks, percents, counts, subjects, outcomes, readiness).
+- The engines are pure Dart (no Flutter import) and take their rules from the synced `assets/grading/rules.json`;
+  today only the tests read that file, and the app's loader comes with the first feature that grades (F037).
+- Accepted decimal strings are not quite the same set: Dart accepts only plain ASCII decimals (`-?\d+(\.\d+)?`, a
+  leading `+` allowed). Strings only Python's `Decimal` accepts (`.5`, `5.`, `1E-1`, `1_0`, ` 1`, Bangla digits) are
+  refused in Dart, never mis-read. rules.json and the bundles hold plain decimals only. Code review added a
+  32,000-case parity run with random rule values: 0 differences outside that class.
+- Carry-over to the feature that first grades a bundle on the phone (F037): `bonus = bonus_reason != null` and the
+  negative marking from the JSON value's text, as in the test; answers from JSON must reach `grade` as `String?` with
+  a `GradingError` (not a `TypeError`) for anything else.

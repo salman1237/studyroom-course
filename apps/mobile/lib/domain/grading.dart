@@ -1,0 +1,303 @@
+/// Mock grading (docs/Exam_Engine_Spec.md §2): the same rules, refusals and outputs as course-service's
+/// `app/domain/grading.py`. Both pass `assets/grading/golden_cases.json` (a synced copy of `content/grading/`).
+/// Course-service's result is the source of truth; this one shows the result offline.
+///
+/// Per question, first match wins (rules `precedence`): held → not scored (held wins over bonus); bonus → `bonus_mark`
+/// whatever the choice; blank → `blank_mark`; right → `mark_per_correct`; wrong → -negative marking (from the bundle).
+/// Counts: right/wrong/blank by the student's choice for every non-held question (a bonus question too, and also in
+/// `bonus`), held separately, so right + wrong + blank + held == number of questions.
+///
+/// Arithmetic is exact ([Exact]): marks are sums of values with at most `mark_decimals` places (anything more precise
+/// is refused), so a mark is never rounded; percent is clamped at `percent_floor`, then rounded half-up.
+library;
+
+import 'exact.dart';
+
+const gradingSchema = 'studyroom.grading/1';
+const _choices = {'A', 'B', 'C', 'D'};
+const _precedence = ['held', 'bonus', 'blank', 'right', 'wrong'];
+const _ruleKeys = {
+  'schema', r'$note', 'mark_per_correct', 'bonus_mark', 'blank_mark', 'negative_marking', 'precedence', //
+  'mark_decimals', 'percent_decimals', 'rounding', 'percent_floor', 'readiness',
+};
+
+/// The input can't be graded as given (unknown question, bad choice, missing answer key, bad rules).
+final class GradingError implements Exception {
+  const GradingError(this.message);
+
+  final String message;
+
+  @override
+  String toString() => 'GradingError: $message';
+}
+
+/// A decimal string from rules.json (decimals are strings there: no float drift).
+Exact parseDecimal(Object? value, String what) {
+  if (value is! String) throw GradingError('$what must be a decimal string, got $value');
+  return Exact.tryParse(value) ?? (throw GradingError('$what is not a decimal: $value'));
+}
+
+int _places(Object? value, String what) {
+  if (value is! int || value < 0 || value > 6) throw GradingError('$what must be an integer 0-6, got $value');
+  return value;
+}
+
+final class GradingRules {
+  const GradingRules._({
+    required this.markPerCorrect,
+    required this.bonusMark,
+    required this.blankMark,
+    required this.markDecimals,
+    required this.percentDecimals,
+    required this.percentFloor,
+  });
+
+  /// Parse rules.json. Anything this engine does not implement is refused, never ignored: a rule change must reach the
+  /// code through the grading-rules skill.
+  factory GradingRules.fromJson(Map<String, Object?> data) {
+    final unknown = data.keys.where((k) => !_ruleKeys.contains(k)).toList()..sort();
+    if (unknown.isNotEmpty) throw GradingError('rules has keys this engine does not implement: $unknown');
+    if (data['schema'] != gradingSchema) {
+      throw GradingError('rules schema must be $gradingSchema, got ${data['schema']}');
+    }
+    final precedence = data['precedence'];
+    if (precedence is! List ||
+        precedence.length != _precedence.length ||
+        !Iterable<int>.generate(_precedence.length).every((i) => precedence[i] == _precedence[i])) {
+      throw GradingError('rules precedence must be $_precedence, got $precedence');
+    }
+    if (data['rounding'] != 'half_up') throw GradingError("rules rounding must be 'half_up', got ${data['rounding']}");
+    if (data['negative_marking'] != 'from_bundle') {
+      throw GradingError("rules negative_marking must be 'from_bundle', got ${data['negative_marking']}");
+    }
+    final percentFloor = parseDecimal(data['percent_floor'], 'percent_floor');
+    if (percentFloor.isNegative) throw GradingError('percent_floor must be >= 0, got $percentFloor');
+    final rules = GradingRules._(
+      markPerCorrect: parseDecimal(data['mark_per_correct'], 'mark_per_correct'),
+      bonusMark: parseDecimal(data['bonus_mark'], 'bonus_mark'),
+      blankMark: parseDecimal(data['blank_mark'], 'blank_mark'),
+      markDecimals: _places(data['mark_decimals'], 'mark_decimals'),
+      percentDecimals: _places(data['percent_decimals'], 'percent_decimals'),
+      percentFloor: percentFloor,
+    );
+    for (final (name, value) in [
+      ('mark_per_correct', rules.markPerCorrect),
+      ('bonus_mark', rules.bonusMark),
+      ('blank_mark', rules.blankMark),
+    ]) {
+      if (!rules.fits(value)) throw GradingError('$name has more decimal places than mark_decimals');
+    }
+    return rules;
+  }
+
+  final Exact markPerCorrect;
+  final Exact bonusMark;
+  final Exact blankMark;
+  final int markDecimals;
+  final int percentDecimals;
+  final Exact percentFloor;
+
+  /// True when [value] has at most `mark_decimals` places, so every mark is exact at the reported precision.
+  bool fits(Exact value) => value.fits(markDecimals);
+}
+
+/// What grading needs from a bundle question. `answer` may be null only for a held or bonus question (D-018).
+final class GradedQuestion {
+  const GradedQuestion({
+    required this.id,
+    required this.subject,
+    required this.answer,
+    required this.held,
+    required this.bonus,
+  });
+
+  final String id;
+  final String subject;
+  final String? answer;
+  final bool held;
+  final bool bonus;
+}
+
+enum Outcome { held, right, wrong, blank }
+
+final class Counts {
+  const Counts({this.right = 0, this.wrong = 0, this.blank = 0, this.bonus = 0, this.held = 0});
+
+  final int right;
+  final int wrong;
+  final int blank;
+  final int bonus;
+  final int held;
+
+  Map<String, int> toJson() => {'right': right, 'wrong': wrong, 'blank': blank, 'bonus': bonus, 'held': held};
+}
+
+final class SubjectResult {
+  const SubjectResult({
+    required this.mark,
+    required this.markText,
+    required this.percentText,
+    required this.scoredTotal,
+    required this.right,
+    required this.wrong,
+    required this.blank,
+  });
+
+  final Exact mark;
+  final String markText;
+  final String percentText;
+  final int scoredTotal;
+  final int right;
+  final int wrong;
+  final int blank;
+
+  Map<String, Object> toJson() => {
+    'mark': markText,
+    'percent': percentText,
+    'right': right,
+    'wrong': wrong,
+    'blank': blank,
+  };
+}
+
+final class GradeResult {
+  const GradeResult({
+    required this.mark,
+    required this.markText,
+    required this.percentText,
+    required this.scoredTotal,
+    required this.counts,
+    required this.bySubject,
+    required this.outcomes,
+  });
+
+  final Exact mark; // exact; markText is the reported string
+  final String markText;
+  final String percentText;
+  final int scoredTotal;
+  final Counts counts;
+  final Map<String, SubjectResult> bySubject; // in order of first appearance
+  final Map<String, Outcome> outcomes; // per question id, for review and coverage
+
+  /// The golden-case shape (`expected` in golden_cases.json).
+  Map<String, Object> toJson() => {
+    'mark': markText,
+    'percent': percentText,
+    'scored_total': scoredTotal,
+    'counts': counts.toJson(),
+    'by_subject': {for (final entry in bySubject.entries) entry.key: entry.value.toJson()},
+  };
+}
+
+String _percent(Exact mark, int scored, GradingRules rules) {
+  if (scored == 0) return Exact.zero.format(rules.percentDecimals); // every question held: no division (G07)
+  var exact = mark * Exact.hundred / Exact.integer(scored);
+  if (exact < rules.percentFloor) exact = rules.percentFloor;
+  return exact.halfUp(rules.percentDecimals).format(rules.percentDecimals);
+}
+
+void _check(List<GradedQuestion> questions, Map<String, String?> answers, Exact negativeMarking, GradingRules rules) {
+  if (negativeMarking.isNegative) throw GradingError('negative_marking must be >= 0, got $negativeMarking');
+  if (!rules.fits(negativeMarking)) {
+    // build it with Exact.tryParse from the bundle value's text, never from a double's binary value
+    throw GradingError('negative_marking $negativeMarking has more than ${rules.markDecimals} decimal places');
+  }
+  final ids = <String>{};
+  for (final q in questions) {
+    if (!ids.add(q.id)) throw GradingError('question ${q.id} appears twice');
+    if (q.answer == null && !(q.held || q.bonus)) {
+      throw GradingError('question ${q.id} has no answer key and is neither held nor bonus');
+    }
+    if (q.answer != null && !_choices.contains(q.answer)) {
+      throw GradingError('question ${q.id} has answer key ${q.answer}, not one of A-D');
+    }
+  }
+  for (final MapEntry(key: qid, value: choice) in answers.entries) {
+    if (!ids.contains(qid)) throw GradingError('answer for unknown question $qid');
+    if (choice != null && !_choices.contains(choice)) {
+      throw GradingError('answer $choice for $qid is not one of A-D or null');
+    }
+  }
+}
+
+/// Grade one mock. A question missing from [answers] is blank. Throws [GradingError] on input it cannot grade.
+GradeResult grade(
+  List<GradedQuestion> questions,
+  Map<String, String?> answers,
+  Exact negativeMarking,
+  GradingRules rules,
+) {
+  _check(questions, answers, negativeMarking, rules);
+  var total = Exact.zero;
+  var right = 0, wrong = 0, blank = 0, bonus = 0, held = 0;
+  final subjects = <String, _SubjectTally>{};
+  final outcomes = <String, Outcome>{};
+  for (final q in questions) {
+    final s = subjects.putIfAbsent(q.subject, _SubjectTally.new);
+    if (q.held) {
+      held++; // held wins over bonus: never scored, not in scored_total
+      outcomes[q.id] = Outcome.held;
+      continue;
+    }
+    final choice = answers[q.id];
+    final outcome = choice == null ? Outcome.blank : (choice == q.answer ? Outcome.right : Outcome.wrong);
+    final Exact mark;
+    if (q.bonus) {
+      bonus++;
+      mark = rules.bonusMark;
+    } else {
+      mark = switch (outcome) {
+        Outcome.blank => rules.blankMark,
+        Outcome.right => rules.markPerCorrect,
+        Outcome.wrong => -negativeMarking,
+        Outcome.held => throw StateError('unreachable'),
+      };
+    }
+    switch (outcome) {
+      case Outcome.right:
+        right++;
+        s.right++;
+      case Outcome.wrong:
+        wrong++;
+        s.wrong++;
+      case Outcome.blank:
+        blank++;
+        s.blank++;
+      case Outcome.held:
+        throw StateError('unreachable');
+    }
+    outcomes[q.id] = outcome;
+    total += mark;
+    s.mark += mark;
+    s.scored++;
+  }
+  final scored = subjects.values.fold(0, (sum, s) => sum + s.scored);
+  return GradeResult(
+    mark: total,
+    markText: total.format(rules.markDecimals),
+    percentText: _percent(total, scored, rules),
+    scoredTotal: scored,
+    counts: Counts(right: right, wrong: wrong, blank: blank, bonus: bonus, held: held),
+    bySubject: {
+      for (final MapEntry(key: name, value: s) in subjects.entries)
+        name: SubjectResult(
+          mark: s.mark,
+          markText: s.mark.format(rules.markDecimals),
+          percentText: _percent(s.mark, s.scored, rules),
+          scoredTotal: s.scored,
+          right: s.right,
+          wrong: s.wrong,
+          blank: s.blank,
+        ),
+    },
+    outcomes: outcomes,
+  );
+}
+
+class _SubjectTally {
+  Exact mark = Exact.zero;
+  int scored = 0;
+  int right = 0;
+  int wrong = 0;
+  int blank = 0;
+}
