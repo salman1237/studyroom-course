@@ -56,3 +56,11 @@ changes `apps/mobile` is installed (debug APK) on the physical Android phone con
 (`docs/Testing_Standards.md` §9). No phone → the feature is blocked, never verified without the check. *Why:* fakes and
 emulators miss real-device bugs, and students use real phones. *Revisit if:* the human drops the requirement or a device
 farm replaces it.
+
+**D-014 (2026-12-23) Logs: one redacting chain, no exception messages.** course-service routes structlog and stdlib
+logging (root, uvicorn, libraries) through the same processors: credential/PII keys redacted, e-mails and bearer tokens
+masked in every string, exceptions rendered as type names + frames only (never `str(exc)` or locals; pydantic errors
+as `loc`/`type`, input-derived keys masked). uvicorn's access log is disabled; the app logs `http_request` with the route
+template. Run with `uvicorn --factory app.main:create_app`; startup re-applies logging so uvicorn's `dictConfig` can't
+undo it. *Why:* the reviewer reproduced leaks of input values through exception text and uvicorn's plain traceback.
+*Revisit if:* a log shipper with its own scrubbing is adopted (keep this anyway).

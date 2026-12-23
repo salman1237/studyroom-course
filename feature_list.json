@@ -41,7 +41,15 @@
       "depends_on": [
         "F001"
       ],
-      "state": "not_started"
+      "state": "passing",
+      "started_at": "2026-12-23T07:14:29",
+      "evidence": {
+        "verified_at": "2026-12-23T07:27:14",
+        "command": "cd apps/backend && uv run pytest tests/test_health.py -q && uv run mypy --strict app && uv run ruff check .",
+        "commit": "81b7763",
+        "dirty": true,
+        "full_check": true
+      }
     },
     {
       "id": "F003",

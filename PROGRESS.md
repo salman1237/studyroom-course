@@ -5,12 +5,15 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **P0 setup** (then **D demo**). P1 (full app) is **locked** until the client approves the demo.
-- Features: 1 / 54 passing (P0 7, D 29, P1 18). Active: none.
+- Features: 2 / 54 passing (P0 7, D 29, P1 18). Active: none.
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
-1. F002 backend skeleton (FastAPI, uv, ruff, mypy, pytest), then F003 compose, F004 DB + Alembic.
-3. On the build VM (Flutter installed): F005 mobile skeleton, pin the Flutter version, then F007 asset sync.
+1. F003 compose (postgres 16 on 5433 + course-service on 8100, `/health/ready`). Docker works in this session only via
+   `sg docker -c "..."` until the next login. Run course-service with `uvicorn --factory app.main:create_app`.
+2. F004 DB + Alembic, then F006 contract export + CI.
+3. F005 mobile skeleton (Flutter 3.50.3 here): pin the version, then the physical-phone check (Testing_Standards §9),
+   then F007 asset sync.
 4. Importer chain F010 → F015 (uses `content/fixtures/publications/`), then F015's real demo import.
 
 ## Blocked
@@ -22,6 +25,8 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 - Q-04 (study-room leaderboard timeframes and shape) before F043.
 
 ## Noticed (out of scope for the active feature)
+- Starlette's TestClient warns that `httpx` is deprecated for it and asks for `httpx2` (not in Technical_Requirements §2;
+  needs the human's OK per G6 before switching).
 - `scripts/verify.sh e2e` runs `flutter test integration_test` without `-d`; with the Linux desktop and Chrome targets
   also listed, Flutter will refuse or pick the wrong device. It should take the phone's id (D-013).
 
@@ -37,6 +42,12 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   `~/.local/bin` (not on PATH) and the docker group is not active (`permission denied` on the socket).
 
 ## Log
+### 2026-12-23 — F002 passing
+- course-service skeleton in `apps/backend`: app factory (`uvicorn --factory app.main:create_app`), pydantic-settings,
+  structlog with PII redaction for structlog *and* stdlib/uvicorn loggers, one error envelope, `GET /api/v1/health`.
+- Reviewer sub-agent failed it twice on log leaks (exception messages, uvicorn's own traceback, pydantic loc keys);
+  all fixed and covered by tests (22). Evidence: `feature.py verify F002` → RESULT OK; reviewer's real-uvicorn probes → 0 leaks.
+
 ### 2026-12-23 — F001 passing
 - Harness self-checks green; `bash init.sh --no-infra` → READY (Flutter 3.50.3 present on this machine).
 
