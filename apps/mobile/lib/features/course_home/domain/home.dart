@@ -1,0 +1,118 @@
+/// Course home's choices (FR-2.2, FR-7.4): what "Continue" offers and the readiness estimate's inputs. Pure Dart.
+library;
+
+import '../../../domain/exact.dart';
+import '../../../domain/readiness.dart';
+import '../../papers/data/catalog.dart';
+
+/// An exam started and not yet submitted (one at a time on the phone, Data_Model §2).
+class RunningExam {
+  const RunningExam({required this.attemptId, required this.noteCode, required this.endAt});
+
+  final String attemptId;
+  final String noteCode;
+
+  /// Fixed when the exam starts (Exam_Engine_Spec §1); the time left always comes from it and the clock.
+  final DateTime endAt;
+}
+
+/// A submitted mock in this course.
+class MockRecord {
+  const MockRecord({required this.attemptId, required this.noteCode, required this.percent, required this.submittedAt});
+
+  /// Breaks ties between mocks submitted at the same instant, as course-service does (`submitted_at`, `attempt_id`).
+  final String attemptId;
+  final String noteCode;
+
+  /// The stored percent, exact (Exam_Engine_Spec §6, D-027).
+  final Exact percent;
+  final DateTime submittedAt;
+}
+
+/// What the student has done that Course home needs. [mocks] in any order.
+class CourseActivity {
+  CourseActivity({this.running, this.mocks = const [], Exact? coveragePercent, this.minutesLast7Days = 0})
+    : coveragePercent = coveragePercent ?? Exact.zero;
+
+  /// Nothing yet: a new student.
+  static final none = CourseActivity();
+
+  /// The phone's one running exam, whatever its course (a target may change mid-exam): never filtered by course.
+  final RunningExam? running;
+  final List<MockRecord> mocks;
+
+  /// Share of the course's non-held questions answered right at least once, 0–100, **already rounded half-up to 1
+  /// decimal** as it is shown (Exam_Engine_Spec §6, D-027): the engine takes it as given.
+  final Exact coveragePercent;
+
+  /// Whole minutes studied in this course in the last 7 days, a practice/drill capped as Q-15 says.
+  final int minutesLast7Days;
+
+  /// The estimate 0–100, or null before the first mock (shown as "—", never 0).
+  int? readinessWith(ReadinessRules rules) {
+    final oldestFirst = [...mocks]
+      ..sort((a, b) {
+        final byTime = a.submittedAt.compareTo(b.submittedAt);
+        return byTime != 0 ? byTime : a.attemptId.compareTo(b.attemptId);
+      });
+    return readiness([for (final m in oldestFirst) m.percent], coveragePercent, minutesLast7Days, rules);
+  }
+}
+
+/// What "Continue" offers.
+sealed class NextStep {
+  const NextStep();
+}
+
+/// Go back to the unfinished exam. [set] is null when it belongs to another course (a target changed mid-exam): it
+/// is still offered, so an exam is never lost from view.
+final class ContinueExam extends NextStep {
+  const ContinueExam(this.exam, this.set);
+
+  final RunningExam exam;
+  final SetSummary? set;
+
+  /// Whole minutes left, rounded up; 0 once the end time has passed.
+  int minutesLeft(DateTime now) {
+    final left = exam.endAt.difference(now).inMicroseconds;
+    if (left <= 0) return 0;
+    const minute = 60 * 1000 * 1000;
+    return (left + minute - 1) ~/ minute;
+  }
+}
+
+/// Take this paper next. [first] when the student has no mock yet (the friendly first step, FR-7.4).
+final class NextPaper extends NextStep {
+  const NextPaper(this.set, {required this.first});
+
+  final SetSummary set;
+  final bool first;
+}
+
+/// The course has no paper to suggest.
+final class NoPaper extends NextStep {
+  const NoPaper();
+}
+
+/// The suggestion (Open_Questions Q-17, ASSUMED): the running exam first; else the newest paper (course-service
+/// order, newest first) with no mock yet; else, when every paper has one, the paper whose latest mock is the oldest.
+NextStep nextStep(List<SetSummary> setsNewestFirst, CourseActivity activity) {
+  final running = activity.running;
+  if (running != null) {
+    return ContinueExam(running, setsNewestFirst.where((s) => s.noteCode == running.noteCode).firstOrNull);
+  }
+  if (setsNewestFirst.isEmpty) return const NoPaper();
+  final first = activity.mocks.isEmpty;
+  final latest = <String, DateTime>{};
+  for (final m in activity.mocks) {
+    final seen = latest[m.noteCode];
+    if (seen == null || m.submittedAt.isAfter(seen)) latest[m.noteCode] = m.submittedAt;
+  }
+  final untaken = setsNewestFirst.where((s) => !latest.containsKey(s.noteCode)).firstOrNull;
+  if (untaken != null) return NextPaper(untaken, first: first);
+  var pick = setsNewestFirst.first;
+  for (final s in setsNewestFirst.skip(1)) {
+    if (latest[s.noteCode]!.isBefore(latest[pick.noteCode]!)) pick = s;
+  }
+  return NextPaper(pick, first: first);
+}

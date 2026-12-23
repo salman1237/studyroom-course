@@ -1,0 +1,367 @@
+// F035: Course home in EN and BN with fake courses and activity (no real server): the target's name, the readiness
+// ring ("—" before the first mock), Continue (running exam or next paper; the first step for a new student),
+// shortcuts, offline, errors, a target no longer served, and text scale 2.0 on a 360×690 phone.
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:studyroom_course/app/router.dart';
+import 'package:studyroom_course/core/api/course_api.dart';
+import 'package:studyroom_course/core/widgets/demo_badge.dart';
+import 'package:studyroom_course/domain/exact.dart';
+import 'package:studyroom_course/features/course_home/data/course_home_data.dart';
+import 'package:studyroom_course/features/course_home/domain/home.dart';
+import 'package:studyroom_course/features/course_home/presentation/course_home_screen.dart';
+import 'package:studyroom_course/features/onboarding/presentation/target_screen.dart';
+
+import '../../helpers/app_harness.dart';
+import '../../helpers/auth_fakes.dart';
+import '../../helpers/papers_fakes.dart';
+
+class FakeActivity implements CourseActivitySource {
+  FakeActivity([CourseActivity? value]) : value = value ?? CourseActivity.none;
+
+  CourseActivity value;
+  final reads = <String>[];
+
+  @override
+  Future<CourseActivity> read(String courseId) async {
+    reads.add(courseId);
+    return value;
+  }
+}
+
+final now = DateTime.utc(2026, 12, 23, 10);
+
+MockRecord mock(String noteCode, String percent, int day) => MockRecord(
+  attemptId: 'attempt-$noteCode-$day',
+  noteCode: noteCode,
+  percent: Exact.tryParse(percent)!,
+  submittedAt: DateTime.utc(2026, 12, day),
+);
+
+/// 2 mocks (60, 70 → A 65), coverage 40, 150 minutes (S 50): 0.6·65 + 0.3·40 + 0.1·50 = 56.
+CourseActivity twoMocks() => CourseActivity(
+  mocks: [mock('DU_A_2025-26', '60', 1), mock('DU_A_2025-26', '70', 2)],
+  coveragePercent: Exact.integer(40),
+  minutesLast7Days: 150,
+);
+
+Finder ring(String label) => find.bySemanticsLabel(label);
+
+Future<void> scrollTo(WidgetTester tester, Finder finder) async {
+  if (finder.evaluate().isEmpty) {
+    await tester.dragUntilVisible(finder, find.byType(Scrollable).first, const Offset(0, -100));
+  }
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  late FakePapersRepository papers;
+  late FakeActivity activity;
+  late DateTime clockNow;
+
+  setUp(() {
+    papers = FakePapersRepository();
+    activity = FakeActivity();
+    clockNow = now;
+  });
+
+  Future<void> pumpHome(
+    WidgetTester tester, {
+    Locale locale = const Locale('en'),
+    String target = 'DU-A-bn',
+    double textScale = 1,
+    String? token = 'test-token',
+  }) async {
+    await tester.pumpWidget(const SizedBox()); // a fresh app (and provider state) when a test pumps it again
+    await pumpApp(
+      tester,
+      locale: locale,
+      textScale: textScale,
+      token: token,
+      target: MemoryTargetStore(target),
+      papers: papers,
+      activity: activity,
+      clock: () => clockNow,
+    );
+  }
+
+  group('a new student', () {
+    testWidgets('sees the target, readiness "—" (never 0) and the first step: take your first mock', (tester) async {
+      await pumpHome(tester);
+      expect(find.byType(CourseHomeScreen), findsOneWidget);
+      expect(find.text('DU Unit-A (Science), Bangla version'), findsOneWidget);
+      expect(find.text('—'), findsOneWidget);
+      expect(find.text('0'), findsNothing);
+      expect(find.text('Readiness (estimate)'), findsOneWidget);
+      expect(find.text('Appears after your first mock.'), findsOneWidget);
+      expect(ring('Readiness estimate: not yet. It appears after your first mock.'), findsOneWidget);
+      expect(find.text('Take your first mock'), findsOneWidget);
+      expect(
+        find.text('A real past paper, timed like the exam. Your readiness estimate starts from it.'),
+        findsOneWidget,
+      );
+      expect(find.text('2025–26 admission test'), findsOneWidget); // the newest paper
+      expect(find.text('60 questions · 45 min'), findsOneWidget);
+      expect(activity.reads, ['DU-A-bn']);
+    });
+
+    testWidgets('in Bangla, with Bangla digits', (tester) async {
+      await pumpHome(tester, locale: const Locale('bn'));
+      expect(find.text('ঢাবি ক ইউনিট (বিজ্ঞান), বাংলা ভার্সন'), findsOneWidget);
+      expect(find.text('—'), findsOneWidget);
+      expect(find.text('প্রস্তুতি (আনুমানিক)'), findsOneWidget);
+      expect(find.text('প্রথম মক টেস্টের পর দেখা যাবে।'), findsOneWidget);
+      expect(find.text('আপনার প্রথম মক টেস্ট দিন'), findsOneWidget);
+      expect(find.text('২০২৫–২৬ ভর্তি পরীক্ষা'), findsOneWidget);
+      expect(find.text('৬০টি প্রশ্ন · ৪৫ মিনিট'), findsOneWidget);
+      expect(find.text('বিগত প্রশ্নপত্র দেখুন'), findsOneWidget);
+    });
+  });
+
+  group('after mocks', () {
+    testWidgets('the ring shows the estimate out of 100, and the next paper not taken yet', (tester) async {
+      activity.value = twoMocks();
+      await pumpHome(tester);
+      expect(find.text('56'), findsOneWidget);
+      expect(find.text('out of 100'), findsOneWidget);
+      expect(find.text('—'), findsNothing);
+      expect(find.text('Appears after your first mock.'), findsNothing);
+      expect(ring('Readiness estimate: 56 out of 100'), findsOneWidget);
+      final indicator = tester.widget<CircularProgressIndicator>(
+        find.descendant(of: find.byType(Card).first, matching: find.byType(CircularProgressIndicator)),
+      );
+      expect(indicator.value, closeTo(0.56, 1e-9));
+      expect(find.text('Take your first mock'), findsNothing);
+      expect(find.text('Suggested next paper'), findsOneWidget);
+      expect(find.text('2024–25 admission test'), findsOneWidget);
+    });
+
+    testWidgets('in Bangla the estimate has Bangla digits', (tester) async {
+      activity.value = twoMocks();
+      await pumpHome(tester, locale: const Locale('bn'));
+      expect(find.text('৫৬'), findsOneWidget);
+      expect(find.text('১০০-এর মধ্যে'), findsOneWidget);
+      expect(find.text('পরবর্তী প্রস্তাবিত প্রশ্নপত্র'), findsOneWidget);
+      expect(find.text('২০২৪–২৫ ভর্তি পরীক্ষা'), findsOneWidget);
+    });
+
+    testWidgets('a paper with a set label is named with it', (tester) async {
+      papers.sets['DU-A-bn'] = [testSet('DU_A_2025-26_X', '2025-26', setLabel: 'Set X', questions: 80)];
+      await pumpHome(tester);
+      expect(find.text('2025–26 admission test (Set X)'), findsOneWidget);
+      expect(find.text('80 questions · 45 min'), findsOneWidget);
+    });
+  });
+
+  group('a running exam', () {
+    RunningExam running(String noteCode, Duration left) =>
+        RunningExam(attemptId: 'attempt-1', noteCode: noteCode, endAt: now.add(left));
+
+    testWidgets('comes first: Continue your exam, the paper and the minutes left', (tester) async {
+      activity.value = CourseActivity(running: running('DU_A_2024-25', const Duration(minutes: 12, seconds: 30)));
+      await pumpHome(tester);
+      expect(find.text('Continue your exam'), findsOneWidget);
+      expect(find.text('2024–25 admission test'), findsOneWidget);
+      expect(find.text('13 minutes left'), findsOneWidget);
+      expect(find.text('Open the exam'), findsOneWidget);
+      expect(find.text('Take your first mock'), findsNothing);
+    });
+
+    testWidgets('the minutes left count down on a Home left open, then say time is up', (tester) async {
+      activity.value = CourseActivity(running: running('DU_A_2024-25', const Duration(minutes: 2)));
+      await pumpHome(tester);
+      expect(find.text('2 minutes left'), findsOneWidget);
+      clockNow = now.add(const Duration(minutes: 1, seconds: 30));
+      await tester.pump(const Duration(seconds: 5));
+      expect(find.text('1 minute left'), findsOneWidget);
+      clockNow = now.add(const Duration(minutes: 2));
+      await tester.pump(const Duration(seconds: 5));
+      expect(find.text('Time is up. Your saved answers will be submitted.'), findsOneWidget);
+    });
+
+    testWidgets('Open the exam goes to that exam', (tester) async {
+      activity.value = CourseActivity(running: running('DU_A_2024-25', const Duration(minutes: 30)));
+      await pumpHome(tester);
+      final button = find.widgetWithText(FilledButton, 'Open the exam');
+      await scrollTo(tester, button);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      final router = ProviderScope.containerOf(tester.element(find.byType(Scaffold).first)).read(routerProvider);
+      expect(router.state.uri.path, '/exam/attempt-1'); // F038 registers the screen
+    });
+
+    testWidgets('in Bangla', (tester) async {
+      activity.value = CourseActivity(running: running('DU_A_2024-25', const Duration(minutes: 1)));
+      await pumpHome(tester, locale: const Locale('bn'));
+      expect(find.text('আপনার পরীক্ষা চালিয়ে যান'), findsOneWidget);
+      expect(find.text('১ মিনিট বাকি'), findsOneWidget);
+      expect(find.text('পরীক্ষা খুলুন'), findsOneWidget);
+    });
+
+    testWidgets('one minute left is singular; past its end time it says time is up', (tester) async {
+      activity.value = CourseActivity(running: running('DU_A_2024-25', const Duration(seconds: 20)));
+      await pumpHome(tester);
+      expect(find.text('1 minute left'), findsOneWidget);
+      activity.value = CourseActivity(running: running('DU_A_2024-25', const Duration(minutes: -3)));
+      await pumpHome(tester);
+      expect(find.text('Time is up. Your saved answers will be submitted.'), findsOneWidget);
+    });
+
+    testWidgets('from another course (target changed mid-exam): still offered, without a paper name', (tester) async {
+      activity.value = CourseActivity(running: running('DU_B_2025-26', const Duration(minutes: 30)));
+      await pumpHome(tester);
+      expect(find.text('Continue your exam'), findsOneWidget);
+      expect(find.text('30 minutes left'), findsOneWidget);
+      expect(find.textContaining('admission test'), findsNothing);
+    });
+  });
+
+  group('going places', () {
+    testWidgets('the shortcuts open Past papers, Practice and Progress', (tester) async {
+      for (final (label, title) in [
+        ('Past papers', 'Past papers'),
+        ('Practice', 'Practice'),
+        ('Progress', 'Progress'),
+      ]) {
+        await pumpHome(tester);
+        final shortcut = find.widgetWithText(ListTile, label);
+        await scrollTo(tester, shortcut);
+        await tester.tap(shortcut);
+        await tester.pumpAndSettle();
+        expect(find.byType(CourseHomeScreen), findsNothing, reason: label);
+        expect(find.widgetWithText(AppBar, title), findsOneWidget, reason: label);
+      }
+    });
+
+    testWidgets('the first step opens Past papers', (tester) async {
+      await pumpHome(tester);
+      await scrollTo(tester, find.widgetWithText(FilledButton, 'See past papers'));
+      await tester.tap(find.widgetWithText(FilledButton, 'See past papers'));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(AppBar, 'Past papers'), findsOneWidget);
+    });
+
+    testWidgets('shortcut rows are at least 48 dp tall', (tester) async {
+      await pumpHome(tester);
+      for (final label in ['Past papers', 'Practice', 'Progress']) {
+        final tile = find.widgetWithText(ListTile, label);
+        await scrollTo(tester, tile);
+        expect(tester.getSize(tile).height, greaterThanOrEqualTo(48), reason: label);
+      }
+    });
+  });
+
+  group('states', () {
+    testWidgets('loading: a labelled spinner', (tester) async {
+      papers.detailPending = Completer<void>();
+      await pumpApp(
+        tester,
+        target: MemoryTargetStore('DU-A-bn'),
+        papers: papers,
+        activity: activity,
+        clock: () => now,
+        settle: false,
+      );
+      for (var i = 0; i < 20 && find.byType(CourseHomeScreen).evaluate().isEmpty; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      await tester.pump();
+      expect(find.bySemanticsLabel('Loading your course'), findsOneWidget);
+      papers.detailPending!.complete();
+      await tester.pumpAndSettle();
+      expect(find.text('Take your first mock'), findsOneWidget);
+    });
+
+    testWidgets('offline with a stored copy: a banner, and the course as stored', (tester) async {
+      papers.offline = true;
+      await pumpHome(tester);
+      expect(find.text("You're offline. This is the course saved on this phone."), findsOneWidget);
+      expect(find.text('Take your first mock'), findsOneWidget);
+    });
+
+    testWidgets('offline with nothing stored: says so; Try again loads it once back online', (tester) async {
+      papers.courseFailWith = const CourseApiUnavailable('course');
+      await pumpHome(tester);
+      expect(find.text("Can't load your course without internet. Connect and try again."), findsOneWidget);
+      papers.courseFailWith = null;
+      await tester.tap(find.widgetWithText(FilledButton, 'Try again'));
+      await tester.pumpAndSettle();
+      expect(find.text('Take your first mock'), findsOneWidget);
+    });
+
+    testWidgets('any other failure: a general error with Try again, in Bangla too', (tester) async {
+      papers.courseFailWith = StateError('boom');
+      await pumpHome(tester);
+      expect(find.text("Your course couldn't be loaded. Please try again."), findsOneWidget);
+      await pumpHome(tester, locale: const Locale('bn'));
+      expect(find.text('আপনার কোর্স আনা যায়নি। আবার চেষ্টা করুন।'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'আবার চেষ্টা করুন'), findsOneWidget);
+    });
+
+    testWidgets('a target no longer offered: choose another, which opens the picker', (tester) async {
+      papers.sets.remove('DU-A-bn'); // still listed, but its course is not served
+      await pumpHome(tester);
+      expect(find.text('Your target is no longer offered. Please choose another.'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Choose a target'));
+      await tester.pumpAndSettle();
+      expect(find.byType(TargetScreen), findsOneWidget);
+    });
+
+    testWidgets('a course with no papers says so, with no Continue button', (tester) async {
+      papers.sets['DU-A-bn'] = [];
+      await pumpHome(tester);
+      expect(find.text('This course has no past papers yet.'), findsOneWidget);
+      expect(find.byType(FilledButton), findsNothing);
+      expect(find.text('—'), findsOneWidget);
+    });
+
+    testWidgets('demo mode: the Demo badge, and the same home', (tester) async {
+      await pumpApp(
+        tester,
+        token: null,
+        target: MemoryTargetStore('DU-A-bn'),
+        papers: papers,
+        activity: activity,
+        clock: () => now,
+      );
+      await tester.tap(find.text('Try the demo'));
+      await tester.pumpAndSettle();
+      expect(find.byType(DemoBadge), findsOneWidget);
+      expect(find.text('Take your first mock'), findsOneWidget);
+    });
+  });
+
+  group('text scale 2.0 on a 360×690 phone', () {
+    for (final locale in const [Locale('en'), Locale('bn')]) {
+      testWidgets('nothing overflows and everything can be reached (${locale.languageCode})', (tester) async {
+        tester.view.physicalSize = const Size(360, 690);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final runningExam = CourseActivity(
+          running: RunningExam(attemptId: 'a', noteCode: 'DU_A_2024-25', endAt: now.add(const Duration(minutes: 9))),
+        );
+        for (final value in [CourseActivity.none, twoMocks(), runningExam]) {
+          activity.value = value;
+          await pumpHome(tester, locale: locale, textScale: 2);
+          expect(tester.takeException(), isNull);
+          final last = find.widgetWithText(ListTile, locale.languageCode == 'bn' ? 'অগ্রগতি' : 'Progress');
+          await scrollTo(tester, last);
+          expect(tester.takeException(), isNull);
+          expect(last.hitTestable(), findsOneWidget);
+        }
+        activity.value = CourseActivity.none;
+        papers.sets['DU-A-bn'] = [];
+        await pumpHome(tester, locale: locale, textScale: 2); // the no-papers card
+        expect(tester.takeException(), isNull);
+        papers.courseFailWith = const CourseApiUnavailable('course');
+        await pumpHome(tester, locale: locale, textScale: 2); // the longest error notice
+        expect(tester.takeException(), isNull);
+        expect(find.byType(FilledButton).hitTestable(), findsOneWidget);
+      });
+    }
+  });
+}

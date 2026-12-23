@@ -5,10 +5,31 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **D demo** (P0 complete). P1 (full app) is **locked** until the client approves the demo.
-- Features: 24 / 54 passing (P0 7, D 29, P1 18). Active: none (F033 passing). Blocked: none. **Phase P0 complete.**
+- Features: 25 / 54 passing (P0 7, D 29, P1 18). Active: none (F035 passing). Blocked: none. **Phase P0 complete.**
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
+0. F035 passing (D-033): `features/course_home/domain/home.dart` (`CourseActivity`, `RunningExam`,
+   `MockRecord`, `nextStep`: running exam first, even from another course; else the newest paper without a mock; else
+   the one whose latest mock is the oldest (Q-17 ASSUMED); `readinessWith` via the Dart engine), `data/
+   course_home_data.dart` (`CourseActivitySource`, `NothingStoredYet` until F037/F039 store exams; rules from
+   `assets/grading/rules.json`; `courseHomeProvider`), `presentation/course_home_screen.dart` (course name, ring "—"
+   never 0 and always "estimate", first step "Take your first mock" / suggested paper / running exam with minutes
+   left or time up, shortcuts, offline banner, errors, target no longer served → choose another). 24 new strings.
+   `Routes.exam(id)` for F038. Tests: `test/features/course_home` (33: 10 domain on the real rules, 23 screen in EN and
+   BN with Bangla digits, every state, text scale 2.0 on 360×690 both languages); all 303 app tests pass. 8
+   mutations, all caught. Device check (TMRV07P5G / Android 16, demo build): EN, BN at font scale 2.0 and dark mode,
+   shortcut opens Practice, no crash; the Practice shortcut icon changed to the bottom bar's after the check; phone
+   restored (light, font 1.0, app locale reset, stay-awake off), screenshots deleted.
+   Code review PASS and content review PASS (readiness matches Python on 8 cases; counts and minutes match the real
+   bundles). Should-fixes applied: the "Open the exam" target tested; "time is up" says the saved answers will be
+   submitted (Exam_Engine_Spec §1), not "open it to submit"; minutes left tick down on a Home left open (a 5 s timer
+   while an exam runs) and round up from microseconds; mocks tied on time are ordered by attempt id like
+   course-service; contracts for coverage rounding, minutes and the phone-wide running exam written down; text scale
+   2.0 also for the running-exam card, the no-papers card and the error notice; unused `fetchedAt` removed. 33 tests;
+   the 4 new mutations all caught (the tie-break test was rewritten once, after its mutation survived). The rest are
+   logged under "Noticed" (F037/F039, F038, auth 401). Final build re-installed on the phone: Course home opens in
+   the demo with the matching Practice icon, no error in the log.
 0. F033 passing (D-032): `core/content/rich_field.dart` (`RichField` html + latex_ok), `core/widgets/
    rich_question.dart` (our renderer on `html`: p/br/b/strong/i/em/u/span/sub/sup, lists, tables (fixed columns, spans
    row by row), data-URI img, inline `<svg>`, `<tex>` inline via `texBreak` + baseline-keeping sideways scroll, display
@@ -224,6 +245,18 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 - Q-04 (study-room leaderboard timeframes and shape) before F043.
 
 ## Noticed (out of scope for the active feature)
+- F037/F039 (from F035 and its reviews): replace `courseActivitySourceProvider`'s `NothingStoredYet` with drift
+  (running exam from `exam_sessions`, the phone's one, never filtered by course; mocks with their attempt ids;
+  coverage already rounded to 1 decimal; minutes capped per Q-15). `courseHomeProvider` is a one-shot future kept
+  alive in the Home branch: invalidate it on start/submit or make the source a `Stream`, or readiness and Continue go
+  stale. A running exam from another course shows no paper name: carry the year label in `RunningExam`. "Time is up"
+  says the answers will be submitted: F037 must do that (auto-submit at `end_at`, also on reopen).
+- F038 (from F035): register `/exam/:attemptId` and point Course home's paper button at `/papers/:noteCode/start` (it
+  opens the list for now) **before the demo**; the start sheet shows held questions ("6 under review, not scored" for
+  DU_A_2025-26).
+- Auth (from the F035 code review; predates F035): nothing handles `CourseApiUnauthorized` (a course-service 401).
+  Campus365_Integration §5 / Rule I4: refresh once, retry, else sign out with "Please sign in again". Course home now
+  shows the general error with Try again (sign out stays in the app bar). Needs a feature of its own (F030 area).
 - F037 (from F033 review): the formula sideways-drag will compete with a horizontal question pager; the question-level
   `svg` field (always null in the demo) is not drawn by RichQuestion, so F037 owns it; RichQuestion must not sit in
   IntrinsicWidth/IntrinsicHeight (AlertDialog content). Hit-testing inside a scrolled formula isn't tested (nothing
@@ -290,6 +323,9 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   sign out confirmation (27 strings, keys `launchChecking` … `cancel`, `signInServerBusy`, `signOutIncomplete`).
 - `apps/mobile/lib/l10n/app_bn.arb` (F033): `mathFallbackNote` "সূত্রটি সরল আকারে দেখানো হয়েছে", `diagramZoom`
   "চিত্র। বড় করে দেখতে ট্যাপ করুন।", `close` "বন্ধ করুন", `diagramIncomplete` "এই চিত্রের কিছু অংশ হয়তো দেখানো যাচ্ছে না।", `figureNotShown` "এই প্রশ্নের একটি চিত্র দেখানো যাচ্ছে না।".
+- `apps/mobile/lib/l10n/app_bn.arb` (F035): Course home (24 strings, keys `homeReadinessLabel` … `homeChooseTarget`,
+  `homePaperName` "{year} ভর্তি পরীক্ষা", `homePaperWithSet`). Check especially "মক টেস্ট", "প্রস্তুতি (আনুমানিক)" and
+  "যেখানে যাবেন" (the shortcuts heading).
 - `apps/mobile/lib/l10n/app_bn.arb` (F031): target picker (18 strings, keys `targetTitle` … `targetSaveFailed`,
   `tryAgain`, `targetChoiceSubtitle`). Check especially "{code} ইউনিট" with a Latin letter (A ইউনিট) vs ক/খ ইউনিট, and "ভার্সন".
 

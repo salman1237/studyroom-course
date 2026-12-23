@@ -8,6 +8,7 @@ import 'package:studyroom_course/core/auth/private_data.dart';
 import 'package:studyroom_course/core/auth/token_store.dart';
 import 'package:studyroom_course/core/config/app_config.dart';
 import 'package:studyroom_course/core/db/target_store.dart';
+import 'package:studyroom_course/features/course_home/data/course_home_data.dart';
 import 'package:studyroom_course/features/papers/data/papers_repository.dart';
 
 import 'auth_fakes.dart';
@@ -25,7 +26,8 @@ const testConfig = AppConfig(courseApiBase: 'http://course.test', c365ApiBase: '
 
 /// The whole app (router, session, theme) with fake Campus365, token and target storage. A stored `test-token` (the
 /// default) signs in at launch; `token: null` starts at the sign-in screen. A chosen target `DU-A-bn` (the default)
-/// opens Course home; `target: MemoryTargetStore()` starts at the target picker. [papers] replaces the course list.
+/// opens Course home; `target: MemoryTargetStore()` starts at the target picker. [papers] replaces the course list;
+/// [activity] what the student has done (default: nothing stored).
 Future<void> pumpApp(
   WidgetTester tester, {
   Locale? locale = const Locale('en'),
@@ -37,6 +39,8 @@ Future<void> pumpApp(
   SpyPrivateData? privateData,
   MemoryTargetStore? target,
   PapersRepository? papers,
+  CourseActivitySource? activity,
+  DateTime Function()? clock,
   bool settle = true,
 }) async {
   tester.platformDispatcher.textScaleFactorTestValue = textScale;
@@ -51,6 +55,8 @@ Future<void> pumpApp(
         if (privateData != null) privateDataProvider.overrideWithValue(privateData),
         targetStoreProvider.overrideWithValue(target ?? MemoryTargetStore('DU-A-bn')),
         papersRepositoryProvider.overrideWithValue(papers ?? FakePapersRepository()),
+        if (activity != null) courseActivitySourceProvider.overrideWithValue(activity),
+        if (clock != null) homeClockProvider.overrideWithValue(clock),
       ],
       child: const App(),
     ),

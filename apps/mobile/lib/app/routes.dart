@@ -10,4 +10,7 @@ abstract final class Routes {
   static const String papers = '/papers';
   static const String practice = '/practice';
   static const String progress = '/progress';
+
+  /// A running exam (F038 adds the screen; Course home offers it once F037 stores running exams).
+  static String exam(String attemptId) => '/exam/$attemptId';
 }

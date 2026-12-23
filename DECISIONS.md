@@ -465,3 +465,20 @@ bundles carry inline SVG, null answers and null explanations.** (F014)
   drawn at scale 1 (the phone check at 2.0 showed them 4× too big; a test now measures the on-screen ratio).
 - The question model (answer, held, bonus) is not F033's: F037 reads it with the grading mapping (D-029). F033 adds only
   `RichField` (html + latex_ok).
+
+**D-033 (2026-12-23) Course home (F035).**
+- Course home reads the chosen course from the papers repository (stored copy offline, demo assets in demo mode) and
+  what the student has done from a `CourseActivitySource`. Nothing can be started or submitted yet, so the source is
+  `NothingStoredYet` (every student is new, which is exactly what the phone holds); F037 (exam controller) and F039
+  (results) replace it with drift's `exam_sessions`/`attempt_results`. Readiness is computed on the phone with the
+  Dart engine (D-029) and the shipped `assets/grading/rules.json`: no server call, so it also works offline and in
+  demo mode. Signed-in mocks from other phones are not merged (P1 sync).
+- "Continue" (Open_Questions Q-17, ASSUMED): the running exam first, even from another course (a target changed
+  mid-exam; never lose an exam from view); else the newest paper with no mock; else the paper whose latest mock is
+  the oldest. A new student sees the first step "Take your first mock" (FR-7.4) on the same card.
+- Until F038 adds the start sheet, the paper card's button opens Past papers; a running exam opens `/exam/:attemptId`,
+  which F038 registers (no running exam can exist before F037).
+- A course that is no longer served (`CourseApiNotFound`) asks the student to choose another target and opens the
+  picker (the stale-target note from F031).
+- The rules asset is read with `cache: false`: `rootBundle`'s cache kept a future from an earlier widget test and hung
+  the next one; it is read once per launch anyway.

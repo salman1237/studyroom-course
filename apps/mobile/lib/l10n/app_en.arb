@@ -263,5 +263,136 @@
   "figureNotShown": "A figure in this question can't be shown.",
   "@figureNotShown": {
     "description": "In place of an image or diagram the app cannot draw."
+  },
+  "homeReadinessLabel": "Readiness (estimate)",
+  "@homeReadinessLabel": {
+    "description": "Caption under the readiness ring. Always says it is an estimate (FR-7.2)."
+  },
+  "homeReadinessOutOf": "out of 100",
+  "@homeReadinessOutOf": {
+    "description": "Small text under the readiness number in the ring."
+  },
+  "homeReadinessEmpty": "Appears after your first mock.",
+  "@homeReadinessEmpty": {
+    "description": "Under the ring before the first mock, when the ring shows a dash."
+  },
+  "homeReadinessSemantics": "Readiness estimate: {value} out of 100",
+  "@homeReadinessSemantics": {
+    "description": "Screen-reader label for the ring.",
+    "placeholders": {
+      "value": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "homeReadinessSemanticsNone": "Readiness estimate: not yet. It appears after your first mock.",
+  "@homeReadinessSemanticsNone": {
+    "description": "Screen-reader label for the ring before the first mock."
+  },
+  "homeFirstStepTitle": "Take your first mock",
+  "@homeFirstStepTitle": {
+    "description": "Friendly first step for a new student (FR-7.4)."
+  },
+  "homeFirstStepBody": "A real past paper, timed like the exam. Your readiness estimate starts from it.",
+  "@homeFirstStepBody": {
+    "description": "Body of the first-step card."
+  },
+  "homeContinueExam": "Continue your exam",
+  "@homeContinueExam": {
+    "description": "Card title when an exam is running."
+  },
+  "homeMinutesLeft": "{count, plural, one{{count} minute left} other{{count} minutes left}}",
+  "@homeMinutesLeft": {
+    "description": "Time left in the running exam.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "homeTimeUp": "Time is up. Your saved answers will be submitted.",
+  "@homeTimeUp": {
+    "description": "When the running exam's end time has passed: the app submits the saved answers by itself (Exam_Engine_Spec §1)."
+  },
+  "homeOpenExam": "Open the exam",
+  "@homeOpenExam": {
+    "description": "Button on the running-exam card."
+  },
+  "homeNextPaper": "Suggested next paper",
+  "@homeNextPaper": {
+    "description": "Card title for the suggested paper."
+  },
+  "homePaperFacts": "{questions} questions · {minutes} min",
+  "@homePaperFacts": {
+    "description": "Second line of a paper: question count and duration.",
+    "placeholders": {
+      "questions": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "minutes": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "homeSeePapers": "See past papers",
+  "@homeSeePapers": {
+    "description": "Button on the suggested-paper card: opens the Past papers list."
+  },
+  "homeNoPapers": "This course has no past papers yet.",
+  "@homeNoPapers": {
+    "description": "Card when the course has no paper."
+  },
+  "homeShortcuts": "Go to",
+  "@homeShortcuts": {
+    "description": "Heading over the shortcuts to Past papers, Practice and Progress."
+  },
+  "homeLoading": "Loading your course",
+  "@homeLoading": {
+    "description": "Semantics label while Course home loads."
+  },
+  "homeOffline": "You're offline. This is the course saved on this phone.",
+  "@homeOffline": {
+    "description": "Banner when the stored copy of the course is shown."
+  },
+  "homeLoadFailedOffline": "Can't load your course without internet. Connect and try again.",
+  "@homeLoadFailedOffline": {
+    "description": "Error when offline and nothing is stored."
+  },
+  "homeLoadFailed": "Your course couldn't be loaded. Please try again.",
+  "@homeLoadFailed": {
+    "description": "Generic load error."
+  },
+  "homeTargetGone": "Your target is no longer offered. Please choose another.",
+  "@homeTargetGone": {
+    "description": "When the chosen course is no longer served."
+  },
+  "homeChooseTarget": "Choose a target",
+  "@homeChooseTarget": {
+    "description": "Button that opens the target picker."
+  },
+  "homePaperName": "{year} admission test",
+  "@homePaperName": {
+    "description": "A past paper by its academic year, e.g. 2025–26 admission test.",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "homePaperWithSet": "{name} ({set})",
+  "@homePaperWithSet": {
+    "description": "A paper name with its set label, when the year had several sets.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "set": {
+        "type": "String"
+      }
+    }
   }
 }
