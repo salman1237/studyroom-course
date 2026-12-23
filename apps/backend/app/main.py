@@ -12,6 +12,7 @@ from app.core.errors import install_error_handling
 from app.core.logging import configure_logging, reapply_logging
 from app.modules.auth.api import router as auth_router
 from app.modules.auth.cache import IdentityCache
+from app.modules.courses.api import router as courses_router
 from app.modules.health.api import router as health_router
 
 API_PREFIX = "/api/v1"
@@ -49,4 +50,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     install_error_handling(app)
     app.include_router(health_router, prefix=API_PREFIX)
     app.include_router(auth_router, prefix=API_PREFIX)
+    app.include_router(courses_router, prefix=API_PREFIX)
     return app

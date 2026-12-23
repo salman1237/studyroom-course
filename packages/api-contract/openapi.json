@@ -1,6 +1,135 @@
 {
   "components": {
     "schemas": {
+      "CourseDetail": {
+        "properties": {
+          "id": {
+            "examples": [
+              "DU-A-bn"
+            ],
+            "title": "Id",
+            "type": "string"
+          },
+          "language": {
+            "enum": [
+              "bn",
+              "en"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "set_count": {
+            "description": "Sets with an imported release",
+            "title": "Set Count",
+            "type": "integer"
+          },
+          "sets": {
+            "items": {
+              "$ref": "#/components/schemas/SetSummary"
+            },
+            "title": "Sets",
+            "type": "array"
+          },
+          "title": {
+            "$ref": "#/components/schemas/Label"
+          },
+          "unit_code": {
+            "title": "Unit Code",
+            "type": "string"
+          },
+          "university_code": {
+            "title": "University Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "university_code",
+          "unit_code",
+          "language",
+          "title",
+          "set_count",
+          "sets"
+        ],
+        "title": "CourseDetail",
+        "type": "object"
+      },
+      "CoursePage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CourseSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "per_page": {
+            "title": "Per Page",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "per_page",
+          "total"
+        ],
+        "title": "CoursePage",
+        "type": "object"
+      },
+      "CourseSummary": {
+        "properties": {
+          "id": {
+            "examples": [
+              "DU-A-bn"
+            ],
+            "title": "Id",
+            "type": "string"
+          },
+          "language": {
+            "enum": [
+              "bn",
+              "en"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "set_count": {
+            "description": "Sets with an imported release",
+            "title": "Set Count",
+            "type": "integer"
+          },
+          "title": {
+            "$ref": "#/components/schemas/Label"
+          },
+          "unit_code": {
+            "title": "Unit Code",
+            "type": "string"
+          },
+          "university_code": {
+            "title": "University Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "university_code",
+          "unit_code",
+          "language",
+          "title",
+          "set_count"
+        ],
+        "title": "CourseSummary",
+        "type": "object"
+      },
       "ErrorBody": {
         "properties": {
           "code": {
@@ -36,6 +165,19 @@
         "title": "ErrorEnvelope",
         "type": "object"
       },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
       "HealthStatus": {
         "properties": {
           "status": {
@@ -48,6 +190,24 @@
           "status"
         ],
         "title": "HealthStatus",
+        "type": "object"
+      },
+      "Label": {
+        "properties": {
+          "bn": {
+            "title": "Bn",
+            "type": "string"
+          },
+          "en": {
+            "title": "En",
+            "type": "string"
+          }
+        },
+        "required": [
+          "en",
+          "bn"
+        ],
+        "title": "Label",
         "type": "object"
       },
       "Me": {
@@ -95,6 +255,147 @@
         ],
         "title": "ReadyStatus",
         "type": "object"
+      },
+      "SetSummary": {
+        "properties": {
+          "academic_year": {
+            "description": "Sort key, newest first",
+            "examples": [
+              "2025-26"
+            ],
+            "title": "Academic Year",
+            "type": "string"
+          },
+          "bonus_count": {
+            "title": "Bonus Count",
+            "type": "integer"
+          },
+          "duration_min": {
+            "title": "Duration Min",
+            "type": "integer"
+          },
+          "held_count": {
+            "description": "Questions under review: shown, never scored",
+            "title": "Held Count",
+            "type": "integer"
+          },
+          "language": {
+            "enum": [
+              "bn",
+              "en"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "negative_marking": {
+            "description": "Marks deducted per wrong answer, as a decimal string",
+            "examples": [
+              "0.25"
+            ],
+            "title": "Negative Marking",
+            "type": "string"
+          },
+          "note_code": {
+            "examples": [
+              "DU_A_2025-26"
+            ],
+            "title": "Note Code",
+            "type": "string"
+          },
+          "question_count": {
+            "title": "Question Count",
+            "type": "integer"
+          },
+          "release": {
+            "examples": [
+              "v2-2026-12-13"
+            ],
+            "title": "Release",
+            "type": "string"
+          },
+          "set_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Set Label"
+          },
+          "twin_note_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Twin Note Code"
+          },
+          "year_label": {
+            "$ref": "#/components/schemas/Label",
+            "description": "As printed on the paper, from the release's bundle"
+          }
+        },
+        "required": [
+          "note_code",
+          "academic_year",
+          "year_label",
+          "set_label",
+          "language",
+          "release",
+          "question_count",
+          "held_count",
+          "bonus_count",
+          "duration_min",
+          "negative_marking",
+          "twin_note_code"
+        ],
+        "title": "SetSummary",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
       }
     },
     "securitySchemes": {
@@ -112,6 +413,166 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/courses": {
+      "get": {
+        "description": "Active courses (targets) with how many sets have an imported release.",
+        "operationId": "list_courses_api_v1_courses_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "per_page",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Per Page",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoursePage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Courses",
+        "tags": [
+          "courses"
+        ]
+      }
+    },
+    "/api/v1/courses/{course_id}": {
+      "get": {
+        "description": "A course and its sets (current release, counts, duration, negative marking). 404 `course_not_found`.",
+        "operationId": "get_course_api_v1_courses__course_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "title": "Course Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Course",
+        "tags": [
+          "courses"
+        ]
+      }
+    },
     "/api/v1/health": {
       "get": {
         "description": "Liveness: the process is up. Needs no token and doesn't touch the database.",
@@ -210,6 +671,103 @@
         "summary": "Get Me",
         "tags": [
           "me"
+        ]
+      }
+    },
+    "/api/v1/sets/{note_code}/bundle": {
+      "get": {
+        "description": "The set's current bundle with `ETag`; `If-None-Match` with that tag gives 304. 404 `set_not_found`.",
+        "operationId": "get_bundle_api_v1_sets__note_code__bundle_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "note_code",
+            "required": true,
+            "schema": {
+              "title": "Note Code",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "if-none-match",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "If-None-Match"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The current release's bundle (content/catalog/bundle.schema.json)"
+          },
+          "304": {
+            "description": "The copy named in If-None-Match is current"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Bundle",
+        "tags": [
+          "courses"
         ]
       }
     }

@@ -48,6 +48,37 @@
 
 **Course id:** `<university_code>-<unit_code>-<language>`, e.g. `DU-A-bn`, `DU-A-en`, `JU-A-bn`.
 
+**Visible content (F018, D-024):** active courses, and their `PUBLISHED` sets whose current release is stored. One rule
+for every route, so `set_count`, `sets` and the bundle route agree. A hidden course or set is `404` on every route,
+the same as an unknown one (`If-None-Match: *` included).
+
+`GET /api/v1/courses` → a page of courses, sorted by university, unit, language:
+```json
+{"items": [{"id": "DU-B-bn", "university_code": "DU", "unit_code": "B", "language": "bn",
+            "title": {"en": "DU Unit-B", "bn": "…"}, "set_count": 1}],
+ "page": 1, "per_page": 20, "total": 2}
+```
+`GET /api/v1/courses/{course_id}` → the same fields plus `sets`, newest `academic_year` first:
+```json
+{"id": "DU-B-bn", "…": "…", "set_count": 1,
+ "sets": [{"note_code": "DU_B_2025-26", "academic_year": "2025-26", "year_label": {"en": "2025–26", "bn": "…"},
+           "set_label": null, "language": "bn", "release": "v1-2026-12-14", "question_count": 60,
+           "held_count": 2, "bonus_count": 0, "duration_min": 45, "negative_marking": "0.25",
+           "twin_note_code": null}]}
+```
+`academic_year` is a sort key; show `year_label` (from the release's bundle). Counts come from the stored question rows
+of the current release. `held_count` questions are shown but never scored. A question can be both held and bonus and
+then counts in both: held wins (never scored), so never add `bonus_count` to the maximum mark on its own; the grading
+rules decide (`content/grading/rules.json`). `negative_marking` is a decimal string with the column's two places
+(`"0.25"`, `"0.20"`, `"0.00"`): parse it as a decimal, never compare it as text. `twin_note_code` is `null` unless
+the twin is itself served, so it can drive a "switch language" action directly; the bundle's own `twin_note_code` is the
+source's value and may name a set that is not served.
+
+`GET /api/v1/sets/{note_code}/bundle` → the current release's bundle exactly as stored (`content/catalog/bundle.schema.json`;
+phase D includes answers and explanations, Q-06). `ETag` is `"<release>:<first 16 hex of the sha256>"`. `If-None-Match`
+uses weak comparison (`W/` ignored, a list, or `*`): a match → `304` with no body and the same `ETag`/`Cache-Control`.
+A new release changes the tag, so an old copy gets the new bundle.
+
 `POST /api/v1/attempts` request:
 ```json
 {

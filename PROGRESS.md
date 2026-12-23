@@ -5,10 +5,17 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **D demo** (P0 complete). P1 (full app) is **locked** until the client approves the demo.
-- Features: 15 / 54 passing (P0 7, D 29, P1 18). Active: none (F017 done; next from `feature.py next`). Blocked: none. **Phase P0 complete.**
+- Features: 16 / 54 passing (P0 7, D 29, P1 18). Active: none (F018 done; next from `feature.py next`). Blocked: none. **Phase P0 complete.**
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
+0. F018 built (`app/modules/courses/`, D-024): 42 tests (auth on every route, paging, hidden course/set → 404,
+   set summaries from the current release incl. `year_label`, bundle equal to the stored release and the committed
+   file, ETag/304 incl. `W/`, lists and `*`, a new release changes the tag); 4 mutations each caught; contract
+   regenerated. Content review PASSED (4 sets vs DB and files). Code review PASSED with should-fixes, all applied:
+   one visibility query for every route, counts scoped to current releases, served-only twins, no `.tuples()`, no 404
+   on the list contract, ETag tie to D-021 documented, 6 more tests (48 in all; 5 more mutations caught). Re-review PASSED. **F018 done.** Not phone-checked: backend only, no app change (§9 applies
+   to `apps/mobile` features; F032 is the first that calls these routes from the phone).
 0. F017 built (`app/modules/auth/`, D-023): 26 tests (cache hit/expiry/TTL 0, upsert, 401 x8, 503 x8, logs hold a
    uid_hash only); contract regenerated. Review round 1 FAILED (DB down gave 500; no test caught a missing commit):
    fixed with mutation-checked tests, plus a pending-writes guard and the bearer scheme in the contract. Re-review

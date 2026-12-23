@@ -243,3 +243,24 @@ bundles carry inline SVG, null answers and null explanations.** (F014)
   out (P1).
 - Test settings point Campus365 at `https://c365.invalid`, so a test that forgets to mock it fails instead of calling
   the real API.
+
+**D-024 (2026-12-23) Catalogue reads: what is visible, the year label, and the bundle ETag (F018).**
+- Visible: active courses and their `PUBLISHED` sets with a current release. The importer only imports `PUBLISHED`
+  notes, so the status filter changes nothing today; it keeps a set hidden if a stored status ever changes. A hidden
+  course or set answers 404 like an unknown one (no "exists but hidden" leak).
+- A set summary carries `academic_year` (the DB sort key, `2025-26`) and `year_label` (`{en, bn}` from the release's
+  bundle, e.g. Bangla digits), because the past-papers list (F036) shows the year before any download. Only that key
+  of the JSONB bundle is selected, not the whole bundle.
+- The bundle is served as stored (JSONB). Its key order is Postgres's, not the file's; the content is equal to the
+  committed bundle file (tested). Releases are immutable (D-021), so `release` + source-hash prefix name the content
+  and a strong ETag is safe; `If-None-Match` uses weak comparison as RFC 9110 requires for that header.
+- Counts (`question_count`, `held_count`, `bonus_count`) come from the release's stored question rows, scoped to the
+  course's current releases (not the whole table).
+- One visibility query serves all three routes: a `current_release` with no stored release row (there is no FK)
+  hides the set everywhere instead of being counted in the list and missing from the detail (review).
+- The course detail's `twin_note_code` is `null` unless the twin is served: DU_A_2024-25 names DU_A_2024-25_EN, which
+  is not imported, and a "switch language" button must not lead to a 404 (content review). The bundle keeps the
+  source's value unchanged.
+- **The ETag depends on D-021.** It names the release and the *source* hash, not the stored bytes. Any future way to
+  change a stored bundle (D-021 says such a rollout needs its own decision) must give it a new release name or change
+  the ETag, or a phone holding the old tag gets 304 and keeps the old answer key.

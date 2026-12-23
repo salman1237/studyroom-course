@@ -1,0 +1,43 @@
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+
+class Label(BaseModel):
+    en: str
+    bn: str
+
+
+class CourseSummary(BaseModel):
+    id: str = Field(examples=["DU-A-bn"])
+    university_code: str
+    unit_code: str
+    language: Literal["bn", "en"]
+    title: Label
+    set_count: int = Field(description="Sets with an imported release")
+
+
+class CoursePage(BaseModel):
+    items: list[CourseSummary]
+    page: int
+    per_page: int
+    total: int
+
+
+class SetSummary(BaseModel):
+    note_code: str = Field(examples=["DU_A_2025-26"])
+    academic_year: str = Field(description="Sort key, newest first", examples=["2025-26"])
+    year_label: Label = Field(description="As printed on the paper, from the release's bundle")
+    set_label: str | None
+    language: Literal["bn", "en"]
+    release: str = Field(examples=["v2-2026-12-13"])
+    question_count: int
+    held_count: int = Field(description="Questions under review: shown, never scored")
+    bonus_count: int
+    duration_min: int
+    negative_marking: str = Field(description="Marks deducted per wrong answer, as a decimal string", examples=["0.25"])
+    twin_note_code: str | None
+
+
+class CourseDetail(CourseSummary):
+    sets: list[SetSummary]

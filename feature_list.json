@@ -339,7 +339,15 @@
         "F015",
         "F017"
       ],
-      "state": "not_started"
+      "state": "passing",
+      "started_at": "2026-12-23T10:35:47",
+      "evidence": {
+        "verified_at": "2026-12-23T10:50:24",
+        "command": "cd apps/backend && uv run pytest tests/modules/courses -q",
+        "commit": "517ac6a",
+        "dirty": true,
+        "full_check": true
+      }
     },
     {
       "id": "F019",
