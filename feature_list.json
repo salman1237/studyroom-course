@@ -424,7 +424,9 @@
       "depends_on": [
         "F005"
       ],
-      "state": "not_started"
+      "state": "blocked",
+      "started_at": "2026-12-23T11:56:12",
+      "blocked_reason": "Q-01a"
     },
     {
       "id": "F031",

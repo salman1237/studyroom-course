@@ -5,7 +5,7 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **D demo** (P0 complete). P1 (full app) is **locked** until the client approves the demo.
-- Features: 19 / 54 passing (P0 7, D 29, P1 18). Active: none (next: `feature.py next`). Blocked: none. **Phase P0 complete.**
+- Features: 19 / 54 passing (P0 7, D 29, P1 18). Active: none (next: `feature.py next`). Blocked: F030 (Q-01a). **Phase P0 complete.**
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
@@ -91,7 +91,13 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 2. Phase D continues after the importer chain: `feature.py next` picks the order.
 
 ## Blocked
-- none
+- **F030** sign-in (Q-01a). Built, reviewed and phone-checked except a real successful sign-in: the token field of
+  `POST /auth/login` is still the assumed default, and the code review (correctly) refused to pass it unchecked.
+  The code is on branch `f030-signin-awaiting-q01a` (pushed), **not on main**: its PROGRESS entry, D-028, the
+  Mobile_Guidelines `AppTopBar` rule and the Q-01a note live there. To finish: a human gives a Campus365 **test**
+  account (or pastes a redacted login response into Campus365_Integration §6) → merge the branch into main →
+  `feature.py unblock F030` → sign in, relaunch, sign out on the phone → re-review → `feature.py verify F030`.
+  Waiting on it: F031, F035, F043, F044 (and so F045, F046). F032–F034 and F036–F042 don't depend on it.
 
 ## Open questions that will matter soon
 - Q-01a (Campus365 login response shape): F016 can be built with the assumed shape; a human must confirm it before
