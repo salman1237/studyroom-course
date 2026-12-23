@@ -5,10 +5,18 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **D demo** (P0 complete). P1 (full app) is **locked** until the client approves the demo.
-- Features: 16 / 54 passing (P0 7, D 29, P1 18). Active: none (F018 done; next from `feature.py next`). Blocked: none. **Phase P0 complete.**
+- Features: 17 / 54 passing (P0 7, D 29, P1 18). Active: none (F019 done; next from `feature.py next`). Blocked: none. **Phase P0 complete.**
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
+0. F019 built (`app/domain/grading.py`, `readiness.py`, D-025): 70 tests: all 12 grading + 4 readiness golden cases,
+   exact percent/half-up ties, no "-0.00", refused input and rules, every demo bundle graded against its own key
+   (100%), all blank (0) and all wrong (-0.25 each). 10 mutations, each caught (one only after adding a 0.125 tie
+   test). **F020 must ship rules.json in the image** (the image has only `app/`; D-025). Content review PASSED
+   (16,000 random sheets on the real bundles = reference). Code review PASSED. Their fixes, all applied: refuse a
+   float-built `negative_marking` (Decimal(0.2) turned 12.3% into 12.2%; F020 must read the DB column), refuse unknown
+   rule keys, rules with every value changed (10 surviving mutations now caught; 13/13 of the reviewer's), Q-14 interim
+   note, attempts rows in API_Design relabelled F020. 83 tests. **F019 done.**
 0. F018 built (`app/modules/courses/`, D-024): 42 tests (auth on every route, paging, hidden course/set → 404,
    set summaries from the current release incl. `year_label`, bundle equal to the stored release and the committed
    file, ETag/304 incl. `W/`, lists and `*`, a new release changes the tag); 4 mutations each caught; contract
@@ -66,6 +74,10 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 - Q-04 (study-room leaderboard timeframes and shape) before F043.
 
 ## Noticed (out of scope for the active feature)
+- Grading (F019 review): `scripts/check_grading.py`'s reference hard-codes blank = 0 and percent floor = 0 instead of
+  reading `blank_mark`/`percent_floor`; correct for today's rules.json, but it would not catch a change to those two
+  values. Fix through the grading-rules skill. F021 needs readiness inputs A and C separately (the engine returns the
+  final number only).
 - Auth (F017 review): a cache hit doesn't check the learner row still exists; P1 `DELETE /api/v1/me` must also drop
   that learner's cache entries. Failed tokens are never cached, so random bearer tokens each cost one Campus365 call:
   a rate-limit item for P1.

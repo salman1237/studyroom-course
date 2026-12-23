@@ -36,9 +36,9 @@
 | GET | `/api/v1/courses` | bearer | D | F018 | list courses (targets) with set counts and languages |
 | GET | `/api/v1/courses/{course_id}` | bearer | D | F018 | course detail + sets (code, year, set label, language, counts, duration, negative marking, release) |
 | GET | `/api/v1/sets/{note_code}/bundle` | bearer | D | F018 | the full bundle (phase D includes answers + explanations); ETag/304 |
-| POST | `/api/v1/attempts` | bearer | D | F019 | submit a mock/practice attempt → graded result |
-| GET | `/api/v1/attempts` | bearer | D | F019 | my attempts (filter `course_id`, `note_code`) |
-| GET | `/api/v1/attempts/{attempt_id}` | bearer | D | F019 | one attempt with per-question outcomes |
+| POST | `/api/v1/attempts` | bearer | D | F020 | submit a mock/practice attempt → graded result |
+| GET | `/api/v1/attempts` | bearer | D | F020 | my attempts (filter `course_id`, `note_code`) |
+| GET | `/api/v1/attempts/{attempt_id}` | bearer | D | F020 | one attempt with per-question outcomes |
 | GET | `/api/v1/me/progress?course_id=` | bearer | D | F021 | accuracy by subject, mocks, best/last per set, readiness inputs |
 | POST | `/api/v1/reports` | bearer | P1 | — | report a question |
 | DELETE | `/api/v1/me` | bearer | P1 | — | delete my course data |

@@ -30,6 +30,15 @@ For each question `q` with the student's choice `c` (`null` = blank):
 - Counts reported: `right`, `wrong`, `blank`, `bonus`, `held`. `right + wrong + blank + held == total` (bonus questions are
   counted in right/wrong/blank by the student's choice and also in `bonus`).
 - **Per subject:** the same formulas over that subject's questions.
+- **Exactness (both engines, D-025):** marks are exact decimal sums. Percent is computed as an exact fraction
+  (`mark × 100 / scored_total`), clamped at `percent_floor`, then rounded half-up, so no binary float or intermediate
+  division can move a half. "Half-up" means ties round away from zero (`-0.125` → `"-0.13"`). A rounded zero is
+  reported as `"0.00"`, never `"-0.00"`. `negative_marking` and the rule marks have at most `mark_decimals` places
+  (refused otherwise, e.g. a value built from a binary float), so a mark is exact and only the percent is rounded.
+- **Refused input:** an answer for an unknown question id, a choice outside `A`-`D`/null, a repeated question id, a
+  non-held non-bonus question without an answer key, or a negative/non-finite `negative_marking`. A question missing
+  from the answers is blank. A rules file with a key or value the engine does not implement (unknown keys, precedence,
+  rounding, schema, non-string decimals) is refused, never ignored.
 
 ## 3. Timer
 - On start: `end_at = now_utc + duration_min`. Save `started_at` and `end_at` before showing question 1.

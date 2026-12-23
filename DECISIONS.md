@@ -264,3 +264,30 @@ bundles carry inline SVG, null answers and null explanations.** (F014)
 - **The ETag depends on D-021.** It names the release and the *source* hash, not the stored bytes. Any future way to
   change a stored bundle (D-021 says such a rollout needs its own decision) must give it a new release name or change
   the ETag, or a phone holding the old tag gets 304 and keeps the old answer key.
+
+**D-025 (2026-12-23) Python grading engine: exact arithmetic, strict rules, per-question outcomes (F019).**
+- `app/domain/grading.py` and `app/domain/readiness.py` are pure. They take parsed rules (`GradingRules`,
+  `ReadinessRules`), never a path, except `load_rules(path)`.
+- Marks are `Decimal` sums. Percent and readiness are `Fraction`s rounded half-up with exact integer arithmetic. The
+  golden cases pass under float-free Decimal too, but a long division could in principle shift a half; exact fractions
+  cannot. Dart (F034) must do the same (e.g. integer/rational arithmetic), not `double`.
+- The rules parser refuses anything it does not implement: unknown keys (at the top level and in `readiness`; `$note` is
+  allowed), other precedence, rounding or schema, float values, rule marks with more places than `mark_decimals`,
+  readiness weights that do not sum to 1. So editing `rules.json` alone can never silently change marks (Rule A5).
+  Tests build rules with every value changed, so a hard-coded constant fails (code review: 10 such mutations had
+  survived the golden cases alone).
+- `negative_marking` must be a `Decimal` with at most `mark_decimals` (2) places, the DB column's precision. Bundles
+  store it as a JSON float, and `Decimal(0.2)` is `0.2000000000000000111…`: it turned the G10 percent 12.3 into 12.2
+  without an error (content review). The engine refuses it; F020 must read the release's `numeric(4,2)` column (or
+  `Decimal(str(x))`). With every input at 2 places, a mark is exact and never rounded; only the percent is.
+- The result keeps the exact mark next to the reported string, and a per-question outcome (`held`/`right`/`wrong`/
+  `blank`, by the student's choice, also for a bonus question) for F020's stored attempt and the review screen.
+  `attempt_answer.outcome` also allows `bonus`: F020 decides whether to store a bonus question as `bonus` (the choice
+  is stored too, so nothing is lost) and how §6 coverage treats it; until Q-14 is answered no demo set has one.
+- `load_rules(path)` is the one file read in `domain/` (a convenience for tests and start-up); the engines themselves
+  take parsed rules.
+- Bonus questions with no answer key (Q-14, OPEN) get the bonus mark; their right/wrong count follows §2 as written
+  (a picked option is "wrong", since nothing equals a null key) until Q-14 is answered. No demo set has one.
+- **For F020:** the course-service image ships only `app/` (Dockerfile), so `content/grading/rules.json` is not in it.
+  F020 must get the rules into the image (e.g. a synced, checked copy, or a repo-root build context) and fail at
+  start-up if they are missing or refused.

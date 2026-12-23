@@ -360,7 +360,15 @@
       "depends_on": [
         "F002"
       ],
-      "state": "not_started"
+      "state": "passing",
+      "started_at": "2026-12-23T10:50:37",
+      "evidence": {
+        "verified_at": "2026-12-23T11:01:32",
+        "command": "cd apps/backend && uv run pytest tests/domain/test_grading.py -q",
+        "commit": "9a4e1f4",
+        "dirty": true,
+        "full_check": true
+      }
     },
     {
       "id": "F020",
