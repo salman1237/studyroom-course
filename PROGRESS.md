@@ -9,8 +9,7 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
-1. F012 built (`app/importer/exam_html.py`; both live pages parse, content review: 0 mismatches on 4 pages). Waiting on the reviewers, then
-   `feature.py verify F012` and commit. Then F013 → F014 → F015. Carry-overs:
+1. F013 (MathML → LaTeX) → F014 → F015. Carry-overs:
    - **Null answers (D-018):** held questions (all of them) and some bonus questions have `answer: null`. F014 must
      allow it in `bundle.schema.json`, F015 needs migration 0002 (`question.answer` nullable + CHECK), F019/F034 need
      a golden case for a held null answer; the null-answer *bonus* case waits for **Q-14** (OPEN: how it is counted;
@@ -21,7 +20,8 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
    - F014/F015: scoring uses each set's EXAM `negative_marking` (Rule A3); the university default is only a fallback.
    - F015: `demo_sets.json` says `"unit_code": "A"` while the catalogue says `"Unit_A"` (map explicitly);
      `Catalog.get()` also returns UPCOMING notes, so check `is_published` (§4 step 1).
-2. F005: waiting for the phone to be unlocked (see Blocked). Then F007 (asset sync) depends on F005.
+2. F005: the human gave the phone's unlock code in chat (never write it down); on-device check in progress
+   2026-12-23. Then F007 (asset sync) depends on F005.
 
 ## Blocked
 - **F005** (Flutter skeleton): built, automated checks green (analyze, format, 7 smoke tests), debug APK installed on the
@@ -61,6 +61,16 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   `~/.local/bin` (not on PATH) and the docker group is not active (`permission denied` on the socket).
 
 ## Log
+### 2026-12-23 — F012 passing
+- `app/importer/exam_html.py`: `const EXAM` read with `raw_decode` (no eval); typed `ExamSet`/`ExamQuestion`; every
+  check fatal for the set and reported together (count, bonus count, nums, ids, options A-D in order, answers);
+  null answer only on held/bonus (D-018); unknown question keys rejected; `fetch_exam` URL-encodes and refuses
+  non-PUBLISHED notes. 58 tests. Two live pages fetched once to check (DU_A_2025-26, DU_A_2024-25_EN).
+- Content review: parser output = source on 4 pages (0 mismatches). Code review: FAIL (D-018 overstated "grading never
+  reads a bonus answer") → reworded, Q-14 opened (counting of a no-key bonus; not in any demo set) → re-review PASS.
+- Slip: the F012 commit carried a half-updated PROGRESS.md (a scripted edit failed after the first change); fixed in
+  the next commit.
+
 ### 2026-12-23 — F011 passing
 - `app/importer/catalog.py` (typed `Catalog`/`CatalogNote`/`University`; one bad note or university is skipped and
   reported, a broken top level or duplicate code fails; relative-path-only URLs; Decimal marking/QA score),
