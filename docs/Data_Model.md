@@ -5,23 +5,32 @@
 ## 1. Server (PostgreSQL 16, course-service)
 Conventions: snake_case; `id` UUID primary keys unless a natural key is stated; `created_at`/`updated_at`
 `timestamptz` default `now()`; money/marks as `numeric(7,2)`; JSON as `jsonb`.
+Implemented in F004 (`apps/backend/app/modules/*/models.py`, migration `0001`): every timestamp is `timestamptz`;
+closed value sets are `text` + named CHECK constraints (no PG enums: adding a value is a plain new migration);
+constraint names follow `NAMING_CONVENTION` in `app/core/db.py` (`ck_<table>_<name>`, `uq_<table>_<cols>`, `fk_…`).
+`created_at`/`updated_at` exist on `university`, `course`, `question_set`; `attempt` has `created_at` (received);
+`question_set_release.imported_at`, `learner.first_seen_at/last_seen_at` and `import_run.started_at` play that role elsewhere.
 
 | Table | Columns | Notes |
 |---|---|---|
-| `learner` | `uid` text PK (Campus365 uid), `username` text, `first_seen_at`, `last_seen_at` | no email/name/phone stored (Rule B2) |
+| `learner` | `uid` text PK (Campus365 uid), `username` text null, `first_seen_at`, `last_seen_at` | no email/name/phone stored (Rule B2) |
 | `university` | `code` text PK, `name_en`, `name_bn`, `negative_marking_default numeric(4,2)` | from catalogue `universities[]` |
-| `course` | `id` text PK (`DU-A-bn`), `university_code` FK, `unit_code`, `language` (`bn`/`en`), `title_en`, `title_bn`, `is_demo` bool, `is_active` bool | one per target |
-| `question_set` | `note_code` text PK, `course_id` FK, `academic_year`, `set_label` null, `twin_note_code` null, `current_release` text, `status` | one per paper |
-| `question_set_release` | `id`, `note_code` FK, `release` text, `source_hash` text, `duration_min` int, `negative_marking numeric(4,2)`, `total_questions` int, `bundle` jsonb, `imported_at` | unique (`note_code`, `release`); bundles are immutable |
-| `question` | `id` text, `release_id` FK, `num` int, `subject_id` text, `answer` char(1), `held` bool, `bonus` bool | PK (`release_id`, `id`); denormalised from the bundle for queries |
-| `attempt` | `attempt_id` UUID PK (client-generated), `uid` FK, `note_code` FK, `release_id` FK, `mode`, `started_at`, `submitted_at`, `time_taken_seconds`, `mark numeric(7,2)`, `percent numeric(5,1)`, `scored_total`, `counts` jsonb, `by_subject` jsonb, `payload_hash` text, `client_mark` numeric null | idempotency by `attempt_id` + `payload_hash` |
-| `attempt_answer` | `attempt_id` FK, `question_id`, `choice` char(1) null, `outcome` (`right`/`wrong`/`blank`/`held`/`bonus`), `flagged` bool | PK (`attempt_id`, `question_id`) |
+| `course` | `id` text PK (`DU-A-bn`), `university_code` FK, `unit_code`, `language` (`bn`/`en`, CHECK), `title_en`, `title_bn`, `is_demo` bool (false), `is_active` bool (true) | one per target |
+| `question_set` | `note_code` text PK, `course_id` FK, `academic_year`, `set_label` null, `twin_note_code` null, `current_release` text null (until the first release is imported), `status` | one per paper |
+| `question_set_release` | `id` UUID (`gen_random_uuid()`), `note_code` FK, `release` text, `source_hash` text, `duration_min` int (> 0), `negative_marking numeric(4,2)` (≥ 0), `total_questions` int (> 0), `bundle` jsonb, `imported_at` | unique (`note_code`, `release`); unique (`id`, `note_code`) as the target of `attempt`'s composite FK; bundles are immutable |
+| `question` | `id` text, `release_id` FK (cascade), `num` int (> 0), `subject_id` text, `answer` char(1) (A–D, CHECK), `held` bool, `bonus` bool | PK (`release_id`, `id`); unique (`release_id`, `num`); denormalised from the bundle for queries |
+| `attempt` | `attempt_id` UUID PK (client-generated), `uid` FK, `note_code` FK, `release_id` FK, `mode`, `started_at`, `submitted_at`, `time_taken_seconds`, `mark numeric(7,2)` null, `percent numeric(5,1)` null, `scored_total`, `counts` jsonb, `by_subject` jsonb, `payload_hash` text, `client_mark numeric(7,2)` null, `created_at` | idempotency by `attempt_id` + `payload_hash`; `mode` ∈ `mock`/`practice`/`drill` (CHECK; P1 adds `ranked_mock` by migration); `mark`/`percent` set exactly when `mode = 'mock'` (CHECK; practice/drill are accuracy only); FK (`release_id`, `note_code`) → `question_set_release(id, note_code)`, so the release belongs to the set |
+| `attempt_answer` | `attempt_id` FK (cascade), `question_id`, `choice` char(1) null (A–D), `outcome` (`right`/`wrong`/`blank`/`held`/`bonus`, CHECK), `flagged` bool | PK (`attempt_id`, `question_id`) |
 | `import_run` | `id`, `started_at`, `finished_at`, `mode`, `sets_ok`, `sets_failed`, `report` jsonb | importer audit |
 
-Indexes: `attempt(uid, note_code, submitted_at desc)`, `attempt_answer(question_id)`, `question(subject_id)`.
+Indexes: `attempt(uid, note_code, submitted_at desc)`, `attempt_answer(question_id)`, `question(subject_id)`, and one per
+foreign key used in lookups: `attempt(release_id)`, `course(university_code)`, `question_set(course_id)`.
 
 **Migrations:** Alembic, async env. Autogenerate, then read and fix the file (enums, defaults, partial indexes).
-Downgrade must be real. Committed migrations are frozen (hook-enforced). Test: upgrade → downgrade → upgrade on an empty DB.
+Downgrade must be real. Committed migrations are frozen (hook-enforced). Test: upgrade → downgrade → upgrade on an empty DB
+(`tests/test_migrations.py`, which also asserts the models and migrations don't drift). Tests use their own databases on
+the compose server, created when missing and never dropped: `course_test` (rebuilt base → head once per run; each test in a
+rolled-back transaction, fixture `db_session`) and `course_test_migrations` (emptied with `downgrade base`).
 
 ## 2. On device (drift, Flutter)
 | Table | Columns | Notes |

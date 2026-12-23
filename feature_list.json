@@ -83,7 +83,15 @@
       "depends_on": [
         "F003"
       ],
-      "state": "not_started"
+      "state": "passing",
+      "started_at": "2026-12-23T07:36:04",
+      "evidence": {
+        "verified_at": "2026-12-23T07:49:25",
+        "command": "cd apps/backend && uv run pytest tests/test_db.py tests/test_migrations.py -q",
+        "commit": "93f604b",
+        "dirty": true,
+        "full_check": true
+      }
     },
     {
       "id": "F005",

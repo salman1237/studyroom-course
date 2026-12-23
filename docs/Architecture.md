@@ -39,15 +39,18 @@
 apps/backend/
   app/
     main.py              FastAPI app factory, router registration, error handlers
-    core/                config (pydantic-settings), db session, logging (structlog), errors, security deps
+    core/                config (pydantic-settings), db (engine, session, Base), model_types, logging (structlog),
+                         errors, security deps
+    db_models.py         imports every ORM model (Alembic autogenerate, migration tests)
     clients/campus365/   httpx client for the Campus365 API (only place that talks to it)
     domain/              pure logic, no FastAPI/SQLAlchemy imports: grading.py, readiness.py
-    importer/            CLI + parsers: catalog.py, exam_html.py, mathml.py, subjects.py, bundle.py
+    importer/            CLI + parsers: catalog.py, exam_html.py, mathml.py, subjects.py, bundle.py; models.py (import_run)
     modules/
       courses/           api.py · service.py · repo.py · models.py · schemas.py
       content/           question sets and bundles
       attempts/          submit + grade + history
       progress/          per-subject accuracy, readiness
+      learners/          the `learner` table (Campus365 uid, username); filled by the auth dependency
       health/
     export_openapi.py    prints openapi.json (used by verify.sh contract)
   alembic/               migrations (frozen once committed)

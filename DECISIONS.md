@@ -69,3 +69,12 @@ undo it. *Why:* the reviewer reproduced leaks of input values through exception 
 keep api → service → repo, so `create_engine`, `create_sessionmaker`, `get_session` and `SessionDep` exist already.
 F004 builds on them (models, Alembic, test fixtures) and must not add a second session factory. Image tags are pinned to
 exact versions (`postgres:16.16`, `python:3.12.16-slim`, `uv:0.14.0`) and the image syncs with `uv sync --locked`.
+
+**D-016 (2026-12-23) Schema details settled in F004 (migration 0001).** Closed value sets (`course.language`,
+`attempt.mode`, `attempt_answer.outcome`, answer letters) are `text` + named CHECK constraints, not PG enums: adding a
+value is one plain migration, and `tests/test_migrations.py` compares CHECK names and values with the models because
+Alembic's autogenerate ignores them. `attempt.mark`/`percent` are set exactly for `mock` (practice/drill are accuracy
+only, Exam_Engine_Spec §1); P1's `ranked_mock` must revisit that CHECK. An attempt's (`release_id`, `note_code`) is a
+composite FK so a release can't be graded against the wrong set. Test databases (`course_test`,
+`course_test_migrations`) are created when missing and rebuilt/emptied with Alembic; the repo hook forbids destructive
+SQL from the shell, so local resets are `docker compose -f infra/docker-compose.yml down -v` by a human.

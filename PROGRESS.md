@@ -5,14 +5,14 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **P0 setup** (then **D demo**). P1 (full app) is **locked** until the client approves the demo.
-- Features: 3 / 54 passing (P0 7, D 29, P1 18). Active: none.
+- Features: 4 / 54 passing (P0 7, D 29, P1 18). Active: none.
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
-1. F004 DB + Alembic on top of `app/core/db.py` (D-015), then F006 contract export + CI. Docker: `sg docker -c "..."`
-   until the next login; the stack is up (`docker compose -f infra/docker-compose.yml ps`).
-2. F005 mobile skeleton (Flutter 3.50.3 here): pin the version, then the physical-phone check (Testing_Standards §9),
-   then F007 asset sync.
+1. F006: `app/export_openapi.py` + `packages/api-contract/openapi.json` + drift check; CI runs `verify.sh contract` and
+   `check` (CI's "Verify contract" step fails until then). Docker only via `sg docker -c "..."` until the next login.
+2. F005 mobile skeleton (Flutter 3.50.3 here): pin the version, then the physical-phone check (Testing_Standards §9,
+   phone via `export ANDROID_ADB_SERVER_PORT=5038`), then F007 asset sync.
 3. Importer chain F010 → F015 (uses `content/fixtures/publications/`), then F015's real demo import.
 
 ## Blocked
@@ -44,6 +44,14 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   `~/.local/bin` (not on PATH) and the docker group is not active (`permission denied` on the socket).
 
 ## Log
+### 2026-12-23 — F004 passing
+- Models for all 9 Data_Model §1 tables, Alembic async env, migration `0001`, `db_session` per-test rollback fixture,
+  migration round trip + drift tests (incl. CHECK constraints, which Alembic ignores). Decisions: D-016.
+- Reviewer failed it once (PK column order, char(1)); fixed by regenerating the uncommitted 0001, then PASS.
+  Evidence: `feature.py verify F004` → OK (56 backend tests); `alembic check` clean on the dev DB.
+- The repo hook blocks destructive SQL and full-schema Alembic downgrades from the shell: tests never drop databases;
+  a local DB reset is a human step (`docker compose -f infra/docker-compose.yml down -v`).
+
 ### 2026-12-23 — F003 passing
 - `infra/docker-compose.yml` (postgres:16.16 on 127.0.0.1:5433, course-service on 127.0.0.1:8100, healthchecks),
   `apps/backend/Dockerfile` (non-root, `uv sync --locked`), `GET /api/v1/health/ready` (200 / 503 `db_unavailable`).
