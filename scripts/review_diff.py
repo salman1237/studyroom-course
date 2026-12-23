@@ -27,6 +27,8 @@ BENGALI = re.compile(r"[ঀ-৿]")
 PII_WORDS = r"(phone|email|e_mail|password|passwd|token|secret|authorization|bearer|answers?\b|first_name|last_name|dob\b)"
 TEST_PATH = re.compile(r"(^|/)(tests?|integration_test)/|_test\.(py|dart)$|(^|/)test_[^/]*\.py$")
 SAFE_EMAIL = re.compile(r"@(example\.(com|org)|test\.local|campus365\.test)\b", re.I)
+# Image scale suffixes in asset file names (Icon-App-20x20@2x.png) are not e-mail addresses.
+ASSET_SCALE = re.compile(r"@\d+(\.\d+)?x\.(png|jpe?g|webp|gif|pdf)$", re.I)
 
 
 @dataclass
@@ -165,6 +167,8 @@ def review(files: dict[str, dict[str, list[tuple[int, str]]]], deleted: list[str
                 add(Finding("ERROR", path, ln, "possible secret, token or password", "Rule B1: no secrets in git.",
                             "Remove it, load it from env/secure storage, and tell the human to rotate it if it was real."))
             for m in re.finditer(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", s):
+                if ASSET_SCALE.search(m.group(0)):
+                    continue
                 if not SAFE_EMAIL.search(m.group(0)) and "noreply@anthropic.com" not in m.group(0):
                     add(Finding("ERROR", path, ln, f"real-looking email address ({m.group(0)[:3]}…)",
                                 "Rule B1/B2: no personal data in the repo.", "Use test@example.com in tests and fixtures."))

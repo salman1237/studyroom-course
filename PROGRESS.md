@@ -5,12 +5,13 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **P0 setup** (then **D demo**). P1 (full app) is **locked** until the client approves the demo.
-- Features: 5 / 54 passing (P0 7, D 29, P1 18). Active: none. Blocked: F005 (phone locked).
+- Features: 5 / 54 passing (P0 7, D 29, P1 18). Active: **F010** (subject map). Blocked: F005 (phone locked).
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
-1. Watch CI for the F006 push (`gh run list --limit 3`): first run where `verify.sh check` executes in CI (backend tests
-   against CI's Postgres). Fix forward if red.
+1. F010 built and staged (`app/importer/subjects.py`, `paths.py`, 12 tests); live catalogue check: every subject string
+   maps; 6 JU_D sets list "Other" at set level (resolve from their question subjects when imported). Waiting on the
+   reviewer, then `feature.py verify F010` and commit. CI for F006 was green (first run with backend tests in CI).
 2. F005: waiting for the phone to be unlocked (see Blocked). Then F007 (asset sync) depends on F005.
 3. Importer chain F010 → F015 (uses `content/fixtures/publications/`), then F015's real demo import.
 
@@ -19,9 +20,8 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   phone (TMRV07P5G, Android 16) and running with no crash. The §9 on-screen check couldn't run: the phone is locked and
   dozing. Human: unlock it and turn on Developer options → "Stay awake" (screen on while charging); then
   `feature.py unblock F005`, screenshot each tab in EN and BN, `feature.py verify F005`, commit. Files are uncommitted in
-  `apps/mobile/` on purpose (only verified work is committed). Before committing F005: `review_diff.py` flags iOS
-  asset names like `Icon-App-20x20@2x.png` as e-mail addresses (false positive in its regex: fix the checker or ask the
-  human) and the template's TODO comments in `android/app/build.gradle.kts` (Rule G4: replace with real values/notes).
+  `apps/mobile/` on purpose (only verified work is committed). `review_diff.py` is clean for it (asset-name false positive fixed
+  in the checker; template TODOs replaced).
 
 ## Open questions that will matter soon
 - Q-01a (Campus365 login response shape): F016 can be built with the assumed shape; a human must confirm it before
@@ -50,6 +50,10 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   `~/.local/bin` (not on PATH) and the docker group is not active (`permission denied` on the socket).
 
 ## Log
+### 2026-12-23 — harness: review_diff asset names
+- `scripts/review_diff.py` flagged iOS asset names (`Icon-App-20x20@2x.png`) as e-mail addresses; image scale suffixes
+  are now skipped (real addresses are still flagged). Found while F005's files sat uncommitted.
+
 ### 2026-12-23 — F006 passing
 - `app/export_openapi.py` (deterministic: sorted keys, fixed settings) → `packages/api-contract/openapi.json`;
   drift checked by `verify.sh contract` and by `tests/test_export_openapi.py` (so `verify.sh check` catches it too).
