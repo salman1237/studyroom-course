@@ -205,9 +205,13 @@ def parse_exam_html(html: str, note: CatalogNote) -> ExamSet:
     return exam
 
 
-def fetch_exam(fetcher: Fetcher, note: CatalogNote) -> ExamSet:
-    """Fetch and parse the offline exam page of a PUBLISHED catalogue note."""
+def fetch_exam_page(fetcher: Fetcher, note: CatalogNote) -> str:
+    """Fetch the offline exam page of a PUBLISHED catalogue note (its path is relative to PUBLICATIONS_BASE)."""
     if not note.is_published or not note.offline_html_url:
         raise _exam_error(note.note_code, [f"status is {note.status}; only PUBLISHED sets are imported"])
-    html = fetcher.get_text("/" + quote(note.offline_html_url, safe="/"))
-    return parse_exam_html(html, note)
+    return fetcher.get_text("/" + quote(note.offline_html_url, safe="/"))
+
+
+def fetch_exam(fetcher: Fetcher, note: CatalogNote) -> ExamSet:
+    """Fetch and parse the offline exam page of a PUBLISHED catalogue note."""
+    return parse_exam_html(fetch_exam_page(fetcher, note), note)

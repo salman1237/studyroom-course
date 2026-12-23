@@ -1,0 +1,3154 @@
+{
+  "academic_year": {
+    "bn": "২০২৫–২৬",
+    "en": "2025–26"
+  },
+  "duration_min": 45,
+  "language": "bn",
+  "negative_marking": 0.25,
+  "note_code": "DU_A_2025-26",
+  "questions": [
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "সর্বোচ্চ বিন্দুতে উল্লম্ব বেগ শূন্য এবং অনুভূমিক বেগ <tex>v\\cos45^{\\circ}</tex> থাকে। ফলে সর্বোচ্চ বিন্দুতে গতিশক্তি <tex>E_{k}=E\\cos^{2}45^{\\circ}=\\frac{E}{2}</tex>।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611201",
+      "num": 1,
+      "options": {
+        "A": {
+          "html": "2E",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<tex>\\frac{E}{2}</tex>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "0",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "E",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "একটি বস্তুকে অনুভূমিকের সাথে 45° কোণে E গতিশক্তিতে নিক্ষেপ করা হলো। সর্বোচ্চ বিন্দুতে বস্তুটির গতিশক্তি কত হবে? (An object is thrown with an energy E at an angle of 45° with the horizontal line. What will be the kinetic energy of the object at the highest point?)",
+        "latex_ok": true
+      },
+      "subject": "physics",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "আদর্শ গ্যাস সমীকরণ <tex>PV=nRT</tex> অনুসারে সমান মোল (<tex>n=0.5</tex>) গ্যাসের জন্য <tex>T\\propto PV</tex>। আর্গনের ক্ষেত্রে <tex>PV=4.0\\times250=1000\\text{ L}\\cdot\\text{kPa}</tex> সর্বাধিক (ক্রিপ্টন 900, নিয়ন ও হিলিয়াম 960), তাই আর্গনের তাপমাত্রা সর্বোচ্চ।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611202",
+      "num": 2,
+      "options": {
+        "A": {
+          "html": "3.0 L ক্রিপ্টন 300 kPa চাপে (3.0 L of krypton at 300 kPa)",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "6.0 L নিয়ন 160 kPa চাপে (6.0 L of neon at 160 kPa)",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "8.0 L হিলিয়াম 120 kPa চাপে (8.0 L of helium at 120 kPa)",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "4.0 L আর্গন 250kPa চাপে (4.0 L of argon at 250 kPa)",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "ভিন্ন ভিন্ন চারটি পাত্রে নিম্নলিখিত গ্যাসগুলোর প্রতিটির 0.5 মোল রাখা হয়েছে। কোন গ্যাসটির তাপমাত্রা সর্বোচ্চ হবে? (There are four different containers, each containing 0.5 mole of the following gases. Which gas will be at the hi highest temperature?)",
+        "latex_ok": true
+      },
+      "subject": "physics",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "শক্তির সংরক্ষণশীলতা অনুসারে স্প্রিংয়ের স্থিতিশক্তি বলটির গতিশক্তিতে রূপান্তরিত হয়: <tex>\\frac{1}{2}kx^{2}=\\frac{1}{2}mv^{2}\\Rightarrow x=v\\sqrt{\\frac{m}{k}}</tex>।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611203",
+      "num": 3,
+      "options": {
+        "A": {
+          "html": "<tex>x\\ =\\ v\\ \\sqrt{\\frac{m}{k}}</tex>",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<tex>x=v^{2}\\sqrt{\\frac{k}{m}}</tex>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "<tex>x=\\frac{vk}{m}</tex>",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "<tex>x\\ =\\ v\\ \\sqrt{\\frac{k}{m}}</tex>",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "একটি k স্প্রিং ধ্রুবক বিশিষ্ট ভরহীন স্প্রিং-কে সঙ্কুচিত করে m ভরের একটি বলকে নিক্ষেপ করা হলো। বলটিকে v বেগ অর্জনের জন্য স্প্রিংটিকে কী পরিমাণ সঙ্কুচিত করতে হবে? (A massless spring with force constant k launches a ball of mass m. In order for the ball to reach a speed v, by what displacement x should the spring be compressed?)",
+        "latex_ok": true
+      },
+      "subject": "physics",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "দৈর্ঘ্য সংকোচন অনুসারে <tex>L=L_{0}\\sqrt{1-{0.8}^{2}}=0.6\\text{ m}</tex>। সুতরাং পর্যবেক্ষককে অতিক্রম করতে সময় <tex>t=\\frac{L}{0.8c}=\\frac{0.6}{2.4\\times{10}^{8}}=2.5\\text{ ns}</tex>।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611204",
+      "num": 4,
+      "options": {
+        "A": {
+          "html": "2.5 ns",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "5.2 ns",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "2.4 ns",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "4.2 ns",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "একটি মিটার স্টিক 0.8c গতিতে একজন পর্যবেক্ষককে অতিক্রম করে। পর্যবেক্ষকের প্রসঙ্গ কাঠামোতে, পর্যবেক্ষককে অতিক্রম করতে স্টিকটির কত সময় লাগে? (A meter stick moves past an observer with a speed of 0.8c. In the observer's reference frame, how long does the stick take to pass the observer?)",
+        "latex_ok": true
+      },
+      "subject": "physics",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "<tex>R_{1}=4\\ \\Omega</tex> ও <tex>R_{2}=12\\ \\Omega</tex> হলে এককভাবে 4 Ω ও 12 Ω, শ্রেণিতে <tex>4+12=16\\ \\Omega</tex> এবং সমান্তরালে <tex>\\frac{4\\times12}{4+12}=3\\ \\Omega</tex> পাওয়া যায়।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611205",
+      "num": 5,
+      "options": {
+        "A": {
+          "html": "3 Ω,4 Ω",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "2 Ω, 12 Ω",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "3 Ω, 16 Ω",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "4 Ω, 12 Ω",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "একজন শিক্ষার্থীকে দুটি ভিন্ন ভিন্ন রোধ <tex>R_{1}</tex> এবং <tex>R_{2}</tex> দেয়া হলো। এগুলোকে বিভিন্নভাবে সংযোগ করে সে 3Ω, 4Ω, 12Ω, এবং 16Ω রোধ তৈরী করতে পারে। <tex>R_{1}</tex> এবং <tex>R_{2}</tex> এর মান কত??(A student is given two different resistors <tex>R_{1}</tex> and <tex>R_{2}</tex> By using these resistors in different connections, he can obtain 3 Ω, 4Ω, 12 Ω, and 16Ω resistances. What are the values of <tex>R_{1}</tex> and <tex>R_{2}</tex>)",
+        "latex_ok": true
+      },
+      "subject": "physics",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "বোরের কোয়ান্টায়ন স্বীকার্য অনুযায়ী কৌণিক ভরবেগ <tex>L=pr_{n}=n\\hbar</tex>। সুতরাং ইলেকট্রনের রৈখিক ভরবেগ <tex>p=\\frac{n\\hbar}{r_{n}}</tex> (প্রশ্নে হ্রাসকৃত প্ল্যাঙ্ক ধ্রুবক ℏ-কে h হিসেবে দেখানো হয়েছে)।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611206",
+      "num": 6,
+      "options": {
+        "A": {
+          "html": "nh",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<tex>\\frac{nh}{r_{n}}</tex>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "<tex>n^{2}r_{n}h</tex>",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "<tex>nr_{n}h</tex>",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বোরের মডেল অনুসারে হাইড্রোজেন পরমানুতে, <tex>r_{n}</tex> ব্যাসার্ধে ইলেকট্রনের রৈখিক ভরবেগ কোনটি? (এখানে, n হচ্ছে প্রধান কোয়ান্টাম সংখ্যা এবং <tex>h\\ =\\ \\frac{h}{2\\pi}</tex> প্যাঙ্কের হ্রাস ধ্রুবক।) (What will be the linear momentum of the electron of hydrogen at the orbit of radius <tex>r_{n}</tex> according to the Bohr atomic model? Here, n is the principal quantum number and <tex>h\\ =\\ \\frac{h}{2\\pi}</tex>is the reduced Planck's constant.)",
+        "latex_ok": true
+      },
+      "subject": "physics",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "দশমিক পদ্ধতিতে <tex>{(1110.11)}_{2}=14.75</tex> এবং <tex>{(101.10)}_{2}=5.5</tex>। এদের গুণফল <tex>14.75\\times5.5=81.125={(1010001.001)}_{2}</tex>।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611207",
+      "num": 7,
+      "options": {
+        "A": {
+          "html": "110001.101",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "101000.1001",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "1010001.001",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "1010011.001",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "দুটি বাইনারি সংখ্যা 1110.11 এবং 101.10 এর গুণফল কোনটি? (Which of the following is the multiplication result of two binary numbers 1110.11 and 101.10?)",
+        "latex_ok": true
+      },
+      "subject": "physics",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": {
+        "html": "পৃথিবীপৃষ্ঠ থেকে <tex>x</tex> উচ্চতায় উপগ্রহের সঠিক কক্ষীয় বেগ <tex>v=\\sqrt{\\frac{GM}{R+x}}=\\sqrt{\\frac{gR^{2}}{R+x}}</tex>। প্রদত্ত অপশনগুলোতে হরে <tex>{(R+x)}^{2}</tex> বা <tex>(R-x)</tex> থাকায় কোনোটিই সঠিক নয় (<strong>বোনাস</strong>)।",
+        "latex_ok": true
+      },
+      "held": true,
+      "id": "611212",
+      "num": 8,
+      "options": {
+        "A": {
+          "html": "<tex>\\sqrt{\\frac{gR^{2}}{(R+x)^{2}}}</tex>",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<tex>\\sqrt{\\frac{gR^{2}}{R-x}}</tex>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "<tex>\\sqrt{\\frac{gx}{R-x}}</tex>",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "<tex>\\sqrt{\\frac{gx^{2}}{(R+x)^{2}}}</tex>",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "m ভরের একটি উপগ্রহ পৃথিবীপৃষ্ঠ থেকে x উচ্চতায় পৃথিবীর চারপাশে ঘুরে যেখানে পৃথিবীর ব্যাসার্ধ R। যদি পৃথিবীপৃষ্ঠে অভিকর্ষজ ত্বরণ g হয়, তাহলে উপগ্রহটির কক্ষপথে গতি কত? (A satellite of mass m revolves around the earth of radius R at a height x from the earth surface. If a is the gravitational acceleration at the surface of the earth, what is the orbital speed of the satellite?)",
+        "latex_ok": true
+      },
+      "subject": "physics",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "নিউটনের দ্বিতীয় সূত্র হতে নির্দিষ্ট বল <tex>F=m_{1}\\times12</tex>। তাই <tex>(m_{2}-m_{1})</tex> ভরের ওপর একই বল প্রয়োগে ত্বরণ <tex>a=\\frac{m_{1}\\times12}{m_{2}-m_{1}}</tex>।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611213",
+      "num": 9,
+      "options": {
+        "A": {
+          "html": "<tex>\\frac{m_{2}\\times3.3}{m_{1}-m_{2}}</tex>",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<tex>\\frac{m_{1}\\times3.3}{m_{2}-m_{1}}</tex>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "<tex>\\frac{m_{2}\\times12}{m_{2}-m_{1}}</tex>",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "<tex>\\frac{m_{1}\\times12}{m_{2}-m_{1}}</tex>",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<tex>m_{1}\\text{ও}\\ m_{2}</tex> ভরের দুটি বস্তুর উপর একটি নির্দিষ্ট বল F প্রয়োগে যথাক্রমে <tex>12m/s^{2}\\text{ও}\\ 3.3m/s^{2}</tex> ত্বরণ হলে <tex>(m_{2}-m_{1})</tex> ভরের বস্তুর উপর একই বল, F, প্রয়োগের ফলে ত্বরণ কত হবে? (Applying a certain force F on two objects of masses, <tex>m_{1}\\ and\\ m_{2}</tex> results in <tex>12m/s^{2}a\\ and\\ 3.3m/s^{2}</tex> accelerations, respectively. What will be the acceleration when the same force, F, is applied on an object of mass <tex>(m_{2}-m_{1})</tex>?)",
+        "latex_ok": true
+      },
+      "subject": "physics",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "সমান্তরাল পাত ধারকে <tex>C\\propto\\frac{1}{d}</tex> হওয়ায় দূরত্ব অর্ধেক করলে <tex>C_{2}=2C_{1}</tex> এবং <tex>V_{2}=2V_{1}</tex>। সঞ্চিত শক্তি <tex>U=\\frac{1}{2}CV^{2}</tex> অনুসারে <tex>U_{1}:U_{2}=1:8</tex>।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611214",
+      "num": 10,
+      "options": {
+        "A": {
+          "html": "4 : 1",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "1 : 8",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "1 : 2",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "1 : 4",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "একটি সমান্তরাল পাত ধারককে চার্জ করার ফলে এর পাত দুটির মধ্যে x ভোল্ট বিভব পার্থক্য তৈরি হয়। উক্ত ধারকটির পাতদ্বয়ের মধ্যবর্তী দূরত্ব অর্ধেক করে বিভব পার্থক্য দ্বিগুণ করা হলো। এই দুই অবস্থায় সঞ্চিত শক্তির অনুপাত কত হবে? (Charging a parallel plate capacitor results in a potential difference of x volt between its two plates. The distance between the plates is halved and the potential difference is doubled. What will be the ratio of the energy stored in these two states?)",
+        "latex_ok": true
+      },
+      "subject": "physics",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": {
+        "html": "প্রদর্শিত ডায়োড সার্কিটে ইনপুট A বা B-এর যেকোনো একটি (বা উভয়ই) উচ্চ বিভবে (1) থাকলে সংশ্লিষ্ট ডায়োড সম্মুখ ঝোঁকে পরিবহন করে আউটপুট C = 1 দেয়; কেবল A = B = 0 হলে C = 0 হয়, যা <strong>OR গেট</strong> নির্দেশ করে।",
+        "latex_ok": true
+      },
+      "held": true,
+      "id": "611210",
+      "num": 11,
+      "options": {
+        "A": {
+          "html": "NOR",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "OR",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "AND",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "NAND",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "নিচের কোন লজিক গেটটি ডানদিকে প্রদর্শিত সার্কিটের সমতুল্য? (Which of the following logic gates is equivalent to the circuit shown in the figure at the right?) <p></p><p><svg width=\"210\" height=\"96\" viewBox=\"0 0 210 96\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"18\" cy=\"22\" r=\"3\" fill=\"#FFFFFF\" stroke=\"#0F172A\" stroke-width=\"1.5\"/><text x=\"14\" y=\"38\" font-family=\"Outfit,sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#0F172A\">A</text><line x1=\"21\" y1=\"22\" x2=\"54\" y2=\"22\" stroke=\"#0F172A\" stroke-width=\"1.6\"/><polygon points=\"54,12 54,32 72,22\" fill=\"#EFF6FF\" stroke=\"#0066FF\" stroke-width=\"1.6\"/><line x1=\"72\" y1=\"12\" x2=\"72\" y2=\"32\" stroke=\"#0066FF\" stroke-width=\"1.8\"/><line x1=\"72\" y1=\"22\" x2=\"178\" y2=\"22\" stroke=\"#0F172A\" stroke-width=\"1.6\"/><circle cx=\"18\" cy=\"64\" r=\"3\" fill=\"#FFFFFF\" stroke=\"#0F172A\" stroke-width=\"1.5\"/><text x=\"14\" y=\"80\" font-family=\"Outfit,sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#0F172A\">B</text><line x1=\"21\" y1=\"64\" x2=\"54\" y2=\"64\" stroke=\"#0F172A\" stroke-width=\"1.6\"/><polygon points=\"54,54 54,74 72,64\" fill=\"#EFF6FF\" stroke=\"#0066FF\" stroke-width=\"1.6\"/><line x1=\"72\" y1=\"54\" x2=\"72\" y2=\"74\" stroke=\"#0066FF\" stroke-width=\"1.8\"/><polyline points=\"72,64 106,64 106,22\" fill=\"none\" stroke=\"#0F172A\" stroke-width=\"1.6\"/><circle cx=\"106\" cy=\"22\" r=\"3.2\" fill=\"#0F172A\"/><circle cx=\"144\" cy=\"22\" r=\"3.2\" fill=\"#0F172A\"/><polyline points=\"144,22 144,34 137,38 151,44 137,50 151,56 137,62 144,66 144,76\" fill=\"none\" stroke=\"#0F172A\" stroke-width=\"1.5\"/><circle cx=\"144\" cy=\"76\" r=\"2.6\" fill=\"#0F172A\"/><line x1=\"132\" y1=\"81\" x2=\"156\" y2=\"81\" stroke=\"#0F172A\" stroke-width=\"1.6\"/><line x1=\"136\" y1=\"86\" x2=\"152\" y2=\"86\" stroke=\"#0F172A\" stroke-width=\"1.4\"/><line x1=\"140\" y1=\"91\" x2=\"148\" y2=\"91\" stroke=\"#0F172A\" stroke-width=\"1.2\"/><circle cx=\"181\" cy=\"22\" r=\"3\" fill=\"#FFFFFF\" stroke=\"#0F172A\" stroke-width=\"1.5\"/><text x=\"177\" y=\"38\" font-family=\"Outfit,sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#0F172A\">C</text></svg></p>",
+        "latex_ok": true
+      },
+      "subject": "physics",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "উভয় পক্ষে বর্গ করলে <tex>A^{2}+B^{2}+2AB\\cos\\theta=A^{2}+B^{2}-2AB\\cos\\theta</tex>। অর্থাৎ <tex>4AB\\cos\\theta=0\\Rightarrow\\theta=90^{\\circ}</tex>।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611209",
+      "num": 12,
+      "options": {
+        "A": {
+          "html": "90°",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "180°",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "0°",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "45°",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "যদি <tex>\\left|\\overrightarrow{A}+\\overrightarrow{B}\\right|\\ =\\left|\\overrightarrow{A}-\\overrightarrow{B}\\right|</tex> হয়, তবে <tex>\\overrightarrow{A}</tex> এবং <tex>\\overrightarrow{B}</tex> এর মধ্যবর্তী কোণ কত? (If <tex>\\left|\\overrightarrow{A}+\\overrightarrow{B}\\right|\\ =\\left|\\overrightarrow{A}-\\overrightarrow{B}\\right|</tex> then what will angle between <tex>\\overrightarrow{A}</tex> and <tex>\\overrightarrow{B}</tex>?)",
+        "latex_ok": true
+      },
+      "subject": "physics",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "একক আয়তনে সঞ্চিত স্থিতিস্থাপক শক্তি <mathml><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>u</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>×</mo><mtext>পীড়ন</mtext><mo>×</mo><mtext>বিকৃতি</mtext><mo>=</mo><mfrac><msup><mi>S</mi><mn>2</mn></msup><mrow><mn>2</mn><mi>Y</mi></mrow></mfrac></math></mathml>। তারটির আয়তন <tex>V=Al</tex> দ্বারা গুণ করলে মোট সঞ্চিত শক্তি <tex>U=\\frac{S^{2}Al}{2Y}</tex>।",
+        "latex_ok": false
+      },
+      "held": false,
+      "id": "611208",
+      "num": 13,
+      "options": {
+        "A": {
+          "html": "<tex>\\frac{S^{2}AlY}{2}</tex>",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<tex>\\frac{Yl^{2}}{2SA}</tex>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "<tex>\\frac{S^{2}\\ Al}{2Y}</tex>",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "<tex>\\frac{YA}{2Sl}</tex>",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "। দৈর্ঘ্য ও A প্রস্থচ্ছেদের ক্ষেত্রফল বিশিষ্ট একটি সিলিন্ডার আকৃতির তারের উপাদানের ইয়ং-এর গুণাঙ্ক ও পীড়ন যথাক্রমে Y ও S হলে তারটিতে সঞ্চিত মোট স্থিতিস্থাপক শক্তি কত হবে? (A cylindrical wire of cross-sectional area A and length I have stress and Young's modulus of the material S and Y, respectively. What will be the total elastic energy stored in the wire?)",
+        "latex_ok": true
+      },
+      "subject": "physics",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "ইয়ং-এর দ্বি-চিড় পরীক্ষায় ডোরার প্রস্থ <tex>\\beta=\\frac{\\lambda D}{d}=\\frac{cD}{fd}</tex>। কম্পাঙ্ক <tex>f</tex> দ্বিগুণ করলে তরঙ্গদৈর্ঘ্য অর্ধেক হয়, ফলে ডোরার প্রস্থ <strong>অর্ধেক</strong> হয়ে যাবে।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611215",
+      "num": 14,
+      "options": {
+        "A": {
+          "html": "অর্ধেক হয়ে যাবে (become half)",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "দ্বিগুণ হয়ে যাবে (become double)",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "এক-চতুর্থাংশ হয়ে যাবে (become one-fourth)",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "একই থাকবে (remain the same)",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "ইয়ং-এর দ্বি-চিড় পরীক্ষায়, অন্যান্য অবস্থা অপরিবর্তিত রেখে উৎসের আলোর কম্পাঙ্ক যদি দ্বিগুণ করা হয়, তাহলে ডোরার প্রস্থের কী পরিবর্তন হবে? (Consider Young's double-slit experiment. What change will be found in fringe width, if the frequency of the light is doubled keeping other parameters unchanged?)",
+        "latex_ok": true
+      },
+      "subject": "physics",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "তাপগতিবিদ্যার <strong>প্রথম সূত্র</strong> (<tex>\\Delta U=Q-W</tex>) অনুসারে পূর্ণ চক্রে <tex>Q=W</tex>। কোনো তাপ গ্রহণ না করে ধনাত্মক কাজ করা ও তাপ হারানো শক্তির সংরক্ষণশীলতা তথা প্রথম সূত্র লঙ্ঘন করে।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611211",
+      "num": 15,
+      "options": {
+        "A": {
+          "html": "তৃতীয় সূত্র (Third Law)",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "দ্বিতীয় সূত্র (Second Law)",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "প্রথম সূত্র (First Law)",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "শূন্যতম সূত্র (Zeroth Law)",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "একটি তাপীয় ইঞ্জিন প্রতি চক্রে ধণাত্মক কাজ করে এবং তাপ হারায়, কিন্তু ইঞ্জিনটি কোন তাপ গ্রহণ করেনা। ইঞ্জিনটি তাপগতিবিদ্যার কোন সূত্রকে লঙ্ঘন করে? (A heat engine does positive work and loses energy in each cycle, but it does not take any energy. Which law of thermodynamics does the engine violate?)",
+        "latex_ok": true
+      },
+      "subject": "physics",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "<tex>\\text{BF}_{3}</tex>, <tex>\\text{SiF}_{4}</tex> ও <tex>\\text{XeF}_{4}</tex> প্রতিসম হওয়ায় এদের লব্ধি ডাইপোল শূন্য; কিন্তু <tex>\\text{SF}_{4}</tex>-এ ১টি মুক্তজোড় থাকায় ঢেঁকি (see-saw) আকৃতি অপ্রতিসম ও স্থায়ী ডাইপোলযুক্ত।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611216",
+      "num": 16,
+      "options": {
+        "A": {
+          "html": "<tex>SF_{4}</tex>",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<tex>BF_{3}</tex>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "<tex>SiF_{4}</tex>",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "<tex>XeF_{4}</tex>",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "নিচের কোন অনুতে স্থায়ী ডাইপোল আছে? (Which of the following molecules has the permanent dipole?)",
+        "latex_ok": true
+      },
+      "subject": "chemistry",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "তাপীয় বিয়োজনের সমতাকৃত বিক্রিয়াটি হলো <tex>4\\text{KClO}_{3}\\rightarrow3\\text{KClO}_{4}+1\\text{KCl}</tex>। এখানে <tex>b=3</tex> ও <tex>c=1</tex>, সুতরাং <tex>b:c=3:1</tex>।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611219",
+      "num": 17,
+      "options": {
+        "A": {
+          "html": "2 : 3",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "1 : 2",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "3 : 2",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "3 : 1",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<tex>aKCIO_{3}\\ \\overset{\\Delta}{\\rightarrow}\\ bKCIO_{4}\\ +\\ cKCI</tex> এই সমতাকৃত বিক্রিয়ায় b : c এর মান কত? (What is the value of b : c in the balanced reaction, <tex>aKCIO_{3}\\ \\overset{\\Delta}{\\rightarrow}\\ bKCIO_{4}\\ +\\ cKCI</tex>?)",
+        "latex_ok": true
+      },
+      "subject": "chemistry",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "গাড়ির ইঞ্জিনে উচ্চ তাপমাত্রায় বায়ুর <tex>\\text{N}_{2}</tex> ও <tex>\\text{O}_{2}</tex> যুক্ত হয়ে <strong>NO</strong> তৈরি করে, যা জারিত হয়ে <tex>\\text{NO}_{2}</tex> ও বৃষ্টির পানির সাথে বিক্রিয়ায় <tex>\\text{HNO}_{3}</tex> (এসিড বৃষ্টি) সৃষ্টি করে।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611221",
+      "num": 18,
+      "options": {
+        "A": {
+          "html": "NO",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<tex>CO_{2}</tex>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "<tex>C_{8}H_{18}</tex>",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "CO",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "নিচের কোন গ্যাসটি গাড়ীর ইঞ্জিনে দহনের সময় তৈরি হয় যা এসিড বৃষ্টিতে অবদান রাখে? (Which of the following gases is formed in the car engine during combustion of fuel that contributes to acid rain?)",
+        "latex_ok": true
+      },
+      "subject": "chemistry",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "1.0 g ধাতু থেকে উৎপন্ন <tex>\\text{H}_{2}</tex>-এর মোল সংখ্যা <mathml><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>n</mi><mo>=</mo><mfrac><mtext>যোজনী</mtext><mrow><mn>2</mn><mi>M</mi></mrow></mfrac></math></mathml>। <strong>Mg</strong>-এর ক্ষেত্রে <tex>\\frac{2}{2\\times24.3}\\approx0.041\\text{ mol}</tex> সর্বাধিক (Ca 0.025, Na 0.022, K 0.013), তাই Mg সর্বাধিক আয়তনের <tex>\\text{H}_{2}</tex> দেয়।",
+        "latex_ok": false
+      },
+      "held": false,
+      "id": "611222",
+      "num": 19,
+      "options": {
+        "A": {
+          "html": "Na",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Ca",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "K",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Mg",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "একই অবস্থায় কোন ধাতুর 1.0 g, জলীয় HCI এর সাথে বিক্রিয়া করে সবচেয়ে বেশি আয়তনের <tex>H_{2}</tex> গ্যাস তৈরি করে? (Under the same conditions, 1.0 g of which metal produces the highest volume of <tex>H_{2}</tex> gas in the reaction with aqueous HCI?)",
+        "latex_ok": true
+      },
+      "subject": "chemistry",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "চিনি (প্রাকৃতিক), BHA (অ্যান্টিঅক্সিডেন্ট) এবং সোডিয়াম সালফাইট (অ্যান্টিমাইক্রোবিয়াল) খাদ্য প্রিজারভেটিভ হিসেবে ব্যবহৃত হয়; কিন্তু <strong>সোডিয়াম সালফেট (<tex>\\text{Na}_{2}\\text{SO}_{4}</tex>)</strong> প্রিজারভেটিভ নয়।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611223",
+      "num": 20,
+      "options": {
+        "A": {
+          "html": "চিনি (Sugar)",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "বিউটাইলেটেড হাইড্রক্সি অ্যানিসোল (Butylated hydroxy anisole)",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সোডিয়াম সালফেট (Sodium sulfate)",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সোডিয়াম সালফাইট (Sodium sulfite)",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "নিচের কোনটি প্রিজারভেটিভ নয়? (Which of the followings is not a preservative?)",
+        "latex_ok": true
+      },
+      "subject": "chemistry",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "অ্যামাইড (<tex>\\text{CH}_{3}\\text{CONH}_{2}</tex>)-কে বিজারিত করে প্রাইমারি অ্যামিন (<tex>\\text{CH}_{3}\\text{CH}_{2}\\text{NH}_{2}</tex>) তৈরিতে তীব্র বিজারক <strong>শুষ্ক ইথারে <tex>\\text{LiAlH}_{4}</tex></strong> ব্যবহৃত হয় (<tex>\\text{NaBH}_{4}</tex> মৃদু হওয়ায় অ্যামাইড বিজারিত করে না)।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611224",
+      "num": 21,
+      "options": {
+        "A": {
+          "html": "শুল্ক ইথারে <tex>LiAlH_{4}</tex> (<tex>LiAlH_{4}</tex> in dry ether)",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "শুষ্ক ইথারে <tex>NaBH_{4}</tex> (<tex>NaBH_{4}</tex> in dry ether)",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "অ্যালকোহলে <tex>NaBH_{4}</tex> (<tex>NaBH_{4}</tex> in alcohol)",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "অ্যালকোহলে <tex>LiAlH_{4}</tex>(<tex>LiAlH_{4}</tex> in alcohol)",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<tex>CH_{3}CONH_{2}</tex> হতে <tex>CH_{3}CH_{2}NH_{2}</tex> তৈরিতে সর্বাপেক্ষা ভাল বিকারক ও বিক্রিয়ার শর্ত কোনটি? (Which are the best reagent and reaction condition for the formation of <tex>CH_{3}CONH_{2}</tex> from <tex>CH_{3}CH_{2}NH_{2}</tex> )",
+        "latex_ok": true
+      },
+      "subject": "chemistry",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "গাঢ় <tex>\\text{H}_{2}\\text{SO}_{4}</tex> ও <tex>\\text{NaNO}_{2}</tex> সহযোগে <strong>লিবারম্যান পরীক্ষা (Liebermann test)</strong> ফেনল শনাক্তকরণে ব্যবহৃত হয়, যেখানে গাঢ় নীল/সবুজ থেকে লাল ও ক্ষারে পুনরায় নীল বর্ণ সৃষ্টি হয়।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611225",
+      "num": 22,
+      "options": {
+        "A": {
+          "html": "লিবারম্যান (Libermann)",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "কার্বিলঅ্যামিন (Carbylamine)",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "লুকাস বিকারক (Lucas reagent)",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "টলেন বিকারক (Tollen's reagent)",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোন পরীক্ষা ফেনল সনাক্তকরণে ব্যবহার করা হয়? (Which test is used to identify phenol?)",
+        "latex_ok": true
+      },
+      "subject": "chemistry",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "বিশুদ্ধ কঠিন <tex>\\text{Ag}(s)</tex> সাম্যধ্রুবকে অন্তর্ভুক্ত হয় না: <tex>K_{c}=\\frac{[\\text{Fe}^{3+}]}{[\\text{Ag}^{+}][\\text{Fe}^{2+}]}</tex>। তাই এর একক <tex>{({\\text{mol}\\cdot\\text{L}}^{-1})}^{-1}={\\text{L}\\cdot\\text{mol}}^{-1}</tex>।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611227",
+      "num": 23,
+      "options": {
+        "A": {
+          "html": "একক নাই (No unit)",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<tex>molL^{-1}</tex>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "<tex>Lmol^{-1}</tex>",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "<tex>mol^{2}L^{-2}</tex>",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<tex>Ag^{+}(aq)\\ +\\ Fe^{2+}(aq)\\ =\\ Fe^{3+}(aq)\\ +\\ Ag(s)</tex> বিক্রিয়াটির জন্য সাম্যাংক, K<sub>c</sub>, এর একক কোনটি? (What is the unit of equilibrium constant, K<sub>c</sub>, for the reaction, <tex>Ag^{+}(aq)\\ +\\ Fe^{2+}(aq)\\ =\\ Fe^{3+}(aq)\\ +\\ Ag(s)</tex>?)",
+        "latex_ok": true
+      },
+      "subject": "chemistry",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "আয়োডোফর্ম পরীক্ষার জন্য <tex>\\text{CH}_{3}\\text{CO}-</tex> বা <tex>\\text{CH}_{3}\\text{CH(OH)}-</tex> মূলক থাকা আবশ্যক। পেন্টান-৩-ওন (<tex>\\text{CH}_{3}\\text{CH}_{2}\\text{COCH}_{2}\\text{CH}_{3}</tex>)-এ এই মূলক না থাকায় এটি আয়োডোফর্ম বিক্রিয়া দেয় না।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611218",
+      "num": 24,
+      "options": {
+        "A": {
+          "html": "<tex>CH_{3}CH(OH)CH_{3}</tex>",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<tex>CH_{3}CH_{2}COCH_{2}CH_{3}</tex>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "<tex>CH_{3}CH_{2}OH</tex>",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "<tex>CH_{3}COCH_{2}CH_{3}</tex>",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "নিচের কোন জৈব যৌগটি আয়োডোফর্ম পরীক্ষায় অংশগ্রহণ করে না? (Which of the following organic compound does not participate in the iodoform test?)",
+        "latex_ok": true
+      },
+      "subject": "chemistry",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "গ্যালভানিক কোষটিতে বামদিকে <strong>Zn অ্যানোড</strong> (জারণ: <tex>\\text{Zn}\\rightarrow\\text{Zn}^{2+}+2e^{-}</tex>) এবং ডানদিকে <strong>Cu ক্যাথোড</strong> (বিজারণ) হওয়ায় ইলেকট্রন বহির্বর্তনী দিয়ে Zn থেকে Cu ইলেকট্রোডে প্রবাহিত হয়।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611226",
+      "num": 25,
+      "options": {
+        "A": {
+          "html": "Cu-ইলেক্ট্রোডে জারণ ঘটে। (Oxidation takes place at Cu-electrode .)",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Cu-ইলেক্ট্রোডটি অ্যানোড। (The Cu-electrode is an anode.)",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "কোষ বিক্রিয়াটি হলো <tex>Zn^{2+}(aq)\\ +\\ Cu(s)\\ \\rightarrow\\ Zn(s)\\ +\\ Cu^{2+}(\\ aq)</tex> (The cell reaction is <tex>Zn^{2+}(aq)\\ +\\ Cu(s)\\ \\rightarrow\\ Zn(s)\\ +\\ Cu^{2+}(\\ aq)</tex> )",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ইলেক্ট্রন Zn- থেকে Cu-ইলেক্ট্রোডে প্রবাহিত হয়। (Electron flows from Zn- to Cu-electrode.)",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<tex>Zn(s)/Zn^{2+}(aq)\\ ||\\ Cu^{2+}(aq)/Cu(s)</tex> এই গ্যালভানিক কোষটি সম্পর্কে সঠিক উক্তি কোনটি? (Which one is the correct statement about the Galvanic cell, <tex>Zn(s)/Zn^{2+}(aq)\\ ||\\ Cu^{2+}(aq)/Cu(s)</tex>?)",
+        "latex_ok": true
+      },
+      "subject": "chemistry",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "<tex>\\text{H}_{2}\\text{O}</tex> ও <tex>\\text{NH}_{3}</tex> মুক্তজোড় দাতা এবং <tex>\\text{BCl}_{3}</tex> অষ্টক অসম্পূর্ণ গ্রহীতা হিসেবে সন্নিবেশ বন্ধন গড়ে; কিন্তু <tex>\\text{CCl}_{4}</tex>-এর কার্বনে মুক্তজোড় বা ফাঁকা d-অরবিটাল না থাকায় এটি সন্নিবেশ বন্ধন গঠন করে না।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611217",
+      "num": 26,
+      "options": {
+        "A": {
+          "html": "<tex>H_{2}O</tex>",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<tex>CCl_{4}</tex>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "<tex>NH_{3}</tex>",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "<tex>BCl_{3}</tex>",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোন যৌগটি সন্নিবেশ বন্ধন গঠন করে না? (Which compound does not form coordinate bond?)",
+        "latex_ok": true
+      },
+      "subject": "chemistry",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "ইলেকট্রন বিন্যাস অনুযায়ী <tex>{}_{24}\\text{Cr}</tex> (<tex>3d^{5}4s^{1}</tex>)-এ সর্বাধিক <strong>৬টি</strong> অযুগ্ম ইলেকট্রন থাকে (<tex>\\text{Mn}</tex>-এ ৫টি এবং <tex>\\text{Co}^{3+},\\,\\text{Fe}^{2+}</tex>-এ ৪টি করে)।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611230",
+      "num": 27,
+      "options": {
+        "A": {
+          "html": "<tex>{}_{25}{Mn}</tex>",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<tex>{}_{27}{CO^{3+}}</tex>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "<tex>{}_{26}{Fe^{2+}}</tex>",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "<tex>{}_{24}{Cr}</tex>",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "নিচের কোনটিতে সর্বোচ্চ সংখক অযুগ্ম ইলেক্ট্রন থাকে? (Which of the following has the highest number of unpaired electrons?)",
+        "latex_ok": true
+      },
+      "subject": "chemistry",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "জিংক অ্যামালগাম (<tex>\\text{Zn}\\cdot\\text{Hg}</tex>) ও গাঢ় <tex>\\text{HCl}</tex> সহযোগে উত্তপ্ত করাকে <strong>ক্লিমেনসেন বিজারণ</strong> বলে, যাতে বেনজালডিহাইড (<tex>\\text{C}_{6}\\text{H}_{5}\\text{CHO}</tex>) বিজারিত হয়ে <strong>টলুইন (<tex>\\text{C}_{6}\\text{H}_{5}\\text{CH}_{3}</tex>)</strong> উৎপন্ন করে।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611220",
+      "num": 28,
+      "options": {
+        "A": {
+          "html": "<tex>C_{6}H_{5}OH</tex>",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<tex>C_{6}H_{6}</tex>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "<tex>C_{6}H_{5}CH_{3}</tex>",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "<tex>C_{6}H_{5}OC_{6}H_{5}</tex>",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<tex>C_{6}H_{5}CHO</tex> কে Zn.Hg অ্যামালগাম এবং গাঢ় HCI এর সাথে উত্তপ্ত করলে কী উৎপন্ন হয়? (What is formed when <tex>C_{6}H_{5}CHO</tex> is heated with Zn.Hg amalgam and concentrated HCI?)",
+        "latex_ok": true
+      },
+      "subject": "chemistry",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "<tex>\\text{Al}^{3+}</tex>, <tex>\\text{Mg}^{2+}</tex> ও <tex>\\text{Na}^{+}</tex> সমইলেকট্রনীয় (10 e⁻, ২টি কক্ষপথ; <tex>\\text{K}^{+}</tex>-এর ৩টি কক্ষপথ)। সর্বাধিক নিউক্লীয় চার্জ (<tex>Z=13</tex>) থাকায় <tex>\\text{Al}^{3+}</tex> আয়নটি ক্ষুদ্রতম।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611229",
+      "num": 29,
+      "options": {
+        "A": {
+          "html": "<tex>Al^{3+}</tex>",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<tex>Mg^{2+}</tex>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "<tex>Na^{+}</tex>",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "<tex>K^{+}</tex>",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "নিচের আয়নগুলোর কোনটি ক্ষুদ্রতম? (Which of the following ions is the smallest?)",
+        "latex_ok": true
+      },
+      "subject": "chemistry",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": {
+        "html": "সাধারণ পদ <tex>T_{r+1}={(-1)}^{r}{}^{8}C_{r}x^{8-2r}</tex>। x-বর্জিত পদের জন্য <tex>8-2r=0\\Rightarrow r=4</tex>, অর্থাৎ পদটির অবস্থান <tex>r+1=5</tex> (৫ম পদ, যার মান 70)।",
+        "latex_ok": true
+      },
+      "held": true,
+      "id": "611234",
+      "num": 30,
+      "options": {
+        "A": {
+          "html": "1",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "5",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "3",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "4",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<tex>{\\left(x-\\frac{1}{x}\\right)}^{8}</tex> এর বিস্তৃতিতে x-বর্জিত পদটি কত? (What is the x-independent term in the expansion of <tex>{\\left(x-\\frac{1}{x}\\right)}^{8}</tex>? )",
+        "latex_ok": true
+      },
+      "subject": "math",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "লব্ধির সূত্র <tex>R^{2}=P^{2}+Q^{2}+2PQ\\cos\\alpha</tex>। <tex>P=Q=R</tex> বসালে <tex>\\cos\\alpha=-\\frac{1}{2}\\Rightarrow\\alpha=120^{\\circ}</tex>।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611240",
+      "num": 31,
+      "options": {
+        "A": {
+          "html": "60°",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "120°",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "90°",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "180°",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "মূলবিন্দুগামী P ও Q দুটি বলের লব্ধি R। যদি P = Q = R হয়, তবে P ও Q এর মধ্যবর্তী কোণ কত হবে? (R is the resultant of two forces P and Q passing through the origin. If P = Q = R then what is the angle between P and Q?)",
+        "latex_ok": true
+      },
+      "subject": "math",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "হরকে পূর্ণবর্গে সাজিয়ে পাই <tex>\\int\\frac{dx}{{(x+3)}^{2}+4^{2}}=\\frac{1}{4}\\tan^{-1}(\\frac{x+3}{4})+c</tex>।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611245",
+      "num": 32,
+      "options": {
+        "A": {
+          "html": "<tex>\\tan^{-1\\ }\\left(\\frac{x\\ +\\ 3}{4}\\right)+\\ c</tex>",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<tex>\\frac{1}{4}\\tan^{-1\\ }\\left(\\frac{x\\ +\\ 3}{4}\\right)+\\ c</tex>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "<tex>\\frac{1}{4}\\tan^{-1\\ }\\left(\\frac{4}{x\\ +\\ 3}\\right)+\\ c</tex>",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "<tex>\\ln\\ \\left(\\frac{x\\ +\\ 3}{4}\\right)+\\ c</tex>",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<tex>\\int\\frac{dx}{x^{2}+6x+25}</tex> এর মান কত? (What is the value of <tex>\\int\\frac{dx}{x^{2}+6x+25}</tex>?)",
+        "latex_ok": true
+      },
+      "subject": "math",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "সংযোজিত ফাংশন <tex>(g\\circ f)(x)=\\sqrt{x^{2}-1}</tex>। বাস্তব মানের জন্য <tex>x^{2}-1\\ge0\\Rightarrow x\\le-1</tex> অথবা <tex>x\\ge1</tex>।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611238",
+      "num": 33,
+      "options": {
+        "A": {
+          "html": "R",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<tex>x\\ \\ge\\ 0</tex>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "- 1 &lt; x &lt; 1",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "<tex>x\\ \\le\\ -\\ 1\\ or\\ x\\ \\ge\\ 1</tex>",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "যদি <tex>f(x)=x^{2}-1</tex> এবং <tex>g(x)\\ =\\ \\sqrt{x}</tex> হয়, তাহলে (g of)(x) এর ডোমেন কোনটি? (if <tex>f(x)=x^{2}-1</tex> and <tex>g(x)\\ =\\ \\sqrt{x}</tex> then what is the domain of (g of) (x)?)",
+        "latex_ok": true
+      },
+      "subject": "math",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "নির্দিষ্ট যোগজের সংযোজন ধর্ম অনুসারে <tex>\\int_{1}^{5}f(x)\\,dx=\\int_{0}^{5}f(x)\\,dx-\\int_{0}^{1}f(x)\\,dx=1-2=-1</tex>।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611235",
+      "num": 34,
+      "options": {
+        "A": {
+          "html": "3",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "1",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "-1",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "0",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<tex>\\int_{0}^{1}f(x)\\ dx\\ =\\ 2</tex> এবং <tex>\\int_{0}^{5}f(x)\\ dx\\ =\\ 1</tex> হলে, <tex>\\int_{1}^{5}f(x)\\ dx\\ =?</tex> ( If <tex>\\int_{0}^{1}f(x)\\ dx\\ =\\ 2</tex> and <tex>\\int_{0}^{5}f(x)\\ dx\\ =\\ 1</tex> then <tex>\\int_{1}^{5}f(x)\\ dx\\ =?</tex> )",
+        "latex_ok": true
+      },
+      "subject": "math",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "মোট প্রতিযোগী <tex>5+4=9</tex> জন। ১ম স্থানে বালকের সম্ভাবনা <tex>\\frac{5}{9}</tex> এবং অতঃপর ২য় স্থানে বালিকার সম্ভাবনা <tex>\\frac{4}{8}</tex>; নির্ণেয় সম্ভাবনা <tex>\\frac{5}{9}\\times\\frac{4}{8}=\\frac{5}{18}</tex>।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611241",
+      "num": 35,
+      "options": {
+        "A": {
+          "html": "<tex>\\frac{5}{18}</tex>",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<tex>\\frac{3}{4}</tex>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "<tex>\\frac{1}{2}</tex>",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "<tex>\\frac{1}{4}</tex>",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "যদি 5 জন বালক ও 4 জন বালিকা দৌড় প্রতিযোগিতায় অংশগ্রহণ করে, তাহলে একজন বালকের ১ম ও একজন বালিকার ২য় হওয়ার সম্ভাবনা কত? (If 5 boys and 4 girls participate in a racing competition, then what is the probability that a boy would be first and a girl would be second?)",
+        "latex_ok": true
+      },
+      "subject": "math",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "<tex>f'(x)=\\sin^{2}x(3\\cos^{2}x-\\sin^{2}x)=0\\Rightarrow\\tan x=\\pm\\sqrt{3}</tex>। <tex>(0,\\pi)</tex> ব্যবধিতে <tex>x=\\frac{2\\pi}{3}</tex>-এ <tex>\\cos x&lt;0</tex> হওয়ায় ক্ষুদ্রতম মান পাওয়া যায়।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611236",
+      "num": 36,
+      "options": {
+        "A": {
+          "html": "0",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<tex>\\frac{2\\pi}{3}</tex>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "<tex>\\frac{\\pi}{3}</tex>",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "<tex>\\frac{\\pi}{4}</tex>",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "x এর কোন মানের জন্য <tex>f(x)=sin^{3}x\\ cosx\\ 0&lt;x&lt;\\pi</tex> এর মান ক্ষুদ্রতম হবে? (For which value of x, <tex>f(x)=sin^{3}x\\ cosx\\ 0&lt;x&lt;\\pi</tex> has the minimum value?)",
+        "latex_ok": true
+      },
+      "subject": "math",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "সমীকরণটি <tex>{(y-1)}^{2}=-8(x-3)</tex>, যেখানে <tex>a=-2</tex>। নিয়ামক রেখার সমীকরণ <tex>x-3=-a=2\\Rightarrow x-5=0</tex>।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611243",
+      "num": 37,
+      "options": {
+        "A": {
+          "html": "x - 3 = 0",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "y - 3 = 0",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "x - 5 = 0",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "y - 5 = 0",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<tex>y^{2}+8x-2y-23=0</tex> পরাবৃত্তের নিয়ামক রেখার সমীকরণ কোনটি? (What is the directrix of the parabola <tex>y^{2}+8x-2y-23=0</tex>?)",
+        "latex_ok": true
+      },
+      "subject": "math",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "উভয় পক্ষকে <tex>x</tex>-এর সাপেক্ষে অন্তরীকরণ করলে <tex>(10y+\\cos y)\\frac{dy}{dx}=2x\\Rightarrow\\frac{dy}{dx}=\\frac{2x}{10y+\\cos y}</tex>।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611231",
+      "num": 38,
+      "options": {
+        "A": {
+          "html": "<tex>\\frac{x}{5y\\ +\\ \\cos\\ y}</tex>",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<tex>\\frac{2x}{5y\\ -\\ ccsy}</tex>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "<tex>\\frac{2y}{5y\\ -\\ \\cos\\ y}</tex>",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "<tex>\\frac{2x}{10y\\ +\\ \\cos\\ y}</tex>",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<tex>5y^{2}+siny=x^{2}</tex> হলে, <tex>\\frac{dy}{dx}=?</tex> (If <tex>5y^{2}+siny=x^{2}</tex>, then <tex>\\frac{dy}{dx}=?</tex> )",
+        "latex_ok": true
+      },
+      "subject": "math",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "বৃত্তটির কেন্দ্র <tex>(4,3)</tex> এবং ব্যাসার্ধ <tex>r=\\sqrt{16+9-9}=4</tex>। <tex>(4,-3)</tex> থেকে কেন্দ্রের দূরত্ব <tex>6</tex> হওয়ায় বৃত্তের ওপর সর্বনিম্ন দূরত্ব <tex>6-4=2</tex>।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611237",
+      "num": 39,
+      "options": {
+        "A": {
+          "html": "1",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "3",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "4",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "2",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "(4,-3) বিন্দু হতে <tex>x^{2}+y^{2}-8x-6y+9=0</tex> বৃত্তের উপরিস্থিত বিন্দুর সর্বনিম্ন দূরত্ব কত? (What is the minimum distance the point on the circle <tex>x^{2}+y^{2}-8x-6y+9=0</tex>?)",
+        "latex_ok": true
+      },
+      "subject": "math",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "মধ্যবিন্দু <tex>(2,1)</tex> এবং রেখাংশের ঢাল <tex>\\frac{2}{3}</tex>, ফলে লম্ব দ্বিখণ্ডকের ঢাল <tex>-\\frac{3}{2}</tex>। সমীকরণ <tex>y-1=-\\frac{3}{2}(x-2)</tex>-এ <tex>x=0</tex> বসালে ছেদবিন্দু <tex>(0,4)</tex>।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611244",
+      "num": 40,
+      "options": {
+        "A": {
+          "html": "(0,4)",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "(0,3)",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "(0,2)",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "(0,-4)",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "(8,5) এবং (-4, -3) বিন্দুদ্বয়ের সংযোগ রেখার লম্ব দ্বিখণ্ডকটি y-অক্ষকে কোন বিন্দুতে ছেদ করে? (At what point does the perpendicular bisector of the line joining the points (8,5) and (-4, -3) intersect the y-axis?)",
+        "latex_ok": true
+      },
+      "subject": "math",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": {
+        "html": "যেহেতু <tex>\\tan(A+B)=\\frac{\\frac{1}{2}+\\frac{1}{3}}{1-\\frac{1}{6}}=\\frac{5/6}{5/6}=1</tex> এবং <tex>A,\\,B</tex> ধনাত্মক সূক্ষ্মকোণ, তাই <tex>A+B=\\frac{\\pi}{4}</tex>।",
+        "latex_ok": true
+      },
+      "held": true,
+      "id": "611242",
+      "num": 41,
+      "options": {
+        "A": {
+          "html": "<tex>\\frac{\\pi}{6}</tex>",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<tex>\\frac{\\pi}{4}</tex>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "0",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "<tex>\\frac{\\pi}{3}</tex>",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "যদি A এবং B ধনাত্মক সূক্ষকোণ হয়, এবং <tex>\\tan\\ A=\\ \\frac{1}{2}\\ \\ \\text{ও}\\,\\tan\\ B\\ =\\ \\frac{1}{3}</tex> হয়, তাহলে A + B =? (If A and B are positive acute angle, and <tex>\\tan\\ A=\\ \\frac{1}{3}\\ \\ and\\ \\,\\tan\\ B\\ =\\ \\frac{1}{3}</tex> then A + B =?)",
+        "latex_ok": true
+      },
+      "subject": "math",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "কর্ণ ম্যাট্রিক্স <tex>A</tex>-এর নির্ণায়ক <tex>|A|=1\\times2\\times3=6</tex>। <tex>3\\times3</tex> ক্রমের ম্যাট্রিক্সের জন্য <tex>|kA|=k^{3}|A|=6k^{3}</tex>।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611233",
+      "num": 42,
+      "options": {
+        "A": {
+          "html": "6k",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<tex>3k^{3}</tex>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "<tex>6k^{3}</tex>",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "<tex>5k^{3}</tex>",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "A = <tex>\\left[\\begin{matrix}1 &amp; 0 &amp; 0 \\\\ 0 &amp; 2 &amp; 0 \\\\ 0 &amp; 0 &amp; 3\\end{matrix}\\right]</tex> বামদিকে প্রদত্ত এ ম্যাট্রিক্সের ক্ষেত্রে kA ম্যাট্রিক্সের নির্ণায়ক কোনটি, যেখানে k একটি স্কেলার? (For the matrix A given on the left what will be the determinant of the matrix kA, where k is a scalar?)",
+        "latex_ok": true
+      },
+      "subject": "math",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "লা’হসপিটাল নীতি প্রয়োগ করে <tex>\\lim_{x\\rightarrow0}\\frac{8^{x}\\ln8-2^{x}\\ln2}{1}=\\ln8-\\ln2=\\ln4</tex>।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611239",
+      "num": 43,
+      "options": {
+        "A": {
+          "html": "In 4",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "In 16",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "In 2",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "1",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<tex>\\lim_{x\\rightarrow0}\\frac{8^{x}-2^{x}}{x}</tex> এর মান কত? (What is the value of <tex>\\lim_{x\\rightarrow0}\\frac{8^{x}-2^{x}}{x}</tex>? )",
+        "latex_ok": true
+      },
+      "subject": "math",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "<tex>\\sin\\theta=\\frac{3}{5}</tex>। ত্রিকোণমিতিক অভেদ অনুসারে <tex>\\frac{1-\\tan^{2}\\theta}{1+\\tan^{2}\\theta}=\\cos2\\theta=1-2\\sin^{2}\\theta=1-\\frac{18}{25}=\\frac{7}{25}</tex>।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611232",
+      "num": 44,
+      "options": {
+        "A": {
+          "html": "<tex>\\frac{7}{25}</tex>",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<tex>\\frac{7}{16}</tex>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "<tex>\\frac{41}{25}</tex>",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "<tex>\\frac{41}{16}</tex>",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<tex>\\theta\\ =\\ \\sin^{-1\\ }\\left(\\frac{3}{5}\\right)</tex> হলে, <tex>\\frac{1-\\tan^{2}\\theta}{1+tan^{2}\\theta}=?</tex> (if <tex>\\theta\\ =\\ \\sin^{-1\\ }\\left(\\frac{3}{5}\\right)</tex> then <tex>\\frac{1-\\tan^{2}\\theta}{1+tan^{2}\\theta}=?</tex> )",
+        "latex_ok": true
+      },
+      "subject": "math",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "<em><strong>Xanthomonas oryzae</strong></em> ব্যাকটেরিয়া ধানের ব্যাকটেরিয়াল লিফ ব্লাইট (blight) রোগ সৃষ্টি করে (অপরদিকে <em>Pyricularia oryzae</em> ছত্রাক ধানের ব্লাস্ট রোগ ঘটায়)।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611247",
+      "num": 45,
+      "options": {
+        "A": {
+          "html": "Bacillus subtilis",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Xanthomonas oryzae",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Pyrecularia oryzae",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Escherichia coli",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোন ব্যাকটেরিয়া ধানের ব্লাইট রোগ সৃষ্টি করে? (Which bacteria causes blight disease of rice?)",
+        "latex_ok": true
+      },
+      "subject": "biology",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "কোষ চক্রের ইন্টারফেজের <strong>S দশায় (Synthesis phase)</strong> DNA প্রতিলিপনের পাশাপাশি নতুন ক্রোমাটিন গঠনের জন্য হিস্টোন প্রোটিন সংশ্লেষিত হয়।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611258",
+      "num": 46,
+      "options": {
+        "A": {
+          "html": "G1 দশা (G1 phase)",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "S দশা (S phase)",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "M দশা (M phase)",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "G2 দশা (G2 phase)",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোষ চক্রের কোন দশায় হিস্টোন প্রোটিন সংশ্লেষিত হয়? (In which phase of the cell cycle histone protein is synthesized?)",
+        "latex_ok": true
+      },
+      "subject": "biology",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "অভিন্ন পিত্তনালি ও প্রধান অগ্ন্যাশয় নালির মিলনস্থল <strong>অ্যাম্পুলা অব ভ্যাটার</strong> ক্ষুদ্রান্ত্রের প্রথম অংশ <strong>ডিওডেনামে</strong> উন্মুক্ত হয়।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611256",
+      "num": 47,
+      "options": {
+        "A": {
+          "html": "পাকস্থলি (Stomach)",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "কোলন (Colon)",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "মলাশয় (Rectum)",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ডিওডেনাম (Duodenum)",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "দেহের কোন অংশে অ্যাম্পুলা অব ভ্যাটার উন্মুক্ত হয়? (In which part of the body does the ampulla of vater open?)",
+        "latex_ok": true
+      },
+      "subject": "biology",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "<strong>তরুণাস্থি (Cartilage)</strong> তন্তুময় যোজক টিস্যু নির্মিত <strong>পেরিকন্ড্রিয়াম</strong> নামক আবরণী দ্বারা আবৃত থাকে (অস্থির আবরণকে পেরিঅস্টিয়াম বলে)।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611251",
+      "num": 48,
+      "options": {
+        "A": {
+          "html": "তরুণাস্থি (Cartilage)",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ফুসফুস (Lung)",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "হাড় (Bone)",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "হৃৎপিন্ড (Heart)",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "নিচের কোনটি পেরিকন্ড্রিয়াম দ্বারা আবৃত থাকে? (Which of the following is covered with perichondrium?)",
+        "latex_ok": true
+      },
+      "subject": "biology",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "<strong>টিস্যুকালচার</strong> (মাইক্রোপ্রোপাগেশন) পদ্ধতিতে অতি অল্প এক্সপ্ল্যান্ট থেকে স্বল্প সময়ে অসংখ্য রোগমুক্ত চারা উৎপাদন করে বিপন্ন উদ্ভিদের সংখ্যা বৃদ্ধি করা যায়।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611246",
+      "num": 49,
+      "options": {
+        "A": {
+          "html": "গ্রাফটিং (Grafting)",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "লেয়ারিং (Layering)",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "কাটিং (Cutting)",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "টিস্যুকালচার (Tissue culture)",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোনটি বিপন্ন উদ্ভিদের সংখ্যা বৃদ্ধিতে কার্যকরী পদ্ধতি? (Which one is the effective method to increase the number of endangered plants?)",
+        "latex_ok": true
+      },
+      "subject": "biology",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "নিজস্ব বৃত্তাকার DNA ও 70S রাইবোসোম থাকায় <strong>ক্লোরোপ্লাস্ট</strong> (এবং মাইটোকন্ড্রিয়া) নিজের প্রয়োজনীয় কিছু প্রোটিন সংশ্লেষ ও বিভাজন ঘটাতে পারে বলে একে আধা-স্বায়ত্তশাসিত অঙ্গাণু বলে।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611252",
+      "num": 50,
+      "options": {
+        "A": {
+          "html": "গলগি বডি (Golgi body)",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "রাইবোসোম (Ribosome)",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "নিউক্লিয়াস (Nucleus)",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ক্লোরোপ্লাস্ট (Chloroplast)",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোনটি আধা-স্বায়ত্বশাসিত কোষ অঙ্গাণু? (Which one is semi-autonomous cell organelle?)",
+        "latex_ok": true
+      },
+      "subject": "biology",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "প্লাটিপাস, <em>Limulus</em> (রাজকাঁকড়া) ও <em>Latimaria</em> জীবন্ত জীবাশ্ম; কিন্তু <strong>গ্যাভিয়ালিস (<em>Gavialis</em> / ঘড়িয়াল)</strong> জীবন্ত জীবাশ্ম নয়।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611253",
+      "num": 51,
+      "options": {
+        "A": {
+          "html": "প্লাটিপাস (Platypus)",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "গ্যাভিয়ালিস (Gavialis)",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "লিমোলাস (Limulus)",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ল্যাটিমারিয়া (Latimaria)",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "নিচের কোনটি জীবন্ত জীবাশ্ম নয়? (Which of the following is not a living fossil?)",
+        "latex_ok": true
+      },
+      "subject": "biology",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "<em>Cycas</em>-এর কোরালয়েড মূলের <strong>মধ্য কর্টেক্সে</strong> নীলাভ-সবুজ শৈবাল (<em>Anabaena</em>, <em>Nostoc</em>) সমৃদ্ধ শৈবাল স্তর (algal zone) অবস্থিত।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611254",
+      "num": 52,
+      "options": {
+        "A": {
+          "html": "মধ্য কর্টেক্স (Middle cortex)",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ফ্লোয়েম টিস্যু (Phloem tissue)",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "এপিডার্মিস (Epidermis)",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "পেরিসাইকেল (Pericycle)",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Cycas এর কোরালয়েড মূলের শৈবাল স্তরটি কোথায় অবস্থান করে? (Where is the algal zone located in the coralloid root of Cycas?)",
+        "latex_ok": true
+      },
+      "subject": "biology",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "রক্তে অক্সিজেনের মাত্রা কমে গেলে (হাইপোক্সিয়া) বৃক্ক থেকে <strong>এরিথ্রোপয়েটিন</strong> হরমোন নিঃসৃত হয়, যা অস্থিমজ্জায় লোহিত রক্তকণিকা (RBC) উৎপাদন উদ্দীপ্ত করে।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611257",
+      "num": 53,
+      "options": {
+        "A": {
+          "html": "এরিথ্রোপয়েটিন (Erythropoietin)",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "অক্সিটোসিন (Oxytocin)",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "মেলাটোনিন (Melatonin)",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "কর্টিসল (Cortisol)",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "রক্তে অক্সিজেনের মাত্রা কমে গেলে কোন হরমোন নিঃসৃত হয়? (Which hormone is secreted when oxygen level in blood decreases?)",
+        "latex_ok": true
+      },
+      "subject": "biology",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Asteraceae গোত্রের (যেমন সূর্যমুখী, গাঁদা) <strong>ক্যাপিচুলাম (Capitulum)</strong> পুষ্পবিন্যাসে প্রান্তে প্রান্ত পুষ্পিকা (ray floret) ও কেন্দ্রে মধ্য পুষ্পিকা (disk floret) থাকে।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611259",
+      "num": 54,
+      "options": {
+        "A": {
+          "html": "ক্যাপিচুলাম (Capitulum)",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "স্পাইকলেট (Spikelet)",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সাইমোস (Cymose)",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "স্পাইক (Spike)",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোন ধরনের পুষ্পবিন্যাসে প্রান্ত পুষ্পিকা এবং মধ্য পুষ্পিকা থাকে? (Which type of inflorescence has ray floret and disk floret?)",
+        "latex_ok": true
+      },
+      "subject": "biology",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "প্রতিটি সজীব উদ্ভিদ কোষের একটি সম্পূর্ণ উদ্ভিদে পরিণত হওয়ার অন্তর্নিহিত জৈবিক ক্ষমতাকে <strong>টটিপোটেন্সি (Totipotency)</strong> বলা হয়।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611249",
+      "num": 55,
+      "options": {
+        "A": {
+          "html": "মাইক্রো প্রোপাগেশন ( Micropropagation)",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ইন-ভিট্রো কালচার (In-vitro culture)",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "টটিপোটেন্সি (Totipotency)",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "মেরিস্টেম কালচার (Meristem culture)",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "প্রতিটি সজীব উদ্ভিদ কোষেরই একটি পূর্ণাঙ্গ উদ্ভিদে পরিণত হওয়ার অন্তর্নিহিত ক্ষমতাকে বলে- (The inherent capacity of every living plant cell to develop into a complete plant is called-)",
+        "latex_ok": true
+      },
+      "subject": "biology",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "ডান অলিন্দের প্রাচীরে অবস্থিত <strong>সাইনো-অ্যাট্রিয়াল নোড (SAN)</strong> স্বতঃস্ফূর্তভাবে হৃৎস্পন্দনের বৈদ্যুতিক উদ্দীপনা সৃষ্টি করে বলে একে হৃৎপিণ্ডের প্রাকৃতিক <strong>পেসমেকার</strong> বলে।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611260",
+      "num": 56,
+      "options": {
+        "A": {
+          "html": "অ্যাট্রিও-ভেন্ট্রিকুলার নোড (Atrio-Ventricular Node)",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "পারকিনজি তন্ত্র (Purkinje fibre)",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সাইনো-অ্যাট্রিয়াল নোড (Sino-Atrial Node)",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "বান্ডেল অব হিজ (Bundle of His)",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "নিচের কোনটিকে হৃৎপিন্ডের পেসমেকার বলা হয়? (Which of the following is called pacemaker of heart?)",
+        "latex_ok": true
+      },
+      "subject": "biology",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "হিমোফিলিয়া, লাল-সবুজ বর্ণান্ধতা ও ডুশেনি মাসকুলার ডিস্ট্রফি X-ক্রোমোজোমবাহিত সেক্স-লিংকড রোগ; কিন্তু <strong>থ্যালাসেমিয়া</strong> একটি <strong>অটোজোমাল প্রচ্ছন্ন</strong> জিনগত রোগ।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611248",
+      "num": 57,
+      "options": {
+        "A": {
+          "html": "হিমোফিলিয়া (Haemophilia)",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "লাল সবুজ বর্ণান্ধতা (Red-green color blindness)",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "থ্যালাসেমিয়া (Thalassemia)",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ডুশেনি মাসকুলার ডিস্ট্রফি (Duchenne muscular dystrophy)",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "নিচের কোনটি সেক্স-লিংকড ডিসঅর্ডার নয়? (Which one of the following is not a sex-linked disorder?)",
+        "latex_ok": true
+      },
+      "subject": "biology",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "<strong>আর্থ্রোপোডা (Arthropoda)</strong> পর্বের প্রাণীদের দেহখণ্ডক একীভূত হয়ে মস্তক, বক্ষ ও উদরের মতো সুস্পষ্ট কার্যকরী অঞ্চল বা প্রকৃত <strong>ট্যাগমাটা</strong> গঠন করে।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611250",
+      "num": 58,
+      "options": {
+        "A": {
+          "html": "মোলাস্কা (Mollusca)",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "পরিফেরা (Porifera)",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "অ্যানেলিডা (Annelida)",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "আর্থোপোডা (Arthropoda)",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোন পর্বের প্রাণিতে প্রকৃত ট্যাগমাটা পাওয়া যায়? (In which phylum of animal kingdom a true tagmata is found?)",
+        "latex_ok": true
+      },
+      "subject": "biology",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "ঘাসফড়িংয়ের পুঞ্জাক্ষির প্রতিটি ওমাটিডিয়ামের বাইরের স্বচ্ছ, উত্তল <strong>কর্নিয়া</strong> লেন্সের মতো কাজ করে আলোকরশ্মিকে ভেতরে কেন্দ্রীভূত করে।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611255",
+      "num": 59,
+      "options": {
+        "A": {
+          "html": "কর্নিয়াজেন কোষ (Corneagen cell)",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "র‍্যাবডোম (Rhabdome)",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "কর্নিয়া (Cornea)",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ক্রিস্টালাইন কোণ কোষ (Crystaline cone cell)",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "ঘাসফড়িং এর পুঞ্জাক্ষির কোন অংশটি লেন্সের মতো কাজ করে? (Which part of the compound eye of a grasshopper functions like a lens?)",
+        "latex_ok": true
+      },
+      "subject": "biology",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "কাজী নজরুল ইসলামের ‘আমার পথ’ প্রবন্ধের সরাসরি বক্তব্য অনুযায়ী, আপনার সত্যকে পথপ্রদর্শক কাণ্ডারি বলে জানা <strong>দম্ভ নয়</strong>।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611265",
+      "num": 60,
+      "options": {
+        "A": {
+          "html": "মিথ্যে নয়",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "অবিনয় নয়",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "অপৌরুষ নয়",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "দম্ভ নয়",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "আপনার সত্যকে পথপ্রদর্শক কাণ্ডারি বলে জানা-",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": {
+        "html": "সৈয়দ ওয়ালীউল্লাহর <em>লালসালু</em> উপন্যাসে আওয়ালপুর ও মহব্বতনগর গ্রামের মাঝখানে মতিগঞ্জ সড়কের পাশে একটি বিশাল <strong>তেঁতুল গাছ</strong> রয়েছে।",
+        "latex_ok": true
+      },
+      "held": true,
+      "id": "611269",
+      "num": 61,
+      "options": {
+        "A": {
+          "html": "তেঁতুল",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "অশোক",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "তাল",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "কদম",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "আওয়ালপুর ও মহব্বতনগর গ্রামের মাঝখানে কোন গাছ আছে?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "‘যারা ধার্মিক’ (আশ্রিত খণ্ডবাক্য) ও ‘তারা সুখী’ (প্রধান খণ্ডবাক্য) সাপেক্ষ সর্বনাম ‘যারা-তারা’ দ্বারা যুক্ত হওয়ায় এটি <strong>জটিল বাক্য</strong>।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611264",
+      "num": 62,
+      "options": {
+        "A": {
+          "html": "জটিল",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "যৌগিক",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সরল",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "মিশ্র-যৌগিক",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'যারা ধার্মিক, তারা সুখী'-এটি কোন ধরনের বাক্য?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "প্রমিত বাংলা বানান রীতি অনুসারে <strong>ভৌগোলিক, প্রাণিবিদ্যা, পুণ্য</strong> তিনটিই শুদ্ধ; অন্য গুচ্ছগুলোতে প্রবহমান (প্রবাহমান নয়), ইতঃপূর্বে, সংকীর্ণ ও বাহুল্য (বাহুল্যতা নয়) বানানে অশুদ্ধি রয়েছে।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611270",
+      "num": 63,
+      "options": {
+        "A": {
+          "html": "প্রবাহমান, শিকার, ইতপূর্বে",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ভৌগোলিক, প্রাণিবিদ্যা, পুণ্য",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সঙ্কীর্ণ, ব্রাহ্মণ, বিভূতিভূষণ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "শস্য, নিষ্ফল, বাহুল্যতা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোন বানানগুচ্ছ শুদ্ধ?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "‘সুকঠিন’ (অত্যন্ত কঠিন) শব্দে ‘সু’ উপসর্গটি <strong>আতিশয্য</strong> বা আধিক্য অর্থে ব্যবহৃত হয়েছে।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611272",
+      "num": 64,
+      "options": {
+        "A": {
+          "html": "আতিশয্য",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "উত্তম",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সহজ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "মহত্তম",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'সুকঠিন' শব্দে 'সু' উপসর্গ কোন অর্থে ব্যবহৃত হয়েছে?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "<em><strong>কেয়ার কাঁটা</strong></em> (১৯৩৭) কবি সুফিয়া কামাল রচিত একটি বিখ্যাত <strong>গল্পগ্রন্থ</strong>।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611267",
+      "num": 65,
+      "options": {
+        "A": {
+          "html": "গল্পগ্রন্থ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "কাব্যগ্রন্থ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "উপন্যাস",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "স্মৃতিকথা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'কেয়ার কাঁটা' কী ধরনের রচনা?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "সিকান্দার আবু জাফরের <em>সিরাজউদ্দৌলা</em> নাটকের দ্বিতীয় অঙ্কের তৃতীয় দৃশ্যে ইংরেজদের সাথে গোপন ষড়যন্ত্রকালে এই সংলাপটি <strong>মিরজাফর</strong> উচ্চারণ করেছিলেন।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611275",
+      "num": 66,
+      "options": {
+        "A": {
+          "html": "সিরাজউদ্দৌলা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "মিরজাফর",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "উমিচাঁদ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "মোহনলাল",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'সবাই মিলে সত্যিই আমরা বাংলাকে বিক্রি করে দিচ্ছি না তো?'-এটি কার সংলাপ?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "প্রমিত বাংলা উচ্চারণে দন্ত্য-স ‘শ’, মধ্যবর্তী অ ও-কার এবং অন্ত্য ব্যঞ্জন হসন্তযুক্ত হয়; তাই ‘সাধারণ’-এর প্রমিত উচ্চারণ <strong>শাধারোন্</strong>।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611274",
+      "num": 67,
+      "options": {
+        "A": {
+          "html": "সাধারণ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "সাধারোন",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "শাধারণ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "শাধারোন্",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'সাধারণ' শব্দের প্রমিত উচ্চারণ-",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "ইংরেজি পারিভাষিক শব্দ <strong>Cartoon</strong>-এর প্রমিত বাংলা প্রতিশব্দ হলো <strong>ব্যঙ্গচিত্র</strong>।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611261",
+      "num": 68,
+      "options": {
+        "A": {
+          "html": "বাক্স",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "শিশুচিত্র",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ব্যঙ্গচিত্র",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "চলচ্চিত্র",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'Cartoon' শব্দটির বাংলা পরিভাষা কোনটি?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "নিপাতনে সিদ্ধ স্বরসন্ধি অনুসারে ‘মার্তণ্ড’ শব্দের সঠিক সন্ধিবিচ্ছেদ হলো <strong>মার্ত + অণ্ড</strong>।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611266",
+      "num": 69,
+      "options": {
+        "A": {
+          "html": "মার্ত+উণ্ড",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "মার্ত+আণ্ড",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "মার্ত+উন্ড",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "মার্ত+অণ্ড",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোনটি 'মার্তণ্ড' শব্দের সন্ধি বিচ্ছেদ-",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "<strong>জীবন্মৃত</strong> (জীবিত থেকেও যে মৃত; প্রশ্নে মুদ্রিত: জীবন্মত) বহুব্রীহি সমাস; অপরদিকে আমরণ অব্যয়ীভাব, জলে-স্থলে অলুক দ্বন্দ্ব ও চৌরাস্তা দ্বিগু সমাস।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611268",
+      "num": 70,
+      "options": {
+        "A": {
+          "html": "জীবন্মত",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "আমরণ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "জলে-স্থলে",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "চৌরাস্তা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বহুব্রীহি সমাসের দৃষ্টান্ত-",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "<strong>‘সওগাত’</strong> (অর্থ: উপহার বা উপঢৌকন) <strong>তুর্কি</strong> উৎসভাষা থেকে বাংলায় আগত শব্দ।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611271",
+      "num": 71,
+      "options": {
+        "A": {
+          "html": "আরবি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ফারসি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "তুর্কি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "হিন্দি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'সওগাত' শব্দটির উৎসভাষা-",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "‘কারও পৌষমাস, কারও সর্বনাশ’ প্রবাদের অনুষঙ্গে <strong>‘পৌষমাস’</strong> শব্দটি বাংলায় <strong>সুসময়</strong> বা সৌভাগ্যের কাল অর্থে ব্যবহৃত হয়।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611263",
+      "num": 72,
+      "options": {
+        "A": {
+          "html": "শীতের সূচনা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "দুঃসময়",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সুসময়",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "আকাল",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'পৌষমাস' শব্দটি কোন বিশেষ অর্থে ব্যবহৃত হয়?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "<strong>‘মুখর’</strong> (বাগ্মী বা প্রশংসায় সরব) শব্দের সমার্থক শব্দ হলো <strong>পঞ্চমুখ</strong>।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611262",
+      "num": 73,
+      "options": {
+        "A": {
+          "html": "পঞ্চকূট",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "পঞ্চকণ্ঠ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "পঞ্চব্যঞ্জন",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "পঞ্চমুখ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "নিচের কোন শব্দটি 'মুখর' শব্দের সমার্থক",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "কাজী নজরুল ইসলামের ‘বিদ্রোহী’ কবিতার চরণে ব্যবহৃত <strong>‘পাশরি’</strong> শব্দের অর্থ হলো <strong>বিস্মৃত হওয়া</strong> বা ভুলে যাওয়া।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611273",
+      "num": 74,
+      "options": {
+        "A": {
+          "html": "বিভ্রান্ত হওয়া",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "বিস্মৃত হওয়া",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "জেগে ওঠা",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "জাগানো",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'মম বাঁশরীর তানে পাশরি'- এখানে 'পাশরি' বলতে বোঝায়-",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "<strong>Although</strong> is a subordinating conjunction that introduces a contrasting clause (<em>Although ecotourism is becoming popular, we must remain cautious...</em>), whereas <em>However</em>, <em>Additionally</em>, and <em>Nonetheless</em> are conjunctive adverbs that cannot join two clauses with a comma alone.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611276",
+      "num": 75,
+      "options": {
+        "A": {
+          "html": "However",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Additionally",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Although",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Nonetheless",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "_____ ecotourism is becoming popular, we must remain cautious about its adverse effects.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "<strong>Especially</strong> is an <strong>adverb</strong> (formed by adding <em>-ly</em> to the adjective <em>especial</em>) used to single out a particular person, thing, or circumstance.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611279",
+      "num": 76,
+      "options": {
+        "A": {
+          "html": "adjective",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "adverb",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "noun",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "verb",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "The word 'especially' is a/an",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "<strong>Information</strong> is an uncountable (mass) noun in English and therefore never takes the plural form <em>informations</em>.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611280",
+      "num": 77,
+      "options": {
+        "A": {
+          "html": "informations",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "some informations",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "information",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "many informations",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "We must take decisions based on ________",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "After the indefinite article <em>a</em>, a singular countable noun referring to a person is needed; <strong>devotee</strong> means an ardent admirer or follower.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611281",
+      "num": 78,
+      "options": {
+        "A": {
+          "html": "devoted",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "devotional",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "devotion",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "devotee",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "She is widely known to be a _______ of classical music.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "<strong>Dynamic</strong> means energetic, active, and characterized by constant change; its direct antonym is <strong>stagnant</strong> (inactive or unchanging).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611283",
+      "num": 79,
+      "options": {
+        "A": {
+          "html": "stagnant",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "daring",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "chaotic",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "optimistic",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "The antonym of 'dynamic' is",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "<strong>Demented</strong> means suffering from severe mental disorder or behaving wildly and irrationally, making <strong>insane</strong> its closest synonym.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611284",
+      "num": 80,
+      "options": {
+        "A": {
+          "html": "sad",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "insane",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ungrateful",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "watchful",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Demented means",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "To express regret about a completed past action after <em>I wish</em>, the <strong>past perfect</strong> tense (<strong>hadn't eaten</strong>) is required (<em>didn't ate</em> is ungrammatical).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611286",
+      "num": 81,
+      "options": {
+        "A": {
+          "html": "hadn't eaten",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ate",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "have eaten",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "didn't ate",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "I wish you _______ all the food! I am hungry.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Option A ('If I am elected, I will bring peace in the country.') is the only grammatically valid first-conditional sentence; options B, C, and D all violate standard English conditional tense rules.",
+        "latex_ok": true
+      },
+      "held": true,
+      "id": "611287",
+      "num": 82,
+      "options": {
+        "A": {
+          "html": "If I am elected, I will bring peace in the country.",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "If I am elected, I would bring peace in the country.",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "If I was elected, I would have brought peace in the country.",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "If elected, I bring peace in the country.",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Identify the wrong sentence.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "In Tennyson's <em>The Charge of the Light Brigade</em>, <strong>\"jaws of death\"</strong> is a <strong>metaphor</strong> directly comparing death to a devouring beast without using <em>like</em> or <em>as</em>.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611289",
+      "num": 83,
+      "options": {
+        "A": {
+          "html": "simile",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "paradox",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "refrain",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "metaphor",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which figure of speech do you find in the expression \"jaws of death\" in 'The Charge of the Light Brigade'?",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "The adjective <strong>averse</strong> always takes the preposition <strong>to</strong> (<em>averse to hard work</em>), and the verb <strong>succeed</strong> takes <strong>in</strong> (<em>succeed in life</em>).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611278",
+      "num": 84,
+      "options": {
+        "A": {
+          "html": "to, will",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "from, in",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "by, for",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "to, in",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "People who are averse _____ hard work, generally do not succeed _______ life.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Only <strong>ought to</strong> can be followed by the bare infinitive <strong>do</strong> to express obligation; <em>may have</em>, <em>could have</em>, and <em>should have</em> require a past participle (<em>done</em>).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611285",
+      "num": 85,
+      "options": {
+        "A": {
+          "html": "may have",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "could have",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ought to",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "should have",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "________ do this before the deadline.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "In context, excessive screen time can <strong>accelerate</strong> (hasten or worsen) poor eyesight among children, whereas <em>mitigate</em> means to lessen.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611290",
+      "num": 86,
+      "options": {
+        "A": {
+          "html": "mystify",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "accelerate",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "mitigate",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "saturate",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Excessive screen time can _______ poor eyesight among children.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "The preposition <strong>over</strong> expresses movement across the space above an area (<em>The drone flew over the park</em>).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611282",
+      "num": 87,
+      "options": {
+        "A": {
+          "html": "over",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "of",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "up",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "on",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "The drone flew ______ the park, capturing footage of the mini marathon event.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "The phrasal verb <strong>wears off</strong> means to gradually fade or lose effect, and agrees grammatically with the singular subject <em>The effect</em>.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611277",
+      "num": 88,
+      "options": {
+        "A": {
+          "html": "run down",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "work out",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "wears off",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "take off",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "The effect of painkillers ________ after about two hours.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "<strong>Narcissistic</strong> is spelled correctly; the other options are misspelled (correct forms: <em>pronunciation</em>, <em>accommodate</em>, <em>weird</em>).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "611288",
+      "num": 89,
+      "options": {
+        "A": {
+          "html": "narcissistic",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "pronounciation",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "acommodate",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "wierd",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Choose the correct spelling.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    }
+  ],
+  "release": "v2-2026-12-13",
+  "schema": "studyroom.bundle/1",
+  "set_label": null,
+  "source": {
+    "bn": "ঢাকা বিশ্ববিদ্যালয়ের ২০২৫–২৬ শিক্ষাবর্ষের ভর্তি পরীক্ষা, বিজ্ঞান ইউনিট (‘ক’ ইউনিট — বাংলা ভার্সন, ২৭ ডিসেম্বর ২০২৫)",
+    "en": "University of Dhaka (DU) Admission Examination 2025–26, Science Unit (Unit A — Bangla Version, held 27 December 2025)"
+  },
+  "source_hash": "sha256:a54e35af68b38b739a42b1c43cf4bd4b2fb537f4776da20299a3ebb547d12975",
+  "subjects": [
+    "physics",
+    "chemistry",
+    "math",
+    "biology",
+    "bangla",
+    "english"
+  ],
+  "twin_note_code": "DU_A_2025-26_EN",
+  "unit": {
+    "bn": "বিজ্ঞান ইউনিট (‘ক’ ইউনিট — বাংলা ভার্সন)",
+    "code": "A",
+    "en": "Science Unit (Unit A / Ka — Bangla Version)"
+  },
+  "university": {
+    "bn": "ঢাকা বিশ্ববিদ্যালয়",
+    "code": "DU",
+    "en": "University of Dhaka"
+  }
+}

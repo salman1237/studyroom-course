@@ -1,0 +1,2136 @@
+{
+  "academic_year": {
+    "bn": "২০২৫–২৬",
+    "en": "2025–26"
+  },
+  "duration_min": 45,
+  "language": "bn",
+  "negative_marking": 0.25,
+  "note_code": "DU_B_2025-26",
+  "questions": [
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "গমনের ইচ্ছা = জিগমিষা (গম্ + সন্)",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_1_01",
+      "num": 1,
+      "options": {
+        "A": {
+          "html": "জুগুপ্সা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "জিগমিষা",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "জঙ্গম",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "গমনেচ্ছা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'গমনের ইচ্ছা'-কে এককথায় কী বলে?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Review Dec 14: The textbook gives নির্ঘণ্ট for 'Index', not Glossary; Bangla Academy gives Glossary = শব্দকোষ/শব্দার্থ-তালিকা, not offered. B is only the nearest option; not provable. Source: Bangla2.u.txt PAGE 231 (পরিভাষা list: Index = নির্দেশক, নির্ঘণ্ট)",
+        "latex_ok": true
+      },
+      "held": true,
+      "id": "dub202526_1_02",
+      "num": 2,
+      "options": {
+        "A": {
+          "html": "মুদির দোকান",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "নির্ঘণ্ট",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "পরিশিষ্ট",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "গ্রন্থপঞ্জি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'Glossary' শব্দের বাংলা পরিভাষা কোনটি?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Three independent clauses joined: যৌগিক বাক্য",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_1_03",
+      "num": 3,
+      "options": {
+        "A": {
+          "html": "সরল",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "জটিল",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "যৌগিক",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "মিশ্র",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'বুকের ভেতর দারুণ ঝড়, বুক পেতেছি গুলি কর।'- কোন ধরনের বাক্য?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Bidrohi names Changez, Parashuram, Israfil; no Tughlaq",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_1_04",
+      "num": 4,
+      "options": {
+        "A": {
+          "html": "চেঙ্গিস খাঁ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "তোগলক খাঁ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "পরশুরাম",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ইস্রাফিল",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'বিদ্রোহী' কবিতায় কোন নাম নেই?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Play: English paid Manikchand 12,000 taka nazrana for Kolkata trade",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_1_05",
+      "num": 5,
+      "options": {
+        "A": {
+          "html": "সতেরো হাজার",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "বারো হাজার",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "তেরো হাজার",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "আঠারো হাজার",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কলকাতায় ব্যবসা করার অনুমতি পাবার জন্যে ইংরেজরা মানিকচাঁদকে কত টাকা নজরানা দিয়েছিল?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Ahban: মাকাল-লতা swinging on the তিত্তিরাজ tree",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_1_06",
+      "num": 6,
+      "options": {
+        "A": {
+          "html": "তেলাকুচ-লতা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "স্বর্ণলতা",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "মাকাল-লতা",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "মাধবীলতা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'আহ্বান' গল্পে তিত্তিরাজ গাছে কোন লতা দুলছিল?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Poem has সন্ত্রাস, মানবিক বাগান, ভরপুর; not আবাহন",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_1_07",
+      "num": 7,
+      "options": {
+        "A": {
+          "html": "আবাহন",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "সন্ত্রাস",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "মানবিক বাগান",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ভরপুর",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোন শব্দ বা শব্দগুচ্ছ 'ফেব্রুয়ারি ১৯৬৯' কবিতায় নেই?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "D all correct; সারনীয়, অধিকারিনী, মরুদ্যান are misspelt",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_1_08",
+      "num": 8,
+      "options": {
+        "A": {
+          "html": "শিরোধার্য, যশলাভ, সারনীয়",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "অধিকারিনী, সহমর্মী, সত্যবাদিনী",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "দূরদর্শী, মরুদ্যান, ছন্দোবদ্ধ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "অহোরাত্র, স্বায়ত্তশাসন, ভূয়োদর্শী",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোন শব্দগুচ্ছ শুদ্ধ?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "জাহেল (jahil, ignorant) is Arabic",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_1_09",
+      "num": 9,
+      "options": {
+        "A": {
+          "html": "আরবি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ফারসি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "উর্দু",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "হিন্দি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'আপনাগো দেশটা বড় জাহেলের দেশ।' এই বাক্যে 'জাহেল' শব্দটির উৎস-ভাষা কোনটি?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "জলধি is pronounced জলোধি (অ before ই-syllable becomes ও)",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_1_10",
+      "num": 10,
+      "options": {
+        "A": {
+          "html": "জলি্‌ধ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "জলোধি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "জোলধি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "জোলোধি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'জলধি' উচ্চারণ –",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "যেমন-তেমন paired: সাপেক্ষ সর্বনাম",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_1_11",
+      "num": 11,
+      "options": {
+        "A": {
+          "html": "নির্দেশক সর্বনাম",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "আত্মবাচক সর্বনাম",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সাপেক্ষ সর্বনাম",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সাকুল্যবাচক সর্বনাম",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'যেমন কুকুর, তেমন মুগুর' এখানে 'যেমন-তেমন' –",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "অনাবি &lt; অনাবৃ &lt; অনু &lt; অমি; B (স্ব before স্ম), C, D out of order",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_1_12",
+      "num": 12,
+      "options": {
+        "A": {
+          "html": "অনাবিল, অনাবৃষ্টি, অনুষ্ঠান, অমিল",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "সন্তুষ্ট, স্মরণীয়, স্বাধীনতা, স্মৃতি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "কষ্ট, কলুষতা, কর্কশ, কন্যা",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "দ্বীপ, দ্বৈপায়ন, দিশা, দৃষ্টি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোন শব্দগুচ্ছতে আভিধানিক-ক্রম সঠিক?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Tagore, অপরিচিতা: description of Kalyani",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_1_13",
+      "num": 13,
+      "options": {
+        "A": {
+          "html": "অপরিচিতা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "মানব-কল্যাণ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "আমার পথ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "বিলাসী",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'ইহার গতি সহজ, দীপ্তি নির্মল, সৌন্দর্যের শুচিতা অপূর্ব' – বাক্যাংশটি কোন রচনার অন্তর্গত?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "পরা = আধিক্য in পরাক্রান্ত (great valour)",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_1_14",
+      "num": 14,
+      "options": {
+        "A": {
+          "html": "পরাধীন",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "পরামর্শ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "পরাক্রান্ত",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "পরাগায়ণ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোন শব্দে 'আধিক্য' অর্থে 'পরা' উপসর্গ ব্যবহৃত হয়েছে?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Jasimuddin taught at Dhaka University (1938-44)",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_1_15",
+      "num": 15,
+      "options": {
+        "A": {
+          "html": "আখতারুজ্জামান ইলিয়াস",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "শামসুর রাহমান",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সৈয়দ ওয়ালীউল্লাহ্",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "জসীমউদ্‌দীন",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "ঢাকা বিশ্ববিদ্যালয়ের শিক্ষক ছিলেন –",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "'along with' does not change plural subject 'players': are required",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_2_01",
+      "num": 16,
+      "options": {
+        "A": {
+          "html": "is required",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "requires",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "was required",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "are required",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "The players along with the coach _______ to attend the meeting.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Since gives the reason; Although contradicts",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_2_02",
+      "num": 17,
+      "options": {
+        "A": {
+          "html": "Although",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Hence",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "As a consequence",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Since",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "________ the water was salty, I could not drink it.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "exhausted = depleted",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_2_03",
+      "num": 18,
+      "options": {
+        "A": {
+          "html": "depleted",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "energetic",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "replenished",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "invigorated",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "The synonym of 'exhausted'",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "'Life is a puzzle': direct comparison without like/as, metaphor",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_2_04",
+      "num": 19,
+      "options": {
+        "A": {
+          "html": "Metaphor",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Oxymoron",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Simile",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Personification",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which figure of speech has been used in this sentence, 'Life is a puzzle with pieces that don't always fit'?",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Correct spelling 'surreptitious'",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_2_05",
+      "num": 20,
+      "options": {
+        "A": {
+          "html": "innocuous",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "trepidation",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ubiquitous",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "sureptitious",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Identify the incorrect spelling.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Third conditional: would have survived",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_2_06",
+      "num": 21,
+      "options": {
+        "A": {
+          "html": "will",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "would",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "will have",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "would have",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "If the migrants had taken more precautions, they _____ survived.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "feed themselves on scraps",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_2_07",
+      "num": 22,
+      "options": {
+        "A": {
+          "html": "feeding, with",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "fed, in",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "feed, on",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "feed, to",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Stray dogs ____ themselves ______ scraps.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "'yesterday' needs simple past: Did you practise",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_2_08",
+      "num": 23,
+      "options": {
+        "A": {
+          "html": "Are you practising",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Can you practise",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Have you practised",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Did you practise",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "The teacher asked Zafar, \" _____ your exercises yesterday during the time allotted to you?\"",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "lean against; gasp for breath",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_2_09",
+      "num": 24,
+      "options": {
+        "A": {
+          "html": "against, for",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "on, from",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "by, in",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "on, upon",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "She leaned _______ the wall, gasping ______ breath.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "may + base verb 'affect', adverb 'adversely'",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_2_10",
+      "num": 25,
+      "options": {
+        "A": {
+          "html": "have adverse affect",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "adversely effected",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "adversely affect",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "adversely effect",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "The lack of rain this year may ______ the total availability of agricultural crops.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "forbid someone to do; hen has 'laid'; others ungrammatical",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_2_11",
+      "num": 26,
+      "options": {
+        "A": {
+          "html": "Amal is sleeping during two hours.",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "The hen has lain a dozen eggs.",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Jyoti forbade him to go to the meeting.",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "The driver dead from an accident.",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Choose the correct sentence.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "imprudent vs wise",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_2_12",
+      "num": 27,
+      "options": {
+        "A": {
+          "html": "injudicious",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "hesitant",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "wise",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "reckless",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "The antonym of 'imprudent'",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "philanthropist helps through charity",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_2_13",
+      "num": 28,
+      "options": {
+        "A": {
+          "html": "optimist",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "philanthropist",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "idealist",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "misanthropist",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "A person who helps people through charitable causes is a/an _____",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Inverted third conditional: could have helped",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_2_14",
+      "num": 29,
+      "options": {
+        "A": {
+          "html": "should help",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "could have helped",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "can help",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "must help",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Had I been here, I ______ him.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "jump on the bandwagon = join something popular",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_2_15",
+      "num": 30,
+      "options": {
+        "A": {
+          "html": "become financially solvent",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "miss an opportunity",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "return to an earlier time",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "join something popular",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "To jump on the bandwagon' means",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Bangladesh acceded to ICPPED (enforced disappearance), Aug 2024",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_3_01",
+      "num": 31,
+      "options": {
+        "A": {
+          "html": "Convention on the Rights of Persons with Disabilities",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "International Convention for the Protection of All Persons from Enforced Disappearance",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Convention on the Rights of the Child",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Convention Against Torture and Other Cruel, Inhuman or Degrading Treatment or Punishment",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বাংলাদেশ সম্প্রতি কোন আন্তর্জাতিক মানবাধিকার চুক্তিতে স্বাক্ষর করেছে? (Which international human rights agreement did Bangladesh sign recently?)",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "US ordered withdrawal from Paris Agreement (Jan 2025)",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_3_02",
+      "num": 32,
+      "options": {
+        "A": {
+          "html": "চীন (China)",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "যুক্তরাষ্ট্র (United States)",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "রাশিয়া (Russia)",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ব্রাজিল (Brazil)",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "নিম্নের কোন দেশটি প্যারিস চুক্তি থেকে সরে এসেছে? (Which country has withdrawn from the Paris Agreement?)",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "HDI = health (life expectancy), education, income",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_3_03",
+      "num": 33,
+      "options": {
+        "A": {
+          "html": "দেশের মোট উৎপাদন ও রপ্তানি (A country's total production and exports)",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "দেশের মানুষের শিক্ষা, স্বাস্থ্য (গড় আয়) এবং আয় (A country's measure of education, health (life expectancy), and income)",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "দেশের সরকার স্বাস্থ্য ও শিক্ষায় কতটুকু খরচ করে (Government expenditure on health and education)",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "দেশের সরকারি ব্যয় ও বাজেট ঘাটতি (Government expenditure and fiscal deficit)",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "HDI (Human Development Index) একটি দেশের মূলত কী পরিমাপ করে? (What does the HDI of a country primarily measure?)",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Saudi Arabia hosts the most Bangladeshi migrants",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_3_04",
+      "num": 34,
+      "options": {
+        "A": {
+          "html": "সংযুক্ত আরব আমিরাত (United Arab Emirates)",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "কাতার (Qatar)",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "মালয়েশিয়া (Malaysia)",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সৌদি আরব (Saudi Arabia)",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোন দেশে সর্বাধিক সংখ্যক প্রবাসী বাংলাদেশী অবস্থান করছেন? (Which country has the largest number of Bangladeshi expatriates?)",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Charter has 'Bangladeshi', bicameral, 100 women seats; not healthcare right (Dhaka Tribune)",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_3_05",
+      "num": 35,
+      "options": {
+        "A": {
+          "html": "চিকিৎসার অধিকারকে মৌলিক অধিকার হিসেবে স্বীকৃতি দেওয়া হবে। (The right to healthcare will be recognized as a fundamental right.)",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "বাংলাদেশের নাগরিকরা বাংলাদেশী হিসেবে পরিচিত হবেন। (Citizens of Bangladesh will be known as Bangladeshis.)",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "বাংলাদেশে একটি দ্বিকক্ষবিশিষ্ট আইনসভা থাকবে। (Bangladesh will have a bicameral legislature.)",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "জাতীয় সংসদে নারী প্রতিনিধিত্ব ক্রমান্বয়ে একশত আসনে উন্নীত করা হবে। (Women's representation in the National Parliament will gradually be increased to one hundred seats.)",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "নিম্নের কোন বিষয়টি 'জুলাই জাতীয় সনদ ২০২৫'-এ উল্লেখ করা হয়নি? (Which of the following topics is not mentioned in the 'July National Charter 2025'?)",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Review Dec 14: Union, Upazila and Zila Parishad, Pourashava and City Corporation make 5, but Hill District Councils and the CHT Regional Council are also local government bodies (6 or 7). Count depends on classification. Source: Web search; no LGD page with an official count fetched",
+        "latex_ok": true
+      },
+      "held": true,
+      "id": "dub202526_3_06",
+      "num": 36,
+      "options": {
+        "A": {
+          "html": "8 (4)",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "৫ (5)",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "৬ (6)",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "৭ (7)",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বাংলাদেশে বর্তমানে কয় ধরনের স্থানীয় সরকার প্রতিষ্ঠান আছে? (How many types of local government institutions currently exist in Bangladesh?)",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "HIES 2022: Barishal poverty 26.9%, highest",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_3_07",
+      "num": 37,
+      "options": {
+        "A": {
+          "html": "রংপুর (Rangpur)",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "রাজশাহী (Rajshahi)",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ময়মনসিংহ (Mymensingh)",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "বরিশাল (Barishal)",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'খানার আয় ও ব্যয় জরিপ ২০২২' অনুযায়ী কোন বিভাগের জনসংখ্যার সর্বোচ্চ অংশ দরিদ্র? (According to the 'Household Income and Expenditure Survey 2022, which division has the highest proportion of poor population?)",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "July Charter: PM tenure limited to 10 years (Dhaka Tribune)",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_3_08",
+      "num": 38,
+      "options": {
+        "A": {
+          "html": "৫ বছর (5 years)",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "১০ বছর (10 years)",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "১৫ বছর (15 years)",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "২০ বছর (20 years)",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "জুলাই জাতীয় সনদ অনুযায়ী প্রধানমন্ত্রীর পদে একজন ব্যক্তি সর্বোচ্চ কত বছর দায়িত্ব পালন করতে পারবেন? (According to the July National Charter, what is the maximum number of years a person can serve as Prime Minister?)",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Review Dec 14: BSS reports GI recognition of 'ফরিদপুরের পাট' (Faridpur jute), obtained by BJRI; no other district's jute is a GI product. The GI serial number (61) was not stated there. Source: https://www.bssnews.net/bangla/interview/324009",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_3_09",
+      "num": 39,
+      "options": {
+        "A": {
+          "html": "ফরিদপুর (Faridpur)",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ময়মনসিংহ (Mymensingh)",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "রংপুর (Rangpur)",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "রাজবাড়ী (Rajbari)",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বাংলাদেশের কোন জেলার পাট ৬১তম জিআই পণ্য হিসেবে স্বীকৃতি পেয়েছে? (The jute of which district of Bangladesh has been recognized as the 61th Gl product?)",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Hasan Raja born in Sunamganj",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_3_10",
+      "num": 40,
+      "options": {
+        "A": {
+          "html": "হবিগঞ্জ (Habiganj)",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "সুনামগঞ্জ (Sunamganj)",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "নেত্রকোনা (Netrokona)",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সিলেট (Sylhet)",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "প্রখ্যাত মরমী কবি-শিল্পী হাসন রাজার জন্মস্থান কোন জেলায়? (Which district was the renowned mystic poet-singer Hasan Raja born in?)",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Mozart is a composer; others are painters",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_3_11",
+      "num": 41,
+      "options": {
+        "A": {
+          "html": "লিওনার্দো দা ভিঞ্চি (Leonardo da Vinci)",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "পাবলো পিকাসো (Pablo Picasso)",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "উলফগ্যাং আমাদেউস মোজার্ট (Wolfgang Amadeus Mozart)",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ভিনসেন্ট ভ্যান গঘ (Vincent Van Gogh)",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "নিচের কোনজন অন্য তিনজনের থেকে ভিন্ন? (Identify the odd one out.)",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Each letter +1: DHAKA -&gt; EIBLB",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_3_12",
+      "num": 42,
+      "options": {
+        "A": {
+          "html": "EIBLB",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "EIBLC",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "EIBMB",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "EJBLB",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "যদি 'RIVER' কে 'SJWFS' লেখা হয়, তবে 'DHAKA' কে কীভাবে লেখা হবে? (If 'RIVER' is written as 'SJWFS', how would DHAKA' be written?)",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Darfur: long conflict and humanitarian crisis",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_3_13",
+      "num": 43,
+      "options": {
+        "A": {
+          "html": "প্রাকৃতিক সম্পদের জন্য (For its natural resources)",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "পর্যটনের জন্য জনপ্রিয় (It is popular for tourism)",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "দীর্ঘমেয়াদি সংঘাত ও মানবিক সংকটের কারণে (Due to long-term conflicts and humanitarian crises)",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "বৈজ্ঞানিক গবেষণার জন্য (For scientific research)",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "দারফুর অঞ্চলটি কেন সুপরিচিত? (Why is the Darfur region well-known?)",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Not member/partner/observer; linked via BRICS New Development Bank membership",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_3_14",
+      "num": 44,
+      "options": {
+        "A": {
+          "html": "BRICS-এর পূর্ণ সদস্য (Full member of BRICS)",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "BRICS-এর সংযুক্ত অর্থনৈতিক সহযোগী দেশ (Affiliated economic partner country of BRICS)",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "BRICS-এর সঙ্গে কোনো ধরনের সম্পর্ক নাই (No relationship with BRICS)",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "BRICS-এর পর্যবেক্ষক রাষ্ট্র (Observer state of BRICS)",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বাংলাদেশের সঙ্গে BRICS-এর বর্তমান সম্পর্ক কী? (What is the current relationship between Bangladesh and BRICS?)",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Supreme Court Secretariat ordinance issued 30 Nov 2025 (Daily Star, bdnews24)",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_3_15",
+      "num": 45,
+      "options": {
+        "A": {
+          "html": "৪ নভেম্বর, ১৯৭২ (4 November, 1972)",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "৫ ফেব্রুয়ারি, ২০০৮ (5 February, 2008)",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "১৯ এপ্রিল, ২০২৫ (19 April, 2025)",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "৩০ নভেম্বর, ২০২৫ (30 November, 2025)",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বিচার বিভাগের স্বাধীনতা কার্যকরভাবে বাস্তবায়নের জন্য একটি স্বাধীন সচিবালয় কবে প্রতিষ্ঠা করা হয়? (When was an independent secretariat established to effectively implement the independence of the judiciary?)",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Proclamation of Independence: সাম্য, মানবিক মর্যাদা, সামাজিক সুবিচার",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_3_16",
+      "num": 46,
+      "options": {
+        "A": {
+          "html": "সমতা, মানবাধিকার ও গণতন্ত্র",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "গণতন্ত্র, সামাজিক-অর্থনৈতিক ন্যায়্যতা ও মানবাধিকার",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সমাজতন্ত্র, ধর্মনিরপেক্ষতা ও সমান অধিকার",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সাম্য , মানবিক মর্যাদা ও সামাজিক ন্যায়বিচার",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "১৯৭১ সালে প্রণীত স্বাধীনতার ঘোষণাপত্রে নিচের কোন বিষয়গুলোকে বাংলাদেশের জনগণের জন্য নিশ্চিত করার কথা বলা হয়েছে?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "21 Nov 1971 joint operations; now Armed Forces Day",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_3_17",
+      "num": 47,
+      "options": {
+        "A": {
+          "html": "১৭ এপ্রিল, ১৯৭১",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "২৫ মে, ১৯৭১",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "২১ নভেম্বর, ১৯৭১",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "৭ ডিসেম্বর, ১৯৭১",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "১৯৭১ সালে মহান মুক্তিযুদ্ধে সর্বপ্রথম কোন তারিখে সেনাবাহিনী, নৌবাহিনী ও বিমানবাহিনী আনুষ্ঠানিকভাবে মিলিত হয়ে যৌথ অভিযান শুরু করেছিল?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Khudi Bari won the 2025 Aga Khan Award",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_3_18",
+      "num": 48,
+      "options": {
+        "A": {
+          "html": "জল বাড়ি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "হৃদি বাড়ি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "মাটি বাড়ি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "খুদি বাড়ি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "মেরিনা তাবাসসুম কোন প্রকল্পের জন্য ২০২৫ সালে আগা খান পুরস্কার লাভ করেন?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Art 28(2): women equal rights with men in all spheres",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_3_19",
+      "num": 49,
+      "options": {
+        "A": {
+          "html": "অনুচ্ছেদ ২০",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "অনুচ্ছেদ ২৪",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "অনুচ্ছেদ ২৮",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "অনুচ্ছেদ ৩২",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বাংলাদেশের সংবিধানের কোন অনুচ্ছেদে নারী-পুরুষের সমতার উল্লেখ আছে?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Dhaka was in Sector 2",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_3_20",
+      "num": 50,
+      "options": {
+        "A": {
+          "html": "সেক্টর ১",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "সেক্টর ২",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সেক্টর ৫",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সেক্টর ৬",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "১৯৭১ এর মহান মুক্তিযুদ্ধের সময় ঢাকা বিশ্ববিদ্যালয় এলাকা কোন সেক্টরের অধীনে ছিল?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Bangladesh beat Myanmar 2-1 in July 2025 qualifiers",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_3_21",
+      "num": 51,
+      "options": {
+        "A": {
+          "html": "মিয়ানমার",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "নেপাল",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "মালয়েশিয়া",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "উজবেকিস্তান",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "এএফসি নারী এশিয়া কাপ ২০২৬-এ জায়গা নিশ্চিত করতে ২০২৫ সালের বাছাইপর্বে বাংলাদেশ নিচের কোন দেশটিকে পরাজিত করেছে?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "3 odd faces of 6: 1/2",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_3_22",
+      "num": 52,
+      "options": {
+        "A": {
+          "html": "১/৬",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "১/৩",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "১/২",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "২/৩",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "একটি ছক্কা নিক্ষেপ করলে বিজোড় সংখ্যা আসার সম্ভাবনা কত?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "South Africa filed genocide case at ICJ (Dec 2023)",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_3_23",
+      "num": 53,
+      "options": {
+        "A": {
+          "html": "সৌদি আরব, আন্তর্জাতিক অপরাধ আদালত",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "গাম্বিয়া, ইন্টারন্যাশনাল কোর্ট অব জাস্টিস",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "মালয়েশিয়া, আন্তর্জাতিক অপরাধ আদালত",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "দক্ষিণ আফ্রিকা, ইন্টারন্যাশনাল কোর্ট অব জাস্টিস",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোন দেশ কোন আদালতে ইসরায়েলের বিরুদ্ধে গণহত্যার অভিযোগ মামলা করেছে?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Japan (JICA) is the largest bilateral development partner",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_3_24",
+      "num": 54,
+      "options": {
+        "A": {
+          "html": "যুক্তরাষ্ট্র",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "চীন",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "জাপান",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ভারত",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "দীর্ঘমেয়াদি অবকাঠামো অর্থায়নের ক্ষেত্রে কোন দেশ বাংলাদেশের সবচেয়ে বড় উন্নয়ন সহযোগী?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Machine learning is a branch of AI",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_3_25",
+      "num": 55,
+      "options": {
+        "A": {
+          "html": "ওয়েব ডিজাইন",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ডাটাবেস ম্যানেজমেন্ট",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "কৃত্রিম বুদ্ধিমত্তা",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "অপারেটিং সিস্টেম",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "মেশিন লার্নিং কোনটির উপশাখা—",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "'Leave No One Behind' is the SDG/2030 Agenda pledge",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_3_26",
+      "num": 56,
+      "options": {
+        "A": {
+          "html": "টেকসই উন্নয়ন লক্ষ্য",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "সহস্রাব্দ উন্নয়ন লক্ষ্য",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "প্যারিস জলবায়ু চুক্তি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ভিয়েনা কনভেনশন",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘Leave No One Behind’-নিচের কোনটির মূলনীতি?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Five Islamic banks merged into Sammilito Islami Bank",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_3_27",
+      "num": 57,
+      "options": {
+        "A": {
+          "html": "৩",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "৪",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "৫",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "৬",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "সম্প্রতি কতটি ব্যাংককে একীভূত করে ‘সম্মিলিত ইসলামী ব্যাংক পিএলসি’ গঠন করা হয়েছে?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "1997 Chattogram quake (about M6.0) is largest among options",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_3_28",
+      "num": 58,
+      "options": {
+        "A": {
+          "html": "1997 Chattogram Earthquake",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "1999 Moheshkhali Earthquake",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "2003 Rangamati Earthquake",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "2025 Narasingdi Earthquake",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বাংলাদেশে হওয়া সর্বাধিক শক্তিশালী ভূমিকম্প কোনটি হিসেবে বিবেচিত হয়?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Lyrics by Gobinda Halder",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_3_29",
+      "num": 59,
+      "options": {
+        "A": {
+          "html": "আব্দুল লতিফ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "আপেল মাহমুদ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "গোবিন্দ হালদার",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "দ্বিজেন্দ্রলাল রায়",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘মোরা একটি ফুলকে বাঁচাবো বলে যুদ্ধ করি’ গানটির রচয়িতা কে?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Rising money supply causes inflation",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "dub202526_3_30",
+      "num": 60,
+      "options": {
+        "A": {
+          "html": "উৎপাদন ব্যয় কমে যায়",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "মোট চাহিদা কমে যায়",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "অর্থের যোগান বৃদ্ধি পায়",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "মজুরি কমে যায়",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "মুদ্রাস্ফীতি ঘটে যখন—",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    }
+  ],
+  "release": "v1-2026-12-14",
+  "schema": "studyroom.bundle/1",
+  "set_label": null,
+  "source": {
+    "bn": "ঢাকা বিশ্ববিদ্যালয়ের ২০২৫–২৬ শিক্ষাবর্ষের ভর্তি পরীক্ষা, কলা ও মানবিকী ইউনিট (‘খ’ ইউনিট)",
+    "en": "University of Dhaka (DU) Admission Examination 2025–26, Arts & Humanities Unit (Unit B / Kha); text from Satt Academy (web text)"
+  },
+  "source_hash": "sha256:840a2d8834e252bf0711878a9ce8e4ec06760684b863a1793484eb3ca6933c9f",
+  "subjects": [
+    "bangla",
+    "english",
+    "gk"
+  ],
+  "twin_note_code": null,
+  "unit": {
+    "bn": "কলা ও মানবিকী ইউনিট (‘খ’ ইউনিট)",
+    "code": "B",
+    "en": "Arts & Humanities Unit (Unit B / Kha)"
+  },
+  "university": {
+    "bn": "ঢাকা বিশ্ববিদ্যালয়",
+    "code": "DU",
+    "en": "University of Dhaka"
+  }
+}

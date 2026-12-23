@@ -27,3 +27,11 @@ def content_dir() -> Path:
 
 def subjects_file() -> Path:
     return content_dir() / "catalog" / "subjects.json"
+
+
+def demo_sets_file() -> Path:
+    return content_dir() / "catalog" / "demo_sets.json"
+
+
+def bundles_dir() -> Path:
+    return content_dir() / "bundles"

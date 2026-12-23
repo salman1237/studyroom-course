@@ -98,10 +98,22 @@ uv run python -m app.importer catalog                 # print published sets (co
                                                       #   questions, bonus, QA score, updated); --file PATH reads
                                                       #   a saved dashboard_data.json instead of fetching it
 uv run python -m app.importer import --demo           # import sets in content/catalog/demo_sets.json
-uv run python -m app.importer import DU_A_2025-26     # import one set
+uv run python -m app.importer import DU_A_2025-26     # import some of them (phase D: demo sets only)
 uv run python -m app.importer import --all            # P1
-  options: --dry-run (parse + validate, write nothing)  --write-bundles (also write content/bundles/)
+  options: --dry-run (fetch, check, build; no DB, no files)  --write-bundles (also write content/bundles/)
+           --catalog-file PATH (a saved dashboard_data.json; set pages are still fetched)
 ```
+Per set it prints the outcome (`imported`, `new_release`, `unchanged`, `made_current`; `checked` in a dry run;
+`FAILED` with ERROR/WHY/FIX on stderr), the release, counts, and every maths fallback and HTML removal. Exit code 0 when
+every set passed, 1 when any set failed (the others are still imported; a set whose DB part committed but whose bundle
+file could not be written counts as failed), 2 when the run could not start (bad arguments, `demo_sets.json`,
+catalogue, or the database probe). An unexpected error (a bug) stops the run with a traceback; its `import_run`
+row is still completed with `aborted`. Each real run stores an `import_run` row: `report` = `{dry_run,
+write_bundles, aborted, sets: [{note_code, outcome, release, questions, held, bonus, latex_fallbacks, html_removed,
+bundle_file, error}]}`. `demo_sets.json` gives each set its course (checked against the set's university, unit and
+language) and its twin (must be a published catalogue set; it need not be a demo set). Changing a twin, or changing
+the importer, for a release that is already imported is refused: a release is immutable (D-021). Before importing,
+the CLI checks that the database is reachable and migrated to the latest revision (exit 2 otherwise).
 Steps per set:
 1. Fetch the catalogue entry; skip unless `status == "PUBLISHED"`.
 2. Fetch `offline_html_url`. **It is a relative path** (e.g. `files/publications/University_of_Dhaka/...html`):
@@ -116,8 +128,12 @@ Steps per set:
 5. Map subjects (§6).
 6. Build the bundle, compute `source_hash`, validate it against the schema.
 7. Upsert `question_set` + `question` rows in one transaction. Same `note_code` + same `source_hash` → no-op.
-   A new release → new `question_set_release` row; the previous release is kept for attempt history.
-8. With `--write-bundles`, write the bundle file (pretty JSON, UTF-8, sorted keys) for the demo and tests.
+   A new release → new `question_set_release` row; the previous release is kept for attempt history. The same
+   release with a **different** `source_hash` is refused (a release is immutable; the source must publish a new
+   `release_version`), and so is an importer change that would build a stored release differently. `negative_marking`
+   with more than 2 decimals is refused (the column is `numeric(4,2)`).
+8. With `--write-bundles`, after the set's transaction commits, write the bundle file (pretty JSON, UTF-8, sorted
+   keys) and remove that set's older release file, so `content/bundles/` holds the current release of each set.
 
 **Catalogue parsing** (`app/importer/catalog.py`): a broken top level (no `notes[]`/`universities[]`, a duplicate
 `note_code` or `university_code`) fails the run; one invalid note (bad `subjects_json`, a PUBLISHED set without
@@ -132,7 +148,8 @@ and retries with backoff on 5xx only. Tests never hit the network: they use `con
 ## 5. MathML → LaTeX
 - Convert each `<math>` element to LaTeX; wrap it as `<tex>…</tex>`.
 - If conversion fails or produces invalid LaTeX (the importer test renders it through a LaTeX sanity check), keep the
-  original MathML inside `<mathml>…</mathml>`, set `latex_ok: false` on that field, and count it in the import report.
+  original MathML inside `<mathml>…</mathml>` (same elements, text and presentation attributes; the HTML cleaner drops
+  `class`/`id` and writes character references as characters), set `latex_ok: false` on that field, and count it in the import report.
   The app shows a `latex_ok: false` field through a fallback renderer (Mobile_Guidelines §6).
 - Golden cases: `content/fixtures/mathml/*.xml` → expected `.tex`. Add a case for every bug you fix.
 - Converter: `app/importer/mathml.py` (D-019). It emits only `ALLOWED_COMMANDS` (all render in `flutter_math_fork`);

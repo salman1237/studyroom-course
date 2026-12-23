@@ -175,3 +175,35 @@ bundles carry inline SVG, null answers and null explanations.** (F014)
   `content/catalog/bundle.schema.json` with `jsonschema` (new **dev** dependency, + `types-jsonschema`) and against
   `scripts/check_bundles.py`. The live demo set DU_A_2025-26 builds and validates (89 questions, 6 held with null
   answers, 2 maths fallbacks).
+
+**D-021 (2026-12-23) Import CLI: per-set transactions, immutable releases, bundles written after the DB (F015).**
+- *One transaction per set*, under a per-set advisory lock. A failing set (fetch, page checks, bundle, any DB error)
+  is rolled back and reported with its own ERROR/WHY/FIX; the other sets still import (exit code 1). "Cannot reach the
+  database" (exit 2) is decided by one probe before the run, never guessed from a later error. An unexpected error (a
+  bug) stops the run with a traceback, and the `import_run` row is still completed (`report.aborted` = the error
+  type). Every real run writes that row (created at the start, completed at the end) whose `report` holds each set's
+  outcome, maths fallbacks and HTML removals. A dry run touches neither the DB nor any file.
+- *A release is immutable*: the same release with the same `source_hash` is a no-op (rows are compared before they
+  are written, text in NFC because sets spell the same Bangla university name with different code points, so nothing
+  is rewritten: the test counts written rows); a new release adds a row and becomes current, earlier releases stay for
+  attempt history; the same release with a different hash is **refused** (the source changed questions or answers
+  without a new `release_version`), and so is an *importer* change that would build a stored release differently
+  (the app's file must equal the server's copy; rolling such a change out needs its own decision). Chosen over
+  overwriting, which would silently change what stored attempts were marked against.
+- *Null answers in the DB*: migration `0002` makes `question.answer` nullable with two CHECKs (A–D or null; null only
+  when held or bonus), the DB-side copy of D-018. Its downgrade refuses (ERROR/WHY/FIX) while any question has no
+  answer: imported content is never deleted or given an invented answer. `question.bonus` stores "the source has a `bonus_reason`" as given;
+  held-wins-over-bonus stays a grading rule (Exam_Engine_Spec), not an import-time rewrite.
+- *Phase D imports demo sets only*: a set's course and twin come from `demo_sets.json`, checked against the set
+  (university, unit, language; the twin must be a published catalogue set, not necessarily a demo set: the app
+  handles a twin it doesn't have, F033). `import CODE` accepts only demo sets. University and course rows are
+  insert-or-ignore, then compared, so two importers can't collide on a new row.
+- *Bundle files* are written after the set's transaction commits, atomically (temp file + rename); a file that
+  can't be written fails the set (DB kept, re-run is idempotent). That set's older release file is removed, so
+  `content/bundles/` (and the app's copy, `verify.sh sync`) holds exactly the current release of each demo set.
+- First real run (2026-12-23): 4 of 4 demo sets, 329 questions, 12 held (all with null answers), 0 bonus; a second
+  run reported every set `unchanged` and wrote byte-identical bundles. DU_A_2024-25 has 5 formulas in
+  `<math class="wrs_chemistry">` (the formula editor's chemistry marker) that fall back only because the converter
+  allows no `class` on `<math>`; the content review found every single-letter symbol in them already marked
+  `mathvariant="normal"`, so converting them with the class ignored would not change how they look (F013 follow-up in
+  PROGRESS). Plus 3 Bangla-word fallbacks. Content review PASSED all 329 questions against the sources and the DB.

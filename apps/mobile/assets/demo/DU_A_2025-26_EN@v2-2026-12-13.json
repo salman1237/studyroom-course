@@ -1,0 +1,3189 @@
+{
+  "academic_year": {
+    "bn": "২০২৫–২৬",
+    "en": "2025–26"
+  },
+  "duration_min": 45,
+  "language": "en",
+  "negative_marking": 0.25,
+  "note_code": "DU_A_2025-26_EN",
+  "questions": [
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "By Newton's second law, <tex>F=m_{1}\\times12=m_{2}\\times3.30</tex>. Hence for mass <tex>m_{2}-m_{1}</tex>, the acceleration is <tex>a=\\frac{F}{m_{2}-m_{1}}=\\frac{m_{1}\\times12}{m_{2}-m_{1}}</tex>.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_01",
+      "num": 1,
+      "options": {
+        "A": {
+          "html": "<tex>\\frac{m_{2}\\times3.30}{m_{1}-m_{2}}</tex>",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<tex>\\frac{m_{1}\\times3.30}{m_{2}-m_{1}}</tex>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "<tex>\\frac{m_{2}\\times12}{m_{2}-m_{1}}</tex>",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "<tex>\\frac{m_{1}\\times12}{m_{2}-m_{1}}</tex>",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Applying a certain force <tex>F</tex> on two objects of masses <tex>m_{1}</tex> and <tex>m_{2}</tex> results in <tex>12\\text{ m/s}{}^{2}</tex> and <tex>3.30\\text{ m/s}{}^{2}</tex> accelerations, respectively. What will be the acceleration when the same force <tex>F</tex> is applied on an object of mass <tex>(m_{2}-m_{1})</tex>?",
+        "latex_ok": true
+      },
+      "subject": "physics",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "By conservation of mechanical energy, elastic potential energy converts to kinetic energy: <tex>\\frac{1}{2}kx^{2}=\\frac{1}{2}mv^{2}\\Rightarrow x=v\\sqrt{\\frac{m}{k}}</tex>.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_02",
+      "num": 2,
+      "options": {
+        "A": {
+          "html": "<tex>x=v\\sqrt{\\frac{m}{k}}</tex>",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<tex>x=v^{2}\\sqrt{\\frac{k}{m}}</tex>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "<tex>x=\\frac{vk}{m}</tex>",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "<tex>x=v\\sqrt{\\frac{k}{m}}</tex>",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "A massless spring with force constant <tex>k</tex> launches a ball of mass <tex>m</tex>. In order for the ball to reach a speed <tex>v</tex>, by what displacement <tex>x</tex> should the spring be compressed?",
+        "latex_ok": true
+      },
+      "subject": "physics",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Converting to decimal, <tex>{1110.11}_{2}=14.75</tex> and <tex>{101.10}_{2}=5.5</tex>; their product is <tex>14.75\\times5.5=81.125={1010001.001}_{2}</tex>.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_03",
+      "num": 3,
+      "options": {
+        "A": {
+          "html": "110001.101",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "101000.1001",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "1010001.001",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "1010011.001",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which of the following is the multiplication result of two binary numbers 1110.11 and 101.10?",
+        "latex_ok": true
+      },
+      "subject": "physics",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Fringe width is <tex>\\beta=\\frac{\\lambda D}{d}=\\frac{cD}{fd}</tex>. Doubling frequency <tex>f</tex> halves wavelength <tex>\\lambda</tex>, so fringe width <strong>becomes half</strong>.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_04",
+      "num": 4,
+      "options": {
+        "A": {
+          "html": "Will become half",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Will become double",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Will become one-fourth",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "It will remain the same",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "In Young's double-slit experiment, if the frequency of the source light is doubled while keeping other parameters unchanged, what change will be found in the fringe width?",
+        "latex_ok": true
+      },
+      "subject": "physics",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "At the highest point, vertical velocity vanishes and <tex>v_{x}=v_{0}\\cos45^{\\circ}</tex>. Thus kinetic energy is <tex>E\\cos^{2}45^{\\circ}=\\frac{E}{2}</tex>.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_05",
+      "num": 5,
+      "options": {
+        "A": {
+          "html": "<tex>2E</tex>",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<tex>\\frac{E}{2}</tex>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "<tex>0</tex>",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "<tex>E</tex>",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "An object is thrown with kinetic energy <tex>E</tex> at an angle of 45° with the horizontal. What will be the kinetic energy of the object at the highest point?",
+        "latex_ok": true
+      },
+      "subject": "physics",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Elastic potential energy per unit volume is <tex>u=\\frac{1}{2}\\times\\text{stress}\\times\\text{strain}=\\frac{S^{2}}{2Y}</tex>. Multiplying by volume <tex>AL</tex> gives <tex>U=\\frac{S^{2}AL}{2Y}</tex>.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_06",
+      "num": 6,
+      "options": {
+        "A": {
+          "html": "<tex>\\frac{S^{2}ALY}{2}</tex>",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<tex>\\frac{YL^{2}}{2SA}</tex>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "<tex>\\frac{S^{2}AL}{2Y}</tex>",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "<tex>\\frac{YA}{2SL}</tex>",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "A cylindrical wire of length <tex>L</tex> and cross-sectional area <tex>A</tex> has Young's modulus <tex>Y</tex> and stress <tex>S</tex>. What is the total elastic energy stored in the wire?",
+        "latex_ok": true
+      },
+      "subject": "physics",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Individually <tex>R_{1}=4\\ \\Omega</tex> and <tex>R_{2}=12\\ \\Omega</tex>; in series they give <tex>4+12=16\\ \\Omega</tex>, and in parallel <tex>\\frac{4\\times12}{4+12}=3\\ \\Omega</tex>.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_07",
+      "num": 7,
+      "options": {
+        "A": {
+          "html": "3 Ω, 4 Ω",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "2 Ω, 12 Ω",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "3 Ω, 16 Ω",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "4 Ω, 12 Ω",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "A student is given two different resistors <tex>R_{1}</tex> and <tex>R_{2}</tex>. By using these resistors in different connections, he can obtain 3 Ω, 4 Ω, 12 Ω, and 16 Ω resistances. What are the values of <tex>R_{1}</tex> and <tex>R_{2}</tex>?",
+        "latex_ok": true
+      },
+      "subject": "physics",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Contracted length is <tex>L=L_{0}\\sqrt{1-{0.8}^{2}}=0.6\\text{ m}</tex>. Passage time is <tex>t=\\frac{L}{0.8c}=\\frac{0.6}{2.4\\times{10}^{8}}=2.5\\text{ ns}</tex>.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_08",
+      "num": 8,
+      "options": {
+        "A": {
+          "html": "2.5 ns",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "5.2 ns",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "2.4 ns",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "4.2 ns",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "A meter stick moves past an observer with a speed of <tex>0.8c</tex>. In the observer's reference frame, how long does the stick take to pass the observer?",
+        "latex_ok": true
+      },
+      "subject": "physics",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "A cyclic engine (<tex>\\Delta U=0</tex>) doing positive work while rejecting energy without energy input creates energy from nothing, violating the <strong>First Law</strong> of Thermodynamics.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_09",
+      "num": 9,
+      "options": {
+        "A": {
+          "html": "Third Law",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Second Law",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "First Law",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Zeroth Law",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "A heat engine does positive work and loses energy in each cycle, but it does not take any energy. Which law of thermodynamics does the engine violate?",
+        "latex_ok": true
+      },
+      "subject": "physics",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "With two forward-oriented diodes feeding a common pull-down resistor, output <strong>C</strong> is HIGH whenever A or B (or both) is HIGH, implementing an <strong>OR</strong> gate.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_10",
+      "num": 10,
+      "options": {
+        "A": {
+          "html": "NOR",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "OR",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "AND",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "NAND",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which of the following logic gates is equivalent to the diode circuit shown below?<p><svg width=\"160\" height=\"72\" viewBox=\"0 0 160 72\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke=\"#0F172A\" stroke-width=\"1.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"16\" cy=\"18\" r=\"2.6\" fill=\"#FFFFFF\"/><line x1=\"18.6\" y1=\"18\" x2=\"42\" y2=\"18\"/><polygon points=\"42,10 42,26 57,18\" fill=\"#EFF6FF\" stroke=\"#0066FF\"/><line x1=\"57\" y1=\"10\" x2=\"57\" y2=\"26\" stroke=\"#0066FF\" stroke-width=\"1.8\"/><line x1=\"57\" y1=\"18\" x2=\"138\" y2=\"18\"/><circle cx=\"140.6\" cy=\"18\" r=\"2.6\" fill=\"#FFFFFF\"/><circle cx=\"16\" cy=\"48\" r=\"2.6\" fill=\"#FFFFFF\"/><line x1=\"18.6\" y1=\"48\" x2=\"42\" y2=\"48\"/><polygon points=\"42,40 42,56 57,48\" fill=\"#EFF6FF\" stroke=\"#0066FF\"/><line x1=\"57\" y1=\"40\" x2=\"57\" y2=\"56\" stroke=\"#0066FF\" stroke-width=\"1.8\"/><polyline points=\"57,48 82,48 82,18\"/><circle cx=\"82\" cy=\"18\" r=\"2.4\" fill=\"#0F172A\"/><circle cx=\"108\" cy=\"18\" r=\"2.4\" fill=\"#0F172A\"/><polyline points=\"108,18 108,27 113,30 103,34 113,38 103,42 113,46 108,49 108,58\"/><line x1=\"98\" y1=\"58\" x2=\"118\" y2=\"58\"/><line x1=\"102\" y1=\"62\" x2=\"114\" y2=\"62\"/><line x1=\"106\" y1=\"66\" x2=\"110\" y2=\"66\"/></g><text x=\"12\" y=\"31\" font-family=\"Outfit,sans-serif\" font-size=\"10\" font-weight=\"700\" fill=\"#0F172A\">A</text><text x=\"12\" y=\"61\" font-family=\"Outfit,sans-serif\" font-size=\"10\" font-weight=\"700\" fill=\"#0F172A\">B</text><text x=\"137\" y=\"32\" font-family=\"Outfit,sans-serif\" font-size=\"10\" font-weight=\"700\" fill=\"#0F172A\">C</text></svg></p>",
+        "latex_ok": true
+      },
+      "subject": "physics",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Squaring <tex>|\\overrightarrow{A}+\\overrightarrow{B}|=|\\overrightarrow{A}-\\overrightarrow{B}|</tex> yields <tex>4AB\\cos\\theta=0\\Rightarrow\\theta=90^{\\circ}</tex>.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_11",
+      "num": 11,
+      "options": {
+        "A": {
+          "html": "90°",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "180°",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "0°",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "45°",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "If <tex>|\\overrightarrow{A}+\\overrightarrow{B}|=|\\overrightarrow{A}-\\overrightarrow{B}|</tex>, then what will be the angle between <tex>\\overrightarrow{A}</tex> and <tex>\\overrightarrow{B}</tex>?",
+        "latex_ok": true
+      },
+      "subject": "physics",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Halving plate separation doubles capacitance (<tex>C_{2}=2C_{1}</tex>) and doubling voltage multiplies <tex>V^{2}</tex> by 4. From <tex>U=\\frac{1}{2}CV^{2}</tex>, <tex>U_{2}=8U_{1}</tex>, giving <strong>1:8</strong>.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_12",
+      "num": 12,
+      "options": {
+        "A": {
+          "html": "4:1",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "1:8",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "1:2",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "1:4",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Charging a parallel-plate capacitor results in a potential difference of <tex>x</tex> volt between its two plates. The distance between the plates is halved and the potential difference is doubled. What will be the ratio of the energy stored in these two states?",
+        "latex_ok": true
+      },
+      "subject": "physics",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Since <tex>n=0.5\\text{ mol}</tex> is identical, <tex>T=\\frac{PV}{nR}\\propto PV</tex>. Argon has the largest <tex>PV=250\\times4.0=1000\\text{ kPa}\\cdot\\text{L}</tex> (vs. 900, 960, 960).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_13",
+      "num": 13,
+      "options": {
+        "A": {
+          "html": "3.0 L of krypton at 300 kPa",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "6.0 L of neon at 160 kPa",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "8.0 L of helium at 120 kPa",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "4.0 L of argon at 250 kPa",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "There are four different containers, each containing 0.5 mole of the following gases. Which gas will be at the highest temperature?",
+        "latex_ok": true
+      },
+      "subject": "physics",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": {
+        "html": "<strong>Bonus*:</strong> True orbital speed at height <tex>x</tex> is <tex>v=\\sqrt{\\frac{GM}{R+x}}=\\sqrt{\\frac{gR^{2}}{R+x}}</tex>. None of options A–D matches (A squares the denominator; B uses <tex>R-x</tex>).",
+        "latex_ok": true
+      },
+      "held": true,
+      "id": "du25a_14",
+      "num": 14,
+      "options": {
+        "A": {
+          "html": "<tex>\\sqrt{\\frac{gR^{2}}{{(R+x)}^{2}}}</tex>",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<tex>\\sqrt{\\frac{gR^{2}}{R-x}}</tex>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "<tex>\\sqrt{\\frac{gx}{R-x}}</tex>",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "<tex>\\sqrt{\\frac{gx^{2}}{{(R+x)}^{2}}}</tex>",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "A satellite of mass <tex>m</tex> revolves around the Earth at a height <tex>x</tex> from the surface of the Earth, where the radius of the Earth is <tex>R</tex>. If the gravitational acceleration on the surface of the Earth is <tex>g</tex>, then what is the orbital speed of the satellite?",
+        "latex_ok": true
+      },
+      "subject": "physics",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "By Bohr's quantization condition, angular momentum is <tex>L=pr_{n}=n\\hbar</tex>, so linear momentum is <tex>p=\\frac{n\\hbar}{r_{n}}</tex>.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_15",
+      "num": 15,
+      "options": {
+        "A": {
+          "html": "<tex>n\\hbar</tex>",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<tex>\\frac{n\\hbar}{r_{n}}</tex>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "<tex>n^{2}r_{n}\\hbar</tex>",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "<tex>nr_{n}\\hbar</tex>",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "According to the Bohr model, in a hydrogen atom, what will be the linear momentum of the electron at the orbit of radius <tex>r_{n}</tex>? (Here, <tex>n</tex> is the principal quantum number and <tex>\\hbar=\\frac{h}{2\\pi}</tex> is the reduced Planck's constant.)",
+        "latex_ok": true
+      },
+      "subject": "physics",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "<strong>Liebermann's nitroso test</strong> (sodium nitrite in conc. H<sub>2</sub>SO<sub>4</sub> followed by dilution and NaOH) produces characteristic color changes specifically identifying phenol.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_16",
+      "num": 16,
+      "options": {
+        "A": {
+          "html": "Liebermann",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Carbylamine",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Lucas reagent",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Tollens' reagent",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which test is used to identify phenol?",
+        "latex_ok": true
+      },
+      "subject": "chemistry",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "High engine combustion temperatures oxidize atmospheric <tex>\\text{N}_{2}</tex> and <tex>\\text{O}_{2}</tex> to <strong>NO</strong>, which oxidizes to <tex>\\text{NO}_{2}</tex> and forms nitric acid (<tex>\\text{HNO}_{3}</tex>) in acid rain.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_17",
+      "num": 17,
+      "options": {
+        "A": {
+          "html": "NO",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<tex>\\text{CO}_{2}</tex>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "<tex>\\text{C}_{8}\\text{H}_{18}</tex>",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "CO",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which of the following gases is formed in a car engine during fuel combustion and contributes to acid rain?",
+        "latex_ok": true
+      },
+      "subject": "chemistry",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Chromium (<tex>{}_{24}\\text{Cr}</tex>) has configuration <tex>\\text{[Ar]}3d^{5}4s^{1}</tex> with <strong>6 unpaired electrons</strong>, exceeding Mn (5), <tex>\\text{Co}^{3+}</tex> (4), and <tex>\\text{Fe}^{2+}</tex> (4).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_18",
+      "num": 18,
+      "options": {
+        "A": {
+          "html": "<tex>{}_{25}\\text{Mn}</tex>",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<tex>{}_{27}\\text{Co}^{3+}</tex>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "<tex>{}_{26}\\text{Fe}^{2+}</tex>",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "<tex>{}_{24}\\text{Cr}</tex>",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which of the following has the highest number of unpaired electrons?",
+        "latex_ok": true
+      },
+      "subject": "chemistry",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Omitting pure solid Ag(s), <tex>K_{c}=\\frac{[\\text{Fe}^{3+}]}{[\\text{Ag}^{+}][\\text{Fe}^{2+}]}</tex>; its unit is <tex>\\frac{\\text{mol}\\,\\text{L}^{-1}}{{(\\text{mol}\\,\\text{L}^{-1})}^{2}}=\\text{L}\\,\\text{mol}^{-1}</tex>.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_19",
+      "num": 19,
+      "options": {
+        "A": {
+          "html": "No unit",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<tex>\\text{mol}\\,\\text{L}^{-1}</tex>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "<tex>\\text{L}\\,\\text{mol}^{-1}</tex>",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "<tex>\\text{mol}^{2}\\,\\text{L}^{-2}</tex>",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "What is the unit of the equilibrium constant <tex>K_{c}</tex> for the reaction <tex>\\text{Ag}^{+}(\\text{aq})+\\text{Fe}^{2+}(\\text{aq})\\rightleftharpoons\\text{Fe}^{3+}(\\text{aq})+\\text{Ag}(\\text{s})</tex>?",
+        "latex_ok": true
+      },
+      "subject": "chemistry",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "<tex>\\text{H}_{2}\\text{O}</tex> and <tex>\\text{NH}_{3}</tex> donate lone pairs and <tex>\\text{BCl}_{3}</tex> accepts one, whereas carbon in <strong><tex>\\text{CCl}_{4}</tex></strong> has no lone pair or vacant d-orbitals to form coordinate bonds.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_20",
+      "num": 20,
+      "options": {
+        "A": {
+          "html": "<tex>\\text{H}_{2}\\text{O}</tex>",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<tex>\\text{CCl}_{4}</tex>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "<tex>\\text{NH}_{3}</tex>",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "<tex>\\text{BCl}_{3}</tex>",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which compound does not form a coordinate bond?",
+        "latex_ok": true
+      },
+      "subject": "chemistry",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Per 1.0 g of metal, moles of <tex>\\text{H}_{2}</tex> equal <tex>\\frac{\\text{valency}}{2M}</tex>: <strong>Mg</strong> (<tex>\\frac{1}{24.3}\\approx0.041\\text{ mol}</tex>) beats Ca (0.025), Na (0.022), and K (0.013).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_21",
+      "num": 21,
+      "options": {
+        "A": {
+          "html": "Na",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Ca",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "K",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Mg",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Under the same conditions, 1.0 g of which metal produces the highest volume of <tex>\\text{H}_{2}</tex> gas in the reaction with aqueous HCl?",
+        "latex_ok": true
+      },
+      "subject": "chemistry",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Cyclopropenyl cation (2π), pyrrole (6π), and naphthalene (10π) obey Hückel's rule with full conjugation; <strong>cyclobutenyl cation (C)</strong> contains an <em>sp</em><sup>3</sup> carbon that breaks cyclic conjugation, so it is non-aromatic.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_22",
+      "num": 22,
+      "options": {
+        "A": {
+          "html": "<svg width=\"60\" height=\"44\" viewBox=\"0 0 60 44\" xmlns=\"http://www.w3.org/2000/svg\"><polygon points=\"10,8 50,8 30,39\" fill=\"none\" stroke=\"#0F172A\" stroke-width=\"1.7\" stroke-linejoin=\"round\"/><line x1=\"17\" y1=\"12.5\" x2=\"43\" y2=\"12.5\" stroke=\"#0066FF\" stroke-width=\"1.7\"/><text x=\"30\" y=\"30\" text-anchor=\"middle\" font-family=\"Outfit,sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#0F172A\">+</text></svg>",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<svg width=\"60\" height=\"50\" viewBox=\"0 0 60 50\" xmlns=\"http://www.w3.org/2000/svg\"><polyline points=\"23,32 12,24 16,8 44,8 48,24 37,32\" fill=\"none\" stroke=\"#0F172A\" stroke-width=\"1.7\" stroke-linejoin=\"round\"/><line x1=\"19\" y1=\"11.5\" x2=\"16\" y2=\"23\" stroke=\"#0066FF\" stroke-width=\"1.7\"/><line x1=\"41\" y1=\"11.5\" x2=\"44\" y2=\"23\" stroke=\"#0066FF\" stroke-width=\"1.7\"/><text x=\"30\" y=\"36\" text-anchor=\"middle\" font-family=\"Outfit,sans-serif\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0F172A\">N</text><line x1=\"30\" y1=\"37.5\" x2=\"30\" y2=\"41.5\" stroke=\"#0F172A\" stroke-width=\"1.4\"/><text x=\"30\" y=\"49\" text-anchor=\"middle\" font-family=\"Outfit,sans-serif\" font-size=\"9.5\" font-weight=\"600\" fill=\"#0F172A\">H</text></svg>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "<svg width=\"60\" height=\"44\" viewBox=\"0 0 60 44\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"14\" y=\"8\" width=\"32\" height=\"28\" fill=\"none\" stroke=\"#0F172A\" stroke-width=\"1.7\" stroke-linejoin=\"round\"/><line x1=\"19\" y1=\"12.5\" x2=\"41\" y2=\"12.5\" stroke=\"#0066FF\" stroke-width=\"1.7\"/><text x=\"39\" y=\"31\" text-anchor=\"middle\" font-family=\"Outfit,sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#0F172A\">+</text></svg>",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "<svg width=\"82\" height=\"44\" viewBox=\"0 0 82 44\" xmlns=\"http://www.w3.org/2000/svg\"><polygon points=\"23,6 41,14 41,30 23,38 5,30 5,14\" fill=\"none\" stroke=\"#0F172A\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><polygon points=\"59,6 77,14 77,30 59,38 41,30 41,14\" fill=\"none\" stroke=\"#0F172A\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><circle cx=\"23\" cy=\"22\" r=\"8.2\" fill=\"none\" stroke=\"#0066FF\" stroke-width=\"1.5\"/><circle cx=\"59\" cy=\"22\" r=\"8.2\" fill=\"none\" stroke=\"#0066FF\" stroke-width=\"1.5\"/></svg>",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which of the following is not aromatic?",
+        "latex_ok": true
+      },
+      "subject": "chemistry",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Sugar, BHA (antioxidant), and sodium sulfite (E221) are standard food preservatives, whereas <strong>sodium sulfate</strong> (Na<sub>2</sub>SO<sub>4</sub>) is an inert salt not used as a food preservative.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_23",
+      "num": 23,
+      "options": {
+        "A": {
+          "html": "Sugar",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Butylated hydroxyanisole",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Sodium sulfate",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Sodium sulfite",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which of the following is not a food preservative?",
+        "latex_ok": true
+      },
+      "subject": "chemistry",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "<tex>\\text{Al}^{3+}</tex>, <tex>\\text{Mg}^{2+}</tex>, and <tex>\\text{Na}^{+}</tex> are isoelectronic (10 e<sup>−</sup>, 2 shells); having the highest nuclear charge (<tex>Z=13</tex>), <strong><tex>\\text{Al}^{3+}</tex></strong> is smallest.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_24",
+      "num": 24,
+      "options": {
+        "A": {
+          "html": "<tex>\\text{Al}^{3+}</tex>",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<tex>\\text{Mg}^{2+}</tex>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "<tex>\\text{Na}^{+}</tex>",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "<tex>\\text{K}^{+}</tex>",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which of the following ions is the smallest?",
+        "latex_ok": true
+      },
+      "subject": "chemistry",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Heating benzaldehyde (<tex>\\text{C}_{6}\\text{H}_{5}\\text{CHO}</tex>) with <tex>\\text{Zn}\\cdot\\text{Hg}</tex> and conc. HCl performs <strong>Clemmensen reduction</strong>, reducing −CHO to −CH<sub>3</sub> to yield toluene (<tex>\\text{C}_{6}\\text{H}_{5}\\text{CH}_{3}</tex>).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_25",
+      "num": 25,
+      "options": {
+        "A": {
+          "html": "<tex>\\text{C}_{6}\\text{H}_{5}\\text{OH}</tex>",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<tex>\\text{C}_{6}\\text{H}_{6}</tex>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "<tex>\\text{C}_{6}\\text{H}_{5}\\text{CH}_{3}</tex>",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "<tex>\\text{C}_{6}\\text{H}_{5}\\text{OC}_{6}\\text{H}_{5}</tex>",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "What is formed when <tex>\\text{C}_{6}\\text{H}_{5}\\text{CHO}</tex> is heated with <tex>\\text{Zn}\\cdot\\text{Hg}</tex> amalgam and concentrated HCl?",
+        "latex_ok": true
+      },
+      "subject": "chemistry",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Balancing thermal disproportionation gives <tex>4\\text{KClO}_{3}\\overset{\\Delta}{\\rightarrow}3\\text{KClO}_{4}+\\text{KCl}</tex>; hence <tex>b=3</tex>, <tex>c=1</tex>, and <tex>b:c=3:1</tex>.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_26",
+      "num": 26,
+      "options": {
+        "A": {
+          "html": "2:3",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "1:2",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "3:2",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "3:1",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "In the balanced reaction <tex>a\\text{KClO}_{3}\\overset{\\Delta}{\\rightarrow}b\\text{KClO}_{4}+c\\text{KCl}</tex>, what is the value of <tex>b:c</tex>?",
+        "latex_ok": true
+      },
+      "subject": "chemistry",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "The iodoform test requires a <tex>\\text{CH}_{3}\\text{CO}-</tex> or <tex>\\text{CH}_{3}\\text{CH(OH)}-</tex> group; pentan-3-one (<strong><tex>\\text{CH}_{3}\\text{CH}_{2}\\text{CO}\\text{CH}_{2}\\text{CH}_{3}</tex></strong>) lacks both and gives a negative test.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_27",
+      "num": 27,
+      "options": {
+        "A": {
+          "html": "<tex>\\text{CH}_{3}\\text{CH(OH)}\\text{CH}_{3}</tex>",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<tex>\\text{CH}_{3}\\text{CH}_{2}\\text{CO}\\text{CH}_{2}\\text{CH}_{3}</tex>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "<tex>\\text{CH}_{3}\\text{CH}_{2}\\text{OH}</tex>",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "<tex>\\text{CH}_{3}\\text{CO}\\text{CH}_{2}\\text{CH}_{3}</tex>",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which of the following organic compounds does not participate in the iodoform test?",
+        "latex_ok": true
+      },
+      "subject": "chemistry",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "In the Daniell cell notation, oxidation occurs at the left-hand <strong>Zn anode</strong> and reduction at the right-hand Cu cathode, so <strong>electrons flow externally from Zn to Cu</strong>.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_28",
+      "num": 28,
+      "options": {
+        "A": {
+          "html": "Oxidation takes place at the Cu-electrode.",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "The Cu-electrode is the anode.",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "The cell reaction is <tex>\\text{Zn}^{2+}(\\text{aq})+\\text{Cu}(\\text{s})\\rightarrow\\text{Zn}(\\text{s})+\\text{Cu}^{2+}(\\text{aq})</tex>.",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Electrons flow from the Zn- to the Cu-electrode.",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which statement is correct about the Galvanic cell <tex>\\text{Zn}(\\text{s})/\\text{Zn}^{2+}(\\text{aq})\\,\\parallel\\,\\text{Cu}^{2+}(\\text{aq})/\\text{Cu}(\\text{s})</tex>?",
+        "latex_ok": true
+      },
+      "subject": "chemistry",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "<tex>\\text{BF}_{3}</tex> (trigonal planar), <tex>\\text{SiF}_{4}</tex> (tetrahedral), and <tex>\\text{XeF}_{4}</tex> (square planar) are symmetric with zero dipole; <strong><tex>\\text{SF}_{4}</tex></strong> has a seesaw geometry with one lone pair, giving a permanent dipole.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_29",
+      "num": 29,
+      "options": {
+        "A": {
+          "html": "<tex>\\text{SF}_{4}</tex>",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<tex>\\text{BF}_{3}</tex>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "<tex>\\text{SiF}_{4}</tex>",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "<tex>\\text{XeF}_{4}</tex>",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which of the following molecules has a permanent dipole?",
+        "latex_ok": true
+      },
+      "subject": "chemistry",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Reducing an amide (<tex>\\text{CH}_{3}\\text{CONH}_{2}</tex>) to a primary amine requires strong <strong><tex>\\text{LiAlH}_{4}</tex> in dry ether</strong>; <tex>\\text{NaBH}_{4}</tex> cannot reduce amides and alcohol decomposes <tex>\\text{LiAlH}_{4}</tex>.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_30",
+      "num": 30,
+      "options": {
+        "A": {
+          "html": "Lithium aluminum hydride (<tex>\\text{LiAlH}_{4}</tex>) in dry ether",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Sodium borohydride (<tex>\\text{NaBH}_{4}</tex>) in dry ether",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "<tex>\\text{NaBH}_{4}</tex> in alcohol",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "<tex>\\text{LiAlH}_{4}</tex> in alcohol",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which are the best reagent and reaction condition for the formation of <tex>\\text{CH}_{3}\\text{CH}_{2}\\text{NH}_{2}</tex> from <tex>\\text{CH}_{3}\\text{CONH}_{2}</tex>?",
+        "latex_ok": true
+      },
+      "subject": "chemistry",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Setting <tex>f^{\\prime}(x)=\\sin^{2}x(3\\cos^{2}x-\\sin^{2}x)=0</tex> gives <tex>x=\\frac{\\pi}{3},\\,\\frac{2\\pi}{3}</tex>. At <tex>x=\\frac{2\\pi}{3}</tex>, <tex>f=-\\frac{3\\sqrt{3}}{16}</tex> is the minimum.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_31",
+      "num": 31,
+      "options": {
+        "A": {
+          "html": "<tex>0</tex>",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<tex>\\frac{2\\pi}{3}</tex>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "<tex>\\frac{\\pi}{3}</tex>",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "<tex>\\frac{\\pi}{4}</tex>",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "For what value of <tex>x</tex> will <tex>f(x)=\\sin^{3}x\\cos x</tex>, <tex>0&lt;x&lt;\\pi</tex>, be the smallest?",
+        "latex_ok": true
+      },
+      "subject": "math",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Using L'Hôpital's rule (or <tex>\\lim_{x\\rightarrow0}\\frac{a^{x}-1}{x}=\\ln a</tex>), the limit equals <tex>\\ln8-\\ln2=\\ln\\frac{8}{2}=\\ln4</tex>.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_32",
+      "num": 32,
+      "options": {
+        "A": {
+          "html": "<tex>\\ln4</tex>",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<tex>\\ln16</tex>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "<tex>\\ln2</tex>",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "<tex>1</tex>",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "What is the value of <tex>\\lim_{x\\rightarrow0}\\frac{8^{x}-2^{x}}{x}</tex>?",
+        "latex_ok": true
+      },
+      "subject": "math",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Completing the square gives <tex>x^{2}+6x+25={(x+3)}^{2}+4^{2}</tex>, so <tex>\\int\\frac{dx}{{(x+3)}^{2}+4^{2}}=\\frac{1}{4}\\tan^{-1}(\\frac{x+3}{4})+c</tex>.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_33",
+      "num": 33,
+      "options": {
+        "A": {
+          "html": "<tex>\\tan^{-1}(\\frac{x+3}{4})+c</tex>",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<tex>\\frac{1}{4}\\tan^{-1}(\\frac{x+3}{4})+c</tex>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "<tex>\\frac{1}{4}\\tan^{-1}(\\frac{4}{x+3})+c</tex>",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "<tex>\\ln(\\frac{x+3}{4})+c</tex>",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "What is the value of <tex>\\int\\frac{dx}{x^{2}+6x+25}</tex>?",
+        "latex_ok": true
+      },
+      "subject": "math",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "For the 3×3 diagonal matrix <tex>A</tex>, <tex>|A|=1\\times2\\times3=6</tex>. Using <tex>|kA|=k^{3}|A|</tex>, we obtain <tex>6k^{3}</tex>.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_34",
+      "num": 34,
+      "options": {
+        "A": {
+          "html": "<tex>6k</tex>",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<tex>3k^{3}</tex>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "<tex>6k^{3}</tex>",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "<tex>5k^{3}</tex>",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "If <tex>A=\\left[\\begin{matrix}1 &amp; 0 &amp; 0 \\\\ 0 &amp; 2 &amp; 0 \\\\ 0 &amp; 0 &amp; 3\\end{matrix}\\right]</tex>, what is the determinant of the matrix <tex>kA</tex>, where <tex>k</tex> is a scalar?",
+        "latex_ok": true
+      },
+      "subject": "math",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Applying <tex>\\tan(A+B)=\\frac{\\tan A+\\tan B}{1-\\tan A\\tan B}=\\frac{1/2+1/3}{1-1/6}=1</tex>. Since <tex>A,\\,B</tex> are acute, <tex>A+B=\\frac{\\pi}{4}</tex>.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_35",
+      "num": 35,
+      "options": {
+        "A": {
+          "html": "<tex>\\frac{\\pi}{6}</tex>",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<tex>\\frac{\\pi}{4}</tex>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "<tex>0</tex>",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "<tex>\\frac{\\pi}{3}</tex>",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "If <tex>A</tex> and <tex>B</tex> are positive acute angles, and <tex>\\tan A=\\frac{1}{2}</tex> and <tex>\\tan B=\\frac{1}{3}</tex>, then what is <tex>A+B</tex>?",
+        "latex_ok": true
+      },
+      "subject": "math",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Midpoint is (2, 1) and segment slope is <tex>\\frac{8}{12}=\\frac{2}{3}</tex>, so the perpendicular bisector is <tex>y-1=-\\frac{3}{2}(x-2)</tex>; at <tex>x=0</tex>, <tex>y=4</tex> → <strong>(0, 4)</strong>.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_36",
+      "num": 36,
+      "options": {
+        "A": {
+          "html": "(0, 4)",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "(0, 3)",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "(0, 2)",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "(0, −4)",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "The perpendicular bisector of the line segment joining the points (8, 5) and (−4, −3) intersects the <tex>y</tex>-axis at what point?",
+        "latex_ok": true
+      },
+      "subject": "math",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "By double-angle identity, <tex>\\frac{1-\\tan^{2}\\theta}{1+\\tan^{2}\\theta}=\\cos2\\theta=1-2\\sin^{2}\\theta</tex>. With <tex>\\sin\\theta=\\frac{3}{5}</tex>, this equals <tex>1-\\frac{18}{25}=\\frac{7}{25}</tex>.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_37",
+      "num": 37,
+      "options": {
+        "A": {
+          "html": "<tex>\\frac{7}{25}</tex>",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<tex>\\frac{7}{16}</tex>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "<tex>\\frac{41}{25}</tex>",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "<tex>\\frac{41}{16}</tex>",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "If <tex>\\theta=\\sin^{-1}(\\frac{3}{5})</tex>, then <tex>\\frac{1-\\tan^{2}\\theta}{1+\\tan^{2}\\theta}=?</tex>",
+        "latex_ok": true
+      },
+      "subject": "math",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "By additivity of definite integrals, <tex>\\int_{1}^{5}f(x)\\,dx=\\int_{0}^{5}f(x)\\,dx-\\int_{0}^{1}f(x)\\,dx=1-2=-1</tex>.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_38",
+      "num": 38,
+      "options": {
+        "A": {
+          "html": "3",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "1",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "−1",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "0",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "If <tex>\\int_{0}^{1}f(x)\\,dx=2</tex> and <tex>\\int_{0}^{5}f(x)\\,dx=1</tex>, then <tex>\\int_{1}^{5}f(x)\\,dx=?</tex>",
+        "latex_ok": true
+      },
+      "subject": "math",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Differentiating implicitly with respect to <tex>x</tex> gives <tex>(10y+\\cos y)\\frac{dy}{dx}=2x</tex>, whence <tex>\\frac{dy}{dx}=\\frac{2x}{10y+\\cos y}</tex>.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_39",
+      "num": 39,
+      "options": {
+        "A": {
+          "html": "<tex>\\frac{x}{5y+\\cos y}</tex>",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<tex>\\frac{2x}{5y-\\cos y}</tex>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "<tex>\\frac{2y}{5y-\\cos y}</tex>",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "<tex>\\frac{2x}{10y+\\cos y}</tex>",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "If <tex>5y^{2}+\\sin y=x^{2}</tex>, then <tex>\\frac{dy}{dx}=?</tex>",
+        "latex_ok": true
+      },
+      "subject": "math",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "From <tex>R^{2}=P^{2}+Q^{2}+2PQ\\cos\\alpha</tex> with <tex>P=Q=R</tex>, we get <tex>\\cos\\alpha=-\\frac{1}{2}\\Rightarrow\\alpha=120^{\\circ}</tex>.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_40",
+      "num": 40,
+      "options": {
+        "A": {
+          "html": "60°",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "120°",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "90°",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "180°",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<tex>R</tex> is the resultant of two forces <tex>P</tex> and <tex>Q</tex> passing through the origin. If <tex>P=Q=R</tex>, then what is the angle between <tex>P</tex> and <tex>Q</tex>?",
+        "latex_ok": true
+      },
+      "subject": "math",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Out of 9 equally likely runners, <tex>P(\\text{1st boy, 2nd girl})=\\frac{5}{9}\\times\\frac{4}{8}=\\frac{20}{72}=\\frac{5}{18}</tex>.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_41",
+      "num": 41,
+      "options": {
+        "A": {
+          "html": "<tex>\\frac{5}{18}</tex>",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<tex>\\frac{3}{4}</tex>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "<tex>\\frac{1}{2}</tex>",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "<tex>\\frac{1}{4}</tex>",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "If 5 boys and 4 girls participate in a running competition, what is the probability that a boy comes 1st and a girl comes 2nd?",
+        "latex_ok": true
+      },
+      "subject": "math",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "The circle has center (4, 3) and radius <tex>r=\\sqrt{4^{2}+3^{2}-9}=4</tex>. Distance from (4, −3) to (4, 3) is 6, so minimum distance is <tex>6-4=2</tex>.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_42",
+      "num": 42,
+      "options": {
+        "A": {
+          "html": "1",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "3",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "4",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "2",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "What is the minimum distance from the point (4, −3) to the circle <tex>x^{2}+y^{2}-8x-6y+9=0</tex>?",
+        "latex_ok": true
+      },
+      "subject": "math",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Rewriting as <tex>{(y-1)}^{2}=-8(x-3)</tex> gives vertex (3, 1) and <tex>a=-2</tex>; the directrix is <tex>x=3-(-2)=5\\Rightarrow x-5=0</tex>.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_43",
+      "num": 43,
+      "options": {
+        "A": {
+          "html": "<tex>x-3=0</tex>",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<tex>y-3=0</tex>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "<tex>x-5=0</tex>",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "<tex>y-5=0</tex>",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<tex>y^{2}+8x-2y-23=0</tex> is the equation of a parabola. What is the equation of its directrix?",
+        "latex_ok": true
+      },
+      "subject": "math",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "The composite function is <tex>(g\\circ f)(x)=\\sqrt{x^{2}-1}</tex>, which requires <tex>x^{2}-1\\ge0</tex>, i.e., <tex>x\\le-1</tex> or <tex>x\\ge1</tex>.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_44",
+      "num": 44,
+      "options": {
+        "A": {
+          "html": "<tex>\\mathbb{R}</tex>",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<tex>x\\ge0</tex>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "<tex>-1&lt;x&lt;1</tex>",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "<tex>x\\le-1</tex> or <tex>x\\ge1</tex>",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "If <tex>f(x)=x^{2}-1</tex> and <tex>g(x)=\\sqrt{x}</tex>, then what is the domain of <tex>(g\\circ f)(x)</tex>?",
+        "latex_ok": true
+      },
+      "subject": "math",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "General term <tex>T_{r+1}={(-1)}^{r}\\binom{8}{r}x^{8-2r}</tex>; setting <tex>8-2r=0</tex> yields <tex>r=4</tex>, so the <strong>5th term</strong> (<tex>T_{5}=70</tex>) is independent of <tex>x</tex>.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_45",
+      "num": 45,
+      "options": {
+        "A": {
+          "html": "1",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "5",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "3",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "4",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which term is independent of <tex>x</tex> in the expansion of <tex>{(x-\\frac{1}{x})}^{8}</tex>?",
+        "latex_ok": true
+      },
+      "subject": "math",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "The hepatopancreatic ampulla (<strong>Ampulla of Vater</strong>), formed by the union of the common bile duct and pancreatic duct, opens into the <strong>duodenum</strong>.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_46",
+      "num": 46,
+      "options": {
+        "A": {
+          "html": "Stomach",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Colon",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Rectum",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Duodenum",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which part of the body does the Ampulla of Vater open into?",
+        "latex_ok": true
+      },
+      "subject": "biology",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": {
+        "html": "In a <strong>capitulum</strong> (head) inflorescence—characteristic of Asteraceae like sunflower and marigold—the flattened receptacle bears peripheral <strong>ray florets</strong> and central <strong>disk florets</strong>.",
+        "latex_ok": true
+      },
+      "held": true,
+      "id": "du25a_47",
+      "num": 47,
+      "options": {
+        "A": {
+          "html": "Capitulum",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Spikelet",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Cymose",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Spike",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "In which type of inflorescence are ray florets and disk florets present?",
+        "latex_ok": true
+      },
+      "subject": "biology",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "<strong>Plant tissue culture</strong> (micropropagation) enables rapid, mass clonal multiplication of rare and endangered plant species from minimal explants under sterile conditions.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_48",
+      "num": 48,
+      "options": {
+        "A": {
+          "html": "Grafting",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Layering",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Cutting",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Tissue Culture",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which is an effective method to increase the number of endangered plants?",
+        "latex_ok": true
+      },
+      "subject": "biology",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "<em>Platypus</em>, <em>Limulus</em> (horseshoe crab), and <em>Latimeria</em> (coelacanth) are textbook living fossils, whereas <strong><em>Gavialis</em></strong> (gharial) is not classified as a living fossil.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_49",
+      "num": 49,
+      "options": {
+        "A": {
+          "html": "Platypus",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Gavialis",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Limulus",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Latimeria",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which of the following is not a living fossil?",
+        "latex_ok": true
+      },
+      "subject": "biology",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "The <strong>sino-atrial (SA) node</strong> in the right atrial wall spontaneously initiates rhythmic cardiac impulses, earning it the name natural pacemaker of the heart.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_50",
+      "num": 50,
+      "options": {
+        "A": {
+          "html": "Atrio-ventricular node",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Purkinje fiber",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Sino-atrial node",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Bundle of His",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which of the following is called the pacemaker of the heart?",
+        "latex_ok": true
+      },
+      "subject": "biology",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "<strong>Chloroplasts</strong> (along with mitochondria) contain their own circular DNA and 70S ribosomes and replicate independently, making them semi-autonomous organelles.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_51",
+      "num": 51,
+      "options": {
+        "A": {
+          "html": "Golgi body",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Ribosome",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Nucleus",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Chloroplast",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which is a semi-autonomous cell organelle?",
+        "latex_ok": true
+      },
+      "subject": "biology",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "True tagmatization—fusion of segments into distinct functional body regions (tagmata like head, thorax, abdomen)—is a defining feature of phylum <strong>Arthropoda</strong>.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_52",
+      "num": 52,
+      "options": {
+        "A": {
+          "html": "Mollusca",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Porifera",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Annelida",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Arthropoda",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "In which phylum are true tagmata found in animals?",
+        "latex_ok": true
+      },
+      "subject": "biology",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Hemophilia, red-green color blindness, and Duchenne muscular dystrophy are X-linked recessive disorders, whereas <strong>thalassemia</strong> is an autosomal recessive hemoglobin disorder.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_53",
+      "num": 53,
+      "options": {
+        "A": {
+          "html": "Hemophilia",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Red-Green Color Blindness",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Thalassemia",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Duchenne Muscular Dystrophy",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which of the following is not a sex-linked disorder?",
+        "latex_ok": true
+      },
+      "subject": "biology",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "<strong>Totipotency</strong> is the inherent genetic capacity of any living plant cell to regenerate into a complete, fertile plant under suitable in-vitro culture conditions.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_54",
+      "num": 54,
+      "options": {
+        "A": {
+          "html": "Micropropagation",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "In-vitro culture",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Totipotency",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Meristem culture",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "The inherent ability of every living plant cell to develop into a full-fledged plant is called—",
+        "latex_ok": true
+      },
+      "subject": "biology",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Each ommatidium of a grasshopper's compound eye is topped by a transparent, biconvex hexagonal cuticular <strong>cornea</strong> that acts like a lens to refract light.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_55",
+      "num": 55,
+      "options": {
+        "A": {
+          "html": "Corneagen cells",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Rhabdom",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Cornea",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Crystalline cone cell",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "The part of the grasshopper's compound eye that works like a lens is the—",
+        "latex_ok": true
+      },
+      "subject": "biology",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "<strong>Cartilage</strong> is surrounded by a dense fibrous connective tissue membrane called the <strong>perichondrium</strong> (bones have periosteum, lungs have pleura, and the heart has pericardium).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_56",
+      "num": 56,
+      "options": {
+        "A": {
+          "html": "Cartilage",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Lungs",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Bone",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Heart",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which of the following is covered with perichondrium?",
+        "latex_ok": true
+      },
+      "subject": "biology",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Bacterial leaf blight of rice is caused by the Gram-negative bacterium <strong><em>Xanthomonas oryzae</em></strong> (whereas <em>Pyricularia oryzae</em> is a fungus causing rice blast).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_57",
+      "num": 57,
+      "options": {
+        "A": {
+          "html": "<em>Bacillus subtilis</em>",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "<em>Xanthomonas oryzae</em>",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "<em>Pyricularia oryzae</em>",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "<em>Escherichia coli</em>",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which bacteria causes rice blight disease?",
+        "latex_ok": true
+      },
+      "subject": "biology",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "When blood oxygen drops (hypoxia), specialized kidney cells secrete <strong>erythropoietin (EPO)</strong>, stimulating red bone marrow to increase red blood cell production.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_58",
+      "num": 58,
+      "options": {
+        "A": {
+          "html": "Erythropoietin",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Oxytocin",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Melatonin",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Cortisol",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "When the level of oxygen in the blood decreases, which hormone is secreted?",
+        "latex_ok": true
+      },
+      "subject": "biology",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "In the coralloid roots of <em>Cycas</em>, the nitrogen-fixing cyanobacterial zone (containing <em>Anabaena</em> and <em>Nostoc</em>) resides inside the <strong>middle cortex</strong>.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_59",
+      "num": 59,
+      "options": {
+        "A": {
+          "html": "Middle cortex",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Phloem tissue",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Epidermis",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Pericycle",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Where is the algal layer of the coralloid root of <em>Cycas</em> located?",
+        "latex_ok": true
+      },
+      "subject": "biology",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "During the <strong>S (Synthesis) phase</strong> of interphase, DNA replicates and <strong>histone proteins</strong> are synthesized simultaneously to package new DNA into nucleosomes.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_60",
+      "num": 60,
+      "options": {
+        "A": {
+          "html": "G<sub>1</sub> phase",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "S phase",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "M phase",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "G<sub>2</sub> phase",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "In which phase of the cell cycle is histone protein synthesized?",
+        "latex_ok": true
+      },
+      "subject": "biology",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "সিকান্দার আবু জাফরের ‘সিরাজউদ্দৌলা’ নাটকের দ্বিতীয় অঙ্কের তৃতীয় দৃশ্যে ষড়যন্ত্রের দলিলে স্বাক্ষর করার সময় শঙ্কিত হয়ে <strong>মিরজাফর</strong> সংলাপটি বলেছিলেন।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_61",
+      "num": 61,
+      "options": {
+        "A": {
+          "html": "সিরাজউদ্দৌলা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "মিরজাফর",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "উমিচাঁদ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "মোহনলাল",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘সবাই মিলে সত্যিই আমরা বাংলাকে বিক্রি করে দিচ্ছি না তো?’ –এটি কার সংলাপ?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "কাজী নজরুল ইসলামের ‘আমার পথ’ প্রবন্ধ অনুসারে আপনার সত্যকে গুরু বা পথপ্রদর্শক কাণ্ডারি বলে জানা <strong>দম্ভ নয়</strong> (বরং আত্মনির্ভরতা ও সত্যনিষ্ঠা)।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_62",
+      "num": 62,
+      "options": {
+        "A": {
+          "html": "মিথ্যে নয়",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "অবিনয় নয়",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "অপৌরুষ নয়",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "দম্ভ নয়",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "আপনার সত্যকে পথপ্রদর্শক কাণ্ডারি বলে জানা—",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": {
+        "html": "সৈয়দ ওয়ালীউল্লাহর ‘লালসালু’ উপন্যাসে আওয়ালপুর ও মহব্বতনগর গ্রামের মধ্যবর্তী স্থানে একটি পুরোনো <strong>তেঁতুল</strong> গাছের উল্লেখ রয়েছে।",
+        "latex_ok": true
+      },
+      "held": true,
+      "id": "du25a_63",
+      "num": 63,
+      "options": {
+        "A": {
+          "html": "তেঁতুল",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "অশোক",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "তাল",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "কদম",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "আওয়ালপুর ও মহব্বতনগর গ্রামের মাঝখানে কোন গাছ আছে?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "‘মার্তণ্ড’ (সূর্য) একটি নিপাতনে সিদ্ধ স্বরসন্ধিজাত শব্দ, যার প্রমিত সন্ধি বিচ্ছেদ হলো <strong>মার্ত + অণ্ড</strong>।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_64",
+      "num": 64,
+      "options": {
+        "A": {
+          "html": "মার্ত + উণ্ড",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "মার্ত + আণ্ড",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "মার্ত + উন্ড",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "মার্ত + অণ্ড",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোনটি ‘মার্তণ্ড’ শব্দের সন্ধি বিচ্ছেদ?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "‘সুকঠিন’ (অত্যন্ত বা অতিশয় কঠিন) শব্দটিতে সংস্কৃত ‘সু’ উপসর্গটি আধিক্য বা <strong>আতিশয্য</strong> অর্থে ব্যবহৃত হয়েছে।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_65",
+      "num": 65,
+      "options": {
+        "A": {
+          "html": "আতিশয্য",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "উত্তম",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সহজ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "মহত্তম",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘সুকঠিন’ শব্দে ‘সু’ উপসর্গ কোন অর্থে ব্যবহৃত হয়েছে?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "‘কারো পৌষমাস, কারো সর্বনাশ’ প্রবাদের সূত্র ধরে বাংলায় <strong>‘পৌষমাস’</strong> শব্দটি বিশেষ অর্থে <strong>সুসময়</strong> বা সৌভাগ্যের কাল বোঝাতে ব্যবহৃত হয়।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_66",
+      "num": 66,
+      "options": {
+        "A": {
+          "html": "শীতের সূচনা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "দুঃসময়",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সুসময়",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "আকাল",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘পৌষমাস’ শব্দটি কোন বিশেষ অর্থে ব্যবহৃত হয়?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "‘মুখর’ অর্থ বাচাল বা প্রশংসায় উচ্চকিত; প্রদত্ত বিকল্পগুলোর মধ্যে <strong>‘পঞ্চমুখ’</strong> (প্রশংসায় মুখর) এর যথার্থ সমার্থক শব্দ।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_67",
+      "num": 67,
+      "options": {
+        "A": {
+          "html": "পঞ্চকূট",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "পঞ্চকণ্ঠ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "পঞ্চব্যঞ্জন",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "পঞ্চমুখ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "নিচের কোন শব্দটি ‘মুখর’ শব্দের সমার্থক?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "সাপেক্ষ সর্বনাম (‘যারা... তারা’) দ্বারা একটি আশ্রিত ও একটি প্রধান খণ্ডবাক্য যুক্ত থাকায় ‘যারা ধার্মিক, তারা সুখী’ একটি <strong>জটিল বাক্য</strong>।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_68",
+      "num": 68,
+      "options": {
+        "A": {
+          "html": "জটিল",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "যৌগিক",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সরল",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "মিশ্র-যৌগিক",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘যারা ধার্মিক, তারা সুখী’—এটি কোন ধরনের বাক্য?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "কাজী নজরুল ইসলামের ‘বিদ্রোহী’ কবিতায় ব্যবহৃত <strong>‘পাশরি’</strong> (পাশরা ক্রিয়া থেকে) শব্দটির অর্থ ভুলে যাওয়া বা <strong>বিস্মৃত হওয়া</strong>।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_69",
+      "num": 69,
+      "options": {
+        "A": {
+          "html": "বিভ্রান্ত হওয়া",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "বিস্মৃত হওয়া",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "জেগে ওঠা",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "জাগানো",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘মম বাঁশরীর তানে পাশরি’—এখানে ‘পাশরি’ বলতে বোঝায়—",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "বাংলা একাডেমি ও প্রমিত পরিভাষা অনুযায়ী ইংরেজি <strong>Cartoon</strong> শব্দের সঠিক বাংলা প্রতিশব্দ হলো <strong>ব্যঙ্গচিত্র</strong>।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_70",
+      "num": 70,
+      "options": {
+        "A": {
+          "html": "বাক্স",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "শিশুচিত্র",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ব্যঙ্গচিত্র",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "চলচ্চিত্র",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘Cartoon’ শব্দটির বাংলা পরিভাষা কোনটি?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "<strong>‘কেয়ার কাঁটা’</strong> (১৯৩৭) হলো কবি ও সাহিত্যিক বেগম সুফিয়া কামাল রচিত একটি বিখ্যাত <strong>গল্পগ্রন্থ</strong>।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_71",
+      "num": 71,
+      "options": {
+        "A": {
+          "html": "গল্পগ্রন্থ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "কাব্যগ্রন্থ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "উপন্যাস",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "স্মৃতিকথা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘কেয়ার কাঁটা’ কী ধরনের রচনা?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "<strong>‘ভৌগোলিক, প্রাণিবিদ্যা, পুণ্য’</strong> তিনটি বানানই শুদ্ধ; অন্য গুচ্ছগুলোতে প্রবহমান, ইতঃপূর্বে, ব্রাহ্মণ, বিভূতিভূষণ, নিষ্ফল ও বাহুল্য বানানগুলো অশুদ্ধ।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_72",
+      "num": 72,
+      "options": {
+        "A": {
+          "html": "প্রবাহমান, শিকার, ইতপূর্বে",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ভৌগোলিক, প্রাণিবিদ্যা, পুণ্য",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সঙ্কীর্ণ, ব্রাক্ষণ, বিভুতিভূষণ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "শস্য, নিস্ফল, বাহুল্যতা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোন বানানগুচ্ছ শুদ্ধ?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "‘জীবিত থেকেও যে মৃত = <strong>জীবন্মৃত</strong>’ হলো নিপাতনে সিদ্ধ <strong>বহুব্রীহি সমাস</strong>; আমরণ অব্যয়ীভাব, জলে-স্থলে অলুক দ্বন্দ্ব এবং চৌরাস্তা দ্বিগু সমাস।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_73",
+      "num": 73,
+      "options": {
+        "A": {
+          "html": "জীবন্মৃত",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "আমরণ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "জলে-স্থলে",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "চৌরাস্তা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বহুব্রীহি সমাসের দৃষ্টান্ত—",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "বাংলা একাডেমির অভিধান ও প্রমিত ব্যাকরণ অনুযায়ী উপহার বা উপঢৌকন অর্থে ব্যবহৃত <strong>‘সওগাত’</strong> শব্দটির উৎসভাষা <strong>তুর্কি</strong>।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_74",
+      "num": 74,
+      "options": {
+        "A": {
+          "html": "আরবি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ফারসি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "তুর্কি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "হিন্দি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘সওগাত’ শব্দটির উৎসভাষা—",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "আদ্য ‘স’ তালব্য ‘শ’-এর মতো, মধ্য ‘র’-অ সংবৃত ‘ও’-কারান্ত এবং অন্ত্য ‘ণ’ হসন্ত ‘ন্’ উচ্চারিত হওয়ায় ‘সাধারণ’-এর প্রমিত উচ্চারণ <strong>শাধারোন্</strong>।",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_75",
+      "num": 75,
+      "options": {
+        "A": {
+          "html": "সাধারণ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "সাধারোন",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "শাধারণ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "শাধারোন্",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘সাধারণ’ শব্দের প্রমিত উচ্চারণ—",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "The preposition <strong>over</strong> expresses movement across the airspace above a location (<em>flew over the park</em>).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_76",
+      "num": 76,
+      "options": {
+        "A": {
+          "html": "over",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "of",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "up",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "on",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "The drone flew _______ the park, capturing footage of the mini marathon event.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "<strong>Especially</strong> modifies verbs, adjectives, or adverbs to mean 'particularly' or 'to a great extent', making it an <strong>adverb</strong>.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_77",
+      "num": 77,
+      "options": {
+        "A": {
+          "html": "adjective",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "adverb",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "noun",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "verb",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "The word 'especially' is a/an —",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "<strong>Accelerate</strong> means to hasten or speed up a process, fitting the context that excessive screen time worsens eyesight faster (whereas <em>mitigate</em> means lessen).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_78",
+      "num": 78,
+      "options": {
+        "A": {
+          "html": "mystify",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "accelerate",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "mitigate",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "saturate",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Excessive screen time can _______ poor eyesight among children.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "In Tennyson's poem, <strong>\"jaws of death\"</strong> directly equates death to a devouring beast without using <em>like</em> or <em>as</em>, which is a <strong>metaphor</strong>.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_79",
+      "num": 79,
+      "options": {
+        "A": {
+          "html": "simile",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "paradox",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "refrain",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "metaphor",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which figure of speech do you find in the expression \"jaws of death\" in 'The Charge of the Light Brigade'?",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "<strong>Information</strong> is an uncountable noun in standard English and never takes a plural <em>-s</em> or the countable quantifier <em>many</em>.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_80",
+      "num": 80,
+      "options": {
+        "A": {
+          "html": "informations",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "some informations",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "information",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "many informations",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "We must take decisions based on ________.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "<strong>Dynamic</strong> denotes energetic motion and progress; its direct antonym is <strong>stagnant</strong> (motionless, inactive, and lacking growth).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_81",
+      "num": 81,
+      "options": {
+        "A": {
+          "html": "stagnant",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "daring",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "chaotic",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "optimistic",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "The antonym of 'dynamic' is —",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Because the bare infinitive <em>do</em> follows the blank, perfect modals (<em>may/could/should have</em> + V<sub>3</sub>) are ungrammatical; only <strong>ought to</strong> takes a base verb.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_82",
+      "num": 82,
+      "options": {
+        "A": {
+          "html": "may have",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "could have",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ought to",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "should have",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "I _______ do this before the deadline.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "<strong>Demented</strong> means driven to behave irrationally due to madness or severe mental derangement, synonymous with <strong>insane</strong>.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_83",
+      "num": 83,
+      "options": {
+        "A": {
+          "html": "sad",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "insane",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ungrateful",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "watchful",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'Demented' means —",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Joining two clauses separated only by a comma requires a subordinating conjunction of contrast (<strong>Although</strong>); conjunctive adverbs (<em>However, Nonetheless</em>) cause a comma splice.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_84",
+      "num": 84,
+      "options": {
+        "A": {
+          "html": "However",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Additionally",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Although",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Nonetheless",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "________ ecotourism is becoming popular, we must remain cautious about its adverse effects.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Expressing regret about a completed past action after <em>I wish</em> requires the <strong>past perfect</strong> negative: <strong>hadn't eaten</strong> (explaining why the speaker is now hungry).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_85",
+      "num": 85,
+      "options": {
+        "A": {
+          "html": "hadn't eaten",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ate",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "have eaten",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "didn't eat",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "I wish you _______ all the food! I am hungry.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "<strong>Narcissistic</strong> is spelled correctly; the other three contain errors (correct forms: <em>pronunciation</em>, <em>accommodate</em>, <em>weird</em>).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_86",
+      "num": 86,
+      "options": {
+        "A": {
+          "html": "narcissistic",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "pronounciation",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "accomodate",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "wierd",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Choose the correct spelling.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "After the indefinite article <em>a</em>, a singular countable person noun is required: <strong>devotee</strong> (an enthusiastic admirer or follower of classical music).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_87",
+      "num": 87,
+      "options": {
+        "A": {
+          "html": "devoted",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "devotional",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "devotion",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "devotee",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "She is widely known to be a ________ of classical music.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Standard fixed prepositions are <strong>averse to</strong> (strongly opposed to) and <strong>succeed in</strong> (achieve success in life).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_88",
+      "num": 88,
+      "options": {
+        "A": {
+          "html": "to, will",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "from, in",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "by, for",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "to, in",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "People who are averse _______ hard work generally do not succeed _______ life.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": {
+        "html": "<strong>Bonus*:</strong> Both <strong>B</strong> (mixes present <em>am</em> with past modal <em>would</em>) and <strong>C</strong> (mixes simple past <em>was</em> with third-conditional <em>would have brought</em>) are grammatically wrong, leaving no single unique wrong sentence.",
+        "latex_ok": true
+      },
+      "held": true,
+      "id": "du25a_89",
+      "num": 89,
+      "options": {
+        "A": {
+          "html": "If I am elected, I will bring peace in the country.",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "If I am elected, I would bring peace in the country.",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "If I was elected, I would have brought peace in the country.",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "If elected, I will bring peace to the country.",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Identify the wrong sentence.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "The phrasal verb <strong>wears off</strong> means gradually fades or loses effect (agreeing with the singular subject <em>The effect</em>).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "du25a_90",
+      "num": 90,
+      "options": {
+        "A": {
+          "html": "run down",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "work out",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "wears off",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "take off",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "The effect of painkillers _______ after about two hours.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    }
+  ],
+  "release": "v2-2026-12-13",
+  "schema": "studyroom.bundle/1",
+  "set_label": null,
+  "source": {
+    "bn": "ঢাকা বিশ্ববিদ্যালয়ের ২০২৫–২৬ শিক্ষাবর্ষের ভর্তি পরীক্ষা, বিজ্ঞান ইউনিট (‘ক’ ইউনিট, ২৭ ডিসেম্বর ২০২৫)",
+    "en": "University of Dhaka (DU) Admission Examination 2025–26, Science Unit (Unit A, held 27 December 2025)"
+  },
+  "source_hash": "sha256:f4e09944d0d3815d6e251c3ba4a7169a728690f06bf783f9a8fb0f1080e2b664",
+  "subjects": [
+    "physics",
+    "chemistry",
+    "math",
+    "biology",
+    "bangla",
+    "english"
+  ],
+  "twin_note_code": "DU_A_2025-26",
+  "unit": {
+    "bn": "বিজ্ঞান ইউনিট (‘ক’ ইউনিট)",
+    "code": "A",
+    "en": "Science Unit (Unit A / Ka)"
+  },
+  "university": {
+    "bn": "ঢাকা বিশ্ববিদ্যালয়",
+    "code": "DU",
+    "en": "University of Dhaka"
+  }
+}

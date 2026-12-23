@@ -58,7 +58,9 @@ class Question(Base):
     __tablename__ = "question"
     __table_args__ = (
         UniqueConstraint("release_id", "num"),
-        CheckConstraint(f"answer IN {CHOICE_SQL}", name="answer_is_choice"),
+        CheckConstraint(f"answer IS NULL OR answer IN {CHOICE_SQL}", name="answer_is_choice_or_null"),
+        # D-018: only a held (never scored) or bonus (full mark to all) question may have no answer key
+        CheckConstraint("answer IS NOT NULL OR held OR bonus", name="answer_null_only_held_or_bonus"),
         CheckConstraint("num > 0", name="num_positive"),
     )
 
@@ -69,6 +71,6 @@ class Question(Base):
     id: Mapped[str] = mapped_column(Text, primary_key=True)
     num: Mapped[int] = mapped_column(Integer)
     subject_id: Mapped[str] = mapped_column(Text, index=True)
-    answer: Mapped[str] = mapped_column(CHAR(1))
+    answer: Mapped[str | None] = mapped_column(CHAR(1))
     held: Mapped[bool] = mapped_column(Boolean, server_default=false())
-    bonus: Mapped[bool] = mapped_column(Boolean, server_default=false())
+    bonus: Mapped[bool] = mapped_column(Boolean, server_default=false())  # the source has a bonus_reason

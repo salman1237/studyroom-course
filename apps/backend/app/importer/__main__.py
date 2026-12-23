@@ -1,13 +1,32 @@
-"""Importer CLI (docs/Content_Pipeline.md §4). `uv run python -m app.importer catalog [--file PATH]`."""
+"""Importer CLI (docs/Content_Pipeline.md §4).
+
+    uv run python -m app.importer catalog [--file PATH]
+    uv run python -m app.importer import (--demo | NOTE_CODE ...) [--dry-run | --write-bundles] [--catalog-file PATH]
+
+Exit codes: 0 every set imported (or checked), 1 at least one set failed, 2 the run could not start.
+"""
 
 import argparse
+import asyncio
 import sys
+from collections.abc import Callable
 from pathlib import Path
 from typing import TextIO
 
+from alembic.config import Config as AlembicConfig
+from alembic.script import ScriptDirectory
+from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
+
 from app.core.config import Settings
+from app.core.db import create_engine, create_sessionmaker
 from app.importer.catalog import Catalog, CatalogError, CatalogNote, fetch_catalog
+from app.importer.demo import DemoSets, DemoSetsError
 from app.importer.fetch import Fetcher, FetchError
+from app.importer.paths import bundles_dir
+from app.importer.run import RunResult, SetResult, run_import
+from app.importer.subjects import SubjectMap, SubjectMapError
 
 
 def _row(note: CatalogNote) -> str:
@@ -41,15 +60,156 @@ def _catalog(args: argparse.Namespace, stdout: TextIO, stderr: TextIO) -> int:
     return 0
 
 
-def main(argv: list[str] | None = None, *, stdout: TextIO = sys.stdout, stderr: TextIO = sys.stderr) -> int:
+def _set_line(item: SetResult) -> str:
+    if item.outcome == "failed":
+        return f"{item.note_code:<22} FAILED"
+    if not item.ok:  # the DB part committed, the bundle file was not written
+        return f"{item.note_code:<22} FAILED       {item.release or '-':<14} {item.outcome} in the DB, file not written"
+    extra = f"  latex fallbacks {len(item.latex_fallbacks)}, html removed in {len(item.html_removed)} field(s)"
+    file = f"  -> {item.bundle_file}" if item.bundle_file else ""
+    return (
+        f"{item.note_code:<22} {item.outcome:<12} {item.release or '-':<14} {item.questions:>3} questions "
+        f"({item.held} held, {item.bonus} bonus){extra}{file}"
+    )
+
+
+def _print_run(result: RunResult, stdout: TextIO, stderr: TextIO) -> None:
+    for item in result.sets:
+        stdout.write(_set_line(item) + "\n")
+        for issue in item.latex_fallbacks:
+            stdout.write(f"    maths fallback  {issue['question_id']} {issue['field']}: {issue['detail']}\n")
+        for issue in item.html_removed:
+            stdout.write(f"    html removed    {issue['question_id']} {issue['field']}: {issue['detail']}\n")
+        if item.error:
+            stderr.write(item.error + "\n")
+    what = "checked (dry run, nothing written)" if result.dry_run else "imported"
+    stdout.write(f"\n{result.sets_ok} of {len(result.sets)} set(s) {what}; {result.sets_failed} failed\n")
+
+
+def _load_catalog(args: argparse.Namespace, fetcher: Fetcher) -> Catalog:
+    return Catalog.load(Path(args.catalog_file)) if args.catalog_file else fetch_catalog(fetcher)
+
+
+class _NoDatabaseError(RuntimeError):
+    pass
+
+
+class _SchemaBehindError(RuntimeError):
+    pass
+
+
+ALEMBIC_INI = Path(__file__).resolve().parents[2] / "alembic.ini"
+
+
+def _schema_head() -> str | None:
+    return ScriptDirectory.from_config(AlembicConfig(str(ALEMBIC_INI))).get_current_head()
+
+
+async def _check_database(engine: AsyncEngine) -> None:
+    """The one place that decides "cannot reach the database" or "not migrated" (exit 2, before anything is written)."""
+    try:
+        async with engine.connect() as conn:
+            await conn.execute(text("SELECT 1"))
+            try:
+                current = await conn.scalar(text("SELECT version_num FROM alembic_version"))
+            except DBAPIError:
+                current = None  # no alembic_version table: never migrated
+    except (DBAPIError, OSError) as exc:
+        raise _NoDatabaseError(type(exc).__name__) from None
+    head = _schema_head()
+    if current != head:
+        raise _SchemaBehindError(f"the database is at {current or 'no revision'}, the code needs {head}")
+
+
+async def _import(args: argparse.Namespace, fetcher: Fetcher, settings: Settings) -> RunResult:
+    demo = DemoSets.load(Path(args.demo_file) if args.demo_file else None)
+    sets = demo.select(args.note_codes)
+    subjects = SubjectMap.load()
+    catalog = _load_catalog(args, fetcher)
+    mode = "demo" if args.demo else "sets"
+
+    async def run(session: AsyncSession | None, out: Path | None) -> RunResult:
+        return await run_import(
+            fetcher=fetcher,
+            catalog=catalog,
+            demo=demo,
+            subjects=subjects,
+            sets=sets,
+            mode=mode,
+            session=session,
+            bundles_dir=out,
+        )
+
+    if args.dry_run:
+        return await run(None, None)
+    engine = create_engine(settings)
+    try:
+        await _check_database(engine)
+        async with create_sessionmaker(engine)() as session:
+            return await run(session, bundles_dir() if args.write_bundles else None)
+    finally:
+        await engine.dispose()
+
+
+def _import_command(
+    args: argparse.Namespace, stdout: TextIO, stderr: TextIO, fetcher_factory: Callable[[str], Fetcher]
+) -> int:
+    if args.demo == bool(args.note_codes):
+        stderr.write(
+            "ERROR  give either --demo or one or more note codes\n"
+            "WHY    --demo imports every set in content/catalog/demo_sets.json; note codes import some of them.\n"
+            "FIX    uv run python -m app.importer import --demo --dry-run\n"
+        )
+        return 2
+    settings = Settings()
+    try:
+        with fetcher_factory(settings.publications_base) as fetcher:
+            result = asyncio.run(_import(args, fetcher, settings))
+    except _NoDatabaseError as exc:
+        stderr.write(
+            f"ERROR  cannot reach the database ({exc})\n"
+            "WHY    A real import writes question sets and an import_run report to PostgreSQL.\n"
+            "FIX    Start it (docker compose -f infra/docker-compose.yml up -d postgres) and check DATABASE_URL, "
+            "or pass --dry-run to only fetch and check.\n"
+        )
+        return 2
+    except _SchemaBehindError as exc:
+        stderr.write(
+            f"ERROR  {exc}\n"
+            "WHY    The importer writes tables and constraints of the latest migration (e.g. 0002: null answers on "
+            "held questions); an older schema would refuse every set.\n"
+            "FIX    cd apps/backend && uv run alembic upgrade head, then run the import again.\n"
+        )
+        return 2
+    _print_run(result, stdout, stderr)
+    return 0 if result.sets_failed == 0 else 1
+
+
+def main(
+    argv: list[str] | None = None,
+    *,
+    stdout: TextIO = sys.stdout,
+    stderr: TextIO = sys.stderr,
+    fetcher_factory: Callable[[str], Fetcher] = Fetcher,
+) -> int:
     parser = argparse.ArgumentParser(prog="python -m app.importer", description="Campus365 question bank importer")
     commands = parser.add_subparsers(dest="command", required=True)
     catalog = commands.add_parser("catalog", help="list published question sets")
     catalog.add_argument("--file", help="read a saved dashboard_data.json instead of fetching it")
+    imp = commands.add_parser("import", help="import demo sets into the DB (and content/bundles/)")
+    imp.add_argument("note_codes", nargs="*", metavar="NOTE_CODE", help="demo sets to import (default: --demo)")
+    imp.add_argument("--demo", action="store_true", help="import every set in content/catalog/demo_sets.json")
+    writes = imp.add_mutually_exclusive_group()
+    writes.add_argument("--dry-run", action="store_true", help="fetch, check and build; write nothing")
+    writes.add_argument("--write-bundles", action="store_true", help="also write content/bundles/")
+    imp.add_argument("--catalog-file", help="read a saved dashboard_data.json instead of fetching it")
+    imp.add_argument("--demo-file", help=argparse.SUPPRESS)  # tests: another demo_sets.json
     args = parser.parse_args(argv)
     try:
+        if args.command == "import":
+            return _import_command(args, stdout, stderr, fetcher_factory)
         return _catalog(args, stdout, stderr)
-    except (CatalogError, FetchError) as exc:
+    except (CatalogError, FetchError, DemoSetsError, SubjectMapError) as exc:
         stderr.write(f"{exc}\n")
         return 2
 

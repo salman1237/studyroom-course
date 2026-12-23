@@ -10,7 +10,7 @@ from alembic import command
 from alembic.autogenerate import compare_metadata
 from alembic.runtime.migration import MigrationContext
 from alembic.script import ScriptDirectory
-from sqlalchemy import URL, CheckConstraint, inspect
+from sqlalchemy import URL, CheckConstraint, inspect, text
 from sqlalchemy.engine import Connection
 
 from app.db_models import Base
@@ -115,3 +115,45 @@ def test_models_cover_the_data_model() -> None:
 def test_one_head() -> None:
     script = ScriptDirectory.from_config(alembic_config(URL.create("postgresql+asyncpg")))
     assert len(script.get_heads()) == 1
+
+
+def execute(url: URL, *statements: str) -> None:
+    async def go() -> None:
+        engine = engine_for(url)
+        try:
+            async with engine.begin() as conn:
+                for statement in statements:
+                    await conn.execute(text(statement))
+        finally:
+            await engine.dispose()
+
+    asyncio.run(go())
+
+
+def test_0002_refuses_to_downgrade_while_a_question_has_no_answer(empty_db: URL) -> None:
+    """F015 review: imported content is never deleted or given an invented answer to make a downgrade pass."""
+    cfg = alembic_config(empty_db)
+    command.upgrade(cfg, "head")
+    execute(
+        empty_db,
+        "INSERT INTO university (code, name_en, name_bn, negative_marking_default) VALUES ('DU', 'Dhaka', 'x', 0.25)",
+        "INSERT INTO course (id, university_code, unit_code, language, title_en, title_bn)"
+        " VALUES ('DU-B-bn', 'DU', 'B', 'bn', 't', 't')",
+        "INSERT INTO question_set (note_code, course_id, academic_year, status)"
+        " VALUES ('DU_B_2025-26', 'DU-B-bn', '2025-26', 'PUBLISHED')",
+        "INSERT INTO question_set_release (id, note_code, release, source_hash, duration_min, negative_marking,"
+        " total_questions, bundle) VALUES ('00000000-0000-0000-0000-000000000001', 'DU_B_2025-26', 'v1', 'h', 45,"
+        " 0.25, 1, '{}')",
+        "INSERT INTO question (release_id, id, num, subject_id, answer, held)"
+        " VALUES ('00000000-0000-0000-0000-000000000001', 'q1', 1, 'gk', NULL, true)",
+    )
+    with pytest.raises(RuntimeError, match=r"cannot downgrade below 0002: 1 question\(s\) have no answer"):
+        command.downgrade(cfg, "0001")
+    execute(
+        empty_db,
+        "DELETE FROM question_set_release",
+        "DELETE FROM question_set",
+        "DELETE FROM course",
+        "DELETE FROM university",
+    )
+    command.downgrade(cfg, "0001")  # an empty database goes down cleanly

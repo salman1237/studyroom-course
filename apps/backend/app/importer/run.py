@@ -1,0 +1,269 @@
+"""`import --demo`: fetch, check, build and store each demo set (docs/Content_Pipeline.md §4, FR-10.5, FR-10.6).
+
+Each set is independent: one that fails (fetch, page checks, bundle, DB constraint) is reported with its ERROR/WHY/FIX
+and rolled back, and the others still import. A dry run fetches and builds everything and writes nothing (no DB, no
+files). Otherwise every run leaves an `import_run` row whose `report` lists, per set, the outcome and what the student
+will see differently: maths in simplified form (`latex_ok: false`) and removed HTML.
+
+Bundle files (`--write-bundles`) are written only after the set's DB transaction commits (atomically: a temp file,
+then a rename), and an older release's file of the same set is removed, so `content/bundles/` holds exactly the
+current release of each imported set. A file that cannot be written fails that set (the DB part is kept; re-running
+is idempotent).
+
+A database error while storing a set fails that set. An unexpected error (a bug) stops the run with a traceback;
+the `import_run` row is still completed, with `aborted` naming the error type.
+"""
+
+import contextlib
+import dataclasses
+import os
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from decimal import Decimal
+from pathlib import Path
+from typing import Any
+
+from sqlalchemy.exc import DBAPIError, IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.importer.bundle import BuiltBundle, BundleError, build_bundle
+from app.importer.catalog import Catalog, CatalogError
+from app.importer.demo import DemoSet, DemoSets
+from app.importer.exam_html import ExamParseError, extract_exam_json, fetch_exam_page, parse_exam_html
+from app.importer.fetch import Fetcher, FetchError
+from app.importer.models import ImportRun
+from app.importer.store import StoreError, store_set
+from app.importer.subjects import SubjectMap, UnknownSubjectError
+
+SET_ERRORS = (CatalogError, FetchError, ExamParseError, BundleError, UnknownSubjectError, StoreError)
+
+
+class SetError(ValueError):
+    pass
+
+
+@dataclass
+class SetResult:
+    note_code: str
+    outcome: str  # imported | new_release | unchanged | made_current | checked (dry run) | failed
+    release: str | None = None
+    questions: int = 0
+    held: int = 0
+    bonus: int = 0
+    latex_fallbacks: list[dict[str, str]] = field(default_factory=list)
+    html_removed: list[dict[str, str]] = field(default_factory=list)
+    bundle_file: str | None = None
+    error: str | None = None
+
+    @property
+    def ok(self) -> bool:
+        return self.error is None
+
+
+@dataclass
+class RunResult:
+    mode: str
+    dry_run: bool
+    write_bundles: bool
+    sets: list[SetResult]
+    aborted: str | None = None  # the error type that stopped the run, if any
+
+    @property
+    def sets_ok(self) -> int:
+        return sum(s.ok for s in self.sets)
+
+    @property
+    def sets_failed(self) -> int:
+        return len(self.sets) - self.sets_ok
+
+    def report(self) -> dict[str, Any]:
+        return {
+            "dry_run": self.dry_run,
+            "write_bundles": self.write_bundles,
+            "aborted": self.aborted,
+            "sets": [dataclasses.asdict(s) for s in self.sets],
+        }
+
+
+def build_demo_set(
+    fetcher: Fetcher, catalog: Catalog, demo: DemoSets, demo_set: DemoSet, subjects: SubjectMap
+) -> BuiltBundle:
+    """Fetch, check and build one demo set. Raises one of SET_ERRORS or SetError."""
+    code = demo_set.note_code
+    note = catalog.get(code)
+    html = fetch_exam_page(fetcher, note)
+    exam = parse_exam_html(html, note)
+    built = build_bundle(exam, extract_exam_json(html), note, subjects, twin_note_code=demo_set.twin_note_code)
+    bundle = built.bundle
+    course = demo.course(demo_set.course_id)
+    expected = (course.university_code, course.unit_code, course.language)
+    actual = (note.university_code, bundle.unit.code, bundle.language)
+    if expected != actual:
+        raise SetError(
+            f"ERROR  {code}: course {course.id} is {'/'.join(expected)} but the set is {'/'.join(actual)}\n"
+            "WHY    A set must sit in the course of its own university, unit and language.\n"
+            "FIX    Correct course_id for this set in content/catalog/demo_sets.json."
+        )
+    twin = demo_set.twin_note_code
+    if twin is not None and (twin not in catalog.notes or not catalog.notes[twin].is_published):
+        raise SetError(
+            f"ERROR  {code}: its twin {twin} is not a valid published set in the catalogue\n"
+            "WHY    The app links a set to its other-language version; a link to a missing set would be broken.\n"
+            "FIX    Correct twin_note_code in content/catalog/demo_sets.json (or set it to null)."
+        )
+    marking = Decimal(str(bundle.negative_marking))
+    if marking != marking.quantize(Decimal("0.01")):  # question_set_release.negative_marking is numeric(4,2)
+        raise SetError(
+            f"ERROR  {code}: negative_marking {marking} has more than 2 decimal places\n"
+            "WHY    The DB stores it as numeric(4,2) and would round it: a wrong mark for every student.\n"
+            "FIX    Check the set on the site; widen the column by a new migration only after confirming the value."
+        )
+    return built
+
+
+def _issues(items: list[Any]) -> list[dict[str, str]]:
+    return [{"question_id": i.question_id, "field": i.field, "detail": i.detail} for i in items]
+
+
+def write_bundle_file(bundles_dir: Path, built: BuiltBundle) -> Path:
+    """Write the bundle atomically and remove other releases' files of the same set."""
+    bundles_dir.mkdir(parents=True, exist_ok=True)
+    path = bundles_dir / built.bundle.file_name
+    temp = path.with_name(f".{path.name}.tmp")
+    try:
+        temp.write_text(built.bundle.to_json(), encoding="utf-8")
+        os.replace(temp, path)
+    finally:
+        temp.unlink(missing_ok=True)
+    for old in bundles_dir.glob(f"{built.bundle.note_code}@*.json"):
+        if old != path:
+            old.unlink()
+    return path
+
+
+def _db_error(code: str, exc: DBAPIError) -> str:
+    if isinstance(exc, IntegrityError):
+        return (
+            f"ERROR  {code}: the DB refused the set ({type(exc.orig).__name__})\n"
+            "WHY    A DB constraint (e.g. answer A-D, null only on held/bonus) caught what the checks missed.\n"
+            "FIX    Nothing was written for this set. Find the failing row with --dry-run and fix the importer."
+        )
+    return (
+        f"ERROR  {code}: a database error while storing the set ({type(exc.orig).__name__})\n"
+        "WHY    The set's transaction was rolled back, so nothing was written for it.\n"
+        "FIX    Check the database (its log, disk space, the connection) and run the import again; it is idempotent."
+    )
+
+
+def _file_error(code: str, release: str, exc: OSError) -> str:
+    return (
+        f"ERROR  {code}: release {release} is in the DB but its bundle file was not written ({type(exc).__name__})\n"
+        "WHY    The app's demo reads content/bundles/; without the file it would ship an older copy or none.\n"
+        "FIX    Make content/bundles/ writable (permissions, disk space) and re-run with --write-bundles."
+    )
+
+
+async def _import_set(
+    item: SetResult,
+    demo_set: DemoSet,
+    *,
+    fetcher: Fetcher,
+    catalog: Catalog,
+    demo: DemoSets,
+    subjects: SubjectMap,
+    session: AsyncSession | None,
+    bundles_dir: Path | None,
+) -> None:
+    try:
+        built = build_demo_set(fetcher, catalog, demo, demo_set, subjects)
+    except (*SET_ERRORS, SetError) as exc:
+        item.error = str(exc)
+        return
+    bundle, report = built.bundle, built.report
+    item.release = bundle.release
+    item.questions, item.held, item.bonus = report.questions, report.held, report.bonus
+    item.latex_fallbacks = _issues(report.latex_fallbacks)
+    item.html_removed = _issues(report.html_removed)
+    if session is None:
+        item.outcome = "checked"
+        return
+    note = catalog.get(demo_set.note_code)
+    try:
+        async with session.begin():
+            item.outcome = await store_set(
+                session,
+                bundle=bundle,
+                note=note,
+                university=catalog.university_for(note),
+                course=demo.course(demo_set.course_id),
+            )
+    except StoreError as exc:
+        item.outcome, item.error = "failed", str(exc)
+        return
+    except DBAPIError as exc:
+        item.outcome, item.error = "failed", _db_error(demo_set.note_code, exc)
+        return
+    if bundles_dir is not None:
+        try:
+            item.bundle_file = write_bundle_file(bundles_dir, built).name
+        except OSError as exc:
+            item.error = _file_error(demo_set.note_code, bundle.release, exc)
+
+
+async def _finish(session: AsyncSession, run_row: ImportRun, result: RunResult) -> None:
+    async with session.begin():
+        row = await session.merge(run_row)
+        row.finished_at = datetime.now(UTC)
+        row.sets_ok = result.sets_ok
+        row.sets_failed = result.sets_failed
+        row.report = result.report()
+
+
+async def run_import(
+    *,
+    fetcher: Fetcher,
+    catalog: Catalog,
+    demo: DemoSets,
+    subjects: SubjectMap,
+    sets: list[DemoSet],
+    mode: str,
+    session: AsyncSession | None,
+    bundles_dir: Path | None,
+) -> RunResult:
+    """Import `sets`. `session=None` is a dry run (writes nothing); `bundles_dir` set means --write-bundles."""
+    result = RunResult(mode=mode, dry_run=session is None, write_bundles=bundles_dir is not None, sets=[])
+    if session is None:
+        for demo_set in sets:
+            item = SetResult(note_code=demo_set.note_code, outcome="failed")
+            result.sets.append(item)
+            await _import_set(
+                item, demo_set, fetcher=fetcher, catalog=catalog, demo=demo, subjects=subjects, session=None,
+                bundles_dir=None,
+            )  # fmt: skip
+        return result
+
+    async with session.begin():
+        run_row = ImportRun(mode=mode)
+        session.add(run_row)
+    try:
+        for demo_set in sets:
+            item = SetResult(note_code=demo_set.note_code, outcome="failed")
+            result.sets.append(item)
+            await _import_set(
+                item, demo_set, fetcher=fetcher, catalog=catalog, demo=demo, subjects=subjects, session=session,
+                bundles_dir=bundles_dir,
+            )  # fmt: skip
+    except BaseException as exc:
+        result.aborted = type(exc).__name__
+        current = result.sets[-1] if result.sets else None
+        if current is not None and current.outcome == "failed" and current.error is None:
+            current.error = (
+                f"ERROR  {current.note_code}: the run stopped on an unexpected {result.aborted} (a bug)\n"
+                "WHY    The set's transaction, if any, was rolled back; later sets were not tried.\n"
+                "FIX    Read the traceback, fix the importer with a test, then run the import again."
+            )
+        with contextlib.suppress(Exception):  # the original error matters more; it is re-raised below
+            await _finish(session, run_row, result)
+        raise
+    await _finish(session, run_row, result)
+    return result

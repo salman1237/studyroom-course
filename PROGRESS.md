@@ -5,27 +5,33 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **D demo** (P0 complete). P1 (full app) is **locked** until the client approves the demo.
-- Features: 11 / 54 passing (P0 7, D 29, P1 18). Active: **F014** (bundle builder). Blocked: none. **Phase P0 complete.**
+- Features: 13 / 54 passing (P0 7, D 29, P1 18). Active: none (F015 done; next from `feature.py next`). Blocked: none. **Phase P0 complete.**
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
-1. F014 built (`bundle.py`, `html_clean.py`, D-020). Code review FAILED twice (round 1: text lost after a stray
-   `<` or `<embed>`, a blind oracle; round 2: malformed/prefixed tags, unfinished `<!`/`<?`, implied `li`/`td` ends,
-   `<input value>`); all fixed, plus a visible-text backstop in the builder. Round 3 PASSED; its should-fixes
-   (false refusals of correct `<`/`>` text, quote-aware oracle, svg checks) applied. Content review PASSED; live
-   bundle byte-identical after every rework; 1961 real fields: 0 text changes, nothing lossy. **F014 done.** Then F015. Carry-overs:
+1. F015 built (`run.py`, `store.py`, `demo.py`, `import` subcommand, migration `0002`, D-021); 26 tests. Real run:
+   4/4 demo sets imported into the dev DB and written to `content/bundles/` (synced to the app); a re-run is
+   `unchanged` with byte-identical bundles. Content review PASSED (329/329 questions vs source and DB). Code review
+   FAILED (errors mis-reported as "no database"; university row rewritten on every run; importer change could
+   overwrite a stored release's file); all fixed with tests, plus atomic writes, insert-or-ignore, downgrade guard,
+   schema-revision check before a run. Re-review PASSED. **F015 done** (bundles committed). Dev DB `course` is at 0002
+   with the 4 sets. The reviewer left an empty scratch DB `course_review_scratch` (safe to drop). F014 done
+   (4f995e7). Carry-overs:
    - **F033 (device):** Bangla *words* in formulas now fail safe (DU_A_2025-26 611208, 611222 explanations show the
      fallback). Single letters (`ও`, 611213/611242) stay `\text{ও}`: confirm they render on the phone. Possible
      improvement (needs a device check): split a formula at a top-level Bangla word into `<tex>` + text + `<tex>`.
      `Math.tex` needs an inherited text style with fontSize and color. Add a Dart test rendering
      `content/fixtures/mathml/*.tex` (the renderer check so far ran only in a scratch project).
+   - **F033 (fallback, from F015 content review):** Mobile_Guidelines §6 says a `latex_ok: false` field shows "raw
+     text with maths removed": that would hide the formula a question depends on (DU_A_2024-25 Q534404 stem is "name
+     this reaction" + the formula; 534409, 534480 lose the ion/reaction/angle). The fallback must show the `<mathml>`
+     content (render it, or linearise it to readable text), never drop it. Also: DU_A_2024-25's twin
+     (DU_A_2024-25_EN) is not a demo set, so the app must handle a twin it doesn't have.
    - **F033 (app):** rich HTML holds inline `<svg>` diagrams (render with flutter_svg; their colours are fixed dark
      `#0F172A`, so give diagrams a light backing in dark mode), `<u>` underlines, `<mathml>` (fallback: hide, show the
      note) and `explanation: null`; `answer: null` on held/bonus questions (D-020).
-   - F015: call `convert_math_in_html` once on the raw source only (not idempotent on its own output) — `build_bundle`
-     does this; store `BundleReport` (latex fallbacks, removed HTML) in the import_run report.
    - **Null answers (D-018):** held questions (all of them) and some bonus questions have `answer: null`. F014 must
-     allow it in `bundle.schema.json` (done in F014), F015 needs migration 0002 (`question.answer` nullable + CHECK),
+     allow it in `bundle.schema.json` (done in F014), migration 0002 (done in F015),
      F019/F034 need a golden case for a held null answer; the null-answer *bonus* case waits for **Q-14** (OPEN: how
      it is counted; no demo set has one).
    - F015: `build_bundle` needs the raw EXAM JSON (`extract_exam_json`) for `source_hash`, which `ExamSet` doesn't keep.
@@ -45,6 +51,10 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 - Q-04 (study-room leaderboard timeframes and shape) before F043.
 
 ## Noticed (out of scope for the active feature)
+- MathML (F013 follow-up): DU_A_2024-25 Q534404/534409 use `<math class="wrs_chemistry">` (5 formulas, all fall back to
+  `<mathml>` only because `class` is not allowed on `<math>`). Their single-letter symbols already carry
+  `mathvariant="normal"` (content review), so allowing and ignoring that class would convert them unchanged: add a
+  golden case, re-import, re-review.
 - html_clean (F014 review nit): adversarial `<scr<script>ipt>…` is escaped to text with no lossy flag, while a browser
   would show only part of it. Not in any real source; revisit if the importer ever takes untrusted authors.
 - html_clean depends on html.parser edge behaviour that has changed across CPython patch releases; the lossy rule and
