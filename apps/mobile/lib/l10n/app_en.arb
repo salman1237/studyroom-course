@@ -1,0 +1,23 @@
+{
+  "@@locale": "en",
+  "appTitle": "StudyRoom Admission Course",
+  "@appTitle": {"description": "App name shown in the task switcher and title bar."},
+  "navHome": "Home",
+  "@navHome": {"description": "Bottom navigation: course home tab."},
+  "navPapers": "Papers",
+  "@navPapers": {"description": "Bottom navigation: past papers tab."},
+  "navPractice": "Practice",
+  "@navPractice": {"description": "Bottom navigation: practice tab."},
+  "navProgress": "Progress",
+  "@navProgress": {"description": "Bottom navigation: progress tab."},
+  "homeTitle": "Course home",
+  "@homeTitle": {"description": "Title of the course home screen."},
+  "papersTitle": "Past papers",
+  "@papersTitle": {"description": "Title of the past papers screen."},
+  "practiceTitle": "Practice",
+  "@practiceTitle": {"description": "Title of the practice screen."},
+  "progressTitle": "Progress",
+  "@progressTitle": {"description": "Title of the progress screen."},
+  "sectionComingSoon": "This section is being built for the demo.",
+  "@sectionComingSoon": {"description": "Placeholder body for screens that are not built yet."}
+}

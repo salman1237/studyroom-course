@@ -1,0 +1,13 @@
+{
+  "@@locale": "bn",
+  "appTitle": "স্টাডিরুম ভর্তি কোর্স",
+  "navHome": "হোম",
+  "navPapers": "প্রশ্নপত্র",
+  "navPractice": "অনুশীলন",
+  "navProgress": "অগ্রগতি",
+  "homeTitle": "কোর্স হোম",
+  "papersTitle": "বিগত প্রশ্নপত্র",
+  "practiceTitle": "অনুশীলন",
+  "progressTitle": "অগ্রগতি",
+  "sectionComingSoon": "ডেমোর জন্য এই অংশটি তৈরি হচ্ছে।"
+}

@@ -5,7 +5,7 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **P0 setup** (then **D demo**). P1 (full app) is **locked** until the client approves the demo.
-- Features: 8 / 54 passing (P0 7, D 29, P1 18). Active: none. Blocked: F005 (phone locked).
+- Features: 9 / 54 passing (P0 7, D 29, P1 18). Active: none. Blocked: none.
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
@@ -20,16 +20,10 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
    - F014/F015: scoring uses each set's EXAM `negative_marking` (Rule A3); the university default is only a fallback.
    - F015: `demo_sets.json` says `"unit_code": "A"` while the catalogue says `"Unit_A"` (map explicitly);
      `Catalog.get()` also returns UPCOMING notes, so check `is_published` (§4 step 1).
-2. F005: the human gave the phone's unlock code in chat (never write it down); on-device check in progress
-   2026-12-23. Then F007 (asset sync) depends on F005.
+2. F007 (asset sync, P0) is ready now that F005 passes; take it before F013 (P0 before D).
 
 ## Blocked
-- **F005** (Flutter skeleton): built, automated checks green (analyze, format, 7 smoke tests), debug APK installed on the
-  phone (TMRV07P5G, Android 16) and running with no crash. The §9 on-screen check couldn't run: the phone is locked and
-  dozing. Human: unlock it and turn on Developer options → "Stay awake" (screen on while charging); then
-  `feature.py unblock F005`, screenshot each tab in EN and BN, `feature.py verify F005`, commit. Files are uncommitted in
-  `apps/mobile/` on purpose (only verified work is committed). `review_diff.py` is clean for it (asset-name false positive fixed
-  in the checker; template TODOs replaced).
+- none
 
 ## Open questions that will matter soon
 - Q-01a (Campus365 login response shape): F016 can be built with the assumed shape; a human must confirm it before
@@ -45,6 +39,8 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 - `content/fixtures/publications/dashboard_data.sample.json` says "refresh with scripts/refresh_fixtures.py (F011)",
   but no feature builds that script and recorded fixtures are frozen. Either add it as a feature or drop the line when
   the fixture is next re-recorded.
+- Android launcher label is hardcoded `android:label="StudyRoom Course"` (AndroidManifest.xml), English only and not
+  `appTitle`; settle with Q-10 (app name), add `values-bn/strings.xml` then.
 - `scripts/verify.sh e2e` runs `flutter test integration_test` without `-d`; with the Linux desktop and Chrome targets
   also listed, Flutter will refuse or pick the wrong device. It should take the phone's id (D-013).
 
@@ -61,6 +57,14 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   `~/.local/bin` (not on PATH) and the docker group is not active (`permission denied` on the socket).
 
 ## Log
+### 2026-12-23 — F005 passing
+- Flutter 3.50.3 skeleton (D-017): go_router shell with 4 tabs, theme tokens light+dark, EN/BN gen-l10n, Riverpod.
+- Found on the phone: back on a non-Home tab closed the app → shell `PopScope` returns to Home first. Reviewer found
+  an unsupported device language fell back to **Bangla** (gen-l10n sorts `bn` first) → `resolveAppLocale` falls back to
+  English. 14 widget tests.
+- device check: TMRV07P5G / Android 16 (BS88823AA14C0601334): installed (DEMO_MODE=true), integration_test n/a (none
+  yet), EN+BN checked (4 tabs, dark mode, back, app language hi→EN / none→system EN / bn→BN), no crash.
+
 ### 2026-12-23 — F012 passing
 - `app/importer/exam_html.py`: `const EXAM` read with `raw_decode` (no eval); typed `ExamSet`/`ExamQuestion`; every
   check fatal for the set and reported together (count, bonus count, nums, ids, options A-D in order, answers);

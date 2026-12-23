@@ -104,9 +104,15 @@
       "depends_on": [
         "F001"
       ],
-      "state": "blocked",
-      "started_at": "2026-12-23T07:49:47",
-      "blocked_reason": "physical phone is locked/dozing: §9 on-screen check needs it unlocked (installed OK, no crash)"
+      "state": "passing",
+      "started_at": "2026-12-23T08:33:48",
+      "evidence": {
+        "verified_at": "2026-12-23T08:40:55",
+        "command": "cd apps/mobile && flutter test test/app_smoke_test.dart",
+        "commit": "593bd2c",
+        "dirty": true,
+        "full_check": true
+      }
     },
     {
       "id": "F006",
