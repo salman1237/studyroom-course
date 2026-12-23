@@ -1,23 +1,155 @@
 {
   "@@locale": "en",
   "appTitle": "StudyRoom Admission Course",
-  "@appTitle": {"description": "App name shown in the task switcher and title bar."},
+  "@appTitle": {
+    "description": "App name shown in the task switcher and title bar."
+  },
   "navHome": "Home",
-  "@navHome": {"description": "Bottom navigation: course home tab."},
+  "@navHome": {
+    "description": "Bottom navigation: course home tab."
+  },
   "navPapers": "Papers",
-  "@navPapers": {"description": "Bottom navigation: past papers tab."},
+  "@navPapers": {
+    "description": "Bottom navigation: past papers tab."
+  },
   "navPractice": "Practice",
-  "@navPractice": {"description": "Bottom navigation: practice tab."},
+  "@navPractice": {
+    "description": "Bottom navigation: practice tab."
+  },
   "navProgress": "Progress",
-  "@navProgress": {"description": "Bottom navigation: progress tab."},
+  "@navProgress": {
+    "description": "Bottom navigation: progress tab."
+  },
   "homeTitle": "Course home",
-  "@homeTitle": {"description": "Title of the course home screen."},
+  "@homeTitle": {
+    "description": "Title of the course home screen."
+  },
   "papersTitle": "Past papers",
-  "@papersTitle": {"description": "Title of the past papers screen."},
+  "@papersTitle": {
+    "description": "Title of the past papers screen."
+  },
   "practiceTitle": "Practice",
-  "@practiceTitle": {"description": "Title of the practice screen."},
+  "@practiceTitle": {
+    "description": "Title of the practice screen."
+  },
   "progressTitle": "Progress",
-  "@progressTitle": {"description": "Title of the progress screen."},
+  "@progressTitle": {
+    "description": "Title of the progress screen."
+  },
   "sectionComingSoon": "This section is being built for the demo.",
-  "@sectionComingSoon": {"description": "Placeholder body for screens that are not built yet."}
+  "@sectionComingSoon": {
+    "description": "Placeholder body for screens that are not built yet."
+  },
+  "launchChecking": "Checking your sign-in",
+  "@launchChecking": {
+    "description": "Screen reader label while the stored sign-in is checked at launch."
+  },
+  "signInSubtitle": "Sign in with your Campus365 account",
+  "@signInSubtitle": {
+    "description": "Sign-in screen subtitle."
+  },
+  "emailLabel": "Email",
+  "@emailLabel": {
+    "description": "Sign-in email field label."
+  },
+  "passwordLabel": "Password",
+  "@passwordLabel": {
+    "description": "Sign-in password field label."
+  },
+  "showPassword": "Show password",
+  "@showPassword": {
+    "description": "Tooltip: reveal the typed password."
+  },
+  "hidePassword": "Hide password",
+  "@hidePassword": {
+    "description": "Tooltip: hide the typed password."
+  },
+  "emailRequired": "Enter your email.",
+  "@emailRequired": {
+    "description": "Validation: email field empty."
+  },
+  "emailInvalid": "Enter a valid email address.",
+  "@emailInvalid": {
+    "description": "Validation: not an email, or longer than 40 characters."
+  },
+  "passwordRequired": "Enter your password.",
+  "@passwordRequired": {
+    "description": "Validation: password field empty."
+  },
+  "passwordLength": "Password must be 6 to 100 characters.",
+  "@passwordLength": {
+    "description": "Validation: password length outside Campus365 limits."
+  },
+  "signInButton": "Sign in",
+  "@signInButton": {
+    "description": "Sign-in button."
+  },
+  "signingIn": "Signing in",
+  "@signingIn": {
+    "description": "Screen reader label while signing in."
+  },
+  "signInWrongCredentials": "Email or password is incorrect.",
+  "@signInWrongCredentials": {
+    "description": "Campus365 refused the email and password."
+  },
+  "signInUnavailable": "Can't reach Campus365. Check your internet connection and try again.",
+  "@signInUnavailable": {
+    "description": "Campus365 timed out, is down or there is no internet."
+  },
+  "signInFailed": "Sign-in didn't work. Please try again later.",
+  "@signInFailed": {
+    "description": "Any other sign-in failure (no detail shown)."
+  },
+  "signInAgain": "Please sign in again.",
+  "@signInAgain": {
+    "description": "The stored sign-in expired and could not be refreshed."
+  },
+  "orDivider": "or",
+  "@orDivider": {
+    "description": "Between Sign in and Try the demo."
+  },
+  "tryDemo": "Try the demo",
+  "@tryDemo": {
+    "description": "Button: enter guest demo mode."
+  },
+  "tryDemoNote": "Sample past papers on this phone only. Nothing is saved to an account.",
+  "@tryDemoNote": {
+    "description": "Under the Try the demo button."
+  },
+  "demoBadge": "Demo",
+  "@demoBadge": {
+    "description": "Badge on every screen in guest demo mode."
+  },
+  "demoBadgeSemantics": "Demo mode",
+  "@demoBadgeSemantics": {
+    "description": "Screen reader label of the Demo badge."
+  },
+  "signOut": "Sign out",
+  "@signOut": {
+    "description": "Sign-out button and tooltip."
+  },
+  "leaveDemo": "Leave the demo",
+  "@leaveDemo": {
+    "description": "Tooltip: leave guest demo mode."
+  },
+  "signOutConfirmTitle": "Sign out?",
+  "@signOutConfirmTitle": {
+    "description": "Sign-out confirmation title."
+  },
+  "signOutConfirmBody": "Your answers and progress on this phone will be removed.",
+  "@signOutConfirmBody": {
+    "description": "Sign-out confirmation body (Rule B6)."
+  },
+  "cancel": "Cancel",
+  "@cancel": {
+    "description": "Generic cancel button."
+  },
+  "signInServerBusy": "Campus365 isn't responding right now. Please try again in a few minutes.",
+  "@signInServerBusy": {
+    "description": "Campus365 answered 408/429/5xx (overloaded or down)."
+  },
+  "signOutIncomplete": "You're signed out, but some data couldn't be removed from this phone. Please sign in and out again.",
+  "@signOutIncomplete": {
+    "description": "Sign out ended the session but the wipe failed."
+  }
 }

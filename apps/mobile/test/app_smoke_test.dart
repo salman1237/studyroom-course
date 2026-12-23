@@ -1,31 +1,15 @@
 // F005: the app starts inside ProviderScope with the go_router shell (Home/Papers/Practice/Progress), EN and BN
 // strings, light and dark theme tokens, 48 dp tap targets, and no overflow at text scale 2.0 on a 360 dp screen.
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+// Since F030 the app opens signed in through a fake stored token (test/helpers/app_harness.dart).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:studyroom_course/app/app.dart';
-import 'package:studyroom_course/app/locale.dart';
 import 'package:studyroom_course/app/shell.dart';
 import 'package:studyroom_course/app/theme/tokens.dart';
 
+import 'helpers/app_harness.dart';
+
 const _en = ['Home', 'Papers', 'Practice', 'Progress'];
 const _bn = ['হোম', 'প্রশ্নপত্র', 'অনুশীলন', 'অগ্রগতি'];
-
-class _FixedLocale extends AppLocale {
-  _FixedLocale(this._locale);
-  final Locale _locale;
-
-  @override
-  Locale? build() => _locale;
-}
-
-Future<void> pumpApp(WidgetTester tester, {Locale? locale = const Locale('en'), double textScale = 1}) async {
-  tester.platformDispatcher.textScaleFactorTestValue = textScale;
-  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-  final overrides = locale == null ? const <Never>[] : [appLocaleProvider.overrideWith(() => _FixedLocale(locale))];
-  await tester.pumpWidget(ProviderScope(overrides: overrides, child: const App()));
-  await tester.pumpAndSettle();
-}
 
 /// The app follows the device language when no language is chosen in Settings.
 Future<void> pumpWithDeviceLocales(WidgetTester tester, List<Locale> deviceLocales) async {

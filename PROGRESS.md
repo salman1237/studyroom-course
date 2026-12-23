@@ -5,10 +5,35 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **D demo** (P0 complete). P1 (full app) is **locked** until the client approves the demo.
-- Features: 19 / 54 passing (P0 7, D 29, P1 18). Active: F034 (built, in review). Blocked: F030 (Q-01a). **Phase P0 complete.**
+- Features: 21 / 54 passing (P0 7, D 29, P1 18). Active: none. Blocked: none. **Phase P0 complete.**
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
+0. F030 passing (D-028, merged from branch `f030-signin-awaiting-q01a` after the real sign-in): Campus365 dio client, secure token store, `SessionController`, router redirects, sign-in
+   screen, launch screen, `AppTopBar` with the Demo badge, sign out (confirm, logout best effort, wipe). 57 tests in
+   `test/features/auth` (client: token fallbacks, status mapping, limits unsent, no secrets in errors; session: launch
+   me → refresh once → sign in again, offline stays signed in, expiry keeps private data, sign in/out, demo only with
+   DEMO_MODE; widgets EN+BN: validation, errors with icon, busy state, demo badge on every tab, launch screen,
+   expired notice, sign-out confirm, autofill only on success, text scale 2.0). 10 mutations, all caught.
+   device check: TMRV07P5G / Android 16 (BS88823AA14C0601334): installed, no integration_test yet, EN+BN checked
+   (sign-in, validation, wrong login against the beta API with a made-up account, offline in airplane mode, demo +
+   badge on all tabs, leave demo), no crash. Found on the phone and fixed: leaving the form offered to save a refused
+   password (autofill). Not checkable then without a test account: a real successful sign-in and sign out (resolved 2026-12-23, below).
+   Code review FAILED (resolved 2026-12-23, below): blocker = no real sign-in checked (Q-01a). Its should-fixes are
+   applied (D-028 "After review"): generations against races, storage failures, no retry, wipe spy tests (sign out
+   wipes, expiry doesn't), email trim, no log interceptor, server-busy message, sign-out busy/failing wipe, Android
+   data extraction rules. 70 tests in `test/features/auth` (129 in the app); the reviewer's 5 surviving mutations now caught (retry removal is equivalent:
+   the launch check can no longer throw).
+   Real sign-in checked 2026-12-23 on the phone with a human-supplied Campus365 test account (not stored anywhere):
+   sign in against the beta API → Course home without the Demo badge; force-stop + relaunch → Course home (launch
+   check); sign out → confirm → sign-in screen; relaunch → sign-in screen. Google Password Manager offered to save on
+   success (expected: autofill finishes only on success); dismissed with Back, nothing saved. No crash, no email,
+   token or password in the app's log; logcat cleared afterwards. The token parser's default chain read the real
+   login response, and that token was accepted by `/auth/me`, which returned a valid `uid` and `username` (sign-in
+   calls `/auth/me` with no fallback, and autofill finishes only after it). Which of the three token fields matched,
+   and the real `/auth/refresh` shape, are still for a human to write in Campus365_Integration §6.
+   Re-review after the real sign-in: PASS. Merged tree (with F034) installed on the phone: cold start → sign-in
+   screen, no crash, crash log empty.
 0. F034 passing (D-029): `lib/domain/exact.dart`, `grading.dart`, `readiness.dart`. 40 tests in
    `test/domain/grading_test.dart` (all 12 grading + 4 readiness golden cases, subject order, outcomes and count
    identity, -0.00, held-only subject, every refusal the Python engine has on plain ASCII decimals, OTHER_RULES / OTHER_READINESS with the
@@ -102,17 +127,12 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 2. Phase D continues after the importer chain: `feature.py next` picks the order.
 
 ## Blocked
-- **F030** sign-in (Q-01a). Built, reviewed and phone-checked except a real successful sign-in: the token field of
-  `POST /auth/login` is still the assumed default, and the code review (correctly) refused to pass it unchecked.
-  The code is on branch `f030-signin-awaiting-q01a` (pushed), **not on main**: its PROGRESS entry, D-028, the
-  Mobile_Guidelines `AppTopBar` rule and the Q-01a note live there. To finish: a human gives a Campus365 **test**
-  account (or pastes a redacted login response into Campus365_Integration §6) → merge the branch into main →
-  `feature.py unblock F030` → sign in, relaunch, sign out on the phone → re-review → `feature.py verify F030`.
-  Waiting on it: F031, F035, F043, F044 (and so F045, F046). F032–F034 and F036–F042 don't depend on it.
+- None. (F030 was unblocked on 2026-12-23 after a real sign-in on the phone.)
 
 ## Open questions that will matter soon
-- Q-01a (Campus365 login response shape): F016 can be built with the assumed shape; a human must confirm it before
-  F030 is tried on a real device. See `docs/Campus365_Integration.md` §6.
+- Q-01a (Campus365 login response shape): a real sign-in works with the client's default token chain (2026-12-23,
+  phone). Still open: which field holds the token, and refresh/expiry details: a human pastes a redacted response
+  into `docs/Campus365_Integration.md` §6.
 - Q-04 (study-room leaderboard timeframes and shape) before F043.
 
 ## Noticed (out of scope for the active feature)
@@ -160,6 +180,8 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 ## BN to review (Bangla drafted by an agent)
 - `apps/mobile/lib/l10n/app_bn.arb` (F005): app title, tab labels, screen titles, placeholder line.
 - `content/catalog/subjects.json` labels and `content/catalog/demo_sets.json` course titles (drafted 2026-12-23).
+- `apps/mobile/lib/l10n/app_bn.arb` (F030): sign-in screen, validation and error messages, Try the demo, Demo badge,
+  sign out confirmation (27 strings, keys `launchChecking` … `cancel`, `signInServerBusy`, `signOutIncomplete`).
 
 ## Known issues
 - Physical phone (2026-12-23): TMRV07P5G, Android 16 (API 36), arm64, id `BS88823AA14C0601334`. It is plugged into the

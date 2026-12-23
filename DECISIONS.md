@@ -338,6 +338,39 @@ bundles carry inline SVG, null answers and null explanations.** (F014)
 - Minutes count attempts submitted in [now − 7 days, now]: a phone clock set ahead adds nothing. "Last" mock still
   follows the stored `submitted_at`.
 
+**D-028 (2026-12-23) App session: sign-in, launch check, demo and sign out (F030).**
+- One `SessionController` (`lib/core/auth/session.dart`) holds the session: signed out (optionally "expired"), demo
+  guest, or signed in. go_router redirects on it: a launch screen while the stored token is checked, `/signin` when
+  signed out, Course home otherwise. The state is never an error.
+- The app's Campus365 client (`lib/core/api/campus365_api.dart`, dio) mirrors the backend client (§2a): the same
+  typed errors and limits, token from `access_token` → `token` → `data.access_token` (Q-01a), `uid` must be a UUID
+  (lower-cased) and `username` non-empty, no redirects, 15 s timeouts, errors carry endpoint + status only.
+- Launch (FR-1.3): `/auth/me` → signed in. 401/403 → one `/auth/refresh` → `/auth/me` with the new token; any refusal
+  → back to sign-in with "Please sign in again." Campus365 unreachable (or an unknown `/auth/me` shape) → stay signed
+  in offline with the stored token (Rule I5); course-service checks the token on every call anyway.
+- An expired token clears **only the token**: the student's unsent attempts stay for when they sign in again (a lost
+  attempt costs real marks). Only an explicit sign out wipes private data (Rule B6, `PrivateData.wipe()`, which later
+  features extend). Sign out asks first, calls `/auth/logout` best effort (5 s), then wipes.
+- Demo (FR-1.2): only with `DEMO_MODE`; not remembered across restarts; the Demo badge sits in `AppTopBar`, the app
+  bar every signed-in/demo screen uses. Sign out lives on Course home until Settings (F044).
+- Android: `allowBackup="false"` (the token and private attempts never go to a cloud backup; a restored key can't be
+  unwrapped) and the INTERNET permission in the main manifest (release builds).
+- Autofill: the sign-in form commits the autofill context only after a successful sign-in (found on the phone:
+  leaving the form for the demo offered to save a refused password to the password manager).
+- After review: every launch check, sign-in and sign-out takes a generation; a stale one writes, clears and sets
+  nothing (a slow launch check can't undo a sign-in; a sign-in in flight can't undo a sign-out). Storage failures
+  map to a session (clear/write failing → signed out "expired"), and the provider never retries (a retry would
+  refresh again). A 2xx `/auth/me` with an unknown body keeps the student signed in on both the first check and
+  after the refresh (the token was accepted; course-service checks it anyway); `user` may then be null for the
+  whole run, so nothing may key on `user.uid` without handling null. The `c365_shape_error` event waits for the
+  analytics feature.
+- Private data kept after an expiry must belong to the student who signs in next: the attempts queue (F032/F037)
+  stores the `/auth/me` uid with each attempt, and a sign-in as another uid wipes the previous student's private
+  data first. To be built with the queue.
+- 408/429/5xx at sign-in say "Campus365 isn't responding right now" (not the no-internet message). Sign out is disabled
+  while it runs; a failing wipe still ends the session and says so. Android 12+: `dataExtractionRules` exclude
+  everything from cloud backup and device-to-device transfer.
+
 **D-029 (2026-12-23) Dart grading and readiness engines (F034).**
 - `lib/domain/grading.dart` and `readiness.dart` mirror `app/domain/grading.py` and `readiness.py` line for line: the
   same precedence, counts, refusals (unknown rule keys, schema, precedence, rounding, non-string decimals, places

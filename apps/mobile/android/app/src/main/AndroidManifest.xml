@@ -1,5 +1,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Release builds call Campus365 and course-service (debug/profile manifests already add it). -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- allowBackup=false (Android 11 and older) and dataExtractionRules (Android 12+, also device-to-device transfer):
+         the token (flutter_secure_storage) and private attempts never leave this phone, and a restore can't bring a
+         key the new phone can't unwrap (flutter_secure_storage README). -->
     <application
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:label="StudyRoom Course"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
