@@ -66,6 +66,7 @@ String paperText({
   Object negativeMarking = 0.25,
   String language = 'en',
   List<(String, String, String?, bool, bool)>? questions,
+  Map<String, String> explanations = const {},
 }) {
   final qs =
       questions ??
@@ -98,7 +99,7 @@ String paperText({
           'options': {
             for (final c in ['A', 'B', 'C', 'D']) c: {'html': '$c of $id', 'latex_ok': true},
           },
-          'explanation': null,
+          'explanation': explanations[id] == null ? null : {'html': explanations[id], 'latex_ok': true},
           'svg': null,
         },
     ],
@@ -250,6 +251,7 @@ Future<void> seedSubmittedExam(
   String? ownerUid,
   String? bundle,
   Map<String, String> answers = const {},
+  Set<String> flags = const {},
 }) async {
   final store = ExamStore(db);
   final start = startedAt.toUtc();
@@ -270,12 +272,12 @@ Future<void> seedSubmittedExam(
       bundle: bundle ?? paperText(noteCode: noteCode, release: release, durationMin: durationMin),
     ),
   );
-  for (final MapEntry(key: question, value: choice) in answers.entries) {
+  for (final question in {...answers.keys, ...flags}) {
     await store.saveAnswer(
       attemptId: attemptId,
       questionId: question,
-      choice: choice,
-      flagged: false,
+      choice: answers[question],
+      flagged: flags.contains(question),
       at: start,
       seen: Duration.zero,
       boot: null,

@@ -952,5 +952,155 @@
   "homeHandedInUnreadable": "Your exam was submitted: its paper couldn't be opened again on this phone.",
   "@homeHandedInUnreadable": {
     "description": "Course home: an exam handed in on reopen because its paper could not be read any more"
+  },
+  "reviewTitle": "Review answers",
+  "@reviewTitle": {
+    "description": "Review screen heading (FR-5.2)"
+  },
+  "reviewOpen": "Review answers",
+  "@reviewOpen": {
+    "description": "Result screen: opens the review"
+  },
+  "reviewLoading": "Loading the questions",
+  "@reviewLoading": {
+    "description": "Review: spinner label"
+  },
+  "reviewLoadFailed": "The questions couldn't be shown. Try again.",
+  "@reviewLoadFailed": {
+    "description": "Review: a load failed"
+  },
+  "reviewPaperUnreadable": "This paper can't be shown on this phone.",
+  "@reviewPaperUnreadable": {
+    "description": "Review: the stored paper can't be read by this build"
+  },
+  "reviewFiltersLabel": "Show",
+  "@reviewFiltersLabel": {
+    "description": "Review: label of the filter row"
+  },
+  "reviewFilterAll": "All ({count})",
+  "@reviewFilterAll": {
+    "description": "Review filter: every question",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewFilterWrong": "Wrong ({count})",
+  "@reviewFilterWrong": {
+    "description": "Review filter: wrong answers",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewFilterBlank": "Not answered ({count})",
+  "@reviewFilterBlank": {
+    "description": "Review filter: blank",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewFilterFlagged": "Flagged ({count})",
+  "@reviewFilterFlagged": {
+    "description": "Review filter: flagged during the exam",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewSubjectAll": "All subjects",
+  "@reviewSubjectAll": {
+    "description": "Review: subject filter, every subject"
+  },
+  "reviewNone": "No questions match this filter.",
+  "@reviewNone": {
+    "description": "Review: a filter keeps nothing"
+  },
+  "reviewShowAll": "Show all questions",
+  "@reviewShowAll": {
+    "description": "Review: clears the filters"
+  },
+  "reviewQuestion": "Question {num}",
+  "@reviewQuestion": {
+    "description": "Review: a question's heading, the paper's own number",
+    "placeholders": {
+      "num": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewCorrect": "Right",
+  "@reviewCorrect": {
+    "description": "Review: outcome word (with green and a check icon)"
+  },
+  "reviewWrong": "Wrong",
+  "@reviewWrong": {
+    "description": "Review: outcome word (with red and a cross icon)"
+  },
+  "reviewBonus": "Bonus question: everyone gets the mark",
+  "@reviewBonus": {
+    "description": "Review: a bonus question (Exam_Engine_Spec §2)"
+  },
+  "reviewBonusReason": "Why: {reason}",
+  "@reviewBonusReason": {
+    "description": "Review: the bonus reason as the source gives it",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewHeldNote": "No answer is shown as correct while this question is under review.",
+  "@reviewHeldNote": {
+    "description": "Review: a held question has no answer key"
+  },
+  "reviewYourAnswer": "Your answer",
+  "@reviewYourAnswer": {
+    "description": "Review: tag on the student's option"
+  },
+  "reviewCorrectAnswer": "Correct answer",
+  "@reviewCorrectAnswer": {
+    "description": "Review: tag on the keyed option"
+  },
+  "reviewNotAnswered": "You didn't answer this question.",
+  "@reviewNotAnswered": {
+    "description": "Review: a blank question"
+  },
+  "reviewFlagged": "You flagged this question",
+  "@reviewFlagged": {
+    "description": "Review: flagged during the exam"
+  },
+  "reviewExplanation": "Explanation",
+  "@reviewExplanation": {
+    "description": "Review: explanation heading"
+  },
+  "reviewNoExplanation": "There is no explanation for this question.",
+  "@reviewNoExplanation": {
+    "description": "Review: no explanation in the bundle"
+  },
+  "reviewHeldExplanation": "The explanation is hidden while this question is under review.",
+  "@reviewHeldExplanation": {
+    "description": "Review: shown instead of a held question's explanation, which can name the disputed answer."
+  },
+  "reviewExplanationUnreadable": "This explanation can't be shown in this version of the app.",
+  "@reviewExplanationUnreadable": {
+    "description": "Review: the question has an explanation this build can't display."
+  },
+  "reviewOptionLabel": "Option {letter}{tags}",
+  "@reviewOptionLabel": {
+    "description": "Review: an option for screen readers; tags e.g. ', your answer, correct answer'",
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      },
+      "tags": {
+        "type": "String"
+      }
+    }
   }
 }

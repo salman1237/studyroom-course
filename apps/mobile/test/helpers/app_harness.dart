@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyroom_course/app/app.dart';
@@ -67,6 +68,7 @@ Future<void> pumpApp(
   Duration? examTick,
   CourseApi? courseApi,
   DateTime Function()? syncClock,
+  List<Override> overrides = const [],
   bool settle = true,
 }) async {
   tester.platformDispatcher.textScaleFactorTestValue = textScale;
@@ -90,6 +92,7 @@ Future<void> pumpApp(
         if (examTick != null) examTickProvider.overrideWithValue(examTick),
         if (courseApi != null) courseApiProvider.overrideWithValue(courseApi),
         if (syncClock != null) syncClockProvider.overrideWithValue(syncClock),
+        ...overrides,
       ],
       child: const App(),
     ),

@@ -22,4 +22,10 @@ abstract final class Routes {
 
   /// A submitted attempt's result (FR-5.1): full screen, no bottom bar.
   static String result(String attemptId) => '/result/$attemptId';
+
+  /// A submitted attempt's questions with answers and explanations (FR-5.2), optionally filtered (FR-5.3).
+  static String review(String attemptId, {String? filter, String? subject}) {
+    final query = {'filter': ?filter, 'subject': ?subject};
+    return Uri(path: '/review/$attemptId', queryParameters: query.isEmpty ? null : query).toString();
+  }
 }

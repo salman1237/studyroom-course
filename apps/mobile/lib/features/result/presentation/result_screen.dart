@@ -116,6 +116,15 @@ class _Result extends ConsumerWidget {
         const SizedBox(height: AppSpacing.lg),
         _Status(status: view.status),
         const SizedBox(height: AppSpacing.xl),
+        // Review needs the paper as it ran (F040); one this build can't read has nothing to show.
+        if (view.paper != null) ...[
+          FilledButton.tonalIcon(
+            onPressed: () => context.push(Routes.review(view.exam.attemptId)),
+            icon: const Icon(Icons.fact_check_outlined),
+            label: Text(l10n.reviewOpen),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+        ],
         FilledButton(onPressed: () => context.go(Routes.home), child: Text(l10n.examBackHome)),
       ],
     );

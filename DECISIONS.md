@@ -619,3 +619,29 @@ bundles carry inline SVG, null answers and null explanations.** (F014)
   pick), shown by its percent. Practice minutes join with F041/F042. Demo mocks feed only the demo.
 - Mutation checks: 25 mutants, 23 caught. Two equivalent: dropping the explicit JSON content type (dio's default is
   JSON) and dropping "still queued?" before storing a result (the foreign key refuses a result for a wiped exam).
+
+**D-038 (2026-12-23) Review screen (F040).** `/review/:attemptId?filter=&subject=`, opened from the result screen
+("Review answers") for a submitted exam on this phone.
+- **One engine, one answer:** the review grades the stored answers with the same Dart engine and rules as the result
+  (`paper.grade`), so its Wrong / Not answered counts are the phone's result counts (tested on the 4 demo papers with
+  random sheets). It keeps no copy of right/wrong. Limit: once course-service's result replaces the phone's (F039),
+  the result screen shows the server's counts; the two agree while both engines grade the same release (any
+  `grade_mismatch` is logged). When corrections re-grade old attempts (P1, FR-16) the review must read the stored
+  per-question outcomes instead of re-grading.
+- **Held:** amber, info icon, "Under review, not scored"; no option is marked correct (the key of a held question is
+  never shown), it is neither Wrong nor Not answered, and its explanation is hidden ("The explanation is hidden while
+  this question is under review."): some held explanations name the disputed option (Q-20). **Bonus:** a badge, the paper's reason, and no option marked
+  correct even if the bundle has a key (D-018). Until Q-14 is answered a bonus question with a pick is graded as the
+  engine grades it, so a pick counts under Wrong, as on the result screen (the card itself says "Bonus question:
+  everyone gets the mark"; recorded in Q-14 for the answer).
+- Each option says it in words and icon as well as colour ("Your answer", "Correct answer"), and the screen-reader
+  label carries both. An explanation shows through `RichQuestion`; none → "There is no explanation for this question."
+- Filters (All / Wrong / Not answered / Flagged, each with its count) and the subject chips sit in the list header, so
+  they scroll away at text scale 2.0 instead of taking half the screen; counts follow the chosen subject; a filter
+  with nothing shows "No questions match" and "Show all questions". The title is a heading in the page (as D-037).
+- A paper that can't be read again, or that this build's engine refuses to grade (`GradingError`, from the rules or
+  the paper), shows "This paper can't be shown on this phone." without Try again (retrying won't help); the result
+  screen hides "Review answers" for an unreadable paper. An explanation that is there but can't be read says so
+  ("can't be shown in this version of the app"), never "no explanation". The outcome word is "Right", as on the
+  result screen.
+- Mutation checks: 14 mutants, 14 caught.

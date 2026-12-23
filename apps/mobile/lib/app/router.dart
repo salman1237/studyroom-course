@@ -9,6 +9,7 @@ import '../features/course_home/presentation/course_home_screen.dart';
 import '../features/exam/presentation/answer_sheet_screen.dart';
 import '../features/exam/presentation/exam_screen.dart';
 import '../features/exam/presentation/start_sheet_screen.dart';
+import '../features/review/presentation/review_screen.dart';
 import '../features/result/presentation/result_screen.dart';
 import '../features/onboarding/data/target_controller.dart';
 import '../features/onboarding/presentation/target_screen.dart';
@@ -69,6 +70,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/result/:attemptId',
         builder: (context, state) => ResultScreen(attemptId: state.pathParameters['attemptId']!),
+      ),
+      GoRoute(
+        path: '/review/:attemptId',
+        builder: (context, state) => ReviewScreen(
+          attemptId: state.pathParameters['attemptId']!,
+          filter: ReviewScreen.filterFrom(state.uri.queryParameters['filter']),
+          subject: state.uri.queryParameters['subject'],
+        ),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) => AppShell(navigationShell: navigationShell),

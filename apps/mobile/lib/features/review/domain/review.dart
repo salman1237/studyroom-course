@@ -1,0 +1,53 @@
+import '../../../domain/grading.dart';
+import '../../exam/domain/exam_paper.dart';
+
+/// One question as the review shows it (FR-5.2): the student's choice and flag, and its outcome as the grading engine
+/// gives it (the same engine and rules as the result, so the review never disagrees with the mark).
+final class ReviewItem {
+  const ReviewItem({required this.question, required this.choice, required this.flagged, required this.outcome});
+
+  final ExamQuestion question;
+
+  /// A-D, or null when left blank.
+  final String? choice;
+  final bool flagged;
+  final Outcome outcome;
+
+  /// The answer key; null on a held or bonus question (D-018, Q-14): no option is shown as correct then.
+  String? get correct => question.held || question.bonus ? null : question.answer;
+}
+
+/// The review's filters (FR-5.3). [wrong] and [blank] follow the engine's outcomes; a held question is neither.
+enum ReviewFilter { all, wrong, blank, flagged }
+
+bool _matches(ReviewItem item, ReviewFilter filter) => switch (filter) {
+  ReviewFilter.all => true,
+  ReviewFilter.wrong => item.outcome == Outcome.wrong,
+  ReviewFilter.blank => item.outcome == Outcome.blank,
+  ReviewFilter.flagged => item.flagged,
+};
+
+/// The items [filter] and [subject] (null: every subject) keep, in paper order.
+List<ReviewItem> filtered(List<ReviewItem> items, ReviewFilter filter, String? subject) => [
+  for (final item in items)
+    if (_matches(item, filter) && (subject == null || item.question.subject == subject)) item,
+];
+
+/// How many items each filter keeps within [subject] (null: every subject), for the filter labels.
+Map<ReviewFilter, int> filterCounts(List<ReviewItem> items, String? subject) => {
+  for (final f in ReviewFilter.values) f: filtered(items, f, subject).length,
+};
+
+/// The paper's subjects in the order they first appear.
+List<String> subjectsOf(List<ReviewItem> items) => [
+  ...{for (final item in items) item.question.subject},
+];
+
+/// [paper]'s questions with [answers] and [flags] graded by [rules]: an item per question, in paper order.
+List<ReviewItem> reviewItems(ExamPaper paper, Map<String, String?> answers, Set<String> flags, GradingRules rules) {
+  final outcomes = paper.grade(answers, rules).outcomes;
+  return [
+    for (final q in paper.questions)
+      ReviewItem(question: q, choice: answers[q.id], flagged: flags.contains(q.id), outcome: outcomes[q.id]!),
+  ];
+}

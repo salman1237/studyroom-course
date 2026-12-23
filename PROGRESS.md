@@ -5,11 +5,16 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **D demo** (P0 complete). P1 (full app) is **locked** until the client approves the demo.
-- Features: 29 / 54 passing (P0 7, D 29, P1 18). Active: none (next F040). Blocked: none. **Phase P0 complete.**
+- Features: 30 / 54 passing (P0 7, D 29, P1 18). Active: none (next F041). Blocked: none. **Phase P0 complete.**
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
-0. **Next: F040** (review screen). F039 passing (D-037): result screen `/result/:attemptId`, `sync_queue` (drift v5, one
+0. **Next: F041.** F040 passing (review screen, D-038): `/review/:attemptId` from the result screen; same engine as the
+   result; held/bonus badges, filters with counts, subject chips. Reviews: content PASS, code PASS (should-fixes done:
+   GradingError without retry, unreadable explanation said so, held explanation hidden (Q-20), "Right", subject
+   link, more tests); content re-check PASS. 24 review tests, 566 app tests; 14/14 mutants. Phone (TMRV07P5G):
+   on-device tests 3/3 files pass; EN 1.0 demo mock → Result → Review: Wrong 2 / Not answered 81 / Flagged 1 as the
+   result, held Q8 no key; BN 2.0: ৯০/১/৮৯/০ counts, letters ক-ঘ, diagrams, nothing cut; 0 errors. Phone restored. F039 passing (D-037): result screen `/result/:attemptId`, `sync_queue` (drift v5, one
    transaction with the hand-in, exact body resent, backoff 30 s→6 h, 409 read back and kept only if it is this attempt,
    401 stop, owner uid pinned and re-checked with the token before each send), `StoredActivity` (readiness and best
    score from stored mocks, coverage against the current release), hand-in notice on Course home, sign-out unsent
@@ -295,6 +300,15 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 - Q-04 (study-room leaderboard timeframes and shape) before F043.
 
 ## Noticed (out of scope for the active feature)
+- F040 content review: `RichQuestion.onMathFallback` (the `math_fallback{question_id}` event) is passed by no screen
+  (exam or review) and the app has no analytics yet; wire it when analytics lands.
+- F040 content re-check: when a paper parses but this build's engine refuses to grade it (a rules change in an app
+  update), the result still shows "Review answers", which opens "This paper can't be shown on this phone." Honest,
+  but a dead end; hide the button then (the result data would need to try grading).
+- F040 → P1 FR-16: the review re-grades stored answers; when corrections re-grade old attempts it must read the stored
+  per-question outcomes so it matches a server result (D-038).
+- F039 result screen (seen in F040): the held count uses an hourglass icon; Mobile_Guidelines says held = amber + info
+  icon. The review uses the info icon. Align the result screen in a later touch.
 - F039 → L3/demo (code re-review): sending attempts to course-service has not run on the phone; the phone checks
   used demo mode (nothing is sent). Check it once a course-service the phone can reach is up (staging, or the dev
   machine through the tunnel), with a real sign-in: hand in → "Checked by the server."
@@ -375,6 +389,9 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 
 ## BN to review (Bangla drafted by an agent)
+- `apps/mobile/lib/l10n/app_bn.arb` (F040): review screen (27 strings, keys `reviewTitle` … `reviewOptionLabel`,
+  `reviewHeldExplanation`, `reviewExplanationUnreadable`).
+  Check especially "উত্তর পর্যালোচনা", the filter names and "এই প্রশ্নের কোনো ব্যাখ্যা নেই".
 - `apps/mobile/lib/l10n/app_bn.arb` (F039): result screen, hand-in notice, sign-out warning (28 strings, keys
   `resultTitle` … `resultNotMarkedDemo`, `homeSeeResult`, `signOutUnsent`, `resultWaitingSignIn`, `resultRefused`,
   `homeHandedInUnreadable`). Check especially "পর্যালোচনাধীন, নম্বর
@@ -406,6 +423,11 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   `~/.local/bin` (not on PATH) and the docker group is not active (`permission denied` on the socket).
 
 ## Log
+### 2026-12-23 — F040 passing
+Review screen (D-038): every question with your answer, the correct answer (never for held or bonus) and the
+explanation (hidden for held, Q-20); filters all/wrong/not answered/flagged with counts and subject chips; same
+engine as the result. Reviews: content PASS ×2, code PASS; should-fixes done. Phone: EN 1.0 + BN 2.0, on-device tests
+pass. 566 app tests; 14 mutants, 14 caught.
 ### 2026-12-23 — F039 passing
 Result screen and the attempts sync queue (D-037): exactly-once send with the body unchanged, backoff, 409 read back
 only if it is this attempt, the owner and token checked before each send, the server's result replacing the phone's;
