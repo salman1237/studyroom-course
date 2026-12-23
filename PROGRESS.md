@@ -24,13 +24,15 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 ## Noticed (out of scope for the active feature)
 - `scripts/verify.sh e2e` runs `flutter test integration_test` without `-d`; with the Linux desktop and Chrome targets
   also listed, Flutter will refuse or pick the wrong device. It should take the phone's id (D-013).
-- No phone is visible to `adb devices` on this dev machine (a cloud VM): connect one over wireless debugging before F005
-  is verified (`docs/Testing_Standards.md` §9).
+
 
 ## BN to review (Bangla drafted by an agent)
 - `content/catalog/subjects.json` labels and `content/catalog/demo_sets.json` course titles (drafted 2026-12-23).
 
 ## Known issues
+- Physical phone (2026-12-23): TMRV07P5G, Android 16 (API 36), arm64, id `BS88823AA14C0601334`. It is plugged into the
+  human's computer and reached through an SSH tunnel to its adb server: `export ANDROID_ADB_SERVER_PORT=5038`
+  before `adb`/`flutter`. Tunnel closed → port 5038 doesn't answer → ask the human to reopen it.
 - Dev machine (2026-12-23): `python`, `uv`, `docker` installed mid-session. Until the next login, `uv` is only in
   `~/.local/bin` (not on PATH) and the docker group is not active (`permission denied` on the socket).
 

@@ -64,12 +64,20 @@ changes `apps/mobile`** is installed and checked on the physical Android phone c
    - The build machine is remote (no USB): on the phone, Developer options → Wireless debugging →
      "Pair device with pairing code", then `adb pair <ip>:<pair-port>` and `adb connect <ip>:<port>`. Phone and machine
      must reach each other on the network.
+   - The phone is plugged into the human's own computer and its adb server is tunnelled to the build machine (SSH
+     reverse tunnel, e.g. `ssh -R 5038:localhost:5037 <build machine>`): set `export ANDROID_ADB_SERVER_PORT=5038`
+     in every shell that runs `adb` or `flutter`, then check `adb devices -l`. Don't start or kill the build machine's
+     own adb server on 5037 to "fix" it. If 5038 doesn't answer, the tunnel is down: ask the human to reopen it.
    - Still no phone: **don't claim a device check.** Run `python scripts/feature.py block <ID> "no physical device connected"`,
      add it to PROGRESS.md "Blocked", ask the human to connect the phone, and take the next ready feature. Unblock once
      the phone is back.
 2. **Point the app at the backend** (only if the feature calls course-service): start the local stack
    (`docker compose -f infra/docker-compose.yml up -d --wait`), run `adb -s <id> reverse tcp:8100 tcp:8100`, and build with
-   `--dart-define=COURSE_API_BASE=http://localhost:8100`. `10.0.2.2` works only on the emulator. Campus365 calls use the
+   `--dart-define=COURSE_API_BASE=http://localhost:8100`. `10.0.2.2` works only on the emulator.
+   Through a tunnelled adb server, `adb reverse` lands on the **human's computer**, not the build machine, so the tunnel
+   must also carry port 8100 back to the build machine (`ssh -R 5038:localhost:5037 -L 8100:localhost:8100 ...`).
+   Check it from the phone before blaming the app: `adb -s <id> shell curl -sS http://localhost:8100/api/v1/health`
+   (if the phone has no `curl`, open that URL in the phone's browser). Campus365 calls use the
    beta API (`--dart-define=C365_API_BASE=https://betapi.campus365.app`) with a **test** account, never a personal one.
 3. **Build and install** the debug APK:
    ```bash
