@@ -6,7 +6,7 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 ## Status
 - Phase: **P0 setup** (then **D demo**). P1 (full app) is **locked** until the client approves the demo.
 - Features: 0 / 54 passing (P0 7, D 29, P1 18). Active: none.
-- Harness: written and self-checked on 2026-12-23 (see Log). No app code yet.
+- Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
 1. `python scripts/feature.py start F001` → `python scripts/feature.py verify F001` (harness self-checks), then commit.

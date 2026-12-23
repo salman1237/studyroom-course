@@ -43,3 +43,9 @@ must check the installed SDK's docs instead of assuming APIs (e.g. where Materia
 
 **D-011 (2026-12-23) Private repository.** The question bank is the client's content and demo bundles are committed, so
 the repo stays private. Making it public needs the client's written OK.
+
+**D-012 (2026-12-23) CI action versions are looked up, not remembered.** The first CI run failed because
+`astral-sh/setup-uv@v8` doesn't exist. Pinned to tags confirmed with `gh api`: `actions/checkout@v7`,
+`actions/setup-python@v7`, `astral-sh/setup-uv@v10.4.2` (no floating major tag), `subosito/flutter-action@v2`.
+GitHub resolves every `uses:` at job start, even for steps skipped by `if:`. Check tags with
+`gh api repos/<owner>/<action>/git/ref/tags/<tag>` before changing them.
