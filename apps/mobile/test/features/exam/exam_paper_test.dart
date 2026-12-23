@@ -36,6 +36,9 @@ void main() {
           expect(q.bonus, j['bonus_reason'] != null);
           expect(q.json, j);
         }
+        final source = json['source']! as Map<String, Object?>;
+        expect((paper.sourceIn('en'), paper.sourceIn('bn')), (source['en'], source['bn']));
+        expect(paper.heldCount, items.where((j) => j['held'] == true).length);
       });
     }
 
@@ -76,6 +79,8 @@ void main() {
       refuses(edit((j) => j['negative_marking'] = -0.25), 'negative marking below 0');
       refuses(edit((j) => j['negative_marking'] = '0.25'), 'negative marking as text');
       refuses(edit((j) => j['negative_marking'] = 1e-7), 'a number with no plain decimal text');
+      refuses(edit((j) => j.remove('source')), 'no source line (FR-3.4, Rule A4)');
+      refuses(edit((j) => j['source'] = {'en': 'x'}), 'a source line without Bangla');
     });
 
     test('question fields', () {
@@ -85,6 +90,10 @@ void main() {
       refuses(editQ((q) => q.remove('held')), 'held missing');
       refuses(editQ((q) => q['answer'] = 'E'), 'answer outside A-D');
       refuses(editQ((q) => (q['options']! as Map).remove('D')), 'an option missing');
+      refuses(editQ((q) => q.remove('stem')), 'no stem');
+      refuses(editQ((q) => q['stem'] = 'plain text'), 'a stem that is not a rich field');
+      refuses(editQ((q) => (q['options']! as Map)['B'] = {'html': 'B'}), 'an option without latex_ok');
+      refuses(editQ((q) => (q['options']! as Map)['C'] = null), 'a blank option');
       refuses(
         paperText(questions: [('q1', 'physics', 'A', false, false), ('q1', 'math', 'B', false, false)]),
         'the same id twice',

@@ -1,0 +1,193 @@
+{
+  "$note": "Maps every subject string seen in the question bank to one subject_id. The importer fails on an unknown string (FR-10.4). Add new strings here; ask the human when the meaning is unclear. Built from dashboard_data.json subjects_json on 2026-12-23. Lookups compare Unicode NFC forms (the same Bangla word arrives in different forms); aliases here are stored in NFC.",
+  "subjects": {
+    "physics": {
+      "en": "Physics",
+      "bn": "পদার্থবিজ্ঞান",
+      "aliases": [
+        "Physics",
+        "পদার্থবিজ্ঞান (Physics)"
+      ]
+    },
+    "chemistry": {
+      "en": "Chemistry",
+      "bn": "রসায়ন",
+      "aliases": [
+        "Chemistry",
+        "রসায়ন (Chemistry)"
+      ]
+    },
+    "math": {
+      "en": "Mathematics",
+      "bn": "উচ্চতর গণিত",
+      "aliases": [
+        "Higher Mathematics",
+        "Mathematics",
+        "উচ্চতর গণিত (Mathematics)",
+        "উচ্চতর গণিত (Higher Mathematics)"
+      ]
+    },
+    "biology": {
+      "en": "Biology",
+      "bn": "জীববিজ্ঞান",
+      "aliases": [
+        "Biology",
+        "জীববিজ্ঞান (Biology)"
+      ]
+    },
+    "bangla": {
+      "en": "Bangla",
+      "bn": "বাংলা",
+      "aliases": [
+        "Bangla",
+        "বাংলা (Bangla)"
+      ]
+    },
+    "english": {
+      "en": "English",
+      "bn": "ইংরেজি",
+      "aliases": [
+        "English"
+      ]
+    },
+    "english_general": {
+      "en": "English (General)",
+      "bn": "ইংরেজি (সাধারণ)",
+      "aliases": [
+        "English (General)"
+      ]
+    },
+    "english_elective": {
+      "en": "English (Elective)",
+      "bn": "ইংরেজি (ঐচ্ছিক)",
+      "aliases": [
+        "English (Elective)"
+      ]
+    },
+    "gk": {
+      "en": "General Knowledge",
+      "bn": "সাধারণ জ্ঞান",
+      "aliases": [
+        "GK",
+        "General Knowledge",
+        "সাধারণ জ্ঞান (General Knowledge)"
+      ]
+    },
+    "gk_bangladesh": {
+      "en": "GK: Bangladesh Affairs",
+      "bn": "সাধারণ জ্ঞান: বাংলাদেশ বিষয়াবলি",
+      "aliases": [
+        "সাধারণ জ্ঞান: বাংলাদেশ বিষয়াবলি (General Knowledge - Bangladesh Affairs)"
+      ]
+    },
+    "gk_international": {
+      "en": "GK: International Affairs",
+      "bn": "সাধারণ জ্ঞান: আন্তর্জাতিক বিষয়াবলি",
+      "aliases": [
+        "সাধারণ জ্ঞান: আন্তর্জাতিক বিষয়াবলি (General Knowledge - International Affairs)"
+      ]
+    },
+    "general_science": {
+      "en": "General Science",
+      "bn": "সাধারণ বিজ্ঞান",
+      "aliases": [
+        "সাধারণ বিজ্ঞান (General Science)"
+      ]
+    },
+    "ict": {
+      "en": "ICT",
+      "bn": "তথ্য ও যোগাযোগ প্রযুক্তি",
+      "aliases": [
+        "ICT",
+        "তথ্য ও যোগাযোগ প্রযুক্তি (ICT)"
+      ]
+    },
+    "analytical_ability": {
+      "en": "Analytical Ability",
+      "bn": "বিশ্লেষণী দক্ষতা",
+      "aliases": [
+        "Analytical Ability"
+      ]
+    },
+    "accounting": {
+      "en": "Accounting",
+      "bn": "হিসাববিজ্ঞান",
+      "aliases": [
+        "Accounting",
+        "হিসাববিজ্ঞান (Accounting)"
+      ]
+    },
+    "business": {
+      "en": "Business",
+      "bn": "ব্যবসায়",
+      "aliases": [
+        "Business"
+      ]
+    },
+    "business_org_management": {
+      "en": "Business Organisation and Management",
+      "bn": "ব্যবসায় সংগঠন ও ব্যবস্থাপনা",
+      "aliases": [
+        "ব্যবসায় সংগঠন ও ব্যবস্থাপনা (Business Organisation and Management)"
+      ]
+    },
+    "business_principles": {
+      "en": "Business Principles",
+      "bn": "ব্যবসায় নীতি",
+      "aliases": [
+        "ব্যবসায় নীতি (Business Principles)"
+      ]
+    },
+    "management": {
+      "en": "Management",
+      "bn": "ব্যবস্থাপনা",
+      "aliases": [
+        "ব্যবস্থাপনা (Management)"
+      ]
+    },
+    "finance": {
+      "en": "Finance",
+      "bn": "ফিন্যান্স",
+      "aliases": [
+        "Finance"
+      ]
+    },
+    "finance_banking": {
+      "en": "Finance and Banking",
+      "bn": "ফিন্যান্স ও ব্যাংকিং",
+      "aliases": [
+        "ফিন্যান্স ও ব্যাংকিং (Finance and Banking)"
+      ]
+    },
+    "finance_banking_insurance": {
+      "en": "Finance, Banking and Insurance",
+      "bn": "ফিন্যান্স, ব্যাংকিং ও বিমা",
+      "aliases": [
+        "ফিন্যান্স, ব্যাংকিং ও বিমা (Finance, Banking and Insurance)"
+      ]
+    },
+    "marketing": {
+      "en": "Marketing",
+      "bn": "মার্কেটিং",
+      "aliases": [
+        "Marketing",
+        "মার্কেটিং (Marketing)"
+      ]
+    },
+    "production_management_marketing": {
+      "en": "Production Management and Marketing",
+      "bn": "উৎপাদন ব্যবস্থাপনা ও বিপণন",
+      "aliases": [
+        "উৎপাদন ব্যবস্থাপনা ও বিপণন (Production Management and Marketing)"
+      ]
+    },
+    "other": {
+      "en": "Other",
+      "bn": "অন্যান্য",
+      "aliases": [
+        "Other"
+      ],
+      "review": "F010 (2026-12-23): the catalogue lists 'Other' at set level for 6 JU_D sets (2021-22 S2/S5/S6/S7, 2017-18 S1/S2), none in the demo. Their questions' own subject strings decide each question's subject_id when they are imported (F012+); keep 'other' only for a question whose own subject is 'Other'."
+    }
+  }
+}

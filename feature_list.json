@@ -596,7 +596,15 @@
         "F033",
         "F037"
       ],
-      "state": "not_started"
+      "state": "passing",
+      "started_at": "2026-12-23T19:09:54",
+      "evidence": {
+        "verified_at": "2026-12-23T20:32:05",
+        "command": "cd apps/mobile && flutter test test/features/exam/presentation",
+        "commit": "2b68d94",
+        "dirty": true,
+        "full_check": true
+      }
     },
     {
       "id": "F039",

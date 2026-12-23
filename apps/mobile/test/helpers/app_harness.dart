@@ -10,8 +10,11 @@ import 'package:studyroom_course/core/auth/private_data.dart';
 import 'package:studyroom_course/core/auth/token_store.dart';
 import 'package:studyroom_course/core/config/app_config.dart';
 import 'package:studyroom_course/core/db/app_database.dart';
+import 'package:studyroom_course/core/db/exam_store.dart';
 import 'package:studyroom_course/core/db/target_store.dart';
+import 'package:studyroom_course/domain/timer.dart';
 import 'package:studyroom_course/features/course_home/data/course_home_data.dart';
+import 'package:studyroom_course/features/exam/data/exam_controller.dart';
 import 'package:studyroom_course/features/papers/data/papers_repository.dart';
 
 import 'auth_fakes.dart';
@@ -38,7 +41,8 @@ const testConfig = AppConfig(courseApiBase: 'http://course.test', c365ApiBase: '
 /// The whole app (router, session, theme) with fake Campus365, token and target storage. A stored `test-token` (the
 /// default) signs in at launch; `token: null` starts at the sign-in screen. A chosen target `DU-A-bn` (the default)
 /// opens Course home; `target: MemoryTargetStore()` starts at the target picker. [papers] replaces the course list;
-/// [activity] what the student has done (default: nothing stored).
+/// [activity] what the student has done (default: nothing stored); [database] the on-device database (default: a
+/// fresh one in memory); [examClock] the exam timer's clocks, [examStore] its storage, [examTick] how often it ticks.
 Future<void> pumpApp(
   WidgetTester tester, {
   Locale? locale = const Locale('en'),
@@ -52,6 +56,10 @@ Future<void> pumpApp(
   PapersRepository? papers,
   CourseActivitySource? activity,
   DateTime Function()? clock,
+  AppDatabase? database,
+  ExamClock? examClock,
+  ExamStore? examStore,
+  Duration? examTick,
   bool settle = true,
 }) async {
   tester.platformDispatcher.textScaleFactorTestValue = textScale;
@@ -63,12 +71,15 @@ Future<void> pumpApp(
         campus365ApiProvider.overrideWithValue(api ?? FakeCampus365Api()),
         tokenStoreProvider.overrideWithValue(tokens ?? MemoryTokenStore(token)),
         appConfigProvider.overrideWithValue(config),
-        appDatabaseProvider.overrideWithValue(memoryDatabase()),
+        appDatabaseProvider.overrideWithValue(database ?? memoryDatabase()),
         if (privateData != null) privateDataProvider.overrideWithValue(privateData),
         targetStoreProvider.overrideWithValue(target ?? MemoryTargetStore('DU-A-bn')),
         papersRepositoryProvider.overrideWithValue(papers ?? FakePapersRepository()),
         if (activity != null) courseActivitySourceProvider.overrideWithValue(activity),
         if (clock != null) homeClockProvider.overrideWithValue(clock),
+        if (examClock != null) examClockProvider.overrideWithValue(examClock),
+        if (examStore != null) examStoreProvider.overrideWithValue(examStore),
+        if (examTick != null) examTickProvider.overrideWithValue(examTick),
       ],
       child: const App(),
     ),

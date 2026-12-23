@@ -11,6 +11,12 @@ abstract final class Routes {
   static const String practice = '/practice';
   static const String progress = '/progress';
 
-  /// A running exam (F038 adds the screen; Course home offers it once F037 stores running exams).
+  /// A paper's start sheet (FR-4.1): its rules, then Start.
+  static String startPaper(String noteCode) => '/papers/${Uri.encodeComponent(noteCode)}/start';
+
+  /// The running exam (FR-4.2): full screen, no bottom bar.
   static String exam(String attemptId) => '/exam/$attemptId';
+
+  /// The running exam's answer sheet (FR-4.3).
+  static String answerSheet(String attemptId) => '/exam/$attemptId/omr';
 }

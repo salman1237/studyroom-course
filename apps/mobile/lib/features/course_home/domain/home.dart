@@ -14,6 +14,12 @@ class RunningExam {
 
   /// Fixed when the exam starts (Exam_Engine_Spec §1); the time left always comes from it and the clock.
   final DateTime endAt;
+  @override
+  bool operator ==(Object other) =>
+      other is RunningExam && other.attemptId == attemptId && other.noteCode == noteCode && other.endAt == endAt;
+
+  @override
+  int get hashCode => Object.hash(attemptId, noteCode, endAt);
 }
 
 /// A submitted mock in this course.

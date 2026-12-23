@@ -20,6 +20,7 @@ class SyncAssetsTest(unittest.TestCase):
         self.write("content/grading/rules.json", '{"r": 1}')
         self.write("content/grading/golden_cases.json", '{"g": 1}')
         self.write("content/catalog/demo_sets.json", json.dumps({"sets": [{"note_code": "DU_A_2025-26"}]}))
+        self.write("content/catalog/subjects.json", '{"subjects": {}}')
         self.write("content/bundles/DU_A_2025-26@v1-2026-12-14.json", '{"b": 1}')
         self.write("content/bundles/DU_A_2025-26_EN@v1-2026-12-14.json", '{"twin": 1}')  # not a demo set here
         self.write("content/bundles/DU_B_2025-26@v1-2026-12-14.json", '{"other": 1}')
@@ -51,10 +52,20 @@ class SyncAssetsTest(unittest.TestCase):
                 "grading/rules.json",
                 "grading/golden_cases.json",
                 "catalog/demo_sets.json",
+                "catalog/subjects.json",
                 "demo/DU_A_2025-26@v1-2026-12-14.json",
             },
         )
         self.assertEqual(self.run_main("check"), (0, ""))
+
+    def test_subject_names_are_shipped_and_a_missing_source_fails_loudly(self) -> None:
+        self.assertEqual(self.run_main("sync"), (0, ""))
+        copy = self.assets / "catalog/subjects.json"
+        self.assertEqual(copy.read_bytes(), (self.root / "content/catalog/subjects.json").read_bytes())
+        (self.root / "content/catalog/subjects.json").unlink()
+        code, err = self.run_main("check")
+        self.assertNotEqual(code, 0)
+        self.assertIn("content/catalog/subjects.json is missing", err)
 
     def test_the_demo_catalogue_is_shipped_and_check_catches_an_edit(self) -> None:
         self.assertEqual(self.run_main("sync"), (0, ""))
@@ -105,7 +116,7 @@ class SyncAssetsTest(unittest.TestCase):
             self.assertIn(name, err)
         self.assertEqual(self.run_main("sync"), (0, ""))
         self.assertNotIn("demo/DU_A_2025-26@v0-old.json", self.shipped())
-        self.assertEqual(len(self.shipped()), 4)
+        self.assertEqual(len(self.shipped()), 5)
         self.assertFalse((self.assets / "demo/sub").exists())  # emptied folder removed
         self.assertTrue((self.assets / "demo").is_dir())
 

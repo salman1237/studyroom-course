@@ -338,10 +338,6 @@
       }
     }
   },
-  "homeSeePapers": "See past papers",
-  "@homeSeePapers": {
-    "description": "Button on the suggested-paper card: opens the Past papers list."
-  },
   "homeNoPapers": "This course has no past papers yet.",
   "@homeNoPapers": {
     "description": "Card when the course has no paper."
@@ -500,5 +496,279 @@
   "papersNeedsInternet": "Not on this phone yet. Connect to the internet to download it.",
   "@papersNeedsInternet": {
     "description": "Offline, on the stored list: a paper that is not downloaded can't be opened until online."
+  },
+  "startTitle": "Start a mock",
+  "@startTitle": {
+    "description": "Start sheet title."
+  },
+  "startTimed": "Timed like the real exam: {minutes} min",
+  "@startTimed": {
+    "description": "Start sheet: duration.",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "startQuestions": "{count, plural, one{{count} question} other{{count} questions}}",
+  "@startQuestions": {
+    "description": "Start sheet: question count.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "startRules": "The timer starts when you tap Start and keeps running if you leave the app. When it reaches zero, your answers are submitted.",
+  "@startRules": {
+    "description": "Start sheet: how the timer works (FR-4.4)."
+  },
+  "startClear": "Tap an option to choose it, tap it again to clear it. Your answers are saved as you go.",
+  "@startClear": {
+    "description": "Start sheet: answering."
+  },
+  "startButton": "Start",
+  "@startButton": {
+    "description": "Start sheet button: starts the timer."
+  },
+  "startRunning": "You already have an exam running. Finish it before you start another.",
+  "@startRunning": {
+    "description": "Start sheet when another exam is running (one at a time)."
+  },
+  "startLoadFailed": "This paper couldn't be opened. Please try again.",
+  "@startLoadFailed": {
+    "description": "Start sheet: the paper or its bundle couldn't be loaded."
+  },
+  "startNotFound": "This paper is no longer in your course.",
+  "@startNotFound": {
+    "description": "Start sheet: the note code is not in the chosen course."
+  },
+  "startUnusable": "This paper has a problem and can't be started. Please choose another paper.",
+  "@startUnusable": {
+    "description": "Start sheet: the paper is on the phone but the exam can't run it (a malformed question or marking). Retrying won't help."
+  },
+  "startStarting": "Starting the exam",
+  "@startStarting": {
+    "description": "Semantics while the exam is being started."
+  },
+  "examQuestionOf": "Question {number} of {total}",
+  "@examQuestionOf": {
+    "description": "Exam screen title.",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "examAnswered": "{answered} of {total} answered",
+  "@examAnswered": {
+    "description": "Exam screen: answered count.",
+    "placeholders": {
+      "answered": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "examTimeLeftLabel": "Time left: {time}",
+  "@examTimeLeftLabel": {
+    "description": "Semantics for the timer; time is like 12:05.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "examOption": "Option {letter}",
+  "@examOption": {
+    "description": "Semantics label of an option.",
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "examFlag": "Flag for later",
+  "@examFlag": {
+    "description": "Flag button."
+  },
+  "examFlagged": "Flagged",
+  "@examFlagged": {
+    "description": "Flag button when the question is flagged."
+  },
+  "examPrevious": "Previous",
+  "@examPrevious": {
+    "description": "Previous question."
+  },
+  "examNext": "Next",
+  "@examNext": {
+    "description": "Next question."
+  },
+  "examAnswerSheet": "Answer sheet",
+  "@examAnswerSheet": {
+    "description": "Opens the OMR sheet."
+  },
+  "examSubmit": "Submit",
+  "@examSubmit": {
+    "description": "Submit button."
+  },
+  "examLeaveTitle": "Leave the exam?",
+  "@examLeaveTitle": {
+    "description": "Back from the exam."
+  },
+  "examLeaveBody": "The timer keeps running. You can come back from Course home.",
+  "@examLeaveBody": {
+    "description": "Back from the exam: explanation."
+  },
+  "examLeave": "Leave",
+  "@examLeave": {
+    "description": "Confirms leaving the exam."
+  },
+  "examStay": "Stay",
+  "@examStay": {
+    "description": "Cancels leaving the exam."
+  },
+  "examSubmitTitle": "Submit your answers?",
+  "@examSubmitTitle": {
+    "description": "Submit confirmation title (FR-4.6)."
+  },
+  "examSubmitBlank": "{count, plural, one{{count} question is not answered.} other{{count} questions are not answered.}}",
+  "@examSubmitBlank": {
+    "description": "Submit confirmation: the number left blank.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "examSubmitAllAnswered": "Every question is answered.",
+  "@examSubmitAllAnswered": {
+    "description": "Submit confirmation when nothing is blank."
+  },
+  "examSubmitNote": "You can't change your answers after submitting.",
+  "@examSubmitNote": {
+    "description": "Submit confirmation note."
+  },
+  "examKeepAnswering": "Keep answering",
+  "@examKeepAnswering": {
+    "description": "Cancels submitting."
+  },
+  "examSubmitted": "Your answers were submitted.",
+  "@examSubmitted": {
+    "description": "After submitting (the result screen comes with F039)."
+  },
+  "examTimeUpSubmitted": "Time's up. Your answers were submitted.",
+  "@examTimeUpSubmitted": {
+    "description": "After the timer submitted the exam."
+  },
+  "examSaveFailed": "That answer couldn't be saved. Please tap again.",
+  "@examSaveFailed": {
+    "description": "A tap whose save failed (nothing changed on screen)."
+  },
+  "examNotRunning": "This exam isn't running any more.",
+  "@examNotRunning": {
+    "description": "The exam route for an attempt that is not the running exam."
+  },
+  "examBackHome": "Back to Course home",
+  "@examBackHome": {
+    "description": "Button back to Course home."
+  },
+  "examLoading": "Opening the exam",
+  "@examLoading": {
+    "description": "Semantics while the exam loads."
+  },
+  "omrTitle": "Answer sheet",
+  "@omrTitle": {
+    "description": "OMR sheet title."
+  },
+  "omrAllSubjects": "All subjects",
+  "@omrAllSubjects": {
+    "description": "OMR filter: every subject."
+  },
+  "omrLegendAnswered": "Answered",
+  "@omrLegendAnswered": {
+    "description": "OMR legend."
+  },
+  "omrLegendFlagged": "Flagged",
+  "@omrLegendFlagged": {
+    "description": "OMR legend."
+  },
+  "omrLegendBlank": "Not answered",
+  "@omrLegendBlank": {
+    "description": "OMR legend."
+  },
+  "omrCell": "Question {number}, {state}",
+  "@omrCell": {
+    "description": "Semantics of an OMR cell (NFR-A4).",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "omrAnsweredFlagged": "answered, flagged",
+  "@omrAnsweredFlagged": {
+    "description": "OMR cell state."
+  },
+  "omrStateAnswered": "answered",
+  "@omrStateAnswered": {
+    "description": "OMR cell state."
+  },
+  "omrStateFlagged": "not answered, flagged",
+  "@omrStateFlagged": {
+    "description": "OMR cell state."
+  },
+  "omrStateBlank": "not answered",
+  "@omrStateBlank": {
+    "description": "OMR cell state."
+  },
+  "examLettersBangla": "ক,খ,গ,ঘ",
+  "@examLettersBangla": {
+    "description": "The option letters printed on a Bangla paper, exactly 4, comma-separated. Not a translation: the same in every language."
+  },
+  "examLettersEnglish": "A,B,C,D",
+  "@examLettersEnglish": {
+    "description": "The option letters printed on a English paper, exactly 4, comma-separated. Not a translation: the same in every language."
+  },
+  "homeStartPaper": "Start this paper",
+  "@homeStartPaper": {
+    "description": "Course home: opens the suggested paper's start sheet"
+  },
+  "examSubmitFailed": "Your answers couldn't be submitted. Please try again.",
+  "@examSubmitFailed": {
+    "description": "Exam: submitting failed (storage error); answers are kept"
+  },
+  "examOpenFailed": "The exam couldn't be opened. Please try again.",
+  "@examOpenFailed": {
+    "description": "Exam: the saved exam couldn't be read"
+  },
+  "examOptionChosen": "Option {letter}, chosen",
+  "@examOptionChosen": {
+    "description": "Exam: screen-reader label of the chosen option",
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "examTitle": "Mock exam",
+  "@examTitle": {
+    "description": "Exam screen: app bar title"
   }
 }

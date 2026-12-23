@@ -83,6 +83,7 @@ String paperText({
     'language': language,
     'duration_min': durationMin,
     'negative_marking': negativeMarking,
+    'source': {'en': 'Test University admission test $noteCode', 'bn': 'পরীক্ষা বিশ্ববিদ্যালয় $noteCode'},
     'questions': [
       for (final (id, subject, answer, held, bonus) in qs)
         {
@@ -101,6 +102,54 @@ String paperText({
         },
     ],
   });
+}
+
+/// An exam left running on the phone (as if started before the app was closed), ending at [endAt].
+Future<void> seedRunningExam(
+  AppDatabase db, {
+  String attemptId = 'attempt-1',
+  required String noteCode,
+  required DateTime endAt,
+  int durationMin = 45,
+  String courseId = 'DU-A-bn',
+  String? bundle,
+}) => ExamStore(db).create(
+  ExamSessionsCompanion.insert(
+    attemptId: attemptId,
+    courseId: courseId,
+    noteCode: noteCode,
+    release: 'v1-test',
+    mode: 'mock',
+    demo: false,
+    startedAt: endAt.toUtc().subtract(Duration(minutes: durationMin)),
+    endAt: endAt.toUtc(),
+    seenMs: 0,
+    status: ExamStatus.running.name,
+    bundle: bundle ?? paperText(noteCode: noteCode, durationMin: durationMin),
+  ),
+);
+
+/// The real store, whose first read of the running exam waits for [gate] (the app still reopening a saved exam).
+class GatedExamStore extends ExamStore {
+  GatedExamStore(super.db, this.gate);
+
+  final Future<void> gate;
+
+  @override
+  Future<StoredExam?> running() async {
+    await gate;
+    return super.running();
+  }
+}
+
+/// The real store, which can't be read while [broken] (the exam controller fails to build).
+class FlakyOpenExamStore extends ExamStore {
+  FlakyOpenExamStore(super.db);
+
+  bool broken = true;
+
+  @override
+  Future<StoredExam?> running() => broken ? Future.error(StorageBroke()) : super.running();
 }
 
 /// A storage failure the tests inject.

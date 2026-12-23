@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../../../core/content/rich_field.dart';
 import '../../../domain/exact.dart';
 import '../../../domain/grading.dart';
 import '../../../domain/grading.dart' as engine show grade;
@@ -52,6 +53,8 @@ final class ExamPaper {
     required this.durationMin,
     required this.negativeMarking,
     required this.questions,
+    required this.sourceEn,
+    required this.sourceBn,
   });
 
   /// Reads the bundle text exactly as stored. Throws [ExamPaperError] for anything the exam can't run on.
@@ -69,6 +72,10 @@ final class ExamPaper {
     if (language != 'bn' && language != 'en') throw ExamPaperError('$noteCode: language');
     final duration = data['duration_min'];
     if (duration is! int || duration <= 0) throw ExamPaperError('$noteCode: duration_min');
+    final source = data['source'];
+    if (source is! Map || source['en'] is! String || source['bn'] is! String) {
+      throw ExamPaperError('$noteCode: source'); // every screen of the paper shows it (FR-3.4, Rule A4)
+    }
     final items = data['questions'];
     if (items is! List || items.isEmpty) throw ExamPaperError('$noteCode: questions');
     final questions = <ExamQuestion>[];
@@ -85,6 +92,8 @@ final class ExamPaper {
       durationMin: duration,
       negativeMarking: _negativeMarking(data['negative_marking'], noteCode),
       questions: List.unmodifiable(questions),
+      sourceEn: source['en'] as String,
+      sourceBn: source['bn'] as String,
     );
   }
 
@@ -96,6 +105,16 @@ final class ExamPaper {
   final int durationMin;
   final Exact negativeMarking;
   final List<ExamQuestion> questions;
+
+  /// Where the paper comes from, as the bundle words it (never "official", Rule A4).
+  final String sourceEn;
+  final String sourceBn;
+
+  /// The source line in [languageCode] (`bn` or anything else → English).
+  String sourceIn(String languageCode) => languageCode == 'bn' ? sourceBn : sourceEn;
+
+  /// Questions under review: shown and answerable, never scored (the start sheet gives their count).
+  int get heldCount => questions.where((q) => q.held).length;
 
   List<GradedQuestion> get graded => [for (final q in questions) q.graded];
 
@@ -148,6 +167,14 @@ ExamQuestion _question(Object? item, String noteCode) {
   if (held is! bool) throw ExamPaperError('$noteCode $id: held');
   if (answer != null && !choices.contains(answer)) throw ExamPaperError('$noteCode $id: answer');
   if (options is! Map || !choices.every(options.containsKey)) throw ExamPaperError('$noteCode $id: options A-D');
+  // The stem and every option must be a field the screen can show, or a student could choose a blank option.
+  for (final (what, field) in [('stem', item['stem']), for (final c in choices) ('option $c', options[c])]) {
+    try {
+      RichField.fromJson(field);
+    } on FormatException {
+      throw ExamPaperError('$noteCode $id: $what');
+    }
+  }
   return ExamQuestion(
     id: id,
     num: num,

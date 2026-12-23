@@ -547,3 +547,29 @@ bundles carry inline SVG, null answers and null explanations.** (F014)
   kill; submitted at the end time when reopened after it (2.00 / 3.4 %, matching the key). The demo build was
   installed over the schema-2 app and later over schema 3: both upgrades ran, the target picker, Papers (BN) and
   Course home open, leaving the demo (the wipe) runs, no errors.
+
+**D-036 (2026-12-23) Start sheet, exam screen and answer sheet (F038).**
+- Routes as Mobile_Guidelines §3: `/papers/:noteCode/start`, `/exam/:attemptId`, `/exam/:attemptId/omr`, all above the
+  tabs (no bottom bar). Past papers rows and Course home's suggested paper ("Start this paper") open the start sheet.
+- The start sheet loads the paper's bundle (downloading it if needed) and shows the duration, question count,
+  negative marking and held count **from that bundle**, with its `source` line; Start hands the same text to the exam
+  controller. A stale listing can't show one paper and run another (content review). A paper `ExamPaper.parse`
+  refuses (no `source`, a stem or option that isn't a rich field), or the marking can't run (`checkGradable`, e.g.
+  negative marking with 3 places), is refused here, before the timer starts, with "this paper has a problem" and
+  no Try again (retrying can't change the paper).
+- The timer has a row of its own under the app bar, with only Submit beside it; it wraps, never shrinks (code
+  review: as the app bar title it was squeezed to a few pixels at text scale 2.0 and in demo mode). The question
+  number, subject and answered count scroll with the question, so large text leaves room to read it (code review:
+  with them fixed, Bangla at 2.0 left 118 px). Tested at 1.0, 1.3 and 2.0, EN and BN, signed in and demo, on
+  360×690: the timer by its drawn size, the question area at least 380 px.
+- Option letters follow the **paper's** language (ক-ঘ / A-D), not the app's. They are the ARB strings
+  `examLettersBangla`/`examLettersEnglish` (equal in both files, a test checks); anything but 4 letters falls back to
+  A-D rather than break a running exam.
+- Question numbers are the paper's own `num` everywhere ("Question {num} of {last num}"), so the header, the answer
+  sheet and the printed paper agree even where a number is missing.
+- The bundle's `source` line is under every question (FR-3.4, Rule A4) and on the start sheet. Held questions look
+  like any other during the exam; only the start sheet gives their count.
+- Course home reads the running exam from the exam controller through a select (changes only on start/submit, never on
+  the clock's ticks), after the controller has loaded; so a saved exam is offered at launch and one past its end is
+  handed in when the app opens. Handing in (Submit, time up, also from the answer sheet or a dialog) returns to Course
+  home with a SnackBar until F039 adds the result screen.

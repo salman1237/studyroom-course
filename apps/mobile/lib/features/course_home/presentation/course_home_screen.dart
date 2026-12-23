@@ -12,7 +12,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/app_top_bar.dart';
 import '../../../core/widgets/notice.dart';
 import '../../auth/presentation/sign_out_button.dart';
-import '../../papers/data/catalog.dart';
+import '../../papers/presentation/paper_text.dart';
 import '../data/course_home_data.dart';
 import '../domain/home.dart';
 
@@ -223,7 +223,7 @@ class _NextStepCardState extends State<_NextStepCard> {
       final ContinueExam step => (
         l10n.homeContinueExam,
         [
-          if (step.set case final set?) _paperName(context, set),
+          if (step.set case final set?) paperName(context, set),
           switch (step.minutesLeft(widget.clock())) {
             0 => l10n.homeTimeUp,
             final m => l10n.homeMinutesLeft(m),
@@ -236,11 +236,11 @@ class _NextStepCardState extends State<_NextStepCard> {
         first ? l10n.homeFirstStepTitle : l10n.homeNextPaper,
         [
           if (first) l10n.homeFirstStepBody,
-          _paperName(context, set),
+          paperName(context, set),
           l10n.homePaperFacts(set.questionCount, set.durationMin),
         ],
-        l10n.homeSeePapers,
-        () => context.go(Routes.papers),
+        l10n.homeStartPaper,
+        () => context.push(Routes.startPaper(set.noteCode)),
       ),
       NoPaper() => (l10n.homeNoPapers, const <String>[], null, null),
     };
@@ -274,13 +274,6 @@ class _NextStepCardState extends State<_NextStepCard> {
         ),
       ),
     );
-  }
-
-  String _paperName(BuildContext context, SetSummary set) {
-    final l10n = context.l10n;
-    final name = l10n.homePaperName(set.yearLabel.of(Localizations.localeOf(context).languageCode));
-    final setLabel = set.setLabel;
-    return setLabel == null ? name : l10n.homePaperWithSet(name, setLabel);
   }
 }
 

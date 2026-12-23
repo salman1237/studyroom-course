@@ -3,17 +3,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/content/rules_asset.dart';
 import '../../onboarding/data/target_controller.dart';
 import '../../papers/data/catalog.dart';
+import '../../exam/data/exam_controller.dart';
+import '../../exam/data/exam_screens_data.dart';
 import '../../papers/data/papers_repository.dart';
 import '../domain/home.dart';
 
-/// What the student has done in a course, from what is stored on this phone. `running` is the phone's one running
-/// exam whatever its course; see [CourseActivity] for what coverage and minutes must already be.
+/// What the student has done in a course, from what is stored on this phone (mocks, coverage, minutes; see
+/// [CourseActivity]). The running exam comes from the exam controller, not from here.
 abstract interface class CourseActivitySource {
   Future<CourseActivity> read(String courseId);
 }
 
-/// No exam can be started or submitted yet: the exam controller (F037) and results (F039) store them in drift and
-/// replace this source. Until then every student is new, which is exactly what is stored.
+/// No submitted mock is read back yet: results (F039) store them and replace this source. Until then every student
+/// has no mocks, which is what Course home and Past papers can show.
 class NothingStoredYet implements CourseActivitySource {
   const NothingStoredYet();
 
@@ -48,11 +50,25 @@ final courseHomeProvider = FutureProvider.autoDispose<CourseHome>((ref) async {
   final papers = ref.watch(papersRepositoryProvider);
   final source = ref.watch(courseActivitySourceProvider);
   final rulesLoaded = ref.watch(readinessRulesProvider.future);
+  // Only an exam starting or being submitted changes this, never the ticking clock of a running one.
+  ref.watch(examControllerProvider.select(runningExamOf));
+  final examLoaded = ref.watch(examControllerProvider.selectAsync((_) => true));
   final courseId = await target;
   if (courseId == null) throw StateError('Course home without a target'); // the router never shows it then
   final rules = await rulesLoaded;
   final catalog = await papers.course(courseId);
-  final activity = await source.read(courseId);
+  final stored = await source.read(courseId);
+  try {
+    await examLoaded; // a running exam saved on the phone is read before Continue is chosen
+  } on Object {
+    // the exam store can't be read: Course home still opens (the exam screen says what is wrong)
+  }
+  final activity = CourseActivity(
+    running: runningExamOf(ref.read(examControllerProvider)), // as loaded; the watch above rebuilds on a change
+    mocks: stored.mocks,
+    coveragePercent: stored.coveragePercent,
+    minutesLast7Days: stored.minutesLast7Days,
+  );
   return CourseHome(
     course: catalog.value,
     next: nextStep(catalog.value.sets, activity),

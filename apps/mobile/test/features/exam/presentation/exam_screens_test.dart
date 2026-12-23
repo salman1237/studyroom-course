@@ -1,0 +1,942 @@
+// F038: the start sheet, the exam screen and the answer sheet, in the whole app (router, real exam controller over an
+// in-memory database, a fake clock). EN and BN; text scale 2.0 on a 360×690 phone.
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:studyroom_course/app/router.dart';
+import 'package:studyroom_course/app/routes.dart';
+import 'package:studyroom_course/core/api/course_api.dart';
+import 'package:studyroom_course/core/db/app_database.dart';
+import 'package:studyroom_course/core/db/exam_store.dart';
+import 'package:studyroom_course/features/course_home/data/course_home_data.dart';
+import 'package:studyroom_course/features/course_home/presentation/course_home_screen.dart';
+import 'package:studyroom_course/features/exam/presentation/answer_sheet_screen.dart';
+import 'package:studyroom_course/features/exam/presentation/exam_screen.dart';
+import 'package:studyroom_course/features/exam/presentation/start_sheet_screen.dart';
+
+import '../../../helpers/app_harness.dart';
+import '../../../helpers/exam_fakes.dart';
+import '../../../helpers/papers_fakes.dart';
+
+final now = DateTime.utc(2026, 12, 23, 10);
+
+/// The 5-question test paper: q1, q2 physics; q3 chemistry (and q4, held, which the student can't tell); q5 math.
+String bnPaper() => paperText(noteCode: 'DU_A_2025-26', language: 'bn');
+String enPaper() => paperText(noteCode: 'DU_A_2024-25', language: 'en', durationMin: 90);
+
+void main() {
+  late FakePapersRepository papers;
+  late AppDatabase db;
+  late FakeExamClock clock;
+
+  setUp(() {
+    papers = FakePapersRepository()
+      ..bundles['DU_A_2025-26'] = bnPaper()
+      ..bundles['DU_A_2024-25'] = enPaper();
+    clock = FakeExamClock(now);
+  });
+
+  GoRouter router(WidgetTester tester) =>
+      ProviderScope.containerOf(tester.element(find.byType(Scaffold).first)).read(routerProvider);
+
+  Future<void> pump(
+    WidgetTester tester, {
+    Locale locale = const Locale('en'),
+    double textScale = 1,
+    ExamStore Function(AppDatabase db)? store,
+    Duration? tick,
+    bool settle = true,
+  }) async {
+    await tester.pumpWidget(const SizedBox());
+    db = memoryDatabase();
+    await pumpApp(
+      tester,
+      locale: locale,
+      textScale: textScale,
+      papers: papers,
+      database: db,
+      examClock: clock,
+      examStore: store?.call(db),
+      examTick: tick,
+      settle: settle,
+    );
+  }
+
+  Future<void> openStart(WidgetTester tester, String noteCode) async {
+    router(tester).push(Routes.startPaper(noteCode));
+    await tester.pumpAndSettle();
+  }
+
+  /// Starts [noteCode] from its start sheet; ends on question 1.
+  Future<void> start(WidgetTester tester, [String noteCode = 'DU_A_2025-26']) async {
+    await openStart(tester, noteCode);
+    await tester.tap(find.byType(FilledButton));
+    await tester.pumpAndSettle();
+  }
+
+  Future<StoredExam?> running(WidgetTester tester) => tester.runAsync<StoredExam?>(() => ExamStore(db).running());
+
+  Future<Map<String, (String?, bool)>> saved(WidgetTester tester, String attemptId) async {
+    final rows = await tester.runAsync(() => ExamStore(db).answers(attemptId));
+    return {for (final a in rows!) a.questionId: (a.choice, a.flagged)};
+  }
+
+  // An option reads its letter, "chosen" when chosen, then its text.
+  Finder option(String letter) => find.bySemanticsLabel(RegExp('^Option $letter(, chosen)?\n'));
+  Finder chosen(String letter) => find.bySemanticsLabel(RegExp('^Option $letter, chosen\n'));
+  Finder submitButton() => find.byKey(const ValueKey('exam-submit'));
+  Finder dialogSubmit() => find.descendant(of: find.byType(AlertDialog), matching: find.byType(FilledButton));
+  Finder unchosen(String letter) => find.bySemanticsLabel(RegExp('^Option $letter\n'));
+
+  /// Scrolls the screen's vertical list until [finder] is built and on screen (lists build lazily).
+  /// Scrolls the question back to its top, where the header and the answered count are (they scroll with it).
+  Future<void> toTop(WidgetTester tester) async {
+    tester
+        .state<ScrollableState>(
+          find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first,
+        )
+        .position
+        .jumpTo(0);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> reveal(WidgetTester tester, Finder finder) async {
+    await tester.scrollUntilVisible(
+      finder,
+      100,
+      scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first,
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> tapOption(WidgetTester tester, String letter) async {
+    await reveal(tester, option(letter));
+    await tester.tap(option(letter));
+    await tester.pumpAndSettle();
+  }
+
+  group('start sheet', () {
+    testWidgets('a Past papers row opens it: duration, negative marking, count, held, the rules and Start', (
+      tester,
+    ) async {
+      await pump(tester);
+      await tester.tap(find.text('Papers'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('2025–26 admission test'));
+      await tester.pumpAndSettle();
+      expect(find.byType(StartSheetScreen), findsOneWidget);
+      expect(find.widgetWithText(AppBar, 'Start a mock'), findsOneWidget);
+      expect(find.text('2025–26 admission test'), findsOneWidget);
+      expect(find.text('Bangla version'), findsOneWidget);
+      expect(find.text('Timed like the real exam: 45 min'), findsOneWidget);
+      // From the bundle the exam will run (5 questions, q4 held), not from the listing (60, 2 held).
+      expect(find.text('5 questions'), findsOneWidget);
+      expect(find.text('−0.25 for each wrong answer'), findsOneWidget);
+      expect(find.text('1 question under review, not scored'), findsOneWidget);
+      expect(find.text('Test University admission test DU_A_2025-26'), findsOneWidget); // the bundle's source line
+      expect(find.textContaining('The timer starts when you tap Start'), findsOneWidget);
+      expect(find.textContaining('tap it again to clear it'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Start'), findsOneWidget);
+      expect(await running(tester), isNull, reason: 'nothing starts before Start');
+    });
+
+    testWidgets('no negative marking says so', (tester) async {
+      papers.bundles['DU_A_2025-26'] = paperText(
+        noteCode: 'DU_A_2025-26',
+        negativeMarking: 0,
+        questions: [('q1', 'physics', 'A', false, false)],
+      );
+      await pump(tester);
+      await openStart(tester, 'DU_A_2025-26');
+      expect(find.text('No negative marking'), findsOneWidget);
+      expect(find.textContaining('under review'), findsNothing);
+    });
+
+    testWidgets('in Bangla, with Bangla digits', (tester) async {
+      await pump(tester, locale: const Locale('bn'));
+      await openStart(tester, 'DU_A_2025-26');
+      expect(find.text('২০২৫–২৬ ভর্তি পরীক্ষা'), findsOneWidget);
+      expect(find.text('বাংলা ভার্সন'), findsOneWidget);
+      expect(find.text('আসল পরীক্ষার মতো সময়: ৪৫ মিনিট'), findsOneWidget);
+      expect(find.text('৫টি প্রশ্ন'), findsOneWidget);
+      expect(find.text('পরীক্ষা বিশ্ববিদ্যালয় DU_A_2025-26'), findsOneWidget); // the source line in Bangla
+      expect(find.text('প্রতিটি ভুল উত্তরে −০.২৫'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'শুরু করুন'), findsOneWidget);
+    });
+
+    testWidgets('Start saves the exam, then shows question 1 with the full time', (tester) async {
+      await pump(tester);
+      await start(tester);
+      expect(find.byType(ExamScreen), findsOneWidget);
+      final stored = await running(tester);
+      expect(stored, isNotNull);
+      expect(stored!.noteCode, 'DU_A_2025-26');
+      expect(stored.courseId, 'DU-A-bn');
+      expect(stored.demo, isFalse);
+      expect(router(tester).state.uri.path, '/exam/${stored.attemptId}');
+      expect(find.text('Question 1 of 5'), findsOneWidget);
+      expect(find.text('45:00'), findsOneWidget);
+      expect(find.bySemanticsLabel('Time left: 45:00'), findsOneWidget);
+      await toTop(tester);
+      expect(find.text('0 of 5 answered'), findsOneWidget);
+      expect(find.text('Physics'), findsOneWidget); // the subject chip, by name
+      expect(find.text('Question q1'), findsOneWidget);
+      final source = find.text('Test University admission test DU_A_2025-26');
+      await reveal(tester, source); // under every question (FR-3.4, Rule A4)
+      expect(source, findsOneWidget);
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+      await reveal(tester, source);
+      expect(source, findsOneWidget);
+    });
+
+    testWidgets('the exam screen in Bangla: the source line in Bangla, the header in Bangla digits', (tester) async {
+      await pump(tester, locale: const Locale('bn'));
+      await start(tester);
+      expect(find.text('প্রশ্ন ১/৫'), findsOneWidget);
+      expect(find.text('পদার্থবিজ্ঞান'), findsOneWidget);
+      final source = find.text('পরীক্ষা বিশ্ববিদ্যালয় DU_A_2025-26');
+      await reveal(tester, source);
+      expect(source, findsOneWidget);
+    });
+
+    testWidgets('while another exam runs it offers that exam, not Start', (tester) async {
+      await pump(tester);
+      await start(tester);
+      final first = (await running(tester))!.attemptId;
+      router(tester).go(Routes.home);
+      await tester.pumpAndSettle();
+      await openStart(tester, 'DU_A_2024-25');
+      expect(find.text('You already have an exam running. Finish it before you start another.'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Start'), findsNothing);
+      await tester.tap(find.widgetWithText(FilledButton, 'Open the exam'));
+      await tester.pumpAndSettle();
+      expect(router(tester).state.uri.path, '/exam/$first');
+      expect(find.text('Question q1'), findsOneWidget);
+    });
+
+    testWidgets("a paper that can't be loaded: an error, no Start, and Try again loads it", (tester) async {
+      papers.bundleFailWith = const CourseApiUnavailable('bundle');
+      await pump(tester);
+      await openStart(tester, 'DU_A_2025-26');
+      expect(find.text("This paper couldn't be opened. Please try again."), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Start'), findsNothing);
+      papers.bundleFailWith = null;
+      await tester.tap(find.widgetWithText(FilledButton, 'Try again'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Start'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ExamScreen), findsOneWidget);
+    });
+
+    testWidgets("a paper the exam can't run (a blank option) is refused before the timer starts", (tester) async {
+      final paper = jsonDecode(bnPaper()) as Map<String, Object?>;
+      (((paper['questions'] as List).first as Map)['options'] as Map)['C'] = {'html': 7};
+      papers.bundles['DU_A_2025-26'] = jsonEncode(paper);
+      await pump(tester);
+      await openStart(tester, 'DU_A_2025-26');
+      expect(find.text("This paper has a problem and can't be started. Please choose another paper."), findsOneWidget);
+      expect(find.text('Try again'), findsNothing); // retrying can't change the paper
+      expect(find.widgetWithText(FilledButton, 'Start'), findsNothing);
+      expect(await running(tester), isNull);
+    });
+
+    testWidgets("a paper the marking can't run (negative marking 0.125) is refused, not drawn", (tester) async {
+      final paper = jsonDecode(bnPaper()) as Map<String, Object?>;
+      paper['negative_marking'] = 0.125;
+      papers.bundles['DU_A_2025-26'] = jsonEncode(paper);
+      await pump(tester);
+      await openStart(tester, 'DU_A_2025-26');
+      expect(tester.takeException(), isNull);
+      expect(find.text("This paper has a problem and can't be started. Please choose another paper."), findsOneWidget);
+      expect(find.text('Try again'), findsNothing); // retrying can't change the paper
+      expect(find.widgetWithText(FilledButton, 'Start'), findsNothing);
+      expect(await running(tester), isNull);
+    });
+
+    testWidgets('Start while a saved exam is still being reopened: one notice, and no second exam', (tester) async {
+      final gate = Completer<void>();
+      await pump(tester, store: (db) => GatedExamStore(db, gate.future), settle: false);
+      await tester.runAsync(
+        () => seedRunningExam(db, noteCode: 'DU_A_2024-25', endAt: now.add(const Duration(hours: 1))),
+      );
+      // The controller is still reading the store (Course home shows its spinner): no pumpAndSettle until the gate.
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      router(tester).push(Routes.startPaper('DU_A_2025-26'));
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.widgetWithText(FilledButton, 'Start'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Start'));
+      await tester.pump();
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(find.byType(StartSheetScreen), findsOneWidget);
+      expect(find.text('You already have an exam running. Finish it before you start another.'), findsOneWidget);
+      final sessions = await tester.runAsync(() => db.select(db.examSessions).get());
+      expect(sessions, hasLength(1));
+      expect(sessions!.single.noteCode, 'DU_A_2024-25');
+    });
+
+    testWidgets('Start while the app is still checking for a saved exam (none): the new exam runs, never lost', (
+      tester,
+    ) async {
+      final gate = Completer<void>();
+      await pump(tester, store: (db) => GatedExamStore(db, gate.future), settle: false);
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      router(tester).push(Routes.startPaper('DU_A_2025-26'));
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await tester.tap(find.widgetWithText(FilledButton, 'Start'));
+      await tester.pump();
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(find.byType(ExamScreen), findsOneWidget);
+      expect(find.text('Question 1 of 5'), findsOneWidget);
+      expect(await running(tester), isNotNull);
+      await tapOption(tester, 'ক');
+      expect(chosen('ক'), findsOneWidget);
+    });
+
+    testWidgets("an exam store that can't be opened: Start says so, and a later tap tries it again", (tester) async {
+      late FlakyOpenExamStore store;
+      await pump(tester, store: (db) => store = FlakyOpenExamStore(db));
+      await openStart(tester, 'DU_A_2025-26');
+      await tester.tap(find.widgetWithText(FilledButton, 'Start'));
+      await tester.pumpAndSettle();
+      expect(find.text("This paper couldn't be opened. Please try again."), findsOneWidget);
+      store.broken = false;
+      await tester.tap(find.widgetWithText(FilledButton, 'Start'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ExamScreen), findsOneWidget);
+    });
+
+    testWidgets('a real demo paper: DU_A_2025-26 as the student will take it', (tester) async {
+      final text = File('assets/demo/DU_A_2025-26@v2-2026-12-13.json').readAsStringSync();
+      papers.bundles['DU_A_2025-26'] = text;
+      final real = jsonDecode(text) as Map<String, Object?>;
+      final questions = (real['questions'] as List).cast<Map<String, Object?>>();
+      await pump(tester);
+      await openStart(tester, 'DU_A_2025-26');
+      expect(find.text('Timed like the real exam: 45 min'), findsOneWidget);
+      expect(find.text('${questions.length} questions'), findsOneWidget);
+      expect(find.text('−0.25 for each wrong answer'), findsOneWidget);
+      final held = questions.where((q) => q['held'] == true).length;
+      expect(find.text('$held questions under review, not scored'), findsOneWidget);
+      expect(find.text((real['source'] as Map)['en'] as String), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Start'));
+      await tester.pumpAndSettle();
+      expect(find.text('Question ${questions.first['num']} of ${questions.last['num']}'), findsOneWidget);
+      final id = (await running(tester))!.attemptId;
+      await tapOption(tester, 'ঘ');
+      expect((await saved(tester, id))[questions.first['id']], ('D', false)); // ঘ is stored as D
+    });
+
+    testWidgets("a paper the course doesn't list says so, with no Try again", (tester) async {
+      await pump(tester);
+      await openStart(tester, 'NOT_IN_COURSE');
+      expect(find.text('This paper is no longer in your course.'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Try again'), findsNothing);
+    });
+
+    testWidgets('demo mode: the exam is saved as a demo exam', (tester) async {
+      await pump(tester); // the harness signs in with a token: not demo
+      await tester.pumpWidget(const SizedBox());
+      db = memoryDatabase();
+      await pumpApp(tester, token: null, papers: papers, database: db, examClock: clock);
+      await tester.tap(find.text('Try the demo'));
+      await tester.pumpAndSettle();
+      await start(tester);
+      expect((await running(tester))!.demo, isTrue);
+    });
+  });
+
+  group('exam screen', () {
+    testWidgets('options carry the paper\'s letters: ক-ঘ on a Bangla paper, A-D on an English one', (tester) async {
+      await pump(tester);
+      await start(tester);
+      for (final letter in ['ক', 'খ', 'গ', 'ঘ']) {
+        expect(option(letter), findsOneWidget);
+      }
+      expect(option('A'), findsNothing);
+      await tester.tap(find.byIcon(Icons.close));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Leave'));
+      await tester.pumpAndSettle();
+      final first = (await running(tester))!.attemptId;
+      await tester.runAsync(
+        () => ExamStore(db).submit(attemptId: first, submittedAt: now, seen: Duration.zero, resultJson: null),
+      );
+      await pump(tester, locale: const Locale('bn')); // the app in Bangla, the paper in English
+      await start(tester, 'DU_A_2024-25');
+      for (final letter in ['A', 'B', 'C', 'D']) {
+        expect(find.bySemanticsLabel(RegExp('^অপশন $letter')), findsOneWidget);
+      }
+      expect(find.text('১:৩০:০০'), findsOneWidget); // 90 minutes, in Bangla digits
+    });
+
+    testWidgets('a tap chooses and saves; the same tap again clears; another option replaces it', (tester) async {
+      await pump(tester);
+      await start(tester);
+      final id = (await running(tester))!.attemptId;
+      await tapOption(tester, 'খ');
+      expect(option('খ'), findsOneWidget);
+      expect(chosen('খ'), findsOneWidget);
+      await toTop(tester);
+      expect(find.text('1 of 5 answered'), findsOneWidget);
+      expect((await saved(tester, id))['q1'], ('B', false));
+      await tapOption(tester, 'খ');
+      expect(unchosen('খ'), findsOneWidget);
+      await toTop(tester);
+      expect(find.text('0 of 5 answered'), findsOneWidget);
+      expect((await saved(tester, id))['q1'], (null, false));
+      await tapOption(tester, 'ক');
+      await tapOption(tester, 'ঘ');
+      expect(chosen('ঘ'), findsOneWidget);
+      expect(unchosen('ক'), findsOneWidget);
+      expect((await saved(tester, id))['q1'], ('D', false));
+    });
+
+    testWidgets('flag, Next and Previous; the subject follows the question', (tester) async {
+      await pump(tester);
+      await start(tester);
+      final id = (await running(tester))!.attemptId;
+      expect(find.widgetWithText(OutlinedButton, 'Previous'), findsOneWidget);
+      expect(tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'Previous')).onPressed, isNull);
+      await tester.tap(find.text('Flag for later'));
+      await tester.pumpAndSettle();
+      expect(find.text('Flagged'), findsOneWidget);
+      expect((await saved(tester, id))['q1'], (null, true));
+      for (var i = 0; i < 2; i++) {
+        await tester.tap(find.text('Next'));
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('Question 3 of 5'), findsOneWidget);
+      expect(find.text('Chemistry'), findsOneWidget);
+      expect(find.text('Flag for later'), findsOneWidget);
+      await tester.tap(find.text('Previous'));
+      await tester.pumpAndSettle();
+      expect(find.text('Question 2 of 5'), findsOneWidget);
+      expect(find.text('Physics'), findsOneWidget);
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+      expect(find.text('Question 5 of 5'), findsOneWidget);
+      expect(find.text('Next'), findsNothing); // the last question offers Submit instead
+      expect(find.widgetWithText(FilledButton, 'Submit'), findsNWidgets(2)); // the status row's and the bottom one
+    });
+
+    testWidgets('the timer counts down; under 5 minutes it turns red', (tester) async {
+      await pump(tester);
+      await start(tester);
+      clock.advance(const Duration(minutes: 10, seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
+      expect(find.text('34:59'), findsOneWidget);
+      final normal = tester.widget<Text>(find.text('34:59')).style?.color;
+      clock.advance(const Duration(minutes: 30));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
+      expect(find.text('04:59'), findsOneWidget);
+      final low = tester.widget<Text>(find.text('04:59')).style?.color;
+      final error = Theme.of(tester.element(find.byType(ExamScreen))).colorScheme.error;
+      expect(low, error);
+      expect(normal, isNot(error));
+    });
+
+    testWidgets('a save that fails says so and shows no choice', (tester) async {
+      late FailingExamStore store;
+      await pump(tester, store: (db) => store = FailingExamStore(db));
+      await start(tester);
+      store.failAnswer = true;
+      await tapOption(tester, 'ক');
+      expect(find.text("That answer couldn't be saved. Please tap again."), findsOneWidget);
+      expect(chosen('ক'), findsNothing);
+      await toTop(tester);
+      expect(find.text('0 of 5 answered'), findsOneWidget);
+      store.failAnswer = false;
+      await tapOption(tester, 'ক');
+      expect(chosen('ক'), findsOneWidget);
+    });
+
+    testWidgets('options and the flag are at least 48 dp tall', (tester) async {
+      await pump(tester);
+      await start(tester);
+      for (final letter in ['ক', 'খ', 'গ', 'ঘ']) {
+        expect(tester.getSize(option(letter)).height, greaterThanOrEqualTo(48), reason: letter);
+      }
+      expect(tester.getSize(find.widgetWithText(OutlinedButton, 'Flag for later')).height, greaterThanOrEqualTo(48));
+    });
+
+    testWidgets('back asks first: Stay keeps the exam; Leave goes home, where Continue brings it back', (tester) async {
+      await pump(tester);
+      await start(tester);
+      await tapOption(tester, 'গ');
+      final handled = await tester.binding.handlePopRoute();
+      expect(handled, isTrue);
+      await tester.pumpAndSettle();
+      expect(find.text('Leave the exam?'), findsOneWidget);
+      expect(find.text('The timer keeps running. You can come back from Course home.'), findsOneWidget);
+      await tester.tap(find.text('Stay'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ExamScreen), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Leave'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CourseHomeScreen), findsOneWidget);
+      expect(find.text('Continue your exam'), findsOneWidget);
+      expect(await running(tester), isNotNull);
+      await reveal(tester, find.widgetWithText(FilledButton, 'Open the exam'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Open the exam'));
+      await tester.pumpAndSettle();
+      expect(chosen('গ'), findsOneWidget);
+    });
+
+    testWidgets('a question-level figure that can\'t be drawn is announced, never silently dropped', (tester) async {
+      final paper = jsonDecode(bnPaper()) as Map<String, Object?>;
+      ((paper['questions'] as List).first as Map)['svg'] = '<svg xmlns="http://www.w3.org/2000/svg"></svg>';
+      papers.bundles['DU_A_2025-26'] = jsonEncode(paper);
+      await pump(tester);
+      await start(tester);
+      expect(find.text("A figure in this question can't be shown."), findsOneWidget);
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+      expect(find.text("A figure in this question can't be shown."), findsNothing);
+    });
+
+    testWidgets("an exam that isn't running says so, with a way home", (tester) async {
+      await pump(tester);
+      router(tester).go(Routes.exam('no-such-attempt'));
+      await tester.pumpAndSettle();
+      expect(find.text("This exam isn't running any more."), findsOneWidget);
+      await tester.tap(find.text('Back to Course home'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CourseHomeScreen), findsOneWidget);
+    });
+  });
+
+  group('answer sheet', () {
+    testWidgets('cells show answered, flagged and blank; the subject filter narrows them; a tap jumps there', (
+      tester,
+    ) async {
+      await pump(tester);
+      await start(tester);
+      await tapOption(tester, 'খ'); // q1 answered
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Flag for later')); // q2 flagged, blank
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+      await tapOption(tester, 'ক'); // q3 answered and flagged
+      await tester.tap(find.text('Flag for later'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Answer sheet'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AnswerSheetScreen), findsOneWidget);
+      expect(find.text('2 of 5 answered'), findsOneWidget);
+      expect(find.bySemanticsLabel('Question 1, answered'), findsOneWidget);
+      expect(find.bySemanticsLabel('Question 2, not answered, flagged'), findsOneWidget);
+      expect(find.bySemanticsLabel('Question 3, answered, flagged'), findsOneWidget);
+      expect(find.bySemanticsLabel('Question 4, not answered'), findsOneWidget);
+      expect(find.bySemanticsLabel('Question 5, not answered'), findsOneWidget);
+      expect(find.text('খ'), findsOneWidget); // q1's letter as printed on the paper
+      for (final legend in ['Answered', 'Flagged', 'Not answered']) {
+        expect(find.text(legend), findsOneWidget);
+      }
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Chemistry'));
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel(RegExp(r'^Question [125],')), findsNothing);
+      expect(find.bySemanticsLabel(RegExp(r'^Question [34],')), findsNWidgets(2));
+      await tester.tap(find.widgetWithText(ChoiceChip, 'All subjects'));
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel(RegExp(r'^Question \d,')), findsNWidgets(5));
+      await tester.tap(find.bySemanticsLabel('Question 5, not answered'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ExamScreen), findsOneWidget);
+      expect(find.text('Question 5 of 5'), findsOneWidget);
+      expect(find.text('Mathematics'), findsOneWidget);
+    });
+
+    testWidgets('in Bangla', (tester) async {
+      await pump(tester, locale: const Locale('bn'));
+      await start(tester);
+      await tester.tap(find.byTooltip('উত্তরপত্র'));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(ChoiceChip, 'সব বিষয়'), findsOneWidget);
+      expect(find.widgetWithText(ChoiceChip, 'পদার্থবিজ্ঞান'), findsOneWidget);
+      expect(find.text('১'), findsOneWidget);
+    });
+  });
+
+  group('submitting', () {
+    testWidgets('the confirmation counts the blanks; Keep answering stays; Submit hands in and goes home', (
+      tester,
+    ) async {
+      await pump(tester);
+      await start(tester);
+      final id = (await running(tester))!.attemptId;
+      await tapOption(tester, 'ক');
+      await tester.tap(submitButton());
+      await tester.pumpAndSettle();
+      expect(find.text('Submit your answers?'), findsOneWidget);
+      expect(find.text('4 questions are not answered.'), findsOneWidget);
+      expect(find.text("You can't change your answers after submitting."), findsOneWidget);
+      await tester.tap(find.text('Keep answering'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ExamScreen), findsOneWidget);
+      expect(await running(tester), isNotNull);
+      await tester.tap(submitButton());
+      await tester.pumpAndSettle();
+      await tester.tap(dialogSubmit());
+      await tester.pumpAndSettle();
+      expect(find.byType(CourseHomeScreen), findsOneWidget);
+      expect(find.text('Your answers were submitted.'), findsOneWidget);
+      expect(await running(tester), isNull);
+      final exam = await tester.runAsync(() => ExamStore(db).exam(id));
+      expect(exam!.status, ExamStatus.submitted.name);
+      expect(find.text('Continue your exam'), findsNothing);
+    });
+
+    testWidgets('one blank is singular; none says every question is answered', (tester) async {
+      await pump(tester);
+      await start(tester);
+      for (var i = 0; i < 5; i++) {
+        if (i < 4) await tapOption(tester, 'ক');
+        if (i < 4) {
+          await tester.tap(find.text('Next'));
+          await tester.pumpAndSettle();
+        }
+      }
+      await tester.tap(submitButton());
+      await tester.pumpAndSettle();
+      expect(find.text('1 question is not answered.'), findsOneWidget);
+      await tester.tap(find.text('Keep answering'));
+      await tester.pumpAndSettle();
+      await tapOption(tester, 'ক');
+      await tester.tap(submitButton());
+      await tester.pumpAndSettle();
+      expect(find.text('Every question is answered.'), findsOneWidget);
+    });
+
+    testWidgets('in Bangla', (tester) async {
+      await pump(tester, locale: const Locale('bn'));
+      await start(tester);
+      await tester.tap(submitButton());
+      await tester.pumpAndSettle();
+      expect(find.text('৫টি প্রশ্নের উত্তর দেওয়া হয়নি।'), findsOneWidget);
+    });
+
+    testWidgets('time up hands the answers in and goes home, saying so', (tester) async {
+      await pump(tester);
+      await start(tester);
+      await tapOption(tester, 'ক');
+      clock.advance(const Duration(minutes: 45));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(find.byType(CourseHomeScreen), findsOneWidget);
+      expect(find.text("Time's up. Your answers were submitted."), findsOneWidget);
+      expect(await running(tester), isNull);
+    });
+
+    testWidgets('time up while the answer sheet is open still goes home', (tester) async {
+      await pump(tester);
+      await start(tester);
+      await tester.tap(find.byTooltip('Answer sheet'));
+      await tester.pumpAndSettle();
+      clock.advance(const Duration(minutes: 46));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(find.byType(CourseHomeScreen), findsOneWidget);
+      expect(find.byType(AnswerSheetScreen), findsNothing);
+      expect(find.text("Time's up. Your answers were submitted."), findsOneWidget);
+    });
+
+    testWidgets('back from the background reads the clock at once (time up while away)', (tester) async {
+      await pump(tester, tick: const Duration(hours: 1)); // the ticker won't run during this test
+      await start(tester);
+      clock.sleep(const Duration(minutes: 50));
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await tester.pumpAndSettle();
+      expect(find.byType(CourseHomeScreen), findsOneWidget);
+      expect(find.text("Time's up. Your answers were submitted."), findsOneWidget);
+    });
+
+    testWidgets('a submit that fails says so and keeps the exam open', (tester) async {
+      late FailingExamStore store;
+      await pump(tester, store: (db) => store = FailingExamStore(db));
+      await start(tester);
+      store.failSubmit = true;
+      await tester.tap(submitButton());
+      await tester.pumpAndSettle();
+      await tester.tap(dialogSubmit());
+      await tester.pumpAndSettle();
+      expect(find.text("Your answers couldn't be submitted. Please try again."), findsOneWidget);
+      expect(find.byType(ExamScreen), findsOneWidget);
+      expect(await running(tester), isNotNull);
+    });
+  });
+
+  group('question numbers', () {
+    testWidgets("the header and the answer sheet both use the paper's own numbers, gaps included", (tester) async {
+      final paper = jsonDecode(bnPaper()) as Map<String, Object?>;
+      final qs = (paper['questions'] as List).cast<Map<String, Object?>>();
+      for (final (i, n) in [1, 2, 4, 5, 6].indexed) {
+        qs[i]['num'] = n; // question 3 was dropped from the printed paper
+      }
+      papers.bundles['DU_A_2025-26'] = jsonEncode(paper);
+      await pump(tester);
+      await start(tester);
+      expect(find.text('Question 1 of 6'), findsOneWidget);
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+      expect(find.text('Question 4 of 6'), findsOneWidget);
+      await tester.tap(find.byTooltip('Answer sheet'));
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel(RegExp(r'^Question 3,')), findsNothing);
+      await tester.tap(find.bySemanticsLabel('Question 6, not answered'));
+      await tester.pumpAndSettle();
+      expect(find.text('Question 6 of 6'), findsOneWidget);
+    });
+  });
+
+  group('the paper letters', () {
+    test('both languages give exactly the same 4 letters for each kind of paper', () {
+      final en = jsonDecode(File('lib/l10n/app_en.arb').readAsStringSync()) as Map<String, Object?>;
+      final bn = jsonDecode(File('lib/l10n/app_bn.arb').readAsStringSync()) as Map<String, Object?>;
+      expect(en['examLettersEnglish'], 'A,B,C,D');
+      for (final key in ['examLettersBangla', 'examLettersEnglish']) {
+        expect(bn[key], en[key], reason: '$key is printed paper letters, never translated');
+        expect((en[key]! as String).split(','), hasLength(4), reason: key);
+      }
+    });
+  });
+
+  group('timer', () {
+    for (final demo in [false, true]) {
+      for (final locale in const [Locale('en'), Locale('bn')]) {
+        for (final scale in [1.0, 1.3, 2.0]) {
+          testWidgets(
+            'readable at full size, question area kept, on 360×690 (${demo ? 'demo' : 'signed in'}, ${locale.languageCode}, '
+            'text scale $scale)',
+            (tester) async {
+              tester.view.physicalSize = const Size(360, 690);
+              tester.view.devicePixelRatio = 1;
+              addTearDown(tester.view.reset);
+              if (demo) {
+                await tester.pumpWidget(const SizedBox());
+                db = memoryDatabase();
+                await pumpApp(
+                  tester,
+                  token: null,
+                  locale: locale,
+                  textScale: scale,
+                  papers: papers,
+                  database: db,
+                  examClock: clock,
+                );
+                final tryDemo = find.text(locale.languageCode == 'bn' ? 'ডেমো চালু করুন' : 'Try the demo');
+                await reveal(tester, tryDemo);
+                await tester.tap(tryDemo);
+                await tester.pumpAndSettle();
+              } else {
+                await pump(tester, locale: locale, textScale: scale);
+              }
+              await openStart(tester, 'DU_A_2025-26');
+              final startButton = find.byType(FilledButton);
+              await reveal(tester, startButton);
+              await tester.tap(startButton);
+              await tester.pumpAndSettle();
+              expect(tester.takeException(), isNull);
+              final time = find.text(locale.languageCode == 'bn' ? '৪৫:০০' : '45:00');
+              final style = tester.widget<Text>(time).style!;
+              final rect = tester.getRect(time);
+              // Drawn at its full size (never scaled down to fit), and wholly on screen.
+              expect(rect.height, greaterThanOrEqualTo(style.fontSize! * scale * 0.95));
+              expect(find.ancestor(of: time, matching: find.byType(FittedBox)), findsNothing);
+              expect(rect.left, greaterThanOrEqualTo(0));
+              expect(rect.right, lessThanOrEqualTo(360));
+              expect(time.hitTestable(), findsOneWidget);
+              expect(submitButton().hitTestable(), findsOneWidget);
+              if (demo) expect(find.text(locale.languageCode == 'bn' ? 'ডেমো' : 'Demo'), findsOneWidget);
+              final area = tester.getSize(
+                find.byWidgetPredicate((w) => w is ListView && '${w.key}'.contains('question-')),
+              );
+              // Only the timer and Submit stay fixed: the question keeps most of the screen even at text scale 2.0
+              // (code review: with the header and count fixed too, Bangla at 2.0 left 118 px, about one option).
+              expect(area.height, greaterThanOrEqualTo(380));
+            },
+          );
+        }
+      }
+    }
+  });
+
+  group('blanks, flags and the clock', () {
+    testWidgets('a flagged question without an answer is counted as blank', (tester) async {
+      await pump(tester);
+      await start(tester);
+      await tester.tap(find.text('Flag for later'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+      await tapOption(tester, 'ক');
+      await tester.tap(submitButton());
+      await tester.pumpAndSettle();
+      expect(find.text('4 questions are not answered.'), findsOneWidget);
+    });
+
+    testWidgets('time up while the submit dialog is open: the dialog goes, the answers are handed in', (tester) async {
+      await pump(tester);
+      await start(tester);
+      await tapOption(tester, 'ক');
+      await tester.tap(submitButton());
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      clock.advance(const Duration(minutes: 45));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(CourseHomeScreen), findsOneWidget);
+      expect(find.text("Time's up. Your answers were submitted."), findsOneWidget);
+      expect(await running(tester), isNull);
+    });
+  });
+
+  group('Course home and the running exam', () {
+    testWidgets("Course home isn't recomputed on every tick of the exam's clock", (tester) async {
+      await pump(tester);
+      await start(tester);
+      await tester.tap(find.byIcon(Icons.close));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Leave'));
+      await tester.pumpAndSettle();
+      final container = ProviderScope.containerOf(tester.element(find.byType(CourseHomeScreen)));
+      var events = 0;
+      final sub = container.listen(courseHomeProvider, (_, _) => events++);
+      addTearDown(sub.close);
+      for (var i = 0; i < 5; i++) {
+        clock.advance(const Duration(seconds: 1));
+        await tester.pump(const Duration(seconds: 1));
+      }
+      expect(events, 0);
+      expect(find.text('Continue your exam'), findsOneWidget);
+    });
+
+    testWidgets('an exam handed in by its timer while the student is on Course home stops being offered', (
+      tester,
+    ) async {
+      await pump(tester);
+      await start(tester);
+      await tester.tap(find.byIcon(Icons.close));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Leave'));
+      await tester.pumpAndSettle();
+      expect(find.text('Continue your exam'), findsOneWidget);
+      clock.advance(const Duration(minutes: 45));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(await running(tester), isNull);
+      expect(find.text('Continue your exam'), findsNothing);
+      expect(find.text('Take your first mock'), findsOneWidget);
+    });
+  });
+
+  group('exam screen states', () {
+    testWidgets('while the saved exam is being read: a labelled spinner', (tester) async {
+      final gate = Completer<void>();
+      await pump(tester, store: (db) => GatedExamStore(db, gate.future), settle: false);
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      router(tester).go(Routes.exam('attempt-1'));
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.bySemanticsLabel('Opening the exam'), findsOneWidget);
+      gate.complete();
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets("an exam store that can't be read: says so, and Try again reads it again", (tester) async {
+      late FlakyOpenExamStore store;
+      await pump(tester, store: (db) => store = FlakyOpenExamStore(db));
+      await tester.runAsync(
+        () => seedRunningExam(db, noteCode: 'DU_A_2025-26', endAt: now.add(const Duration(hours: 1))),
+      );
+      router(tester).go(Routes.exam('attempt-1'));
+      await tester.pumpAndSettle();
+      expect(find.text("The exam couldn't be opened. Please try again."), findsOneWidget);
+      store.broken = false;
+      await tester.tap(find.widgetWithText(FilledButton, 'Try again'));
+      await tester.pumpAndSettle();
+      expect(find.text('Question 1 of 5'), findsOneWidget);
+    });
+  });
+
+  group('text scale 2.0 on a 360×690 phone', () {
+    for (final locale in const [Locale('en'), Locale('bn')]) {
+      testWidgets('nothing overflows on the start sheet, the exam, the dialogs and the answer sheet '
+          '(${locale.languageCode})', (tester) async {
+        tester.view.physicalSize = const Size(360, 690);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await pump(tester, locale: locale, textScale: 2);
+        await openStart(tester, 'DU_A_2025-26');
+        expect(tester.takeException(), isNull);
+        final startButton = find.byType(FilledButton);
+        await reveal(tester, startButton);
+        expect(startButton.hitTestable(), findsOneWidget);
+        await tester.tap(startButton);
+        await tester.pumpAndSettle();
+        expect(find.byType(ExamScreen), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        final bn = locale.languageCode == 'bn';
+        expect(find.text(bn ? '৪৫:০০' : '45:00').hitTestable(), findsOneWidget, reason: 'the timer is never cut off');
+        await reveal(tester, find.bySemanticsLabel(RegExp(bn ? '^অপশন ঘ' : '^Option ঘ')));
+        expect(tester.takeException(), isNull);
+        await tester.tap(find.byIcon(Icons.close));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        await tester.tap(find.text(bn ? 'থাকুন' : 'Stay'));
+        await tester.pumpAndSettle();
+        await tester.tap(submitButton());
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        await tester.tap(find.text(bn ? 'উত্তর দিতে থাকুন' : 'Keep answering'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip(bn ? 'উত্তরপত্র' : 'Answer sheet'));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        final last = find.bySemanticsLabel(RegExp(bn ? '^প্রশ্ন ৫' : r'^Question 5,'));
+        await reveal(tester, last);
+        expect(tester.takeException(), isNull);
+        expect(last.hitTestable(), findsOneWidget);
+      });
+    }
+  });
+}

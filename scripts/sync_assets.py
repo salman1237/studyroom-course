@@ -82,6 +82,15 @@ def expected_copies(root: Path) -> dict[Path, Path]:
     codes = demo_codes(root)  # validates demo_sets.json before it is shipped
     # demo mode lists courses and sets from it (F032): the same titles and twins the importer gives course-service
     expected[assets / "catalog" / "demo_sets.json"] = root / "content" / "catalog" / "demo_sets.json"
+    # the subject names (EN and BN) the exam's subject chip and the answer sheet's filter show (F038)
+    subjects = root / "content" / "catalog" / "subjects.json"
+    if not subjects.is_file():
+        raise _fail(
+            "content/catalog/subjects.json is missing",
+            "The exam screens name each question's subject from it (F038); the importer maps subjects with it.",
+            "Restore content/catalog/subjects.json from git.",
+        )
+    expected[assets / "catalog" / "subjects.json"] = subjects
     for code in codes:
         for src in sorted((root / "content" / "bundles").glob(f"{escape(code)}@*.json")):
             expected[assets / "demo" / src.name] = src

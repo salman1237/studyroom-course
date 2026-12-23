@@ -5,11 +5,13 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **D demo** (P0 complete). P1 (full app) is **locked** until the client approves the demo.
-- Features: 27 / 54 passing (P0 7, D 29, P1 18). Active: none (F037 passing). Blocked: none. **Phase P0 complete.**
+- Features: 28 / 54 passing (P0 7, D 29, P1 18). Active: none (next F039). Blocked: none. **Phase P0 complete.**
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
-0. F037 passing (D-035). `lib/domain/timer.dart` (elapsed never goes down; on Android counted from the
+0. **Next: F039** (result screen + attempts sync queue). Start with the F039 items in "Noticed" (an exam handed in
+   unseen gets no word; Past papers doesn't watch the exam controller).
+1. F037 passing (D-035). `lib/domain/timer.dart` (elapsed never goes down; on Android counted from the
    boot clock saved with every tick/tap, so clock changes running, asleep or killed change nothing; wall clock only
    after a restart or without a boot clock, Q-19), `core/platform/exam_clock.dart` + `MainActivity.kt` channel
    `studyroom/boot_clock`, `features/exam/domain/exam_paper.dart`, `core/db/exam_store.dart` + drift schema 4,
@@ -287,11 +289,15 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 - Q-04 (study-room leaderboard timeframes and shape) before F043.
 
 ## Noticed (out of scope for the active feature)
-- F038 (from F037): nothing reads `examControllerProvider` until a screen does; at launch (signed in or demo) the app
-  must read it so a running exam reopens (route to `/exam/:attemptId` or Course home's Continue) and an exam past
-  its end time is submitted. The exam screen calls `tick()` when the app returns to the foreground
-  (AppLifecycleListener) and asks "Leave exam? The timer keeps running." on back. Course home/Past papers must be
-  invalidated on start/submit. The start sheet passes `demo` (GuestSession) and the target course id to `start`.
+- Dev phones only (from the F038 content review): `ExamPaper.parse` now requires `source`. A running exam saved
+  before F038 from a paper without `source` fails to parse on reopen and is handed in ungraded (F037 path). Every
+  shipped and imported bundle has `source`, so no student phone can hit this.
+- F039 (from the F038 code review): an exam handed in **without the student seeing it** (past its end when the app
+  opens, or by its timer while the student is on Course home) gets no word: Course home just stops offering it. The
+  result screen/Course home must say "Your exam was submitted when time ran out" once.
+- F039 (from F038): Past papers doesn't watch the exam controller (it shows no running exam, and its "best score"
+  comes from the activity source F039 replaces): when F039 stores mocks, invalidate it on submit. The demo session
+  isn't kept across a kill (by design, F030), but the running demo exam is: "Try the demo" again offers it.
 - F038/F039 (from the F037 re-review): an exam can be handed in **ungraded** (`ExamState.result` null, no
   `attempt_results` row; the parse-failure path even returns null at once, with time possibly left). The result
   screen and Course home must handle a submitted exam without a local result and tell the student it will be marked
@@ -310,10 +316,6 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   `bonus and not held` in both, with tests. No demo set has such a question.
 - F037 (from the F036 review): `CourseActivitySource`/`MockRecord` are shared by Course home and Past papers; move
   them out of `features/course_home` (e.g. `lib/domain/` + `core/`) when F037/F039 put drift behind them.
-- F038 (from F036): make the Past papers rows open the start sheet (they are not tappable yet).
-- F038 (from F035): register `/exam/:attemptId` and point Course home's paper button at `/papers/:noteCode/start` (it
-  opens the list for now) **before the demo**; the start sheet shows held questions ("6 under review, not scored" for
-  DU_A_2025-26).
 - Auth (from the F035 code review; predates F035): nothing handles `CourseApiUnauthorized` (a course-service 401).
   Campus365_Integration §5 / Rule I4: refresh once, retry, else sign out with "Please sign in again". Course home now
   shows the general error with Try again (sign out stays in the app bar). Needs a feature of its own (F030 area).
@@ -391,6 +393,11 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 - `apps/mobile/lib/l10n/app_bn.arb` (F031): target picker (18 strings, keys `targetTitle` … `targetSaveFailed`,
   `tryAgain`, `targetChoiceSubtitle`). Check especially "{code} ইউনিট" with a Latin letter (A ইউনিট) vs ক/খ ইউনিট, and "ভার্সন".
 
+- `apps/mobile/lib/l10n/app_bn.arb` (F038): start sheet, exam screen, answer sheet, dialogs (51 strings, keys
+  `startTitle` … `omrStateBlank`, `homeStartPaper`, `examSubmitFailed`, `examOpenFailed`, `examOptionChosen`,
+  `examTitle` "মক পরীক্ষা"). Check especially
+  "মক পরীক্ষা শুরু", "পরে দেখার জন্য চিহ্নিত করুন", "উত্তরপত্র" and "প্রশ্ন {number}/{total}".
+
 ## Known issues
 - Physical phone (2026-12-23): TMRV07P5G, Android 16 (API 36), arm64, id `BS88823AA14C0601334`. It is plugged into the
   human's computer and reached through an SSH tunnel to its adb server: `export ANDROID_ADB_SERVER_PORT=5038`
@@ -399,6 +406,16 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   `~/.local/bin` (not on PATH) and the docker group is not active (`permission denied` on the socket).
 
 ## Log
+### 2026-12-23 — F038 passing
+- Start sheet (`/papers/:noteCode/start`): the bundle's own duration, count, negative marking, held count and source
+  line; refuses a paper the exam or the marking can't run. Exam screen (`/exam/:attemptId`): timer + Submit fixed
+  (never shrunk), question number/subject/answered count scroll with the question, the paper's letters (ক-ঘ / A-D),
+  tap again clears, flag, source line, leave dialog. Answer sheet (`/exam/:attemptId/omr`): cells, legend, subject
+  filter, jump. Submit dialog with the blank count; hand-in → Course home with a message (result screen is F039).
+- Review: content FAIL (no source line) and code FAIL (timer squeezed in the app bar) → fixed → both PASS; their
+  should-fixes done (checkGradable on the sheet, no retry for a broken paper, question area ≥ 380 px at 2.0).
+  Mutations: all killed but the Start guard (covered by the store's own check) and two unreachable guards.
+- Phone (TMRV07P5G): EN and BN at system font 1.0 and 2.0; kill and relaunch kept answers, flag and time; 0 errors.
 ### 2026-12-23 — F013 passing
 - `app/importer/mathml.py`: own strict MathML → LaTeX converter (D-019), no dependency. `<tex>`/`<tex display>`, or
   `<mathml>original</mathml>` + `latex_ok: false` on any failure. Per-element attribute allow-list, strict mathvariant,

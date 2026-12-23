@@ -15,6 +15,7 @@ import '../../onboarding/data/target_controller.dart';
 import '../data/catalog.dart';
 import '../data/papers_repository.dart';
 import '../domain/paper_rows.dart';
+import 'paper_text.dart';
 
 /// The chosen course's papers, with what is stored on this phone.
 class PapersList {
@@ -137,13 +138,6 @@ class _List extends StatelessWidget {
   }
 }
 
-/// A decimal (at most 2 places, as SetSummary allows) as short as it is exact ("0.25", "0.2", "1"), in the display
-/// language's digits. Never through a double.
-String _decimal(Exact value, String language) {
-  final places = [0, 1, 2].firstWhere(value.fits);
-  return localDigits(value.format(places), language);
-}
-
 class _PaperCard extends StatelessWidget {
   const _PaperCard(this.row, this.course, {required this.showUpdated});
 
@@ -162,9 +156,7 @@ class _PaperCard extends StatelessWidget {
     final language = Localizations.localeOf(context).languageCode;
     final set = row.set;
     final year = set.yearLabel.of(language);
-    final name = set.setLabel == null
-        ? l10n.homePaperName(year)
-        : l10n.homePaperWithSet(l10n.homePaperName(year), set.setLabel!);
+    final name = paperName(context, set);
     final negative = row.negativeMarking;
     final best = row.best;
     final counts = [
@@ -174,47 +166,55 @@ class _PaperCard extends StatelessWidget {
     ];
     final twin = set.twinNoteCode == null ? null : (set.language == 'bn' ? l10n.papersTwinEn : l10n.papersTwinBn);
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.xs,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Semantics(header: true, child: Text(name, style: theme.textTheme.titleMedium)),
-                if (showUpdated && row.updated) _UpdatedBadge(),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(set.language == 'bn' ? l10n.targetVersionBn : l10n.targetVersionEn),
-            for (final line in counts) Text(line),
-            // Always readable: SetSummary refuses any other negative mark.
-            if (negative != null)
-              Text(negative == Exact.zero ? l10n.papersNoNegative : l10n.papersNegative(_decimal(negative, language))),
-            if (twin != null) Text(twin),
-            const SizedBox(height: AppSpacing.sm),
-            _Fact(
-              icon: best == null ? Icons.remove : Icons.emoji_events_outlined,
-              text: best == null
-                  ? l10n.papersNotTaken
-                  : l10n.papersBest(localDigits(best.halfUp(1).format(1), language)),
-            ),
-            _Fact(
-              icon: row.downloaded ? Icons.offline_pin_outlined : Icons.cloud_download_outlined,
-              text: row.downloaded
-                  ? l10n.papersDownloaded
-                  : (showUpdated ? l10n.papersNotDownloaded : l10n.papersNeedsInternet),
-            ),
-            if (showUpdated && row.updated) _Fact(icon: Icons.update, text: l10n.papersUpdatedNote),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              l10n.papersSource(course.title.of(language), year),
-              style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-            ),
-          ],
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => context.push(Routes.startPaper(set.noteCode)),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.xs,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Semantics(header: true, child: Text(name, style: theme.textTheme.titleMedium)),
+                  if (showUpdated && row.updated) _UpdatedBadge(),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Text(set.language == 'bn' ? l10n.targetVersionBn : l10n.targetVersionEn),
+              for (final line in counts) Text(line),
+              // Always readable: SetSummary refuses any other negative mark.
+              if (negative != null)
+                Text(
+                  negative == Exact.zero
+                      ? l10n.papersNoNegative
+                      : l10n.papersNegative(shortDecimal(negative, language)),
+                ),
+              if (twin != null) Text(twin),
+              const SizedBox(height: AppSpacing.sm),
+              _Fact(
+                icon: best == null ? Icons.remove : Icons.emoji_events_outlined,
+                text: best == null
+                    ? l10n.papersNotTaken
+                    : l10n.papersBest(localDigits(best.halfUp(1).format(1), language)),
+              ),
+              _Fact(
+                icon: row.downloaded ? Icons.offline_pin_outlined : Icons.cloud_download_outlined,
+                text: row.downloaded
+                    ? l10n.papersDownloaded
+                    : (showUpdated ? l10n.papersNotDownloaded : l10n.papersNeedsInternet),
+              ),
+              if (showUpdated && row.updated) _Fact(icon: Icons.update, text: l10n.papersUpdatedNote),
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                l10n.papersSource(course.title.of(language), year),
+                style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+              ),
+            ],
+          ),
         ),
       ),
     );

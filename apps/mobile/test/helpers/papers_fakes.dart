@@ -101,8 +101,17 @@ class FakePapersRepository implements PapersRepository {
     );
   }
 
+  /// Note code → bundle text served by [bundle]; [bundleFailWith] is thrown instead when set.
+  final bundles = <String, String>{};
+  Object? bundleFailWith;
+
   @override
-  Future<Bundle> bundle(String noteCode) => throw UnimplementedError();
+  Future<Bundle> bundle(String noteCode) async {
+    if (bundleFailWith case final error?) throw error;
+    final text = bundles[noteCode];
+    if (text == null) throw const CourseApiNotFound('bundle');
+    return Bundle.parse(noteCode, text);
+  }
 
   @override
   Future<Map<String, String>> downloaded() async => Map.of(stored);
