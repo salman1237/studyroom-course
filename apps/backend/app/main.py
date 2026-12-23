@@ -1,5 +1,6 @@
 """course-service app factory. Run: `uvicorn --factory app.main:create_app --port 8100 --no-access-log`."""
 
+import json
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -12,12 +13,14 @@ from app.core.db import create_engine, create_sessionmaker
 from app.core.errors import install_error_handling
 from app.core.logging import configure_logging, reapply_logging
 from app.domain.grading import GradingError, GradingRules, load_rules
+from app.domain.readiness import ReadinessRules
 from app.modules.attempts.api import router as attempts_router
 from app.modules.attempts.models import Attempt
 from app.modules.auth.api import router as auth_router
 from app.modules.auth.cache import IdentityCache
 from app.modules.courses.api import router as courses_router
 from app.modules.health.api import router as health_router
+from app.modules.progress.api import router as progress_router
 
 API_PREFIX = "/api/v1"
 # A checked copy of content/grading/rules.json (scripts/sync_assets.py): the image ships only app/ (D-026).
@@ -64,9 +67,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.c365_client = Campus365Client.from_settings(settings)
     app.state.identity_cache = IdentityCache(settings.c365_me_cache_seconds)
     app.state.grading_rules = check_storable(load_rules(GRADING_RULES))  # bad rules stop start-up, never grade wrongly
+    app.state.readiness_rules = ReadinessRules.from_mapping(json.loads(GRADING_RULES.read_text(encoding="utf-8")))
     install_error_handling(app)
     app.include_router(health_router, prefix=API_PREFIX)
     app.include_router(auth_router, prefix=API_PREFIX)
     app.include_router(courses_router, prefix=API_PREFIX)
     app.include_router(attempts_router, prefix=API_PREFIX)
+    app.include_router(progress_router, prefix=API_PREFIX)
     return app

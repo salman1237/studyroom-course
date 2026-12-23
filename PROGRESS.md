@@ -5,10 +5,20 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **D demo** (P0 complete). P1 (full app) is **locked** until the client approves the demo.
-- Features: 18 / 54 passing (P0 7, D 29, P1 18). Active: none (F020 done; next from `feature.py next`). Blocked: none. **Phase P0 complete.**
+- Features: 19 / 54 passing (P0 7, D 29, P1 18). Active: none (next: `feature.py next`). Blocked: none. **Phase P0 complete.**
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
+0. F021 built (`app/modules/progress/`, D-027, Q-15 ASSUMED): 12 tests through real POSTs on the imported DU_B paper
+   (new student → null readiness; two mocks → counts, best/last, A, C, minutes, readiness = engine; last-3 rule;
+   held/blank not answers; coverage once per question and across releases; practice not a mock, capped 180 min;
+   exact 7-day boundary; only my attempts and this course; 503). 12 mutations: 10 caught, 2 equivalent on real data
+   (question ids never repeat across sets; the engine already nulls readiness before a mock). Content review PASSED
+   (real POSTs on all 4 demo sets = its own grading). Code review FAILED (other-learner coverage untested; Q-14/Q-15
+   table rows). Fixed, plus: distinct (set, question) coverage, minutes not after now, cap only untimed modes, C
+   precision written into §6/D-027, API example 70, `visible_sets` public; 16 tests. Re-review PASSED; verified.
+   Carry-over to the Dart readiness work: add a readiness golden case with a non-whole C (e.g. 100·k/173) via the
+   grading-rules skill; the app's label says "last 7 days".
 0. F020 built (`app/modules/attempts/`, D-026): tests on the imported DU_B paper (expected marks from the engine on
    the committed bundle; 0.2 marking from the DB column; held never scored; time cap; practice/drill without marks;
    idempotent replay incl. timezone/key order; 409 on other payload or other learner; lost-race replay; 404/422 codes;
@@ -89,6 +99,9 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 - Q-04 (study-room leaderboard timeframes and shape) before F043.
 
 ## Noticed (out of scope for the active feature)
+- Progress tests (F021) import the attempts tests' fixtures under a file-level `noqa: F401, F811`; moving the shared
+  fixtures to `tests/modules/conftest.py` would end the coupling. No test covers a mock longer than 180 minutes (all
+  demo papers are 45): add one if a longer paper is imported.
 - Courses routes (F018): a DB outage on a read is a 500, not the advertised 503, and `page` has no upper bound (a huge
   page overflows the offset: 500). The attempts routes handle both (F020). `.claude/hooks/protect_files.py` guards
   the mobile copies but not `apps/backend/app/domain/rules.json` (the sync check still catches a drift); the

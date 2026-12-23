@@ -318,3 +318,22 @@ bundles carry inline SVG, null answers and null explanations.** (F014)
   500 (server data or rules; the app keeps it queued), never 422; 503 on the read routes; the POST response is built
   from what was committed (no read-back that could fail after the commit); start-up refuses rules whose decimal places
   differ from the `attempt` columns.
+
+**D-027 (2026-12-23) Progress: what each number counts (F021).**
+- Everything comes from this learner's stored attempts in the course's sets (hidden sets too: an attempt taken
+  offline counts, D-026). Readiness uses the shared engine and rules.json; the server returns A, C and minutes so the
+  app shows the same inputs it would compute.
+- Coverage (C) is over the course's *current* releases' scorable questions and counts a question answered right in
+  any mode on any release of that set (source question ids stay the same across releases). P1 corrections may need to
+  revisit an answer that was right under an old key.
+- Accuracy by subject counts right/wrong in every mode; blank and held are not answers. Subjects are sorted by id; the
+  app orders and names them from the bundle.
+- Minutes studied: Q-15 ASSUMED, at most 180 minutes per practice/drill attempt, per course, last 7 days. A mock's time
+  is already capped at its duration (D-026).
+- Best mark per set = highest mark (latest on a tie) across releases; percents are exact fractions rounded half-up to
+  1 decimal, like the grading engine.
+- Readiness takes C as shown (half-up to 1 decimal) and A exact (Exam_Engine_Spec §6), so the app computes the same
+  number from the same inputs. A readiness golden case with a non-whole C (e.g. 100·k/173) is due with the Dart engine.
+- Coverage counts each (set, question) once. Bonus questions without a key (Q-14) are in the denominator for now.
+- Minutes count attempts submitted in [now − 7 days, now]: a phone clock set ahead adds nothing. "Last" mock still
+  follows the stored `submitted_at`.

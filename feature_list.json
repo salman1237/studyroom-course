@@ -403,7 +403,15 @@
       "depends_on": [
         "F020"
       ],
-      "state": "not_started"
+      "state": "passing",
+      "started_at": "2026-12-23T11:38:44",
+      "evidence": {
+        "verified_at": "2026-12-23T11:55:46",
+        "command": "cd apps/backend && uv run pytest tests/modules/progress -q",
+        "commit": "9247c73",
+        "dirty": true,
+        "full_check": true
+      }
     },
     {
       "id": "F030",

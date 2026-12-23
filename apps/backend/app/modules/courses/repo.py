@@ -39,7 +39,7 @@ class BundleRow:
     bundle: dict[str, Any]
 
 
-def _visible_sets() -> Any:
+def visible_sets() -> Any:
     """(note_code, course_id, release id) of every visible set, joined to its current release and active course."""
     return (
         select(
@@ -60,7 +60,7 @@ def _visible_sets() -> Any:
 
 
 async def list_courses(session: AsyncSession, *, offset: int, limit: int) -> tuple[list[tuple[Course, int]], int]:
-    visible = _visible_sets().subquery()
+    visible = visible_sets().subquery()
     released = select(visible.c.course_id, func.count().label("n")).group_by(visible.c.course_id).subquery()
     total = await session.scalar(select(func.count()).select_from(Course).where(Course.is_active))
     rows = await session.execute(
@@ -79,7 +79,7 @@ async def get_course(session: AsyncSession, course_id: str) -> Course | None:
 
 
 async def sets_for_course(session: AsyncSession, course_id: str) -> list[SetRow]:
-    visible = _visible_sets().where(QuestionSet.course_id == course_id).subquery()
+    visible = visible_sets().where(QuestionSet.course_id == course_id).subquery()
     counts = (
         select(
             Question.release_id,
@@ -91,7 +91,7 @@ async def sets_for_course(session: AsyncSession, course_id: str) -> list[SetRow]
         .group_by(Question.release_id)
         .subquery()
     )
-    twins = _visible_sets().subquery()  # a twin that is not served is reported as none (D-024)
+    twins = visible_sets().subquery()  # a twin that is not served is reported as none (D-024)
     rows = await session.execute(
         select(
             QuestionSet,
@@ -129,7 +129,7 @@ async def sets_for_course(session: AsyncSession, course_id: str) -> list[SetRow]
 
 
 async def current_bundle(session: AsyncSession, note_code: str) -> BundleRow | None:
-    visible = _visible_sets().where(QuestionSet.note_code == note_code).subquery()
+    visible = visible_sets().where(QuestionSet.note_code == note_code).subquery()
     row = await session.execute(
         select(QuestionSetRelease.release, QuestionSetRelease.source_hash, QuestionSetRelease.bundle).join(
             visible, visible.c.release_id == QuestionSetRelease.id

@@ -137,5 +137,25 @@ release is allowed and graded against that release).
   attempt_not_found`. Stored outcomes are `right`/`wrong`/`blank`/`held` by the student's choice (`bonus` is not used
   yet; Q-14).
 
+`GET /api/v1/me/progress?course_id=DU-B-bn` (F021, D-027) → my progress in one course, from stored attempts only:
+```json
+{"course_id": "DU-B-bn", "mock_count": 2, "readiness": 70,
+ "readiness_inputs": {"accuracy": "63.2", "coverage": "100.0", "minutes_last_7_days": 70},
+ "by_subject": [{"subject": "bangla", "right": 30, "wrong": 6, "answered": 36, "accuracy": "83.3"}],
+ "sets": [{"note_code": "DU_B_2025-26", "mock_count": 2,
+           "best": {"attempt_id": "…", "release": "v1-2026-12-14", "mark": "58.00", "percent": "100.0",
+                    "submitted_at": "2026-12-23T10:30:00Z"},
+           "last": {"…": "…"}}]}
+```
+- `readiness` is `null` until the first mock (shown as "—"); `readiness_inputs.accuracy` (A) is `null` then too.
+- A = mean percent of the last 3 mocks; C = % of the course's scorable (not held) questions in its current releases
+  answered right at least once, in any mode and any release of that set; minutes = time taken in attempts submitted in
+  the last 7 days and not after the server's now (a mock's is capped at its duration; a practice/drill counts at most
+  180 minutes, Q-15). `readiness` is computed from A exact and C as returned (1 decimal), per Exam_Engine_Spec §6.
+- `by_subject`: right/wrong over every answer in every mode (blank and held are not answers), sorted by subject id;
+  `accuracy` is `null` before an answer. FR-7.3's "≥ 10 answers" uses `answered`.
+- `sets`: sets with a mock, latest mock first; `best` = highest mark (latest on a tie), any release.
+- 404 `course_not_found` (unknown or inactive course); 422 without `course_id`; 503 `db_unavailable`.
+
 ## 4. Versioning
 Breaking changes need `/api/v2`. Additive fields are allowed in v1; the app must ignore unknown fields.

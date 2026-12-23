@@ -67,6 +67,8 @@ Per target (course), from the student's own attempts:
 - `C` = coverage: share of the course's non-held questions answered correctly at least once (0–100).
 - `S` = consistency: `min(100, minutes studied in the last 7 days / 300 × 100)` (300 min/week = 100).
 - `readiness = round(0.6·A + 0.3·C + 0.1·S)`.
+- Precision (D-027): A is the exact mean of the mocks' stored percents; C enters as shown, i.e. rounded half-up to
+  1 decimal first; S is exact from whole minutes. Python and Dart must do the same, or they can differ by 1 point.
 - Show "—" (not 0) until the first mock is submitted. Always labelled "estimate".
 - Weights live in `content/grading/rules.json` (`readiness`), with golden cases.
 

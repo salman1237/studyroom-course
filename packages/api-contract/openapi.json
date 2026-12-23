@@ -709,6 +709,127 @@
         "title": "Me",
         "type": "object"
       },
+      "MockMark": {
+        "properties": {
+          "attempt_id": {
+            "format": "uuid",
+            "title": "Attempt Id",
+            "type": "string"
+          },
+          "mark": {
+            "title": "Mark",
+            "type": "string"
+          },
+          "percent": {
+            "title": "Percent",
+            "type": "string"
+          },
+          "release": {
+            "title": "Release",
+            "type": "string"
+          },
+          "submitted_at": {
+            "format": "date-time",
+            "title": "Submitted At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "attempt_id",
+          "release",
+          "mark",
+          "percent",
+          "submitted_at"
+        ],
+        "title": "MockMark",
+        "type": "object"
+      },
+      "Progress": {
+        "properties": {
+          "by_subject": {
+            "description": "Every subject answered in this course, by subject id",
+            "items": {
+              "$ref": "#/components/schemas/SubjectProgress"
+            },
+            "title": "By Subject",
+            "type": "array"
+          },
+          "course_id": {
+            "title": "Course Id",
+            "type": "string"
+          },
+          "mock_count": {
+            "title": "Mock Count",
+            "type": "integer"
+          },
+          "readiness": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "0-100 estimate; null until the first mock (shown as —)",
+            "title": "Readiness"
+          },
+          "readiness_inputs": {
+            "$ref": "#/components/schemas/ReadinessInputs"
+          },
+          "sets": {
+            "description": "Sets with at least one mock, latest mock first",
+            "items": {
+              "$ref": "#/components/schemas/SetProgress"
+            },
+            "title": "Sets",
+            "type": "array"
+          }
+        },
+        "required": [
+          "course_id",
+          "mock_count",
+          "readiness",
+          "readiness_inputs",
+          "by_subject",
+          "sets"
+        ],
+        "title": "Progress",
+        "type": "object"
+      },
+      "ReadinessInputs": {
+        "properties": {
+          "accuracy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A: mean percent of the last 3 mocks; null before the first mock",
+            "title": "Accuracy"
+          },
+          "coverage": {
+            "description": "C: % of the course's scorable questions answered right at least once",
+            "title": "Coverage",
+            "type": "string"
+          },
+          "minutes_last_7_days": {
+            "description": "Feeds S (consistency)",
+            "title": "Minutes Last 7 Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "accuracy",
+          "coverage",
+          "minutes_last_7_days"
+        ],
+        "title": "ReadinessInputs",
+        "type": "object"
+      },
       "ReadyStatus": {
         "properties": {
           "database": {
@@ -727,6 +848,34 @@
           "database"
         ],
         "title": "ReadyStatus",
+        "type": "object"
+      },
+      "SetProgress": {
+        "properties": {
+          "best": {
+            "$ref": "#/components/schemas/MockMark",
+            "description": "Highest mark (latest on a tie), any release"
+          },
+          "last": {
+            "$ref": "#/components/schemas/MockMark",
+            "description": "Latest submitted mock"
+          },
+          "mock_count": {
+            "title": "Mock Count",
+            "type": "integer"
+          },
+          "note_code": {
+            "title": "Note Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "note_code",
+          "mock_count",
+          "best",
+          "last"
+        ],
+        "title": "SetProgress",
         "type": "object"
       },
       "SetSummary": {
@@ -877,6 +1026,48 @@
           "blank"
         ],
         "title": "SubjectOut",
+        "type": "object"
+      },
+      "SubjectProgress": {
+        "properties": {
+          "accuracy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "right / answered x 100, 1 decimal; null before any answer",
+            "title": "Accuracy"
+          },
+          "answered": {
+            "description": "right + wrong (blanks and held questions are not answers); FR-7.3 needs >= 10",
+            "title": "Answered",
+            "type": "integer"
+          },
+          "right": {
+            "title": "Right",
+            "type": "integer"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          },
+          "wrong": {
+            "title": "Wrong",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "subject",
+          "right",
+          "wrong",
+          "answered",
+          "accuracy"
+        ],
+        "title": "SubjectProgress",
         "type": "object"
       },
       "ValidationError": {
@@ -1472,6 +1663,86 @@
         "summary": "Get Me",
         "tags": [
           "me"
+        ]
+      }
+    },
+    "/api/v1/me/progress": {
+      "get": {
+        "description": "My progress in a course: accuracy by subject, mocks, best/last mark per set, readiness and its inputs.",
+        "operationId": "my_progress_api_v1_me_progress_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Course Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Progress"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Progress",
+        "tags": [
+          "progress"
         ]
       }
     },
