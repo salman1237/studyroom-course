@@ -6,6 +6,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:studyroom_course/features/exam/data/exam_controller.dart'
+    show HandIn, HandInReason, handInNoticeProvider;
 import 'package:studyroom_course/app/router.dart';
 import 'package:studyroom_course/core/api/course_api.dart';
 import 'package:studyroom_course/core/widgets/demo_badge.dart';
@@ -193,6 +195,39 @@ void main() {
       await pumpHome(tester, running: ('DU_A_2024-25', const Duration(minutes: -3)));
       expect(find.text('Continue your exam'), findsNothing);
       expect(find.text('Take your first mock'), findsOneWidget);
+      expect(find.text("Time's up. Your answers were submitted."), findsOneWidget); // told once, with its result
+      expect(find.text('See your result'), findsOneWidget);
+    });
+
+    testWidgets("an exam whose paper couldn't be read again: its own words (EN, BN); forgotten at sign-out", (
+      tester,
+    ) async {
+      for (final (locale, words) in const [
+        (Locale('en'), "Your exam was submitted: its paper couldn't be opened again on this phone."),
+        (Locale('bn'), 'আপনার পরীক্ষা জমা দেওয়া হয়েছে: এর প্রশ্নপত্র এই ফোনে আর খোলা যায়নি।'),
+      ]) {
+        await pumpHome(tester, locale: locale);
+        ProviderScope.containerOf(tester.element(find.byType(CourseHomeScreen)))
+            .read(handInNoticeProvider.notifier)
+            .set(const HandIn('a1', HandInReason.unreadable));
+        await tester.pumpAndSettle();
+        expect(find.text(words), findsOneWidget, reason: locale.languageCode);
+        expect(find.text("Time's up. Your answers were submitted."), findsNothing);
+      }
+      // Whoever comes next doesn't see it: sign out, then the demo.
+      await pumpHome(tester);
+      final c = ProviderScope.containerOf(tester.element(find.byType(CourseHomeScreen)));
+      c.read(handInNoticeProvider.notifier).set(const HandIn('a1', HandInReason.timeUp));
+      await tester.pumpAndSettle();
+      expect(find.text('See your result'), findsOneWidget);
+      await tester.tap(find.byTooltip('Sign out'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
+      await tester.pumpAndSettle();
+      expect(c.read(handInNoticeProvider), isNull);
+      await tester.tap(find.text('Try the demo'));
+      await tester.pumpAndSettle();
+      expect(find.text('See your result'), findsNothing);
     });
 
     testWidgets('from another course (target changed mid-exam): still offered, without a paper name', (tester) async {

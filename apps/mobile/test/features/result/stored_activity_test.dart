@@ -1,0 +1,167 @@
+// F039: what Course home and Past papers read from the mocks stored on the phone (Exam_Engine_Spec §6, D-027).
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:studyroom_course/core/db/app_database.dart';
+import 'package:studyroom_course/core/db/exam_store.dart';
+import 'package:studyroom_course/domain/exact.dart';
+import 'package:studyroom_course/domain/grading.dart';
+import 'package:studyroom_course/features/course_home/data/stored_activity.dart';
+import 'package:studyroom_course/features/papers/data/catalog.dart';
+
+import '../../helpers/app_harness.dart';
+import '../../helpers/exam_fakes.dart';
+
+void main() {
+  final rules = GradingRules.fromJson(
+    jsonDecode(File('assets/grading/rules.json').readAsStringSync()) as Map<String, Object?>,
+  );
+  final now = DateTime.utc(2026, 12, 23, 12);
+  late AppDatabase db;
+
+  /// (note code, release) → the bundle on the phone at that release.
+  late Map<(String, String), String> onPhone;
+  var rulesFail = false;
+
+  setUp(() {
+    db = memoryDatabase();
+    onPhone = {};
+    rulesFail = false;
+  });
+
+  StoredActivity activity({bool demo = false}) => StoredActivity(
+    store: ExamStore(db),
+    rules: () async => rulesFail ? throw const FormatException('not yet') : rules,
+    demo: demo,
+    now: () => now,
+    currentBundle: (noteCode, release) async => onPhone[(noteCode, release)],
+  );
+
+  // paperText(): 5 questions, q4 held (so 4 count), q5 bonus.
+  SetSummary set(String noteCode) => SetSummary(
+    noteCode: noteCode,
+    academicYear: '2025-26',
+    yearLabel: const Label(en: '2025–26', bn: '২০২৫–২৬'),
+    setLabel: null,
+    language: 'en',
+    release: 'v1-test',
+    questionCount: 5,
+    heldCount: 1,
+    bonusCount: 1,
+    durationMin: 45,
+    negativeMarking: '0.25',
+    twinNoteCode: null,
+  );
+
+  Future<void> mock(
+    String id, {
+    required DateTime startedAt,
+    String noteCode = 'TEST_2025-26',
+    String? percent = '50.0',
+    String source = 'local',
+    bool demo = false,
+    bool timeUp = false,
+    int minutes = 20,
+    Map<String, String> answers = const {},
+    String courseId = 'DU-A-bn',
+    String release = 'v1-test',
+  }) => seedSubmittedExam(
+    db,
+    release: release,
+    attemptId: id,
+    startedAt: startedAt,
+    noteCode: noteCode,
+    courseId: courseId,
+    result: percent == null ? null : resultText(percent: percent),
+    source: source,
+    demo: demo,
+    timeUp: timeUp,
+    minutes: minutes,
+    answers: answers,
+  );
+
+  test('mocks: each with its stored percent (the server\'s once it is in); none without a result yet', () async {
+    await mock('a1', startedAt: now.subtract(const Duration(days: 3)), percent: '40.0');
+    await mock('a2', startedAt: now.subtract(const Duration(days: 2)), percent: '61.5', source: 'server');
+    await mock('a3', startedAt: now.subtract(const Duration(days: 1)), percent: null); // ungraded
+    final read = await activity().read('DU-A-bn', [set('TEST_2025-26')]);
+    expect(
+      [for (final m in read.mocks) (m.attemptId, m.percent)],
+      [('a1', Exact.tryParse('40.0')), ('a2', Exact.tryParse('61.5'))],
+    );
+  });
+
+  test("demo mocks in the demo, the student's otherwise; another course's never", () async {
+    await mock('mine', startedAt: now.subtract(const Duration(days: 1)));
+    await mock('demo', startedAt: now.subtract(const Duration(days: 1)), demo: true);
+    await mock('other', startedAt: now.subtract(const Duration(days: 1)), courseId: 'DU-B-bn');
+    expect((await activity().read('DU-A-bn', [])).mocks.map((m) => m.attemptId), ['mine']);
+    expect((await activity(demo: true).read('DU-A-bn', [])).mocks.map((m) => m.attemptId), ['demo']);
+  });
+
+  test('minutes: time taken in mocks submitted in the last 7 days, a mock at most its duration', () async {
+    await mock('old', startedAt: now.subtract(const Duration(days: 8)), minutes: 30); // outside the window
+    await mock('a', startedAt: now.subtract(const Duration(days: 1)), minutes: 20);
+    await mock('b', startedAt: now.subtract(const Duration(hours: 2)), timeUp: true); // the whole 45 minutes
+    expect((await activity().read('DU-A-bn', [])).minutesLast7Days, 65);
+  });
+
+  test("coverage: questions answered right at least once, over the course's non-held questions, 1 decimal", () async {
+    final day = now.subtract(const Duration(days: 1));
+    await mock('a', startedAt: day, answers: {'q1': 'A', 'q2': 'C'}); // q1 right, q2 wrong
+    await mock(
+      'b',
+      startedAt: day.add(const Duration(hours: 1)),
+      answers: {'q1': 'A', 'q3': 'C', 'q4': 'D'},
+    ); // q4 held
+    await mock('c', startedAt: day, noteCode: 'TEST_2024-25', answers: {'q2': 'B'}); // another set: its own q2
+    final sets = [set('TEST_2025-26'), set('TEST_2024-25'), set('TEST_2023-24')];
+    // right: (25-26, q1), (25-26, q3), (24-25, q2) = 3 of 12 scorable
+    expect((await activity().read('DU-A-bn', sets)).coveragePercent, Exact.tryParse('25.0'));
+    expect((await activity().read('DU-A-bn', [set('TEST_2025-26')])).coveragePercent, Exact.tryParse('50.0'));
+    expect((await activity().read('DU-A-bn', [])).coveragePercent, Exact.zero);
+  });
+
+  test('coverage rounds half up to 1 decimal, as course-service', () async {
+    await mock('a', startedAt: now.subtract(const Duration(days: 1)), answers: {'q1': 'A'});
+    final sets = [set('TEST_2025-26'), set('X1'), set('X2')]; // 1 of 12 = 8.333…
+    expect((await activity().read('DU-A-bn', sets)).coveragePercent, Exact.tryParse('8.3'));
+  });
+
+  test(
+    "coverage counts only what the set's current release scores: one held since an older mock doesn't count",
+    () async {
+      final day = now.subtract(const Duration(days: 1));
+      await mock('old', startedAt: day, release: 'v0-old', answers: {'q1': 'A', 'q2': 'B'}); // both right on v0
+      // The current release (v1-test) holds q1 (a correction); its bundle is on the phone.
+      onPhone[('TEST_2025-26', 'v1-test')] = paperText(
+        questions: const [
+          ('q1', 'physics', 'A', true, false),
+          ('q2', 'physics', 'B', false, false),
+          ('q3', 'chemistry', 'C', false, false),
+          ('q4', 'chemistry', 'D', true, false),
+          ('q5', 'math', null, false, true),
+        ],
+      );
+      final sets = [set('TEST_2025-26')]; // 4 scorable (as the listing says)
+      expect((await activity().read('DU-A-bn', sets)).coveragePercent, Exact.tryParse('25.0')); // q2 only
+      // Without the current bundle on the phone, the older release's are counted (D-037, until F043)…
+      final saved = onPhone.remove(('TEST_2025-26', 'v1-test'))!;
+      final reader = activity();
+      expect((await reader.read('DU-A-bn', sets)).coveragePercent, Exact.tryParse('50.0'));
+      // …until it is downloaded: the same reader looks again.
+      onPhone[('TEST_2025-26', 'v1-test')] = saved;
+      expect((await reader.read('DU-A-bn', sets)).coveragePercent, Exact.tryParse('25.0'));
+    },
+  );
+
+  test('rules not readable yet: nothing counted this time, and counted at the next read (not cached)', () async {
+    await mock('a', startedAt: now.subtract(const Duration(days: 1)), answers: {'q1': 'A'});
+    final reader = activity();
+    rulesFail = true;
+    expect((await reader.read('DU-A-bn', [set('TEST_2025-26')])).coveragePercent, Exact.zero);
+    rulesFail = false;
+    expect((await reader.read('DU-A-bn', [set('TEST_2025-26')])).coveragePercent, Exact.tryParse('25.0'));
+  });
+}

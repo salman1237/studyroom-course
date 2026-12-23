@@ -648,6 +648,11 @@ void main() {
       final row = (await store.exam(id))!;
       expect((row.status, row.submittedAt?.toUtc(), await store.result(id)), ('submitted', t0, null));
       expect((await store.answers(id)).single.choice, 'D');
+      // Course home says so, with its own reason (its time wasn't up).
+      expect(
+        c.read(handInNoticeProvider),
+        isA<HandIn>().having((h) => (h.attemptId, h.reason), 'hand-in', (id, HandInReason.unreadable)),
+      );
       expect(await controller(c).start(paperText(), courseId: 'DU-A-en', demo: false), isNot(id));
     });
 

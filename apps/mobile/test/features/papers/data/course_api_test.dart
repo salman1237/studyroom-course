@@ -249,4 +249,76 @@ void main() {
       }
     });
   });
+
+  group('attempts (F039)', () {
+    const payload = '{"attempt_id":"6f1c3b9e-2a4d-4c8e-9f00-1234567890ab","note_code":"DU_A_2025-26","answers":{}}';
+    const id = '6f1c3b9e-2a4d-4c8e-9f00-1234567890ab';
+
+    test('POST /api/v1/attempts: the body exactly as queued, as JSON, with the token the caller checked', () async {
+      adapter.reply = text(200, '{"attempt_id":"$id"}');
+      tokens.token = 'stored-token'; // not this one: the caller's is sent
+      expect(await api.submitAttempt(payload, token: 'checked-token'), '{"attempt_id":"$id"}');
+      final request = adapter.requests.single;
+      expect(request.method, 'POST');
+      expect(request.path, '/api/v1/attempts');
+      expect(request.data, payload);
+      expect(request.contentType, startsWith('application/json'));
+      expect(request.headers['Authorization'], 'Bearer checked-token');
+    });
+
+    test(
+      'POST: 401 → sign in again; 409 → conflict; 404, 422 → error; 408, 429, 5xx, timeout, offline → unavailable',
+      () async {
+        for (final (status, matcher) in [
+          (401, throwsA_<CourseApiUnauthorized>(401)),
+          (409, throwsA_<CourseApiConflict>(409)),
+          (404, throwsA_<CourseApiNotFound>(404)),
+          (422, throwsA_<CourseApiRequestError>(422)),
+          (408, throwsA_<CourseApiUnavailable>(408)),
+          (429, throwsA_<CourseApiUnavailable>(429)),
+          (500, throwsA_<CourseApiUnavailable>(500)),
+          (503, throwsA_<CourseApiUnavailable>(503)),
+        ]) {
+          adapter.reply = json(status, {'detail': 'x'});
+          await expectLater(api.submitAttempt(payload, token: 't'), matcher, reason: '$status');
+        }
+        for (final type in [
+          DioExceptionType.connectionTimeout,
+          DioExceptionType.sendTimeout,
+          DioExceptionType.receiveTimeout,
+          DioExceptionType.connectionError,
+          DioExceptionType.unknown,
+        ]) {
+          adapter.reply = dioFails(type);
+          await expectLater(api.submitAttempt(payload, token: 't'), throwsA_<CourseApiUnavailable>(), reason: '$type');
+        }
+      },
+    );
+
+    test('POST: a 2xx without a body is an error, never an empty result', () async {
+      adapter.reply = text(200, '');
+      await expectLater(api.submitAttempt(payload, token: 't'), throwsA_<CourseApiRequestError>(200));
+    });
+
+    test(
+      "GET /api/v1/attempts/{id} with the caller's token; 404 → not found; an id that isn't one is never sent",
+      () async {
+        adapter.reply = text(200, '{"attempt_id":"$id","answers":[]}');
+        expect(await api.attempt(id, token: 'checked-token'), '{"attempt_id":"$id","answers":[]}');
+        final request = adapter.requests.single;
+        expect(request.method, 'GET');
+        expect(request.path, '/api/v1/attempts/$id');
+        expect(request.headers['Authorization'], 'Bearer checked-token');
+        adapter.reply = json(404, {'detail': 'x'});
+        await expectLater(api.attempt(id, token: 't'), throwsA_<CourseApiNotFound>(404));
+        await expectLater(api.attempt('../courses', token: 't'), throwsA_<CourseApiNotFound>());
+        expect(adapter.requests, hasLength(2));
+      },
+    );
+
+    test('a token that would break the header is never sent', () async {
+      await expectLater(api.submitAttempt(payload, token: 'bad\ntoken'), throwsA_<CourseApiUnauthorized>());
+      expect(adapter.requests, isEmpty);
+    });
+  });
 }

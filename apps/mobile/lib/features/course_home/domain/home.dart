@@ -24,7 +24,13 @@ class RunningExam {
 
 /// A submitted mock in this course.
 class MockRecord {
-  const MockRecord({required this.attemptId, required this.noteCode, required this.percent, required this.submittedAt});
+  const MockRecord({
+    required this.attemptId,
+    required this.noteCode,
+    required this.percent,
+    required this.submittedAt,
+    this.mark,
+  });
 
   /// Breaks ties between mocks submitted at the same instant, as course-service does (`submitted_at`, `attempt_id`).
   final String attemptId;
@@ -33,6 +39,10 @@ class MockRecord {
   /// The stored percent, exact (Exam_Engine_Spec §6, D-027).
   final Exact percent;
   final DateTime submittedAt;
+
+  /// The stored mark, exact: a paper's best attempt is the one with the highest mark (course-service's
+  /// `progress._sets`); null when not known (then the percent decides).
+  final Exact? mark;
 }
 
 /// What the student has done that Course home needs. [mocks] in any order.

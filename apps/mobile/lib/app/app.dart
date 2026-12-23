@@ -1,16 +1,48 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/auth/session.dart';
+import '../features/result/data/attempt_sync.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'locale.dart';
 import 'router.dart';
 import 'theme/theme.dart';
 
-class App extends ConsumerWidget {
+class App extends ConsumerStatefulWidget {
   const App({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<App> createState() => _AppState();
+}
+
+class _AppState extends ConsumerState<App> {
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    // Queued attempts go out when the student is signed in (launch or sign-in) and each time the app comes back
+    // (FR-5.4, NFR-R3); a submit sends its own, and a failed send retries on its own timer.
+    _lifecycle = AppLifecycleListener(onResume: _sync);
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  void _sync() {
+    if (ref.read(sessionProvider).value is SignedIn) unawaited(ref.read(attemptSyncProvider).run());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen(sessionProvider, (previous, next) {
+      if (next.value is SignedIn && previous?.value is! SignedIn) _sync();
+    });
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       routerConfig: ref.watch(routerProvider),

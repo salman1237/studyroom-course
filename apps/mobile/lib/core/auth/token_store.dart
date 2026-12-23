@@ -9,9 +9,9 @@ abstract interface class TokenStore {
 }
 
 class SecureTokenStore implements TokenStore {
-  const SecureTokenStore(this._storage);
+  const SecureTokenStore(this._storage, {this._key = 'c365_access_token'});
 
-  static const _key = 'c365_access_token';
+  final String _key;
   final FlutterSecureStorage _storage;
 
   @override
@@ -25,3 +25,9 @@ class SecureTokenStore implements TokenStore {
 }
 
 final tokenStoreProvider = Provider<TokenStore>((ref) => const SecureTokenStore(FlutterSecureStorage()));
+
+/// The signed-in student's Campus365 uid (Data_Model §2: secure storage, `c365_user_uid`), saved at sign-in and at each
+/// launch check that reaches Campus365, so an exam started offline still knows its owner (F039, D-037). Wiped at sign-out.
+final uidStoreProvider = Provider<TokenStore>(
+  (ref) => const SecureTokenStore(FlutterSecureStorage(), key: 'c365_user_uid'),
+);

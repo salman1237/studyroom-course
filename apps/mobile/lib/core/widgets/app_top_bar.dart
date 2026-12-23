@@ -9,7 +9,9 @@ import 'demo_badge.dart';
 class AppTopBar extends ConsumerWidget implements PreferredSizeWidget {
   const AppTopBar({required this.title, this.actions = const [], this.leading, super.key});
 
-  final String title;
+  /// Null: the screen puts its title in its body, where large text can wrap (beside the Demo badge at text scale 2.0
+  /// an app bar title is cut to a few letters).
+  final String? title;
   final List<Widget> actions;
 
   /// Replaces the automatic back button (e.g. a back that steps up inside the screen).
@@ -23,7 +25,10 @@ class AppTopBar extends ConsumerWidget implements PreferredSizeWidget {
     final guest = ref.watch(sessionProvider).value is GuestSession;
     return AppBar(
       leading: leading,
-      title: Text(title, overflow: TextOverflow.ellipsis),
+      title: switch (title) {
+        final title? => Text(title, overflow: TextOverflow.ellipsis),
+        null => null,
+      },
       actions: [
         if (guest)
           const Padding(

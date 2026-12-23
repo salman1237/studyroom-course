@@ -1,6 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/auth/session.dart';
 import '../../../core/content/rules_asset.dart';
+import '../../../core/db/app_database.dart';
+import '../../../core/db/exam_store.dart';
+import '../../result/data/attempt_sync.dart';
+import 'stored_activity.dart';
 import '../../onboarding/data/target_controller.dart';
 import '../../papers/data/catalog.dart';
 import '../../exam/data/exam_controller.dart';
@@ -9,24 +14,30 @@ import '../../papers/data/papers_repository.dart';
 import '../domain/home.dart';
 
 /// What the student has done in a course, from what is stored on this phone (mocks, coverage, minutes; see
-/// [CourseActivity]). The running exam comes from the exam controller, not from here.
+/// [CourseActivity]); [sets] are the course's sets as listed (coverage counts over them). The running exam comes from
+/// the exam controller, not from here.
 abstract interface class CourseActivitySource {
-  Future<CourseActivity> read(String courseId);
-}
-
-/// No submitted mock is read back yet: results (F039) store them and replace this source. Until then every student
-/// has no mocks, which is what Course home and Past papers can show.
-class NothingStoredYet implements CourseActivitySource {
-  const NothingStoredYet();
-
-  @override
-  Future<CourseActivity> read(String courseId) async => CourseActivity.none;
+  Future<CourseActivity> read(String courseId, List<SetSummary> sets);
 }
 
 /// Now, for the time left in a running exam (overridden in tests).
 final homeClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 
-final courseActivitySourceProvider = Provider<CourseActivitySource>((ref) => const NothingStoredYet());
+/// The stored mocks of the session's student (demo mocks in demo mode). Rebuilt when a session changes, and read again
+/// whenever course-service's result for an attempt is stored ([syncRevisionProvider]) or an exam is handed in.
+final courseActivitySourceProvider = Provider<CourseActivitySource>((ref) {
+  ref.watch(syncRevisionProvider);
+  return StoredActivity(
+    store: ref.watch(examStoreProvider),
+    rules: () => ref.read(gradingRulesProvider.future),
+    demo: ref.watch(sessionProvider.select((s) => s.value is GuestSession)),
+    now: ref.watch(homeClockProvider),
+    currentBundle: (noteCode, release) async {
+      final row = await ref.read(appDatabaseProvider).bundle(noteCode);
+      return row != null && row.release == release ? row.json : null;
+    },
+  );
+});
 
 /// Everything Course home shows for the chosen target.
 class CourseHome {
@@ -57,7 +68,7 @@ final courseHomeProvider = FutureProvider.autoDispose<CourseHome>((ref) async {
   if (courseId == null) throw StateError('Course home without a target'); // the router never shows it then
   final rules = await rulesLoaded;
   final catalog = await papers.course(courseId);
-  final stored = await source.read(courseId);
+  final stored = await source.read(courseId, catalog.value.sets);
   try {
     await examLoaded; // a running exam saved on the phone is read before Continue is chosen
   } on Object {

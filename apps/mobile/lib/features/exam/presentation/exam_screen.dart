@@ -55,13 +55,12 @@ class _ExamScreenState extends ConsumerState<ExamScreen> {
     return s != null && s.attemptId == widget.attemptId ? s : null;
   }
 
+  /// Handed in (Submit, or the timer, also with the answer sheet or a dialog open): its result, at once (FR-5.1). It
+  /// replaces the exam, so back goes home, never into a finished exam.
   void _handedIn(ExamState s) {
     if (_left) return;
     _left = true;
-    final l10n = context.l10n;
-    final messenger = ScaffoldMessenger.of(context);
-    context.go(Routes.home); // the result screen is F039
-    messenger.showSnackBar(SnackBar(content: Text(s.timeUp ? l10n.examTimeUpSubmitted : l10n.examSubmitted)));
+    context.go(Routes.result(s.attemptId));
   }
 
   Future<void> _leave() async {

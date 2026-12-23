@@ -67,6 +67,11 @@ class ExamSessions extends Table {
 
   /// Started in a demo session: never sent to course-service.
   BoolColumn get demo => boolean()();
+
+  /// The Campus365 uid of the student who started it (F039); null in demo, or when the uid wasn't known yet (an
+  /// install upgraded while offline: the next launch check claims it). Only the owner's token ever sends it, and a
+  /// sign-in by someone else removes it (D-037).
+  TextColumn get ownerUid => text().nullable()();
   DateTimeColumn get startedAt => dateTime()();
 
   /// Saved before question 1 and never changed.
@@ -119,7 +124,24 @@ class AttemptResults extends Table {
   Set<Column<Object>> get primaryKey => {attemptId};
 }
 
-@DriftDatabase(tables: [Bundles, CatalogCache, Preferences, ExamSessions, ExamAnswers, AttemptResults])
+/// A submitted attempt waiting to be sent to course-service (F039, NFR-R3). One row per attempt; it goes with its exam.
+/// [payload] is the request body built once at submit and resent unchanged (API_Design: idempotency by `attempt_id`).
+@DataClassName('QueuedAttempt')
+class SyncQueue extends Table {
+  IntColumn get id => integer().autoIncrement()();
+
+  /// `attempt`.
+  TextColumn get kind => text()();
+  TextColumn get attemptId => text().unique().references(ExamSessions, #attemptId, onDelete: KeyAction.cascade)();
+  TextColumn get payload => text()();
+  IntColumn get tries => integer()();
+  DateTimeColumn get nextTryAt => dateTime()();
+
+  /// The last failure as a code (`unavailable`, `http_422`, …): never a body or a token (Rule B2).
+  TextColumn get lastErrorCode => text().nullable()();
+}
+
+@DriftDatabase(tables: [Bundles, CatalogCache, Preferences, ExamSessions, ExamAnswers, AttemptResults, SyncQueue])
 class AppDatabase extends _$AppDatabase {
   /// Tests open `NativeDatabase.memory()`.
   AppDatabase(super.executor);
@@ -127,9 +149,9 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.onDevice() : super(driftDatabase(name: 'studyroom'));
 
   /// 1: bundles, catalog_cache (F032). 2: preferences (F031). 3: exam_sessions, exam_answers, attempt_results (F037).
-  /// 4: exam_sessions.boot_count, boot_ms (F037, D-035).
+  /// 4: exam_sessions.boot_count, boot_ms (F037, D-035). 5: exam_sessions.owner_uid, sync_queue (F039, D-037).
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -137,14 +159,18 @@ class AppDatabase extends _$AppDatabase {
     onUpgrade: (m, from, to) async {
       if (from < 2) await m.createTable(preferences);
       if (from < 3) {
-        await m.createTable(examSessions); // already with the version 4 columns
+        await m.createTable(examSessions); // already with the version 5 columns
         await m.createTable(examAnswers);
         await m.createTable(attemptResults);
         await m.create(oneRunningExam);
-      } else if (from < 4) {
-        await m.addColumn(examSessions, examSessions.bootCount);
-        await m.addColumn(examSessions, examSessions.bootMs);
+      } else {
+        if (from < 4) {
+          await m.addColumn(examSessions, examSessions.bootCount);
+          await m.addColumn(examSessions, examSessions.bootMs);
+        }
+        if (from < 5) await m.addColumn(examSessions, examSessions.ownerUid);
       }
+      if (from < 5) await m.createTable(syncQueue);
     },
     beforeOpen: (details) => customStatement('PRAGMA foreign_keys = ON'),
   );

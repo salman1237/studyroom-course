@@ -19,4 +19,7 @@ abstract final class Routes {
 
   /// The running exam's answer sheet (FR-4.3).
   static String answerSheet(String attemptId) => '/exam/$attemptId/omr';
+
+  /// A submitted attempt's result (FR-5.1): full screen, no bottom bar.
+  static String result(String attemptId) => '/result/$attemptId';
 }

@@ -54,6 +54,9 @@ class SessionController extends AsyncNotifier<Session> {
     final token = await _storedToken(); // unreadable storage (e.g. a key lost after a restore) reads as none
     if (token == null) return const SignedOut();
     final session = await _check(token, generation);
+    if (session case SignedIn(:final user?) when !_stale(generation)) {
+      await ref.read(privateDataProvider).confirmedAs(user.uid);
+    }
     // a sign-in or sign-out finished meanwhile: keep its state
     return generation == _generation ? session : (state.value ?? session);
   }
@@ -120,6 +123,12 @@ class SessionController extends AsyncNotifier<Session> {
     final user = await _api.me(token);
     if (_stale(generation)) return; // signed out (or in again) meanwhile
     await ref.read(privateDataProvider).forgetTarget();
+    if (_stale(generation)) return;
+    // No earlier token may sit beside this student's uid, even for a moment (a stored token whose clear failed at
+    // expiry would pair with it and send their attempts): cleared first, and the sign-in fails if it can't be.
+    await _tokens.clear();
+    if (_stale(generation)) return;
+    await ref.read(privateDataProvider).signedInAs(user.uid);
     if (_stale(generation)) return;
     await _tokens.write(token);
     state = AsyncData(SignedIn(user: user));

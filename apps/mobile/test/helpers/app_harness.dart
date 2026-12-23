@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:studyroom_course/app/app.dart';
 import 'package:studyroom_course/app/locale.dart';
 import 'package:studyroom_course/core/api/campus365_api.dart';
+import 'package:studyroom_course/core/api/course_api.dart';
 import 'package:studyroom_course/core/auth/private_data.dart';
 import 'package:studyroom_course/core/auth/token_store.dart';
 import 'package:studyroom_course/core/config/app_config.dart';
@@ -16,6 +17,7 @@ import 'package:studyroom_course/domain/timer.dart';
 import 'package:studyroom_course/features/course_home/data/course_home_data.dart';
 import 'package:studyroom_course/features/exam/data/exam_controller.dart';
 import 'package:studyroom_course/features/papers/data/papers_repository.dart';
+import 'package:studyroom_course/features/result/data/attempt_sync.dart';
 
 import 'auth_fakes.dart';
 import 'papers_fakes.dart';
@@ -41,8 +43,10 @@ const testConfig = AppConfig(courseApiBase: 'http://course.test', c365ApiBase: '
 /// The whole app (router, session, theme) with fake Campus365, token and target storage. A stored `test-token` (the
 /// default) signs in at launch; `token: null` starts at the sign-in screen. A chosen target `DU-A-bn` (the default)
 /// opens Course home; `target: MemoryTargetStore()` starts at the target picker. [papers] replaces the course list;
-/// [activity] what the student has done (default: nothing stored); [database] the on-device database (default: a
-/// fresh one in memory); [examClock] the exam timer's clocks, [examStore] its storage, [examTick] how often it ticks.
+/// [activity] what the student has done (default: what [database] holds); [database] the on-device database (default: a
+/// fresh one in memory); [examClock] the exam timer's clocks, [examStore] its storage, [examTick] how often it ticks;
+/// [uids] the saved Campus365 uid (default: none, so nothing is sent); [courseApi] course-service for the attempts
+/// queue, [syncClock] its clock.
 Future<void> pumpApp(
   WidgetTester tester, {
   Locale? locale = const Locale('en'),
@@ -50,6 +54,7 @@ Future<void> pumpApp(
   String? token = 'test-token',
   FakeCampus365Api? api,
   MemoryTokenStore? tokens,
+  MemoryTokenStore? uids,
   AppConfig config = testConfig,
   SpyPrivateData? privateData,
   MemoryTargetStore? target,
@@ -60,6 +65,8 @@ Future<void> pumpApp(
   ExamClock? examClock,
   ExamStore? examStore,
   Duration? examTick,
+  CourseApi? courseApi,
+  DateTime Function()? syncClock,
   bool settle = true,
 }) async {
   tester.platformDispatcher.textScaleFactorTestValue = textScale;
@@ -70,6 +77,7 @@ Future<void> pumpApp(
         if (locale != null) appLocaleProvider.overrideWith(() => FixedLocale(locale)),
         campus365ApiProvider.overrideWithValue(api ?? FakeCampus365Api()),
         tokenStoreProvider.overrideWithValue(tokens ?? MemoryTokenStore(token)),
+        uidStoreProvider.overrideWithValue(uids ?? MemoryTokenStore()),
         appConfigProvider.overrideWithValue(config),
         appDatabaseProvider.overrideWithValue(database ?? memoryDatabase()),
         if (privateData != null) privateDataProvider.overrideWithValue(privateData),
@@ -80,6 +88,8 @@ Future<void> pumpApp(
         if (examClock != null) examClockProvider.overrideWithValue(examClock),
         if (examStore != null) examStoreProvider.overrideWithValue(examStore),
         if (examTick != null) examTickProvider.overrideWithValue(examTick),
+        if (courseApi != null) courseApiProvider.overrideWithValue(courseApi),
+        if (syncClock != null) syncClockProvider.overrideWithValue(syncClock),
       ],
       child: const App(),
     ),
@@ -99,6 +109,7 @@ Future<void> pumpAppNoSettle(
         appLocaleProvider.overrideWith(() => FixedLocale(const Locale('en'))),
         campus365ApiProvider.overrideWithValue(api),
         tokenStoreProvider.overrideWithValue(tokens),
+        uidStoreProvider.overrideWithValue(MemoryTokenStore()),
         appConfigProvider.overrideWithValue(testConfig),
         appDatabaseProvider.overrideWithValue(memoryDatabase()),
         targetStoreProvider.overrideWithValue(MemoryTargetStore('DU-A-bn')),

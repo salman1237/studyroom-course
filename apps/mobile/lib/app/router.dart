@@ -9,6 +9,7 @@ import '../features/course_home/presentation/course_home_screen.dart';
 import '../features/exam/presentation/answer_sheet_screen.dart';
 import '../features/exam/presentation/exam_screen.dart';
 import '../features/exam/presentation/start_sheet_screen.dart';
+import '../features/result/presentation/result_screen.dart';
 import '../features/onboarding/data/target_controller.dart';
 import '../features/onboarding/presentation/target_screen.dart';
 import '../features/papers/presentation/papers_screen.dart';
@@ -50,7 +51,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.launch, builder: (context, state) => const LaunchScreen()),
       GoRoute(path: Routes.signIn, builder: (context, state) => const SignInScreen()),
       GoRoute(path: Routes.target, builder: (context, state) => const TargetScreen()),
-      // Above the tabs (no bottom bar): the start sheet, the running exam and its answer sheet.
+      // Above the tabs (no bottom bar): the start sheet, the running exam, its answer sheet and the result.
       GoRoute(
         path: '/papers/:noteCode/start', // Mobile_Guidelines §3; above the tabs, so it has no bottom bar
         builder: (context, state) => StartSheetScreen(noteCode: state.pathParameters['noteCode']!),
@@ -64,6 +65,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => AnswerSheetScreen(attemptId: state.pathParameters['attemptId']!),
           ),
         ],
+      ),
+      GoRoute(
+        path: '/result/:attemptId',
+        builder: (context, state) => ResultScreen(attemptId: state.pathParameters['attemptId']!),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) => AppShell(navigationShell: navigationShell),

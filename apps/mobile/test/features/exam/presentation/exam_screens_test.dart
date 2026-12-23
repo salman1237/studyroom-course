@@ -18,6 +18,7 @@ import 'package:studyroom_course/features/course_home/presentation/course_home_s
 import 'package:studyroom_course/features/exam/presentation/answer_sheet_screen.dart';
 import 'package:studyroom_course/features/exam/presentation/exam_screen.dart';
 import 'package:studyroom_course/features/exam/presentation/start_sheet_screen.dart';
+import 'package:studyroom_course/features/result/presentation/result_screen.dart';
 
 import '../../../helpers/app_harness.dart';
 import '../../../helpers/exam_fakes.dart';
@@ -584,7 +585,7 @@ void main() {
   });
 
   group('submitting', () {
-    testWidgets('the confirmation counts the blanks; Keep answering stays; Submit hands in and goes home', (
+    testWidgets('the confirmation counts the blanks; Keep answering stays; Submit hands in and shows the result', (
       tester,
     ) async {
       await pump(tester);
@@ -604,11 +605,15 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(dialogSubmit());
       await tester.pumpAndSettle();
-      expect(find.byType(CourseHomeScreen), findsOneWidget);
-      expect(find.text('Your answers were submitted.'), findsOneWidget);
+      expect(find.byType(ResultScreen), findsOneWidget);
+      expect(find.text("Time's up. Your answers were submitted."), findsNothing); // handed in by the student
       expect(await running(tester), isNull);
       final exam = await tester.runAsync(() => ExamStore(db).exam(id));
       expect(exam!.status, ExamStatus.submitted.name);
+      await reveal(tester, find.widgetWithText(FilledButton, 'Back to Course home'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Back to Course home'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CourseHomeScreen), findsOneWidget);
       expect(find.text('Continue your exam'), findsNothing);
     });
 
@@ -641,19 +646,19 @@ void main() {
       expect(find.text('৫টি প্রশ্নের উত্তর দেওয়া হয়নি।'), findsOneWidget);
     });
 
-    testWidgets('time up hands the answers in and goes home, saying so', (tester) async {
+    testWidgets('time up hands the answers in and shows the result, saying so', (tester) async {
       await pump(tester);
       await start(tester);
       await tapOption(tester, 'ক');
       clock.advance(const Duration(minutes: 45));
       await tester.pump(const Duration(seconds: 1));
       await tester.pumpAndSettle();
-      expect(find.byType(CourseHomeScreen), findsOneWidget);
+      expect(find.byType(ResultScreen), findsOneWidget);
       expect(find.text("Time's up. Your answers were submitted."), findsOneWidget);
       expect(await running(tester), isNull);
     });
 
-    testWidgets('time up while the answer sheet is open still goes home', (tester) async {
+    testWidgets('time up while the answer sheet is open still shows the result', (tester) async {
       await pump(tester);
       await start(tester);
       await tester.tap(find.byTooltip('Answer sheet'));
@@ -661,7 +666,7 @@ void main() {
       clock.advance(const Duration(minutes: 46));
       await tester.pump(const Duration(seconds: 1));
       await tester.pumpAndSettle();
-      expect(find.byType(CourseHomeScreen), findsOneWidget);
+      expect(find.byType(ResultScreen), findsOneWidget);
       expect(find.byType(AnswerSheetScreen), findsNothing);
       expect(find.text("Time's up. Your answers were submitted."), findsOneWidget);
     });
@@ -681,7 +686,7 @@ void main() {
         tester.binding.handleAppLifecycleStateChanged(state);
       }
       await tester.pumpAndSettle();
-      expect(find.byType(CourseHomeScreen), findsOneWidget);
+      expect(find.byType(ResultScreen), findsOneWidget);
       expect(find.text("Time's up. Your answers were submitted."), findsOneWidget);
     });
 
@@ -822,7 +827,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsNothing);
-      expect(find.byType(CourseHomeScreen), findsOneWidget);
+      expect(find.byType(ResultScreen), findsOneWidget);
       expect(find.text("Time's up. Your answers were submitted."), findsOneWidget);
       expect(await running(tester), isNull);
     });
@@ -848,7 +853,7 @@ void main() {
       expect(find.text('Continue your exam'), findsOneWidget);
     });
 
-    testWidgets('an exam handed in by its timer while the student is on Course home stops being offered', (
+    testWidgets('an exam handed in by its timer while the student is on Course home: said once, with its result', (
       tester,
     ) async {
       await pump(tester);
@@ -863,7 +868,16 @@ void main() {
       await tester.pumpAndSettle();
       expect(await running(tester), isNull);
       expect(find.text('Continue your exam'), findsNothing);
-      expect(find.text('Take your first mock'), findsOneWidget);
+      expect(find.text("Time's up. Your answers were submitted."), findsOneWidget);
+      await tester.tap(find.text('See your result'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ResultScreen), findsOneWidget);
+      await reveal(tester, find.widgetWithText(FilledButton, 'Back to Course home'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Back to Course home'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CourseHomeScreen), findsOneWidget);
+      expect(find.text("Time's up. Your answers were submitted."), findsNothing); // said once
+      expect(find.text('See your result'), findsNothing);
     });
   });
 

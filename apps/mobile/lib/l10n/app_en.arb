@@ -665,10 +665,6 @@
   "@examKeepAnswering": {
     "description": "Cancels submitting."
   },
-  "examSubmitted": "Your answers were submitted.",
-  "@examSubmitted": {
-    "description": "After submitting (the result screen comes with F039)."
-  },
   "examTimeUpSubmitted": "Time's up. Your answers were submitted.",
   "@examTimeUpSubmitted": {
     "description": "After the timer submitted the exam."
@@ -770,5 +766,191 @@
   "examTitle": "Mock exam",
   "@examTitle": {
     "description": "Exam screen: app bar title"
+  },
+  "resultTitle": "Result",
+  "@resultTitle": {
+    "description": "Result screen: app bar title"
+  },
+  "resultLoading": "Loading your result",
+  "@resultLoading": {
+    "description": "Result screen: spinner label"
+  },
+  "resultLoadFailed": "Your result couldn't be opened. Please try again.",
+  "@resultLoadFailed": {
+    "description": "Result screen: the stored result couldn't be read"
+  },
+  "resultNotFound": "This result isn't on this phone.",
+  "@resultNotFound": {
+    "description": "Result screen: no submitted exam with this id on the phone"
+  },
+  "resultMark": "Mark",
+  "@resultMark": {
+    "description": "Result screen: label above the mark"
+  },
+  "resultMarkValue": "Mark {mark}",
+  "@resultMarkValue": {
+    "description": "Result screen: screen-reader label of the mark",
+    "placeholders": {
+      "mark": {
+        "type": "String"
+      }
+    }
+  },
+  "resultPercentValue": "{percent}%",
+  "@resultPercentValue": {
+    "description": "Result screen: the percent, e.g. 68.6%",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "resultCounted": "{count, plural, one{{count} question counted} other{{count} questions counted}}",
+  "@resultCounted": {
+    "description": "Result screen: questions that count towards the mark (held ones don't)",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "resultRight": "Right",
+  "@resultRight": {
+    "description": "Result screen: count of right answers (with a check icon)"
+  },
+  "resultWrong": "Wrong",
+  "@resultWrong": {
+    "description": "Result screen: count of wrong answers (with a cross icon)"
+  },
+  "resultBlank": "Not answered",
+  "@resultBlank": {
+    "description": "Result screen: count of blank questions"
+  },
+  "resultHeld": "Under review, not scored",
+  "@resultHeld": {
+    "description": "Result screen: count of held questions"
+  },
+  "resultBonus": "Bonus",
+  "@resultBonus": {
+    "description": "Result screen: count of bonus questions (marks for everyone)"
+  },
+  "resultCountLabel": "{label}: {count}",
+  "@resultCountLabel": {
+    "description": "Result screen: screen-reader label of one count, e.g. 'Right: 66'",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "resultTimeTaken": "Time taken: {time}",
+  "@resultTimeTaken": {
+    "description": "Result screen: e.g. 'Time taken: 43:00'",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "resultFirstAttempt": "Your first attempt at this paper.",
+  "@resultFirstAttempt": {
+    "description": "Result screen: no earlier attempt of this paper"
+  },
+  "resultLastTime": "Last time: {mark} ({percent}%)",
+  "@resultLastTime": {
+    "description": "Result screen: the previous attempt of the same paper",
+    "placeholders": {
+      "mark": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "resultChange": "Change since last time: {change}",
+  "@resultChange": {
+    "description": "Result screen: e.g. 'Change since last time: +3.75'",
+    "placeholders": {
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "resultUpdatedPaper": "Updated paper: corrected since your last attempt",
+  "@resultUpdatedPaper": {
+    "description": "Result screen: the previous attempt used an older release of the paper"
+  },
+  "resultBySubject": "By subject",
+  "@resultBySubject": {
+    "description": "Result screen: heading of the per-subject list"
+  },
+  "resultSubjectLine": "Mark {mark} · {right} right, {wrong} wrong, {blank} not answered",
+  "@resultSubjectLine": {
+    "description": "Result screen: one subject's line",
+    "placeholders": {
+      "mark": {
+        "type": "String"
+      },
+      "right": {
+        "type": "String"
+      },
+      "wrong": {
+        "type": "String"
+      },
+      "blank": {
+        "type": "String"
+      }
+    }
+  },
+  "resultConfirmed": "Checked by the server.",
+  "@resultConfirmed": {
+    "description": "Result screen: course-service's result is shown"
+  },
+  "resultWaiting": "Not sent yet. It will be sent when you're online.",
+  "@resultWaiting": {
+    "description": "Result screen: the phone's result, the attempt still queued"
+  },
+  "resultDemo": "Demo: kept on this phone only.",
+  "@resultDemo": {
+    "description": "Result screen: a demo attempt (never sent)"
+  },
+  "resultNotMarked": "Your answers are saved. Your mark will appear once the server has checked them.",
+  "@resultNotMarked": {
+    "description": "Result screen: handed in without a result on the phone; course-service will mark it"
+  },
+  "resultNotMarkedDemo": "This paper couldn't be marked on this phone.",
+  "@resultNotMarkedDemo": {
+    "description": "Result screen: a demo attempt the phone couldn't mark"
+  },
+  "homeSeeResult": "See your result",
+  "@homeSeeResult": {
+    "description": "Course home: opens the result of an exam handed in by its timer"
+  },
+  "signOutUnsent": "{count, plural, one{{count} mock hasn't been sent yet and will be lost.} other{{count} mocks haven't been sent yet and will be lost.}}",
+  "@signOutUnsent": {
+    "description": "Sign-out dialog: queued attempts would be wiped",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "resultWaitingSignIn": "Not sent yet: the server didn't accept your sign-in. It will be tried again the next time you open the app.",
+  "@resultWaitingSignIn": {
+    "description": "Result screen: queued, course-service refused the token"
+  },
+  "resultRefused": "Not sent yet: the server didn't accept it. It will be tried again later.",
+  "@resultRefused": {
+    "description": "Result screen: queued, course-service refused the attempt (retried at the longest wait)"
+  },
+  "homeHandedInUnreadable": "Your exam was submitted: its paper couldn't be opened again on this phone.",
+  "@homeHandedInUnreadable": {
+    "description": "Course home: an exam handed in on reopen because its paper could not be read any more"
   }
 }

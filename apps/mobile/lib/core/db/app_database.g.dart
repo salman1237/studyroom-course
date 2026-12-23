@@ -772,6 +772,15 @@ class $ExamSessionsTable extends ExamSessions with TableInfo<$ExamSessionsTable,
     requiredDuringInsert: true,
     defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("demo" IN (0, 1))'),
   );
+  static const VerificationMeta _ownerUidMeta = const VerificationMeta('ownerUid');
+  @override
+  late final GeneratedColumn<String> ownerUid = GeneratedColumn<String>(
+    'owner_uid',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _startedAtMeta = const VerificationMeta('startedAt');
   @override
   late final GeneratedColumn<DateTime> startedAt = GeneratedColumn<DateTime>(
@@ -852,6 +861,7 @@ class $ExamSessionsTable extends ExamSessions with TableInfo<$ExamSessionsTable,
     release,
     mode,
     demo,
+    ownerUid,
     startedAt,
     endAt,
     seenMs,
@@ -899,6 +909,9 @@ class $ExamSessionsTable extends ExamSessions with TableInfo<$ExamSessionsTable,
       context.handle(_demoMeta, demo.isAcceptableOrUnknown(data['demo']!, _demoMeta));
     } else if (isInserting) {
       context.missing(_demoMeta);
+    }
+    if (data.containsKey('owner_uid')) {
+      context.handle(_ownerUidMeta, ownerUid.isAcceptableOrUnknown(data['owner_uid']!, _ownerUidMeta));
     }
     if (data.containsKey('started_at')) {
       context.handle(_startedAtMeta, startedAt.isAcceptableOrUnknown(data['started_at']!, _startedAtMeta));
@@ -949,6 +962,7 @@ class $ExamSessionsTable extends ExamSessions with TableInfo<$ExamSessionsTable,
       release: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}release'])!,
       mode: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}mode'])!,
       demo: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}demo'])!,
+      ownerUid: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}owner_uid']),
       startedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}started_at'])!,
       endAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}end_at'])!,
       seenMs: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}seen_ms'])!,
@@ -980,6 +994,11 @@ class StoredExam extends DataClass implements Insertable<StoredExam> {
 
   /// Started in a demo session: never sent to course-service.
   final bool demo;
+
+  /// The Campus365 uid of the student who started it (F039); null in demo, or when the uid wasn't known yet (an
+  /// install upgraded while offline: the next launch check claims it). Only the owner's token ever sends it, and a
+  /// sign-in by someone else removes it (D-037).
+  final String? ownerUid;
   final DateTime startedAt;
 
   /// Saved before question 1 and never changed.
@@ -1005,6 +1024,7 @@ class StoredExam extends DataClass implements Insertable<StoredExam> {
     required this.release,
     required this.mode,
     required this.demo,
+    this.ownerUid,
     required this.startedAt,
     required this.endAt,
     required this.seenMs,
@@ -1023,6 +1043,9 @@ class StoredExam extends DataClass implements Insertable<StoredExam> {
     map['release'] = Variable<String>(release);
     map['mode'] = Variable<String>(mode);
     map['demo'] = Variable<bool>(demo);
+    if (!nullToAbsent || ownerUid != null) {
+      map['owner_uid'] = Variable<String>(ownerUid);
+    }
     map['started_at'] = Variable<DateTime>(startedAt);
     map['end_at'] = Variable<DateTime>(endAt);
     map['seen_ms'] = Variable<int>(seenMs);
@@ -1048,6 +1071,7 @@ class StoredExam extends DataClass implements Insertable<StoredExam> {
       release: Value(release),
       mode: Value(mode),
       demo: Value(demo),
+      ownerUid: ownerUid == null && nullToAbsent ? const Value.absent() : Value(ownerUid),
       startedAt: Value(startedAt),
       endAt: Value(endAt),
       seenMs: Value(seenMs),
@@ -1068,6 +1092,7 @@ class StoredExam extends DataClass implements Insertable<StoredExam> {
       release: serializer.fromJson<String>(json['release']),
       mode: serializer.fromJson<String>(json['mode']),
       demo: serializer.fromJson<bool>(json['demo']),
+      ownerUid: serializer.fromJson<String?>(json['ownerUid']),
       startedAt: serializer.fromJson<DateTime>(json['startedAt']),
       endAt: serializer.fromJson<DateTime>(json['endAt']),
       seenMs: serializer.fromJson<int>(json['seenMs']),
@@ -1088,6 +1113,7 @@ class StoredExam extends DataClass implements Insertable<StoredExam> {
       'release': serializer.toJson<String>(release),
       'mode': serializer.toJson<String>(mode),
       'demo': serializer.toJson<bool>(demo),
+      'ownerUid': serializer.toJson<String?>(ownerUid),
       'startedAt': serializer.toJson<DateTime>(startedAt),
       'endAt': serializer.toJson<DateTime>(endAt),
       'seenMs': serializer.toJson<int>(seenMs),
@@ -1106,6 +1132,7 @@ class StoredExam extends DataClass implements Insertable<StoredExam> {
     String? release,
     String? mode,
     bool? demo,
+    Value<String?> ownerUid = const Value.absent(),
     DateTime? startedAt,
     DateTime? endAt,
     int? seenMs,
@@ -1121,6 +1148,7 @@ class StoredExam extends DataClass implements Insertable<StoredExam> {
     release: release ?? this.release,
     mode: mode ?? this.mode,
     demo: demo ?? this.demo,
+    ownerUid: ownerUid.present ? ownerUid.value : this.ownerUid,
     startedAt: startedAt ?? this.startedAt,
     endAt: endAt ?? this.endAt,
     seenMs: seenMs ?? this.seenMs,
@@ -1138,6 +1166,7 @@ class StoredExam extends DataClass implements Insertable<StoredExam> {
       release: data.release.present ? data.release.value : this.release,
       mode: data.mode.present ? data.mode.value : this.mode,
       demo: data.demo.present ? data.demo.value : this.demo,
+      ownerUid: data.ownerUid.present ? data.ownerUid.value : this.ownerUid,
       startedAt: data.startedAt.present ? data.startedAt.value : this.startedAt,
       endAt: data.endAt.present ? data.endAt.value : this.endAt,
       seenMs: data.seenMs.present ? data.seenMs.value : this.seenMs,
@@ -1158,6 +1187,7 @@ class StoredExam extends DataClass implements Insertable<StoredExam> {
           ..write('release: $release, ')
           ..write('mode: $mode, ')
           ..write('demo: $demo, ')
+          ..write('ownerUid: $ownerUid, ')
           ..write('startedAt: $startedAt, ')
           ..write('endAt: $endAt, ')
           ..write('seenMs: $seenMs, ')
@@ -1178,6 +1208,7 @@ class StoredExam extends DataClass implements Insertable<StoredExam> {
     release,
     mode,
     demo,
+    ownerUid,
     startedAt,
     endAt,
     seenMs,
@@ -1197,6 +1228,7 @@ class StoredExam extends DataClass implements Insertable<StoredExam> {
           other.release == this.release &&
           other.mode == this.mode &&
           other.demo == this.demo &&
+          other.ownerUid == this.ownerUid &&
           other.startedAt == this.startedAt &&
           other.endAt == this.endAt &&
           other.seenMs == this.seenMs &&
@@ -1214,6 +1246,7 @@ class ExamSessionsCompanion extends UpdateCompanion<StoredExam> {
   final Value<String> release;
   final Value<String> mode;
   final Value<bool> demo;
+  final Value<String?> ownerUid;
   final Value<DateTime> startedAt;
   final Value<DateTime> endAt;
   final Value<int> seenMs;
@@ -1230,6 +1263,7 @@ class ExamSessionsCompanion extends UpdateCompanion<StoredExam> {
     this.release = const Value.absent(),
     this.mode = const Value.absent(),
     this.demo = const Value.absent(),
+    this.ownerUid = const Value.absent(),
     this.startedAt = const Value.absent(),
     this.endAt = const Value.absent(),
     this.seenMs = const Value.absent(),
@@ -1247,6 +1281,7 @@ class ExamSessionsCompanion extends UpdateCompanion<StoredExam> {
     required String release,
     required String mode,
     required bool demo,
+    this.ownerUid = const Value.absent(),
     required DateTime startedAt,
     required DateTime endAt,
     required int seenMs,
@@ -1274,6 +1309,7 @@ class ExamSessionsCompanion extends UpdateCompanion<StoredExam> {
     Expression<String>? release,
     Expression<String>? mode,
     Expression<bool>? demo,
+    Expression<String>? ownerUid,
     Expression<DateTime>? startedAt,
     Expression<DateTime>? endAt,
     Expression<int>? seenMs,
@@ -1291,6 +1327,7 @@ class ExamSessionsCompanion extends UpdateCompanion<StoredExam> {
       if (release != null) 'release': release,
       if (mode != null) 'mode': mode,
       if (demo != null) 'demo': demo,
+      if (ownerUid != null) 'owner_uid': ownerUid,
       if (startedAt != null) 'started_at': startedAt,
       if (endAt != null) 'end_at': endAt,
       if (seenMs != null) 'seen_ms': seenMs,
@@ -1310,6 +1347,7 @@ class ExamSessionsCompanion extends UpdateCompanion<StoredExam> {
     Value<String>? release,
     Value<String>? mode,
     Value<bool>? demo,
+    Value<String?>? ownerUid,
     Value<DateTime>? startedAt,
     Value<DateTime>? endAt,
     Value<int>? seenMs,
@@ -1327,6 +1365,7 @@ class ExamSessionsCompanion extends UpdateCompanion<StoredExam> {
       release: release ?? this.release,
       mode: mode ?? this.mode,
       demo: demo ?? this.demo,
+      ownerUid: ownerUid ?? this.ownerUid,
       startedAt: startedAt ?? this.startedAt,
       endAt: endAt ?? this.endAt,
       seenMs: seenMs ?? this.seenMs,
@@ -1359,6 +1398,9 @@ class ExamSessionsCompanion extends UpdateCompanion<StoredExam> {
     }
     if (demo.present) {
       map['demo'] = Variable<bool>(demo.value);
+    }
+    if (ownerUid.present) {
+      map['owner_uid'] = Variable<String>(ownerUid.value);
     }
     if (startedAt.present) {
       map['started_at'] = Variable<DateTime>(startedAt.value);
@@ -1399,6 +1441,7 @@ class ExamSessionsCompanion extends UpdateCompanion<StoredExam> {
           ..write('release: $release, ')
           ..write('mode: $mode, ')
           ..write('demo: $demo, ')
+          ..write('ownerUid: $ownerUid, ')
           ..write('startedAt: $startedAt, ')
           ..write('endAt: $endAt, ')
           ..write('seenMs: $seenMs, ')
@@ -1959,6 +2002,393 @@ class AttemptResultsCompanion extends UpdateCompanion<StoredResult> {
   }
 }
 
+class $SyncQueueTable extends SyncQueue with TableInfo<$SyncQueueTable, QueuedAttempt> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SyncQueueTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _attemptIdMeta = const VerificationMeta('attemptId');
+  @override
+  late final GeneratedColumn<String> attemptId = GeneratedColumn<String>(
+    'attempt_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'UNIQUE REFERENCES exam_sessions (attempt_id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _payloadMeta = const VerificationMeta('payload');
+  @override
+  late final GeneratedColumn<String> payload = GeneratedColumn<String>(
+    'payload',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _triesMeta = const VerificationMeta('tries');
+  @override
+  late final GeneratedColumn<int> tries = GeneratedColumn<int>(
+    'tries',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nextTryAtMeta = const VerificationMeta('nextTryAt');
+  @override
+  late final GeneratedColumn<DateTime> nextTryAt = GeneratedColumn<DateTime>(
+    'next_try_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lastErrorCodeMeta = const VerificationMeta('lastErrorCode');
+  @override
+  late final GeneratedColumn<String> lastErrorCode = GeneratedColumn<String>(
+    'last_error_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, kind, attemptId, payload, tries, nextTryAt, lastErrorCode];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sync_queue';
+  @override
+  VerificationContext validateIntegrity(Insertable<QueuedAttempt> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('kind')) {
+      context.handle(_kindMeta, kind.isAcceptableOrUnknown(data['kind']!, _kindMeta));
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('attempt_id')) {
+      context.handle(_attemptIdMeta, attemptId.isAcceptableOrUnknown(data['attempt_id']!, _attemptIdMeta));
+    } else if (isInserting) {
+      context.missing(_attemptIdMeta);
+    }
+    if (data.containsKey('payload')) {
+      context.handle(_payloadMeta, payload.isAcceptableOrUnknown(data['payload']!, _payloadMeta));
+    } else if (isInserting) {
+      context.missing(_payloadMeta);
+    }
+    if (data.containsKey('tries')) {
+      context.handle(_triesMeta, tries.isAcceptableOrUnknown(data['tries']!, _triesMeta));
+    } else if (isInserting) {
+      context.missing(_triesMeta);
+    }
+    if (data.containsKey('next_try_at')) {
+      context.handle(_nextTryAtMeta, nextTryAt.isAcceptableOrUnknown(data['next_try_at']!, _nextTryAtMeta));
+    } else if (isInserting) {
+      context.missing(_nextTryAtMeta);
+    }
+    if (data.containsKey('last_error_code')) {
+      context.handle(
+        _lastErrorCodeMeta,
+        lastErrorCode.isAcceptableOrUnknown(data['last_error_code']!, _lastErrorCodeMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  QueuedAttempt map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return QueuedAttempt(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      kind: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}kind'])!,
+      attemptId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}attempt_id'])!,
+      payload: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}payload'])!,
+      tries: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}tries'])!,
+      nextTryAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}next_try_at'])!,
+      lastErrorCode: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}last_error_code']),
+    );
+  }
+
+  @override
+  $SyncQueueTable createAlias(String alias) {
+    return $SyncQueueTable(attachedDatabase, alias);
+  }
+}
+
+class QueuedAttempt extends DataClass implements Insertable<QueuedAttempt> {
+  final int id;
+
+  /// `attempt`.
+  final String kind;
+  final String attemptId;
+  final String payload;
+  final int tries;
+  final DateTime nextTryAt;
+
+  /// The last failure as a code (`unavailable`, `http_422`, …): never a body or a token (Rule B2).
+  final String? lastErrorCode;
+  const QueuedAttempt({
+    required this.id,
+    required this.kind,
+    required this.attemptId,
+    required this.payload,
+    required this.tries,
+    required this.nextTryAt,
+    this.lastErrorCode,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['kind'] = Variable<String>(kind);
+    map['attempt_id'] = Variable<String>(attemptId);
+    map['payload'] = Variable<String>(payload);
+    map['tries'] = Variable<int>(tries);
+    map['next_try_at'] = Variable<DateTime>(nextTryAt);
+    if (!nullToAbsent || lastErrorCode != null) {
+      map['last_error_code'] = Variable<String>(lastErrorCode);
+    }
+    return map;
+  }
+
+  SyncQueueCompanion toCompanion(bool nullToAbsent) {
+    return SyncQueueCompanion(
+      id: Value(id),
+      kind: Value(kind),
+      attemptId: Value(attemptId),
+      payload: Value(payload),
+      tries: Value(tries),
+      nextTryAt: Value(nextTryAt),
+      lastErrorCode: lastErrorCode == null && nullToAbsent ? const Value.absent() : Value(lastErrorCode),
+    );
+  }
+
+  factory QueuedAttempt.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return QueuedAttempt(
+      id: serializer.fromJson<int>(json['id']),
+      kind: serializer.fromJson<String>(json['kind']),
+      attemptId: serializer.fromJson<String>(json['attemptId']),
+      payload: serializer.fromJson<String>(json['payload']),
+      tries: serializer.fromJson<int>(json['tries']),
+      nextTryAt: serializer.fromJson<DateTime>(json['nextTryAt']),
+      lastErrorCode: serializer.fromJson<String?>(json['lastErrorCode']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'kind': serializer.toJson<String>(kind),
+      'attemptId': serializer.toJson<String>(attemptId),
+      'payload': serializer.toJson<String>(payload),
+      'tries': serializer.toJson<int>(tries),
+      'nextTryAt': serializer.toJson<DateTime>(nextTryAt),
+      'lastErrorCode': serializer.toJson<String?>(lastErrorCode),
+    };
+  }
+
+  QueuedAttempt copyWith({
+    int? id,
+    String? kind,
+    String? attemptId,
+    String? payload,
+    int? tries,
+    DateTime? nextTryAt,
+    Value<String?> lastErrorCode = const Value.absent(),
+  }) => QueuedAttempt(
+    id: id ?? this.id,
+    kind: kind ?? this.kind,
+    attemptId: attemptId ?? this.attemptId,
+    payload: payload ?? this.payload,
+    tries: tries ?? this.tries,
+    nextTryAt: nextTryAt ?? this.nextTryAt,
+    lastErrorCode: lastErrorCode.present ? lastErrorCode.value : this.lastErrorCode,
+  );
+  QueuedAttempt copyWithCompanion(SyncQueueCompanion data) {
+    return QueuedAttempt(
+      id: data.id.present ? data.id.value : this.id,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      attemptId: data.attemptId.present ? data.attemptId.value : this.attemptId,
+      payload: data.payload.present ? data.payload.value : this.payload,
+      tries: data.tries.present ? data.tries.value : this.tries,
+      nextTryAt: data.nextTryAt.present ? data.nextTryAt.value : this.nextTryAt,
+      lastErrorCode: data.lastErrorCode.present ? data.lastErrorCode.value : this.lastErrorCode,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QueuedAttempt(')
+          ..write('id: $id, ')
+          ..write('kind: $kind, ')
+          ..write('attemptId: $attemptId, ')
+          ..write('payload: $payload, ')
+          ..write('tries: $tries, ')
+          ..write('nextTryAt: $nextTryAt, ')
+          ..write('lastErrorCode: $lastErrorCode')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, kind, attemptId, payload, tries, nextTryAt, lastErrorCode);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is QueuedAttempt &&
+          other.id == this.id &&
+          other.kind == this.kind &&
+          other.attemptId == this.attemptId &&
+          other.payload == this.payload &&
+          other.tries == this.tries &&
+          other.nextTryAt == this.nextTryAt &&
+          other.lastErrorCode == this.lastErrorCode);
+}
+
+class SyncQueueCompanion extends UpdateCompanion<QueuedAttempt> {
+  final Value<int> id;
+  final Value<String> kind;
+  final Value<String> attemptId;
+  final Value<String> payload;
+  final Value<int> tries;
+  final Value<DateTime> nextTryAt;
+  final Value<String?> lastErrorCode;
+  const SyncQueueCompanion({
+    this.id = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.attemptId = const Value.absent(),
+    this.payload = const Value.absent(),
+    this.tries = const Value.absent(),
+    this.nextTryAt = const Value.absent(),
+    this.lastErrorCode = const Value.absent(),
+  });
+  SyncQueueCompanion.insert({
+    this.id = const Value.absent(),
+    required String kind,
+    required String attemptId,
+    required String payload,
+    required int tries,
+    required DateTime nextTryAt,
+    this.lastErrorCode = const Value.absent(),
+  }) : kind = Value(kind),
+       attemptId = Value(attemptId),
+       payload = Value(payload),
+       tries = Value(tries),
+       nextTryAt = Value(nextTryAt);
+  static Insertable<QueuedAttempt> custom({
+    Expression<int>? id,
+    Expression<String>? kind,
+    Expression<String>? attemptId,
+    Expression<String>? payload,
+    Expression<int>? tries,
+    Expression<DateTime>? nextTryAt,
+    Expression<String>? lastErrorCode,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (kind != null) 'kind': kind,
+      if (attemptId != null) 'attempt_id': attemptId,
+      if (payload != null) 'payload': payload,
+      if (tries != null) 'tries': tries,
+      if (nextTryAt != null) 'next_try_at': nextTryAt,
+      if (lastErrorCode != null) 'last_error_code': lastErrorCode,
+    });
+  }
+
+  SyncQueueCompanion copyWith({
+    Value<int>? id,
+    Value<String>? kind,
+    Value<String>? attemptId,
+    Value<String>? payload,
+    Value<int>? tries,
+    Value<DateTime>? nextTryAt,
+    Value<String?>? lastErrorCode,
+  }) {
+    return SyncQueueCompanion(
+      id: id ?? this.id,
+      kind: kind ?? this.kind,
+      attemptId: attemptId ?? this.attemptId,
+      payload: payload ?? this.payload,
+      tries: tries ?? this.tries,
+      nextTryAt: nextTryAt ?? this.nextTryAt,
+      lastErrorCode: lastErrorCode ?? this.lastErrorCode,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (attemptId.present) {
+      map['attempt_id'] = Variable<String>(attemptId.value);
+    }
+    if (payload.present) {
+      map['payload'] = Variable<String>(payload.value);
+    }
+    if (tries.present) {
+      map['tries'] = Variable<int>(tries.value);
+    }
+    if (nextTryAt.present) {
+      map['next_try_at'] = Variable<DateTime>(nextTryAt.value);
+    }
+    if (lastErrorCode.present) {
+      map['last_error_code'] = Variable<String>(lastErrorCode.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncQueueCompanion(')
+          ..write('id: $id, ')
+          ..write('kind: $kind, ')
+          ..write('attemptId: $attemptId, ')
+          ..write('payload: $payload, ')
+          ..write('tries: $tries, ')
+          ..write('nextTryAt: $nextTryAt, ')
+          ..write('lastErrorCode: $lastErrorCode')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -1968,6 +2398,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ExamSessionsTable examSessions = $ExamSessionsTable(this);
   late final $ExamAnswersTable examAnswers = $ExamAnswersTable(this);
   late final $AttemptResultsTable attemptResults = $AttemptResultsTable(this);
+  late final $SyncQueueTable syncQueue = $SyncQueueTable(this);
   late final Index oneRunningExam = Index(
     'one_running_exam',
     'CREATE UNIQUE INDEX one_running_exam ON exam_sessions (status) WHERE status = \'running\'',
@@ -1982,6 +2413,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     examSessions,
     examAnswers,
     attemptResults,
+    syncQueue,
     oneRunningExam,
   ];
   @override
@@ -1993,6 +2425,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     WritePropagation(
       on: TableUpdateQuery.onTableName('exam_sessions', limitUpdateKind: UpdateKind.delete),
       result: [TableUpdate('attempt_results', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName('exam_sessions', limitUpdateKind: UpdateKind.delete),
+      result: [TableUpdate('sync_queue', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -2406,6 +2842,7 @@ typedef $$ExamSessionsTableCreateCompanionBuilder = ExamSessionsCompanion Functi
   required String release,
   required String mode,
   required bool demo,
+  Value<String?> ownerUid,
   required DateTime startedAt,
   required DateTime endAt,
   required int seenMs,
@@ -2423,6 +2860,7 @@ typedef $$ExamSessionsTableUpdateCompanionBuilder = ExamSessionsCompanion Functi
   Value<String> release,
   Value<String> mode,
   Value<bool> demo,
+  Value<String?> ownerUid,
   Value<DateTime> startedAt,
   Value<DateTime> endAt,
   Value<int> seenMs,
@@ -2465,6 +2903,19 @@ final class $$ExamSessionsTableReferences extends BaseReferences<_$AppDatabase, 
     final cache = $_typedResult.readTableOrNull(_attemptResultsRefsTable($_db));
     return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
   }
+
+  static MultiTypedResultKey<$SyncQueueTable, List<QueuedAttempt>> _syncQueueRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(db.syncQueue, aliasName: 'exam_sessions__attempt_id__sync_queue__attempt_id');
+
+  $$SyncQueueTableProcessedTableManager get syncQueueRefs {
+    final manager = $$SyncQueueTableTableManager(
+      $_db,
+      $_db.syncQueue,
+    ).filter((f) => f.attemptId.attemptId.sqlEquals($_itemColumn<String>('attempt_id')!));
+
+    final cache = $_typedResult.readTableOrNull(_syncQueueRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
 }
 
 class $$ExamSessionsTableFilterComposer extends Composer<_$AppDatabase, $ExamSessionsTable> {
@@ -2490,6 +2941,9 @@ class $$ExamSessionsTableFilterComposer extends Composer<_$AppDatabase, $ExamSes
   ColumnFilters<String> get mode => $composableBuilder(column: $table.mode, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<bool> get demo => $composableBuilder(column: $table.demo, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get ownerUid =>
+      $composableBuilder(column: $table.ownerUid, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<DateTime> get startedAt =>
       $composableBuilder(column: $table.startedAt, builder: (column) => ColumnFilters(column));
@@ -2550,6 +3004,24 @@ class $$ExamSessionsTableFilterComposer extends Composer<_$AppDatabase, $ExamSes
     );
     return f(composer);
   }
+
+  Expression<bool> syncQueueRefs(Expression<bool> Function($$SyncQueueTableFilterComposer f) f) {
+    final $$SyncQueueTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.attemptId,
+      referencedTable: $db.syncQueue,
+      getReferencedColumn: (t) => t.attemptId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$SyncQueueTableFilterComposer(
+            $db: $db,
+            $table: $db.syncQueue,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$ExamSessionsTableOrderingComposer extends Composer<_$AppDatabase, $ExamSessionsTable> {
@@ -2577,6 +3049,9 @@ class $$ExamSessionsTableOrderingComposer extends Composer<_$AppDatabase, $ExamS
 
   ColumnOrderings<bool> get demo =>
       $composableBuilder(column: $table.demo, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get ownerUid =>
+      $composableBuilder(column: $table.ownerUid, builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<DateTime> get startedAt =>
       $composableBuilder(column: $table.startedAt, builder: (column) => ColumnOrderings(column));
@@ -2622,6 +3097,8 @@ class $$ExamSessionsTableAnnotationComposer extends Composer<_$AppDatabase, $Exa
   GeneratedColumn<String> get mode => $composableBuilder(column: $table.mode, builder: (column) => column);
 
   GeneratedColumn<bool> get demo => $composableBuilder(column: $table.demo, builder: (column) => column);
+
+  GeneratedColumn<String> get ownerUid => $composableBuilder(column: $table.ownerUid, builder: (column) => column);
 
   GeneratedColumn<DateTime> get startedAt => $composableBuilder(column: $table.startedAt, builder: (column) => column);
 
@@ -2677,6 +3154,24 @@ class $$ExamSessionsTableAnnotationComposer extends Composer<_$AppDatabase, $Exa
     );
     return f(composer);
   }
+
+  Expression<T> syncQueueRefs<T extends Object>(Expression<T> Function($$SyncQueueTableAnnotationComposer a) f) {
+    final $$SyncQueueTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.attemptId,
+      referencedTable: $db.syncQueue,
+      getReferencedColumn: (t) => t.attemptId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$SyncQueueTableAnnotationComposer(
+            $db: $db,
+            $table: $db.syncQueue,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$ExamSessionsTableTableManager
@@ -2692,7 +3187,7 @@ class $$ExamSessionsTableTableManager
           $$ExamSessionsTableUpdateCompanionBuilder,
           (StoredExam, $$ExamSessionsTableReferences),
           StoredExam,
-          PrefetchHooks Function({bool examAnswersRefs, bool attemptResultsRefs})
+          PrefetchHooks Function({bool examAnswersRefs, bool attemptResultsRefs, bool syncQueueRefs})
         > {
   $$ExamSessionsTableTableManager(_$AppDatabase db, $ExamSessionsTable table)
     : super(
@@ -2710,6 +3205,7 @@ class $$ExamSessionsTableTableManager
                 Value<String> release = const Value.absent(),
                 Value<String> mode = const Value.absent(),
                 Value<bool> demo = const Value.absent(),
+                Value<String?> ownerUid = const Value.absent(),
                 Value<DateTime> startedAt = const Value.absent(),
                 Value<DateTime> endAt = const Value.absent(),
                 Value<int> seenMs = const Value.absent(),
@@ -2726,6 +3222,7 @@ class $$ExamSessionsTableTableManager
                 release: release,
                 mode: mode,
                 demo: demo,
+                ownerUid: ownerUid,
                 startedAt: startedAt,
                 endAt: endAt,
                 seenMs: seenMs,
@@ -2744,6 +3241,7 @@ class $$ExamSessionsTableTableManager
                 required String release,
                 required String mode,
                 required bool demo,
+                Value<String?> ownerUid = const Value.absent(),
                 required DateTime startedAt,
                 required DateTime endAt,
                 required int seenMs,
@@ -2760,6 +3258,7 @@ class $$ExamSessionsTableTableManager
                 release: release,
                 mode: mode,
                 demo: demo,
+                ownerUid: ownerUid,
                 startedAt: startedAt,
                 endAt: endAt,
                 seenMs: seenMs,
@@ -2776,10 +3275,14 @@ class $$ExamSessionsTableTableManager
                     (e.readTable<$ExamSessionsTable, StoredExam>(table), $$ExamSessionsTableReferences(db, table, e)),
               )
               .toList(),
-          prefetchHooksCallback: ({examAnswersRefs = false, attemptResultsRefs = false}) {
+          prefetchHooksCallback: ({examAnswersRefs = false, attemptResultsRefs = false, syncQueueRefs = false}) {
             return PrefetchHooks(
               db: db,
-              explicitlyWatchedTables: [if (examAnswersRefs) db.examAnswers, if (attemptResultsRefs) db.attemptResults],
+              explicitlyWatchedTables: [
+                if (examAnswersRefs) db.examAnswers,
+                if (attemptResultsRefs) db.attemptResults,
+                if (syncQueueRefs) db.syncQueue,
+              ],
               addJoins: null,
               getPrefetchedDataCallback: (items) async {
                 return [
@@ -2806,6 +3309,15 @@ class $$ExamSessionsTableTableManager
                       referencedColumn: 'attempt_id',
                       typedResults: items,
                     ),
+                  if (syncQueueRefs)
+                    await $_getPrefetchedDataByColumns<StoredExam, $ExamSessionsTable, QueuedAttempt, $SyncQueueTable>(
+                      currentTable: table,
+                      referencedTable: $$ExamSessionsTableReferences._syncQueueRefsTable(db),
+                      managerFromTypedResult: (p0) => $$ExamSessionsTableReferences(db, table, p0).syncQueueRefs,
+                      currentColumn: 'attempt_id',
+                      referencedColumn: 'attempt_id',
+                      typedResults: items,
+                    ),
                 ];
               },
             );
@@ -2826,7 +3338,7 @@ typedef $$ExamSessionsTableProcessedTableManager =
       $$ExamSessionsTableUpdateCompanionBuilder,
       (StoredExam, $$ExamSessionsTableReferences),
       StoredExam,
-      PrefetchHooks Function({bool examAnswersRefs, bool attemptResultsRefs})
+      PrefetchHooks Function({bool examAnswersRefs, bool attemptResultsRefs, bool syncQueueRefs})
     >;
 typedef $$ExamAnswersTableCreateCompanionBuilder = ExamAnswersCompanion Function({
   required String attemptId,
@@ -3324,6 +3836,288 @@ typedef $$AttemptResultsTableProcessedTableManager =
       StoredResult,
       PrefetchHooks Function({bool attemptId})
     >;
+typedef $$SyncQueueTableCreateCompanionBuilder = SyncQueueCompanion Function({
+  Value<int> id,
+  required String kind,
+  required String attemptId,
+  required String payload,
+  required int tries,
+  required DateTime nextTryAt,
+  Value<String?> lastErrorCode,
+});
+typedef $$SyncQueueTableUpdateCompanionBuilder = SyncQueueCompanion Function({
+  Value<int> id,
+  Value<String> kind,
+  Value<String> attemptId,
+  Value<String> payload,
+  Value<int> tries,
+  Value<DateTime> nextTryAt,
+  Value<String?> lastErrorCode,
+});
+
+final class $$SyncQueueTableReferences extends BaseReferences<_$AppDatabase, $SyncQueueTable, QueuedAttempt> {
+  $$SyncQueueTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $ExamSessionsTable _attemptIdTable(_$AppDatabase db) =>
+      db.examSessions.createAlias('sync_queue__attempt_id__exam_sessions__attempt_id');
+
+  $$ExamSessionsTableProcessedTableManager get attemptId {
+    final $_column = $_itemColumn<String>('attempt_id')!;
+
+    final manager = $$ExamSessionsTableTableManager(
+      $_db,
+      $_db.examSessions,
+    ).filter((f) => f.attemptId.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_attemptIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$SyncQueueTableFilterComposer extends Composer<_$AppDatabase, $SyncQueueTable> {
+  $$SyncQueueTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get kind => $composableBuilder(column: $table.kind, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get payload =>
+      $composableBuilder(column: $table.payload, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get tries => $composableBuilder(column: $table.tries, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get nextTryAt =>
+      $composableBuilder(column: $table.nextTryAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get lastErrorCode =>
+      $composableBuilder(column: $table.lastErrorCode, builder: (column) => ColumnFilters(column));
+
+  $$ExamSessionsTableFilterComposer get attemptId {
+    final $$ExamSessionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.attemptId,
+      referencedTable: $db.examSessions,
+      getReferencedColumn: (t) => t.attemptId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$ExamSessionsTableFilterComposer(
+            $db: $db,
+            $table: $db.examSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SyncQueueTableOrderingComposer extends Composer<_$AppDatabase, $SyncQueueTable> {
+  $$SyncQueueTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get payload =>
+      $composableBuilder(column: $table.payload, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get tries =>
+      $composableBuilder(column: $table.tries, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get nextTryAt =>
+      $composableBuilder(column: $table.nextTryAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get lastErrorCode =>
+      $composableBuilder(column: $table.lastErrorCode, builder: (column) => ColumnOrderings(column));
+
+  $$ExamSessionsTableOrderingComposer get attemptId {
+    final $$ExamSessionsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.attemptId,
+      referencedTable: $db.examSessions,
+      getReferencedColumn: (t) => t.attemptId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$ExamSessionsTableOrderingComposer(
+            $db: $db,
+            $table: $db.examSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SyncQueueTableAnnotationComposer extends Composer<_$AppDatabase, $SyncQueueTable> {
+  $$SyncQueueTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get kind => $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get payload => $composableBuilder(column: $table.payload, builder: (column) => column);
+
+  GeneratedColumn<int> get tries => $composableBuilder(column: $table.tries, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get nextTryAt => $composableBuilder(column: $table.nextTryAt, builder: (column) => column);
+
+  GeneratedColumn<String> get lastErrorCode =>
+      $composableBuilder(column: $table.lastErrorCode, builder: (column) => column);
+
+  $$ExamSessionsTableAnnotationComposer get attemptId {
+    final $$ExamSessionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.attemptId,
+      referencedTable: $db.examSessions,
+      getReferencedColumn: (t) => t.attemptId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$ExamSessionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.examSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SyncQueueTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SyncQueueTable,
+          QueuedAttempt,
+          $$SyncQueueTableFilterComposer,
+          $$SyncQueueTableOrderingComposer,
+          $$SyncQueueTableAnnotationComposer,
+          $$SyncQueueTableCreateCompanionBuilder,
+          $$SyncQueueTableUpdateCompanionBuilder,
+          (QueuedAttempt, $$SyncQueueTableReferences),
+          QueuedAttempt,
+          PrefetchHooks Function({bool attemptId})
+        > {
+  $$SyncQueueTableTableManager(_$AppDatabase db, $SyncQueueTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$SyncQueueTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$SyncQueueTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$SyncQueueTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String> attemptId = const Value.absent(),
+                Value<String> payload = const Value.absent(),
+                Value<int> tries = const Value.absent(),
+                Value<DateTime> nextTryAt = const Value.absent(),
+                Value<String?> lastErrorCode = const Value.absent(),
+              }) => SyncQueueCompanion(
+                id: id,
+                kind: kind,
+                attemptId: attemptId,
+                payload: payload,
+                tries: tries,
+                nextTryAt: nextTryAt,
+                lastErrorCode: lastErrorCode,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String kind,
+                required String attemptId,
+                required String payload,
+                required int tries,
+                required DateTime nextTryAt,
+                Value<String?> lastErrorCode = const Value.absent(),
+              }) => SyncQueueCompanion.insert(
+                id: id,
+                kind: kind,
+                attemptId: attemptId,
+                payload: payload,
+                tries: tries,
+                nextTryAt: nextTryAt,
+                lastErrorCode: lastErrorCode,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (e.readTable<$SyncQueueTable, QueuedAttempt>(table), $$SyncQueueTableReferences(db, table, e)),
+              )
+              .toList(),
+          prefetchHooksCallback: ({attemptId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (attemptId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.attemptId,
+                        referencedTable: $$SyncQueueTableReferences._attemptIdTable(db),
+                        referencedColumn: $$SyncQueueTableReferences._attemptIdTable(db).attemptId,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$SyncQueueTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SyncQueueTable,
+      QueuedAttempt,
+      $$SyncQueueTableFilterComposer,
+      $$SyncQueueTableOrderingComposer,
+      $$SyncQueueTableAnnotationComposer,
+      $$SyncQueueTableCreateCompanionBuilder,
+      $$SyncQueueTableUpdateCompanionBuilder,
+      (QueuedAttempt, $$SyncQueueTableReferences),
+      QueuedAttempt,
+      PrefetchHooks Function({bool attemptId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -3334,4 +4128,5 @@ class $AppDatabaseManager {
   $$ExamSessionsTableTableManager get examSessions => $$ExamSessionsTableTableManager(_db, _db.examSessions);
   $$ExamAnswersTableTableManager get examAnswers => $$ExamAnswersTableTableManager(_db, _db.examAnswers);
   $$AttemptResultsTableTableManager get attemptResults => $$AttemptResultsTableTableManager(_db, _db.attemptResults);
+  $$SyncQueueTableTableManager get syncQueue => $$SyncQueueTableTableManager(_db, _db.syncQueue);
 }

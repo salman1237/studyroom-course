@@ -1,6 +1,7 @@
 import 'package:studyroom_course/domain/exact.dart';
 import 'package:studyroom_course/features/course_home/data/course_home_data.dart';
 import 'package:studyroom_course/features/course_home/domain/home.dart';
+import 'package:studyroom_course/features/papers/data/catalog.dart';
 
 /// What the student has done, in memory. [reads] records the course ids asked for.
 class FakeActivity implements CourseActivitySource {
@@ -10,7 +11,7 @@ class FakeActivity implements CourseActivitySource {
   final reads = <String>[];
 
   @override
-  Future<CourseActivity> read(String courseId) async {
+  Future<CourseActivity> read(String courseId, List<SetSummary> sets) async {
     reads.add(courseId);
     return value;
   }

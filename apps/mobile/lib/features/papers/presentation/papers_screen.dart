@@ -11,6 +11,8 @@ import '../../../core/widgets/app_top_bar.dart';
 import '../../../core/widgets/notice.dart';
 import '../../../domain/exact.dart';
 import '../../course_home/data/course_home_data.dart';
+import '../../exam/data/exam_controller.dart';
+import '../../exam/data/exam_screens_data.dart';
 import '../../onboarding/data/target_controller.dart';
 import '../data/catalog.dart';
 import '../data/papers_repository.dart';
@@ -34,11 +36,13 @@ final papersListProvider = FutureProvider.autoDispose<PapersList>((ref) async {
   final target = ref.watch(targetProvider.future);
   final papers = ref.watch(papersRepositoryProvider);
   final source = ref.watch(courseActivitySourceProvider);
+  // A mock handed in changes its paper's best score (results are stored with it).
+  ref.watch(examControllerProvider.select(runningExamOf));
   final courseId = await target;
   if (courseId == null) throw StateError('Past papers without a target'); // the router never shows it then
   final catalog = await papers.course(courseId);
   final stored = await papers.downloaded();
-  final activity = await source.read(courseId);
+  final activity = await source.read(courseId, catalog.value.sets);
   return PapersList(
     course: catalog.value.course,
     rows: paperRows(catalog.value.sets, stored, activity.mocks),

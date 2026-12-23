@@ -22,6 +22,29 @@ void main() {
     expect(rows[1].best, isNull);
   });
 
+  test(
+    "best is the attempt with the highest mark (course-service's pick), the latest on a tie, shown by its percent",
+    () {
+      MockRecord m(String id, String mark, String percent, int day) => MockRecord(
+        attemptId: id,
+        noteCode: 'Y26',
+        percent: Exact.tryParse(percent)!,
+        mark: Exact.tryParse(mark),
+        submittedAt: DateTime.utc(2026, 12, day),
+      );
+      // A corrected release scores fewer questions: a higher percent with a lower mark is not the best.
+      expect(
+        paperRows(sets, const {}, [m('b', '60.00', '75.0', 2), m('a', '62.00', '70.0', 1)])[0].best,
+        Exact.tryParse('70.0'),
+      );
+      // Same mark: the later one (its percent can differ across releases).
+      expect(
+        paperRows(sets, const {}, [m('b', '62.00', '72.0', 2), m('a', '62.00', '70.0', 1)])[0].best,
+        Exact.tryParse('72.0'),
+      );
+    },
+  );
+
   test('downloaded when a release is saved; updated only when the saved one is older than the listed one', () {
     final rows = paperRows(sets, {'Y26': 'v1', 'Y25': 'v1'}, const []);
     expect(rows[0].downloaded, isTrue);

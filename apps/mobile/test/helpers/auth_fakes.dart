@@ -20,9 +20,13 @@ class MemoryTokenStore implements TokenStore {
   bool failWrite = false;
   bool failClear = false;
 
+  /// Called on every read (a test can change [token] there, as a refresh between two reads would).
+  void Function()? onRead;
+
   @override
   Future<String?> read() async {
     if (failRead) throw Exception('unreadable');
+    onRead?.call();
     return token;
   }
 
@@ -50,6 +54,26 @@ class SpyPrivateData implements PrivateData {
 
   @override
   Future<void> forgetTarget() async => targetForgets++;
+
+  /// uids passed to [signedInAs] and [confirmedAs], in order.
+  final signedInAsUids = <String>[];
+  final confirmedAsUids = <String>[];
+
+  /// The token stored when [signedInAs] ran (a sign-in must clear other students' exams before saving its token).
+  final tokenAtSignedInAs = <String?>[];
+
+  /// Makes [signedInAs] throw (its exams can't be cleared): the sign-in must fail and save no token.
+  bool failSignedInAs = false;
+
+  @override
+  Future<void> signedInAs(String uid) async {
+    signedInAsUids.add(uid);
+    tokenAtSignedInAs.add(tokens.token);
+    if (failSignedInAs) throw Exception('exams not cleared');
+  }
+
+  @override
+  Future<void> confirmedAs(String uid) async => confirmedAsUids.add(uid);
 
   @override
   Future<void> wipe() async {

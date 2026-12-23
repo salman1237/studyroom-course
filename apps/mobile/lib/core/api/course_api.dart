@@ -34,6 +34,11 @@ final class CourseApiUnavailable extends CourseApiException {
   const CourseApiUnavailable(super.endpoint, [super.status]);
 }
 
+/// 409 `attempt_conflict`: the attempt id is already stored with another payload, or by another learner.
+final class CourseApiConflict extends CourseApiException {
+  const CourseApiConflict(super.endpoint, [super.status]);
+}
+
 /// Any other status, or a 2xx without what the app needs.
 final class CourseApiRequestError extends CourseApiException {
   const CourseApiRequestError(super.endpoint, [super.status]);
@@ -60,7 +65,7 @@ final class BundleBody extends BundleResponse {
 final _headerSafe = RegExp(r'^[\x21-\x7E]+$');
 final _noteCode = RegExp(r'^[A-Za-z0-9_\-]+$');
 
-/// The app's course-service client (docs/API_Design.md §2): courses, course detail and set bundles. Every call sends
+/// The app's course-service client (docs/API_Design.md §2-3): courses, course detail, set bundles and attempts. Every call sends
 /// the Campus365 bearer token from [TokenStore]; nothing is cached here (that is the repository's job).
 class CourseApi {
   CourseApi(this._dio, this._tokens);
@@ -141,8 +146,30 @@ class CourseApi {
     }
   }
 
-  Future<String?> _get(String endpoint, String path, {Map<String, Object?>? query}) async {
-    final response = await _send(endpoint, path, query: query);
+  /// `POST /api/v1/attempts` with [payload] (the queued body, sent unchanged): course-service's graded result, as
+  /// text. Throws [CourseApiConflict] on 409: course-service holds a different body under this id (or another
+  /// learner's). [token] is the one the caller checked the attempt's owner against: sent as it is, never re-read, so
+  /// a sign-in by someone else meanwhile can't put this attempt in their account.
+  Future<String> submitAttempt(String payload, {required String token}) async {
+    const endpoint = 'attempts';
+    final response = await _send(endpoint, '/api/v1/attempts', body: payload, token: token);
+    _check(endpoint, response.statusCode ?? 0);
+    final text = response.data;
+    if (text == null || text.isEmpty) throw CourseApiRequestError(endpoint, response.statusCode);
+    return text;
+  }
+
+  /// `GET /api/v1/attempts/{attempt_id}`: my stored attempt (its result with per-question answers), as text.
+  /// [token] as in [submitAttempt].
+  Future<String> attempt(String attemptId, {required String token}) async {
+    const endpoint = 'attempt';
+    if (!_noteCode.hasMatch(attemptId)) throw const CourseApiNotFound(endpoint);
+    return await _get(endpoint, '/api/v1/attempts/$attemptId', token: token) ??
+        (throw const CourseApiRequestError(endpoint, 200));
+  }
+
+  Future<String?> _get(String endpoint, String path, {Map<String, Object?>? query, String? token}) async {
+    final response = await _send(endpoint, path, query: query, token: token);
     final status = response.statusCode ?? 0;
     _check(endpoint, status);
     return response.data;
@@ -153,19 +180,30 @@ class CourseApi {
     String path, {
     Map<String, Object?>? query,
     String? ifNoneMatch,
+    String? body,
+    String? token,
   }) async {
-    final String? token;
-    try {
-      token = await _tokens.read();
-    } on Object {
-      throw CourseApiUnauthorized(endpoint); // unreadable storage reads as signed out, as in SessionController
+    if (token == null) {
+      try {
+        token = await _tokens.read();
+      } on Object {
+        throw CourseApiUnauthorized(endpoint); // unreadable storage reads as signed out, as in SessionController
+      }
     }
     if (token == null || !_headerSafe.hasMatch(token)) throw CourseApiUnauthorized(endpoint);
     try {
+      final headers = {'Authorization': 'Bearer $token', 'If-None-Match': ?ifNoneMatch};
+      if (body != null) {
+        return await _dio.post<String>(
+          path,
+          data: body,
+          options: Options(headers: headers, contentType: Headers.jsonContentType),
+        );
+      }
       return await _dio.get<String>(
         path,
         queryParameters: query,
-        options: Options(headers: {'Authorization': 'Bearer $token', 'If-None-Match': ?ifNoneMatch}),
+        options: Options(headers: headers),
       );
     } on DioException {
       // The exception (and its request, which holds the Authorization header) is dropped, never chained or logged.
@@ -177,6 +215,7 @@ class CourseApi {
     if (status >= 200 && status < 300) return;
     if (status == 401) throw CourseApiUnauthorized(endpoint, status);
     if (status == 404) throw CourseApiNotFound(endpoint, status);
+    if (status == 409) throw CourseApiConflict(endpoint, status);
     if (status == 408 || status == 429 || status >= 500) throw CourseApiUnavailable(endpoint, status);
     throw CourseApiRequestError(endpoint, status);
   }

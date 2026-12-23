@@ -5,12 +5,16 @@ import 'dart:math';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/auth/session.dart';
+import '../../../core/auth/token_store.dart';
 import '../../../core/content/rules_asset.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/db/exam_store.dart';
 import '../../../core/platform/exam_clock.dart';
 import '../../../domain/grading.dart';
 import '../../../domain/timer.dart';
+import '../../result/data/attempt_sync.dart';
+import '../../result/domain/attempt_payload.dart';
 import '../domain/exam_paper.dart';
 
 /// The phone's clocks for the exam timer (a fake in tests).
@@ -30,6 +34,53 @@ String newAttemptId([Random? random]) {
       '${hex.substring(16, 20)}-${hex.substring(20)}';
 }
 
+/// An exam handed in while the student may not have seen it (by its timer, or when the app opened after its end):
+/// Course home says so once, until its result is opened (F039).
+/// Why an exam was handed in without the student pressing Submit.
+enum HandInReason {
+  /// Its timer reached zero (while away, or found past its end when the app opened).
+  timeUp,
+
+  /// On reopen its paper couldn't be read any more (e.g. after an update): handed in as it was, never left running.
+  unreadable,
+}
+
+class HandIn {
+  const HandIn(this.attemptId, this.reason);
+
+  final String attemptId;
+  final HandInReason reason;
+}
+
+/// The one hand-in the student hasn't seen, announced on Course home until its result is opened. Forgotten when
+/// the session changes (sign-out, another sign-in, leaving the demo): it belongs to whoever was there.
+class HandInNotice extends Notifier<HandIn?> {
+  @override
+  HandIn? build() {
+    ref.listen(sessionProvider, (before, now) {
+      final (was, is_) = (_who(before?.value), _who(now.value));
+      if (was != null && was != is_) state = null;
+    });
+    return null;
+  }
+
+  static String? _who(Session? session) => switch (session) {
+    SignedIn(:final user) => 'user:${user?.uid}',
+    GuestSession() => 'demo',
+    SignedOut() => 'out',
+    _ => null,
+  };
+
+  void set(HandIn handIn) => state = handIn;
+
+  /// Its result was opened.
+  void seen(String attemptId) {
+    if (state?.attemptId == attemptId) state = null;
+  }
+}
+
+final handInNoticeProvider = NotifierProvider<HandInNotice, HandIn?>(HandInNotice.new);
+
 /// One exam as the screens see it. Immutable; the controller replaces it after each saved change.
 final class ExamState {
   const ExamState({
@@ -41,12 +92,16 @@ final class ExamState {
     required this.answers,
     required this.flags,
     required this.remaining,
+    this.demo = false,
     this.submittedAt,
     this.result,
     this.timeUp = false,
   });
 
   final String attemptId;
+
+  /// Started in a demo session: kept on the phone, never sent.
+  final bool demo;
   final String courseId;
   final ExamPaper paper;
   final DateTime startedAt;
@@ -77,6 +132,7 @@ final class ExamState {
     answers: answers ?? this.answers,
     flags: flags ?? this.flags,
     remaining: remaining ?? this.remaining,
+    demo: demo,
   );
 
   ExamState _submitted(GradeResult? result, DateTime submittedAt, {required bool timeUp}) => ExamState(
@@ -88,6 +144,7 @@ final class ExamState {
     answers: answers,
     flags: flags,
     remaining: Duration.zero,
+    demo: demo,
     submittedAt: submittedAt,
     result: result,
     timeUp: timeUp,
@@ -134,26 +191,39 @@ class ExamController extends AsyncNotifier<ExamState?> {
       savedBoot: savedBoot,
       boot: await _clock.boot(), // killed with the clock set back: the boot clock still counted
     );
+    final answers = <String, String>{};
+    final flags = <String>{};
+    for (final a in await _store.answers(stored.attemptId)) {
+      if (a.choice case final choice?) answers[a.questionId] = choice;
+      if (a.flagged) flags.add(a.questionId);
+    }
     final ExamPaper paper;
     try {
       paper = ExamPaper.parse(stored.bundle);
     } on ExamPaperError {
       // (If this write fails too, build fails and the exam stays running until the next launch tries again.)
       // An update can no longer read the paper it started: hand the saved answers in ungraded (course-service grades
-      // them, F039) rather than leave an exam running that no one can submit, which would block every new mock.
+      // them) rather than leave an exam running that no one can submit, which would block every new mock.
+      final submittedAt = timer.submittedAt();
       await _store.submit(
         attemptId: stored.attemptId,
-        submittedAt: timer.submittedAt(),
+        submittedAt: submittedAt,
         seen: timer.seen,
         resultJson: null,
+        payload: stored.demo
+            ? null
+            : attemptPayload(
+                attemptId: stored.attemptId,
+                noteCode: stored.noteCode,
+                release: stored.release,
+                startedAt: stored.startedAt,
+                submittedAt: submittedAt,
+                answers: answers,
+                flags: flags,
+              ),
       );
+      _handedIn(stored.attemptId, demo: stored.demo, reason: HandInReason.unreadable);
       return null;
-    }
-    final answers = <String, String>{};
-    final flags = <String>{};
-    for (final a in await _store.answers(stored.attemptId)) {
-      if (a.choice case final choice?) answers[a.questionId] = choice;
-      if (a.flagged) flags.add(a.questionId);
     }
     _timer = timer;
     final running = ExamState(
@@ -165,6 +235,7 @@ class ExamController extends AsyncNotifier<ExamState?> {
       answers: Map.unmodifiable(answers),
       flags: Set.unmodifiable(flags),
       remaining: timer.remaining(),
+      demo: stored.demo,
     );
     _startTicking();
     if (!timer.isOver) return running;
@@ -182,6 +253,7 @@ class ExamController extends AsyncNotifier<ExamState?> {
   Future<String> start(String bundleText, {required String courseId, required bool demo}) => _serial(() async {
     if (state.value case final current? when !current.submitted) throw const ExamAlreadyRunning();
     final paper = ExamPaper.parse(bundleText)..checkGradable(await ref.read(gradingRulesProvider.future));
+    final owner = demo ? null : await _owner();
     final timer = ExamTimer.start(_clock, paper.durationMin, boot: await _clock.boot());
     final attemptId = newAttemptId();
     await _store.create(
@@ -192,6 +264,7 @@ class ExamController extends AsyncNotifier<ExamState?> {
         release: paper.release,
         mode: 'mock',
         demo: demo,
+        ownerUid: Value(owner),
         startedAt: timer.startedAt,
         endAt: timer.endAt,
         seenMs: 0,
@@ -212,6 +285,7 @@ class ExamController extends AsyncNotifier<ExamState?> {
         answers: const {},
         flags: const {},
         remaining: timer.remaining(),
+        demo: demo,
       ),
     );
     _startTicking();
@@ -275,6 +349,23 @@ class ExamController extends AsyncNotifier<ExamState?> {
     return submitted;
   });
 
+  /// Who started the exam (D-037): the signed-in student's uid, or the one saved at their last sign-in when Campus365
+  /// couldn't be reached at launch; null if neither is known (the next launch check claims it).
+  Future<String?> _owner() async {
+    if (ref.read(sessionProvider).value case SignedIn(:final user?)) return user.uid;
+    try {
+      return await ref.read(uidStoreProvider).read();
+    } on Object {
+      return null;
+    }
+  }
+
+  /// After a hand-in: course-service gets it (not a demo exam), and one the student may not have seen is announced.
+  void _handedIn(String attemptId, {required bool demo, HandInReason? reason}) {
+    if (reason != null) ref.read(handInNoticeProvider.notifier).set(HandIn(attemptId, reason));
+    if (!demo) unawaited(ref.read(attemptSyncProvider).run());
+  }
+
   /// The shipped grading rules, or null if they can't be read (a broken build): the exam is then handed in ungraded,
   /// never kept open (content re-review).
   Future<GradingRules?> _rules() async {
@@ -333,6 +424,19 @@ class ExamController extends AsyncNotifier<ExamState?> {
       attemptId: s.attemptId,
       submittedAt: submittedAt,
       seen: timer.seen,
+      payload: s.demo
+          ? null
+          : attemptPayload(
+              attemptId: s.attemptId,
+              noteCode: s.paper.noteCode,
+              release: s.paper.release,
+              startedAt: s.startedAt,
+              submittedAt: submittedAt,
+              answers: s.answers,
+              flags: s.flags,
+              clientMark: result?.markText,
+              clientPercent: result?.percentText,
+            ),
       resultJson: result == null
           ? null
           : jsonEncode({
@@ -343,6 +447,7 @@ class ExamController extends AsyncNotifier<ExamState?> {
             }),
     );
     _stopTicking();
+    _handedIn(s.attemptId, demo: s.demo, reason: timeUp ? HandInReason.timeUp : null);
     return s._submitted(result, submittedAt, timeUp: timeUp);
   }
 

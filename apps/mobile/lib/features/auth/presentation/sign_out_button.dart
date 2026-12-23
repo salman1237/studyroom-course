@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/auth/session.dart';
+import '../../../core/db/exam_store.dart';
 import '../../../core/l10n/l10n.dart';
 
 /// Sign out (FR-1.4) or leave the demo. Signing out asks first: it removes the student's data from this phone.
@@ -34,12 +35,28 @@ class _SignOutButtonState extends ConsumerState<SignOutButton> {
   }
 
   Future<bool> _confirm() async {
+    final int unsent;
+    try {
+      unsent = await ref.read(examStoreProvider).queuedCount();
+    } on Object {
+      // can't tell: the usual warning still says answers on the phone are removed
+      return _ask(0);
+    }
+    return _ask(unsent);
+  }
+
+  /// [unsent] mocks not yet sent to course-service would be lost (Rule B6 wipes them): the dialog says so.
+  Future<bool> _ask(int unsent) async {
+    if (!mounted) return false;
     final l10n = context.l10n;
     final yes = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: Text(l10n.signOutConfirmTitle),
-        content: Text(l10n.signOutConfirmBody),
+        content: Text(
+          unsent > 0 ? '${l10n.signOutConfirmBody}\n\n${l10n.signOutUnsent(unsent)}' : l10n.signOutConfirmBody,
+        ),
         actions: [
           TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l10n.cancel)),
           FilledButton(onPressed: () => Navigator.of(context).pop(true), child: Text(l10n.signOut)),

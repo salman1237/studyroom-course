@@ -573,3 +573,49 @@ bundles carry inline SVG, null answers and null explanations.** (F014)
   the clock's ticks), after the controller has loaded; so a saved exam is offered at launch and one past its end is
   handed in when the app opens. Handing in (Submit, time up, also from the answer sheet or a dialog) returns to Course
   home with a SnackBar until F039 adds the result screen.
+
+**D-037 (2026-12-23) Result screen, attempts sync queue and whose attempts these are (F039).**
+- Handing in writes the exam's status, the phone's result and a `sync_queue` row with the exact
+  `POST /api/v1/attempts` body in **one transaction**, so a submitted mock is never left unsent and never sent twice
+  with different bodies. A demo mock gets no queue row: nothing from the demo leaves the phone.
+- Sending: one run at a time (a second call waits for it and runs again after). Offline/5xx: retried after 30 s,
+  doubling, at most 6 h, same body. A resend after a lost answer gets 200 with the stored result (course-service
+  replays it). 409 means course-service holds a **different** body under this id (or another learner's): the attempt
+  is read back with `GET /api/v1/attempts/{id}` and kept only if it is this one (same note code, release, start and
+  hand-in times, and every choice); otherwise `conflict`, retried at the longest wait. 401: stop until the next
+  sign-in, not counted as a try, code `unauthorized`. Another refusal (4xx) or a body that isn't this attempt's
+  result: kept, retried after 6 h, code stored. A try planned more than 6 h ahead is due at once (the wall clock was
+  set back). Triggers: right after the hand-in, app resume, sign-in, and a timer for the student's next due row
+  (other owners' rows don't hide it). The server's result replaces the phone's (`source = server`, status `synced`,
+  row removed); when `grade_matches_client` is false the event `grade_mismatch` is logged with ids only.
+- **Owner:** every exam records the uid that started it (`owner_uid`; null in the demo), and only that uid's exams are
+  sent, with that uid's token. Before **each** send the token and uid are read together (the token on both sides of
+  the uid) and the queued row is read again, and that token is passed to the request (never re-read), so a sign-out
+  or another student's sign-in during a run can't put an attempt in their account (code review: it could). A sign-in
+  clears any stored token before it saves the new uid (and fails if it can't), so an old token whose clear failed at
+  expiry never pairs with the next student's uid. A sign-in as someone else first deletes the previous student's exams and queue
+  (`keepOnlyOwner`) before the new token is saved; the same student keeps theirs, and when the saved uid is theirs
+  the exams with no known owner are claimed first (an expired token never costs them their unsent mocks). Exams
+  started before the uid was known (older installs) are claimed at the next launch check. Exams already submitted
+  under schema 4 (before the queue) are never queued: only developer phones have them. Sign-out warns when mocks
+  are still unsent ("n mocks haven't been sent yet and will be lost"), then wipes them (Rule B6).
+- **Result screen** (`/result/:attemptId`, above the tabs): mark and percent, right/wrong/not answered/held (and
+  bonus when any), time taken, by subject, the change since the last attempt at the same paper (with "Updated
+  paper" when the release differs), and a status line: checked by the server / not sent yet (offline) / the server
+  didn't accept your sign-in, tried again the next time the app opens (401; not "sign in again": signing out would
+  wipe the mock, and nothing re-checks the session on a course-service 401 yet, see Noticed) / the server didn't
+  accept it, tried later (other refusals) / demo. Marks have a real minus
+  sign (U+2212, as the negative marking line) and the language's digits everywhere (counts too). The title is a
+  heading in the page, not the app bar: beside the Demo badge at text scale 2.0 an app bar title is cut to a few
+  letters (seen on the phone). An exam the phone couldn't grade says so and shows the server's result once it
+  arrives. A hand-in the student didn't see (time up while away or found past its end; or a paper that can't be read
+  again on reopen, with its own words) leaves a notice on Course home with "See your result", cleared once it is
+  opened and forgotten when the session changes.
+- **Readiness and best score come from the mocks on this phone** (`StoredActivity`) until the server progress is read
+  (F043): average of the last 3 mocks' percent; coverage = distinct questions graded right (by re-grading the stored
+  answers) over the course's scored questions, counting only questions the set's current release still scores when
+  that bundle is on the phone (as course-service; without it the older release's count, until F043); minutes = mock
+  time in the last 7 days. A paper's best is its attempt with the highest mark, the latest on a tie (course-service's
+  pick), shown by its percent. Practice minutes join with F041/F042. Demo mocks feed only the demo.
+- Mutation checks: 25 mutants, 23 caught. Two equivalent: dropping the explicit JSON content type (dio's default is
+  JSON) and dropping "still queued?" before storing a result (the foreign key refuses a result for a wiped exam).

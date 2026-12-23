@@ -12,6 +12,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/app_top_bar.dart';
 import '../../../core/widgets/notice.dart';
 import '../../auth/presentation/sign_out_button.dart';
+import '../../exam/data/exam_controller.dart';
 import '../../papers/presentation/paper_text.dart';
 import '../data/course_home_data.dart';
 import '../domain/home.dart';
@@ -91,6 +92,7 @@ class _Home extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.lg),
       children: [
         if (home.offline) ...[Notice(message: l10n.homeOffline), const SizedBox(height: AppSpacing.md)],
+        const _HandInNotice(),
         Semantics(
           header: true,
           child: Text(home.course.course.title.of(language), style: theme.textTheme.headlineSmall),
@@ -106,6 +108,40 @@ class _Home extends StatelessWidget {
         _Shortcut(icon: Icons.edit_note_outlined, label: l10n.practiceTitle, route: Routes.practice),
         _Shortcut(icon: Icons.insights_outlined, label: l10n.progressTitle, route: Routes.progress),
       ],
+    );
+  }
+}
+
+/// An exam handed in without the student pressing Submit (its timer ran out while they were away or the app was
+/// closed, or its paper couldn't be read again on reopen): said once, until its result is opened.
+class _HandInNotice extends ConsumerWidget {
+  const _HandInNotice();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final handIn = ref.watch(handInNoticeProvider);
+    if (handIn == null) return const SizedBox.shrink();
+    final l10n = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Notice(
+            message: switch (handIn.reason) {
+              HandInReason.timeUp => l10n.examTimeUpSubmitted,
+              HandInReason.unreadable => l10n.homeHandedInUnreadable,
+            },
+          ),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton(
+              onPressed: () => context.push(Routes.result(handIn.attemptId)),
+              child: Text(l10n.homeSeeResult),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:studyroom_course/core/db/app_database.dart';
 import 'package:studyroom_course/core/db/exam_store.dart';
 import 'package:studyroom_course/domain/timer.dart';
@@ -193,7 +194,101 @@ class FailingExamStore extends ExamStore {
     required DateTime submittedAt,
     required Duration seen,
     required String? resultJson,
+    String? payload,
   }) => failSubmit
       ? Future.error(StorageBroke())
-      : super.submit(attemptId: attemptId, submittedAt: submittedAt, seen: seen, resultJson: resultJson);
+      : super.submit(
+          attemptId: attemptId,
+          submittedAt: submittedAt,
+          seen: seen,
+          resultJson: resultJson,
+          payload: payload,
+        );
+}
+
+/// A result as stored (the phone's or course-service's shape: the fields the result screen reads).
+String resultText({
+  String mark = '61.75',
+  String percent = '68.6',
+  int scored = 90,
+  int right = 66,
+  int wrong = 17,
+  int blank = 7,
+  int bonus = 0,
+  int held = 0,
+  int seconds = 2580,
+  Map<String, Map<String, Object>>? bySubject,
+}) => jsonEncode({
+  'mark': mark,
+  'percent': percent,
+  'scored_total': scored,
+  'counts': {'right': right, 'wrong': wrong, 'blank': blank, 'bonus': bonus, 'held': held},
+  'by_subject':
+      bySubject ??
+      {
+        'physics': {'mark': '11.50', 'percent': '76.7', 'right': 12, 'wrong': 2, 'blank': 1},
+        'chemistry': {'mark': '9.00', 'percent': '60.0', 'right': 10, 'wrong': 4, 'blank': 1},
+      },
+  'time_taken_seconds': seconds,
+});
+
+/// A submitted mock as the exam controller stores it: [result] null = handed in ungraded; [source] `local` (queued
+/// unless [demo]) or `server` (synced). Submitted [minutes] after it started; at its end when [timeUp].
+Future<void> seedSubmittedExam(
+  AppDatabase db, {
+  required String attemptId,
+  required DateTime startedAt,
+  String noteCode = 'DU_A_2025-26',
+  String release = 'v1-test',
+  String courseId = 'DU-A-bn',
+  int durationMin = 45,
+  int minutes = 43,
+  bool timeUp = false,
+  bool demo = false,
+  String? result,
+  String source = 'local',
+  String? ownerUid,
+  String? bundle,
+  Map<String, String> answers = const {},
+}) async {
+  final store = ExamStore(db);
+  final start = startedAt.toUtc();
+  final end = start.add(Duration(minutes: durationMin));
+  await store.create(
+    ExamSessionsCompanion.insert(
+      attemptId: attemptId,
+      courseId: courseId,
+      noteCode: noteCode,
+      release: release,
+      mode: 'mock',
+      demo: demo,
+      ownerUid: Value(ownerUid),
+      startedAt: start,
+      endAt: end,
+      seenMs: 0,
+      status: ExamStatus.running.name,
+      bundle: bundle ?? paperText(noteCode: noteCode, release: release, durationMin: durationMin),
+    ),
+  );
+  for (final MapEntry(key: question, value: choice) in answers.entries) {
+    await store.saveAnswer(
+      attemptId: attemptId,
+      questionId: question,
+      choice: choice,
+      flagged: false,
+      at: start,
+      seen: Duration.zero,
+      boot: null,
+    );
+  }
+  await store.submit(
+    attemptId: attemptId,
+    submittedAt: timeUp ? end : start.add(Duration(minutes: minutes)),
+    seen: Duration(minutes: minutes),
+    resultJson: source == 'local' ? result : null,
+    payload: demo ? null : '{"attempt_id":"$attemptId"}',
+  );
+  if (source == 'server' && result != null) {
+    if (!await store.storeServerResult(attemptId, result)) throw StateError('$attemptId: not queued');
+  }
 }

@@ -5,12 +5,18 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **D demo** (P0 complete). P1 (full app) is **locked** until the client approves the demo.
-- Features: 28 / 54 passing (P0 7, D 29, P1 18). Active: none (next F039). Blocked: none. **Phase P0 complete.**
+- Features: 29 / 54 passing (P0 7, D 29, P1 18). Active: none (next F040). Blocked: none. **Phase P0 complete.**
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
-0. **Next: F039** (result screen + attempts sync queue). Start with the F039 items in "Noticed" (an exam handed in
-   unseen gets no word; Past papers doesn't watch the exam controller).
+0. **Next: F040** (review screen). F039 passing (D-037): result screen `/result/:attemptId`, `sync_queue` (drift v5, one
+   transaction with the hand-in, exact body resent, backoff 30 s→6 h, 409 read back and kept only if it is this attempt,
+   401 stop, owner uid pinned and re-checked with the token before each send), `StoredActivity` (readiness and best
+   score from stored mocks, coverage against the current release), hand-in notice on Course home, sign-out unsent
+   warning. Review round 1: content PASS (5 should-fixes), code FAIL (wrong-account race, BN digits, untested HTTP);
+   all fixed with tests. Phone: EN 1.0 + BN 2.0 demo mocks → result (fixed: BN digits, minus sign, cut title).
+   Re-review: content PASS, code PASS (should-fixes done: token-pin test, sign-in clears an old token before the
+   uid, 401 wording). Tests: whole app 542; 25 mutants, 23 caught (2 equivalent). Next: F040.
 1. F037 passing (D-035). `lib/domain/timer.dart` (elapsed never goes down; on Android counted from the
    boot clock saved with every tick/tap, so clock changes running, asleep or killed change nothing; wall clock only
    after a restart or without a boot clock, Q-19), `core/platform/exam_clock.dart` + `MainActivity.kt` channel
@@ -289,27 +295,17 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 - Q-04 (study-room leaderboard timeframes and shape) before F043.
 
 ## Noticed (out of scope for the active feature)
+- F039 → L3/demo (code re-review): sending attempts to course-service has not run on the phone; the phone checks
+  used demo mode (nothing is sent). Check it once a course-service the phone can reach is up (staging, or the dev
+  machine through the tunnel), with a real sign-in: hand in → "Checked by the server."
+- App-wide (from the F039 phone check): `AppTopBar` titles are cut with an ellipsis at text scale 2.0 on 360 dp,
+  worst beside the Demo badge (e.g. "Start a mock", "Answer sheet", "Course home" in Bangla). The result screen moved
+  its title into the page; the other screens need the same (or a two-line app bar) with a test per screen.
 - Dev phones only (from the F038 content review): `ExamPaper.parse` now requires `source`. A running exam saved
   before F038 from a paper without `source` fails to parse on reopen and is handed in ungraded (F037 path). Every
   shipped and imported bundle has `source`, so no student phone can hit this.
-- F039 (from the F038 code review): an exam handed in **without the student seeing it** (past its end when the app
-  opens, or by its timer while the student is on Course home) gets no word: Course home just stops offering it. The
-  result screen/Course home must say "Your exam was submitted when time ran out" once.
-- F039 (from F038): Past papers doesn't watch the exam controller (it shows no running exam, and its "best score"
-  comes from the activity source F039 replaces): when F039 stores mocks, invalidate it on submit. The demo session
-  isn't kept across a kill (by design, F030), but the running demo exam is: "Try the demo" again offers it.
-- F038/F039 (from the F037 re-review): an exam can be handed in **ungraded** (`ExamState.result` null, no
-  `attempt_results` row; the parse-failure path even returns null at once, with time possibly left). The result
-  screen and Course home must handle a submitted exam without a local result and tell the student it will be marked
-  when it syncs; F039's queue sends such sessions without `client_result`.
-- F039/F044 (from F037): sign-out wipes exams, so a running or unsynced attempt is lost: the sign-out dialog must say
-  so (or sync first). F039's queue must skip `demo = true` sessions and pin each attempt to its owner (uid).
-- F037/F039 (from F035 and its reviews): replace `courseActivitySourceProvider`'s `NothingStoredYet` with drift
-  (running exam from `exam_sessions`, the phone's one, never filtered by course; mocks with their attempt ids;
-  coverage already rounded to 1 decimal; minutes capped per Q-15). `courseHomeProvider` is a one-shot future kept
-  alive in the Home branch: invalidate it on start/submit or make the source a `Stream`, or readiness and Continue go
-  stale. A running exam from another course shows no paper name: carry the year label in `RunningExam`. "Time is up"
-  says the answers will be submitted: F037 must do that (auto-submit at `end_at`, also on reopen).
+- F035 (left from the F037/F039 item): a running exam from another course shows no paper name on Course home: carry
+  the year label in `RunningExam`.
 - F018/F032 (from the F036 content review): a question both held and bonus is counted in `bonus_count`
   (course-service `courses/repo.py:85` and the demo repository): the list would say "1 under review" and "1 bonus
   question" for it, while held always wins (golden case 12) and D-018 says bonus excludes held. Count bonus as
@@ -379,6 +375,10 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 
 ## BN to review (Bangla drafted by an agent)
+- `apps/mobile/lib/l10n/app_bn.arb` (F039): result screen, hand-in notice, sign-out warning (28 strings, keys
+  `resultTitle` … `resultNotMarkedDemo`, `homeSeeResult`, `signOutUnsent`, `resultWaitingSignIn`, `resultRefused`,
+  `homeHandedInUnreadable`). Check especially "পর্যালোচনাধীন, নম্বর
+  গণনা হয়নি", "সার্ভারে যাচাই করা হয়েছে", "হালনাগাদ প্রশ্নপত্র" and the unsent warning.
 - `apps/mobile/lib/l10n/app_bn.arb` (F005): app title, tab labels, screen titles, placeholder line.
 - `content/catalog/subjects.json` labels and `content/catalog/demo_sets.json` course titles (drafted 2026-12-23).
 - `apps/mobile/lib/l10n/app_bn.arb` (F030): sign-in screen, validation and error messages, Try the demo, Demo badge,
@@ -406,6 +406,12 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   `~/.local/bin` (not on PATH) and the docker group is not active (`permission denied` on the socket).
 
 ## Log
+### 2026-12-23 — F039 passing
+Result screen and the attempts sync queue (D-037): exactly-once send with the body unchanged, backoff, 409 read back
+only if it is this attempt, the owner and token checked before each send, the server's result replacing the phone's;
+readiness and best score from stored mocks. Reviews: content PASS ×2; code FAIL (wrong-account race, BN digits,
+untested HTTP) → PASS. Phone: EN 1.0 + BN 2.0 demo mocks; found and fixed Latin digits, a hyphen for minus and a cut
+title. 542 app tests; 25 mutants, 23 caught.
 ### 2026-12-23 — F038 passing
 - Start sheet (`/papers/:noteCode/start`): the bundle's own duration, count, negative marking, held count and source
   line; refuses a paper the exam or the marking can't run. Exam screen (`/exam/:attemptId`): timer + Submit fixed
