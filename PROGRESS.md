@@ -5,11 +5,16 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **P0 setup** (then **D demo**). P1 (full app) is **locked** until the client approves the demo.
-- Features: 6 / 54 passing (P0 7, D 29, P1 18). Active: none. Blocked: F005 (phone locked).
+- Features: 7 / 54 passing (P0 7, D 29, P1 18). Active: none. Blocked: F005 (phone locked).
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
-1. `feature.py next` → importer chain F011 → F015 (uses `content/fixtures/publications/`), then F015's real demo import.
+1. F012 (exam HTML parser) → F013 → F014 → F015. Carry-overs from the F011 review:
+   - F012: live `DU_A_2025-26` says 89 questions and `DU_A_2024-25_EN` 88 + 1 bonus; check against a real EXAM whether
+     `total_questions` counts held/bonus questions before treating a count mismatch as fatal.
+   - F012/F015: scoring uses each set's EXAM `negative_marking` (Rule A3); the university default is only a fallback.
+   - F015: `demo_sets.json` says `"unit_code": "A"` while the catalogue says `"Unit_A"` (map explicitly);
+     `Catalog.get()` also returns UPCOMING notes, so check `is_published` (§4 step 1).
 2. F005: waiting for the phone to be unlocked (see Blocked). Then F007 (asset sync) depends on F005.
 
 ## Blocked
@@ -31,6 +36,9 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 - `verify.sh check` now needs Postgres on 5433 (backend tests use the real DB, Testing_Standards §1), so
   `bash init.sh --no-infra` ends NOT READY unless the DB already runs; the `--no-infra` help doesn't say so. init.sh
   also runs `compose up --wait` without `--build` (stale course-service image after code changes). Seen in F003 review.
+- `content/fixtures/publications/dashboard_data.sample.json` says "refresh with scripts/refresh_fixtures.py (F011)",
+  but no feature builds that script and recorded fixtures are frozen. Either add it as a feature or drop the line when
+  the fixture is next re-recorded.
 - `scripts/verify.sh e2e` runs `flutter test integration_test` without `-d`; with the Linux desktop and Chrome targets
   also listed, Flutter will refuse or pick the wrong device. It should take the phone's id (D-013).
 
@@ -47,6 +55,14 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   `~/.local/bin` (not on PATH) and the docker group is not active (`permission denied` on the socket).
 
 ## Log
+### 2026-12-23 — F011 passing
+- `app/importer/catalog.py` (typed `Catalog`/`CatalogNote`/`University`; one bad note or university is skipped and
+  reported, a broken top level or duplicate code fails; relative-path-only URLs; Decimal marking/QA score),
+  `fetch.py` (polite `Fetcher`: UA, 1 s delay, backoff on 5xx only), `python -m app.importer catalog [--file]`.
+- httpx moved to runtime deps (approved for the importer), respx added for tests. 47 tests, no network.
+- Live run: 88 published of 91, 0 skipped, all 4 demo sets listed. Reviewer: PASS; should-fix items applied
+  (real sort-order tests, duplicate university fatal, URL check, bad university skips only its notes, no bool counts).
+
 ### 2026-12-23 — F010 passing
 - `app/importer/subjects.py`: `lookup_key` (NFC, spaces collapsed, casefold; keys only, content untouched),
   `SubjectMap.load()` validates `subjects.json` (ERROR/WHY/FIX), aliases = `en` + `aliases` (ids are not aliases),

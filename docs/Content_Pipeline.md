@@ -87,7 +87,9 @@ Observed in DU Unit-A 2026-27 (BN): 90 questions, 15 per subject × 6, 28 with M
 
 ## 4. Importer (`apps/backend/app/importer`)
 ```
-uv run python -m app.importer catalog                 # print published sets (code, release, counts)
+uv run python -m app.importer catalog                 # print published sets (code, unit, year, set, edition,
+                                                      #   questions, bonus, QA score, updated); --file PATH reads
+                                                      #   a saved dashboard_data.json instead of fetching it
 uv run python -m app.importer import --demo           # import sets in content/catalog/demo_sets.json
 uv run python -m app.importer import DU_A_2025-26     # import one set
 uv run python -m app.importer import --all            # P1
@@ -108,7 +110,14 @@ Steps per set:
    A new release → new `question_set_release` row; the previous release is kept for attempt history.
 8. With `--write-bundles`, write the bundle file (pretty JSON, UTF-8, sorted keys) for the demo and tests.
 
-**Network etiquette:** one request at a time, a 1 s delay between set pages, `User-Agent: studyroom-course-importer`,
+**Catalogue parsing** (`app/importer/catalog.py`): a broken top level (no `notes[]`/`universities[]`, a duplicate
+`note_code` or `university_code`) fails the run; one invalid note (bad `subjects_json`, a PUBLISHED set without
+`offline_html_url` or questions, a URL that is not a relative path, an unknown or invalid university) is skipped and
+listed on stderr, so it never blocks the others. `University.negative_marking_default` is only a fallback: scoring uses
+each set's own `negative_marking` (Rule A3).
+The release (`release_version`) is not in the catalogue: it comes from the set page (step 2).
+
+**Network etiquette** (`app/importer/fetch.py`): one request at a time, a 1 s delay between set pages, `User-Agent: studyroom-course-importer`,
 and retries with backoff on 5xx only. Tests never hit the network: they use `content/fixtures/publications/`.
 
 ## 5. MathML → LaTeX

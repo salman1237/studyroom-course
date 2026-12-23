@@ -174,7 +174,15 @@
       "depends_on": [
         "F002"
       ],
-      "state": "not_started"
+      "state": "passing",
+      "started_at": "2026-12-23T08:06:11",
+      "evidence": {
+        "verified_at": "2026-12-23T08:13:58",
+        "command": "cd apps/backend && uv run pytest tests/importer/test_catalog.py -q",
+        "commit": "06cdaf6",
+        "dirty": true,
+        "full_check": true
+      }
     },
     {
       "id": "F012",
