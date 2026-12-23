@@ -35,7 +35,11 @@ Unit tests mock the boundaries, so interface, state and environment bugs only sh
 ## 5. Shared golden cases
 - `content/grading/golden_cases.json` is the single source. `scripts/check_grading.py` validates its schema and that
   each case's expected output is consistent (counts sum, percent formula).
-- `verify.sh sync` copies it (and demo bundles) into `apps/mobile/assets/`. `verify.sh static` fails if the copies drift.
+- `verify.sh sync` (`scripts/sync_assets.py sync`) copies `content/grading/*.json` and the demo sets' bundles into
+  `apps/mobile/assets/` and removes any copy without a source (a stale release must never ship old answer keys).
+  `verify.sh static` (`sync_assets.py check`) fails if a copy is missing, differs, or has no source. Both fail closed: a
+  missing or malformed `demo_sets.json` is an error, never "no demo sets" (`scripts/tests/test_sync_assets.py`). The copies are committed (the app builds from them); never edit them. `test/assets_test.dart` checks
+  from the app side that the bundled files equal their sources.
 
 ## 6. Test data rules
 - No real student data, no real Campus365 credentials or tokens. Synthetic names (`Test Learner`) and fake UUIDs.

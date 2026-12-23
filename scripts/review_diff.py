@@ -29,6 +29,7 @@ TEST_PATH = re.compile(r"(^|/)(tests?|integration_test)/|_test\.(py|dart)$|(^|/)
 SAFE_EMAIL = re.compile(r"@(example\.(com|org)|test\.local|campus365\.test)\b", re.I)
 # Image scale suffixes in asset file names (Icon-App-20x20@2x.png) are not e-mail addresses.
 ASSET_SCALE = re.compile(r"@\d+(\.\d+)?x\.(png|jpe?g|webp|gif|pdf)$", re.I)
+BUNDLE_NAME = re.compile(r"@v\d[\w.-]*\.json$", re.I)  # <note_code>@<release>.json (Content_Pipeline §3), not e-mail
 
 
 @dataclass
@@ -118,12 +119,17 @@ def review(files: dict[str, dict[str, list[tuple[int, str]]]], deleted: list[str
         add(Finding("ERROR", "content/grading/", 0, "grading rules changed without golden cases",
                     "Rule A5: both engines are tested against the golden cases.",
                     "Use the grading-rules skill: update content/grading/golden_cases.json and run check_grading.py."))
+    synced = {"apps/mobile/assets/grading/": "content/grading/", "apps/mobile/assets/demo/": "content/bundles/"}
     for p in files:
-        if p.startswith("apps/mobile/assets/grading/") or p.startswith("apps/mobile/assets/demo/"):
-            src_changed = any(x.startswith(("content/grading/", "content/bundles/")) for x in files)
-            if not src_changed:
-                add(Finding("ERROR", p, 0, "synced copy edited directly",
-                            "apps/mobile/assets/{grading,demo} are generated copies.",
+        for copy_dir, src_dir in synced.items():
+            if not p.startswith(copy_dir) or p.endswith("/.gitkeep"):
+                continue
+            # A copy is fine when it is byte-identical to its source (what verify.sh sync writes); anything else was
+            # edited by hand, or its source is gone (a deleted copy is fine).
+            copy, source = ROOT / p, ROOT / src_dir / p[len(copy_dir):]
+            if copy.exists() and not (source.exists() and copy.read_bytes() == source.read_bytes()):
+                add(Finding("ERROR", p, 0, "synced copy differs from its source",
+                            "apps/mobile/assets/{grading,demo} are generated copies of content/.",
                             "Edit the source under content/, then run: bash scripts/verify.sh sync"))
 
     for path, d in files.items():
@@ -167,7 +173,7 @@ def review(files: dict[str, dict[str, list[tuple[int, str]]]], deleted: list[str
                 add(Finding("ERROR", path, ln, "possible secret, token or password", "Rule B1: no secrets in git.",
                             "Remove it, load it from env/secure storage, and tell the human to rotate it if it was real."))
             for m in re.finditer(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", s):
-                if ASSET_SCALE.search(m.group(0)):
+                if ASSET_SCALE.search(m.group(0)) or BUNDLE_NAME.search(m.group(0)):
                     continue
                 if not SAFE_EMAIL.search(m.group(0)) and "noreply@anthropic.com" not in m.group(0):
                     add(Finding("ERROR", path, ln, f"real-looking email address ({m.group(0)[:3]}…)",

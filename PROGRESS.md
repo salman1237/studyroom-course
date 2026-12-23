@@ -5,7 +5,7 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **P0 setup** (then **D demo**). P1 (full app) is **locked** until the client approves the demo.
-- Features: 9 / 54 passing (P0 7, D 29, P1 18). Active: none. Blocked: none.
+- Features: 10 / 54 passing (P0 7, D 29, P1 18). Active: none. Blocked: none. **Phase P0 complete.**
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
@@ -18,9 +18,11 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
      JSON (`extract_exam_json`), which `ExamSet` doesn't keep; keep inline `<svg>` in stems/options (DU_A Q22) and empty
      option text (DU_A_2024-25_EN Q31 D is `""`); non-NFC text stays as published.
    - F014/F015: scoring uses each set's EXAM `negative_marking` (Rule A3); the university default is only a fallback.
+   - F015: sync ships **every** `content/bundles/<code>@*.json`, so `--write-bundles` must remove the previous
+     release's file (old answer keys must never ship); the old release stays in the DB only.
    - F015: `demo_sets.json` says `"unit_code": "A"` while the catalogue says `"Unit_A"` (map explicitly);
      `Catalog.get()` also returns UPCOMING notes, so check `is_published` (§4 step 1).
-2. F007 (asset sync, P0) is ready now that F005 passes; take it before F013 (P0 before D).
+2. Phase D continues after the importer chain: `feature.py next` picks the order.
 
 ## Blocked
 - none
@@ -41,6 +43,8 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   the fixture is next re-recorded.
 - Android launcher label is hardcoded `android:label="StudyRoom Course"` (AndroidManifest.xml), English only and not
   `appTitle`; settle with Q-10 (app name), add `values-bn/strings.xml` then.
+- Fresh clone: `lib/l10n/generated/` is gitignored, so `flutter analyze` (verify.sh static) fails until
+  `flutter pub get` has run; init.sh or verify.sh could run it first.
 - `scripts/verify.sh e2e` runs `flutter test integration_test` without `-d`; with the Linux desktop and Chrome targets
   also listed, Flutter will refuse or pick the wrong device. It should take the phone's id (D-013).
 
@@ -57,6 +61,16 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   `~/.local/bin` (not on PATH) and the docker group is not active (`permission denied` on the socket).
 
 ## Log
+### 2026-12-23 — F007 passing (P0 complete)
+- `scripts/sync_assets.py` (`sync`/`check`) replaces the bash copy/drift code in verify.sh: fails closed on a broken
+  `demo_sets.json` (nothing deleted), syncs every `content/grading/*.json`, removes/flags any copy without a source
+  (stale release, stray file). 10 stdlib tests in `scripts/tests/`, run by `verify.sh static`. Copies committed in
+  `apps/mobile/assets/`, declared in pubspec; `test/assets_test.dart` checks both directions.
+- `review_diff.py`: a synced copy is compared with its source; `<code>@<release>.json` names are not e-mail.
+- Reviewer: FAIL (bash sync deleted every demo copy and exited 0 on a broken demo_sets.json) → rewritten → PASS.
+- device check: TMRV07P5G / Android 16 (BS88823AA14C0601334): installed (DEMO_MODE=true, grading assets in the APK),
+  integration_test n/a, EN+BN launch checked, no crash.
+
 ### 2026-12-23 — F005 passing
 - Flutter 3.50.3 skeleton (D-017): go_router shell with 4 tabs, theme tokens light+dark, EN/BN gen-l10n, Riverpod.
 - Found on the phone: back on a non-Home tab closed the app → shell `PopScope` returns to Home first. Reviewer found

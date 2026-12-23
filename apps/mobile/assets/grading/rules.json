@@ -1,0 +1,20 @@
+{
+  "schema": "studyroom.grading/1",
+  "$note": "Single source of grading numbers (docs/Exam_Engine_Spec.md). Change only through the grading-rules skill: rules -> golden_cases.json -> Python and Dart engines. Decimal values are strings to avoid float drift.",
+  "mark_per_correct": "1",
+  "bonus_mark": "1",
+  "blank_mark": "0",
+  "negative_marking": "from_bundle",
+  "precedence": ["held", "bonus", "blank", "right", "wrong"],
+  "mark_decimals": 2,
+  "percent_decimals": 1,
+  "rounding": "half_up",
+  "percent_floor": "0",
+  "readiness": {
+    "weights": {"accuracy": "0.6", "coverage": "0.3", "consistency": "0.1"},
+    "last_mocks": 3,
+    "minutes_for_full_consistency": 300,
+    "rounding": "half_up",
+    "null_until_first_mock": true
+  }
+}

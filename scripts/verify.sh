@@ -33,27 +33,7 @@ skip() { SKIPPED+=("$1 ($2)"); printf '\n── %s: SKIP (%s)\n' "$1" "$2"; }
 has()  { command -v "$1" >/dev/null 2>&1; }
 in_dir() { local d="$1"; shift; (cd "$d" && "$@"); }
 
-demo_codes() { "$PY" -c "import json;print(' '.join(s['note_code'] for s in json.load(open('content/catalog/demo_sets.json',encoding='utf-8'))['sets']))"; }
-
-assets_in_sync() {  # every synced copy equals its source
-  local ok=0
-  for f in rules.json golden_cases.json; do
-    if ! cmp -s "content/grading/$f" "$MOBILE/assets/grading/$f"; then
-      echo "ERROR  $MOBILE/assets/grading/$f differs from content/grading/$f"; ok=1
-    fi
-  done
-  for code in $(demo_codes); do
-    for src in content/bundles/"$code"@*.json; do
-      [ -e "$src" ] || continue
-      if ! cmp -s "$src" "$MOBILE/assets/demo/$(basename "$src")"; then
-        echo "ERROR  demo bundle $(basename "$src") missing or different in $MOBILE/assets/demo/"; ok=1
-      fi
-    done
-  done
-  [ $ok -eq 0 ] || echo "WHY    The app must grade and render exactly what the backend does.
-FIX    bash scripts/verify.sh sync   (never edit the copies)"
-  return $ok
-}
+assets_in_sync() { "$PY" scripts/sync_assets.py check; }  # copies == sources, none without a source (F007)
 
 # ----------------------------------------------------------------------------- L1 static
 harness_static() {
@@ -61,7 +41,8 @@ harness_static() {
   step "harness: grading golden cases"    "$PY" scripts/check_grading.py
   step "harness: question bundles"        "$PY" scripts/check_bundles.py
   step "harness: l10n parity"             "$PY" scripts/check_l10n.py
-  if [ -d "$MOBILE/assets/grading" ]; then
+  step "harness: script tests"            "$PY" -m unittest discover -s scripts/tests -q
+  if [ -f "$MOBILE/pubspec.yaml" ]; then
     step "harness: mobile assets == sources" assets_in_sync
   fi
 }
@@ -128,16 +109,7 @@ e2e() {
 
 sync_assets() {
   [ -d "$MOBILE" ] || { echo "ERROR  apps/mobile not scaffolded (F005)"; return 1; }
-  mkdir -p "$MOBILE/assets/grading" "$MOBILE/assets/demo"
-  cp content/grading/rules.json content/grading/golden_cases.json "$MOBILE/assets/grading/"
-  local n=0
-  for code in $(demo_codes); do
-    for src in content/bundles/"$code"@*.json; do
-      [ -e "$src" ] || continue
-      cp "$src" "$MOBILE/assets/demo/"; n=$((n+1))
-    done
-  done
-  echo "synced grading files and $n demo bundle(s) into $MOBILE/assets/"
+  "$PY" scripts/sync_assets.py sync
 }
 
 summary() {

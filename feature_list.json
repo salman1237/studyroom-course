@@ -146,7 +146,15 @@
       "depends_on": [
         "F005"
       ],
-      "state": "not_started"
+      "state": "passing",
+      "started_at": "2026-12-23T08:41:03",
+      "evidence": {
+        "verified_at": "2026-12-23T08:53:04",
+        "command": "bash scripts/verify.sh sync && bash scripts/verify.sh static",
+        "commit": "497d19e",
+        "dirty": true,
+        "full_check": true
+      }
     },
     {
       "id": "F010",
