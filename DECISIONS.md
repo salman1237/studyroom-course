@@ -777,4 +777,6 @@ replaces what is shared. One run per ref at a time, never cancelled midway. Sign
 build type already is (a demo build, not a store build); no secret is used. Defines from repository variables with
 the demo defaults (DEMO_MODE true, beta Campus365). The same build was made locally and run on the phone (demo
 opened, 0 Flutter errors). Note: the app allows no cleartext HTTP, so a non-demo build needs an `https`
-COURSE_API_BASE (Q-12).
+COURSE_API_BASE (Q-12). Amended the same day: the first run built the APK but stopped at the artifact upload ("Artifact storage
+quota has been hit" on the account), before the release step; the default branch now skips the artifact (the release
+holds the APK) and the upload on other branches is best effort (`continue-on-error`).
