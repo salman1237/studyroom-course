@@ -1642,5 +1642,36 @@
   "homeYourTarget": "YOUR TARGET",
   "@homeYourTarget": {
     "description": "Course home: small label above the chosen target, on the gradient card"
+  },
+  "homeCorrectionNotice": "{paper}: the answer key was corrected. Your mark changed from {oldMark} to {newMark}.",
+  "@homeCorrectionNotice": {
+    "description": "Course home: the answer key of a past paper the student took was corrected and their mock was re-graded (F052)",
+    "placeholders": {
+      "paper": {
+        "type": "String"
+      },
+      "oldMark": {
+        "type": "String"
+      },
+      "newMark": {
+        "type": "String"
+      }
+    }
+  },
+  "homeCorrectionNoticeUnnamed": "The answer key of a mock you took was corrected. Your mark changed from {oldMark} to {newMark}.",
+  "@homeCorrectionNoticeUnnamed": {
+    "description": "Course home: as homeCorrectionNotice when the paper is no longer listed in the course",
+    "placeholders": {
+      "oldMark": {
+        "type": "String"
+      },
+      "newMark": {
+        "type": "String"
+      }
+    }
+  },
+  "homeCorrectionDismiss": "Dismiss",
+  "@homeCorrectionDismiss": {
+    "description": "Course home: closes the corrected-mark notice"
   }
 }

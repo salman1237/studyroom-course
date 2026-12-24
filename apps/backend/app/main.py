@@ -18,6 +18,7 @@ from app.modules.attempts.api import router as attempts_router
 from app.modules.attempts.models import Attempt
 from app.modules.auth.api import router as auth_router
 from app.modules.auth.cache import IdentityCache
+from app.modules.corrections.api import router as corrections_router
 from app.modules.courses.api import router as courses_router
 from app.modules.health.api import router as health_router
 from app.modules.progress.api import router as progress_router
@@ -74,4 +75,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(courses_router, prefix=API_PREFIX)
     app.include_router(attempts_router, prefix=API_PREFIX)
     app.include_router(progress_router, prefix=API_PREFIX)
+    app.include_router(corrections_router, prefix=API_PREFIX)
     return app

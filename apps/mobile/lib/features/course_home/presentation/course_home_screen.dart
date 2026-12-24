@@ -8,6 +8,7 @@ import '../../../app/routes.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/api/course_api.dart';
 import '../../../core/auth/session.dart';
+import '../../../core/db/exam_store.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_top_bar.dart';
@@ -18,7 +19,9 @@ import '../../../core/widgets/readiness_ring.dart';
 import '../../../core/widgets/rise.dart';
 import '../../auth/presentation/sign_out_button.dart';
 import '../../exam/data/exam_controller.dart';
+import '../../papers/data/catalog.dart';
 import '../../papers/presentation/paper_text.dart';
+import '../../result/presentation/result_screen.dart' show markText;
 import '../data/course_home_data.dart';
 import '../domain/home.dart';
 
@@ -111,6 +114,7 @@ class _Home extends ConsumerWidget {
         const SizedBox(height: AppSpacing.lg),
         if (home.offline) ...[Notice(message: l10n.homeOffline), const SizedBox(height: AppSpacing.md)],
         const _HandInNotice(),
+        _CorrectionNotices(home.course),
         Rise(child: _TargetHero(home)),
         const SizedBox(height: AppSpacing.lg),
         Rise(delay: Rise.stagger, child: _NextStepCard(home.next, clock)),
@@ -287,6 +291,68 @@ class _HandInNotice extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// A mock re-graded after its paper's answer key was corrected (F052): the old and new mark, the result, and Dismiss.
+class _CorrectionNotices extends ConsumerWidget {
+  const _CorrectionNotices(this.course);
+
+  final CourseDetail course;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final notices = ref.watch(correctionNoticesProvider(course.course.id)).value ?? const [];
+    if (notices.isEmpty) return const SizedBox.shrink();
+    final l10n = context.l10n;
+    final language = Localizations.localeOf(context).languageCode;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final notice in notices)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Notice(
+                  message: switch (course.sets.where((s) => s.noteCode == notice.noteCode).firstOrNull) {
+                    final set? => l10n.homeCorrectionNotice(
+                      paperName(context, set),
+                      markText(notice.oldMark, language),
+                      markText(notice.newMark, language),
+                    ),
+                    null => l10n.homeCorrectionNoticeUnnamed(
+                      markText(notice.oldMark, language),
+                      markText(notice.newMark, language),
+                    ),
+                  },
+                ),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  children: [
+                    TextButton(
+                      onPressed: () => context.push(Routes.result(notice.attemptId)),
+                      child: Text(l10n.homeSeeResult),
+                    ),
+                    TextButton(
+                      onPressed: () async {
+                        try {
+                          await ref.read(examStoreProvider).dismissCorrectionNotice(notice.attemptId);
+                        } on Object {
+                          return; // the store can't be written: the notice stays
+                        }
+                        ref.read(correctionNoticeRevisionProvider.notifier).bump();
+                      },
+                      child: Text(l10n.homeCorrectionDismiss),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }

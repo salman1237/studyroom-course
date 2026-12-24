@@ -96,8 +96,13 @@ class CourseService:
             ],
         )
 
-    async def bundle(self, note_code: str, if_none_match: str | None) -> BundleResult:
-        found = await repo.current_bundle(self._session, note_code)
+    async def bundle(self, note_code: str, if_none_match: str | None, release: str | None = None) -> BundleResult:
+        """The current release's bundle, or the stored [release] of the set (F052). Hidden or unknown: 404."""
+        found = await (
+            repo.current_bundle(self._session, note_code)
+            if release is None
+            else repo.release_bundle(self._session, note_code, release)
+        )
         if found is None:
             raise SetNotFoundError(f"No question set {note_code}.")
         etag = etag_for(found.release, found.source_hash)

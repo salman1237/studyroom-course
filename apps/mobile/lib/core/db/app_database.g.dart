@@ -989,7 +989,7 @@ class StoredExam extends DataClass implements Insertable<StoredExam> {
   final String noteCode;
   final String release;
 
-  /// `mock` (practice and drill come with F041).
+  /// `mock`, or `drill` (F041: one session per set a subject drill draws from).
   final String mode;
 
   /// Started in a demo session: never sent to course-service.
@@ -1012,7 +1012,7 @@ class StoredExam extends DataClass implements Insertable<StoredExam> {
   final int? bootMs;
   final DateTime? submittedAt;
 
-  /// `running`, `submitted` or `synced`.
+  /// `running` (a mock), `drilling` (an open drill session), `submitted` or `synced` ([ExamStatus]).
   final String status;
 
   /// The paper exactly as started (its own release), whatever later replaces the set in `bundles` (D-030).
@@ -2389,6 +2389,362 @@ class SyncQueueCompanion extends UpdateCompanion<QueuedAttempt> {
   }
 }
 
+class $CorrectionNoticesTable extends CorrectionNotices
+    with TableInfo<$CorrectionNoticesTable, StoredCorrectionNotice> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CorrectionNoticesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _attemptIdMeta = const VerificationMeta('attemptId');
+  @override
+  late final GeneratedColumn<String> attemptId = GeneratedColumn<String>(
+    'attempt_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES exam_sessions (attempt_id) ON DELETE CASCADE'),
+  );
+  static const VerificationMeta _courseIdMeta = const VerificationMeta('courseId');
+  @override
+  late final GeneratedColumn<String> courseId = GeneratedColumn<String>(
+    'course_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _noteCodeMeta = const VerificationMeta('noteCode');
+  @override
+  late final GeneratedColumn<String> noteCode = GeneratedColumn<String>(
+    'note_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _oldMarkMeta = const VerificationMeta('oldMark');
+  @override
+  late final GeneratedColumn<String> oldMark = GeneratedColumn<String>(
+    'old_mark',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _newMarkMeta = const VerificationMeta('newMark');
+  @override
+  late final GeneratedColumn<String> newMark = GeneratedColumn<String>(
+    'new_mark',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [attemptId, courseId, noteCode, oldMark, newMark, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'correction_notices';
+  @override
+  VerificationContext validateIntegrity(Insertable<StoredCorrectionNotice> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('attempt_id')) {
+      context.handle(_attemptIdMeta, attemptId.isAcceptableOrUnknown(data['attempt_id']!, _attemptIdMeta));
+    } else if (isInserting) {
+      context.missing(_attemptIdMeta);
+    }
+    if (data.containsKey('course_id')) {
+      context.handle(_courseIdMeta, courseId.isAcceptableOrUnknown(data['course_id']!, _courseIdMeta));
+    } else if (isInserting) {
+      context.missing(_courseIdMeta);
+    }
+    if (data.containsKey('note_code')) {
+      context.handle(_noteCodeMeta, noteCode.isAcceptableOrUnknown(data['note_code']!, _noteCodeMeta));
+    } else if (isInserting) {
+      context.missing(_noteCodeMeta);
+    }
+    if (data.containsKey('old_mark')) {
+      context.handle(_oldMarkMeta, oldMark.isAcceptableOrUnknown(data['old_mark']!, _oldMarkMeta));
+    } else if (isInserting) {
+      context.missing(_oldMarkMeta);
+    }
+    if (data.containsKey('new_mark')) {
+      context.handle(_newMarkMeta, newMark.isAcceptableOrUnknown(data['new_mark']!, _newMarkMeta));
+    } else if (isInserting) {
+      context.missing(_newMarkMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {attemptId};
+  @override
+  StoredCorrectionNotice map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StoredCorrectionNotice(
+      attemptId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}attempt_id'])!,
+      courseId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}course_id'])!,
+      noteCode: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}note_code'])!,
+      oldMark: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}old_mark'])!,
+      newMark: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}new_mark'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+    );
+  }
+
+  @override
+  $CorrectionNoticesTable createAlias(String alias) {
+    return $CorrectionNoticesTable(attachedDatabase, alias);
+  }
+}
+
+class StoredCorrectionNotice extends DataClass implements Insertable<StoredCorrectionNotice> {
+  final String attemptId;
+  final String courseId;
+  final String noteCode;
+
+  /// Exact decimal text as course-service sent it: the mark the phone showed before, and the corrected one.
+  final String oldMark;
+  final String newMark;
+  final DateTime createdAt;
+  const StoredCorrectionNotice({
+    required this.attemptId,
+    required this.courseId,
+    required this.noteCode,
+    required this.oldMark,
+    required this.newMark,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['attempt_id'] = Variable<String>(attemptId);
+    map['course_id'] = Variable<String>(courseId);
+    map['note_code'] = Variable<String>(noteCode);
+    map['old_mark'] = Variable<String>(oldMark);
+    map['new_mark'] = Variable<String>(newMark);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  CorrectionNoticesCompanion toCompanion(bool nullToAbsent) {
+    return CorrectionNoticesCompanion(
+      attemptId: Value(attemptId),
+      courseId: Value(courseId),
+      noteCode: Value(noteCode),
+      oldMark: Value(oldMark),
+      newMark: Value(newMark),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory StoredCorrectionNotice.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StoredCorrectionNotice(
+      attemptId: serializer.fromJson<String>(json['attemptId']),
+      courseId: serializer.fromJson<String>(json['courseId']),
+      noteCode: serializer.fromJson<String>(json['noteCode']),
+      oldMark: serializer.fromJson<String>(json['oldMark']),
+      newMark: serializer.fromJson<String>(json['newMark']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'attemptId': serializer.toJson<String>(attemptId),
+      'courseId': serializer.toJson<String>(courseId),
+      'noteCode': serializer.toJson<String>(noteCode),
+      'oldMark': serializer.toJson<String>(oldMark),
+      'newMark': serializer.toJson<String>(newMark),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  StoredCorrectionNotice copyWith({
+    String? attemptId,
+    String? courseId,
+    String? noteCode,
+    String? oldMark,
+    String? newMark,
+    DateTime? createdAt,
+  }) => StoredCorrectionNotice(
+    attemptId: attemptId ?? this.attemptId,
+    courseId: courseId ?? this.courseId,
+    noteCode: noteCode ?? this.noteCode,
+    oldMark: oldMark ?? this.oldMark,
+    newMark: newMark ?? this.newMark,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  StoredCorrectionNotice copyWithCompanion(CorrectionNoticesCompanion data) {
+    return StoredCorrectionNotice(
+      attemptId: data.attemptId.present ? data.attemptId.value : this.attemptId,
+      courseId: data.courseId.present ? data.courseId.value : this.courseId,
+      noteCode: data.noteCode.present ? data.noteCode.value : this.noteCode,
+      oldMark: data.oldMark.present ? data.oldMark.value : this.oldMark,
+      newMark: data.newMark.present ? data.newMark.value : this.newMark,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StoredCorrectionNotice(')
+          ..write('attemptId: $attemptId, ')
+          ..write('courseId: $courseId, ')
+          ..write('noteCode: $noteCode, ')
+          ..write('oldMark: $oldMark, ')
+          ..write('newMark: $newMark, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(attemptId, courseId, noteCode, oldMark, newMark, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StoredCorrectionNotice &&
+          other.attemptId == this.attemptId &&
+          other.courseId == this.courseId &&
+          other.noteCode == this.noteCode &&
+          other.oldMark == this.oldMark &&
+          other.newMark == this.newMark &&
+          other.createdAt == this.createdAt);
+}
+
+class CorrectionNoticesCompanion extends UpdateCompanion<StoredCorrectionNotice> {
+  final Value<String> attemptId;
+  final Value<String> courseId;
+  final Value<String> noteCode;
+  final Value<String> oldMark;
+  final Value<String> newMark;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const CorrectionNoticesCompanion({
+    this.attemptId = const Value.absent(),
+    this.courseId = const Value.absent(),
+    this.noteCode = const Value.absent(),
+    this.oldMark = const Value.absent(),
+    this.newMark = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CorrectionNoticesCompanion.insert({
+    required String attemptId,
+    required String courseId,
+    required String noteCode,
+    required String oldMark,
+    required String newMark,
+    required DateTime createdAt,
+    this.rowid = const Value.absent(),
+  }) : attemptId = Value(attemptId),
+       courseId = Value(courseId),
+       noteCode = Value(noteCode),
+       oldMark = Value(oldMark),
+       newMark = Value(newMark),
+       createdAt = Value(createdAt);
+  static Insertable<StoredCorrectionNotice> custom({
+    Expression<String>? attemptId,
+    Expression<String>? courseId,
+    Expression<String>? noteCode,
+    Expression<String>? oldMark,
+    Expression<String>? newMark,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (attemptId != null) 'attempt_id': attemptId,
+      if (courseId != null) 'course_id': courseId,
+      if (noteCode != null) 'note_code': noteCode,
+      if (oldMark != null) 'old_mark': oldMark,
+      if (newMark != null) 'new_mark': newMark,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CorrectionNoticesCompanion copyWith({
+    Value<String>? attemptId,
+    Value<String>? courseId,
+    Value<String>? noteCode,
+    Value<String>? oldMark,
+    Value<String>? newMark,
+    Value<DateTime>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return CorrectionNoticesCompanion(
+      attemptId: attemptId ?? this.attemptId,
+      courseId: courseId ?? this.courseId,
+      noteCode: noteCode ?? this.noteCode,
+      oldMark: oldMark ?? this.oldMark,
+      newMark: newMark ?? this.newMark,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (attemptId.present) {
+      map['attempt_id'] = Variable<String>(attemptId.value);
+    }
+    if (courseId.present) {
+      map['course_id'] = Variable<String>(courseId.value);
+    }
+    if (noteCode.present) {
+      map['note_code'] = Variable<String>(noteCode.value);
+    }
+    if (oldMark.present) {
+      map['old_mark'] = Variable<String>(oldMark.value);
+    }
+    if (newMark.present) {
+      map['new_mark'] = Variable<String>(newMark.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CorrectionNoticesCompanion(')
+          ..write('attemptId: $attemptId, ')
+          ..write('courseId: $courseId, ')
+          ..write('noteCode: $noteCode, ')
+          ..write('oldMark: $oldMark, ')
+          ..write('newMark: $newMark, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2399,6 +2755,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ExamAnswersTable examAnswers = $ExamAnswersTable(this);
   late final $AttemptResultsTable attemptResults = $AttemptResultsTable(this);
   late final $SyncQueueTable syncQueue = $SyncQueueTable(this);
+  late final $CorrectionNoticesTable correctionNotices = $CorrectionNoticesTable(this);
   late final Index oneRunningExam = Index(
     'one_running_exam',
     'CREATE UNIQUE INDEX one_running_exam ON exam_sessions (status) WHERE status = \'running\'',
@@ -2414,6 +2771,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     examAnswers,
     attemptResults,
     syncQueue,
+    correctionNotices,
     oneRunningExam,
   ];
   @override
@@ -2429,6 +2787,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     WritePropagation(
       on: TableUpdateQuery.onTableName('exam_sessions', limitUpdateKind: UpdateKind.delete),
       result: [TableUpdate('sync_queue', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName('exam_sessions', limitUpdateKind: UpdateKind.delete),
+      result: [TableUpdate('correction_notices', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -2916,6 +3278,23 @@ final class $$ExamSessionsTableReferences extends BaseReferences<_$AppDatabase, 
     final cache = $_typedResult.readTableOrNull(_syncQueueRefsTable($_db));
     return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
   }
+
+  static MultiTypedResultKey<$CorrectionNoticesTable, List<StoredCorrectionNotice>> _correctionNoticesRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.correctionNotices,
+    aliasName: 'exam_sessions__attempt_id__correction_notices__attempt_id',
+  );
+
+  $$CorrectionNoticesTableProcessedTableManager get correctionNoticesRefs {
+    final manager = $$CorrectionNoticesTableTableManager(
+      $_db,
+      $_db.correctionNotices,
+    ).filter((f) => f.attemptId.attemptId.sqlEquals($_itemColumn<String>('attempt_id')!));
+
+    final cache = $_typedResult.readTableOrNull(_correctionNoticesRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
 }
 
 class $$ExamSessionsTableFilterComposer extends Composer<_$AppDatabase, $ExamSessionsTable> {
@@ -3015,6 +3394,24 @@ class $$ExamSessionsTableFilterComposer extends Composer<_$AppDatabase, $ExamSes
           $$SyncQueueTableFilterComposer(
             $db: $db,
             $table: $db.syncQueue,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> correctionNoticesRefs(Expression<bool> Function($$CorrectionNoticesTableFilterComposer f) f) {
+    final $$CorrectionNoticesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.attemptId,
+      referencedTable: $db.correctionNotices,
+      getReferencedColumn: (t) => t.attemptId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CorrectionNoticesTableFilterComposer(
+            $db: $db,
+            $table: $db.correctionNotices,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
@@ -3172,6 +3569,26 @@ class $$ExamSessionsTableAnnotationComposer extends Composer<_$AppDatabase, $Exa
     );
     return f(composer);
   }
+
+  Expression<T> correctionNoticesRefs<T extends Object>(
+    Expression<T> Function($$CorrectionNoticesTableAnnotationComposer a) f,
+  ) {
+    final $$CorrectionNoticesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.attemptId,
+      referencedTable: $db.correctionNotices,
+      getReferencedColumn: (t) => t.attemptId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CorrectionNoticesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.correctionNotices,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$ExamSessionsTableTableManager
@@ -3187,7 +3604,12 @@ class $$ExamSessionsTableTableManager
           $$ExamSessionsTableUpdateCompanionBuilder,
           (StoredExam, $$ExamSessionsTableReferences),
           StoredExam,
-          PrefetchHooks Function({bool examAnswersRefs, bool attemptResultsRefs, bool syncQueueRefs})
+          PrefetchHooks Function({
+            bool examAnswersRefs,
+            bool attemptResultsRefs,
+            bool syncQueueRefs,
+            bool correctionNoticesRefs,
+          })
         > {
   $$ExamSessionsTableTableManager(_$AppDatabase db, $ExamSessionsTable table)
     : super(
@@ -3275,53 +3697,86 @@ class $$ExamSessionsTableTableManager
                     (e.readTable<$ExamSessionsTable, StoredExam>(table), $$ExamSessionsTableReferences(db, table, e)),
               )
               .toList(),
-          prefetchHooksCallback: ({examAnswersRefs = false, attemptResultsRefs = false, syncQueueRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [
-                if (examAnswersRefs) db.examAnswers,
-                if (attemptResultsRefs) db.attemptResults,
-                if (syncQueueRefs) db.syncQueue,
-              ],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (examAnswersRefs)
-                    await $_getPrefetchedDataByColumns<StoredExam, $ExamSessionsTable, StoredAnswer, $ExamAnswersTable>(
-                      currentTable: table,
-                      referencedTable: $$ExamSessionsTableReferences._examAnswersRefsTable(db),
-                      managerFromTypedResult: (p0) => $$ExamSessionsTableReferences(db, table, p0).examAnswersRefs,
-                      currentColumn: 'attempt_id',
-                      referencedColumn: 'attempt_id',
-                      typedResults: items,
-                    ),
-                  if (attemptResultsRefs)
-                    await $_getPrefetchedDataByColumns<
-                      StoredExam,
-                      $ExamSessionsTable,
-                      StoredResult,
-                      $AttemptResultsTable
-                    >(
-                      currentTable: table,
-                      referencedTable: $$ExamSessionsTableReferences._attemptResultsRefsTable(db),
-                      managerFromTypedResult: (p0) => $$ExamSessionsTableReferences(db, table, p0).attemptResultsRefs,
-                      currentColumn: 'attempt_id',
-                      referencedColumn: 'attempt_id',
-                      typedResults: items,
-                    ),
-                  if (syncQueueRefs)
-                    await $_getPrefetchedDataByColumns<StoredExam, $ExamSessionsTable, QueuedAttempt, $SyncQueueTable>(
-                      currentTable: table,
-                      referencedTable: $$ExamSessionsTableReferences._syncQueueRefsTable(db),
-                      managerFromTypedResult: (p0) => $$ExamSessionsTableReferences(db, table, p0).syncQueueRefs,
-                      currentColumn: 'attempt_id',
-                      referencedColumn: 'attempt_id',
-                      typedResults: items,
-                    ),
-                ];
+          prefetchHooksCallback:
+              ({
+                examAnswersRefs = false,
+                attemptResultsRefs = false,
+                syncQueueRefs = false,
+                correctionNoticesRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (examAnswersRefs) db.examAnswers,
+                    if (attemptResultsRefs) db.attemptResults,
+                    if (syncQueueRefs) db.syncQueue,
+                    if (correctionNoticesRefs) db.correctionNotices,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (examAnswersRefs)
+                        await $_getPrefetchedDataByColumns<
+                          StoredExam,
+                          $ExamSessionsTable,
+                          StoredAnswer,
+                          $ExamAnswersTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ExamSessionsTableReferences._examAnswersRefsTable(db),
+                          managerFromTypedResult: (p0) => $$ExamSessionsTableReferences(db, table, p0).examAnswersRefs,
+                          currentColumn: 'attempt_id',
+                          referencedColumn: 'attempt_id',
+                          typedResults: items,
+                        ),
+                      if (attemptResultsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          StoredExam,
+                          $ExamSessionsTable,
+                          StoredResult,
+                          $AttemptResultsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ExamSessionsTableReferences._attemptResultsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ExamSessionsTableReferences(db, table, p0).attemptResultsRefs,
+                          currentColumn: 'attempt_id',
+                          referencedColumn: 'attempt_id',
+                          typedResults: items,
+                        ),
+                      if (syncQueueRefs)
+                        await $_getPrefetchedDataByColumns<
+                          StoredExam,
+                          $ExamSessionsTable,
+                          QueuedAttempt,
+                          $SyncQueueTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ExamSessionsTableReferences._syncQueueRefsTable(db),
+                          managerFromTypedResult: (p0) => $$ExamSessionsTableReferences(db, table, p0).syncQueueRefs,
+                          currentColumn: 'attempt_id',
+                          referencedColumn: 'attempt_id',
+                          typedResults: items,
+                        ),
+                      if (correctionNoticesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          StoredExam,
+                          $ExamSessionsTable,
+                          StoredCorrectionNotice,
+                          $CorrectionNoticesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ExamSessionsTableReferences._correctionNoticesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ExamSessionsTableReferences(db, table, p0).correctionNoticesRefs,
+                          currentColumn: 'attempt_id',
+                          referencedColumn: 'attempt_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -3338,7 +3793,12 @@ typedef $$ExamSessionsTableProcessedTableManager =
       $$ExamSessionsTableUpdateCompanionBuilder,
       (StoredExam, $$ExamSessionsTableReferences),
       StoredExam,
-      PrefetchHooks Function({bool examAnswersRefs, bool attemptResultsRefs, bool syncQueueRefs})
+      PrefetchHooks Function({
+        bool examAnswersRefs,
+        bool attemptResultsRefs,
+        bool syncQueueRefs,
+        bool correctionNoticesRefs,
+      })
     >;
 typedef $$ExamAnswersTableCreateCompanionBuilder = ExamAnswersCompanion Function({
   required String attemptId,
@@ -4118,6 +4578,287 @@ typedef $$SyncQueueTableProcessedTableManager =
       QueuedAttempt,
       PrefetchHooks Function({bool attemptId})
     >;
+typedef $$CorrectionNoticesTableCreateCompanionBuilder = CorrectionNoticesCompanion Function({
+  required String attemptId,
+  required String courseId,
+  required String noteCode,
+  required String oldMark,
+  required String newMark,
+  required DateTime createdAt,
+  Value<int> rowid,
+});
+typedef $$CorrectionNoticesTableUpdateCompanionBuilder = CorrectionNoticesCompanion Function({
+  Value<String> attemptId,
+  Value<String> courseId,
+  Value<String> noteCode,
+  Value<String> oldMark,
+  Value<String> newMark,
+  Value<DateTime> createdAt,
+  Value<int> rowid,
+});
+
+final class $$CorrectionNoticesTableReferences
+    extends BaseReferences<_$AppDatabase, $CorrectionNoticesTable, StoredCorrectionNotice> {
+  $$CorrectionNoticesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $ExamSessionsTable _attemptIdTable(_$AppDatabase db) =>
+      db.examSessions.createAlias('correction_notices__attempt_id__exam_sessions__attempt_id');
+
+  $$ExamSessionsTableProcessedTableManager get attemptId {
+    final $_column = $_itemColumn<String>('attempt_id')!;
+
+    final manager = $$ExamSessionsTableTableManager(
+      $_db,
+      $_db.examSessions,
+    ).filter((f) => f.attemptId.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_attemptIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$CorrectionNoticesTableFilterComposer extends Composer<_$AppDatabase, $CorrectionNoticesTable> {
+  $$CorrectionNoticesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get courseId =>
+      $composableBuilder(column: $table.courseId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get noteCode =>
+      $composableBuilder(column: $table.noteCode, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get oldMark =>
+      $composableBuilder(column: $table.oldMark, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get newMark =>
+      $composableBuilder(column: $table.newMark, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  $$ExamSessionsTableFilterComposer get attemptId {
+    final $$ExamSessionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.attemptId,
+      referencedTable: $db.examSessions,
+      getReferencedColumn: (t) => t.attemptId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$ExamSessionsTableFilterComposer(
+            $db: $db,
+            $table: $db.examSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CorrectionNoticesTableOrderingComposer extends Composer<_$AppDatabase, $CorrectionNoticesTable> {
+  $$CorrectionNoticesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get courseId =>
+      $composableBuilder(column: $table.courseId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get noteCode =>
+      $composableBuilder(column: $table.noteCode, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get oldMark =>
+      $composableBuilder(column: $table.oldMark, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get newMark =>
+      $composableBuilder(column: $table.newMark, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  $$ExamSessionsTableOrderingComposer get attemptId {
+    final $$ExamSessionsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.attemptId,
+      referencedTable: $db.examSessions,
+      getReferencedColumn: (t) => t.attemptId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$ExamSessionsTableOrderingComposer(
+            $db: $db,
+            $table: $db.examSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CorrectionNoticesTableAnnotationComposer extends Composer<_$AppDatabase, $CorrectionNoticesTable> {
+  $$CorrectionNoticesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get courseId => $composableBuilder(column: $table.courseId, builder: (column) => column);
+
+  GeneratedColumn<String> get noteCode => $composableBuilder(column: $table.noteCode, builder: (column) => column);
+
+  GeneratedColumn<String> get oldMark => $composableBuilder(column: $table.oldMark, builder: (column) => column);
+
+  GeneratedColumn<String> get newMark => $composableBuilder(column: $table.newMark, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$ExamSessionsTableAnnotationComposer get attemptId {
+    final $$ExamSessionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.attemptId,
+      referencedTable: $db.examSessions,
+      getReferencedColumn: (t) => t.attemptId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$ExamSessionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.examSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CorrectionNoticesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CorrectionNoticesTable,
+          StoredCorrectionNotice,
+          $$CorrectionNoticesTableFilterComposer,
+          $$CorrectionNoticesTableOrderingComposer,
+          $$CorrectionNoticesTableAnnotationComposer,
+          $$CorrectionNoticesTableCreateCompanionBuilder,
+          $$CorrectionNoticesTableUpdateCompanionBuilder,
+          (StoredCorrectionNotice, $$CorrectionNoticesTableReferences),
+          StoredCorrectionNotice,
+          PrefetchHooks Function({bool attemptId})
+        > {
+  $$CorrectionNoticesTableTableManager(_$AppDatabase db, $CorrectionNoticesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$CorrectionNoticesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$CorrectionNoticesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$CorrectionNoticesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> attemptId = const Value.absent(),
+                Value<String> courseId = const Value.absent(),
+                Value<String> noteCode = const Value.absent(),
+                Value<String> oldMark = const Value.absent(),
+                Value<String> newMark = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CorrectionNoticesCompanion(
+                attemptId: attemptId,
+                courseId: courseId,
+                noteCode: noteCode,
+                oldMark: oldMark,
+                newMark: newMark,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String attemptId,
+                required String courseId,
+                required String noteCode,
+                required String oldMark,
+                required String newMark,
+                required DateTime createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => CorrectionNoticesCompanion.insert(
+                attemptId: attemptId,
+                courseId: courseId,
+                noteCode: noteCode,
+                oldMark: oldMark,
+                newMark: newMark,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CorrectionNoticesTable, StoredCorrectionNotice>(table),
+                  $$CorrectionNoticesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({attemptId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (attemptId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.attemptId,
+                        referencedTable: $$CorrectionNoticesTableReferences._attemptIdTable(db),
+                        referencedColumn: $$CorrectionNoticesTableReferences._attemptIdTable(db).attemptId,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$CorrectionNoticesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CorrectionNoticesTable,
+      StoredCorrectionNotice,
+      $$CorrectionNoticesTableFilterComposer,
+      $$CorrectionNoticesTableOrderingComposer,
+      $$CorrectionNoticesTableAnnotationComposer,
+      $$CorrectionNoticesTableCreateCompanionBuilder,
+      $$CorrectionNoticesTableUpdateCompanionBuilder,
+      (StoredCorrectionNotice, $$CorrectionNoticesTableReferences),
+      StoredCorrectionNotice,
+      PrefetchHooks Function({bool attemptId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -4129,4 +4870,6 @@ class $AppDatabaseManager {
   $$ExamAnswersTableTableManager get examAnswers => $$ExamAnswersTableTableManager(_db, _db.examAnswers);
   $$AttemptResultsTableTableManager get attemptResults => $$AttemptResultsTableTableManager(_db, _db.attemptResults);
   $$SyncQueueTableTableManager get syncQueue => $$SyncQueueTableTableManager(_db, _db.syncQueue);
+  $$CorrectionNoticesTableTableManager get correctionNotices =>
+      $$CorrectionNoticesTableTableManager(_db, _db.correctionNotices);
 }

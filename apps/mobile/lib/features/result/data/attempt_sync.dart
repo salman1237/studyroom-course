@@ -113,21 +113,7 @@ class AttemptSync {
     }
   }
 
-  /// The signed-in student's token and uid, read as one: the token is read on both sides of the uid, so a sign-in or
-  /// sign-out between the reads is seen and they are read again (a few times; then null, and the next trigger tries).
-  Future<({String token, String uid})?> _signedIn() async {
-    try {
-      for (var i = 0; i < 3; i++) {
-        final token = await _tokens.read();
-        final uid = await _uids.read();
-        if (token == null || uid == null) return null;
-        if (await _tokens.read() == token) return (token: token, uid: uid);
-      }
-    } on Object {
-      // unreadable: as signed out
-    }
-    return null;
-  }
+  Future<({String token, String uid})?> _signedIn() => readSignedIn(_tokens, _uids);
 
   /// False when course-service refused the token (stop until the next sign-in).
   Future<bool> _send(QueuedAttempt row, StoredExam exam, String token) async {
@@ -199,6 +185,22 @@ class AttemptSync {
     _timer?.cancel();
     _timer = Timer(next.difference(now), () => unawaited(run()));
   }
+}
+
+/// The signed-in student's token and uid, read as one: the token is read on both sides of the uid, so a sign-in or
+/// sign-out between the reads is seen and they are read again (a few times; then null, and the next trigger tries).
+Future<({String token, String uid})?> readSignedIn(TokenStore tokens, TokenStore uids) async {
+  try {
+    for (var i = 0; i < 3; i++) {
+      final token = await tokens.read();
+      final uid = await uids.read();
+      if (token == null || uid == null) return null;
+      if (await tokens.read() == token) return (token: token, uid: uid);
+    }
+  } on Object {
+    // unreadable: as signed out
+  }
+  return null;
 }
 
 /// Throws [FormatException] unless [json] is a result course-service would send: a mock's as the result screen reads

@@ -22,9 +22,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import SessionDep
 from app.core.errors import AppError, DatabaseUnavailableError
-from app.domain.grading import GradedQuestion, GradeResult, GradingError, GradingRules, grade
+from app.domain.grading import GradeResult, GradingError, GradingRules, grade
 from app.modules.attempts import repo
 from app.modules.attempts.models import Attempt
+from app.modules.attempts.results import graded_questions, result_values
 from app.modules.attempts.schemas import (
     AnswerOut,
     AttemptDetail,
@@ -36,6 +37,8 @@ from app.modules.attempts.schemas import (
 )
 from app.modules.auth.service import CurrentLearner
 from app.modules.content.models import Question, QuestionSetRelease
+from app.modules.corrections import repo as corrections_repo
+from app.modules.corrections.service import regrade_new_attempt
 
 log = structlog.get_logger()
 _DB_DOWN = (OperationalError, InterfaceError, OSError, TimeoutError)  # retryable; constraint errors are bugs (500)
@@ -113,22 +116,19 @@ def time_taken_seconds(payload: AttemptIn, duration_min: int) -> int:
     return int((end - payload.started_at).total_seconds())
 
 
-def _graded(rows: list[Question]) -> list[GradedQuestion]:
-    return [GradedQuestion(id=q.id, subject=q.subject_id, answer=q.answer, held=q.held, bonus=q.bonus) for q in rows]
-
-
 def _text(value: Decimal | None) -> str | None:
     return None if value is None else format(value, "f")
 
 
-def _matches(attempt: Attempt) -> bool | None:
-    if attempt.client_mark is None or attempt.mark is None:
+def _matches(attempt: Attempt, corrected: bool) -> bool | None:
+    # After a correction the app's mark was for the old key: comparing it with the re-graded mark says nothing.
+    if corrected or attempt.client_mark is None or attempt.mark is None:
         return None
     same_percent = attempt.client_percent is None or attempt.client_percent == attempt.percent
     return attempt.client_mark == attempt.mark and same_percent
 
 
-def _result(attempt: Attempt, release: str, subject_order: list[str]) -> AttemptResult:
+def _result(attempt: Attempt, release: str, subject_order: list[str], corrected: bool = False) -> AttemptResult:
     rank = {name: i for i, name in enumerate(subject_order)}
     subjects = sorted(attempt.by_subject.items(), key=lambda item: (rank.get(item[0], len(rank)), item[0]))
     return AttemptResult(
@@ -144,7 +144,7 @@ def _result(attempt: Attempt, release: str, subject_order: list[str]) -> Attempt
         scored_total=attempt.scored_total,
         counts=CountsOut.model_validate(attempt.counts),
         by_subject={k: SubjectOut.model_validate(v) for k, v in subjects},  # paper order
-        grade_matches_client=_matches(attempt),
+        grade_matches_client=_matches(attempt, corrected),
     )
 
 
@@ -173,10 +173,6 @@ def _rows(
     payload: AttemptIn, release: QuestionSetRelease, graded: GradeResult, uid: str, digest: str
 ) -> dict[str, Any]:
     mock = payload.mode == "mock"
-    by_subject = {
-        name: {**s.as_dict(), "mark": s.mark_text if mock else None, "percent": s.percent_text if mock else None}
-        for name, s in graded.by_subject.items()
-    }
     client = payload.client_result
     return {
         "attempt_id": payload.attempt_id,
@@ -187,13 +183,7 @@ def _rows(
         "started_at": payload.started_at.astimezone(UTC),  # UTC like every read-back (API_Design §1)
         "submitted_at": payload.submitted_at.astimezone(UTC),
         "time_taken_seconds": time_taken_seconds(payload, release.duration_min),
-        # the reported string's value: equal to the exact mark (every input has <= mark_decimals places, D-025) and
-        # with the column's places, so the POST response and a later read-back print the same "58.00"
-        "mark": Decimal(graded.mark_text) if mock else None,
-        "percent": Decimal(graded.percent_text) if mock else None,
-        "scored_total": graded.scored_total,
-        "counts": graded.counts.as_dict(),
-        "by_subject": by_subject,
+        **result_values(payload.mode, graded),
         "payload_hash": digest,
         "client_mark": Decimal(client.mark) if mock and client is not None else None,
         "client_percent": Decimal(client.percent) if mock and client is not None and client.percent else None,
@@ -214,7 +204,7 @@ class AttemptService:
             release = await self._release(payload)
             rows = _graded_set(payload, await repo.questions(self._session, release.id))
             try:
-                graded = grade(_graded(rows), payload.answers, release.negative_marking, self._rules)
+                graded = grade(graded_questions(rows), payload.answers, release.negative_marking, self._rules)
             except GradingError as exc:  # ids and choices are checked before: only stored data or rules get here
                 log.error("grading_failed", attempt_id=str(payload.attempt_id), note_code=payload.note_code,
                           release=release.release, error=type(exc).__name__)  # fmt: skip
@@ -236,11 +226,19 @@ class AttemptService:
                 if stored is None:
                     raise DatabaseUnavailableError("The attempt could not be stored; try again shortly.")
                 return await self._replay(stored, learner, digest)
+            # On an older release (a phone that was offline when a correction came): re-graded at once (F052).
+            regraded = await regrade_new_attempt(self._session, payload.attempt_id, self._rules)
             await self._session.commit()
-            order = (await repo.subject_orders(self._session, {release.id})).get(release.id, [])
+            if regraded:
+                stored = await repo.get_attempt(self._session, payload.attempt_id)
+                if stored is None:  # just committed; only a DB failure gets here
+                    raise DatabaseUnavailableError("The attempt could not be read back; try again shortly.")
+                out = await self._stored(stored)
+            else:
+                order = (await repo.subject_orders(self._session, {release.id})).get(release.id, [])
+                out = _result(Attempt(**values), release.release, order)  # what was committed; no read-back to fail
         except _DB_DOWN as exc:
             await self._db_down(exc)
-        out = _result(Attempt(**values), release.release, order)  # what was committed; no read-back to fail
         log.info("attempt_stored", attempt_id=str(payload.attempt_id), mode=payload.mode, note_code=payload.note_code)
         if out.grade_matches_client is False:  # the server wins; the app shows its value (Exam_Engine_Spec §5)
             log.warning("grade_mismatch", attempt_id=str(payload.attempt_id), note_code=payload.note_code,
@@ -256,7 +254,8 @@ class AttemptService:
     async def _stored(self, attempt: Attempt) -> AttemptResult:
         release = await repo.release_name(self._session, attempt.release_id)
         order = (await repo.subject_orders(self._session, {attempt.release_id})).get(attempt.release_id, [])
-        return _result(attempt, release, order)
+        corrected = bool(await corrections_repo.corrected_attempt_ids(self._session, {attempt.attempt_id}))
+        return _result(attempt, release, order, corrected)
 
     async def _replay(self, existing: Attempt, learner: CurrentLearner, digest: str) -> AttemptResult:
         if existing.uid != learner.uid or existing.payload_hash != digest:
@@ -297,9 +296,10 @@ class AttemptService:
                 offset=(page - 1) * per_page, limit=per_page,
             )  # fmt: skip
             orders = await repo.subject_orders(self._session, {a.release_id for a, _ in rows})
+            corrected = await corrections_repo.corrected_attempt_ids(self._session, {a.attempt_id for a, _ in rows})
         except _DB_DOWN as exc:
             await self._db_down(exc)
-        items = [_result(a, r, orders.get(a.release_id, [])) for a, r in rows]
+        items = [_result(a, r, orders.get(a.release_id, []), a.attempt_id in corrected) for a, r in rows]
         return AttemptPage(items=items, page=page, per_page=per_page, total=total)
 
 

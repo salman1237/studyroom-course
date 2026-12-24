@@ -4,6 +4,8 @@ import 'package:dio/dio.dart';
 import 'package:studyroom_course/core/api/course_api.dart';
 import 'package:studyroom_course/core/telemetry/event_log.dart';
 import 'package:studyroom_course/features/papers/data/catalog.dart';
+import 'package:studyroom_course/features/result/data/correction_sync.dart';
+import 'package:studyroom_course/features/result/domain/correction.dart';
 
 /// course-service's attempts routes, faked: every call is recorded (the body exactly as sent); [onSubmit] answers a
 /// POST (default: a graded result for the payload, as course-service would) and [onAttempt] a GET.
@@ -32,6 +34,29 @@ class FakeCourseApi implements CourseApi {
     return onAttempt(attemptId);
   }
 
+  /// `GET /me/corrections` (F052): [onCorrections] answers it; every correction marked seen is recorded.
+  Future<List<Correction>> Function() onCorrections = () async => const [];
+  final seen = <String>[];
+
+  /// The token each corrections call carried (kept apart from [tokens]: a hand-in asks for corrections after its send).
+  final correctionTokens = <String>[];
+
+  /// The answer to `POST /me/corrections/{id}/seen`; throw a CourseApiException to fail it.
+  Future<void> Function(String id) onSeen = (id) async {};
+
+  @override
+  Future<List<Correction>> corrections({required String token}) {
+    correctionTokens.add(token);
+    return onCorrections();
+  }
+
+  @override
+  Future<void> correctionSeen(String correctionId, {required String token}) async {
+    correctionTokens.add(token);
+    await onSeen(correctionId);
+    seen.add(correctionId);
+  }
+
   @override
   Dio get dio => throw UnimplementedError();
 
@@ -41,8 +66,17 @@ class FakeCourseApi implements CourseApi {
   @override
   Future<CourseDetail> course(String courseId) => throw UnimplementedError();
 
+  /// `GET /sets/{note_code}/bundle?release=` (F052): [onBundle] answers it; each (note code, release) asked is recorded.
+  Future<BundleResponse> Function(String noteCode, String? release) onBundle = (noteCode, release) async =>
+      throw const CourseApiNotFound('bundle', 404);
+  final bundleCalls = <(String, String?)>[];
+
   @override
-  Future<BundleResponse> bundle(String noteCode, {String? ifNoneMatch}) => throw UnimplementedError();
+  Future<BundleResponse> bundle(String noteCode, {String? ifNoneMatch, String? release, String? token}) {
+    bundleCalls.add((noteCode, release));
+    if (token != null) correctionTokens.add(token);
+    return onBundle(noteCode, release);
+  }
 }
 
 /// A result shaped like course-service's `AttemptResult` for [payload]: its client mark (or [mark]), and
@@ -90,4 +124,16 @@ class SpyEventLog implements EventLog {
 
   @override
   void event(String name, Map<String, String> ids) => events.add((name, ids));
+}
+
+/// A correction sync that does nothing: for tests of the attempt queue, where a hand-in would otherwise go on to ask
+/// for corrections (and read the token) in the background.
+class NoCorrectionSync implements CorrectionSync {
+  int runs = 0;
+
+  @override
+  Future<void> run() async => runs++;
+
+  @override
+  void dispose() {}
 }

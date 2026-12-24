@@ -36,7 +36,8 @@ async def get_course(course_id: str, _learner: CurrentLearnerDep, service: Cours
     responses={
         **_ERRORS,
         200: {
-            "description": "The current release's bundle (content/catalog/bundle.schema.json)",
+            "description": "The current release's bundle, or the stored `release` asked for "
+            "(content/catalog/bundle.schema.json)",
             "content": {"application/json": {"schema": {"type": "object"}}},
         },
         304: {"description": "The copy named in If-None-Match is current"},
@@ -47,9 +48,18 @@ async def get_bundle(
     _learner: CurrentLearnerDep,
     service: CourseServiceDep,
     if_none_match: Annotated[str | None, Header()] = None,
+    release: Annotated[
+        str | None,
+        Query(
+            max_length=64,
+            pattern=r"^[A-Za-z0-9._-]+$",
+            description="A stored release of the set instead of the current one (F052: a re-graded attempt's paper)",
+        ),
+    ] = None,
 ) -> Response:
-    """The set's current bundle with `ETag`; `If-None-Match` with that tag gives 304. 404 `set_not_found`."""
-    result = await service.bundle(note_code, if_none_match)
+    """The set's current bundle (or its stored `release`) with `ETag`; `If-None-Match` with that tag gives 304.
+    404 `set_not_found` for a hidden or unknown set or release."""
+    result = await service.bundle(note_code, if_none_match, release)
     headers = {"ETag": result.etag, "Cache-Control": CACHE_CONTROL}
     if result.bundle is None:
         return Response(status_code=304, headers=headers)

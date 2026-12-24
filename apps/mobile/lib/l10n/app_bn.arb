@@ -314,5 +314,8 @@
   "homeGreetingMorning": "শুভ সকাল",
   "homeGreetingAfternoon": "শুভ অপরাহ্ন",
   "homeGreetingEvening": "শুভ সন্ধ্যা",
-  "homeYourTarget": "আপনার লক্ষ্য"
+  "homeYourTarget": "আপনার লক্ষ্য",
+  "homeCorrectionNotice": "{paper}: উত্তরমালা সংশোধন করা হয়েছে। আপনার নম্বর {oldMark} থেকে {newMark} হয়েছে।",
+  "homeCorrectionNoticeUnnamed": "আপনার দেওয়া একটি মক টেস্টের উত্তরমালা সংশোধন করা হয়েছে। আপনার নম্বর {oldMark} থেকে {newMark} হয়েছে।",
+  "homeCorrectionDismiss": "বন্ধ করুন"
 }

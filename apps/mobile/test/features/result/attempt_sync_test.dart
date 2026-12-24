@@ -16,6 +16,7 @@ import 'package:studyroom_course/core/telemetry/event_log.dart';
 import 'package:studyroom_course/domain/grading.dart';
 import 'package:studyroom_course/features/exam/data/exam_controller.dart';
 import 'package:studyroom_course/features/result/data/attempt_sync.dart';
+import 'package:studyroom_course/features/result/data/correction_sync.dart';
 
 import '../../helpers/auth_fakes.dart';
 import '../../helpers/exam_fakes.dart';
@@ -32,6 +33,7 @@ void main() {
   late MemoryTokenStore uids;
   late MemoryTokenStore tokens;
   late SpyEventLog log;
+  late NoCorrectionSync corrections;
   var rulesBroken = false;
 
   setUp(() {
@@ -41,6 +43,7 @@ void main() {
     uids = MemoryTokenStore(testUid);
     tokens = MemoryTokenStore('token-a');
     log = SpyEventLog();
+    corrections = NoCorrectionSync();
   });
 
   (ProviderContainer, AppDatabase) app() {
@@ -56,6 +59,7 @@ void main() {
         courseApiProvider.overrideWithValue(api),
         eventLogProvider.overrideWithValue(log),
         syncClockProvider.overrideWithValue(() => clock.now()),
+        correctionSyncProvider.overrideWithValue(corrections),
       ],
     );
     addTearDown(() async {
@@ -111,6 +115,14 @@ void main() {
       await sync(c).run();
       expect(await queue(db), isEmpty);
       expect(api.posts, isEmpty);
+      expect(corrections.runs, 0, reason: 'nor are corrections asked for');
+    });
+
+    test('after a hand-in is sent, corrections are asked for (F052: one handed in on a corrected paper)', () async {
+      final (c, _) = app();
+      await takeMock(c);
+      await pumpEventQueue();
+      expect(corrections.runs, 1);
     });
 
     test("one the phone couldn't grade is queued without client_result (course-service grades it)", () async {

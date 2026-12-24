@@ -1,4 +1,6 @@
 // F039 through the app: hand-in → result → sync, and what the stored mocks feed (FR-5.1, FR-5.4, NFR-R3).
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,6 +9,8 @@ import 'package:studyroom_course/app/routes.dart';
 import 'package:studyroom_course/core/api/course_api.dart';
 import 'package:studyroom_course/core/db/app_database.dart';
 import 'package:studyroom_course/core/db/exam_store.dart';
+import 'package:studyroom_course/features/papers/data/catalog.dart';
+import 'package:studyroom_course/features/result/domain/correction.dart';
 import 'package:studyroom_course/features/result/presentation/result_screen.dart';
 
 import '../../helpers/app_harness.dart';
@@ -108,6 +112,60 @@ void main() {
     expect(find.text('Checked by the server.'), findsOneWidget);
   });
 
+  testWidgets('a corrected answer key (F052): back in the app, the result reads the new mark and Course home says so', (
+    tester,
+  ) async {
+    await pump(tester);
+    await takeMock(tester);
+    final id = (await tester.runAsync(() => db.select(db.examSessions).getSingle()))!.attemptId;
+    final before = (await tester.runAsync(() => ExamStore(db).result(id)))!;
+    final oldMark = (jsonDecode(before.resultJson) as Map)['mark'] as String;
+    expect(oldMark, isNot('-9.75'));
+    expect(find.textContaining('-9.75'), findsNothing);
+    // course-service imports a corrected release and re-grades the stored attempt
+    final v2 = paperText(noteCode: 'DU_A_2025-26', release: 'v2-test', language: 'bn');
+    api.onBundle = (code, release) async =>
+        release == 'v2-test' ? BundleBody(Bundle.parse(code, v2), null) : throw const CourseApiNotFound('bundle', 404);
+    api.onCorrections = () async => [
+      Correction.fromJson({
+        'correction_id': 'c1',
+        'attempt_id': id,
+        'note_code': 'DU_A_2025-26',
+        'course_id': 'DU-A-bn',
+        'mode': 'mock',
+        'from_release': 'v1-test',
+        'to_release': 'v2-test',
+        'old_mark': oldMark,
+        'new_mark': '-9.75',
+      }),
+    ];
+    api.onAttempt = (attemptId) async => jsonEncode({
+      ...jsonDecode(serverResult(api.posts.single, mark: '-9.75', stored: true)) as Map,
+      'release': 'v2-test',
+      'grade_matches_client': null,
+    });
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pumpAndSettle();
+    expect(api.seen, ['c1']);
+    expect((await tester.runAsync(() => ExamStore(db).exam(id)))!.release, 'v2-test');
+    expect(find.textContaining('−9.75'), findsWidgets, reason: 'the result screen reads the stored result again');
+    router(tester).go(Routes.home);
+    await tester.pumpAndSettle();
+    expect(
+      find.text('2025–26 admission test: the answer key was corrected. Your mark changed from $oldMark to −9.75.'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('a demo mock is never sent', (tester) async {
     db = memoryDatabase();
     await pumpApp(
@@ -196,4 +254,6 @@ class GoRouterLike {
   final dynamic _router;
 
   void push(String location) => _router.push(location);
+
+  void go(String location) => _router.go(location);
 }

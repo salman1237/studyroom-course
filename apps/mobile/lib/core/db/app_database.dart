@@ -150,7 +150,26 @@ class SyncQueue extends Table {
   TextColumn get lastErrorCode => text().nullable()();
 }
 
-@DriftDatabase(tables: [Bundles, CatalogCache, Preferences, ExamSessions, ExamAnswers, AttemptResults, SyncQueue])
+/// A mock whose mark changed because course-service corrected its paper's answer key (F052): Course home says so until
+/// the student dismisses it. One row per attempt; it goes with its exam (sign-out wipe, another student's sign-in).
+@DataClassName('StoredCorrectionNotice')
+class CorrectionNotices extends Table {
+  TextColumn get attemptId => text().references(ExamSessions, #attemptId, onDelete: KeyAction.cascade)();
+  TextColumn get courseId => text()();
+  TextColumn get noteCode => text()();
+
+  /// Exact decimal text as course-service sent it: the mark the phone showed before, and the corrected one.
+  TextColumn get oldMark => text()();
+  TextColumn get newMark => text()();
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {attemptId};
+}
+
+@DriftDatabase(
+  tables: [Bundles, CatalogCache, Preferences, ExamSessions, ExamAnswers, AttemptResults, SyncQueue, CorrectionNotices],
+)
 class AppDatabase extends _$AppDatabase {
   /// Tests open `NativeDatabase.memory()`.
   AppDatabase(super.executor);
@@ -158,9 +177,9 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.onDevice() : super(driftDatabase(name: 'studyroom'));
 
   /// 1: bundles, catalog_cache (F032). 2: preferences (F031). 3: exam_sessions, exam_answers, attempt_results (F037).
-  /// 4: exam_sessions.boot_count, boot_ms (F037, D-035). 5: exam_sessions.owner_uid, sync_queue (F039, D-037).
+  /// 4: exam_sessions.boot_count, boot_ms (F037, D-035). 5: exam_sessions.owner_uid, sync_queue (F039, D-037). 6: correction_notices (F052, D-047).
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -180,6 +199,7 @@ class AppDatabase extends _$AppDatabase {
         if (from < 5) await m.addColumn(examSessions, examSessions.ownerUid);
       }
       if (from < 5) await m.createTable(syncQueue);
+      if (from < 6) await m.createTable(correctionNotices);
     },
     beforeOpen: (details) => customStatement('PRAGMA foreign_keys = ON'),
   );

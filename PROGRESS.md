@@ -5,8 +5,8 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **P1 full app** (P0 and D complete). The P1 gate was opened by the human on 2026-12-24.
-- Features: 45 / 62 passing (P0 7, D 37/37, P1 1/18). **Phase D complete** (2026-12-24): F072 approved by the
-  human (salman); **P1 gate opened** (approved by abir, 2026-12-24). P1: F050 blocked on Q-23; F051 passing.
+- Features: 46 / 62 passing (P0 7, D 37/37, P1 2/18). **Phase D complete** (2026-12-24): F072 approved by the
+  human (salman); **P1 gate opened** (approved by abir, 2026-12-24). P1: F050 blocked on Q-23; F051, F052 passing.
   F072, agent's part (2026-12-24): F047-F071 each checked on the phone (EN/BN, light/dark, font 2.0). `verify.sh e2e`
   on the emulator (pixel_api36) did not finish: the emulator crashed twice mid-run (exit 132, then 139 with
   `-gpu swiftshader_indirect`; nothing in its log). Not a test failure, but the end-to-end flow is unproven on the
@@ -22,9 +22,9 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
-P1 (gate open 2026-12-24). F050 blocked (Q-23). F051 passing (D-046). Next: `feature.py next` (F052 corrections
-depends on F051; F053, F054, F059, F060, F062, F063 have no open question; block F055 Q-02, F056 Q-08, F057 Q-09,
-F058 Q-03, F061 Q-07, F064 Q-05). Mobile features: check on the phone.
+P1 (gate open 2026-12-24). F050 blocked (Q-23). F051 (D-046), F052 (D-047) passing. Next: `feature.py next` (F053,
+F054, F059, F060, F062, F063 have no open question; block F055 Q-02, F056 Q-08, F057 Q-09, F058 Q-03, F061 Q-07,
+F064 Q-05). Mobile features: check on the phone. For the human: Q-26 and Q-27 (ASSUMED, corrections).
 Earlier (phase D, done):
 0. Redesign (D-045), approved by the human on 2026-12-24 on the design canvas
    https://claude.ai/artifact/R9qZKu2BQcJdPoZx3ZKoFL (no side drawer; a floating bottom bar; Hind Siliguri for Bangla).
@@ -481,6 +481,11 @@ Earlier (phase D, done):
 - Q-04 (study-room leaderboard timeframes and shape) before F043.
 
 ## Noticed (out of scope for the active feature)
+- F052 (reviewer, 2026-12-24): stem/option html is compared exactly, so an importer converter or cleaner change between
+  two releases would make every answered mock "an answered question was reworded" and keep the old key's mark. Watch
+  the "not re-graded" lines after the first real corrected release; if common, compare normalised text. Also
+  `regrade_set` now runs for every set on every run: attempts that can never move are re-locked and re-reported
+  nightly (fine at today's scale; a skip marker would stop it growing). No 503 tests on the corrections routes.
 - (F051, content reviewer) DU_A_2026-27_BN is imported with a 90-minute duration; every other DU Unit-A year
   (2019-20 to 2025-26) is 45 minutes. The page itself says `duration_min: 90`, so it comes from the source; worth asking
   the question bank team (it now sits in the demo course DU-A-bn). DU_A_2025-26's 89 questions also come from the source.
@@ -604,6 +609,9 @@ Earlier (phase D, done):
 
 
 ## BN to review (Bangla drafted by an agent)
+- `apps/mobile/lib/l10n/app_bn.arb` (F052): `homeCorrectionNotice` "{paper}: উত্তরমালা সংশোধন করা হয়েছে। আপনার নম্বর
+  {oldMark} থেকে {newMark} হয়েছে।", `homeCorrectionNoticeUnnamed` "আপনার দেওয়া একটি মক টেস্টের উত্তরমালা সংশোধন করা
+  হয়েছে। …", `homeCorrectionDismiss` "বন্ধ করুন".
 - `content/catalog/course_titles.json` (F051, Q-24): titles of courses for new targets, bn
   `"{university_bn}, {unit} ইউনিট ({language} ভার্সন)"` with `বাংলা` / `ইংরেজি` (EN `"JU Unit-A, Bangla version"`).
 - `apps/mobile/lib/l10n/app_bn.arb` (F071): `settingsLicences` "ওপেন-সোর্স লাইসেন্স" (EN "Open-source licences").
@@ -665,6 +673,20 @@ Earlier (phase D, done):
   `~/.local/bin` (not on PATH) and the docker group is not active (`permission denied` on the socket).
 
 ## Log
+### 2026-12-24 — F052 passing
+- Corrections (D-047, Q-26 ASSUMED, Q-27 ASSUMED). Backend: the importer re-grades each set's attempts on other
+  releases in the set's transaction on every run (comparable releases only: same ids and negative marking, corrected
+  questions' stem/options/figure unchanged, no answered question reworded); `attempt_correction` (migration 0004);
+  `GET /me/corrections`, `POST /me/corrections/{id}/seen`; a late submit on an old release is re-graded at submit;
+  `GET /sets/{code}/bundle?release=` serves a stored release. App: `CorrectionSync` after the queue (launch, sign-in,
+  resume, hand-in) takes the re-graded result and its release's paper; Course home shows a mock's mark change until
+  dismissed (drift schema 6, `correction_notices`).
+- Reviewers: both FAIL first (figure not compared; a phone stuck forever when a later release corrected nothing, since
+  it only asked for the current bundle). Fixed with `?release=`, svg, negative-marking and answered-reworded rules,
+  every-run re-grade, per-set failure; tests and mutation checks for each. Re-review: both PASS.
+- Phone: installed over the old build; its real database upgraded 5 → 6 (new table, data kept), demo Course home opens,
+  0 Flutter errors; phone left on the sign-in screen, settings unchanged. The signed-in correction path can't be shown
+  on the phone (port 8100 not tunnelled); covered by the app flow test (`result_flow_test.dart`).
 ### 2026-12-24 — F051 passing
 - `import --all` (every PUBLISHED set; course `<university>-<unit>-<language>`, demo courses kept; twins from the
   catalogue `edition_version`) and `sync` (daily at `CATALOG_SYNC_AT`, 21:00 UTC; compose service `catalog-sync`,

@@ -23,12 +23,15 @@ import os
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from decimal import Decimal
+from functools import cache
 from pathlib import Path
 from typing import Any
 
 from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app import domain
+from app.domain.grading import GradingRules, load_rules
 from app.importer.bundle import BuiltBundle, BundleError, build_bundle
 from app.importer.catalog import Catalog, CatalogError, CatalogNote
 from app.importer.demo import CourseSpec, DemoSet, DemoSets
@@ -38,6 +41,7 @@ from app.importer.models import ImportRun
 from app.importer.plan import PlannedSet
 from app.importer.store import StoreError, lock_set, store_set, stored_twin
 from app.importer.subjects import SubjectMap, UnknownSubjectError
+from app.modules.corrections.service import regrade_set
 
 SET_ERRORS = (CatalogError, FetchError, ExamParseError, BundleError, UnknownSubjectError, StoreError)
 
@@ -57,6 +61,10 @@ class SetResult:
     latex_fallbacks: list[dict[str, str]] = field(default_factory=list)
     html_removed: list[dict[str, str]] = field(default_factory=list)
     bundle_file: str | None = None
+    regraded: int = 0  # attempts re-graded onto this release (F052); others counted below
+    regrade_not_comparable: int = 0
+    regrade_failed: int = 0
+    regrade_reasons: list[str] = field(default_factory=list)
     course_id: str | None = None
     twin_note_code: str | None = None
     error: str | None = None
@@ -132,6 +140,14 @@ def build_set(
     return built
 
 
+RULES_FILE = Path(domain.__file__).parent / "rules.json"  # the file course-service grades with (app/main.py)
+
+
+@cache
+def default_rules() -> GradingRules:
+    return load_rules(RULES_FILE)
+
+
 def _issues(items: list[Any]) -> list[dict[str, str]]:
     return [{"question_id": i.question_id, "field": i.field, "detail": i.detail} for i in items]
 
@@ -183,6 +199,7 @@ async def _import_set(
     subjects: SubjectMap,
     session: AsyncSession | None,
     bundles_dir: Path | None,
+    rules: GradingRules | None = None,
 ) -> None:
     if planned.error is not None or planned.course is None:
         item.error = planned.error or f"ERROR  {planned.note_code}: no course (a bug in plan.py)"
@@ -220,6 +237,19 @@ async def _import_set(
                 university=catalog.university_for(note),
                 course=planned.course,
             )
+            # Re-grade in the same transaction (F052, D-047). Every run, not only on a new release: an attempt
+            # submitted on the old release while a release was being stored, or one a failed re-grade left, is taken
+            # then. An unexpected error rolls this set back and fails it alone; the other sets still import.
+            try:
+                regrade = await regrade_set(session, code, rules or default_rules())
+            except DBAPIError:
+                raise
+            except Exception as exc:
+                raise StoreError(
+                    f"{code}: re-grading stored attempts failed ({type(exc).__name__}); the set was left as it was"
+                ) from exc
+            item.regraded, item.regrade_failed = regrade.regraded, regrade.failed
+            item.regrade_not_comparable, item.regrade_reasons = regrade.not_comparable, regrade.reasons
     except StoreError as exc:
         item.outcome, item.error = "failed", str(exc)
         return
@@ -251,6 +281,7 @@ async def run_import(
     mode: str,
     session: AsyncSession | None,
     bundles_dir: Path | None,
+    rules: GradingRules | None = None,
 ) -> RunResult:
     """Import `sets`. `session=None` is a dry run (writes nothing); `bundles_dir` set means --write-bundles."""
     result = RunResult(mode=mode, dry_run=session is None, write_bundles=bundles_dir is not None, sets=[])
@@ -272,7 +303,7 @@ async def run_import(
             result.sets.append(item)
             await _import_set(
                 item, planned, fetcher=fetcher, catalog=catalog, subjects=subjects, session=session,
-                bundles_dir=bundles_dir,
+                bundles_dir=bundles_dir, rules=rules,
             )  # fmt: skip
     except BaseException as exc:
         result.aborted = type(exc).__name__

@@ -441,6 +441,145 @@
         "title": "ClientResult",
         "type": "object"
       },
+      "CorrectionList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CorrectionOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "CorrectionList",
+        "type": "object"
+      },
+      "CorrectionOut": {
+        "properties": {
+          "attempt_id": {
+            "format": "uuid",
+            "title": "Attempt Id",
+            "type": "string"
+          },
+          "corrected_question_ids": {
+            "description": "The corrected questions this attempt was graded on",
+            "items": {
+              "type": "string"
+            },
+            "title": "Corrected Question Ids",
+            "type": "array"
+          },
+          "correction_id": {
+            "format": "uuid",
+            "title": "Correction Id",
+            "type": "string"
+          },
+          "course_id": {
+            "title": "Course Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "from_release": {
+            "title": "From Release",
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "mock",
+              "practice",
+              "drill"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "new_mark": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mocks only",
+            "examples": [
+              "59.25"
+            ],
+            "title": "New Mark"
+          },
+          "new_percent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mocks only",
+            "title": "New Percent"
+          },
+          "note_code": {
+            "title": "Note Code",
+            "type": "string"
+          },
+          "old_mark": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mocks only",
+            "examples": [
+              "58.00"
+            ],
+            "title": "Old Mark"
+          },
+          "old_percent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mocks only",
+            "title": "Old Percent"
+          },
+          "to_release": {
+            "title": "To Release",
+            "type": "string"
+          }
+        },
+        "required": [
+          "correction_id",
+          "attempt_id",
+          "note_code",
+          "course_id",
+          "mode",
+          "from_release",
+          "to_release",
+          "old_mark",
+          "new_mark",
+          "old_percent",
+          "new_percent",
+          "corrected_question_ids",
+          "created_at"
+        ],
+        "title": "CorrectionOut",
+        "type": "object"
+      },
       "CountsOut": {
         "properties": {
           "blank": {
@@ -1666,6 +1805,155 @@
         ]
       }
     },
+    "/api/v1/me/corrections": {
+      "get": {
+        "description": "My attempts re-graded after a corrected release that my app has not stored yet (newest first, at most 100).",
+        "operationId": "my_corrections_api_v1_me_corrections_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "course_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Course Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorrectionList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Corrections",
+        "tags": [
+          "corrections"
+        ]
+      }
+    },
+    "/api/v1/me/corrections/{correction_id}/seen": {
+      "post": {
+        "description": "My app stored the re-graded result (and told me). Repeating it is fine. Someone else's is 404.",
+        "operationId": "correction_seen_api_v1_me_corrections__correction_id__seen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "correction_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Correction Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Correction Seen",
+        "tags": [
+          "corrections"
+        ]
+      }
+    },
     "/api/v1/me/progress": {
       "get": {
         "description": "My progress in a course: accuracy by subject, mocks, best/last mark per set, readiness and its inputs.",
@@ -1748,7 +2036,7 @@
     },
     "/api/v1/sets/{note_code}/bundle": {
       "get": {
-        "description": "The set's current bundle with `ETag`; `If-None-Match` with that tag gives 304. 404 `set_not_found`.",
+        "description": "The set's current bundle (or its stored `release`) with `ETag`; `If-None-Match` with that tag gives 304.\n404 `set_not_found` for a hidden or unknown set or release.",
         "operationId": "get_bundle_api_v1_sets__note_code__bundle_get",
         "parameters": [
           {
@@ -1758,6 +2046,26 @@
             "schema": {
               "title": "Note Code",
               "type": "string"
+            }
+          },
+          {
+            "description": "A stored release of the set instead of the current one (F052: a re-graded attempt's paper)",
+            "in": "query",
+            "name": "release",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z0-9._-]+$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "A stored release of the set instead of the current one (F052: a re-graded attempt's paper)",
+              "title": "Release"
             }
           },
           {
@@ -1786,7 +2094,7 @@
                 }
               }
             },
-            "description": "The current release's bundle (content/catalog/bundle.schema.json)"
+            "description": "The current release's bundle, or the stored `release` asked for (content/catalog/bundle.schema.json)"
           },
           "304": {
             "description": "The copy named in If-None-Match is current"

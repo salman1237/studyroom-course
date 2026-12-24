@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/auth/session.dart';
 import '../features/result/data/attempt_sync.dart';
+import '../features/result/data/correction_sync.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'locale.dart';
 import 'router.dart';
@@ -34,8 +35,11 @@ class _AppState extends ConsumerState<App> {
     super.dispose();
   }
 
+  /// Queued attempts first, then re-graded ones (F052): a corrected result is only taken for an attempt already sent.
   void _sync() {
-    if (ref.read(sessionProvider).value is SignedIn) unawaited(ref.read(attemptSyncProvider).run());
+    if (ref.read(sessionProvider).value is! SignedIn) return;
+    final corrections = ref.read(correctionSyncProvider);
+    unawaited(ref.read(attemptSyncProvider).run().then((_) => corrections.run()));
   }
 
   @override

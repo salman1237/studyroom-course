@@ -87,3 +87,29 @@ final courseHomeProvider = FutureProvider.autoDispose<CourseHome>((ref) async {
     offline: catalog.offline,
   );
 }, retry: (_, _) => null);
+
+/// Goes up when the student dismisses a corrected-mark notice, so Course home reads the notices again.
+class CorrectionNoticeRevision extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void bump() => state++;
+}
+
+final correctionNoticeRevisionProvider = NotifierProvider<CorrectionNoticeRevision, int>(CorrectionNoticeRevision.new);
+
+/// The corrected-mark notices of [courseId] (F052), newest first; read again when a re-graded result is stored
+/// ([syncRevisionProvider]) or one is dismissed. None in demo mode, and none when the store can't be read.
+final correctionNoticesProvider = FutureProvider.autoDispose.family<List<StoredCorrectionNotice>, String>((
+  ref,
+  courseId,
+) async {
+  ref.watch(syncRevisionProvider);
+  ref.watch(correctionNoticeRevisionProvider);
+  if (ref.watch(sessionProvider.select((s) => s.value is! SignedIn))) return const [];
+  try {
+    return await ref.watch(examStoreProvider).correctionNotices(courseId);
+  } on Object {
+    return const [];
+  }
+});

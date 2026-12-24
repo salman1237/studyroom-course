@@ -207,6 +207,22 @@ reference textbooks, with a teacher's check. Not in the demo.
 A changed `release_version` means answers or text changed. The importer stores the new release, finds questions whose
 answer/held/bonus changed, re-grades stored attempts on those questions (server), and the app shows "An answer in
 <set> was corrected; your mark changed from X to Y".
+**F052 (D-047).** When `store_set` reports `new_release` or `made_current`, the importer calls the corrections service
+in the same transaction (`app/modules/corrections/service.py`); every run calls it for each stored set, so an attempt a
+release raced past (or a failed re-grade left) is taken by the next run, and an unexpected re-grade error fails that
+set alone (rolled back). An attempt on another release is re-graded onto the current one only when the releases are
+comparable (`app/domain/corrections.py`: the same question ids and negative marking, and every corrected question's
+stem, options and figure word for word the same, so the student's letter still means what they saw), a corrected
+question is among the questions it was graded on, and no question it answered reads differently. Its choices are kept; outcomes, counts, by-subject results,
+mark and percent are graded again with the current key and negative marking; the attempt moves to the current release
+and an `attempt_correction` row keeps the mark before and after. Other attempts stay as they are. Each set's line
+reports `re-graded n attempt(s), not comparable n, failed n`, with a `not re-graded` line per reason. An attempt that
+arrives later on an older release is re-graded at submit.
+The app (`lib/features/result/data/correction_sync.dart`) asks `GET /me/corrections` after its queued attempts are
+sent (launch, sign-in, resume, each hand-in). For each listed attempt on the phone it reads the attempt back, fetches
+the bundle of the release it is now on (`?release=`), and replaces the stored result and the exam's paper (review
+and the subject figures then use the corrected key with the same answers); a mock whose mark changed gets a Course home
+notice. Then it marks the corrections seen. An attempt not on this phone is marked seen; one still queued waits.
 
 ## 9. Rights
 The question bank belongs to Campus365 (the client). Bundles in `content/bundles/` are committed **only for the demo

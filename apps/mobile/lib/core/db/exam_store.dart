@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../domain/exact.dart';
 import '../../domain/timer.dart';
 import 'app_database.dart';
 
@@ -20,7 +21,7 @@ class ExamNotRunning implements Exception {
 /// `submitted`: handed in, waiting for course-service (or a demo attempt). `synced`: the server's result is stored.
 enum ExamStatus { running, submitted, synced, drilling }
 
-/// The exams kept on this phone (drift `exam_sessions`, `exam_answers`, `attempt_results`). Private data: [clear] is
+/// The exams kept on this phone (drift `exam_sessions`, `exam_answers`, `attempt_results`, `correction_notices`). Private data: [clear] is
 /// part of the sign-out wipe. Every write to a running exam checks it is still running, in the same transaction.
 class ExamStore {
   ExamStore(this._db);
@@ -333,6 +334,77 @@ class ExamStore {
     return true;
   });
 
+  /// course-service re-graded [attemptId] on a corrected release (F052): its result ([resultJson], read back from
+  /// course-service) replaces the stored one, and the exam's paper becomes [release] ([bundleJson]), so review and
+  /// the subject figures use the corrected key with the same answers. For a mock whose mark changed ([oldMark] →
+  /// [newMark]) Course home says so: a notice already there keeps the mark the student saw first, and one whose
+  /// marks end up equal is removed. All in one transaction. False, and nothing written, unless the exam is on this
+  /// phone, handed in and synced (no longer queued), [uid]'s and not a demo's, and of [noteCode].
+  Future<bool> applyCorrection({
+    required String attemptId,
+    required String uid,
+    required String noteCode,
+    required String release,
+    required String bundleJson,
+    required String resultJson,
+    required DateTime at,
+    String? oldMark,
+    String? newMark,
+  }) => _db.transaction(() async {
+    final exam = await this.exam(attemptId);
+    if (exam == null ||
+        exam.demo ||
+        exam.ownerUid != uid ||
+        exam.noteCode != noteCode ||
+        exam.status != ExamStatus.synced.name) {
+      return false;
+    }
+    final stored = await result(attemptId);
+    if (exam.release == release && stored?.source == 'server' && stored?.resultJson == resultJson) {
+      return true; // already taken (a "seen" that failed): a notice the student dismissed stays dismissed
+    }
+    await _db
+        .into(_db.attemptResults)
+        .insertOnConflictUpdate(
+          AttemptResultsCompanion.insert(attemptId: attemptId, resultJson: resultJson, source: 'server'),
+        );
+    await (_db.update(_db.examSessions)..where((e) => e.attemptId.equals(attemptId))).write(
+      ExamSessionsCompanion(release: Value(release), bundle: Value(bundleJson)),
+    );
+    if (exam.mode != 'mock' || oldMark == null || newMark == null) return true;
+    final notices = _db.correctionNotices;
+    final earlier = await (_db.select(notices)..where((n) => n.attemptId.equals(attemptId))).getSingleOrNull();
+    final first = earlier?.oldMark ?? oldMark;
+    if (Exact.tryParse(first) case final before? when before == Exact.tryParse(newMark)) {
+      await (_db.delete(notices)..where((n) => n.attemptId.equals(attemptId))).go();
+      return true;
+    }
+    await _db
+        .into(notices)
+        .insertOnConflictUpdate(
+          CorrectionNoticesCompanion.insert(
+            attemptId: attemptId,
+            courseId: exam.courseId,
+            noteCode: noteCode,
+            oldMark: first,
+            newMark: newMark,
+            createdAt: earlier?.createdAt ?? at,
+          ),
+        );
+    return true;
+  });
+
+  /// The mark-change notices of [courseId] on this phone, newest first.
+  Future<List<StoredCorrectionNotice>> correctionNotices(String courseId) =>
+      (_db.select(_db.correctionNotices)
+            ..where((n) => n.courseId.equals(courseId))
+            ..orderBy([(n) => OrderingTerm.desc(n.createdAt), (n) => OrderingTerm.asc(n.attemptId)]))
+          .get();
+
+  /// The student closed [attemptId]'s notice.
+  Future<void> dismissCorrectionNotice(String attemptId) =>
+      (_db.delete(_db.correctionNotices)..where((n) => n.attemptId.equals(attemptId))).go();
+
   /// A send that failed: try again at [next]. [code] is an error code, never a body (Rule B2).
   Future<void> retryLater(String attemptId, {required int tries, required DateTime next, required String code}) =>
       (_db.update(_db.syncQueue)..where((q) => q.attemptId.equals(attemptId))).write(
@@ -358,6 +430,7 @@ class ExamStore {
   Future<void> clear() async {
     await _db.transaction(() async {
       await _db.delete(_db.syncQueue).go();
+      await _db.delete(_db.correctionNotices).go();
       await _db.delete(_db.attemptResults).go();
       await _db.delete(_db.examAnswers).go();
       await _db.delete(_db.examSessions).go();

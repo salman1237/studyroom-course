@@ -74,6 +74,11 @@ def _set_line(item: SetResult) -> str:
     extra = f"  latex fallbacks {len(item.latex_fallbacks)}, html removed in {len(item.html_removed)} field(s)"
     place = f"  course {item.course_id}, twin {item.twin_note_code or '-'}" if item.course_id else ""
     file = f"  -> {item.bundle_file}" if item.bundle_file else ""
+    if item.regraded or item.regrade_not_comparable or item.regrade_failed:
+        file += (
+            f"  re-graded {item.regraded} attempt(s), not comparable {item.regrade_not_comparable}, "
+            f"failed {item.regrade_failed}"
+        )
     return (
         f"{item.note_code:<22} {item.outcome:<12} {item.release or '-':<14} {item.questions:>3} questions "
         f"({item.held} held, {item.bonus} bonus){extra}{place}{file}"
@@ -87,6 +92,8 @@ def _print_run(result: RunResult, stdout: TextIO, stderr: TextIO) -> None:
             stdout.write(f"    maths fallback  {issue['question_id']} {issue['field']}: {issue['detail']}\n")
         for issue in item.html_removed:
             stdout.write(f"    html removed    {issue['question_id']} {issue['field']}: {issue['detail']}\n")
+        for reason in item.regrade_reasons:
+            stdout.write(f"    not re-graded   {reason}\n")
         if item.error:
             stderr.write(item.error + "\n")
     what = "checked (dry run, nothing written)" if result.dry_run else "imported"

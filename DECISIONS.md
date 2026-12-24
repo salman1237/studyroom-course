@@ -906,3 +906,39 @@ proposal on the design canvas (https://claude.ai/artifact/R9qZKu2BQcJdPoZx3ZKoFL
     also reads the checkout's `.env` files, like the importer on the host; compose sets the variables it relies on.
     `init: true` lets `docker stop` end it at once.
   - Out of scope: withdrawn sets stay as stored (Q-25, OPEN); re-grading after a new release is F052.
+
+**D-047 (2026-12-24) Corrections: re-grade on import, tell the student on the phone (F052, FR-16, Q-26, Q-27).**
+  - The importer re-grades in the set's own transaction, after storing it, on every run (not only on a new release): a
+    release is never current without its attempts graded on it, and an attempt that committed on the old release while
+    a release was being stored, or that a failed re-grade left, is taken by the next run. An unexpected re-grade error
+    rolls that set back and fails it alone; the other sets still import. Only attempts on another release of the set
+    that were graded on a corrected question (answer, held or bonus changed) are touched. Making an older stored
+    release current again re-grades onto it the same way (the current release is what students are marked on).
+  - "Comparable" releases only (`app/domain/corrections.py`): the same question ids and negative marking, and each
+    corrected question's stem, options and figure (`svg`) word for word the same. Per attempt, also no question it
+    answered may read differently (review would show the student's letter against text they never read). Otherwise
+    the old grading stands and the run reports "not re-graded: <reason>" for a human to look at. A changed negative
+    marking is not a corrected answer: the student would be told "the answer key was corrected" for a penalty change,
+    so it is reported, not applied. Choices are never changed. Only corrected questions' outcomes are rewritten.
+  - Every mode is re-graded (practice and drill feed accuracy and coverage). One `attempt_correction` row per re-grade
+    keeps the mark before and after; `GET /me/corrections` lists the unseen ones, `POST …/seen` closes one. A late
+    submit on an older release is re-graded at submit and listed too (the phone showed the old key's mark). The
+    attempt's `grade_matches_client` becomes `null`: the phone's mark was for the old key, not a mismatch.
+  - `attempts/results.py` holds `graded_questions`/`result_values`, shared by submit and re-grade (moved out of
+    `attempts/service.py` to avoid an import cycle with the corrections service).
+  - The app takes corrections after its queue is sent (launch, sign-in, resume, each hand-in): it reads the attempt
+    back and fetches the bundle of the release the attempt is now on with `GET /sets/{code}/bundle?release=` (current
+    or not: a later release that corrected nothing leaves the attempt on its release, and a phone that only asked for
+    the current bundle would wait forever; found by both reviewers). It replaces the result and the exam's paper in
+    one transaction, so review and the subject figures use the corrected key with the same answers. A mock whose mark
+    changed gets a Course home notice (drift `correction_notices`, schema 6) until dismissed; a later correction keeps
+    the first old mark, one that brings it back removes the notice, and a re-run after a failed "seen" changes
+    nothing (a dismissed notice stays dismissed). Practice and drill results change silently.
+  - Between a late submit's answer (the re-graded result) and the correction run right after it, the result screen
+    can briefly count a corrected question with the new key while review still has the old paper; the hand-in starts
+    the correction run as soon as the send returns.
+  - An attempt that is not on this phone (taken on another phone, or wiped at sign-out) has nothing to update: its
+    correction is marked seen (Q-27: one phone per student; a second phone keeps its old result until an attempts-list
+    sync exists). One still queued, a demo's or another student's waits.
+  - Reviewers' remaining notes, not done: the correction's release ids are not tied to the attempt's set by a composite
+    key (only the service writes them).

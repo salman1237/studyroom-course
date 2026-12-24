@@ -20,6 +20,8 @@ import 'package:studyroom_course/domain/exact.dart';
 import 'package:studyroom_course/features/course_home/domain/home.dart';
 import 'package:studyroom_course/features/course_home/presentation/course_home_screen.dart';
 import 'package:studyroom_course/features/onboarding/presentation/target_screen.dart';
+import 'package:studyroom_course/features/result/presentation/result_screen.dart';
+import 'package:studyroom_course/core/db/app_database.dart';
 import 'package:studyroom_course/features/settings/presentation/settings_screen.dart';
 
 import '../../helpers/activity_fakes.dart';
@@ -75,11 +77,39 @@ void main() {
     double textScale = 1,
     String? token = 'test-token',
     (String, Duration)? running,
+    List<(String, String, String)> corrected = const [],
   }) async {
     await tester.pumpWidget(const SizedBox()); // a fresh app (and provider state) when a test pumps it again
     final db = memoryDatabase();
     if (running case (final noteCode, final left)) {
       await tester.runAsync(() => seedRunningExam(db, noteCode: noteCode, endAt: now.add(left)));
+    }
+    // [corrected]: (note code, old mark, new mark) of synced mocks re-graded after a corrected answer key (F052).
+    for (final (i, (noteCode, oldMark, newMark)) in corrected.indexed) {
+      await tester.runAsync(() async {
+        final id = '00000000-0000-4000-8000-00000000000$i';
+        await seedSubmittedExam(
+          db,
+          attemptId: id,
+          startedAt: now.subtract(Duration(days: i + 1)),
+          noteCode: noteCode,
+          result: resultText(mark: oldMark),
+          source: 'server',
+          ownerUid: testUid,
+        );
+        await db
+            .into(db.correctionNotices)
+            .insert(
+              CorrectionNoticesCompanion.insert(
+                attemptId: id,
+                courseId: target,
+                noteCode: noteCode,
+                oldMark: oldMark,
+                newMark: newMark,
+                createdAt: now.subtract(Duration(days: i)),
+              ),
+            );
+      });
     }
     await pumpApp(
       tester,
@@ -497,6 +527,55 @@ void main() {
     });
   });
 
+  group('a corrected answer key (F052)', () {
+    testWidgets('a re-graded mock: the paper, the old and new mark, in EN and BN; its result opens', (tester) async {
+      await pumpHome(tester, corrected: [('DU_A_2025-26', '40.00', '41.25')]);
+      expect(
+        find.text('2025–26 admission test: the answer key was corrected. Your mark changed from 40.00 to 41.25.'),
+        findsOneWidget,
+      );
+      await pumpHome(tester, locale: const Locale('bn'), corrected: [('DU_A_2025-26', '40.00', '-1.25')]);
+      expect(
+        find.text('২০২৫–২৬ ভর্তি পরীক্ষা: উত্তরমালা সংশোধন করা হয়েছে। আপনার নম্বর ৪০.০০ থেকে −১.২৫ হয়েছে।'),
+        findsOneWidget,
+      );
+      expect(find.text('ফলাফল দেখুন'), findsOneWidget);
+      expect(find.text('বন্ধ করুন'), findsOneWidget);
+      await pumpHome(tester, corrected: [('DU_A_2025-26', '40.00', '41.25')]);
+      await tester.tap(find.text('See your result'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ResultScreen), findsOneWidget);
+    });
+
+    testWidgets('Dismiss removes it for good; a paper no longer listed is named generally', (tester) async {
+      await pumpHome(tester, corrected: [('DU_A_2025-26', '40.00', '41.25'), ('DU_A_2019-20', '30.00', '29.50')]);
+      expect(
+        find.text('The answer key of a mock you took was corrected. Your mark changed from 30.00 to 29.50.'),
+        findsOneWidget,
+      );
+      expect(find.text('Dismiss'), findsNWidgets(2));
+      await tester.tap(find.text('Dismiss').first); // the newest
+      await tester.pumpAndSettle();
+      expect(find.textContaining('41.25'), findsNothing);
+      expect(find.textContaining('29.50'), findsOneWidget);
+      final db = ProviderScope.containerOf(tester.element(find.byType(CourseHomeScreen))).read(appDatabaseProvider);
+      final left = await tester.runAsync(() => db.select(db.correctionNotices).get());
+      expect(left!.single.noteCode, 'DU_A_2019-20');
+    });
+
+    testWidgets('none in the demo, and none from another course', (tester) async {
+      await pumpHome(tester, target: 'DU-B-bn', corrected: [('DU_B_2025-26', '40.00', '41.25')]);
+      expect(find.textContaining('was corrected'), findsOneWidget);
+      await pumpHome(tester, token: null, corrected: [('DU_A_2025-26', '40.00', '41.25')]);
+      await tester.ensureVisible(find.text('Try the demo'));
+      await tester.pump();
+      await tester.tap(find.text('Try the demo'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CourseHomeScreen), findsOneWidget);
+      expect(find.textContaining('was corrected'), findsNothing);
+    });
+  });
+
   group('text scale 2.0 on a 360×690 phone', () {
     for (final locale in const [Locale('en'), Locale('bn')]) {
       for (final brightness in Brightness.values) {
@@ -521,6 +600,11 @@ void main() {
             expect(tester.takeException(), isNull);
             expect(last.hitTestable(), findsOneWidget);
           }
+          await pumpHome(tester, locale: locale, textScale: 2, corrected: [('DU_A_2025-26', '-12.25', '100.00')]);
+          expect(tester.takeException(), isNull);
+          final dismiss = find.text(locale.languageCode == 'bn' ? 'বন্ধ করুন' : 'Dismiss');
+          await scrollTo(tester, dismiss);
+          expect(dismiss.hitTestable(), findsOneWidget);
           activity.value = CourseActivity.none;
           papers.sets['DU-A-bn'] = [];
           await pumpHome(tester, locale: locale, textScale: 2); // the no-papers card

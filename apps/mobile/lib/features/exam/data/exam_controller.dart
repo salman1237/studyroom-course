@@ -14,6 +14,7 @@ import '../../../core/platform/exam_clock.dart';
 import '../../../domain/grading.dart';
 import '../../../domain/timer.dart';
 import '../../result/data/attempt_sync.dart';
+import '../../result/data/correction_sync.dart';
 import '../../result/domain/attempt_payload.dart';
 import '../domain/exam_paper.dart';
 
@@ -363,7 +364,10 @@ class ExamController extends AsyncNotifier<ExamState?> {
   /// After a hand-in: course-service gets it (not a demo exam), and one the student may not have seen is announced.
   void _handedIn(String attemptId, {required bool demo, HandInReason? reason}) {
     if (reason != null) ref.read(handInNoticeProvider.notifier).set(HandIn(attemptId, reason));
-    if (!demo) unawaited(ref.read(attemptSyncProvider).run());
+    if (demo) return;
+    // An attempt handed in on a paper corrected meanwhile comes back re-graded, with a correction to take (F052).
+    final corrections = ref.read(correctionSyncProvider);
+    unawaited(ref.read(attemptSyncProvider).run().then((_) => corrections.run()));
   }
 
   /// The shipped grading rules, or null if they can't be read (a broken build): the exam is then handed in ungraded,

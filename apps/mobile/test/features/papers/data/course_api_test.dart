@@ -321,4 +321,86 @@ void main() {
       expect(adapter.requests, isEmpty);
     });
   });
+
+  test(
+    "a stored release's bundle (F052): ?release= with the caller's token; a name that isn't one is never sent",
+    () async {
+      adapter.reply = text(200, bundleText('DU_B_2025-26', 'v1-2026-12-14'));
+      tokens.token = 'stored-token';
+      final response = await api.bundle('DU_B_2025-26', release: 'v1-2026-12-14', token: 'checked-token');
+      expect((response as BundleBody).bundle.release, 'v1-2026-12-14');
+      final request = adapter.requests.single;
+      expect(request.path, '/api/v1/sets/DU_B_2025-26/bundle');
+      expect(request.queryParameters, {'release': 'v1-2026-12-14'});
+      expect(request.headers['Authorization'], 'Bearer checked-token');
+      await expectLater(api.bundle('DU_B_2025-26', release: '../v1'), throwsA_<CourseApiNotFound>());
+      expect(adapter.requests, hasLength(1));
+    },
+  );
+
+  group('corrections (F052)', () {
+    const cid = '11111111-2222-4333-8444-555555555555';
+    Map<String, Object?> item() => {
+      'correction_id': cid,
+      'attempt_id': '0f3c1a52-7d2e-4b8a-9c1d-2e3f4a5b6c7d',
+      'note_code': 'DU_B_2025-26',
+      'course_id': 'DU-B-bn',
+      'mode': 'mock',
+      'from_release': 'v1',
+      'to_release': 'v2',
+      'old_mark': '40.25',
+      'new_mark': '41.50',
+      'old_percent': '69.4',
+      'new_percent': '71.6',
+      'corrected_question_ids': ['q1'],
+      'created_at': '2026-12-24T21:00:05Z',
+    };
+
+    test("GET /api/v1/me/corrections with the caller's token: the items", () async {
+      adapter.reply = json(200, {
+        'items': [item()],
+      });
+      tokens.token = 'stored-token';
+      final list = await api.corrections(token: 'checked-token');
+      expect((list.single.id, list.single.oldMark, list.single.newMark), (cid, '40.25', '41.50'));
+      final request = adapter.requests.single;
+      expect((request.method, request.path), ('GET', '/api/v1/me/corrections'));
+      expect(request.headers['Authorization'], 'Bearer checked-token');
+    });
+
+    test('a body without the fields the app needs is refused; 401, 503 as for every route', () async {
+      for (final bad in [
+        {'items': 'x'},
+        {
+          'items': [
+            {...item(), 'new_mark': 41.5},
+          ],
+        },
+      ]) {
+        adapter.reply = json(200, bad);
+        await expectLater(api.corrections(token: 't'), throwsA_<CourseApiRequestError>(200), reason: '$bad');
+      }
+      adapter.reply = text(200, 'not json');
+      await expectLater(api.corrections(token: 't'), throwsA_<CourseApiRequestError>(200));
+      adapter.reply = json(401, {'detail': 'x'});
+      await expectLater(api.corrections(token: 't'), throwsA_<CourseApiUnauthorized>(401));
+      adapter.reply = json(503, {'detail': 'x'});
+      await expectLater(api.corrections(token: 't'), throwsA_<CourseApiUnavailable>(503));
+    });
+
+    test(
+      "POST /api/v1/me/corrections/{id}/seen: 204 with the caller's token; 404 → not found; a bad id isn't sent",
+      () async {
+        adapter.reply = text(204, '');
+        await api.correctionSeen(cid, token: 'checked-token');
+        final request = adapter.requests.single;
+        expect((request.method, request.path), ('POST', '/api/v1/me/corrections/$cid/seen'));
+        expect(request.headers['Authorization'], 'Bearer checked-token');
+        adapter.reply = json(404, {'detail': 'x'});
+        await expectLater(api.correctionSeen(cid, token: 't'), throwsA_<CourseApiNotFound>(404));
+        await expectLater(api.correctionSeen('../attempts', token: 't'), throwsA_<CourseApiNotFound>());
+        expect(adapter.requests, hasLength(2));
+      },
+    );
+  });
 }

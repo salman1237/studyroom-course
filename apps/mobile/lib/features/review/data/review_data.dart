@@ -14,8 +14,9 @@ class ReviewPaperUnreadable implements Exception {
   const ReviewPaperUnreadable();
 }
 
-/// One submitted attempt for review: the paper exactly as it ran (its stored bundle, never a newer release), the
-/// stored answers and flags, graded with the shipped rules.
+/// One submitted attempt for review: its stored paper (the release it ran on, or the corrected release course-service
+/// re-graded it onto, F052: the same questions word for word), the stored answers and flags, graded with the shipped
+/// rules.
 class ReviewView {
   const ReviewView({required this.exam, required this.paper, required this.items});
 

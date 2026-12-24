@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/papers/data/catalog.dart';
+import '../../features/result/domain/correction.dart';
 import '../auth/token_store.dart';
 import '../config/app_config.dart';
 
@@ -64,6 +65,7 @@ final class BundleBody extends BundleResponse {
 
 final _headerSafe = RegExp(r'^[\x21-\x7E]+$');
 final _noteCode = RegExp(r'^[A-Za-z0-9_\-]+$');
+final _release = RegExp(r'^[A-Za-z0-9._\-]{1,64}$');
 
 /// The app's course-service client (docs/API_Design.md §2-3): courses, course detail, set bundles and attempts. Every call sends
 /// the Campus365 bearer token from [TokenStore]; nothing is cached here (that is the repository's job).
@@ -124,12 +126,21 @@ class CourseApi {
     }
   }
 
-  /// `GET /api/v1/sets/{note_code}/bundle`, revalidating a stored copy with `If-None-Match: <etag>`.
-  Future<BundleResponse> bundle(String noteCode, {String? ifNoneMatch}) async {
+  /// `GET /api/v1/sets/{note_code}/bundle`, revalidating a stored copy with `If-None-Match: <etag>`. [release]: that
+  /// stored release of the set instead of the current one (F052: a re-graded attempt's own paper), sent with [token]
+  /// as in [submitAttempt] (the stored token when null).
+  Future<BundleResponse> bundle(String noteCode, {String? ifNoneMatch, String? release, String? token}) async {
     const endpoint = 'bundle';
     if (!_noteCode.hasMatch(noteCode)) throw const CourseApiNotFound(endpoint);
+    if (release != null && !_release.hasMatch(release)) throw const CourseApiNotFound(endpoint);
     final sendTag = ifNoneMatch != null && _headerSafe.hasMatch(ifNoneMatch) ? ifNoneMatch : null;
-    final response = await _send(endpoint, '/api/v1/sets/$noteCode/bundle', ifNoneMatch: sendTag);
+    final response = await _send(
+      endpoint,
+      '/api/v1/sets/$noteCode/bundle',
+      ifNoneMatch: sendTag,
+      query: release == null ? null : {'release': release},
+      token: token,
+    );
     final status = response.statusCode ?? 0;
     if (status == 304) {
       if (sendTag == null) throw const CourseApiRequestError(endpoint, 304);
@@ -166,6 +177,28 @@ class CourseApi {
     if (!_noteCode.hasMatch(attemptId)) throw const CourseApiNotFound(endpoint);
     return await _get(endpoint, '/api/v1/attempts/$attemptId', token: token) ??
         (throw const CourseApiRequestError(endpoint, 200));
+  }
+
+  /// `GET /api/v1/me/corrections`: my attempts re-graded after a corrected release that this app hasn't marked seen
+  /// (F052), newest first. [token] as in [submitAttempt].
+  Future<List<Correction>> corrections({required String token}) async {
+    const endpoint = 'corrections';
+    final text = await _get(endpoint, '/api/v1/me/corrections', token: token);
+    try {
+      return correctionsFromJson(text == null ? null : jsonDecode(text));
+    } on FormatException {
+      throw const CourseApiRequestError(endpoint, 200);
+    } on CorrectionShapeError {
+      throw const CourseApiRequestError(endpoint, 200);
+    }
+  }
+
+  /// `POST /api/v1/me/corrections/{correction_id}/seen` (204): the re-graded result is stored on this phone.
+  Future<void> correctionSeen(String correctionId, {required String token}) async {
+    const endpoint = 'correction_seen';
+    if (!_noteCode.hasMatch(correctionId)) throw const CourseApiNotFound(endpoint);
+    final response = await _send(endpoint, '/api/v1/me/corrections/$correctionId/seen', body: '{}', token: token);
+    _check(endpoint, response.statusCode ?? 0);
   }
 
   Future<String?> _get(String endpoint, String path, {Map<String, Object?>? query, String? token}) async {

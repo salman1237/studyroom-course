@@ -26,6 +26,7 @@ DATA_MODEL_TABLES = {
     "question",
     "attempt",
     "attempt_answer",
+    "attempt_correction",
     "import_run",
 }
 

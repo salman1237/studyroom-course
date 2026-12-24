@@ -128,6 +128,20 @@ async def sets_for_course(session: AsyncSession, course_id: str) -> list[SetRow]
     ]
 
 
+async def release_bundle(session: AsyncSession, note_code: str, release: str) -> BundleRow | None:
+    """A stored release of a visible set, current or not (F052: the phone takes a re-graded attempt's own paper)."""
+    visible = visible_sets().where(QuestionSet.note_code == note_code).subquery()
+    row = await session.execute(
+        select(QuestionSetRelease.release, QuestionSetRelease.source_hash, QuestionSetRelease.bundle).where(
+            QuestionSetRelease.note_code == note_code,
+            QuestionSetRelease.release == release,
+            QuestionSetRelease.note_code.in_(select(visible.c.note_code)),
+        )
+    )
+    found = row.first()
+    return BundleRow(release=found[0], source_hash=found[1], bundle=found[2]) if found else None
+
+
 async def current_bundle(session: AsyncSession, note_code: str) -> BundleRow | None:
     visible = visible_sets().where(QuestionSet.note_code == note_code).subquery()
     row = await session.execute(

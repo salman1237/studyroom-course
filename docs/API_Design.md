@@ -35,11 +35,13 @@
 | GET | `/api/v1/me` | bearer | D | F017 | `{uid, username}` as seen by course-service (debug/handshake); 401 `auth_required`/`token_invalid`, 503 `identity_unavailable` |
 | GET | `/api/v1/courses` | bearer | D | F018 | list courses (targets) with set counts and languages |
 | GET | `/api/v1/courses/{course_id}` | bearer | D | F018 | course detail + sets (code, year, set label, language, counts, duration, negative marking, release) |
-| GET | `/api/v1/sets/{note_code}/bundle` | bearer | D | F018 | the full bundle (phase D includes answers + explanations); ETag/304 |
+| GET | `/api/v1/sets/{note_code}/bundle` | bearer | D | F018 | the full bundle (phase D includes answers + explanations); ETag/304; `?release=` a stored release (F052) |
 | POST | `/api/v1/attempts` | bearer | D | F020 | submit a mock/practice attempt → graded result |
 | GET | `/api/v1/attempts` | bearer | D | F020 | my attempts (filter `course_id`, `note_code`) |
 | GET | `/api/v1/attempts/{attempt_id}` | bearer | D | F020 | one attempt with per-question outcomes |
 | GET | `/api/v1/me/progress?course_id=` | bearer | D | F021 | accuracy by subject, mocks, best/last per set, readiness inputs |
+| GET | `/api/v1/me/corrections?course_id=` | bearer | P1 | F052 | my re-graded attempts the app has not stored yet |
+| POST | `/api/v1/me/corrections/{correction_id}/seen` | bearer | P1 | F052 | the app stored the re-graded result (204) |
 | POST | `/api/v1/reports` | bearer | P1 | — | report a question |
 | DELETE | `/api/v1/me` | bearer | P1 | — | delete my course data |
 | POST | `/api/v1/ranked/{note_code}/start` · `/submit` | bearer | P1 | — | ranked mock without answers in the bundle |
@@ -78,6 +80,9 @@ source's value and may name a set that is not served.
 phase D includes answers and explanations, Q-06). `ETag` is `"<release>:<first 16 hex of the sha256>"`. `If-None-Match`
 uses weak comparison (`W/` ignored, a list, or `*`): a match → `304` with no body and the same `ETag`/`Cache-Control`.
 A new release changes the tag, so an old copy gets the new bundle.
+`?release=<release>` (F052) serves that stored release of a visible set instead of the current one, with its own tag:
+the app takes a re-graded attempt's own paper with it (a later release that corrected nothing leaves the attempt where
+it is). An unknown release → `404 set_not_found`; a value that is not a release name (`[A-Za-z0-9._-]`, ≤ 64) → `422`.
 
 `POST /api/v1/attempts` request:
 ```json
@@ -156,6 +161,21 @@ release is allowed and graded against that release).
   `accuracy` is `null` before an answer. FR-7.3's "≥ 10 answers" uses `answered`.
 - `sets`: sets with a mock, latest mock first; `best` = highest mark (latest on a tie), any release.
 - 404 `course_not_found` (unknown or inactive course); 422 without `course_id`; 503 `db_unavailable`.
+
+`GET /api/v1/me/corrections?course_id=` (F052, D-047) → my attempts re-graded after a corrected release whose
+correction my app has not marked seen, newest first, at most 100:
+```json
+{"items": [{"correction_id": "…", "attempt_id": "…", "note_code": "DU_B_2025-26", "course_id": "DU-B-bn",
+            "mode": "mock", "from_release": "v1-2026-12-14", "to_release": "v2-2026-12-20",
+            "old_mark": "40.25", "new_mark": "41.50", "old_percent": "69.4", "new_percent": "71.6",
+            "corrected_question_ids": ["dub202526_1_01"], "created_at": "2026-12-24T21:00:05Z"}]}
+```
+- Marks and percents are `null` for practice/drill. The attempt itself (`GET /attempts/{id}`, the list) now reads on
+  `to_release` with the re-graded result; its `grade_matches_client` is `null` (the app's mark was for the old key).
+- `POST /api/v1/me/corrections/{correction_id}/seen` → 204 once the app has stored the new result; repeating it is
+  fine; someone else's or an unknown id → `404 correction_not_found`. `503 db_unavailable` on both routes.
+- An attempt submitted on an older release after a correction is re-graded at submit: the POST answers with the
+  re-graded result on the current release, and a correction is listed for it (the phone showed the old key's mark).
 
 ## 4. Versioning
 Breaking changes need `/api/v2`. Additive fields are allowed in v1; the app must ignore unknown fields.
