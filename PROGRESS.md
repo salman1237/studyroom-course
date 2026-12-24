@@ -5,11 +5,19 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **D demo** (P0 complete). P1 (full app) is **locked** until the client approves the demo.
-- Features: 31 / 54 passing (P0 7, D 29, P1 18). Active: none (F041 passing; next F042). Blocked: none. **Phase P0 complete.**
+- Features: 32 / 54 passing (P0 7, D 29, P1 18). Active: none (F042 passing; next F043). Blocked: none. **Phase P0 complete.**
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
-0. **Next: F042** (Progress screen). F041 passing (subject drill, D-039): `/practice` setup, `/practice/drill`,
+0. **Next: F043** (Campus365 Study Room leaderboard). F042 passing (Progress screen, D-040): `/progress` from the
+   phone's stored attempts (same source as Course home), readiness + inputs, weakest subject after 10 answers (Q-21)
+   with Practise, accuracy by subject, per-paper best/last with See last result, first step for a new student.
+   Reviews: code PASS, content PASS (numbers equal course-service's own code on the 4 demo papers; 400 random
+   best/last cases); should-fixes done (tie order by note code, mark/percent string, no-answers line, "not answered"
+   wording, stored end-to-end test, BN readiness digits). 32 progress tests, 644 app tests, 17/17 mutants. Phone:
+   EN 1.0 numbers recounted from the phone's database (7 mocks, physics 2/12, best/last per paper), Practise →
+   Physics preselected, See last result → that result; BN 2.0 fine; 0 Flutter errors; phone restored.
+   F041 passing (subject drill, D-039): `/practice` setup, `/practice/drill`,
    drill sessions in `exam_sessions` (mode drill, status drilling), queued per set, order derived from stored attempts,
    bonus and held left out, a newer listed release fetched once (offline the stored copy), setup re-read on every
    bundle save (`AppDatabase.bundleSaved`, not a drift watch: those hang widget tests). Course home counts drills.
@@ -307,6 +315,15 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 - Q-04 (study-room leaderboard timeframes and shape) before F043.
 
 ## Noticed (out of scope for the active feature)
+- (F042 review) A stored result with a negative `percent` makes the readiness engine throw (`readiness()` refuses
+  percents outside 0–100), so Course home and Progress fail to load ("can't load your course"). Both engines clamp at
+  `percent_floor` 0, so only a damaged row can do it; `AttemptResult.fromJson` should refuse a percent outside 0–100.
+  Progress paper cards already show such a percent as 0.
+- (F042 review) "Practise <subject>" on Progress opens Practice with that subject only when a downloaded paper has
+  questions in it; otherwise Practice silently selects its first subject (the weakest can come from a paper no longer
+  listed or not downloaded). Hide or relabel the button then.
+- (F042) `SectionPlaceholder` and the `sectionComingSoon` key are no longer used (Progress was the last placeholder);
+  remove them.
 - F040 content review: `RichQuestion.onMathFallback` (the `math_fallback{question_id}` event) is passed by no screen
   (exam or review) and the app has no analytics yet; wire it when analytics lands.
 - F040 content re-check: when a paper parses but this build's engine refuses to grade it (a rules change in an app
@@ -396,8 +413,12 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 
 ## BN to review (Bangla drafted by an agent)
-- `apps/mobile/lib/l10n/app_bn.arb` (F041): practice setup and drill (31 strings, keys `practiceLoading` … Also `practiceOnlyAvailable` (awkward as one plural, reword freely) and `signOutUnsentPractice`; `practiceDrillIntro` now ends "টাইমার নেই, মক পরীক্ষাও নয়।".
-  `drillGone`). Check especially "বিষয়ভিত্তিক অনুশীলন", "বাদ দিন" (Skip) and the intro sentence.
+- `apps/mobile/lib/l10n/app_bn.arb` (F042): Progress screen (20 strings, keys `progressLoading` … `progressEmptyBody`).
+  Check especially "বিষয়ভিত্তিক সঠিকতা", "এরপর অনুশীলন করুন", "সবচেয়ে দুর্বল বিষয়" and the estimate note.
+- `apps/mobile/lib/l10n/app_bn.arb` (F041): practice setup and drill (31 strings, keys `practiceLoading` …
+  `drillGone`). Check especially "বিষয়ভিত্তিক অনুশীলন", "বাদ দিন" (Skip) and the intro sentence. Also
+  `practiceOnlyAvailable` (awkward as one plural, reword freely) and `signOutUnsentPractice`; `practiceDrillIntro` now
+  ends "টাইমার নেই, মক পরীক্ষাও নয়।".
 - `apps/mobile/lib/l10n/app_bn.arb` (F040): review screen (27 strings, keys `reviewTitle` … `reviewOptionLabel`,
   `reviewHeldExplanation`, `reviewExplanationUnreadable`).
   Check especially "উত্তর পর্যালোচনা", the filter names and "এই প্রশ্নের কোনো ব্যাখ্যা নেই".
@@ -432,6 +453,10 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   `~/.local/bin` (not on PATH) and the docker group is not active (`permission denied` on the socket).
 
 ## Log
+### 2026-12-24 — F042 passing
+Progress screen (D-040) from stored attempts, as course-service counts. Reviews PASS; phone checked EN 1.0 / BN 2.0
+and restored right after the 2.0 check.
+
 ### 2026-12-23 — F041 passing
 Subject drill (D-039). Pool from downloaded sets (not held, not bonus, with a key), order never → wrong → right,
 instant explanation, one attempt per set queued like mocks (demo never), time split across sets, Course home counts

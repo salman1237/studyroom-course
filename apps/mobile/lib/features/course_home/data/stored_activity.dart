@@ -17,13 +17,15 @@ import 'course_home_data.dart';
 /// - coverage: questions answered right at least once in any mock or drill (F041), over the course's non-held
 ///   questions;
 /// - minutes: time taken in mocks and drills submitted in the last 7 days (a mock's time is at most its duration, a
-///   drill session's at most [drillCap], Q-15).
+///   drill session's at most [drillCap], Q-15);
+/// - subjects: right and wrong answers per subject over every mock and drill, by the paper each ran (a blank or a
+///   held question is not an answer), as course-service's `by_subject` (F042).
 ///
 /// A question is "right" by grading the stored answers against the paper the mock ran (the same engine as the
 /// result); held questions of that paper never count. As course-service counts it, only questions scored in the
 /// set's **current** release count: a mock on an older release counts only its questions the current release still
 /// scores (one since held or removed doesn't), when the current bundle is on the phone. Without it the older
-/// release's are counted (until F043 reads course-service's progress; D-037).
+/// release's are counted (until the app reads course-service's progress, P1; D-040).
 class StoredActivity implements CourseActivitySource {
   StoredActivity({
     required this._store,
@@ -41,8 +43,8 @@ class StoredActivity implements CourseActivitySource {
   /// The stored bundle text of a set at a release, or null when that release isn't on the phone.
   final Future<String?> Function(String noteCode, String release) _currentBundle;
 
-  /// attempt id → (note code, ids answered right): a submitted attempt never changes.
-  final _right = <String, (String, Set<String>)>{};
+  /// attempt id → how it was graded: a submitted attempt never changes.
+  final _graded = <String, _Graded>{};
 
   /// (note code, release) → the ids that release scores (not held). Only a bundle found is remembered: one not on
   /// the phone yet is looked for again at the next read (it may have been downloaded since).
@@ -86,11 +88,33 @@ class StoredActivity implements CourseActivitySource {
       final taken = submittedAt.difference(drill.startedAt);
       seconds += (taken > drillCap ? drillCap : taken).inSeconds.clamp(0, 1 << 31);
     }
+    final graded = <(StoredExam, _Graded)>[];
+    for (final exam in [...submitted.map((e) => e.$1), ...drills]) {
+      try {
+        graded.add((exam, _graded[exam.attemptId] ??= await _grade(exam)));
+      } on Object {
+        // the answers or the rules can't be read now: not counted this time, tried again next read
+      }
+    }
     return CourseActivity(
       mocks: mocks,
-      coveragePercent: await _coverage([...submitted.map((e) => e.$1), ...drills], sets),
+      coveragePercent: await _coverage(graded, sets),
       minutesLast7Days: seconds ~/ 60,
+      subjects: _subjects(graded),
     );
+  }
+
+  static List<SubjectTally> _subjects(List<(StoredExam, _Graded)> graded) {
+    final right = <String, int>{};
+    final wrong = <String, int>{};
+    for (final (_, g) in graded) {
+      for (final MapEntry(key: subject, value: (r, w)) in g.bySubject.entries) {
+        right[subject] = (right[subject] ?? 0) + r;
+        wrong[subject] = (wrong[subject] ?? 0) + w;
+      }
+    }
+    final subjects = {...right.keys}.where((s) => right[s]! + wrong[s]! > 0).toList()..sort();
+    return [for (final s in subjects) SubjectTally(subject: s, right: right[s]!, wrong: wrong[s]!)];
   }
 
   AttemptResult? _read(StoredResult? result) {
@@ -102,21 +126,15 @@ class StoredActivity implements CourseActivitySource {
     }
   }
 
-  Future<Exact> _coverage(Iterable<StoredExam> exams, List<SetSummary> sets) async {
+  Future<Exact> _coverage(List<(StoredExam, _Graded)> graded, List<SetSummary> sets) async {
     final scorable = sets.fold(0, (sum, s) => sum + (s.questionCount - s.heldCount));
     if (scorable <= 0) return Exact.zero;
     final current = {for (final s in sets) s.noteCode: s.release};
     final covered = <(String, String)>{};
-    for (final exam in exams) {
+    for (final (exam, g) in graded) {
       final release = current[exam.noteCode];
       if (release == null) continue; // not in this course
-      final (String, Set<String>) graded;
-      try {
-        graded = _right[exam.attemptId] ??= await _rightIn(exam);
-      } on Object {
-        continue; // the answers or the rules can't be read now: not counted this time, tried again next read
-      }
-      final (noteCode, right) = graded;
+      final (noteCode, right) = (exam.noteCode, g.right);
       final scored = exam.release == release ? null : await _scoredIn(noteCode, release);
       covered.addAll([
         for (final id in right)
@@ -128,12 +146,12 @@ class StoredActivity implements CourseActivitySource {
   }
 
   /// Throws when the answers or the rules can't be read (not cached then).
-  Future<(String, Set<String>)> _rightIn(StoredExam exam) async {
+  Future<_Graded> _grade(StoredExam exam) async {
     final ExamPaper paper;
     try {
       paper = ExamPaper.parse(exam.bundle);
     } on ExamPaperError {
-      return (exam.noteCode, <String>{}); // a paper this build can't read: nothing counted from it, ever
+      return _Graded.nothing; // a paper this build can't read: nothing counted from it, ever
     }
     final answers = {for (final a in await _store.answers(exam.attemptId)) a.questionId: ?a.choice};
     final rules = await _rules();
@@ -141,14 +159,21 @@ class StoredActivity implements CourseActivitySource {
     try {
       outcomes = paper.grade(answers, rules).outcomes;
     } on Object {
-      return (exam.noteCode, <String>{}); // a paper these rules can't grade: as above
+      return _Graded.nothing; // a paper these rules can't grade: as above
     }
-    return (
-      exam.noteCode,
-      {
+    final bySubject = <String, (int, int)>{};
+    for (final q in paper.questions) {
+      final outcome = outcomes[q.id];
+      if (outcome != Outcome.right && outcome != Outcome.wrong) continue; // blank or held: not an answer
+      final (r, w) = bySubject[q.subject] ?? (0, 0);
+      bySubject[q.subject] = outcome == Outcome.right ? (r + 1, w) : (r, w + 1);
+    }
+    return _Graded(
+      right: {
         for (final e in outcomes.entries)
           if (e.value == Outcome.right) e.key,
       },
+      bySubject: bySubject,
     );
   }
 
@@ -170,4 +195,14 @@ class StoredActivity implements CourseActivitySource {
     if (ids != null) _scored[key] = ids;
     return ids;
   }
+}
+
+/// One submitted attempt graded by the paper it ran: the ids answered right, and (right, wrong) per subject.
+class _Graded {
+  const _Graded({required this.right, required this.bySubject});
+
+  static const nothing = _Graded(right: {}, bySubject: {});
+
+  final Set<String> right;
+  final Map<String, (int, int)> bySubject;
 }

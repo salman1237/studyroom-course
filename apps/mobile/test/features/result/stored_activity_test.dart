@@ -81,6 +81,41 @@ void main() {
     answers: answers,
   );
 
+  test('subjects (F042): right and wrong per subject over every mock, by the paper it ran; blank and held are no '
+      'answer', () async {
+    // paperText(): q1 A, q2 B physics; q3 C, q4 D held chemistry; q5 math bonus without a key (a pick is wrong, D-025).
+    await mock(
+      'a1',
+      startedAt: now.subtract(const Duration(days: 2)),
+      answers: const {'q1': 'A', 'q2': 'C', 'q3': 'C', 'q4': 'D', 'q5': 'A'},
+    );
+    await mock('a2', startedAt: now.subtract(const Duration(days: 1)), answers: const {'q1': 'B'}); // q2-q5 blank
+    await mock(
+      'ungraded',
+      startedAt: now.subtract(const Duration(hours: 5)),
+      percent: null,
+      answers: const {'q3': 'C'},
+    );
+    final read = await activity().read('DU-A-bn', [set('TEST_2025-26')]);
+    expect(
+      [for (final s in read.subjects) (s.subject, s.right, s.wrong)],
+      [('chemistry', 2, 0), ('math', 0, 1), ('physics', 1, 2)], // held q4 not an answer; sorted by id
+    );
+  });
+
+  test('subjects: a demo mock never counts for the student, nor another course\'s', () async {
+    await mock('demo', startedAt: now.subtract(const Duration(days: 1)), demo: true, answers: const {'q1': 'A'});
+    await mock(
+      'other',
+      startedAt: now.subtract(const Duration(days: 1)),
+      courseId: 'DU-B-bn',
+      answers: const {'q1': 'A'},
+    );
+    expect((await activity().read('DU-A-bn', [set('TEST_2025-26')])).subjects, isEmpty);
+    final demo = await activity(demo: true).read('DU-A-bn', [set('TEST_2025-26')]);
+    expect([for (final s in demo.subjects) (s.subject, s.right)], [('physics', 1)]);
+  });
+
   test('mocks: each with its stored percent (the server\'s once it is in); none without a result yet', () async {
     await mock('a1', startedAt: now.subtract(const Duration(days: 3)), percent: '40.0');
     await mock('a2', startedAt: now.subtract(const Duration(days: 2)), percent: '61.5', source: 'server');

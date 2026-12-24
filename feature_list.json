@@ -1,7 +1,7 @@
 {
   "$note": "WIP=1. States: not_started -> active -> passing | blocked. Only `python scripts/feature.py verify <ID>` (or a human `approve` for manual items) may set passing; hook-enforced. Size: one session per item. Phase P1 is locked until a human runs `feature.py gate P1 --by <name>` after the client approves the demo.",
   "project": "StudyRoom Admission Course",
-  "updated": "2026-12-23",
+  "updated": "2026-12-24",
   "gates": {
     "P1": {
       "requires_phase": "D",
@@ -682,7 +682,15 @@
       "depends_on": [
         "F039"
       ],
-      "state": "not_started"
+      "state": "passing",
+      "started_at": "2026-12-23T23:55:18",
+      "evidence": {
+        "verified_at": "2026-12-24T00:26:08",
+        "command": "cd apps/mobile && flutter test test/features/progress",
+        "commit": "b553535",
+        "dirty": true,
+        "full_check": true
+      }
     },
     {
       "id": "F043",

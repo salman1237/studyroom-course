@@ -348,6 +348,7 @@ void main() {
       final read = await activity(db).read('DU-A-bn', sets);
       expect(read.coveragePercent.toString(), '50'); // 3 of the 6 scorable questions
       expect(read.mocks, isEmpty); // a drill is not a mock
+      expect([for (final s in read.subjects) (s.subject, s.right, s.wrong)], [('physics', 3, 3)]); // F042
       expect(read.minutesLast7Days, 6); // the drill's 6 minutes, split between its two sets, never counted twice
       final rows = await sessions(db);
       final taken = rows.fold(Duration.zero, (sum, r) => sum + r.submittedAt!.difference(r.startedAt));

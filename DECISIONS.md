@@ -685,3 +685,28 @@ bundles carry inline SVG, null answers and null explanations.** (F014)
   notice, the save signal fired and watched), 5 caught. Two equivalent: skipping a blank in "last answered" (the engine already
   grades a blank as blank, never right or wrong) and an answered option staying tappable (the controller answers a
   question once). A third survivor showed a redundant check (the downloaded list beside the stored bundle), removed.
+
+**D-040 (2026-12-24) Progress screen (F042).** `/progress` (the fourth tab) for the chosen target.
+- **Source:** the attempts stored on this phone, through the same `CourseActivitySource` as Course home
+  (`StoredActivity`), so the two never show another readiness, and it works in the demo and offline. Counted as
+  course-service's `GET /me/progress` counts (API_Design §3): mocks with their stored percent; per paper the mock
+  count, best (highest mark, latest on a tie; `bestMocks`, now shared with Past papers) and last; accuracy by subject
+  = right/wrong over every mock and drill answer, graded by the paper each ran (blank and held are not answers);
+  coverage and minutes as D-037/D-039. Reading course-service's progress (attempts from another phone, or ones made
+  before a reinstall) is **P1**: D-037's "until F043" meant this, and F043 is the leaderboard.
+- **Readiness:** the same estimate as Course home, always labelled "estimate", with its inputs shown: the mean of the
+  latest mocks (at most rules `last_mocks`), coverage, minutes in the last 7 days, and a note that it does not predict
+  the admission result. "—" before the first mock, even with practice answers.
+- **Weakest subject (FR-7.3, Q-21 ASSUMED):** named only once a subject has 10 answers; the lowest share right,
+  compared exactly; ties → more answers, then subject id. "Practise <subject>" opens `/practice?subject=`. Before
+  that, a notice says when it will be named.
+- **New student (FR-7.4):** nothing done (no mock, no answer) → "Take your first mock" and Go to Past papers; no
+  empty charts. Practice answers without a mock show the subjects and "No mocks yet".
+- Each paper card has "See last result" (`/result/:attemptId` of its latest mock). A mocked paper the course no
+  longer lists still counts, titled "A paper no longer in this course".
+- Differences from course-service, by design or harmless: a mock handed in whose result can't be read counts in
+  subjects and coverage but not in the mock count until its result arrives (the server always has one); a bonus
+  question without a key counts as wrong in its subject, as on the server (D-025, Q-14). Cards on the same instant
+  are ordered by note code, descending, as the server.
+- Mutation checks: 17 mutants; 14 caught at first, 3 survivors showed missing tests (a tie with fewer answers later,
+  equal percents without a mark, See last result on a paper whose best is not its last), added; 17/17 caught.

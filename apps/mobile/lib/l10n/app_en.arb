@@ -1285,5 +1285,176 @@
   "signOutUnsentPractice": "Practice answers that haven't been sent yet will be lost too.",
   "@signOutUnsentPractice": {
     "description": "Sign-out dialog: queued or open drill answers would be wiped (F041)."
+  },
+  "progressLoading": "Loading your progress",
+  "@progressLoading": {
+    "description": "Progress screen: loading."
+  },
+  "progressReadinessNote": "An estimate from your own mocks and practice on this phone. It does not predict your admission result.",
+  "@progressReadinessNote": {
+    "description": "Progress: under the readiness estimate (FR-7.2: always called an estimate)."
+  },
+  "progressRecentAverage": "Mock average (latest {count}): {percent}%",
+  "@progressRecentAverage": {
+    "description": "Progress: readiness input A, the mean percent of the latest mocks (at most 3).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "progressCoverage": "Questions answered right at least once: {percent}%",
+  "@progressCoverage": {
+    "description": "Progress: readiness input C, coverage.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "progressMinutes": "Minutes studied in the last 7 days: {minutes}",
+  "@progressMinutes": {
+    "description": "Progress: minutes studied in mocks and practice in the last 7 days.",
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "progressWeakestTitle": "Practise next",
+  "@progressWeakestTitle": {
+    "description": "Progress: heading of the weakest-subject card (FR-7.3)."
+  },
+  "progressWeakestBody": "{subject} is your weakest subject so far: {percent}% right of {answered} answers.",
+  "@progressWeakestBody": {
+    "description": "Progress: the weakest subject (only after at least 10 answers in it).",
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      },
+      "answered": {
+        "type": "String"
+      }
+    }
+  },
+  "progressPractise": "Practise {subject}",
+  "@progressPractise": {
+    "description": "Progress: button that opens a drill in the weakest subject.",
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "progressWeakestNotYet": "Your weakest subject is shown here once a subject has {count} answers.",
+  "@progressWeakestNotYet": {
+    "description": "Progress: no subject has enough answers yet to name the weakest.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "progressSubjectsTitle": "Accuracy by subject",
+  "@progressSubjectsTitle": {
+    "description": "Progress: heading of the per-subject list."
+  },
+  "progressSubjectLine": "{percent}% right · {right} of {answered} answers",
+  "@progressSubjectLine": {
+    "description": "Progress: one subject's accuracy.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "right": {
+        "type": "String"
+      },
+      "answered": {
+        "type": "String"
+      }
+    }
+  },
+  "progressSubjectsNote": "From every mock and practice answer on this phone. Questions not answered and questions under review don't count.",
+  "@progressSubjectsNote": {
+    "description": "Progress: under the per-subject list."
+  },
+  "progressMocksTitle": "Mocks",
+  "@progressMocksTitle": {
+    "description": "Progress: heading of the mocks section."
+  },
+  "progressMockCount": "{count, plural, one{{count} mock taken} other{{count} mocks taken}}",
+  "@progressMockCount": {
+    "description": "Progress: number of mocks (in the course, or of one paper).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "progressBest": "Best: {value}",
+  "@progressBest": {
+    "description": "Progress: a paper's best mock (mark and percent).",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "progressLast": "Last: {value}",
+  "@progressLast": {
+    "description": "Progress: a paper's latest mock (mark and percent).",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "progressSeeLast": "See last result",
+  "@progressSeeLast": {
+    "description": "Progress: opens the result of a paper's latest mock."
+  },
+  "progressPaperGone": "A paper no longer in this course",
+  "@progressPaperGone": {
+    "description": "Progress: a mocked paper the course no longer lists."
+  },
+  "progressNoMocksYet": "No mocks yet. Your readiness estimate starts from your first mock.",
+  "@progressNoMocksYet": {
+    "description": "Progress: practice answers exist but no mock yet."
+  },
+  "progressEmptyBody": "After your first mock or practice, this page shows your accuracy by subject, your best and last marks, and your readiness estimate.",
+  "@progressEmptyBody": {
+    "description": "Progress: a new student with nothing done yet (FR-7.4)."
+  },
+  "progressMarkPercent": "{mark} ({percent}%)",
+  "@progressMarkPercent": {
+    "description": "Progress: a mock's mark and its percent.",
+    "placeholders": {
+      "mark": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "progressPercentOnly": "{percent}%",
+  "@progressPercentOnly": {
+    "description": "Progress: a mock's percent when its mark is not known.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "progressSubjectsNone": "No answers yet: only questions not answered or under review so far.",
+  "@progressSubjectsNone": {
+    "description": "Progress: mocks exist but none had an answer that counts."
   }
 }

@@ -45,10 +45,66 @@ class MockRecord {
   final Exact? mark;
 }
 
+/// Each paper's best mock: the one with the highest mark, the latest on a tie (course-service's `progress._sets`);
+/// by percent when a mark is not known. Marks, not percents, decide: releases with another number of scored
+/// questions give the same mark another percent.
+Map<String, MockRecord> bestMocks(Iterable<MockRecord> mocks) {
+  final best = <String, MockRecord>{};
+  for (final m in oldestFirst(mocks)) {
+    final seen = best[m.noteCode];
+    if (seen == null) {
+      best[m.noteCode] = m;
+      continue;
+    }
+    final (mine, theirs) = (m.mark, seen.mark);
+    final notWorse = mine != null && theirs != null ? !(mine < theirs) : !(m.percent < seen.percent);
+    if (notWorse) best[m.noteCode] = m; // later and as good: the latest wins a tie
+  }
+  return best;
+}
+
+/// [mocks] by the time they were submitted, then by attempt id (as course-service orders them).
+List<MockRecord> oldestFirst(Iterable<MockRecord> mocks) => [...mocks]
+  ..sort((a, b) {
+    final byTime = a.submittedAt.compareTo(b.submittedAt);
+    return byTime != 0 ? byTime : a.attemptId.compareTo(b.attemptId);
+  });
+
+/// Right and wrong answers in one subject over every mock and drill (FR-7.1): a blank or a held question is not an
+/// answer (course-service's `by_subject`).
+class SubjectTally {
+  const SubjectTally({required this.subject, this.right = 0, this.wrong = 0});
+
+  final String subject;
+  final int right;
+  final int wrong;
+
+  int get answered => right + wrong;
+
+  /// Share answered right, 0–100, rounded half-up to 1 decimal as course-service reports it; null before an answer.
+  Exact? get percent =>
+      answered == 0 ? null : Exact.fraction(BigInt.from(right * 100), BigInt.from(answered)).halfUp(1);
+
+  @override
+  bool operator ==(Object other) =>
+      other is SubjectTally && other.subject == subject && other.right == right && other.wrong == wrong;
+
+  @override
+  int get hashCode => Object.hash(subject, right, wrong);
+
+  @override
+  String toString() => 'SubjectTally($subject, $right right, $wrong wrong)';
+}
+
 /// What the student has done that Course home needs. [mocks] in any order.
 class CourseActivity {
-  CourseActivity({this.running, this.mocks = const [], Exact? coveragePercent, this.minutesLast7Days = 0})
-    : coveragePercent = coveragePercent ?? Exact.zero;
+  CourseActivity({
+    this.running,
+    this.mocks = const [],
+    Exact? coveragePercent,
+    this.minutesLast7Days = 0,
+    this.subjects = const [],
+  }) : coveragePercent = coveragePercent ?? Exact.zero;
 
   /// Nothing yet: a new student.
   static final none = CourseActivity();
@@ -64,15 +120,12 @@ class CourseActivity {
   /// Whole minutes studied in this course in the last 7 days, a practice/drill capped as Q-15 says.
   final int minutesLast7Days;
 
+  /// Subjects with at least one answer, by subject id (as course-service sorts them).
+  final List<SubjectTally> subjects;
+
   /// The estimate 0–100, or null before the first mock (shown as "—", never 0).
-  int? readinessWith(ReadinessRules rules) {
-    final oldestFirst = [...mocks]
-      ..sort((a, b) {
-        final byTime = a.submittedAt.compareTo(b.submittedAt);
-        return byTime != 0 ? byTime : a.attemptId.compareTo(b.attemptId);
-      });
-    return readiness([for (final m in oldestFirst) m.percent], coveragePercent, minutesLast7Days, rules);
-  }
+  int? readinessWith(ReadinessRules rules) =>
+      readiness([for (final m in oldestFirst(mocks)) m.percent], coveragePercent, minutesLast7Days, rules);
 }
 
 /// What "Continue" offers.
