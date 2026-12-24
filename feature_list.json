@@ -773,8 +773,13 @@
       "depends_on": [
         "F045"
       ],
-      "state": "active",
-      "started_at": "2026-12-24T04:08:14"
+      "state": "passing",
+      "started_at": "2026-12-24T04:08:14",
+      "evidence": {
+        "verified_at": "2026-12-24T04:20:15",
+        "approved_by": "salman",
+        "commit": "311c2a3"
+      }
     },
     {
       "id": "F050",

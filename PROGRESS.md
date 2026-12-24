@@ -5,13 +5,14 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **D demo** (P0 complete). P1 (full app) is **locked** until the client approves the demo.
-- Features: 35 / 54 passing (P0 7, D 29, P1 18). Active: F046 (manual: waits for the human's walk-through). Blocked: none. **Phase P0 complete.**
+- Features: 36 / 54 passing (P0 7, D 29, P1 18). Active: none. **Phase D complete** (F046 approved by the human,
+  2026-12-24). P1 gate LOCKED until the client approves the demo. Blocked: none. **Phase P0 complete.**
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
-0. F046 active, `manual:`. 2026-12-24: the human walked through docs/Demo_Script.md on the phone and reports that
-   everything went fine (no issues found). Waiting only for the human's own approval of F046 (agents can't approve),
-   then the client demo and the P1 gate.
+0. Phase D complete. F046 passing: the human walked through docs/Demo_Script.md on the phone (all fine, no issues)
+   and approved it on 2026-12-24. Next (human): the client demo per docs/Demo_Script.md; if approved, the human opens
+   the P1 gate and says "continue". Agents start no P1 feature before that.
    Prepared by the agent on 2026-12-24:
    - Cold start (NFR-P3), release build 1.0.0 on TMRV07P5G / Android 16, `am start -W` after `am force-stop`, 6 runs:
      TotalTime 313, 245, 252, 245, 230, 233 ms (median ~245 ms) to the first frame, which is the sign-in screen (the
