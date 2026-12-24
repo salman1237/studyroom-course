@@ -6,7 +6,8 @@
 #   bash scripts/verify.sh check      static + unit           (clock-in / clock-out)
 #   bash scripts/verify.sh smoke      L2: compose stack up + /api/v1/health/ready
 #   bash scripts/verify.sh contract   course-service openapi.json export + drift check
-#   bash scripts/verify.sh e2e        L3: Flutter integration_test (needs an emulator/device) against the local stack
+#   bash scripts/verify.sh e2e        L3: Flutter integration_test on an emulator/device (E2E_DEVICE), local stack +
+#                                     a fake Campus365
 #   bash scripts/verify.sh all        everything
 #   bash scripts/verify.sh sync       copy grading files + demo bundles into apps/mobile/assets
 #
@@ -21,6 +22,7 @@ command -v "$PY" >/dev/null 2>&1 || PY=python3
 
 BACKEND="apps/backend"; MOBILE="apps/mobile"
 COMPOSE="infra/docker-compose.yml"
+E2E_COMPOSE="infra/docker-compose.e2e.yml"
 HEALTH_URL="${HEALTH_URL:-http://localhost:8100/api/v1/health/ready}"
 FAILED=(); PASSED=(); SKIPPED=()
 
@@ -99,12 +101,50 @@ contract() {
   rm -f "$tmp"
 }
 
+# L3 (F045, D-044). The device: E2E_DEVICE, else the first emulator adb lists. A physical phone must be named:
+# `flutter test` uninstalls the app (and its data) after the run. The local stack runs with a fake Campus365
+# (infra/docker-compose.e2e.yml) for the signed-in flow; it needs the migrated and imported dev database (checked
+# below). Afterwards the normal stack is put back and the synthetic e2e student's attempts are deleted, even on
+# Ctrl-C. An emulator reaches the stack at 10.0.2.2, another device through `adb reverse` (E2E_COURSE_API_BASE
+# overrides both).
+E2E_UID="00000000-0000-4000-8000-0000000000e2"
+e2e_restore() {
+  docker compose -f "$COMPOSE" exec -T postgres psql -q -U "${POSTGRES_USER:-course}" -d "${POSTGRES_DB:-course}" \
+    -c "DELETE FROM attempt WHERE uid = '$E2E_UID'; DELETE FROM learner WHERE uid = '$E2E_UID';" >/dev/null \
+    || FAILED+=("e2e: the synthetic e2e student's attempts could not be deleted")
+  docker compose -f "$COMPOSE" up -d --wait --remove-orphans
+}
+e2e_stack_ready() {  # the course the signed-in flow takes, served to the synthetic token
+  "$PY" -c "import json, sys, urllib.request
+r = urllib.request.Request('http://localhost:8100/api/v1/courses', headers={'Authorization': 'Bearer e2e-token'})
+ids = [c['id'] for c in json.load(urllib.request.urlopen(r, timeout=10))['items']]
+sys.exit(0 if 'DU-A-en' in ids else print('DU-A-en not served: migrate and import the demo sets (docs/Content_Pipeline.md)') or 1)"
+}
 e2e() {
-  if [ -d "$MOBILE/integration_test" ] && has flutter; then
-    step "mobile: integration_test" in_dir "$MOBILE" flutter test integration_test --dart-define=DEMO_MODE=true
-  else
-    FAILED+=("e2e: needs apps/mobile/integration_test and flutter with a running emulator/device (build VM)")
+  if ! { [ -d "$MOBILE/integration_test" ] && has flutter && has adb; }; then
+    FAILED+=("e2e: needs apps/mobile/integration_test, flutter and adb with a running emulator/device")
+    return
   fi
+  { [ -f "$COMPOSE" ] && has docker; } || { FAILED+=("e2e: docker missing (the signed-in flow needs the local stack)"); return; }
+  local device="${E2E_DEVICE:-$(adb devices | awk 'NR > 1 && $2 == "device" && $1 ~ /^emulator-/ { print $1; exit }')}"
+  [ -n "$device" ] || { FAILED+=("e2e: no emulator (start one, or name a device with E2E_DEVICE: docs/Testing_Standards.md §4)"); return; }
+  local base="${E2E_COURSE_API_BASE:-}" reversed=false
+  if [ -z "$base" ]; then
+    case "$device" in
+      emulator-*) base="http://10.0.2.2:8100" ;;
+      *) base="http://localhost:8100"; adb -s "$device" reverse tcp:8100 tcp:8100 >/dev/null && reversed=true ;;
+    esac
+  fi
+  # shellcheck disable=SC2064  # device and reversed are fixed by now
+  trap "e2e_restore; [ $reversed = true ] && adb -s '$device' reverse --remove tcp:8100; trap - INT TERM; exit 130" INT TERM
+  step "e2e: local stack with a fake Campus365" docker compose -f "$COMPOSE" -f "$E2E_COMPOSE" up -d --build --wait
+  step "e2e: the stack serves the demo course" e2e_stack_ready
+  step "mobile: integration_test on $device" in_dir "$MOBILE" flutter test integration_test -d "$device" \
+    --dart-define=DEMO_MODE=true --dart-define=E2E_STACK=true --dart-define=COURSE_API_BASE="$base"
+  step "e2e: normal local stack back" e2e_restore
+  trap - INT TERM
+  [ "$reversed" = true ] && adb -s "$device" reverse --remove tcp:8100 >/dev/null
+  return 0
 }
 
 sync_assets() {

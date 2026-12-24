@@ -780,3 +780,23 @@ opened, 0 Flutter errors). Note: the app allows no cleartext HTTP, so a non-demo
 COURSE_API_BASE (Q-12). Amended the same day: the first run built the APK but stopped at the artifact upload ("Artifact storage
 quota has been hit" on the account), before the release step; the default branch now skips the artifact (the release
 holds the APK) and the upload on other branches is best effort (`continue-on-error`).
+
+**D-044 (2026-12-24) The L3 gate (F045): the whole app on an emulator, and the local stack with a fake Campus365.**
+`integration_test/exam_flow_test.dart` drives the real `App` (router, assets, rules, real clocks, drift on a file in
+the cache folder) through its screens. "Restart" is a new ProviderScope and a new database connection over the same
+file, which proves the exam is restored from storage (the real process kill stays F037's check). Expected counts
+come from the shipped bundle's own answer key, never from the app's grading. The signed-in flow uses an in-process
+fake Campus365 for the app (sign-in is unit-tested against recorded shapes) and a real course-service that validates
+the synthetic `e2e-token` against `apps/backend/tests/e2e/fake_campus365.py` (`infra/docker-compose.e2e.yml`), so no
+real account or beta call is involved. It is under `tests/` so the secret and Campus365-call checks treat it as a test
+double, and ruff checks it with the backend tests (it also passes `mypy --strict`, run by hand). Debug builds allow plain HTTP to 10.0.2.2, localhost and 127.0.0.1 only (a
+debug-source-set network security config; release builds are unchanged and still HTTPS-only, Q-12). `verify.sh e2e`
+picks `E2E_DEVICE` or the first emulator (never a phone by itself: `flutter test` uninstalls the app and its data),
+fails without docker, checks the stack serves the course the test takes, and afterwards (also on Ctrl-C) deletes the
+synthetic student's attempts and puts the normal stack back. After the code review (FAIL: a missing docker only
+skipped the signed-in flow; the restore check didn't cover the end time) both were fixed, with the reviewer's
+should-fixes (mark from rules.json, the review's answer key checked, `settle` fails on timeout, the fake's `/me` in
+the documented shape). The F037 kill check
+is opt-in (`F037_KILL_CHECK=true`): one `flutter test` pass can't kill the app and would leave its phase file behind.
+Through the human's adb tunnel `flutter test` can't connect, so on the phone the file is built as the app (§9 step 4);
+the signed-in flow there needs port 8100 in the tunnel.

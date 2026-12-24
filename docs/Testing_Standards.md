@@ -30,7 +30,20 @@ Unit tests mock the boundaries, so interface, state and environment bugs only sh
 - Widget tests in EN and BN; text scale 2.0 for key screens (Mobile_Guidelines §7).
 - Grading/timer/readiness: pure Dart unit tests with a fake clock; golden cases from `assets/grading/`.
 - drift: in-memory database in tests.
-- `integration_test/exam_flow_test.dart` for the L3 gate.
+- `integration_test/exam_flow_test.dart` for the L3 gate (F045, D-044): the demo flow through the real app (start,
+  answer, close and reopen over the same database file, submit, result counted from the bundle's own answer key,
+  review), and the signed-in flow against the local stack (`--dart-define=E2E_STACK=true`).
+- `bash scripts/verify.sh e2e` runs every file in `integration_test/` on `E2E_DEVICE`, else the first **emulator**
+  adb lists (a physical phone must be named: `flutter test` uninstalls the app and its data after the run). It needs
+  docker (no docker is a failure, never a skip) and the migrated, imported dev database; it starts the local stack
+  with a fake Campus365 (`infra/docker-compose.e2e.yml`, `apps/backend/tests/e2e/fake_campus365.py`: synthetic token
+  `e2e-token` only), checks the stack serves `DU-A-en`, and afterwards (also on Ctrl-C) deletes the synthetic
+  student's attempts and puts the normal stack back. A local
+  emulator works: `$ANDROID_HOME/emulator/emulator -avd <avd> -no-window -no-audio` with ANDROID_ADB_SERVER_PORT
+  unset; it reaches the stack at `10.0.2.2:8100`. Plain HTTP to the stack is allowed in debug builds only
+  (`android/app/src/debug/res/xml/network_security_config.xml`: 10.0.2.2, localhost, 127.0.0.1).
+- `integration_test/exam_kill_test.dart` (F037) needs the app killed between launches: it runs only when built with
+  `--dart-define=F037_KILL_CHECK=true` and is skipped otherwise.
 
 ## 5. Shared golden cases
 - `content/grading/golden_cases.json` is the single source. `scripts/check_grading.py` validates its schema and that
@@ -93,6 +106,7 @@ changes `apps/mobile`** is installed and checked on the physical Android phone c
    for a stale debug build), don't skip it.
 4. **Run the on-device tests.** When `apps/mobile/integration_test/` exists, this must pass on the phone:
    `flutter test integration_test -d <id> --dart-define=DEMO_MODE=true` (+ the defines from step 2).
+   `flutter test` uninstalls the app after the run, so the phone's app data is lost: say so to the human first.
    Through a tunnelled adb server this fails with `Connection refused` on 127.0.0.1 (the VM service port is forwarded
    to the human's computer, not the build machine). Then run each file as the app instead and read its result from
    the phone's log: `flutter build apk --debug -t integration_test/<file>.dart` (+ defines), install, launch,

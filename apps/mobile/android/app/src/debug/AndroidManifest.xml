@@ -4,4 +4,6 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- F045: plain HTTP to the local stack only (res/xml/network_security_config.xml); not in release builds. -->
+    <application android:networkSecurityConfig="@xml/network_security_config"/>
 </manifest>

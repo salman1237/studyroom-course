@@ -752,7 +752,15 @@
         "F043",
         "F044"
       ],
-      "state": "not_started"
+      "state": "passing",
+      "started_at": "2026-12-24T02:44:48",
+      "evidence": {
+        "verified_at": "2026-12-24T04:07:46",
+        "command": "bash scripts/verify.sh e2e",
+        "commit": "273d418",
+        "dirty": true,
+        "full_check": true
+      }
     },
     {
       "id": "F046",

@@ -5,11 +5,32 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **D demo** (P0 complete). P1 (full app) is **locked** until the client approves the demo.
-- Features: 34 / 54 passing (P0 7, D 29, P1 18). Active: none (F044 passing; next F045). Blocked: none. **Phase P0 complete.**
+- Features: 35 / 54 passing (P0 7, D 29, P1 18). Active: none (F045 passing; next F046, manual). Blocked: none. **Phase P0 complete.**
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
-0. F044 passing (Settings, D-042): `/settings` from a gear on Course home; language and theme (Same as the phone /
+0. F045 passing (the L3 gate, D-044): `integration_test/exam_flow_test.dart`. Demo: Try the demo → DU Unit A English →
+   Papers → 2025–26 paper → right, wrong, flag → a new app over the same database file → Continue your exam: same
+   attempt, same end time, time left not increased, answers and flag kept → Submit → result counted from the bundle's
+   key and rules.json (Mark 0.75, 1/1/84, 4 under review) → Review: Wrong (1) shows the chosen and the correct option.
+   Signed in: fake Campus365 in the app, real course-service validating `e2e-token` against
+   `apps/backend/tests/e2e/fake_campus365.py` (`infra/docker-compose.e2e.yml`) → targets and papers from course-service
+   → a mock checked by the server (mark −0.25 from the server). `verify.sh e2e`: first emulator (a phone only via
+   E2E_DEVICE: `flutter test` uninstalls the app), fails without docker, checks the stack serves DU-A-en, then deletes
+   the synthetic attempts and restores the normal stack (also on Ctrl-C). Debug builds allow plain HTTP to
+   10.0.2.2/localhost/127.0.0.1 only. The F037 kill check is opt-in (`F037_KILL_CHECK=true`). Code review: FAIL (no
+   docker only skipped the signed-in flow; the end time unchecked) → fixed with the should-fixes; PASS. The old
+   `settle` silently waited 20 s on the readiness ring (a determinate indicator): now only loading indicators count.
+   Emulator: pixel_api36 (API 36, KVM), `verify.sh e2e` +6 ~1.
+   device check: TMRV07P5G / Android 16 (BS88823AA14C0601334): exam_flow_test built as the app (tunnel, §9 step 4),
+   All tests passed (+2 ~1: signed-in skipped, no port 8100), 0 errors, normal release app reinstalled; no UI change,
+   so no EN/BN walk-through. An earlier `flutter test integration_test -d <phone>` (failed to connect) may have
+   uninstalled and reinstalled the app, resetting its saved data on the phone (target, language, theme).
+   CI: the Release APK run stopped at the artifact upload (Actions storage quota full); the default branch now skips
+   the artifact and the upload elsewhere is best effort. `latest` release: `studyroom-course-273d418.apk` (D-043).
+   Next: F046 is `manual:` (the human walks through docs/Demo_Script.md on the phone and records the cold-start time);
+   then phase D is complete and the P1 gate waits for the client.
+1. F044 passing (Settings, D-042): `/settings` from a gear on Course home; language and theme (Same as the phone /
    EN / বাংলা, Light / Dark) applied at once and kept as drift preferences (not cleared at sign-out); target + Change
    target (back to Settings); Sign out / Leave the demo; About (version in the language's digits, disclaimer,
    sources; Q-22 ASSUMED). Code review: FAIL (Latin digits in the Bangla version) → fixed with the should-fixes;
@@ -69,7 +90,7 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
    (36 sheets × course-service again: 0 differences; ungraded hand-ins keep every answer row). Last fix: a rules file
    that can't be read hands the exam in ungraded too (tested). Phone (TMRV07P5G / Android 16): upgrades 2→3 and 3→4 ran on the real app database (target
    picker, Papers in BN, Course home, leave demo: no errors); kill test phases 1-3 pass with the boot clock saved.
-   Run: build `-t integration_test/exam_kill_test.dart`, install, launch, `am force-stop`, relaunch within the
+   Run: build `-t integration_test/exam_kill_test.dart --dart-define=F037_KILL_CHECK=true` (D-044), install, launch, `am force-stop`, relaunch within the
    minute, `am force-stop`, wait > 1 min, relaunch; `logcat -s flutter` shows `F037 phase <n> passed`. Normal build
    reinstalled, phone restored, screenshots deleted.
 0. F036 passing (D-034): `features/papers/domain/paper_rows.dart` (`PaperRow`: best percent per paper,
@@ -432,8 +453,7 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   `appTitle`; settle with Q-10 (app name), add `values-bn/strings.xml` then.
 - Fresh clone: `lib/l10n/generated/` is gitignored, so `flutter analyze` (verify.sh static) fails until
   `flutter pub get` has run; init.sh or verify.sh could run it first.
-- `scripts/verify.sh e2e` runs `flutter test integration_test` without `-d`; with the Linux desktop and Chrome targets
-  also listed, Flutter will refuse or pick the wrong device. It should take the phone's id (D-013).
+- `scripts/verify.sh static` runs `dart format` on `lib test` only, not `integration_test/` (clean today, F045).
 
 
 ## BN to review (Bangla drafted by an agent)

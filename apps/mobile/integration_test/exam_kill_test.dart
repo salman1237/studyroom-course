@@ -5,6 +5,8 @@
 //   1. starts a 1-minute copy of the DU_B_2025-26 demo paper, answers and flags, and lets the ticker run;
 //   2. (killed, reopened within the minute) the same attempt, answers, flags and end time, time still running;
 //   3. (killed, reopened after the minute) submitted at once, at the end time, with the saved answers.
+// Built with `--dart-define=F037_KILL_CHECK=true`; without it (as in `flutter test integration_test`, which can't kill
+// the app between launches) the check is skipped, so one run never leaves a half-done check for the next.
 // Each launch prints `F037 phase <n> passed`. The exam lives in a database file of its own in the app's cache
 // folder (the app's own database is never touched); phase 3 deletes it.
 import 'dart:convert';
@@ -19,6 +21,8 @@ import 'package:studyroom_course/core/db/app_database.dart';
 import 'package:studyroom_course/core/db/exam_store.dart';
 import 'package:studyroom_course/features/exam/data/exam_controller.dart';
 import 'package:studyroom_course/features/papers/data/papers_repository.dart';
+
+const _killCheck = bool.fromEnvironment('F037_KILL_CHECK');
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -90,5 +94,5 @@ void main() {
     }
     c.dispose();
     await db.close();
-  });
+  }, skip: !_killCheck);
 }
