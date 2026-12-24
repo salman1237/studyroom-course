@@ -34,6 +34,16 @@ class FakeCourseApi implements CourseApi {
     return onAttempt(attemptId);
   }
 
+  /// `DELETE /me` (F060): every call's token is recorded in [deletes]; [onDeleteMe] answers (throw to fail it).
+  final deletes = <String>[];
+  Future<void> Function() onDeleteMe = () async {};
+
+  @override
+  Future<void> deleteMyData({required String token}) {
+    deletes.add(token);
+    return onDeleteMe();
+  }
+
   /// `GET /me/corrections` (F052): [onCorrections] answers it; every correction marked seen is recorded.
   Future<List<Correction>> Function() onCorrections = () async => const [];
   final seen = <String>[];

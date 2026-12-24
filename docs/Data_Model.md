@@ -13,7 +13,7 @@ constraint names follow `NAMING_CONVENTION` in `app/core/db.py` (`ck_<table>_<na
 
 | Table | Columns | Notes |
 |---|---|---|
-| `learner` | `uid` text PK (Campus365 uid), `username` text null, `first_seen_at`, `last_seen_at` | no email/name/phone stored (Rule B2) |
+| `learner` | `uid` text PK (Campus365 uid), `username` text null, `first_seen_at`, `last_seen_at` | no email/name/phone stored (Rule B2); `DELETE /api/v1/me` (F060) removes it with all the learner's attempts (answers and corrections by cascade) |
 | `university` | `code` text PK, `name_en`, `name_bn`, `negative_marking_default numeric(4,2)` | from catalogue `universities[]` |
 | `course` | `id` text PK (`DU-A-bn`), `university_code` FK, `unit_code`, `language` (`bn`/`en`, CHECK), `title_en`, `title_bn`, `is_demo` bool (false), `is_active` bool (true) | one per target |
 | `question_set` | `note_code` text PK, `course_id` FK, `academic_year`, `set_label` null, `twin_note_code` null, `current_release` text null (until the first release is imported), `status` | one per paper |

@@ -10,14 +10,19 @@ import '../../../core/l10n/digits.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_top_bar.dart';
+import '../../../core/api/campus365_api.dart';
+import '../../../core/api/course_api.dart';
+import '../../../core/auth/session.dart';
 import '../../auth/presentation/sign_out_button.dart';
 import '../../onboarding/data/target_controller.dart';
 import '../../onboarding/presentation/target_screen.dart';
 import '../../papers/data/catalog.dart';
+import '../data/delete_my_data.dart';
 
 /// Settings (FR-9.1): language and theme, applied at once and kept on the phone (D-042); the chosen target and a way
 /// to change it; sign out (or leave the demo); About with the version, the disclaimer, the sources and the open-source
-/// licences (the bundled fonts' OFL among them). Each group is a card under its heading (D-045).
+/// licences (the bundled fonts' OFL among them); delete my course data (FR-9.3, signed in only). Each group is a card
+/// under its heading (D-045).
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -64,7 +69,10 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ),
             _Group(title: l10n.settingsTarget, child: const _Target()),
-            _Group(title: l10n.settingsAccount, child: const SignOutButton.tile()),
+            _Group(
+              title: l10n.settingsAccount,
+              child: const Column(children: [SignOutButton.tile(), _DeleteMyData()]),
+            ),
             _Group(title: l10n.settingsAbout, child: const _About()),
           ],
         ),
@@ -240,6 +248,96 @@ class _About extends StatelessWidget {
           onTap: () => showLicensePage(context: context, applicationName: l10n.appTitle, applicationVersion: version),
         ),
       ],
+    );
+  }
+}
+
+/// Delete my course data (FR-9.3, F060): asks first (it can't be undone), then deletes on course-service and on this
+/// phone. Only for a signed-in student: the demo keeps nothing on a server. The outcome is told in a snack bar.
+class _DeleteMyData extends ConsumerStatefulWidget {
+  const _DeleteMyData();
+
+  @override
+  ConsumerState<_DeleteMyData> createState() => _DeleteMyDataState();
+}
+
+class _DeleteMyDataState extends ConsumerState<_DeleteMyData> {
+  bool _busy = false;
+
+  Future<void> _delete() async {
+    if (_busy || !await _confirm() || !mounted) return;
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _busy = true);
+    String message;
+    try {
+      await ref.read(deleteMyDataProvider).run();
+      message = l10n.deleteDataDone;
+    } on CourseApiUnauthorized {
+      message = l10n.deleteDataSignedOut; // the session has ended (or wasn't there): sign in again
+    } on CourseApiUnavailable {
+      message = l10n.deleteDataOffline; // nothing was deleted anywhere
+    } on Campus365Unavailable {
+      message = l10n.deleteDataNoCampus365; // the refresh couldn't reach Campus365: nothing was deleted
+    } on CourseApiException {
+      message = l10n.deleteDataRefused; // e.g. an older server without the route: nothing was deleted
+    } on Object {
+      message = l10n.deleteDataPhoneFailed; // the server deleted; the phone couldn't be cleared
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+    messenger.showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<bool> _confirm() async {
+    final l10n = context.l10n;
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        final scheme = Theme.of(context).colorScheme;
+        return AlertDialog(
+          scrollable: true,
+          // It can't be undone: the danger colour, with an icon and words.
+          icon: ExcludeSemantics(
+            child: Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(color: scheme.errorContainer, shape: BoxShape.circle),
+              child: Icon(Icons.delete_forever_rounded, color: scheme.onErrorContainer),
+            ),
+          ),
+          title: Text(l10n.deleteDataTitle),
+          content: Text(l10n.deleteDataBody),
+          actions: [
+            TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l10n.cancel)),
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              style: FilledButton.styleFrom(backgroundColor: scheme.error, foregroundColor: scheme.onError),
+              child: Text(l10n.deleteDataConfirm),
+            ),
+          ],
+        );
+      },
+    );
+    return yes ?? false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (ref.watch(sessionProvider).value is! SignedIn) return const SizedBox.shrink();
+    final l10n = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    return ListTile(
+      leading: Icon(Icons.delete_forever_rounded, color: scheme.error),
+      title: Text(l10n.settingsDeleteData, style: TextStyle(color: scheme.error)),
+      trailing: _busy
+          ? SizedBox.square(
+              dimension: 24,
+              child: CircularProgressIndicator(strokeWidth: 2.5, semanticsLabel: l10n.deleteDataWorking),
+            )
+          : null,
+      enabled: !_busy,
+      onTap: _delete,
     );
   }
 }

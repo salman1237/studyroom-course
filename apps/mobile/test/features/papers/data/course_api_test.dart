@@ -403,4 +403,24 @@ void main() {
       },
     );
   });
+
+  group('delete my data (F060)', () {
+    test(
+      'DELETE /api/v1/me: 204 with the caller\'s token, no body; 401 → unauthorized; 5xx or offline → unavailable',
+      () async {
+        adapter.reply = text(204, '');
+        await api.deleteMyData(token: 'checked-token');
+        final request = adapter.requests.single;
+        expect((request.method, request.path), ('DELETE', '/api/v1/me'));
+        expect(request.headers['Authorization'], 'Bearer checked-token');
+        expect(request.data, isNull);
+        adapter.reply = json(401, {'detail': 'x'});
+        await expectLater(api.deleteMyData(token: 't'), throwsA_<CourseApiUnauthorized>(401));
+        adapter.reply = json(503, {'detail': 'x'});
+        await expectLater(api.deleteMyData(token: 't'), throwsA_<CourseApiUnavailable>(503));
+        adapter.reply = dioFails(DioExceptionType.connectionError);
+        await expectLater(api.deleteMyData(token: 't'), throwsA_<CourseApiUnavailable>());
+      },
+    );
+  });
 }

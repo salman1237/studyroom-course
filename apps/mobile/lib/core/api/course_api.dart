@@ -201,6 +201,14 @@ class CourseApi {
     _check(endpoint, response.statusCode ?? 0);
   }
 
+  /// `DELETE /api/v1/me` (204, F060): deletes the student's course data on course-service (attempts with their answers
+  /// and corrections, and the learner row). Repeating it is fine.
+  Future<void> deleteMyData({required String token}) async {
+    const endpoint = 'delete_me';
+    final response = await _send(endpoint, '/api/v1/me', token: token, delete: true);
+    _check(endpoint, response.statusCode ?? 0);
+  }
+
   Future<String?> _get(String endpoint, String path, {Map<String, Object?>? query, String? token}) async {
     final response = await _send(endpoint, path, query: query, token: token);
     final status = response.statusCode ?? 0;
@@ -215,6 +223,7 @@ class CourseApi {
     String? ifNoneMatch,
     String? body,
     String? token,
+    bool delete = false,
   }) async {
     if (token == null) {
       try {
@@ -226,6 +235,7 @@ class CourseApi {
     if (token == null || !_headerSafe.hasMatch(token)) throw CourseApiUnauthorized(endpoint);
     try {
       final headers = {'Authorization': 'Bearer $token', 'If-None-Match': ?ifNoneMatch};
+      if (delete) return await _dio.delete<String>(path, options: Options(headers: headers));
       if (body != null) {
         return await _dio.post<String>(
           path,

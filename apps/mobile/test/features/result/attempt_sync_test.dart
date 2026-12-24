@@ -1,4 +1,5 @@
 // F039: the attempts sync queue (FR-5.4, NFR-R3, Architecture §4, API_Design §3, D-037).
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -6,8 +7,10 @@ import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:studyroom_course/core/api/campus365_api.dart';
 import 'package:studyroom_course/core/api/course_api.dart';
 import 'package:studyroom_course/core/auth/private_data.dart';
+import 'package:studyroom_course/core/auth/session.dart';
 import 'package:studyroom_course/core/auth/token_store.dart';
 import 'package:studyroom_course/core/content/rules_asset.dart';
 import 'package:studyroom_course/core/db/app_database.dart';
@@ -17,6 +20,7 @@ import 'package:studyroom_course/domain/grading.dart';
 import 'package:studyroom_course/features/exam/data/exam_controller.dart';
 import 'package:studyroom_course/features/result/data/attempt_sync.dart';
 import 'package:studyroom_course/features/result/data/correction_sync.dart';
+import 'package:studyroom_course/features/settings/data/delete_my_data.dart';
 
 import '../../helpers/auth_fakes.dart';
 import '../../helpers/exam_fakes.dart';
@@ -46,7 +50,8 @@ void main() {
     corrections = NoCorrectionSync();
   });
 
-  (ProviderContainer, AppDatabase) app() {
+  /// [campus365]: a fake Campus365 for a test that reads the session (the others never do).
+  (ProviderContainer, AppDatabase) app({FakeCampus365Api? campus365}) {
     final db = AppDatabase(NativeDatabase.memory());
     final c = ProviderContainer(
       overrides: [
@@ -57,6 +62,7 @@ void main() {
         tokenStoreProvider.overrideWithValue(tokens),
         uidStoreProvider.overrideWithValue(uids),
         courseApiProvider.overrideWithValue(api),
+        if (campus365 != null) campus365ApiProvider.overrideWithValue(campus365),
         eventLogProvider.overrideWithValue(log),
         syncClockProvider.overrideWithValue(() => clock.now()),
         correctionSyncProvider.overrideWithValue(corrections),
@@ -85,6 +91,67 @@ void main() {
   }
 
   Future<List<QueuedAttempt>> queue(AppDatabase db) => db.select(db.syncQueue).get();
+
+  group('hold (F060)', () {
+    test('waits for a run in progress; a run asked for during it is sent only after it', () async {
+      final (c, _) = app();
+      api.onSubmit = (p) async => throw const CourseApiUnavailable('attempts');
+      await takeMock(c); // queued, to be tried again later
+      expect(api.posts, hasLength(1));
+      clock.advance(const Duration(hours: 7)); // due again
+      final gate = Completer<String>();
+      api.onSubmit = (p) => gate.future;
+      final running = sync(c).run();
+      await pumpEventQueue();
+      expect(api.posts, hasLength(2), reason: 'a send is in flight');
+      var started = false;
+      final held = sync(c).hold(() async {
+        started = true;
+        clock.advance(const Duration(hours: 7)); // due again
+        await sync(c).run();
+        await pumpEventQueue();
+        expect(api.posts, hasLength(2), reason: 'nothing is sent during the hold');
+        return 'done';
+      });
+      await pumpEventQueue();
+      expect(started, isFalse, reason: 'the hold waits for the run in progress');
+      gate.completeError(const CourseApiUnavailable('attempts'));
+      await running;
+      expect(await held, 'done');
+      expect(started, isTrue);
+      api.onSubmit = (p) async => serverResult(p);
+      for (var i = 0; i < 50 && api.posts.length < 3; i++) {
+        await pumpEventQueue(); // nothing asks for a run here: only the one deferred by the hold can send
+      }
+      expect(api.posts, hasLength(3), reason: 'the run asked for during the hold went after it');
+    });
+
+    test('Delete my course data waits for a send in flight, and nothing queued is sent after it', () async {
+      final (c, db) = app(campus365: FakeCampus365Api()..meByToken['token-a'] = () async => testUser);
+      api.onSubmit = (p) async => throw const CourseApiUnavailable('attempts');
+      await takeMock(c); // queued
+      clock.advance(const Duration(hours: 7)); // due again
+      final gate = Completer<String>();
+      api.onSubmit = (p) => gate.future;
+      final running = sync(c).run();
+      await pumpEventQueue();
+      expect(api.posts, hasLength(2), reason: 'a send is in flight');
+      c.listen(sessionProvider, (_, _) {}); // as Settings does: the session stays alive
+      final deleting = c.read(deleteMyDataProvider).run();
+      await pumpEventQueue();
+      expect(api.deletes, isEmpty, reason: 'the delete waits for the send in flight');
+      gate.completeError(const CourseApiUnavailable('attempts'));
+      await running;
+      await deleting;
+      expect(api.deletes, ['token-a']);
+      expect(await queue(db), isEmpty, reason: 'the queued send went with the data');
+      clock.advance(const Duration(hours: 7));
+      api.onSubmit = (p) async => serverResult(p);
+      await sync(c).run();
+      await pumpEventQueue();
+      expect(api.posts, hasLength(2), reason: 'nothing puts an attempt back on the server');
+    });
+  });
 
   group('queued at submit', () {
     test('a signed-in mock is queued with its body when it is handed in, owned by the student', () async {

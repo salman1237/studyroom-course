@@ -966,3 +966,24 @@ proposal on the design canvas (https://claude.ai/artifact/R9qZKu2BQcJdPoZx3ZKoFL
     themselves, so it must not feed mistakes, progress, readiness or the drill order, and there is nothing to sync
     until the XP feature decides what a deck earns (the web gives +5 XP at 70%; the summary already shows "known first
     time").
+
+**D-050 (2026-12-24) Delete my course data deletes on the server first, then on the phone, with the sync held (F060,
+FR-9.3).**
+  - Server: `DELETE /api/v1/me` (new `privacy` module) deletes, in one transaction, the learner's attempts (answers and
+    corrections by `ON DELETE CASCADE`) and their `learner` row; 204, also when there is nothing; logged as
+    `course_data_deleted` with the count only. The learner row is safe to delete: a cached identity skips the upsert,
+    but every attempt submit already calls `ensure_learner`, and a test submits again with the same token right after.
+  - Phone: Settings → Account → "Delete my course data" (signed in only; the demo has nothing on a server), asks first
+    in the danger colour. `DeleteMyData` runs inside `AttemptSync.hold`, which waits for a send in flight and defers any
+    run asked for meanwhile, so nothing queued re-creates an attempt between the two deletes. Only after the server's
+    204 is the phone wiped (`ExamStore.clear`): exams, answers, results, the queue, correction notices. A failure
+    leaves both sides as they were, and says so. The account, the sign-in, the target and downloaded papers stay.
+  - After review: the server locks the learner row before deleting (an attempt stored at the same moment waits on
+    its foreign key and starts over afterwards), maps a racing write (`IntegrityError`) to a retryable 503, and
+    rolls back under `suppress` with the error type logged only. The app follows Rule I4: a refused token is
+    refreshed once and the delete sent again; a refused refresh (or the fresh token refused) ends the session
+    ("sign in again"); Campus365 unreachable for the refresh reads as offline. Any other refusal (e.g. an older
+    server without the route, 404) says "refused", nothing deleted.
+  - Known gap: if the phone can't be wiped after the server's 204, the queue is still there and the next sync may
+    send a queued attempt again, putting it back on the server. The message says to try again, and trying again
+    deletes it on both sides. Rare (local storage failing), so no separate repair step.

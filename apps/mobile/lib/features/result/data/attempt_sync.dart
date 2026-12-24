@@ -66,6 +66,8 @@ class AttemptSync {
   final void Function() _onChanged;
 
   Future<void>? _running;
+  int _holds = 0;
+  bool _wanted = false;
   bool _again = false;
   bool _disposed = false;
   Timer? _timer;
@@ -73,6 +75,10 @@ class AttemptSync {
   /// Sends what is due now. Never throws: a failure stays queued.
   Future<void> run() {
     if (_disposed) return Future.value();
+    if (_holds > 0) {
+      _wanted = true; // runs once the hold ends
+      return Future.value();
+    }
     if (_running case final running?) {
       _again = true;
       return running;
@@ -81,6 +87,24 @@ class AttemptSync {
     final running = _drain().whenComplete(() => _running = null);
     _running = running;
     return running;
+  }
+
+  /// Runs [work] with nothing being sent (F060): waits for a run in progress, and a run asked for meanwhile waits for
+  /// [work] to end. So nothing queued reaches course-service between deleting the student's data there and on the phone.
+  Future<T> hold<T>(Future<T> Function() work) async {
+    _holds++;
+    try {
+      for (var running = _running; running != null; running = _running) {
+        await running;
+      }
+      return await work();
+    } finally {
+      _holds--;
+      if (_holds == 0 && _wanted) {
+        _wanted = false;
+        unawaited(run());
+      }
+    }
   }
 
   void dispose() {
@@ -96,7 +120,8 @@ class AttemptSync {
       } on Object {
         // the store can't be read: the next trigger tries again
       }
-    } while (_again && !_disposed);
+    } while (_again && !_disposed && _holds == 0);
+    if (_again) _wanted = true; // asked for during a hold: after it
     await _schedule();
   }
 

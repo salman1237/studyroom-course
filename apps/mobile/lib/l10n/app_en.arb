@@ -1790,5 +1790,49 @@
   "flashGone": "These flash cards aren't open any more.",
   "@flashGone": {
     "description": "Flash cards: the deck is gone"
+  },
+  "settingsDeleteData": "Delete my course data",
+  "@settingsDeleteData": {
+    "description": "Settings \u2192 Account: deletes the student's course data"
+  },
+  "deleteDataTitle": "Delete your course data?",
+  "@deleteDataTitle": {
+    "description": "Delete my course data: dialog title"
+  },
+  "deleteDataBody": "Your mocks, practice, answers, marks and progress are deleted from the course server and from this phone. Your Campus365 account isn't touched, and you stay signed in. This can't be undone.",
+  "@deleteDataBody": {
+    "description": "Delete my course data: what is deleted"
+  },
+  "deleteDataConfirm": "Delete",
+  "@deleteDataConfirm": {
+    "description": "Delete my course data: confirm button"
+  },
+  "deleteDataWorking": "Deleting your course data",
+  "@deleteDataWorking": {
+    "description": "Delete my course data: screen reader label while it runs"
+  },
+  "deleteDataDone": "Your course data was deleted.",
+  "@deleteDataDone": {
+    "description": "Delete my course data: done"
+  },
+  "deleteDataOffline": "Couldn't reach the course server. Nothing was deleted. Try again when you're online.",
+  "@deleteDataOffline": {
+    "description": "Delete my course data: the course server could not be reached; nothing was deleted"
+  },
+  "deleteDataSignedOut": "Your sign-in has ended. Sign in again to delete your data.",
+  "@deleteDataSignedOut": {
+    "description": "Delete my course data: token refused"
+  },
+  "deleteDataPhoneFailed": "Deleted on the course server, but this phone couldn't be cleared. Try again.",
+  "@deleteDataPhoneFailed": {
+    "description": "Delete my course data: the phone wipe failed"
+  },
+  "deleteDataRefused": "The course server refused the request. Nothing was deleted. Try again later.",
+  "@deleteDataRefused": {
+    "description": "Delete my course data: refused for another reason"
+  },
+  "deleteDataNoCampus365": "Couldn't reach Campus365 to renew your sign-in. Nothing was deleted. Try again when you're online.",
+  "@deleteDataNoCampus365": {
+    "description": "Delete my course data: Campus365 unreachable while renewing the sign-in; nothing was deleted"
   }
 }

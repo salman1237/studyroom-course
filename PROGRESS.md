@@ -5,8 +5,8 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **P1 full app** (P0 and D complete). The P1 gate was opened by the human on 2026-12-24.
-- Features: 48 / 62 passing (P0 7, D 37/37, P1 4/18). **Phase D complete** (2026-12-24): F072 approved by the
-  human (salman); **P1 gate opened** (approved by abir, 2026-12-24). P1: F050 blocked on Q-23; F051-F054 passing.
+- Features: 49 / 62 passing (P0 7, D 37/37, P1 5/18). **Phase D complete** (2026-12-24): F072 approved by the
+  human (salman); **P1 gate opened** (approved by abir, 2026-12-24). P1: F050 blocked on Q-23; F051-F054, F060 passing; F055-F059, F061, F062, F064 blocked on open questions.
   F072, agent's part (2026-12-24): F047-F071 each checked on the phone (EN/BN, light/dark, font 2.0). `verify.sh e2e`
   on the emulator (pixel_api36) did not finish: the emulator crashed twice mid-run (exit 132, then 139 with
   `-gpu swiftshader_indirect`; nothing in its log). Not a test failure, but the end-to-end flow is unproven on the
@@ -22,9 +22,10 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
-P1 (gate open 2026-12-24). F050 blocked (Q-23). F051 (D-046), F052 (D-047) passing. Next: `feature.py next` (F053,
-F054, F059, F060, F062, F063 have no open question; block F055 Q-02, F056 Q-08, F057 Q-09, F058 Q-03, F061 Q-07,
-F064 Q-05). Mobile features: check on the phone. For the human: Q-26 and Q-27 (ASSUMED, corrections).
+P1 (gate open 2026-12-24). Passing: F051-F054, F060. Blocked on open questions: F050 (Q-23), F055 (Q-02), F056
+(Q-08), F057 (Q-09), F058 (Q-03), F059 (Q-30), F061 (Q-07), F062 (Q-31), F064 (Q-05). Next: `feature.py next`
+(F063 Downloads; then F066 Android release signing and F067 iOS, which may need the human). Mobile features: check on
+the phone. For the human: Q-30, Q-31 (OPEN), Q-26 to Q-29 (ASSUMED, to confirm).
 Earlier (phase D, done):
 0. Redesign (D-045), approved by the human on 2026-12-24 on the design canvas
    https://claude.ai/artifact/R9qZKu2BQcJdPoZx3ZKoFL (no side drawer; a floating bottom bar; Hind Siliguri for Bangla).
@@ -486,6 +487,12 @@ Earlier (phase D, done):
 - Q-04 (study-room leaderboard timeframes and shape) before F043.
 
 ## Noticed (out of scope for the active feature)
+- F060 (reviewer, 2026-12-24): a submit that loses the race to Delete my course data's learner-row lock fails its
+  foreign key inside `attempts/service.py`, which treats constraint errors as a 500 whose logged traceback includes
+  the uid in the SQL parameters. The data stays right (the phone retries; `ensure_learner` re-creates the row), but
+  the 500 and the uid in that traceback are old behaviour worth fixing (map to 503, log the error type only).
+- F060 (2026-12-24): the signed-in delete row and dialog weren't checked on the phone: port 8100 isn't in the
+  tunnel (Testing_Standards §9.2: `-L 8100:localhost:8100`). Covered by widget tests, as for F052.
 - F054 (reviewer, 2026-12-24): Practice's start guard refuses, without a message, while a drill or a deck is open
   (it covers the push transition). Every way off those screens clears or finishes the state today; a future redirect
   that removes `/practice/drill` or `/practice/flashcards` some other way would leave the three start buttons dead
@@ -624,6 +631,9 @@ Earlier (phase D, done):
 
 
 ## BN to review (Bangla drafted by an agent)
+- `apps/mobile/lib/l10n/app_bn.arb` (F060): `settingsDeleteData` "আমার কোর্সের তথ্য মুছুন", `deleteDataTitle`,
+  `deleteDataBody`, `deleteDataConfirm` "মুছুন", `deleteDataWorking`, `deleteDataDone`, `deleteDataOffline`,
+  `deleteDataSignedOut`, `deleteDataPhoneFailed`, `deleteDataRefused`, `deleteDataNoCampus365`.
 - `apps/mobile/lib/l10n/app_bn.arb` (F054): `flashStart` "ফ্ল্যাশ কার্ড", `flashKnown` "{total}টির মধ্যে {known}টি জানা",
   `flashShowAnswer` "উত্তর দেখুন", `flashKnowIt` "জানি", `flashAgain` "আবার", `flashSwipeHint`,
   `flashDoneTitle` "কার্ড শেষ", `flashFirstTime`, `flashSeenAgain`, `flashNotSaved`,
@@ -695,6 +705,19 @@ Earlier (phase D, done):
   `~/.local/bin` (not on PATH) and the docker group is not active (`permission denied` on the socket).
 
 ## Log
+### 2026-12-24 — F060 passing
+- Delete my course data (FR-9.3, D-050): `DELETE /api/v1/me` (new `privacy` module) deletes the learner's attempts
+  (answers and corrections by cascade) and learner row in one transaction, the row locked first; 204 also when there
+  is nothing; DB down or a racing write → 503, nothing deleted. App: Settings → Account → "Delete my course data"
+  (signed in only), danger-coloured confirm; the server first, then the phone (`ExamStore.clear`), inside
+  `AttemptSync.hold` so nothing queued is sent in between. Rule I4 refresh on a refused token; offline / refused /
+  signed out / phone failed each say what happened.
+- Reviewer: FAIL (no test that the delete uses the hold; the phone-failure path untested; plus should-fixes: the row
+  lock, IntegrityError, the guarded rollback, Rule I4, a "refused" message, the known gap in D-050). All fixed, each
+  with a test and a mutation that the test catches.
+- Phone (debug build, 2026-12-24): demo → Settings → Account shows only "Leave the demo" (no delete row); 0 Flutter
+  errors; demo left; font 1.0, stay-awake off. The signed-in path can't be reached on the phone (port 8100 isn't
+  tunnelled), so it is covered by widget and backend tests only.
 ### 2026-12-24 — F054 passing
 - Flash cards (FR-6.3, D-049, Q-29 ASSUMED): "Flash cards" under "Start practice" (same subject and count, drill
   order). Front: question and options; "Show answer" or a tap turns the card (Y-axis flip, none with Reduce Motion) to

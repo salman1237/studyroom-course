@@ -43,7 +43,7 @@
 | GET | `/api/v1/me/corrections?course_id=` | bearer | P1 | F052 | my re-graded attempts the app has not stored yet |
 | POST | `/api/v1/me/corrections/{correction_id}/seen` | bearer | P1 | F052 | the app stored the re-graded result (204) |
 | POST | `/api/v1/reports` | bearer | P1 | — | report a question |
-| DELETE | `/api/v1/me` | bearer | P1 | — | delete my course data |
+| DELETE | `/api/v1/me` | bearer | P1 | F060 | delete my course data: attempts (with answers and corrections) and my learner row; 204, also when there was nothing; 401, 503 |
 | POST | `/api/v1/ranked/{note_code}/start` · `/submit` | bearer | P1 | — | ranked mock without answers in the bundle |
 
 ## 3. Key schemas
@@ -176,6 +176,15 @@ correction my app has not marked seen, newest first, at most 100:
   fine; someone else's or an unknown id → `404 correction_not_found`. `503 db_unavailable` on both routes.
 - An attempt submitted on an older release after a correction is re-graded at submit: the POST answers with the
   re-graded result on the current release, and a correction is listed for it (the phone showed the old key's mark).
+
+`DELETE /api/v1/me` (F060, D-050) → 204 with no body. Deletes, in one transaction, every attempt of the signed-in
+learner (their answers and corrections go by `ON DELETE CASCADE`) and their `learner` row. Campus365 keeps the account;
+course-service never stores more. Repeating it is 204. A later request starts over (the learner row comes back with
+the next sign-in check or attempt). 401 `auth_required` / `token_invalid`, 503 `identity_unavailable` /
+`db_unavailable` (nothing deleted; also when a request racing the delete wrote a row: trying again finishes it).
+The learner row is locked first (`SELECT … FOR UPDATE`), so an attempt stored at the same moment waits and then
+starts over. Logged as `course_data_deleted` with the number of attempts only, or `course_data_delete_failed` with
+the error type only.
 
 ## 4. Versioning
 Breaking changes need `/api/v2`. Additive fields are allowed in v1; the app must ignore unknown fields.
