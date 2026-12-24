@@ -1,0 +1,89 @@
+name: Release APK
+
+# Builds the release APK on every push. A push to the default branch also replaces the repo's "latest" release with
+# that APK (one rolling release, tag `latest`, marked Latest); a push to any other branch keeps its APK as a workflow
+# artifact only, so a work-in-progress branch never replaces what is shared.
+#
+# Signing: the release build type uses the debug key (android/app/build.gradle.kts, Mobile_Guidelines §8): a demo build
+# that installs on a phone, never a Play Store build. Real signing keys are P1 and are never committed.
+# Build-time config comes from repository variables (Settings → Secrets and variables → Actions → Variables), with the
+# demo defaults below: DEMO_MODE, C365_API_BASE, COURSE_API_BASE. No secret is needed or used.
+
+on:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write # create the release and its tag
+
+concurrency:
+  group: release-apk-${{ github.ref }}
+  cancel-in-progress: false # never stop a run halfway through replacing the release
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Java 17 (Android Gradle)
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter (version pinned in apps/mobile/pubspec.yaml environment.flutter)
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: apps/mobile/pubspec.yaml
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build the release APK
+        env:
+          DEMO_MODE: ${{ vars.DEMO_MODE || 'true' }}
+          C365_API_BASE: ${{ vars.C365_API_BASE || 'https://betapi.campus365.app' }}
+          COURSE_API_BASE: ${{ vars.COURSE_API_BASE || 'http://localhost:8100' }}
+        run: |
+          flutter build apk --release \
+            --dart-define=DEMO_MODE="$DEMO_MODE" \
+            --dart-define=C365_API_BASE="$C365_API_BASE" \
+            --dart-define=COURSE_API_BASE="$COURSE_API_BASE"
+          short="${GITHUB_SHA::7}"
+          echo "APK_NAME=studyroom-course-${short}.apk" >> "$GITHUB_ENV"
+          echo "SHORT_SHA=${short}" >> "$GITHUB_ENV"
+          cp build/app/outputs/flutter-apk/app-release.apk "studyroom-course-${short}.apk"
+
+      - name: Keep the APK with this run
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.APK_NAME }}
+          path: apps/mobile/${{ env.APK_NAME }}
+          retention-days: 14
+
+      - name: Replace the latest release with this APK (default branch only)
+        if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEMO_MODE: ${{ vars.DEMO_MODE || 'true' }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          {
+            echo "Built from ${GITHUB_SHA} on ${GITHUB_REF_NAME} by run ${GITHUB_RUN_NUMBER}."
+            echo
+            echo "- DEMO_MODE=${DEMO_MODE}; signed with the debug key (a demo build, not for the Play Store)."
+            echo "- Install: download the APK on the phone and allow installing from this source."
+          } > release-notes.md
+          gh release create latest "${APK_NAME}" \
+            --target "${GITHUB_SHA}" \
+            --title "Latest build (${SHORT_SHA})" \
+            --notes-file release-notes.md \
+            --latest

@@ -768,3 +768,13 @@ home (the icon stays: one tap to sign out; Settings holds it too). Its title is 
   digits; Sign out from Settings asked first and kept the language. Demo: Bangla target title, Change target back to
   Settings with the new title, Leave the demo; 0 Flutter errors; phone restored (font 1.0, app language and theme
   following the phone).
+
+**D-043 (2026-12-24) A release APK on every push (asked by the human).** `.github/workflows/release-apk.yml` builds
+`flutter build apk --release` on every push (Java 17, Flutter from pubspec's `environment.flutter`). On the default
+branch it deletes the rolling `latest` release and its tag and creates it again at the pushed commit, marked Latest,
+with `studyroom-course-<short sha>.apk`; on other branches the APK stays a run artifact (14 days) so a branch never
+replaces what is shared. One run per ref at a time, never cancelled midway. Signed with the debug key as the release
+build type already is (a demo build, not a store build); no secret is used. Defines from repository variables with
+the demo defaults (DEMO_MODE true, beta Campus365). The same build was made locally and run on the phone (demo
+opened, 0 Flutter errors). Note: the app allows no cleartext HTTP, so a non-demo build needs an `https`
+COURSE_API_BASE (Q-12).

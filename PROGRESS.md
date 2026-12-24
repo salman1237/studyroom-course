@@ -330,6 +330,10 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 - Q-04 (study-room leaderboard timeframes and shape) before F043.
 
 ## Noticed (out of scope for the active feature)
+- (D-043) The Android manifest allows no cleartext HTTP (no `usesCleartextTraffic` / network security config), so
+  any build pointed at `http://…:8100` can't reach course-service (Android 9+ blocks it); the phone checks so far used
+  demo mode. A demo against the local stack needs either an `https` course-service (Q-12) or a debug-only network
+  security config allowing `localhost`.
 - (F044 phone) A signed-in student whose course list can't load (course-service unreachable, nothing stored) is stuck
   on "Choose your target": that screen has no Sign out and no Settings, so the only way out is to clear the app's
   data. Add Sign out to the picker's first step (or its error state).
