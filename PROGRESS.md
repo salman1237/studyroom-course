@@ -5,7 +5,7 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **D demo** (P0 complete). P1 (full app) is **locked** until the client approves the demo.
-- Features: 39 / 62 passing (P0 7, D 32/37, P1 18). Active: none (next: **F068**, redesign: exam and answer sheet).
+- Features: 40 / 62 passing (P0 7, D 33/37, P1 18). Active: none (next: **F069**, redesign: result and review).
   Phase D was complete (F046 approved by the human, 2026-12-24); on 2026-12-24 the human approved the redesign and
   its eight features (F047-F049, F068-F072) were added to phase D (D-045), so the P1 gate also waits for them.
   P1 gate LOCKED. Blocked: none. **Phase P0 complete.**
@@ -47,8 +47,24 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
    says "Settings" for the avatar (not the letter), `screenTitle` in tests counts the title's words (no `.first`),
    Mobile_Guidelines/routes say avatar → Settings and Home tile → leaderboard, tokens for radius/spacing/text.
    The tiles' light gradient starts (sky #0EA5E9 ~2.8:1 under the white icon) are decorative: each tile has its
-   words under it and the icon is hidden from TalkBack. 790 mobile tests; phone: demo, home, papers, start sheet,
+   words under it and the icon is hidden from TalkBack. 788 mobile tests; phone: demo, home, papers, start sheet,
    0 Flutter errors; demo left.
+   F068 passing (2026-12-24): exam with a white header band (timer pill, Submit, a gradient bar of the share
+   answered), option cards with a letter bubble (gradient and white once chosen; it pops in only at the moment it is
+   chosen), Previous/Next pills. At normal text the subject pill and the flag (amber when flagged) sit above the
+   question. At large text (> 1.5) the subject shares the number's line, the flag goes under the options, the bars
+   are tighter, the answered bar is left out and Previous is a round arrow (tooltip and TalkBack say "Previous"):
+   at 2.0 on 360x690 at least 100 px of the question is in view when it opens (BN 111 px). The timer pulses once at
+   05:00 and once at each whole minute after (04:00, 03:00 ...), never endlessly, none under Reduce Motion. Answer
+   sheet: a summary card with the legend, rounded cells (answered tinted, flagged amber with a flag, blank with the
+   outline colour). Behaviour unchanged.
+   Reviewer: FAIL (at 2.0 in Bangla the stem opened below the fold under the flag; a double pulse around 05:00),
+   fixed, then PASS; its notes done (a no-pop test that can fail, a flag test at 2.0). 796 mobile tests; phone: exam
+   at normal and largest font (font set back to 1.0), choose, flag, answer sheet, Submit, result; 0 Flutter
+   errors; demo left.
+   Exam-content reviewer: PASS. For F069: the student's flag is amber (AnswerColors.held) in the exam and on the
+   answer sheet, the colour results/review use for "under review, not scored". Review must keep the two apart
+   (a different colour or treatment for "you flagged this"), never amber with a flag for both.
    For F071: Settings has no licence page yet; add an "Open-source licences" row (showLicensePage) so the fonts' OFL
    texts (registered in main.dart) can be read in the app.
 1. Phase D complete. F046 passing: the human walked through docs/Demo_Script.md on the phone (all fine, no issues)

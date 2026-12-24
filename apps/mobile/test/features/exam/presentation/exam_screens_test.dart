@@ -2,12 +2,14 @@
 // in-memory database, a fake clock). EN and BN; text scale 2.0 on a 360×690 phone.
 import 'dart:async';
 import 'dart:convert';
+import 'dart:ui' show AccessibilityFeatures;
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:studyroom_course/core/widgets/rich_question.dart';
 import 'package:studyroom_course/app/router.dart';
 import 'package:studyroom_course/app/routes.dart';
 import 'package:studyroom_course/core/api/course_api.dart';
@@ -125,8 +127,10 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// The flag button sits below the options; bring it into view first.
+  /// The flag button sits beside the subject, above the question (under the options at large text): back to the
+  /// top, then into view.
   Future<void> tapFlag(WidgetTester tester) async {
+    await toTop(tester);
     await reveal(tester, find.text('Flag for later'));
     await tester.tap(find.text('Flag for later'));
   }
@@ -388,6 +392,7 @@ void main() {
       await pump(tester);
       await start(tester);
       for (final letter in ['ক', 'খ', 'গ', 'ঘ']) {
+        await reveal(tester, option(letter)); // the list builds lazily under the question
         expect(option(letter), findsOneWidget);
       }
       expect(option('A'), findsNothing);
@@ -401,10 +406,11 @@ void main() {
       );
       await pump(tester, locale: const Locale('bn')); // the app in Bangla, the paper in English
       await start(tester, 'DU_A_2024-25');
+      expect(find.text('১:৩০:০০'), findsOneWidget); // 90 minutes, in Bangla digits
       for (final letter in ['A', 'B', 'C', 'D']) {
+        await reveal(tester, find.bySemanticsLabel(RegExp('^অপশন $letter')));
         expect(find.bySemanticsLabel(RegExp('^অপশন $letter')), findsOneWidget);
       }
-      expect(find.text('১:৩০:০০'), findsOneWidget); // 90 minutes, in Bangla digits
     });
 
     testWidgets('a tap chooses and saves; the same tap again clears; another option replaces it', (tester) async {
@@ -479,6 +485,118 @@ void main() {
       expect(normal, isNot(error));
     });
 
+    double timerScale(WidgetTester tester) => tester
+        .widget<Transform>(
+          find.descendant(of: find.byKey(const ValueKey('exam-timer')), matching: find.byType(Transform)),
+        )
+        .transform
+        .storage[0];
+
+    for (final reduced in [false, true]) {
+      testWidgets(
+        reduced ? 'Reduce Motion: the timer turns red without pulsing' : 'the timer pill pulses once as it turns red and at each whole minute after, never before and never endlessly',
+        (tester) async {
+          if (reduced) {
+            tester.platformDispatcher.accessibilityFeaturesTestValue = _ReducedMotion();
+            addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+          }
+          await pump(tester);
+          await start(tester);
+          clock.advance(const Duration(minutes: 10, seconds: 1)); // 34:59: a new minute, not yet low
+          await tester.pump(const Duration(seconds: 1));
+          await tester.pump(const Duration(milliseconds: 300));
+          expect(timerScale(tester), 1, reason: 'no pulse before the last 5 minutes');
+          clock.advance(const Duration(minutes: 30)); // 04:59: low
+          await tester.pump(const Duration(seconds: 1));
+          await tester.pump(const Duration(milliseconds: 300));
+          expect(timerScale(tester), reduced ? 1 : greaterThan(1));
+          await tester.pump(const Duration(milliseconds: 400));
+          expect(timerScale(tester), 1, reason: 'one pulse, then still');
+          clock.advance(const Duration(seconds: 2)); // 04:57: same minute, no pulse
+          await tester.pump(const Duration(seconds: 1));
+          await tester.pump(const Duration(milliseconds: 300));
+          expect(timerScale(tester), 1);
+          clock.advance(const Duration(minutes: 1)); // 03:57: a whole minute later, one more
+          await tester.pump(const Duration(seconds: 1));
+          await tester.pump(const Duration(milliseconds: 300));
+          expect(timerScale(tester), reduced ? 1 : greaterThan(1));
+        },
+      );
+    }
+
+    testWidgets('stepping second by second, the pulse comes at 05:00 and 04:00 only, one each', (tester) async {
+      await pump(tester);
+      await start(tester);
+      clock.advance(const Duration(minutes: 39, seconds: 58)); // 05:02
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1)); // any earlier pulse is over
+      final pulses = <String>[];
+      for (var i = 0; i < 64; i++) {
+        clock.advance(const Duration(seconds: 1));
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 200));
+        final shown = tester
+            .widget<Text>(find.descendant(of: find.byKey(const ValueKey('exam-timer')), matching: find.byType(Text)))
+            .data!;
+        if (timerScale(tester) > 1) pulses.add(shown);
+        await tester.pump(const Duration(milliseconds: 600)); // let it settle before the next second
+      }
+      expect(pulses, ['05:00', '04:00']);
+    });
+
+    testWidgets('a chosen letter pops in once (none under Reduce Motion); the bar shows the share answered', (
+      tester,
+    ) async {
+      double bubbleScale() => tester.widget<Transform>(find.byKey(const ValueKey('bubble-pop'))).transform.storage[0];
+      double answeredShare() => tester
+          .widget<FractionallySizedBox>(
+            find.ancestor(of: find.byKey(const Key('exam-progress')), matching: find.byType(FractionallySizedBox)),
+          )
+          .widthFactor!;
+      await pump(tester);
+      await start(tester);
+      expect(answeredShare(), 0);
+      await reveal(tester, option('ক'));
+      await tester.tap(option('ক'));
+      // The choice shows once it is saved; then the letter pops in.
+      for (var i = 0; i < 50 && find.byKey(const ValueKey('bubble-pop')).evaluate().isEmpty; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 5)));
+        await tester.pump();
+      }
+      await tester.pump(const Duration(milliseconds: 40));
+      expect(bubbleScale(), lessThan(1));
+      await tester.pumpAndSettle();
+      expect(bubbleScale(), closeTo(1, 1e-9));
+      expect(answeredShare(), closeTo(1 / 5, 1e-9));
+      // Shown again (Next, then Previous): already chosen, so no pop.
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Previous'));
+      await tester.pump();
+      // Scrolled to without settling, so a pop (0.86 at its start) would still be running when read.
+      for (var i = 0; i < 10 && chosen('ক').evaluate().isEmpty; i++) {
+        tester
+            .state<ScrollableState>(
+              find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first,
+            )
+            .position
+            .jumpTo((i + 1) * 150.0);
+        await tester.pump();
+      }
+      await tester.ensureVisible(chosen('ক'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 40));
+      expect(bubbleScale(), closeTo(1, 1e-9), reason: 'no pop when an answered question is shown again');
+      tester.platformDispatcher.accessibilityFeaturesTestValue = _ReducedMotion();
+      addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      await tester.pump();
+      await tester.tap(option('খ'));
+      await tester.pump();
+      await tester.pump();
+      expect(bubbleScale(), closeTo(1, 1e-9));
+    });
+
     testWidgets('a save that fails says so and shows no choice', (tester) async {
       late FailingExamStore store;
       await pump(tester, store: (db) => store = FailingExamStore(db));
@@ -498,8 +616,10 @@ void main() {
       await pump(tester);
       await start(tester);
       for (final letter in ['ক', 'খ', 'গ', 'ঘ']) {
+        await reveal(tester, option(letter));
         expect(tester.getSize(option(letter)).height, greaterThanOrEqualTo(48), reason: letter);
       }
+      await toTop(tester);
       expect(tester.getSize(find.widgetWithText(OutlinedButton, 'Flag for later')).height, greaterThanOrEqualTo(48));
     });
 
@@ -816,10 +936,72 @@ void main() {
               // Only the timer and Submit stay fixed: the question keeps most of the screen even at text scale 2.0
               // (code review: with the header and count fixed too, Bangla at 2.0 left 118 px, about one option).
               expect(area.height, greaterThanOrEqualTo(380));
+              // And the question itself opens in view, with room to read it (code review: at 2.0 in Bangla the stem
+              // once opened below the fold, under the subject and a large flag button).
+              final list = tester.getRect(
+                find.byWidgetPredicate((w) => w is ListView && '${w.key}'.contains('question-')),
+              );
+              final stem = tester.getRect(find.byType(RichQuestion).first);
+              expect(
+                list.bottom - stem.top,
+                greaterThanOrEqualTo(scale >= 2 ? 100 : 200),
+                reason: 'the stem is in view',
+              );
             },
           );
         }
       }
+    }
+  });
+
+  group('Previous at large text', () {
+    for (final locale in const [Locale('en'), Locale('bn')]) {
+      testWidgets('a round arrow named "Previous": off on question 1, back from question 2 (${locale.languageCode})', (
+        tester,
+      ) async {
+        tester.view.physicalSize = const Size(360, 690);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final bn = locale.languageCode == 'bn';
+        await pump(tester, locale: locale, textScale: 2);
+        await start(tester);
+        final previous = find.byTooltip(bn ? 'আগের' : 'Previous');
+        expect(previous, findsOneWidget);
+        expect(tester.getSize(previous).height, greaterThanOrEqualTo(48));
+        expect(tester.getSize(previous).width, greaterThanOrEqualTo(48));
+        expect(tester.widget<IconButton>(find.byKey(const ValueKey('exam-previous'))).onPressed, isNull);
+        await tester.tap(find.text(bn ? 'পরের' : 'Next'));
+        await tester.pumpAndSettle();
+        expect(find.text(bn ? 'প্রশ্ন ২/৫' : 'Question 2 of 5'), findsOneWidget);
+        expect(tester.widget<IconButton>(find.byKey(const ValueKey('exam-previous'))).onPressed, isNotNull);
+        await tester.tap(previous);
+        await tester.pumpAndSettle();
+        expect(find.text(bn ? 'প্রশ্ন ১/৫' : 'Question 1 of 5'), findsOneWidget);
+        // The flag, under the options at this size: it still toggles, says so, and is a real target.
+        final flag = find.text(bn ? 'পরে দেখার জন্য চিহ্নিত করুন' : 'Flag for later');
+        await reveal(tester, flag);
+        expect(
+          tester.getSize(find.ancestor(of: flag, matching: find.byType(OutlinedButton))).height,
+          greaterThanOrEqualTo(48),
+        );
+        await tester.tap(flag);
+        await tester.pumpAndSettle();
+        final flagged = find.text(bn ? 'চিহ্নিত' : 'Flagged');
+        await reveal(tester, flagged);
+        expect(flagged, findsOneWidget);
+        final semantics = tester.ensureSemantics();
+        expect(
+          tester.getSemantics(
+            find.ancestor(
+              of: flagged,
+              matching: find.byWidgetPredicate((w) => w is Semantics && w.properties.toggled != null),
+            ),
+          ),
+          isSemantics(isToggled: true),
+        );
+        semantics.dispose();
+        expect(tester.takeException(), isNull);
+      });
     }
   });
 
@@ -978,4 +1160,12 @@ void main() {
       }
     }
   });
+}
+
+class _ReducedMotion implements AccessibilityFeatures {
+  @override
+  bool get disableAnimations => true;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => false;
 }

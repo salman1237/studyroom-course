@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/l10n/digits.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_top_bar.dart';
 import '../../../core/widgets/notice.dart';
 import '../data/exam_controller.dart';
@@ -53,8 +54,20 @@ class _AnswerSheetScreenState extends ConsumerState<AnswerSheetScreen> {
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.lg),
           children: [
-            Text(l10n.examAnswered(exam.answeredCount, paper.questions.length), style: theme.textTheme.titleMedium),
-            const SizedBox(height: AppSpacing.sm),
+            AppCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    l10n.examAnswered(exam.answeredCount, paper.questions.length),
+                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  const _Legend(),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
             Wrap(
               spacing: AppSpacing.sm,
               runSpacing: AppSpacing.xs,
@@ -72,9 +85,7 @@ class _AnswerSheetScreenState extends ConsumerState<AnswerSheetScreen> {
                   ),
               ],
             ),
-            const SizedBox(height: AppSpacing.md),
-            const _Legend(),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.lg),
             Wrap(
               spacing: AppSpacing.sm,
               runSpacing: AppSpacing.sm,
@@ -100,25 +111,26 @@ class _AnswerSheetScreenState extends ConsumerState<AnswerSheetScreen> {
   }
 }
 
+/// The three cell looks, with words (the cells say their state to TalkBack themselves).
 class _Legend extends StatelessWidget {
   const _Legend();
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final scheme = Theme.of(context).colorScheme;
-    Widget item(Color fill, Color border, IconData? icon, String text) => Row(
+    final look = _CellLook.of(context);
+    Widget item(_CellState state, IconData? icon, String text) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
           width: 20,
           height: 20,
           decoration: BoxDecoration(
-            color: fill,
-            border: Border.all(color: border, width: 2),
-            borderRadius: BorderRadius.circular(4),
+            color: look.fill(state),
+            border: Border.all(color: look.border(state), width: 2),
+            borderRadius: BorderRadius.circular(6),
           ),
-          child: icon == null ? null : Icon(icon, size: 14, color: scheme.tertiary),
+          child: icon == null ? null : Icon(icon, size: 14, color: look.flag),
         ),
         const SizedBox(width: AppSpacing.xs),
         Flexible(child: Text(text)), // wraps at large text sizes
@@ -129,13 +141,40 @@ class _Legend extends StatelessWidget {
         spacing: AppSpacing.md,
         runSpacing: AppSpacing.xs,
         children: [
-          item(scheme.primaryContainer, scheme.primary, null, l10n.omrLegendAnswered),
-          item(scheme.surface, scheme.tertiary, Icons.flag, l10n.omrLegendFlagged),
-          item(scheme.surface, scheme.outline, null, l10n.omrLegendBlank),
+          item(_CellState.answered, null, l10n.omrLegendAnswered),
+          item(_CellState.flagged, Icons.flag_rounded, l10n.omrLegendFlagged),
+          item(_CellState.blank, null, l10n.omrLegendBlank),
         ],
       ),
     );
   }
+}
+
+enum _CellState { answered, flagged, blank }
+
+/// The cell colours (D-045): answered in a brand tint, flagged with the amber "held" colour and a flag, blank plain.
+class _CellLook {
+  _CellLook.of(BuildContext context)
+    : brand = BrandColors.of(context),
+      primary = Theme.of(context).colorScheme.primary,
+      outline = Theme.of(context).colorScheme.outline,
+      flag = (Theme.of(context).extension<AnswerColors>() ?? AnswerColors.light).held;
+
+  final BrandColors brand;
+  final Color primary;
+
+  /// A blank cell's edge: the theme outline, so blank cells still stand out from the ground (not the hairline).
+  final Color outline;
+  final Color flag;
+
+  Color fill(_CellState s) =>
+      s == _CellState.answered ? Color.alphaBlend(primary.withValues(alpha: 0.12), brand.card) : brand.card;
+
+  Color border(_CellState s) => switch (s) {
+    _CellState.answered => primary,
+    _CellState.flagged => flag,
+    _CellState.blank => outline,
+  };
 }
 
 class _Cell extends StatelessWidget {
@@ -159,7 +198,7 @@ class _Cell extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
+    final look = _CellLook.of(context);
     final answered = letter != null;
     final state = switch ((answered, flagged)) {
       (true, true) => l10n.omrAnsweredFlagged,
@@ -167,15 +206,19 @@ class _Cell extends StatelessWidget {
       (false, true) => l10n.omrStateFlagged,
       (false, false) => l10n.omrStateBlank,
     };
+    // A flagged cell shows the flag's colour even when answered (the letter says it is answered).
+    final border = flagged
+        ? look.border(_CellState.flagged)
+        : look.border(answered ? _CellState.answered : _CellState.blank);
     return Semantics(
       button: true,
       label: l10n.omrCell(semanticsNumber, state),
       excludeSemantics: true,
       child: Material(
-        color: answered ? scheme.primaryContainer : scheme.surface,
+        color: look.fill(answered ? _CellState.answered : _CellState.blank),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.sm),
-          side: BorderSide(color: flagged ? scheme.tertiary : (answered ? scheme.primary : scheme.outline), width: 2),
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          side: BorderSide(color: border, width: answered || flagged ? 2 : 1.5),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -190,11 +233,17 @@ class _Cell extends StatelessWidget {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(number, style: theme.textTheme.labelLarge),
-                      if (flagged) Icon(Icons.flag, size: 14, color: scheme.tertiary),
+                      Text(number, style: theme.textTheme.labelLarge?.copyWith(color: look.brand.muted)),
+                      if (flagged) Icon(Icons.flag_rounded, size: 14, color: look.flag),
                     ],
                   ),
-                  Text(letter ?? '–', style: theme.textTheme.titleMedium),
+                  Text(
+                    letter ?? '–',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: answered ? look.primary : look.brand.muted,
+                    ),
+                  ),
                 ],
               ),
             ),
