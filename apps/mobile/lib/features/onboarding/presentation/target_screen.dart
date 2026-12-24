@@ -8,6 +8,9 @@ import '../../../core/api/course_api.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/app_top_bar.dart';
 import '../../../core/widgets/notice.dart';
+import '../../../core/widgets/app_card.dart';
+import '../../../core/widgets/rise.dart';
+import '../../../app/theme/motion.dart';
 import '../../papers/data/catalog.dart';
 import '../../papers/data/papers_repository.dart';
 import '../data/target_controller.dart';
@@ -138,6 +141,7 @@ class _TargetScreenState extends ConsumerState<TargetScreen> {
       tiles = [
         for (final u in targets)
           _tile(
+            icon: Icons.account_balance_rounded,
             title: u.code,
             current: currentPlace?.$1.code == u.code,
             onTap: () => setState(() => _university = u.code),
@@ -148,6 +152,7 @@ class _TargetScreenState extends ConsumerState<TargetScreen> {
       tiles = [
         for (final u in university.units)
           _tile(
+            icon: Icons.layers_rounded,
             title: l10n.targetUnit(u.code),
             subtitle: u.hasLanguageChoice
                 ? l10n.targetBothVersions
@@ -164,6 +169,7 @@ class _TargetScreenState extends ConsumerState<TargetScreen> {
       tiles = [
         for (final c in unit.courses)
           _tile(
+            icon: Icons.translate_rounded,
             title: _version(context, c),
             subtitle: l10n.targetChoiceSubtitle(c.title.of(language), l10n.targetPaperCount(c.setCount)),
             current: c.id == current,
@@ -181,9 +187,15 @@ class _TargetScreenState extends ConsumerState<TargetScreen> {
             padding: const EdgeInsets.all(AppSpacing.lg),
             children: [
               if (catalog.offline) ...[Notice(message: l10n.targetOffline), const SizedBox(height: AppSpacing.md)],
-              Semantics(header: true, child: Text(heading, style: Theme.of(context).textTheme.titleLarge)),
-              const SizedBox(height: AppSpacing.md),
-              ...tiles,
+              _StepBar(step: university == null ? 0 : (unit == null ? 1 : 2)),
+              const SizedBox(height: AppSpacing.lg),
+              Rise(
+                key: ValueKey(heading),
+                child: Semantics(header: true, child: Text(heading, style: Theme.of(context).textTheme.headlineSmall)),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              for (final (i, tile) in tiles.indexed)
+                Rise(key: ValueKey('$heading-$i'), delay: Rise.stagger * (i + 1), child: tile),
             ],
           ),
         ),
@@ -195,16 +207,73 @@ class _TargetScreenState extends ConsumerState<TargetScreen> {
   String _version(BuildContext context, CourseSummary course) =>
       course.language == 'bn' ? context.l10n.targetVersionBn : context.l10n.targetVersionEn;
 
-  Widget _tile({required String title, String? subtitle, required bool current, required VoidCallback onTap}) => Card(
-    child: ListTile(
-      minTileHeight: AppSizes.minTapTarget + AppSpacing.lg,
-      title: Text(title),
-      subtitle: subtitle == null ? null : Text(subtitle),
-      trailing: current
-          ? Icon(Icons.check_circle, semanticLabel: context.l10n.targetCurrent)
-          : const Icon(Icons.chevron_right),
-      enabled: !_saving,
-      onTap: onTap,
-    ),
-  );
+  Widget _tile({
+    required IconData icon,
+    required String title,
+    String? subtitle,
+    required bool current,
+    required VoidCallback onTap,
+  }) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: AppCard(
+        padding: EdgeInsets.zero,
+        highlighted: current,
+        child: ListTile(
+          minTileHeight: AppSizes.minTapTarget + AppSpacing.xl,
+          contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
+          leading: ExcludeSemantics(
+            child: Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(color: scheme.primaryContainer, borderRadius: BorderRadius.circular(14)),
+              child: Icon(icon, color: scheme.onPrimaryContainer),
+            ),
+          ),
+          title: Text(title),
+          subtitle: subtitle == null ? null : Text(subtitle),
+          trailing: current
+              ? Icon(Icons.check_circle, color: scheme.primary, semanticLabel: context.l10n.targetCurrent)
+              : const Icon(Icons.chevron_right_rounded),
+          enabled: !_saving,
+          onTap: onTap,
+        ),
+      ),
+    );
+  }
+}
+
+/// How far along the picker is (university, unit, version): decoration only, the heading says where you are.
+class _StepBar extends StatelessWidget {
+  const _StepBar({required this.step});
+
+  final int step;
+
+  @override
+  Widget build(BuildContext context) {
+    final brand = BrandColors.of(context);
+    final duration = AppMotion.of(context, AppDurations.medium);
+    return ExcludeSemantics(
+      child: Row(
+        children: [
+          for (var i = 0; i < 3; i++) ...[
+            if (i > 0) const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: AnimatedContainer(
+                duration: duration,
+                curve: AppCurves.standard,
+                height: 6,
+                decoration: BoxDecoration(
+                  gradient: i <= step ? brand.accentGradient : null,
+                  color: i <= step ? null : Theme.of(context).colorScheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 }

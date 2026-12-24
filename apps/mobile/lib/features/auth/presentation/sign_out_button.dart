@@ -62,6 +62,15 @@ class _SignOutButtonState extends ConsumerState<SignOutButton> {
       context: context,
       builder: (context) => AlertDialog(
         scrollable: true,
+        // Signing out removes the student's answers from the phone: the danger colour, with an icon and words.
+        icon: ExcludeSemantics(
+          child: Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(color: Theme.of(context).colorScheme.errorContainer, shape: BoxShape.circle),
+            child: Icon(Icons.logout_rounded, color: Theme.of(context).colorScheme.onErrorContainer),
+          ),
+        ),
         title: Text(l10n.signOutConfirmTitle),
         content: Text(
           [
@@ -72,7 +81,14 @@ class _SignOutButtonState extends ConsumerState<SignOutButton> {
         ),
         actions: [
           TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l10n.cancel)),
-          FilledButton(onPressed: () => Navigator.of(context).pop(true), child: Text(l10n.signOut)),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+              foregroundColor: Theme.of(context).colorScheme.onError,
+            ),
+            child: Text(l10n.signOut),
+          ),
         ],
       ),
     );

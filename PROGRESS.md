@@ -5,7 +5,7 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **D demo** (P0 complete). P1 (full app) is **locked** until the client approves the demo.
-- Features: 37 / 62 passing (P0 7, D 30/37, P1 18). Active: none (next: F048, redesign of launch/sign in/target).
+- Features: 38 / 62 passing (P0 7, D 31/37, P1 18). Active: none (next: **F049**, redesign: home, papers, start sheet).
   Phase D was complete (F046 approved by the human, 2026-12-24); on 2026-12-24 the human approved the redesign and
   its eight features (F047-F049, F068-F072) were added to phase D (D-045), so the P1 gate also waits for them.
   P1 gate LOCKED. Blocked: none. **Phase P0 complete.**
@@ -25,6 +25,17 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
    Departures from the canvas, for the human (D-045): the bar sits below the content, not over it, so it is not
    frosted; the hero's gradient does not drift. `scripts/review_diff.py` now skips its e-mail check for the font
    licence files only (the OFL's copyright line has the foundry's address).
+   F048 passing (2026-12-24): BrandHeader (gradient, badge, "Campus365 · Study Room", title, tagline), Rise (one-shot entrance,
+   none under Reduce Motion), PillButton now built on FilledButton/OutlinedButton, gradient launch screen, target
+   choices as cards with icons and a step bar, a danger-coloured sign-out confirm. 768 mobile tests. Phone: sign-in
+   EN light and BN dark, the picker; 0 Flutter errors; restored. The sign-out dialog can't be reached on the phone
+   (a signed-in student stops at the picker without port 8100): widget tests only. Reviewer: PASS with should-fixes, all done: a ground strip
+   behind the status bar once the form scrolls under it (dark icons in light, light in dark), side insets in
+   landscape, Rise keeps TalkBack reading while it fades in and doesn't replay when scrolled back, its delay capped at
+   400 ms, PillButton keeps one tree when disabled and no setState during a frame, the outlined button keeps its card
+   colour when disabled; tests now type mid-rise and read the real ground colour. 772 mobile tests.
+   For the human: on a 360 dp phone the two buttons sit below the fold (they fit on your 412 dp phone). Should the
+   header get smaller on short screens? Not changed without your say.
    For F071: Settings has no licence page yet; add an "Open-source licences" row (showLicensePage) so the fonts' OFL
    texts (registered in main.dart) can be read in the app.
 1. Phase D complete. F046 passing: the human walked through docs/Demo_Script.md on the phone (all fine, no issues)
@@ -494,6 +505,9 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 
 ## BN to review (Bangla drafted by an agent)
+- `apps/mobile/lib/l10n/app_bn.arb` (F048): the brand header, `brandEyebrow` "Campus365 · স্টাডি রুম" and
+  `signInTagline` "আসল বিগত প্রশ্ন, পরীক্ষার মতোই সময় ধরে।" (EN "Real past papers, timed like the exam.").
+  Spelling: the eyebrow says "Study Room" (as the Campus365 web does) but the app title says "StudyRoom". Which one?
 - `apps/mobile/lib/l10n/app_bn.arb` (F044): Settings (19 strings, keys `settingsTitle` … `settingsSaveFailed`),
   especially the disclaimer and sources (`settingsDisclaimer`, `settingsSources`) and "অ্যাপ সম্পর্কে" (About).
 - `apps/mobile/lib/l10n/app_bn.arb` (F043): leaderboard (20 strings, keys `leaderboardTitle` … `leaderboardOpenBody`).

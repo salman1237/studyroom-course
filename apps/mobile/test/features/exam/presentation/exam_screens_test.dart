@@ -361,6 +361,8 @@ void main() {
       await tester.pumpWidget(const SizedBox());
       db = memoryDatabase();
       await pumpApp(tester, token: null, papers: papers, database: db, examClock: clock);
+      await tester.ensureVisible(find.text('Try the demo')); // below the brand header on a short screen
+      await tester.pump();
       await tester.tap(find.text('Try the demo'));
       await tester.pumpAndSettle();
       await start(tester);

@@ -118,6 +118,8 @@ void main() {
       uids: MemoryTokenStore(testUid),
       courseApi: api,
     );
+    await tester.ensureVisible(find.text('Try the demo')); // below the brand header on a short screen
+    await tester.pump();
     await tester.tap(find.text('Try the demo'));
     await tester.pumpAndSettle();
     await takeMock(tester);

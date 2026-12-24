@@ -56,16 +56,39 @@ void main() {
       expect(tester.widget<AnimatedScale>(find.byType(AnimatedScale)).scale, 1);
     });
 
+    for (final tone in PillTone.values) {
+      testWidgets('${tone.name}: disabled while held, it springs back and throws nothing', (tester) async {
+        Widget host(VoidCallback? onPressed) => PillButton(label: 'Go', tone: tone, onPressed: onPressed);
+        await pump(tester, host(() {}));
+        final gesture = await tester.startGesture(tester.getCenter(find.text('Go')));
+        await tester.pumpAndSettle();
+        expect(tester.widget<AnimatedScale>(find.byType(AnimatedScale)).scale, lessThan(1));
+        await pump(tester, host(null));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(tester.widget<AnimatedScale>(find.byType(AnimatedScale)).scale, 1);
+        await gesture.up();
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      });
+    }
+
     testWidgets('disabled: no gradient, no tap, TalkBack hears it is disabled', (tester) async {
       final handle = tester.ensureSemantics();
       await pump(tester, const PillButton(label: 'Submit', onPressed: null));
-      final box = tester.widget<DecoratedBox>(
-        find.descendant(of: find.byType(PillButton), matching: find.byType(DecoratedBox)).first,
-      );
-      expect((box.decoration as BoxDecoration).gradient, isNull);
       expect(
-        tester.getSemantics(find.byType(PillButton)),
-        matchesSemantics(label: 'Submit', isButton: true, hasEnabledState: true, isEnabled: false),
+        find.descendant(
+          of: find.byType(PillButton),
+          matching: find.byWidgetPredicate(
+            (w) =>
+                w is DecoratedBox && w.decoration is BoxDecoration && (w.decoration as BoxDecoration).gradient != null,
+          ),
+        ),
+        findsNothing,
+      );
+      expect(
+        tester.getSemantics(find.byType(FilledButton)),
+        matchesSemantics(label: 'Submit', isButton: true, hasEnabledState: true, isEnabled: false, isFocusable: false),
       );
       handle.dispose();
     });

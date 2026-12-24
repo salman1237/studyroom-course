@@ -813,7 +813,15 @@
       "depends_on": [
         "F047"
       ],
-      "state": "not_started"
+      "state": "passing",
+      "started_at": "2026-12-24T05:39:57",
+      "evidence": {
+        "verified_at": "2026-12-24T06:14:35",
+        "command": "cd apps/mobile && flutter test test/features/auth test/features/onboarding",
+        "commit": "d4b4760",
+        "dirty": true,
+        "full_check": true
+      }
     },
     {
       "id": "F049",

@@ -348,6 +348,8 @@ void main() {
         activity: activity,
         clock: () => now,
       );
+      await tester.ensureVisible(find.text('Try the demo')); // below the brand header on a short screen
+      await tester.pump();
       await tester.tap(find.text('Try the demo'));
       await tester.pumpAndSettle();
       expect(find.byType(DemoBadge), findsOneWidget);
