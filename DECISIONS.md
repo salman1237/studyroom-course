@@ -744,3 +744,27 @@ leaderboard" and calls nothing).
   token read: a demo session has no stored token). Session renewal (after the code review) 9 mutants: 7 caught (one
   after an added test: no refresh sent once signed out); 2 equivalent (duplicate stale-session checks that run
   anyway).
+
+**D-042 (2026-12-24) Settings (F044).** `/settings`, full screen, opened from a gear beside the sign-out icon on Course
+home (the icon stays: one tap to sign out; Settings holds it too). Its title is a heading in the page, not the app bar
+(beside the Demo badge at text scale 2.0 an app bar title is cut, as on the result screen).
+- **Language and theme:** each has "Same as the phone" (the default) plus English / বাংলা, or Light / Dark. A choice
+  applies at once (the app rebuilds with the new locale or theme; no restart) and is saved as a drift `preferences`
+  row (`language`, `theme`), read once at launch (`SavedChoice` in `app/locale.dart`; a choice made before the saved
+  value arrives wins; an unknown value follows the phone). They are the phone's, not the student's: kept at sign-out.
+  A save that fails still applies until the app closes and says so (in the language just chosen). The saved value
+  arrives a moment after launch (drift), behind the launch screen; the first frames may follow the phone.
+  "English" and "বাংলা" are each written, and read out, in their own language.
+- **Target:** the chosen course's title (in the app language) and "Change target", which pushes the picker; a choice
+  returns to Settings (D-031). With no course list on the phone (offline, never loaded) only "Change target" shows.
+- **Account:** Sign out (asks first, as on Course home) or, in the demo, Leave the demo.
+- **About:** app name, `Version 1.0.0 (build 1)` from `app/app_info.dart` (a test keeps it equal to pubspec.yaml; no
+  package for one string; in Bangla with Bangla digits, Rule C3), the disclaimer and the sources (wording ASSUMED,
+  Q-22). A build made with `--build-name`/`--build-number` would differ from About; nothing passes them today.
+- Mutation checks: 14 mutants, 14 caught (after the code review added tests for a save the database refuses, the
+  target title's language, the version's digits and the language names' own locale).
+- Phone (2026-12-24): signed in (target fixed in a temporary build, as the phone can't reach course-service) Bangla and
+  Dark applied at once and kept after closing the app; text scale 2.0 in Bangla, title whole, version in Bangla
+  digits; Sign out from Settings asked first and kept the language. Demo: Bangla target title, Change target back to
+  Settings with the new title, Leave the demo; 0 Flutter errors; phone restored (font 1.0, app language and theme
+  following the phone).

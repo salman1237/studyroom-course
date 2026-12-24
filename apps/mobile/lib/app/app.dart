@@ -48,6 +48,7 @@ class _AppState extends ConsumerState<App> {
       routerConfig: ref.watch(routerProvider),
       theme: lightTheme,
       darkTheme: darkTheme,
+      themeMode: ref.watch(appThemeModeProvider) ?? ThemeMode.system,
       locale: ref.watch(appLocaleProvider),
       supportedLocales: AppLocalizations.supportedLocales,
       localeListResolutionCallback: (deviceLocales, supported) => resolveAppLocale(deviceLocales, supported),

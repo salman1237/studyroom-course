@@ -35,7 +35,8 @@ class CatalogCache extends Table {
   Set<Column<Object>> get primaryKey => {key};
 }
 
-/// Small settings by key (Data_Model §2 "plain preferences"): the chosen target (F031). Never a token, a uid or an
+/// Small settings by key (Data_Model §2 "plain preferences"): the chosen target (F031), language and theme (F044).
+/// Never a token, a uid or an
 /// answer (Rule B3). Keys are the [Preference] names.
 @DataClassName('StoredPreference')
 class Preferences extends Table {
@@ -49,6 +50,12 @@ class Preferences extends Table {
 enum Preference {
   /// The course id the student chose (`DU-A-bn`); cleared at sign-out.
   targetCourseId,
+
+  /// The app language chosen in Settings (`en` / `bn`); none follows the phone. Kept at sign-out (not private).
+  language,
+
+  /// The theme chosen in Settings (`light` / `dark`); none follows the phone. Kept at sign-out (not private).
+  theme,
 }
 
 /// A mock as started on this phone (Exam_Engine_Spec §3, FR-4.4/4.5). Private: wiped at sign-out (Rule B6). At most

@@ -6,9 +6,14 @@ import '../../../core/db/exam_store.dart';
 import '../../../core/l10n/l10n.dart';
 
 /// Sign out (FR-1.4) or leave the demo. Signing out asks first: it removes the student's data from this phone.
-/// Disabled while signing out (logout can take up to 5 s). Settings (F044) will hold it too.
+/// Disabled while signing out (logout can take up to 5 s). An icon in Course home's bar, a row in Settings ([tile]).
 class SignOutButton extends ConsumerStatefulWidget {
-  const SignOutButton({super.key});
+  const SignOutButton({super.key}) : tile = false;
+
+  /// A list row (Settings → Account) instead of an icon.
+  const SignOutButton.tile({super.key}) : tile = true;
+
+  final bool tile;
 
   @override
   ConsumerState<SignOutButton> createState() => _SignOutButtonState();
@@ -78,6 +83,14 @@ class _SignOutButtonState extends ConsumerState<SignOutButton> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final guest = ref.watch(sessionProvider).value is GuestSession;
+    if (widget.tile) {
+      return ListTile(
+        leading: Icon(guest ? Icons.exit_to_app : Icons.logout),
+        title: Text(guest ? l10n.leaveDemo : l10n.signOut),
+        enabled: !_busy,
+        onTap: () => _signOut(guest),
+      );
+    }
     return IconButton(
       icon: Icon(guest ? Icons.exit_to_app : Icons.logout),
       tooltip: guest ? l10n.leaveDemo : l10n.signOut,

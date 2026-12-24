@@ -1,0 +1,200 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../app/app_info.dart';
+import '../../../app/locale.dart';
+import '../../../app/routes.dart';
+import '../../../app/theme/tokens.dart';
+import '../../../core/l10n/digits.dart';
+import '../../../core/l10n/l10n.dart';
+import '../../../core/widgets/app_top_bar.dart';
+import '../../auth/presentation/sign_out_button.dart';
+import '../../onboarding/data/target_controller.dart';
+import '../../onboarding/presentation/target_screen.dart';
+import '../../papers/data/catalog.dart';
+
+/// Settings (FR-9.1): language and theme, applied at once and kept on the phone (D-042); the chosen target and a way
+/// to change it; sign out (or leave the demo); About with the version, the disclaimer and the sources.
+class SettingsScreen extends ConsumerWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    return Scaffold(
+      // the title in the body: beside the Demo badge at text scale 2.0 an app bar title is cut to a few letters
+      appBar: const AppTopBar(title: null),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              child: Semantics(
+                header: true,
+                child: Text(l10n.settingsTitle, style: Theme.of(context).textTheme.headlineSmall),
+              ),
+            ),
+            _Header(l10n.settingsLanguage),
+            _Choice<Locale>(
+              provider: appLocaleProvider,
+              options: [
+                (null, l10n.settingsLanguageSystem),
+                (const Locale('en'), l10n.settingsLanguageEnglish),
+                (const Locale('bn'), l10n.settingsLanguageBangla),
+              ],
+              labelLocale: (value) => value, // each language's own name read out in that language
+              save: (ref, value) => ref.read(appLocaleProvider.notifier).set(value),
+            ),
+            _Header(l10n.settingsTheme),
+            _Choice<ThemeMode>(
+              provider: appThemeModeProvider,
+              options: [
+                (null, l10n.settingsThemeSystem),
+                (ThemeMode.light, l10n.settingsThemeLight),
+                (ThemeMode.dark, l10n.settingsThemeDark),
+              ],
+              save: (ref, value) => ref.read(appThemeModeProvider.notifier).set(value),
+            ),
+            _Header(l10n.settingsTarget),
+            const _Target(),
+            _Header(l10n.settingsAccount),
+            const SignOutButton.tile(),
+            _Header(l10n.settingsAbout),
+            const _About(),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.lg, AppSpacing.md, AppSpacing.xs),
+      child: Semantics(
+        header: true,
+        child: Text(text, style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.primary)),
+      ),
+    );
+  }
+}
+
+/// One of a few values (null: follow the phone), applied when tapped.
+class _Choice<T extends Object> extends ConsumerWidget {
+  const _Choice({required this.provider, required this.options, required this.save, this.labelLocale});
+
+  final NotifierProvider<SavedChoice<T>, T?> provider;
+
+  /// The language an option's label is written in, when it isn't the app's (a language's own name).
+  final Locale? Function(T? value)? labelLocale;
+  final List<(T?, String)> options;
+  final Future<void> Function(WidgetRef ref, T? value) save;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final current = ref.watch(provider);
+    return RadioGroup<_Option<T>>(
+      groupValue: _Option(current),
+      onChanged: (option) async {
+        if (option == null) return;
+        final messenger = ScaffoldMessenger.of(context);
+        try {
+          await save(ref, option.value);
+        } on Object {
+          // in the language just chosen: read once it has been drawn
+          await WidgetsBinding.instance.endOfFrame;
+          if (!context.mounted) return;
+          messenger.showSnackBar(SnackBar(content: Text(context.l10n.settingsSaveFailed)));
+        }
+      },
+      child: Column(
+        children: [
+          for (final (value, label) in options)
+            RadioListTile<_Option<T>>(
+              value: _Option(value),
+              title: Text(label, locale: labelLocale?.call(value)),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A radio value that can be "none" (a radio group's value can't be null for a selectable option).
+@immutable
+class _Option<T extends Object> {
+  const _Option(this.value);
+
+  final T? value;
+
+  @override
+  bool operator ==(Object other) => other is _Option<T> && other.value == value;
+
+  @override
+  int get hashCode => value.hashCode;
+}
+
+/// The chosen course and "Change target" (the picker comes back here after a choice, D-031).
+class _Target extends ConsumerWidget {
+  const _Target();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final id = ref.watch(targetProvider).value;
+    final language = Localizations.localeOf(context).languageCode;
+    final List<CourseSummary> courses = ref.watch(targetCoursesProvider).value?.value ?? const [];
+    final title = courses.where((course) => course.id == id).firstOrNull?.title.of(language);
+    return Column(
+      children: [
+        if (title != null) ListTile(leading: const Icon(Icons.school_outlined), title: Text(title)),
+        ListTile(
+          leading: const Icon(Icons.swap_horiz),
+          title: Text(l10n.settingsTargetChange),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.push(Routes.target),
+        ),
+      ],
+    );
+  }
+}
+
+class _About extends StatelessWidget {
+  const _About();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final language = Localizations.localeOf(context).languageCode;
+    Widget heading(String text, TextStyle? style) => Semantics(header: true, child: Text(text, style: style));
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          heading(l10n.appTitle, theme.textTheme.titleMedium),
+          const SizedBox(height: AppSpacing.xs),
+          Text(l10n.settingsVersion(localDigits(appVersion, language), localDigits('$appBuild', language))),
+          const SizedBox(height: AppSpacing.md),
+          heading(l10n.settingsDisclaimerTitle, theme.textTheme.titleSmall),
+          const SizedBox(height: AppSpacing.xs),
+          Text(l10n.settingsDisclaimer),
+          const SizedBox(height: AppSpacing.md),
+          heading(l10n.settingsSourcesTitle, theme.textTheme.titleSmall),
+          const SizedBox(height: AppSpacing.xs),
+          Text(l10n.settingsSources),
+        ],
+      ),
+    );
+  }
+}

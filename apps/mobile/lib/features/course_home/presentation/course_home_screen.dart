@@ -28,7 +28,17 @@ class CourseHomeScreen extends ConsumerWidget {
     final home = ref.watch(courseHomeProvider);
     final clock = ref.watch(homeClockProvider);
     return Scaffold(
-      appBar: AppTopBar(title: l10n.homeTitle, actions: const [SignOutButton()]),
+      appBar: AppTopBar(
+        title: l10n.homeTitle,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.settings_outlined),
+            tooltip: l10n.settingsTitle,
+            onPressed: () => context.push(Routes.settings),
+          ),
+          const SignOutButton(),
+        ],
+      ),
       body: SafeArea(
         child: switch (home) {
           AsyncData(:final value) => _Home(value, clock),

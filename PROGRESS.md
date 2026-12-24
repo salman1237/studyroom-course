@@ -5,11 +5,17 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **D demo** (P0 complete). P1 (full app) is **locked** until the client approves the demo.
-- Features: 33 / 54 passing (P0 7, D 29, P1 18). Active: none (F043 passing; next F044). Blocked: none. **Phase P0 complete.**
+- Features: 34 / 54 passing (P0 7, D 29, P1 18). Active: none (F044 passing; next F045). Blocked: none. **Phase P0 complete.**
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
-0. F043 passing (Study Room leaderboard, D-041): `/leaderboard` from Progress (signed in only), Weekly / Monthly /
+0. F044 passing (Settings, D-042): `/settings` from a gear on Course home; language and theme (Same as the phone /
+   EN / বাংলা, Light / Dark) applied at once and kept as drift preferences (not cleared at sign-out); target + Change
+   target (back to Settings); Sign out / Leave the demo; About (version in the language's digits, disclaimer,
+   sources; Q-22 ASSUMED). Code review: FAIL (Latin digits in the Bangla version) → fixed with the should-fixes;
+   PASS. 21 settings + 6 app tests, 703 app tests, 14/14 mutants. Phone: signed in and demo, EN/BN, dark, 2.0, sign
+   out and leave the demo from Settings, Change target back to Settings; 0 Flutter errors; phone restored.
+   F043 passing (Study Room leaderboard, D-041): `/leaderboard` from Progress (signed in only), Weekly / Monthly /
    All time, own row by `is_current_user` / `user_id`, documented shape only (Q-04) else "not available" (logged
    `c365_shape_error`), one refresh on a refused token only for the session the token was read in
    (`currentToken` / `renew` / `expireIf`). Code review: FAIL ×2 (a late refusal could store A's token beside B's
@@ -324,6 +330,11 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 - Q-04 (study-room leaderboard timeframes and shape) before F043.
 
 ## Noticed (out of scope for the active feature)
+- (F044 phone) A signed-in student whose course list can't load (course-service unreachable, nothing stored) is stuck
+  on "Choose your target": that screen has no Sign out and no Settings, so the only way out is to clear the app's
+  data. Add Sign out to the picker's first step (or its error state).
+- (F044) `analysis_options.yaml` has no `strict-inference` / `strict-raw-types`: `for (final c in list ?? const [])`
+  made `c` dynamic and `Text(c.title)` (a `Label`) compiled; caught by hand. Turning them on may flag existing code.
 - (F042 review) A stored result with a negative `percent` makes the readiness engine throw (`readiness()` refuses
   percents outside 0–100), so Course home and Progress fail to load ("can't load your course"). Both engines clamp at
   `percent_floor` 0, so only a damaged row can do it; `AttemptResult.fromJson` should refuse a percent outside 0–100.
@@ -422,6 +433,8 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 
 ## BN to review (Bangla drafted by an agent)
+- `apps/mobile/lib/l10n/app_bn.arb` (F044): Settings (19 strings, keys `settingsTitle` … `settingsSaveFailed`),
+  especially the disclaimer and sources (`settingsDisclaimer`, `settingsSources`) and "অ্যাপ সম্পর্কে" (About).
 - `apps/mobile/lib/l10n/app_bn.arb` (F043): leaderboard (20 strings, keys `leaderboardTitle` … `leaderboardOpenBody`).
   Check especially "সর্বকালের" (All time), "আপনার অবস্থান" and "{rank} নম্বর" in the screen-reader label.
 - `apps/mobile/lib/l10n/app_bn.arb` (F042): Progress screen (20 strings, keys `progressLoading` … `progressEmptyBody`).

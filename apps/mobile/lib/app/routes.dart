@@ -20,6 +20,9 @@ abstract final class Routes {
   /// The Campus365 Study Room leaderboard (FR-8.1): signed in only, opened from Progress.
   static const String leaderboard = '/leaderboard';
 
+  /// Language, theme, target, sign out and About (FR-9.1): full screen, opened from Course home.
+  static const String settings = '/settings';
+
   /// A paper's start sheet (FR-4.1): its rules, then Start.
   static String startPaper(String noteCode) => '/papers/${Uri.encodeComponent(noteCode)}/start';
 

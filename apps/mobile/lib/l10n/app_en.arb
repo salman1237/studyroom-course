@@ -1579,5 +1579,40 @@
   "leaderboardOpenBody": "See where you stand among Campus365 Study Room students.",
   "@leaderboardOpenBody": {
     "description": "Progress: under the leaderboard card's title."
-  }
+  },
+  "settingsTitle": "Settings",
+  "settingsLanguage": "Language",
+  "settingsLanguageSystem": "Same as the phone",
+  "settingsLanguageEnglish": "English",
+  "@settingsLanguageEnglish": {
+    "description": "The language's own name, the same in both languages."
+  },
+  "settingsLanguageBangla": "বাংলা",
+  "@settingsLanguageBangla": {
+    "description": "The language's own name, the same in both languages."
+  },
+  "settingsTheme": "Theme",
+  "settingsThemeSystem": "Same as the phone",
+  "settingsThemeLight": "Light",
+  "settingsThemeDark": "Dark",
+  "settingsTarget": "Your target",
+  "settingsTargetChange": "Change target",
+  "settingsAccount": "Account",
+  "settingsAbout": "About",
+  "settingsVersion": "Version {version} (build {build})",
+  "@settingsVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "build": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDisclaimerTitle": "Disclaimer",
+  "settingsDisclaimer": "StudyRoom Admission Course is made by Campus365. Campus365 is not affiliated with the University of Dhaka or any other university. Readiness is an estimate from your practice on this phone, not a prediction of your admission test result.",
+  "settingsSourcesTitle": "Sources",
+  "settingsSources": "The questions are real past admission test papers from the Campus365 question bank (publications.campus365.pro). Each paper's own source line is shown with its questions. Answer keys are checked by Campus365; questions under review are not scored.",
+  "settingsSaveFailed": "Couldn't save this setting on the phone. It applies until the app closes."
 }

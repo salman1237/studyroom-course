@@ -45,7 +45,8 @@ rolled-back transaction, fixture `db_session`) and `course_test_migrations` (emp
 | (question stats) | derived, not a table (F041, D-039) | each question's last outcome (drill order) and coverage come from grading the stored answers of the session's mocks and drills with the result's engine, so they can never disagree with a result and a sign-out wipe takes them with the attempts |
 | `study_minutes` | `date` (local), `minutes` | counted only while an exam/practice screen is in the foreground |
 
-Secure storage (not drift): `c365_access_token`, `c365_user_uid` (written at sign-in and at each launch check; F039 uses it to send only the signed-in student's attempts). Plain preferences: language, theme, chosen target, demo flag.
+Secure storage (not drift): `c365_access_token`, `c365_user_uid` (written at sign-in and at each launch check; F039 uses it to send only the signed-in student's attempts). Plain preferences: language, theme, chosen target, demo flag. Language (`language`: `en`/`bn`) and theme (`theme`:
+`light`/`dark`) are drift `preferences` rows (F044, D-042), absent = follow the phone, kept at sign-out (not private).
 Sign-out wipes secure storage and every table except `bundles` and `catalog_cache` (Rule B6). The drift database is
 `lib/core/db/app_database.dart` (schema version 1 at F032, 2 at F031 with `preferences`, 3 at F037 with the exam tables and
 `PRAGMA foreign_keys = ON`, 4 with the boot clock columns, 5 at F039 with `owner_uid` and `sync_queue`; later features add their tables with a migration step,
