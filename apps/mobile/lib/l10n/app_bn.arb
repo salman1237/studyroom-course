@@ -323,5 +323,20 @@
   "mistakesCount": "{count, plural, other{{count}টি প্রশ্ন ঠিক করার বাকি}}",
   "mistakesNone": "এখনো ঠিক করার কিছু নেই। যেসব প্রশ্নে ভুল করবেন বা ফাঁকা রাখবেন, সেগুলো এখানে দেখা যাবে।",
   "mistakesAtATime": "একবারে সর্বোচ্চ {count}টি, পুরোনোগুলো আগে।",
-  "mistakesStart": "ভুল প্রশ্নগুলো অনুশীলন করুন"
+  "mistakesStart": "ভুল প্রশ্নগুলো অনুশীলন করুন",
+  "flashStart": "ফ্ল্যাশ কার্ড",
+  "flashKnown": "{total}টির মধ্যে {known}টি জানা",
+  "flashShowAnswer": "উত্তর দেখুন",
+  "flashKnowIt": "জানি",
+  "flashAgain": "আবার",
+  "flashSwipeHint": "জানা থাকলে ডানে, আবার দেখতে চাইলে বাঁয়ে সরান।",
+  "flashDoneTitle": "কার্ড শেষ",
+  "flashFirstTime": "প্রথমবারেই জানা: {total}টির মধ্যে {known}টি",
+  "flashSeenAgain": "আবার দেখতে হয়েছে: {count}টি",
+  "flashNotSaved": "ফ্ল্যাশ কার্ড শুধু আপনার নিজের জন্য: এগুলো সংরক্ষণ করা হয় না এবং আপনার অগ্রগতিতে যোগ হয় না।",
+  "flashEndTitle": "ফ্ল্যাশ কার্ড শেষ করবেন?",
+  "flashEndBody": "ফ্ল্যাশ কার্ড সংরক্ষণ করা হয় না।",
+  "flashKeepGoing": "চালিয়ে যান",
+  "flashEnd": "ফ্ল্যাশ কার্ড শেষ করুন",
+  "flashGone": "এই ফ্ল্যাশ কার্ডগুলো আর খোলা নেই।"
 }

@@ -42,6 +42,7 @@ lib/
 | `/review/:attemptId` | Review | `?filter=wrong&subject=physics` |
 | `/practice` | Subject drill setup | `?subject=physics` (FR-7.3's Practise button) |
 | `/practice/drill` | Subject drill, one question at a time (FR-4.7) | full screen; back asks "End this practice?" and keeps what was answered |
+| `/practice/flashcards` | Flash cards, one card at a time (FR-6.3) | full screen; back asks "End flash cards?" (nothing is saved) |
 | `/progress` | Progress | |
 | `/leaderboard` | Campus365 Study Room leaderboard | full screen, opened from Progress and the Leaderboard tile on Course home (D-045); hidden in demo mode |
 | `/settings` | Settings | full screen, opened from the avatar on Course home (D-042, D-045) |

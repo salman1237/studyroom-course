@@ -15,6 +15,9 @@ abstract final class Routes {
 
   /// A subject drill in progress (FR-6.1, FR-4.7): full screen, no bottom bar.
   static const String drill = '/practice/drill';
+
+  /// Flash cards in progress (FR-6.3): full screen, no bottom bar.
+  static const String flashcards = '/practice/flashcards';
   static const String progress = '/progress';
 
   /// The Campus365 Study Room leaderboard (FR-8.1): signed in only, opened from Progress and Course home's tile.

@@ -15,6 +15,7 @@ import '../features/onboarding/data/target_controller.dart';
 import '../features/onboarding/presentation/target_screen.dart';
 import '../features/papers/presentation/papers_screen.dart';
 import '../features/leaderboard/presentation/leaderboard_screen.dart';
+import '../features/flashcards/presentation/flashcards_screen.dart';
 import '../features/practice/presentation/drill_screen.dart';
 import '../features/practice/presentation/practice_screen.dart';
 import '../features/progress/presentation/progress_screen.dart';
@@ -83,6 +84,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(path: Routes.drill, builder: (context, state) => const DrillScreen()),
+      GoRoute(path: Routes.flashcards, builder: (context, state) => const FlashcardsScreen()),
       GoRoute(path: Routes.leaderboard, builder: (context, state) => const LeaderboardScreen()),
       GoRoute(path: Routes.settings, builder: (context, state) => const SettingsScreen()),
       StatefulShellRoute.indexedStack(

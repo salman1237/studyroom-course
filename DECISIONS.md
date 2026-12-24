@@ -954,3 +954,15 @@ proposal on the design canvas (https://claude.ai/artifact/R9qZKu2BQcJdPoZx3ZKoFL
     downloaded papers read now; one since held, or from a set no longer on the phone, is left out.
   - It lives on the Practice screen as a card under the subject drill (count, "Up to 20 at a time", start), not a
     separate route: the outline's "Fix my mistakes · Practise" is that card.
+
+**D-049 (2026-12-24) Flash cards are a self-rated deck that leaves no record (F054, FR-6.3, Q-29).**
+  - A deck is drawn like a subject drill (`drawDrill`: never answered first, then last wrong, then last right) from the
+    subject and count chosen on Practice, so the setup is shared; a "Flash cards" button sits under "Start practice"
+    and takes the same one-start-at-a-time guard (D-048).
+  - Front: the question and its options (many questions read "which of the following", so the stem alone can't stand);
+    back: the correct option marked in colour, icon and words, and the explanation. A card is rated only after its
+    answer shows, by button or by swipe (right = Know it, left = Again); Again puts it at the back of the deck.
+  - Pure domain (`FlashDeck`, immutable) under a session-bound controller. Nothing is stored or sent: the student rates
+    themselves, so it must not feed mistakes, progress, readiness or the drill order, and there is nothing to sync
+    until the XP feature decides what a deck earns (the web gives +5 XP at 70%; the summary already shows "known first
+    time").

@@ -1709,5 +1709,86 @@
   "mistakesStart": "Practise my mistakes",
   "@mistakesStart": {
     "description": "Practice: starts a Fix my mistakes session"
+  },
+  "flashStart": "Flash cards",
+  "@flashStart": {
+    "description": "Practice: opens flash cards in the chosen subject"
+  },
+  "flashKnown": "{known} of {total} known",
+  "@flashKnown": {
+    "description": "Flash cards: heading, how many cards are known",
+    "placeholders": {
+      "known": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "flashShowAnswer": "Show answer",
+  "@flashShowAnswer": {
+    "description": "Flash cards: turns the card to its answer"
+  },
+  "flashKnowIt": "Know it",
+  "@flashKnowIt": {
+    "description": "Flash cards: the card leaves the deck"
+  },
+  "flashAgain": "Again",
+  "@flashAgain": {
+    "description": "Flash cards: the card goes to the back of the deck"
+  },
+  "flashSwipeHint": "Swipe right if you know it, left to see it again.",
+  "@flashSwipeHint": {
+    "description": "Flash cards: how swiping works"
+  },
+  "flashDoneTitle": "Deck done",
+  "@flashDoneTitle": {
+    "description": "Flash cards: summary heading"
+  },
+  "flashFirstTime": "Known first time: {known} of {total}",
+  "@flashFirstTime": {
+    "description": "Flash cards summary",
+    "placeholders": {
+      "known": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "flashSeenAgain": "Seen again: {count}",
+  "@flashSeenAgain": {
+    "description": "Flash cards summary: cards rated Again at least once",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "flashNotSaved": "Flash cards are for you only: they aren't saved and don't change your progress.",
+  "@flashNotSaved": {
+    "description": "Flash cards summary: nothing is saved"
+  },
+  "flashEndTitle": "End flash cards?",
+  "@flashEndTitle": {
+    "description": "Flash cards: leave dialog title"
+  },
+  "flashEndBody": "Flash cards aren't saved.",
+  "@flashEndBody": {
+    "description": "Flash cards: leave dialog body"
+  },
+  "flashKeepGoing": "Keep going",
+  "@flashKeepGoing": {
+    "description": "Flash cards: stay"
+  },
+  "flashEnd": "End flash cards",
+  "@flashEnd": {
+    "description": "Flash cards: leave"
+  },
+  "flashGone": "These flash cards aren't open any more.",
+  "@flashGone": {
+    "description": "Flash cards: the deck is gone"
   }
 }

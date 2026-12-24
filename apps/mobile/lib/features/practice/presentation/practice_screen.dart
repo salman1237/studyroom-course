@@ -14,6 +14,7 @@ import '../../../core/widgets/notice.dart';
 import '../../../core/widgets/pill_button.dart';
 import '../../../core/widgets/rise.dart';
 import '../../exam/data/exam_screens_data.dart';
+import '../../flashcards/data/flashcard_controller.dart';
 import '../../mistakes/data/mistakes_data.dart';
 import '../../mistakes/domain/mistakes.dart';
 import '../data/drill_controller.dart';
@@ -56,18 +57,22 @@ class _Setup extends ConsumerStatefulWidget {
   ConsumerState<_Setup> createState() => _SetupState();
 }
 
-/// One drill starts at a time from Practice: a quick tap on both "Start practice" and "Practise my mistakes" must
-/// not open two sessions. Held only while the session is being opened: once the drill screen is pushed it covers
-/// Practice, and a drill route removed without a pop (a sign-out redirect) can never leave the guard taken.
+/// One drill starts at a time from Practice: a quick tap on "Start practice", "Flash cards" and "Practise my mistakes"
+/// must not open two. Refused while a start is in flight, and while a drill or a deck is open: the screen pushed for it
+/// takes a moment to cover Practice, and taps still reach Practice meanwhile. The flag is held only while a start is
+/// in flight, and both controllers drop an open drill or deck on any session change, so a drill route removed without a
+/// pop (a sign-out redirect) can never leave the buttons stuck.
 final _drillStartingProvider = NotifierProvider<_DrillStarting, bool>(_DrillStarting.new);
 
 class _DrillStarting extends Notifier<bool> {
   @override
   bool build() => false;
 
-  /// Takes the guard; false when a start is already running.
+  /// Takes the guard; false when a start is already running or a drill or deck is open.
   bool take() {
-    if (state) return false;
+    final drill = ref.read(drillControllerProvider);
+    final deck = ref.read(flashcardControllerProvider);
+    if (state || (drill != null && !drill.finished) || (deck != null && !deck.done)) return false;
     state = true;
     return true;
   }
@@ -79,6 +84,7 @@ class _SetupState extends ConsumerState<_Setup> {
   late String? _subject = _initial();
   int _count = drillCounts.first;
   bool _starting = false;
+  bool _flashStarting = false;
   bool _failed = false;
 
   String? _initial() {
@@ -91,6 +97,30 @@ class _SetupState extends ConsumerState<_Setup> {
   void didUpdateWidget(_Setup old) {
     super.didUpdateWidget(old);
     if (old.subject != widget.subject || !widget.setup.subjects.containsKey(_subject)) _subject = _initial();
+  }
+
+  /// Opens flash cards in the chosen subject and count (FR-6.3, F054).
+  Future<void> _flash() async {
+    final subject = _subject;
+    if (subject == null || _flashStarting) return;
+    final guard = ref.read(_drillStartingProvider.notifier);
+    if (!guard.take()) return;
+    setState(() {
+      _flashStarting = true;
+      _failed = false;
+    });
+    try {
+      await ref
+          .read(flashcardControllerProvider.notifier)
+          .start(courseId: widget.setup.courseId, subject: subject, count: _count, papers: widget.setup.papers);
+      guard.release();
+      if (mounted) await context.push(Routes.flashcards);
+    } on Object {
+      if (mounted) setState(() => _failed = true);
+    } finally {
+      guard.release();
+      if (mounted) setState(() => _flashStarting = false);
+    }
   }
 
   Future<void> _start() async {
@@ -242,6 +272,14 @@ class _SetupState extends ConsumerState<_Setup> {
           ),
           const SizedBox(height: AppSpacing.lg),
           PillButton(label: l10n.practiceStart, icon: Icons.play_arrow_rounded, loading: _starting, onPressed: _start),
+          const SizedBox(height: AppSpacing.sm),
+          PillButton(
+            label: l10n.flashStart,
+            icon: Icons.style_rounded,
+            tone: PillTone.secondary,
+            loading: _flashStarting,
+            onPressed: _flash,
+          ),
           if (_failed) ...[
             const SizedBox(height: AppSpacing.md),
             Notice(message: l10n.practiceStartFailed, isError: true),

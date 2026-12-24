@@ -1,0 +1,354 @@
+// F054: flash cards from Practice (FR-6.3, Q-29): flip to the answer and the explanation, then "Know it" / "Again" by
+// button or swipe; leaving asks; the summary; nothing saved. EN and BN, text scale 2.0. No real server.
+import 'dart:convert';
+import 'dart:math';
+import 'dart:ui' show AccessibilityFeatures;
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:studyroom_course/app/router.dart';
+import 'package:studyroom_course/app/routes.dart';
+import 'package:studyroom_course/core/db/app_database.dart';
+import 'package:studyroom_course/core/db/exam_store.dart';
+import 'package:studyroom_course/features/practice/presentation/drill_screen.dart';
+import 'package:studyroom_course/features/flashcards/presentation/flashcards_screen.dart';
+import 'package:studyroom_course/features/practice/data/drill_controller.dart';
+import 'package:studyroom_course/features/practice/presentation/practice_screen.dart';
+
+import '../../helpers/app_harness.dart';
+import '../../helpers/exam_fakes.dart';
+import '../../helpers/papers_fakes.dart';
+
+const noteCode = 'DU_A_2025-26';
+
+void main() {
+  late AppDatabase db;
+
+  // paperText(): q1 A, q2 B (physics); q3 C, q4 D held (chemistry); q5 bonus without a key (math).
+  String bundle(String language) =>
+      paperText(noteCode: noteCode, language: language, explanations: const {'q1': 'Why q1 is A', 'q2': 'Why q2 is B'});
+
+  FakePapersRepository downloaded(String text) => FakePapersRepository()
+    ..stored[noteCode] = 'v1-test'
+    ..bundles[noteCode] = text;
+
+  Future<void> open(
+    WidgetTester tester, {
+    Locale locale = const Locale('en'),
+    double textScale = 1,
+    String? paper,
+  }) async {
+    await tester.pumpWidget(const SizedBox());
+    db = memoryDatabase();
+    await pumpApp(
+      tester,
+      locale: locale,
+      textScale: textScale,
+      database: db,
+      papers: downloaded(paper ?? bundle(locale.languageCode)),
+      overrides: [drillRandomProvider.overrideWithValue(() => Random(5))],
+    );
+    ProviderScope.containerOf(tester.element(find.byType(Scaffold).first)).read(routerProvider).go(Routes.practice);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> reveal(WidgetTester tester, Finder finder) async {
+    final down = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down);
+    if (finder.evaluate().isEmpty && down.evaluate().isNotEmpty) {
+      await tester.scrollUntilVisible(finder, 200, scrollable: down.last);
+    }
+    await tester.ensureVisible(finder.first);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> tapText(WidgetTester tester, String text) async {
+    final f = find.text(text);
+    await reveal(tester, f);
+    await tester.tap(f.first);
+    await tester.pumpAndSettle();
+  }
+
+  Finder label(String text) => find.bySemanticsLabel(RegExp('^${RegExp.escape(text)}(\$|\n)'));
+
+  /// The question id on the card shown.
+  String shown() =>
+      ['q1', 'q2'].singleWhere((id) => find.textContaining('Question $id', findRichText: true).evaluate().isNotEmpty);
+
+  String key(String id) => id == 'q1' ? 'A' : 'B';
+
+  Future<void> swipe(WidgetTester tester, double dx) async {
+    await tester.drag(find.byType(Dismissible), Offset(dx, 0));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('the front hides the answer; "Show answer" turns it to the correct option and the explanation', (
+    tester,
+  ) async {
+    await open(tester);
+    await tapText(tester, 'Flash cards');
+    expect(find.byType(FlashcardsScreen), findsOneWidget);
+    expect(find.text('0 of 2 known'), findsOneWidget);
+    final id = shown();
+    for (final c in ['A', 'B', 'C', 'D']) {
+      expect(find.textContaining('$c of $id', findRichText: true), findsOneWidget);
+    }
+    expect(find.text('Correct answer'), findsNothing);
+    expect(find.textContaining('Why $id', findRichText: true), findsNothing);
+    expect(find.text('Know it'), findsNothing, reason: 'rated only once the answer was seen');
+    expect(
+      tester.widget<Dismissible>(find.byType(Dismissible)).direction,
+      DismissDirection.none,
+      reason: 'no swipe on the front',
+    );
+    await tapText(tester, 'Show answer');
+    expect(label('Option ${key(id)}, Correct answer'), findsOneWidget);
+    expect(find.text('Correct answer'), findsOneWidget);
+    expect(find.textContaining('Why $id is ${key(id)}', findRichText: true), findsOneWidget);
+    expect(find.text('Know it'), findsOneWidget);
+    expect(find.text('Again'), findsOneWidget);
+  });
+
+  testWidgets('a held question never becomes a card; the source line; no explanation said so', (tester) async {
+    await open(tester);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Chemistry (1)'));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Flash cards');
+    expect(find.text('0 of 1 known'), findsOneWidget, reason: 'q4 is held: only q3');
+    expect(find.textContaining('Question q3', findRichText: true), findsOneWidget);
+    expect(find.text('From: Test University admission test $noteCode'), findsOneWidget);
+    await tapText(tester, 'Show answer');
+    expect(label('Option C, Correct answer'), findsOneWidget);
+    expect(find.text('There is no explanation for this question.'), findsOneWidget);
+  });
+
+  testWidgets('a question with a figure says the figure is not shown', (tester) async {
+    final paper = jsonDecode(bundle('en')) as Map<String, Object?>;
+    for (final q in (paper['questions']! as List).cast<Map<String, Object?>>()) {
+      if (q['subject'] == 'physics') q['svg'] = '<svg xmlns="http://www.w3.org/2000/svg"></svg>';
+    }
+    await open(tester, paper: jsonEncode(paper));
+    await tapText(tester, 'Flash cards');
+    expect(find.text("A figure in this question can't be shown."), findsOneWidget);
+  });
+
+  testWidgets('a tap on the card turns it over too', (tester) async {
+    await open(tester);
+    await tapText(tester, 'Flash cards');
+    await tester.tap(find.textContaining('Question ${shown()}', findRichText: true));
+    await tester.pumpAndSettle();
+    expect(find.text('Correct answer'), findsOneWidget);
+  });
+
+  testWidgets('"Again" puts a card at the back, "Know it" takes it out; the summary; back to Practice; nothing saved', (
+    tester,
+  ) async {
+    await open(tester);
+    await tapText(tester, 'Flash cards');
+    final first = shown();
+    await tapText(tester, 'Show answer');
+    await tapText(tester, 'Again');
+    expect(find.text('0 of 2 known'), findsOneWidget);
+    final second = shown();
+    expect(second, isNot(first));
+    expect(find.text('Correct answer'), findsNothing, reason: 'the next card shows its front');
+    await tapText(tester, 'Show answer');
+    await tapText(tester, 'Know it');
+    expect(find.text('1 of 2 known'), findsOneWidget);
+    expect(shown(), first, reason: 'the card seen again comes back');
+    await tapText(tester, 'Show answer');
+    await tapText(tester, 'Know it');
+    expect(find.text('Deck done'), findsOneWidget);
+    expect(label('Known first time: 1 of 2'), findsOneWidget);
+    expect(label('Seen again: 1'), findsOneWidget);
+    expect(find.textContaining("aren't saved"), findsOneWidget);
+    await tapText(tester, 'Back to Practice');
+    expect(find.byType(PracticeScreen), findsOneWidget);
+    expect(find.byType(FlashcardsScreen), findsNothing);
+    final sessions = await tester.runAsync(() => db.select(db.examSessions).get());
+    expect(sessions, isEmpty, reason: 'self-rated: nothing is saved or sent');
+  });
+
+  testWidgets('once the answer shows, a swipe right is "Know it" and a swipe left is "Again"', (tester) async {
+    await open(tester);
+    await tapText(tester, 'Flash cards');
+    final first = shown();
+    await tapText(tester, 'Show answer');
+    await swipe(tester, -600); // left: again
+    expect(find.text('0 of 2 known'), findsOneWidget);
+    expect(shown(), isNot(first));
+    await tapText(tester, 'Show answer');
+    await swipe(tester, 600); // right: know it
+    expect(find.text('1 of 2 known'), findsOneWidget);
+    expect(shown(), first);
+  });
+
+  testWidgets('leaving asks: "Keep going" stays, "End flash cards" goes back to Practice', (tester) async {
+    await open(tester);
+    await tapText(tester, 'Flash cards');
+    await tester.tap(find.byTooltip('End flash cards'));
+    await tester.pumpAndSettle();
+    expect(find.text('End flash cards?'), findsOneWidget);
+    await tester.tap(find.text('Keep going'));
+    await tester.pumpAndSettle();
+    expect(find.byType(FlashcardsScreen), findsOneWidget);
+    await tester.tap(find.byTooltip('End flash cards'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, 'End flash cards'));
+    await tester.pumpAndSettle();
+    expect(find.byType(FlashcardsScreen), findsNothing);
+    expect(find.byType(PracticeScreen), findsOneWidget);
+  });
+
+  /// The largest Y turn of the card now (0 = flat).
+  double turn(WidgetTester tester) {
+    final turns = [
+      for (final t in tester.widgetList<Transform>(
+        find.descendant(of: find.byType(AnimatedSwitcher), matching: find.byType(Transform)),
+      ))
+        t.transform.entry(0, 0).abs(),
+    ];
+    return turns.isEmpty ? 0 : 1 - turns.reduce(min);
+  }
+
+  testWidgets('the card turns over when flipped', (tester) async {
+    await open(tester);
+    await tapText(tester, 'Flash cards');
+    await tester.tap(find.text('Show answer'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(turn(tester), greaterThan(0.1), reason: 'part way through the flip, the card is turned');
+    await tester.pumpAndSettle();
+    expect(turn(tester), lessThan(1e-6));
+  });
+
+  testWidgets('with Reduce Motion the card shows its answer at once, without turning', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue = _ReducedMotion();
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await open(tester);
+    await tapText(tester, 'Flash cards');
+    await tester.tap(find.text('Show answer'));
+    await tester.pump();
+    expect(find.text('Correct answer'), findsOneWidget);
+    expect(turn(tester), lessThan(1e-6));
+    expect(tester.widget<Dismissible>(find.byType(Dismissible)).movementDuration, Duration.zero);
+  });
+
+  group('scrolling a long card at text scale 2.0', () {
+    double offset(WidgetTester tester) => tester
+        .state<ScrollableState>(
+          find.descendant(of: find.byType(AnimatedSwitcher), matching: find.byType(Scrollable)).first,
+        )
+        .position
+        .pixels;
+
+    Future<void> scrollCard(WidgetTester tester, double dy) async {
+      await tester.drag(
+        find.descendant(of: find.byType(AnimatedSwitcher), matching: find.byType(Scrollable)).first,
+        Offset(0, dy),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('the back opens where the front was; a card back after "Again" starts at the top', (tester) async {
+      tester.view.physicalSize = const Size(360, 690);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await open(tester, textScale: 2);
+      await tapText(tester, 'Flash cards');
+      final first = shown();
+      await scrollCard(tester, -120);
+      final front = offset(tester);
+      expect(front, greaterThan(0));
+      await tester.tap(find.text('Show answer'));
+      await tester.pumpAndSettle();
+      expect(offset(tester), front, reason: 'the flip keeps the place');
+      await scrollCard(tester, -2000); // to the end of the back
+      await tester.tap(find.text('Again'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Show answer'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Know it'));
+      await tester.pumpAndSettle();
+      expect(shown(), first);
+      expect(offset(tester), 0, reason: 'the question is in view again');
+    });
+  });
+
+  testWidgets('the system back asks too', (tester) async {
+    await open(tester);
+    await tapText(tester, 'Flash cards');
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('End flash cards?'), findsOneWidget);
+    expect(find.byType(FlashcardsScreen), findsOneWidget);
+  });
+
+  testWidgets("a wipe of the phone's data closes the deck", (tester) async {
+    await open(tester);
+    await tapText(tester, 'Flash cards');
+    final store = ProviderScope.containerOf(tester.element(find.byType(Scaffold).first)).read(examStoreProvider);
+    await tester.runAsync(store.clear);
+    await tester.pumpAndSettle();
+    expect(find.text("These flash cards aren't open any more."), findsOneWidget);
+    await tapText(tester, 'Back to Practice');
+    expect(find.byType(PracticeScreen), findsOneWidget);
+  });
+
+  testWidgets('a quick tap on "Flash cards" and "Start practice" opens one, not both', (tester) async {
+    await open(tester);
+    final flash = find.text('Flash cards');
+    await reveal(tester, flash);
+    final start = find.text('Start practice');
+    expect(start.hitTestable(), findsOneWidget);
+    await tester.tap(flash);
+    await tester.tap(start);
+    await tester.pumpAndSettle();
+    expect(find.byType(FlashcardsScreen, skipOffstage: false), findsOneWidget);
+    expect(find.byType(DrillScreen, skipOffstage: false), findsNothing);
+  });
+
+  testWidgets('Bangla: words and digits', (tester) async {
+    await open(tester, locale: const Locale('bn'));
+    await tapText(tester, 'ফ্ল্যাশ কার্ড');
+    expect(find.text('২টির মধ্যে ০টি জানা'), findsOneWidget);
+    await tapText(tester, 'উত্তর দেখুন');
+    expect(find.text('জানি'), findsOneWidget);
+    expect(find.text('আবার'), findsOneWidget);
+    await tapText(tester, 'জানি');
+    expect(find.text('২টির মধ্যে ১টি জানা'), findsOneWidget);
+    await tapText(tester, 'উত্তর দেখুন');
+    await tapText(tester, 'জানি');
+    expect(find.text('কার্ড শেষ'), findsOneWidget);
+    expect(label('প্রথমবারেই জানা: ২টির মধ্যে ২টি'), findsOneWidget);
+  });
+
+  group('text scale 2.0 on a 360×690 phone', () {
+    for (final locale in const [Locale('en'), Locale('bn')]) {
+      testWidgets('nothing overflows; both faces can be rated (${locale.languageCode})', (tester) async {
+        tester.view.physicalSize = const Size(360, 690);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final bn = locale.languageCode == 'bn';
+        await open(tester, locale: locale, textScale: 2);
+        await tapText(tester, bn ? 'ফ্ল্যাশ কার্ড' : 'Flash cards');
+        expect(tester.takeException(), isNull);
+        final show = find.text(bn ? 'উত্তর দেখুন' : 'Show answer');
+        expect(show.hitTestable(), findsOneWidget);
+        await tester.tap(show);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(find.text(bn ? 'জানি' : 'Know it').hitTestable(), findsOneWidget);
+        expect(find.text(bn ? 'আবার' : 'Again').hitTestable(), findsOneWidget);
+      });
+    }
+  });
+}
+
+class _ReducedMotion implements AccessibilityFeatures {
+  @override
+  bool get disableAnimations => true;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => false;
+}

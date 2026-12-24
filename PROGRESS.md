@@ -5,8 +5,8 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **P1 full app** (P0 and D complete). The P1 gate was opened by the human on 2026-12-24.
-- Features: 47 / 62 passing (P0 7, D 37/37, P1 3/18). **Phase D complete** (2026-12-24): F072 approved by the
-  human (salman); **P1 gate opened** (approved by abir, 2026-12-24). P1: F050 blocked on Q-23; F051, F052, F053 passing.
+- Features: 48 / 62 passing (P0 7, D 37/37, P1 4/18). **Phase D complete** (2026-12-24): F072 approved by the
+  human (salman); **P1 gate opened** (approved by abir, 2026-12-24). P1: F050 blocked on Q-23; F051-F054 passing.
   F072, agent's part (2026-12-24): F047-F071 each checked on the phone (EN/BN, light/dark, font 2.0). `verify.sh e2e`
   on the emulator (pixel_api36) did not finish: the emulator crashed twice mid-run (exit 132, then 139 with
   `-gpu swiftshader_indirect`; nothing in its log). Not a test failure, but the end-to-end flow is unproven on the
@@ -481,6 +481,10 @@ Earlier (phase D, done):
 - Q-04 (study-room leaderboard timeframes and shape) before F043.
 
 ## Noticed (out of scope for the active feature)
+- F054 (reviewer, 2026-12-24): Practice's start guard refuses, without a message, while a drill or a deck is open
+  (it covers the push transition). Every way off those screens clears or finishes the state today; a future redirect
+  that removes `/practice/drill` or `/practice/flashcards` some other way would leave the three start buttons dead
+  until the next session change.
 - F053 (reviewer, 2026-12-24): `mistakesToFixProvider` and `DrillController.start` both parse every stored attempt's
   bundle (`pastAttempts`) on the UI isolate each time the sync revision, a running mock or the papers change; this
   grows with history. If Practice gets slow for heavy users, cache parsed papers by attempt id or move it to an isolate.
@@ -615,6 +619,10 @@ Earlier (phase D, done):
 
 
 ## BN to review (Bangla drafted by an agent)
+- `apps/mobile/lib/l10n/app_bn.arb` (F054): `flashStart` "ফ্ল্যাশ কার্ড", `flashKnown` "{total}টির মধ্যে {known}টি জানা",
+  `flashShowAnswer` "উত্তর দেখুন", `flashKnowIt` "জানি", `flashAgain` "আবার", `flashSwipeHint`,
+  `flashDoneTitle` "কার্ড শেষ", `flashFirstTime`, `flashSeenAgain`, `flashNotSaved`,
+  `flashEndTitle`, `flashEndBody`, `flashKeepGoing` "চালিয়ে যান", `flashEnd`, `flashGone`.
 - `apps/mobile/lib/l10n/app_bn.arb` (F053): `mistakesTitle` "ভুলগুলো ঠিক করুন", `mistakesIntro`, `mistakesCount`
   "{count}টি প্রশ্ন ঠিক করার বাকি", `mistakesNone`, `mistakesAtATime` "একবারে সর্বোচ্চ {count}টি, পুরোনোগুলো আগে।",
   `mistakesStart` "ভুল প্রশ্নগুলো অনুশীলন করুন" (wording from the content reviewer).
@@ -682,6 +690,19 @@ Earlier (phase D, done):
   `~/.local/bin` (not on PATH) and the docker group is not active (`permission denied` on the socket).
 
 ## Log
+### 2026-12-24 — F054 passing
+- Flash cards (FR-6.3, D-049, Q-29 ASSUMED): "Flash cards" under "Start practice" (same subject and count, drill
+  order). Front: question and options; "Show answer" or a tap turns the card (Y-axis flip, none with Reduce Motion) to
+  the correct option (colour, icon, words) and the explanation; then Know it / Again by button or swipe (right / left).
+  Again → back of the deck. Summary: known first time, seen again, "not saved". Nothing stored or sent. The start
+  guard now also refuses while a drill or deck is open (taps reach Practice during the push transition).
+- Reviewer: FAIL (flip never animated: the card was rebuilt under a new Dismissible; swipe ignored Reduce Motion and
+  left a 300 ms window), FAIL (the scroll key kept a returning card's offset), each fixed with a test, then PASS.
+  Content reviewer: PASS; its notes taken (unused string, wipe closes a deck, BN wording, held/figure tests).
+- Phone (debug build, 2026-12-24): demo DU Unit-A BN → Practice → "Flash cards": 10 cards, maths options and source
+  line; "Show answer" marks the correct option; swipe right → 1 known; swipe left (from mid-screen) → Again; "Know it"
+  → 2 known; close → "End flash cards?" → Practice. A swipe from the screen's right edge is Android's back gesture: the
+  leave dialog, as it should. 0 Flutter errors; demo left; font 1.0, stay-awake off; dump and screenshots deleted.
 ### 2026-12-24 — F053 passing
 - Fix my mistakes (FR-6.2, D-048, Q-28 ASSUMED): a card on Practice with the count of questions whose latest showing
   in any mode was wrong or blank (mock = whole paper, drill = questions asked; held/bonus/keyless never), graded on
