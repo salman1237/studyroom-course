@@ -28,6 +28,7 @@ from app.importer.demo import DemoSets, DemoSetsError
 from app.importer.fetch import Fetcher, FetchError
 from app.importer.models import ImportRun
 from app.importer.paths import content_dir
+from app.importer.plan import plan_demo
 from app.importer.run import RunResult, SetError, SetResult, build_demo_set, run_import, write_bundle_file
 from app.importer.subjects import SubjectMap
 from app.modules.content.models import Question, QuestionSet, QuestionSetRelease
@@ -116,9 +117,8 @@ async def run(
     return await run_import(
         fetcher=FixtureFetcher(catalog, pages),
         catalog=catalog,
-        demo=sets,
         subjects=SubjectMap.load(),
-        sets=sets.select([]),
+        sets=plan_demo(sets, []),
         mode="demo",
         session=session,
         bundles_dir=bundles,
@@ -365,7 +365,7 @@ async def test_an_unexpected_error_stops_the_run_but_completes_its_report(
     db_session: AsyncSession, catalog: Catalog, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     calls = 0
-    real = run_module.build_demo_set
+    real = run_module.build_set
 
     def bug_on_second_set(*args: Any) -> Any:
         nonlocal calls
@@ -374,7 +374,7 @@ async def test_an_unexpected_error_stops_the_run_but_completes_its_report(
             raise TypeError("a bug")
         return real(*args)
 
-    monkeypatch.setattr(run_module, "build_demo_set", bug_on_second_set)
+    monkeypatch.setattr(run_module, "build_set", bug_on_second_set)
     with pytest.raises(TypeError, match="a bug"):
         await run(db_session, catalog)
 
@@ -392,7 +392,7 @@ async def test_an_importer_change_for_a_stored_release_is_refused(
     out = tmp_path / "bundles"
     await run(db_session, catalog, bundles=out)
     before = {p.name: p.read_bytes() for p in out.iterdir()}
-    real = run_module.build_demo_set
+    real = run_module.build_set
 
     def converter_changed(*args: Any) -> BuiltBundle:
         built = real(*args)
@@ -401,7 +401,7 @@ async def test_an_importer_change_for_a_stored_release_is_refused(
         bundle = built.bundle.model_copy(update={"questions": [changed, *built.bundle.questions[1:]]})
         return BuiltBundle(bundle=bundle, report=built.report)  # same source, so the same source_hash
 
-    monkeypatch.setattr(run_module, "build_demo_set", converter_changed)
+    monkeypatch.setattr(run_module, "build_set", converter_changed)
     result = await run(db_session, catalog, bundles=out)
 
     assert [s.outcome for s in result.sets] == ["failed", "failed"]
@@ -533,8 +533,8 @@ def test_dry_run_reports_a_failing_set_with_exit_code_1(catalog: Catalog, demo_f
 @pytest.mark.parametrize(
     ("argv", "message"),
     [
-        (["import", "--dry-run"], "give either --demo or one or more note codes"),
-        (["import", "--demo", "DU_B_2025-26", "--dry-run"], "give either --demo or one or more note codes"),
+        (["import", "--dry-run"], "give one of --demo, --all or note codes"),
+        (["import", "--demo", "DU_B_2025-26", "--dry-run"], "give one of --demo, --all or note codes"),
         (["import", "JU_A_2022-23_S1", "--dry-run"], "not a demo set: JU_A_2022-23_S1"),
     ],
 )

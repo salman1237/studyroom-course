@@ -2,14 +2,18 @@
 
     uv run python -m app.importer catalog [--file PATH]
     uv run python -m app.importer import (--demo | NOTE_CODE ...) [--dry-run | --write-bundles] [--catalog-file PATH]
+    uv run python -m app.importer import --all [--dry-run] [--catalog-file PATH]
+    uv run python -m app.importer sync [--at HH:MM]    # import --all every day (CATALOG_SYNC_AT, UTC)
 
 Exit codes: 0 every set imported (or checked), 1 at least one set failed, 2 the run could not start.
 """
 
 import argparse
 import asyncio
+import re
 import sys
 from collections.abc import Callable
+from datetime import time
 from pathlib import Path
 from typing import TextIO
 
@@ -25,7 +29,9 @@ from app.importer.catalog import Catalog, CatalogError, CatalogNote, fetch_catal
 from app.importer.demo import DemoSets, DemoSetsError
 from app.importer.fetch import Fetcher, FetchError
 from app.importer.paths import bundles_dir
+from app.importer.plan import CourseTitles, CourseTitlesError, plan_all, plan_demo
 from app.importer.run import RunResult, SetResult, run_import
+from app.importer.schedule import run_daily
 from app.importer.subjects import SubjectMap, SubjectMapError
 
 
@@ -66,10 +72,11 @@ def _set_line(item: SetResult) -> str:
     if not item.ok:  # the DB part committed, the bundle file was not written
         return f"{item.note_code:<22} FAILED       {item.release or '-':<14} {item.outcome} in the DB, file not written"
     extra = f"  latex fallbacks {len(item.latex_fallbacks)}, html removed in {len(item.html_removed)} field(s)"
+    place = f"  course {item.course_id}, twin {item.twin_note_code or '-'}" if item.course_id else ""
     file = f"  -> {item.bundle_file}" if item.bundle_file else ""
     return (
         f"{item.note_code:<22} {item.outcome:<12} {item.release or '-':<14} {item.questions:>3} questions "
-        f"({item.held} held, {item.bonus} bonus){extra}{file}"
+        f"({item.held} held, {item.bonus} bonus){extra}{place}{file}"
     )
 
 
@@ -123,16 +130,26 @@ async def _check_database(engine: AsyncEngine) -> None:
 
 async def _import(args: argparse.Namespace, fetcher: Fetcher, settings: Settings) -> RunResult:
     demo = DemoSets.load(Path(args.demo_file) if args.demo_file else None)
-    sets = demo.select(args.note_codes)
+    planned = None if args.all else plan_demo(demo, args.note_codes)
+    titles = CourseTitles.load() if args.all else None  # before any request: a broken file fails fast
     subjects = SubjectMap.load()
     catalog = _load_catalog(args, fetcher)
-    mode = "demo" if args.demo else "sets"
+    mode = "all" if args.all else "demo" if args.demo else "sets"
+    if args.all and not catalog.published() and not catalog.invalid_published:
+        raise CatalogError(
+            "ERROR  catalogue: no PUBLISHED set\n"
+            "WHY    The question bank has published sets; an empty list is far more likely an outage or a format "
+            "change than the truth, and a nightly sync must not report it as success.\n"
+            "FIX    Open the catalogue URL; retry later, or check app/importer/catalog.py against the new format."
+        )
+    if args.all and not args.dry_run:
+        await _probe(settings)  # before fetching every page: a down database should not cost 88 requests
+    sets = plan_all(fetcher, catalog, demo, titles) if planned is None else planned
 
     async def run(session: AsyncSession | None, out: Path | None) -> RunResult:
         return await run_import(
             fetcher=fetcher,
             catalog=catalog,
-            demo=demo,
             subjects=subjects,
             sets=sets,
             mode=mode,
@@ -151,14 +168,31 @@ async def _import(args: argparse.Namespace, fetcher: Fetcher, settings: Settings
         await engine.dispose()
 
 
+async def _probe(settings: Settings) -> None:
+    engine = create_engine(settings)
+    try:
+        await _check_database(engine)
+    finally:
+        await engine.dispose()
+
+
 def _import_command(
     args: argparse.Namespace, stdout: TextIO, stderr: TextIO, fetcher_factory: Callable[[str], Fetcher]
 ) -> int:
-    if args.demo == bool(args.note_codes):
+    if [args.demo, args.all, bool(args.note_codes)].count(True) != 1:
         stderr.write(
-            "ERROR  give either --demo or one or more note codes\n"
-            "WHY    --demo imports every set in content/catalog/demo_sets.json; note codes import some of them.\n"
+            "ERROR  give one of --demo, --all or note codes\n"
+            "WHY    --demo imports every set in content/catalog/demo_sets.json, note codes some of them, --all every "
+            "published set of the catalogue.\n"
             "FIX    uv run python -m app.importer import --demo --dry-run\n"
+        )
+        return 2
+    if args.all and args.write_bundles:
+        stderr.write(
+            "ERROR  --all does not write content/bundles/\n"
+            "WHY    Only demo sets are committed as bundle files (docs/Content_Pipeline.md §9); the app downloads the "
+            "others from course-service.\n"
+            "FIX    uv run python -m app.importer import --all (the DB only), or --demo --write-bundles.\n"
         )
         return 2
     settings = Settings()
@@ -185,6 +219,36 @@ def _import_command(
     return 0 if result.sets_failed == 0 else 1
 
 
+def _sync_time(value: str) -> time:
+    try:
+        if not re.fullmatch(r"[0-9]{2}:[0-9]{2}", value):
+            raise ValueError(value)
+        return time(int(value[:2]), int(value[3:]))
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"{value!r} is not a time as HH:MM (UTC), e.g. 21:00") from None
+
+
+def _sync_command(
+    args: argparse.Namespace, stdout: TextIO, stderr: TextIO, fetcher_factory: Callable[[str], Fetcher]
+) -> int:
+    at = args.at or Settings().catalog_sync_at
+    stdout.write(f"daily catalogue sync at {at.strftime('%H:%M')} UTC (import --all)\n")
+    job_args = argparse.Namespace(
+        all=True, demo=False, note_codes=[], dry_run=False, write_bundles=False,
+        catalog_file=args.catalog_file, demo_file=args.demo_file,
+    )  # fmt: skip
+
+    def job() -> int:
+        try:
+            return _import_command(job_args, stdout, stderr, fetcher_factory)
+        except (CatalogError, FetchError, DemoSetsError, SubjectMapError, CourseTitlesError) as exc:
+            stderr.write(f"{exc}\n")
+            return 2
+
+    run_daily(job, at=at, out=stdout, err=stderr)
+    return 0
+
+
 def main(
     argv: list[str] | None = None,
     *,
@@ -199,17 +263,24 @@ def main(
     imp = commands.add_parser("import", help="import demo sets into the DB (and content/bundles/)")
     imp.add_argument("note_codes", nargs="*", metavar="NOTE_CODE", help="demo sets to import (default: --demo)")
     imp.add_argument("--demo", action="store_true", help="import every set in content/catalog/demo_sets.json")
+    imp.add_argument("--all", action="store_true", help="import every published set of the catalogue (DB only)")
     writes = imp.add_mutually_exclusive_group()
     writes.add_argument("--dry-run", action="store_true", help="fetch, check and build; write nothing")
     writes.add_argument("--write-bundles", action="store_true", help="also write content/bundles/")
     imp.add_argument("--catalog-file", help="read a saved dashboard_data.json instead of fetching it")
     imp.add_argument("--demo-file", help=argparse.SUPPRESS)  # tests: another demo_sets.json
+    sync = commands.add_parser("sync", help="run import --all every day at CATALOG_SYNC_AT (UTC)")
+    sync.add_argument("--at", type=_sync_time, help="HH:MM in UTC (default: CATALOG_SYNC_AT, 21:00)")
+    sync.add_argument("--catalog-file", help=argparse.SUPPRESS)
+    sync.add_argument("--demo-file", help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     try:
         if args.command == "import":
             return _import_command(args, stdout, stderr, fetcher_factory)
+        if args.command == "sync":
+            return _sync_command(args, stdout, stderr, fetcher_factory)
         return _catalog(args, stdout, stderr)
-    except (CatalogError, FetchError, DemoSetsError, SubjectMapError) as exc:
+    except (CatalogError, FetchError, DemoSetsError, SubjectMapError, CourseTitlesError) as exc:
         stderr.write(f"{exc}\n")
         return 2
 

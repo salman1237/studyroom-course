@@ -1,4 +1,7 @@
-"""`import --demo`: fetch, check, build and store each demo set (docs/Content_Pipeline.md §4, FR-10.5, FR-10.6).
+"""`import`: fetch, check, build and store each planned set (docs/Content_Pipeline.md §4, FR-10.5 to FR-10.7).
+
+Which sets, and the course and twin of each, come from plan.py: the demo sets (`--demo`, note codes) or every
+published set (`--all`).
 
 Each set is independent: one that fails (fetch, page checks, bundle, DB constraint) is reported with its ERROR/WHY/FIX
 and rolled back, and the others still import. A dry run fetches and builds everything and writes nothing (no DB, no
@@ -27,12 +30,13 @@ from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.importer.bundle import BuiltBundle, BundleError, build_bundle
-from app.importer.catalog import Catalog, CatalogError
-from app.importer.demo import DemoSet, DemoSets
+from app.importer.catalog import Catalog, CatalogError, CatalogNote
+from app.importer.demo import CourseSpec, DemoSet, DemoSets
 from app.importer.exam_html import ExamParseError, extract_exam_json, fetch_exam_page, parse_exam_html
 from app.importer.fetch import Fetcher, FetchError
 from app.importer.models import ImportRun
-from app.importer.store import StoreError, store_set
+from app.importer.plan import PlannedSet
+from app.importer.store import StoreError, lock_set, store_set, stored_twin
 from app.importer.subjects import SubjectMap, UnknownSubjectError
 
 SET_ERRORS = (CatalogError, FetchError, ExamParseError, BundleError, UnknownSubjectError, StoreError)
@@ -53,6 +57,8 @@ class SetResult:
     latex_fallbacks: list[dict[str, str]] = field(default_factory=list)
     html_removed: list[dict[str, str]] = field(default_factory=list)
     bundle_file: str | None = None
+    course_id: str | None = None
+    twin_note_code: str | None = None
     error: str | None = None
 
     @property
@@ -89,13 +95,19 @@ def build_demo_set(
     fetcher: Fetcher, catalog: Catalog, demo: DemoSets, demo_set: DemoSet, subjects: SubjectMap
 ) -> BuiltBundle:
     """Fetch, check and build one demo set. Raises one of SET_ERRORS or SetError."""
-    code = demo_set.note_code
-    note = catalog.get(code)
-    html = fetch_exam_page(fetcher, note)
-    exam = parse_exam_html(html, note)
-    built = build_bundle(exam, extract_exam_json(html), note, subjects, twin_note_code=demo_set.twin_note_code)
-    bundle = built.bundle
+    note = catalog.get(demo_set.note_code)
     course = demo.course(demo_set.course_id)
+    return build_set(fetch_exam_page(fetcher, note), note, catalog, course, demo_set.twin_note_code, subjects)
+
+
+def build_set(
+    html: str, note: CatalogNote, catalog: Catalog, course: CourseSpec, twin: str | None, subjects: SubjectMap
+) -> BuiltBundle:
+    """Check and build one set from its page. Raises one of SET_ERRORS or SetError."""
+    code = note.note_code
+    exam = parse_exam_html(html, note)
+    built = build_bundle(exam, extract_exam_json(html), note, subjects, twin_note_code=twin)
+    bundle = built.bundle
     expected = (course.university_code, course.unit_code, course.language)
     actual = (note.university_code, bundle.unit.code, bundle.language)
     if expected != actual:
@@ -104,7 +116,6 @@ def build_demo_set(
             "WHY    A set must sit in the course of its own university, unit and language.\n"
             "FIX    Correct course_id for this set in content/catalog/demo_sets.json."
         )
-    twin = demo_set.twin_note_code
     if twin is not None and (twin not in catalog.notes or not catalog.notes[twin].is_published):
         raise SetError(
             f"ERROR  {code}: its twin {twin} is not a valid published set in the catalogue\n"
@@ -165,17 +176,23 @@ def _file_error(code: str, release: str, exc: OSError) -> str:
 
 async def _import_set(
     item: SetResult,
-    demo_set: DemoSet,
+    planned: PlannedSet,
     *,
     fetcher: Fetcher,
     catalog: Catalog,
-    demo: DemoSets,
     subjects: SubjectMap,
     session: AsyncSession | None,
     bundles_dir: Path | None,
 ) -> None:
+    if planned.error is not None or planned.course is None:
+        item.error = planned.error or f"ERROR  {planned.note_code}: no course (a bug in plan.py)"
+        return
+    code = planned.note_code
+    item.course_id, item.twin_note_code = planned.course.id, planned.twin_note_code
     try:
-        built = build_demo_set(fetcher, catalog, demo, demo_set, subjects)
+        note = catalog.get(code)
+        html = planned.html if planned.html is not None else fetch_exam_page(fetcher, note)
+        built = build_set(html, note, catalog, planned.course, planned.twin_note_code, subjects)
     except (*SET_ERRORS, SetError) as exc:
         item.error = str(exc)
         return
@@ -187,27 +204,33 @@ async def _import_set(
     if session is None:
         item.outcome = "checked"
         return
-    note = catalog.get(demo_set.note_code)
     try:
         async with session.begin():
+            if planned.keep_stored_twin:
+                await lock_set(session, code)
+                stored, twin = await stored_twin(session, code, bundle.release)
+                if stored and twin != bundle.twin_note_code:  # a stored release is immutable (D-021)
+                    bundle = bundle.model_copy(update={"twin_note_code": twin})
+                    built = dataclasses.replace(built, bundle=bundle)
+                    item.twin_note_code = twin
             item.outcome = await store_set(
                 session,
                 bundle=bundle,
                 note=note,
                 university=catalog.university_for(note),
-                course=demo.course(demo_set.course_id),
+                course=planned.course,
             )
     except StoreError as exc:
         item.outcome, item.error = "failed", str(exc)
         return
     except DBAPIError as exc:
-        item.outcome, item.error = "failed", _db_error(demo_set.note_code, exc)
+        item.outcome, item.error = "failed", _db_error(code, exc)
         return
     if bundles_dir is not None:
         try:
             item.bundle_file = write_bundle_file(bundles_dir, built).name
         except OSError as exc:
-            item.error = _file_error(demo_set.note_code, bundle.release, exc)
+            item.error = _file_error(code, bundle.release, exc)
 
 
 async def _finish(session: AsyncSession, run_row: ImportRun, result: RunResult) -> None:
@@ -223,9 +246,8 @@ async def run_import(
     *,
     fetcher: Fetcher,
     catalog: Catalog,
-    demo: DemoSets,
     subjects: SubjectMap,
-    sets: list[DemoSet],
+    sets: list[PlannedSet],
     mode: str,
     session: AsyncSession | None,
     bundles_dir: Path | None,
@@ -233,24 +255,23 @@ async def run_import(
     """Import `sets`. `session=None` is a dry run (writes nothing); `bundles_dir` set means --write-bundles."""
     result = RunResult(mode=mode, dry_run=session is None, write_bundles=bundles_dir is not None, sets=[])
     if session is None:
-        for demo_set in sets:
-            item = SetResult(note_code=demo_set.note_code, outcome="failed")
+        for planned in sets:
+            item = SetResult(note_code=planned.note_code, outcome="failed")
             result.sets.append(item)
             await _import_set(
-                item, demo_set, fetcher=fetcher, catalog=catalog, demo=demo, subjects=subjects, session=None,
-                bundles_dir=None,
-            )  # fmt: skip
+                item, planned, fetcher=fetcher, catalog=catalog, subjects=subjects, session=None, bundles_dir=None
+            )
         return result
 
     async with session.begin():
         run_row = ImportRun(mode=mode)
         session.add(run_row)
     try:
-        for demo_set in sets:
-            item = SetResult(note_code=demo_set.note_code, outcome="failed")
+        for planned in sets:
+            item = SetResult(note_code=planned.note_code, outcome="failed")
             result.sets.append(item)
             await _import_set(
-                item, demo_set, fetcher=fetcher, catalog=catalog, demo=demo, subjects=subjects, session=session,
+                item, planned, fetcher=fetcher, catalog=catalog, subjects=subjects, session=session,
                 bundles_dir=bundles_dir,
             )  # fmt: skip
     except BaseException as exc:

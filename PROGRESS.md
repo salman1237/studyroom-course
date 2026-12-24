@@ -5,8 +5,8 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **P1 full app** (P0 and D complete). The P1 gate was opened by the human on 2026-12-24.
-- Features: 44 / 62 passing (P0 7, D 37/37, P1 0/18). **Phase D complete** (2026-12-24): F072 approved by the human
-  (salman); **P1 gate opened** by the human (approved by abir, 2026-12-24). Building P1: F050 blocked on Q-23; next F051.
+- Features: 45 / 62 passing (P0 7, D 37/37, P1 1/18). **Phase D complete** (2026-12-24): F072 approved by the
+  human (salman); **P1 gate opened** (approved by abir, 2026-12-24). P1: F050 blocked on Q-23; F051 passing.
   F072, agent's part (2026-12-24): F047-F071 each checked on the phone (EN/BN, light/dark, font 2.0). `verify.sh e2e`
   on the emulator (pixel_api36) did not finish: the emulator crashed twice mid-run (exit 132, then 139 with
   `-gpu swiftshader_indirect`; nothing in its log). Not a test failure, but the end-to-end flow is unproven on the
@@ -22,6 +22,10 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
+P1 (gate open 2026-12-24). F050 blocked (Q-23). F051 passing (D-046). Next: `feature.py next` (F052 corrections
+depends on F051; F053, F054, F059, F060, F062, F063 have no open question; block F055 Q-02, F056 Q-08, F057 Q-09,
+F058 Q-03, F061 Q-07, F064 Q-05). Mobile features: check on the phone.
+Earlier (phase D, done):
 0. Redesign (D-045), approved by the human on 2026-12-24 on the design canvas
    https://claude.ai/artifact/R9qZKu2BQcJdPoZx3ZKoFL (no side drawer; a floating bottom bar; Hind Siliguri for Bangla).
    Order: F047 design system + bar → F048 launch/sign in/target → F049 home/papers/start sheet → F068 exam + answer
@@ -477,6 +481,18 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 - Q-04 (study-room leaderboard timeframes and shape) before F043.
 
 ## Noticed (out of scope for the active feature)
+- (F051, content reviewer) DU_A_2026-27_BN is imported with a 90-minute duration; every other DU Unit-A year
+  (2019-20 to 2025-26) is 45 minutes. The page itself says `duration_min: 90`, so it comes from the source; worth asking
+  the question bank team (it now sits in the demo course DU-A-bn). DU_A_2025-26's 89 questions also come from the source.
+- (F051, live dry run 2026-12-24) `import --all --dry-run` against the real catalogue: 52 of 88 published sets pass;
+  36 are refused by the existing page/cleaner checks (correctly: nothing partial is imported). By reason:
+  8 pages lack `held` and `release_version` (older page format: DU_A_2023-24_EN, DU_A_2021-22, DU_A_2020-21_EN,
+  DU_A_2018-19, DU_A_2017-18, DU_A_2016-17, DU_A_2015-16, …); 14 have options other than A-D or answers outside A-D
+  (5-option papers: DU_C_2016-17, DU_C_2015-16, DU_IBA_2015-16 to 2019-20, JU_A_2017-18_S2, JU_D_2021-22_S5, …);
+  10 have `<small>` in a stem (the cleaner would lose it: DU_A_20xx_BN, JU_A_2021-22_S4, JU_D_2016-17_S1, …);
+  4 have MathML the converter doesn't handle (`mfenced open`, `mspace linebreak`, `mmultiscripts`: DU_A_2022-23,
+  DU_A_2020-21, DU_A_2019-20_EN, JU_A_2017-18_S1). Each needs the question bank team (pages) or an importer change
+  with a fixture (cleaner/converter); 5-option papers also need a product decision (the exam engine is A-D only).
 - (F069 phone) In the demo's DU Unit-A English paper, question 3 (multiplying the binary numbers 1110.11 and 101.10)
   is tagged Physics; it reads like ICT. The tag comes from the question bank through the importer, so it can only be
   fixed there (docs/Content_Pipeline.md). Worth a look by whoever checks the content.
@@ -588,6 +604,8 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 
 ## BN to review (Bangla drafted by an agent)
+- `content/catalog/course_titles.json` (F051, Q-24): titles of courses for new targets, bn
+  `"{university_bn}, {unit} ইউনিট ({language} ভার্সন)"` with `বাংলা` / `ইংরেজি` (EN `"JU Unit-A, Bangla version"`).
 - `apps/mobile/lib/l10n/app_bn.arb` (F071): `settingsLicences` "ওপেন-সোর্স লাইসেন্স" (EN "Open-source licences").
 - `apps/mobile/lib/l10n/app_bn.arb` (F049): Course home greetings `homeGreetingMorning` "শুভ সকাল",
   `homeGreetingAfternoon` "শুভ অপরাহ্ন" (or "শুভ বিকেল"?), `homeGreetingEvening` "শুভ সন্ধ্যা", and `homeYourTarget`
@@ -647,6 +665,16 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   `~/.local/bin` (not on PATH) and the docker group is not active (`permission denied` on the socket).
 
 ## Log
+### 2026-12-24 — F051 passing
+- `import --all` (every PUBLISHED set; course `<university>-<unit>-<language>`, demo courses kept; twins from the
+  catalogue `edition_version`) and `sync` (daily at `CATALOG_SYNC_AT`, 21:00 UTC; compose service `catalog-sync`,
+  profile `sync`, off by default). D-046; Q-24 ASSUMED (titles in `content/catalog/course_titles.json`), Q-25 OPEN.
+- Live: 52 of 88 sets import (36 refused by existing checks, see "Noticed"); the local dev DB now holds them in
+  9 courses (6 new: DU-C/D/FA-bn, JU-A/D/H-bn). A re-run is all `unchanged`. 4 local test releases with wrong twins
+  (my own runs, no attempts) were deleted and re-imported.
+- Reviewers: exam-content PASS on content (FAIL on review_diff, fixed; twins rebuilt from the catalogue); code FAIL
+  (invalid PUBLISHED entries skipped silently, fixed with 10 more items), then PASS. 38 tests in test_import_all.py,
+  key rules mutation-checked.
 ### 2026-12-24 — F042 passing
 Progress screen (D-040) from stored attempts, as course-service counts. Reviews PASS; phone checked EN 1.0 / BN 2.0
 and restored right after the 2.0 check.

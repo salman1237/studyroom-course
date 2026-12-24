@@ -877,3 +877,32 @@ proposal on the design canvas (https://claude.ai/artifact/R9qZKu2BQcJdPoZx3ZKoFL
     picker's error state uses the pill button, like the other error states.
   - Not changed, for the human: `AppDurations.fill` is 600 ms (set in F047, used by the ring and the bars), longer than
     Rules E6's 300 ms. It runs once, never on an answer, and is skipped under Reduce Motion; say if it should be 300 ms.
+
+**D-046 (2026-12-24) `import --all` and a daily catalogue sync (F051, FR-2.4, FR-10.7).**
+  - `import --all` imports every PUBLISHED set. Pages are fetched and checked first (the page's `language_primary` must
+    agree with the catalogue's `edition_version`), then each set is built and stored on its own, as with `--demo`; one
+    failing set never stops the others. A PUBLISHED entry the catalogue parser rejects is reported as FAILED (a nightly
+    job must not lose a set silently); a catalogue with no PUBLISHED set stops the run (exit 2: likely an outage); a
+    derived course id the app can't open (`[A-Za-z0-9_-]+`) fails that set.
+  - Course per set: a demo set keeps its `demo_sets.json` course; any other set goes to
+    `<university>-<unit>-<language>`. That id is the scheme the demo courses already use, so new DU Unit-A Bangla years
+    join `DU-A-bn` (keeping its demo title and flag) instead of making a second course. A new target becomes a course
+    titled from `content/catalog/course_titles.json` (Q-24, ASSUMED; Rule C1 keeps the Bangla wording out of code).
+    `CourseSpec.is_demo` replaces the importer's hard-coded `is_demo = True`.
+  - Twins: derived only when a paper has exactly one Bangla and one English set (same university, unit, year, set
+    label), by the catalogue's `edition_version`, from the catalogue alone: links are stable and run both ways whichever
+    sets import, and a twin that failed to import is not served, so the API reports none (D-024). (A first version
+    grouped the pages that parsed; it linked sets to twins whose bundle then failed and missed twins that failed the
+    page checks, frozen per release. Found by the content reviewer and the first real run.) A set whose page language
+    disagrees with its `edition_version` is refused. A release keeps the twin it was first stored with: otherwise a twin
+    published later would make the stored release "built differently" (refused by D-021) every night. Demo sets keep
+    D-021's strict rule (a changed twin in `demo_sets.json` is refused). The stored twin is read in `store.py` after the
+    set's advisory lock (`lock_set`, `stored_twin`), so all importer DB access stays in store.py.
+  - `--all` never writes `content/bundles/` (Content_Pipeline §9: only demo bundles are committed).
+  - The schedule is a `sync` command (a loop that wakes at least hourly and runs `import --all` at `CATALOG_SYNC_AT`,
+    UTC), not cron: it needs nothing on the host, runs the same in compose and on a server, and a failed run never ends
+    the schedule. Locally it is the compose service `catalog-sync` under profile `sync` (off by default), which mounts
+    the checkout read-only because the importer reads `content/` (the course-service image ships only `app/`). So it
+    also reads the checkout's `.env` files, like the importer on the host; compose sets the variables it relies on.
+    `init: true` lets `docker stop` end it at once.
+  - Out of scope: withdrawn sets stay as stored (Q-25, OPEN); re-grading after a new release is F052.

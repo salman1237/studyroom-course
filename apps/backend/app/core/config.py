@@ -1,14 +1,17 @@
 """Settings from the environment (names: docs/Technical_Requirements.md §4)."""
 
+from datetime import time
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import model_validator
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _BACKEND_DIR = Path(__file__).resolve().parents[2]
-_REPO_ROOT = _BACKEND_DIR.parent.parent  # in the container (/srv) this is `/`, which has no dotenv file
+# In the course-service container (/srv) this is `/`, which has no dotenv file. The catalog-sync container (compose,
+# F051) runs from the mounted checkout (/repo), so it reads the checkout's .env files; compose overrides the importer's.
+_REPO_ROOT = _BACKEND_DIR.parent.parent
 LOCAL_DATABASE_URL = "postgresql+asyncpg://course:course@localhost:5433/course"
 
 
@@ -27,9 +30,18 @@ class Settings(BaseSettings):
     c365_me_cache_seconds: int = 60
     c365_timeout_seconds: float = 10.0
     publications_base: str = "https://publications.campus365.pro"
+    # The daily catalogue sync (importer `sync`, FR-10.7): UTC, HH:MM. 21:00 UTC is 03:00 in Dhaka.
+    catalog_sync_at: time = time(21, 0)
     # Listed in Technical_Requirements §4; empty for the mobile-only demo. No CORS middleware until a feature needs it.
     cors_origins: str = ""
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+
+    @field_validator("catalog_sync_at")
+    @classmethod
+    def _whole_minute_in_utc(cls, value: time) -> time:
+        if value.tzinfo is not None or value.second or value.microsecond:
+            raise ValueError("CATALOG_SYNC_AT is a UTC time of day as HH:MM, e.g. 21:00")
+        return value
 
     @model_validator(mode="after")
     def _deployed_envs_need_real_values(self) -> "Settings":

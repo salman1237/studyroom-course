@@ -55,6 +55,7 @@ Names only; values live in `.env` (not committed). Defaults in `.env.example` ar
 | `C365_ME_CACHE_SECONDS` | `60` | TTL for token validation cache |
 | `C365_TIMEOUT_SECONDS` | `10` | outbound HTTP timeout |
 | `PUBLICATIONS_BASE` | `https://publications.campus365.pro` | question bank base URL (importer only) |
+| `CATALOG_SYNC_AT` | `21:00` | UTC time of day (HH:MM) of the importer's daily `sync` (`import --all`); 21:00 UTC = 03:00 in Dhaka |
 | `CORS_ORIGINS` | `` | empty for mobile-only |
 | `LOG_LEVEL` | `INFO` | |
 

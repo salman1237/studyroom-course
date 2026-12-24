@@ -1,0 +1,11 @@
+{
+  "$note": "Titles of courses that import --all creates for targets not in demo_sets.json (Q-24, D-046). Placeholders: {university} (code, e.g. JU), {university_bn} (the Bangla name from the set page), {unit} (e.g. A), {language} (the language's name below, in the title's language). Existing courses follow on the next import.",
+  "title": {
+    "en": "{university} Unit-{unit}, {language} version",
+    "bn": "{university_bn}, {unit} ইউনিট ({language} ভার্সন)"
+  },
+  "language": {
+    "bn": {"en": "Bangla", "bn": "বাংলা"},
+    "en": {"en": "English", "bn": "ইংরেজি"}
+  }
+}

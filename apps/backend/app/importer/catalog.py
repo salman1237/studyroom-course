@@ -136,11 +136,13 @@ class Catalog:
         universities: dict[str, University],
         invalid: dict[str, str],
         generated_at_utc: str | None,
+        invalid_published: frozenset[str] = frozenset(),
     ) -> None:
         self.notes = notes
         self.universities = universities
         self.invalid = invalid
         self.generated_at_utc = generated_at_utc
+        self.invalid_published = invalid_published  # invalid entries whose raw status is PUBLISHED (import --all)
 
     @classmethod
     def from_data(cls, data: object) -> Self:
@@ -172,6 +174,7 @@ class Catalog:
 
         notes: dict[str, CatalogNote] = {}
         invalid: dict[str, str] = {}
+        invalid_published: set[str] = set()
         seen: set[str] = set()
         for index, raw in enumerate(raw_notes):
             code = raw.get("note_code") if isinstance(raw, dict) else None
@@ -182,6 +185,8 @@ class Catalog:
                     "Ask the question bank team which entry is current; the importer never picks one itself.",
                 )
             seen.add(key)
+            if isinstance(raw, dict) and raw.get("status") == PUBLISHED:
+                invalid_published.add(key)  # dropped again below if the note turns out valid
             try:
                 note = CatalogNote.model_validate(raw)
             except ValidationError as exc:
@@ -196,9 +201,16 @@ class Catalog:
                 invalid[key] = f"university_code: {note.university_code!r} is not in universities[]"
                 continue
             notes[key] = note
+            invalid_published.discard(key)
 
         generated = data.get("generated_at_utc")
-        return cls(notes, universities, invalid, generated if isinstance(generated, str) else None)
+        return cls(
+            notes,
+            universities,
+            invalid,
+            generated if isinstance(generated, str) else None,
+            frozenset(invalid_published),
+        )
 
     @classmethod
     def load(cls, path: Path) -> Self:

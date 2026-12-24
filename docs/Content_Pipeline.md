@@ -98,22 +98,47 @@ uv run python -m app.importer catalog                 # print published sets (co
                                                       #   questions, bonus, QA score, updated); --file PATH reads
                                                       #   a saved dashboard_data.json instead of fetching it
 uv run python -m app.importer import --demo           # import sets in content/catalog/demo_sets.json
-uv run python -m app.importer import DU_A_2025-26     # import some of them (phase D: demo sets only)
-uv run python -m app.importer import --all            # P1
+uv run python -m app.importer import DU_A_2025-26     # import some of them (demo sets only)
+uv run python -m app.importer import --all            # every PUBLISHED set (F051); DB only, never --write-bundles
+uv run python -m app.importer sync [--at HH:MM]       # import --all every day at CATALOG_SYNC_AT (UTC, default 21:00)
   options: --dry-run (fetch, check, build; no DB, no files)  --write-bundles (also write content/bundles/)
            --catalog-file PATH (a saved dashboard_data.json; set pages are still fetched)
 ```
-Per set it prints the outcome (`imported`, `new_release`, `unchanged`, `made_current`; `checked` in a dry run;
-`FAILED` with ERROR/WHY/FIX on stderr), the release, counts, and every maths fallback and HTML removal. Exit code 0 when
-every set passed, 1 when any set failed (the others are still imported; a set whose DB part committed but whose bundle
-file could not be written counts as failed), 2 when the run could not start (bad arguments, `demo_sets.json`,
-catalogue, or the database probe). An unexpected error (a bug) stops the run with a traceback; its `import_run`
-row is still completed with `aborted`. Each real run stores an `import_run` row: `report` = `{dry_run,
-write_bundles, aborted, sets: [{note_code, outcome, release, questions, held, bonus, latex_fallbacks, html_removed,
-bundle_file, error}]}`. `demo_sets.json` gives each set its course (checked against the set's university, unit and
-language) and its twin (must be a published catalogue set; it need not be a demo set). Changing a twin, or changing
-the importer, for a release that is already imported is refused: a release is immutable (D-021). Before importing,
-the CLI checks that the database is reachable and migrated to the latest revision (exit 2 otherwise).
+
+**`--all` (F051, FR-2.4, FR-10.7, D-046).** Every PUBLISHED set of the catalogue: valid sets in catalogue order, then
+PUBLISHED entries the catalogue parser rejects (by note code). Each page is fetched and checked first, and its page
+language must agree with the catalogue's `edition_version`; a set that fails is reported and the others go on. Each set
+lands in a course: a demo set in its `demo_sets.json` course; any other set in course `<university>-<unit>-<language>`
+(`JU-A-bn`). A course listed in `demo_sets.json` keeps its title and demo flag; a new target becomes a new course
+(`is_demo` false) titled from `content/catalog/course_titles.json` (Q-24), and appears in `GET /api/v1/courses` once it
+has a set. Twins: from `demo_sets.json` for a demo set; otherwise exactly one Bangla and one English PUBLISHED set (by
+`edition_version`, from the catalogue alone, so a link is stable and runs both ways; a twin that failed to import is not
+served and the API reports none, D-024) of the same university, unit, academic year and set label are each other's twin.
+A release that is already stored keeps the twin it was stored with (an English version published later doesn't make its
+Bangla twin fail every night; the Bangla release links to it from its next release). A PUBLISHED entry the catalogue
+parser rejects is listed as FAILED (not skipped), a course id the app can't open fails that set, and a catalogue with no
+PUBLISHED set stops the run (exit 2). `--all` refuses `--write-bundles` (§9: only demo bundles are committed) and,
+unless `--dry-run`, checks the database before fetching any page. The `import_run.mode` is `all`. A dry run can't see
+stored releases, so it may print a twin that the real run replaces with the stored one.
+
+**Daily sync.** `sync` runs `import --all` every day at `CATALOG_SYNC_AT`, waking at least hourly to re-read the clock;
+a failed run is reported and the schedule goes on (the next run retries every set). Locally it runs as the compose
+service `catalog-sync` (profile `sync`, off by default):
+`docker compose -f infra/docker-compose.yml --profile sync up -d --build catalog-sync`.
+A withdrawn set (no longer PUBLISHED) is left as stored (Q-25). Re-grading attempts after a new release is F052 (FR-16).
+
+Per set it prints the outcome (`imported`, `new_release`, `unchanged`, `made_current`; `checked` in a dry run; `FAILED`
+with ERROR/WHY/FIX on stderr), the release, counts, and every maths fallback and HTML removal. Exit code 0 when every
+set passed, 1 when any set failed (the others are still imported; a set whose DB part committed but whose bundle file
+could not be written counts as failed), 2 when the run could not start (bad arguments, `demo_sets.json`, catalogue, or
+the database probe). An unexpected error (a bug) stops the run with a traceback; its `import_run` row is still completed
+with `aborted`. Each real run stores an `import_run` row: `report` = `{dry_run, write_bundles, aborted, sets:
+[{note_code, outcome, release, questions, held, bonus, latex_fallbacks, html_removed, bundle_file, course_id,
+twin_note_code, error}]}` (each printed line also names the course and the twin). `demo_sets.json` gives each set its
+course (checked against the set's university, unit and language) and its twin (must be a published catalogue set; it
+need not be a demo set). Changing a twin, or changing the importer, for a release that is already imported is refused: a
+release is immutable (D-021). Before importing, the CLI checks that the database is reachable and migrated to the latest
+revision (exit 2 otherwise).
 Steps per set:
 1. Fetch the catalogue entry; skip unless `status == "PUBLISHED"`.
 2. Fetch `offline_html_url`. **It is a relative path** (e.g. `files/publications/University_of_Dhaka/...html`):

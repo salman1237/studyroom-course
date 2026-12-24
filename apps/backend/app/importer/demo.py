@@ -26,12 +26,19 @@ class Title(_Strict):
     bn: str = Field(min_length=1)
 
 
-class DemoCourse(_Strict):
+class CourseSpec(_Strict):
+    """A course row as the importer writes it: from demo_sets.json, or derived from a set's target (`import --all`)."""
+
     id: str = Field(min_length=1)
     university_code: str = Field(min_length=1)
     unit_code: str = Field(min_length=1)
     language: Literal["bn", "en"]
     title: Title
+    is_demo: bool
+
+
+class DemoCourse(CourseSpec):
+    is_demo: Literal[True] = True
 
 
 class DemoSet(_Strict):
@@ -73,9 +80,9 @@ class DemoSets(BaseModel):
         if missing:
             raise DemoSetsError(
                 f"ERROR  not a demo set: {', '.join(missing)}\n"
-                "WHY    In phase D a set's course comes from content/catalog/demo_sets.json (importing every "
-                "published set is P1, FR-10.7).\n"
-                "FIX    Check the note code, or add the set and its course to content/catalog/demo_sets.json."
+                "WHY    Note codes name demo sets: their course comes from content/catalog/demo_sets.json.\n"
+                "FIX    Check the note code, add the set to content/catalog/demo_sets.json, or import every published "
+                "set with --all."
             )
         return [known[code] for code in dict.fromkeys(note_codes)]
 

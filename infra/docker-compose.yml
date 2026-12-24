@@ -44,5 +44,29 @@ services:
       start_period: 30s
       start_interval: 1s
 
+  # F051: the daily catalogue sync, `import --all` at CATALOG_SYNC_AT (UTC). Off by default; start it with
+  #   docker compose -f infra/docker-compose.yml --profile sync up -d --build catalog-sync
+  # The importer reads content/ from a repo checkout (app/importer/paths.py), so the checkout is mounted read-only and
+  # the image only lends its Python and packages. It writes to the database only, never to content/bundles/.
+  # Settings also read the checkout's .env files (as on the host); the variables below override them.
+  catalog-sync:
+    profiles: ["sync"]
+    build: ../apps/backend
+    working_dir: /repo/apps/backend
+    command: ["python", "-m", "app.importer", "sync"]
+    init: true  # python as PID 1 ignores SIGTERM; with an init, `docker stop` ends it at once
+    environment:
+      APP_ENV: local
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-course}:${POSTGRES_PASSWORD:-course}@postgres:5432/${POSTGRES_DB:-course}
+      PUBLICATIONS_BASE: ${PUBLICATIONS_BASE:-https://publications.campus365.pro}
+      CATALOG_SYNC_AT: ${CATALOG_SYNC_AT:-21:00}
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - ..:/repo:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
 volumes:
   pgdata:
