@@ -13,8 +13,8 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 0. 2026-12-24, asked by the human: redesign every screen of the app before P1, in the Campus365 web's look (analysed
    on campus365.app and its Study Room: Plus Jakarta Sans 800 headlines, indigo #4F46E5 → violet #7C3AED → fuchsia
    #D946EF gradient, cool grey ground, white 16-24 px cards, pill controls, 150 ms taps). Proposal (private design
-   canvas, 11 artboards: design language, sign in, Course home, side drawer, papers in Bangla, exam, result, review,
-   progress, leaderboard, settings): https://claude.ai/artifact/R9qZKu2BQcJdPoZx3ZKoFL. Waits for the human's
+   canvas, 11 artboards: design language, sign in, Course home, bottom navigation, papers in Bangla, exam, result,
+   review, progress, leaderboard, settings; 2026-12-24 the human chose no side drawer, a stylish floating bottom bar): https://claude.ai/artifact/R9qZKu2BQcJdPoZx3ZKoFL. Waits for the human's
    approval. Then the redesign needs feature entries (WIP = 1; feature_list.json only through scripts/feature.py).
 1. Phase D complete. F046 passing: the human walked through docs/Demo_Script.md on the phone (all fine, no issues)
    and approved it on 2026-12-24. Next (human): the client demo per docs/Demo_Script.md; if approved, the human opens
