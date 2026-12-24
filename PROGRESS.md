@@ -9,7 +9,9 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
-0. F046 active, `manual:`: only the human can approve it, after walking through docs/Demo_Script.md.
+0. F046 active, `manual:`. 2026-12-24: the human walked through docs/Demo_Script.md on the phone and reports that
+   everything went fine (no issues found). Waiting only for the human's own approval of F046 (agents can't approve),
+   then the client demo and the P1 gate.
    Prepared by the agent on 2026-12-24:
    - Cold start (NFR-P3), release build 1.0.0 on TMRV07P5G / Android 16, `am start -W` after `am force-stop`, 6 runs:
      TotalTime 313, 245, 252, 245, 230, 233 ms (median ~245 ms) to the first frame, which is the sign-in screen (the
