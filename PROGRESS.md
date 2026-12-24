@@ -634,7 +634,10 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   human's computer and reached through an SSH tunnel to its adb server: `export ANDROID_ADB_SERVER_PORT=5038`
   before `adb`/`flutter`. Tunnel closed → port 5038 doesn't answer → ask the human to reopen it.
   `flutter test integration_test` on the phone can't run through this tunnel either: its VM-service `adb forward`
-  opens on the human's computer (2026-12-24). The local emulator (pixel_api36) crashed twice mid-run the same day.
+  opens on the human's computer (2026-12-24). The local emulator (pixel_api36) crashed twice mid-run the same day,
+  and twice more later (exit 132, also with `-gpu guest -memory 4096`). It boots, survives `adb uninstall` and runs
+  the normal debug app, but dies within seconds of any `flutter test integration_test` file starting (even one with
+  no stack). Same emulator 37.3.10 and boot as the 04:08 pass (F045); cause unknown, logs and crash store empty.
   Port 8100 (course-service) is not carried (2026-12-24: `adb reverse` + phone `curl` → empty reply, nothing reaches
   the build machine), so a signed-in student stops at "Choose your target" on the phone. Needs `-L 8100:localhost:8100`
   in the human's tunnel (and nothing else on 8100 on their computer).
