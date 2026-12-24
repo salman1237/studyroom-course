@@ -473,6 +473,8 @@ Earlier (phase D, done):
 - P1 features waiting on an OPEN question (blocked 2026-12-24, nothing built): F055 XP sync (**Q-02**: no endpoint lets
   an external service award Campus365 XP), F056 doubts (**Q-08**), F057 CampusMate (**Q-09**), F058 access and pricing
   (**Q-03**), F061 question reports (**Q-07**), F064 social sign-in (**Q-05**). Each needs the human's / client's answer.
+- F059 daily reminder + streak on **Q-30** (Rule G6: a notification package needs the human's yes; streak definition),
+  F062 crash reporting/analytics on **Q-31** (provider, key, events, consent). Blocked 2026-12-24, nothing built.
 - F050 (ranked mock) on **Q-23** (2026-12-24): which papers are ranked, and how their key is kept from students
   who can already download every full bundle (and the demo APK ships four). Nothing built; F065 (load test) waits on F050.
   (F030 was unblocked on 2026-12-23 after a real sign-in on the phone.)
