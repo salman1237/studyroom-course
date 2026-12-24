@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:studyroom_course/app/nav_bar.dart';
 import 'package:studyroom_course/app/router.dart';
 import 'package:studyroom_course/app/routes.dart';
 import 'package:studyroom_course/core/api/course_api.dart';
@@ -23,6 +24,7 @@ Future<void> tapText(WidgetTester tester, String text) async {
     await tester.dragUntilVisible(find.text(text), find.byType(Scrollable).last, const Offset(0, -100));
   }
   await tester.ensureVisible(find.text(text));
+  await tester.pump(); // let the scroll lay out before tapping
   await tester.tap(find.text(text));
   await tester.pumpAndSettle();
 }
@@ -51,7 +53,7 @@ void main() {
       expect(find.byType(TargetScreen), findsOneWidget);
       expect(appBar('Choose your target'), findsOneWidget);
       expect(find.text('Which university are you preparing for?'), findsOneWidget);
-      expect(find.byType(NavigationBar), findsNothing);
+      expect(find.byType(AppNavBar), findsNothing);
     });
 
     testWidgets('DU → Unit A → English version: saved, then Course home', (tester) async {
@@ -69,7 +71,7 @@ void main() {
       await tapText(tester, 'English version');
       expect(target.courseId, 'DU-A-en');
       expect(appBar('Course home'), findsOneWidget);
-      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.byType(AppNavBar), findsOneWidget);
     });
 
     testWidgets('a unit with one version is chosen directly', (tester) async {

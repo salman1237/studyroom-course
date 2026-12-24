@@ -3,6 +3,7 @@
 // Since F030 the app opens signed in through a fake stored token (test/helpers/app_harness.dart).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:studyroom_course/app/nav_bar.dart';
 import 'package:studyroom_course/app/shell.dart';
 import 'package:studyroom_course/app/theme/tokens.dart';
 
@@ -18,7 +19,7 @@ Future<void> pumpWithDeviceLocales(WidgetTester tester, List<Locale> deviceLocal
   await pumpApp(tester, locale: null);
 }
 
-Finder navLabel(String label) => find.descendant(of: find.byType(NavigationBar), matching: find.text(label));
+Finder navLabel(String label) => find.descendant(of: find.byType(AppNavBar), matching: find.text(label));
 
 void main() {
   testWidgets('starts on course home with the four tabs in English', (tester) async {
@@ -80,7 +81,7 @@ void main() {
       tester.platformDispatcher.platformBrightnessTestValue = brightness;
       addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
       await pumpApp(tester);
-      final theme = Theme.of(tester.element(find.byType(NavigationBar)));
+      final theme = Theme.of(tester.element(find.byType(AppNavBar)));
       expect(theme.brightness, brightness);
       expect(theme.extension<AnswerColors>(), colors);
     });
@@ -110,7 +111,9 @@ void main() {
 
   testWidgets('tab targets are at least 48 dp', (tester) async {
     await pumpApp(tester);
-    for (final element in find.byType(NavigationDestination).evaluate()) {
+    final tabs = find.descendant(of: find.byType(AppNavBar), matching: find.byType(InkWell));
+    expect(tabs, findsNWidgets(4));
+    for (final element in tabs.evaluate()) {
       final size = tester.getSize(find.byWidget(element.widget));
       expect(size.height, greaterThanOrEqualTo(AppSizes.minTapTarget));
       expect(size.width, greaterThanOrEqualTo(AppSizes.minTapTarget));
@@ -123,7 +126,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await pumpApp(tester, locale: locale, textScale: 2);
-      final context = tester.element(find.byType(NavigationBar));
+      final context = tester.element(find.byType(AppNavBar));
       expect(MediaQuery.textScalerOf(context).scale(10), 20);
       for (final label in locale.languageCode == 'bn' ? _bn : _en) {
         await tester.tap(navLabel(label));

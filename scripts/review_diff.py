@@ -139,6 +139,9 @@ def review(files: dict[str, dict[str, list[tuple[int, str]]]], deleted: list[str
     for path, d in files.items():
         if path.startswith(("packages/campus365-openapi/", "content/fixtures/", "packages/api-contract/")):
             continue  # recorded external inputs / generated contract: checked by their own tools
+        # A bundled font's licence, verbatim: the OFL requires its copyright line (with the foundry's contact
+        # address) to ship unchanged (D-045). Only the e-mail check is skipped there; every other rule still runs.
+        is_font_licence = bool(re.match(r"apps/mobile/assets/fonts/OFL-[^/]+\.txt$", path))
         is_test = bool(TEST_PATH.search(path))
         is_py = path.endswith(".py") and path.startswith("apps/backend/app/")
         is_dart = path.endswith(".dart") and path.startswith("apps/mobile/lib/")
@@ -177,6 +180,8 @@ def review(files: dict[str, dict[str, list[tuple[int, str]]]], deleted: list[str
                 add(Finding("ERROR", path, ln, "possible secret, token or password", "Rule B1: no secrets in git.",
                             "Remove it, load it from env/secure storage, and tell the human to rotate it if it was real."))
             for m in re.finditer(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", s):
+                if is_font_licence:
+                    break
                 if ASSET_SCALE.search(m.group(0)) or BUNDLE_NAME.search(m.group(0)):
                     continue
                 if not SAFE_EMAIL.search(m.group(0)) and "noreply@anthropic.com" not in m.group(0):

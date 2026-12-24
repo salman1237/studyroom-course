@@ -2,8 +2,9 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/l10n/l10n.dart';
+import 'nav_bar.dart';
 
-/// Bottom navigation: Home · Papers · Practice · Progress. Each tab keeps its own navigation stack.
+/// Bottom navigation (the floating [AppNavBar], D-045): Home · Papers · Practice · Progress. Each tab keeps its own navigation stack.
 /// System back on another tab's root returns to Home first; back on Home leaves the app (Android convention).
 class AppShell extends StatelessWidget {
   const AppShell({required this.navigationShell, super.key});
@@ -21,29 +22,21 @@ class AppShell extends StatelessWidget {
       },
       child: Scaffold(
         body: navigationShell,
-        bottomNavigationBar: NavigationBar(
+        bottomNavigationBar: AppNavBar(
           selectedIndex: navigationShell.currentIndex,
-          onDestinationSelected: (index) =>
+          onSelected: (index) =>
               navigationShell.goBranch(index, initialLocation: index == navigationShell.currentIndex),
           destinations: [
-            NavigationDestination(
-              icon: const Icon(Icons.home_outlined),
-              selectedIcon: const Icon(Icons.home),
-              label: l10n.navHome,
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.description_outlined),
-              selectedIcon: const Icon(Icons.description),
+            AppNavDestination(icon: Icons.home_outlined, selectedIcon: Icons.home_rounded, label: l10n.navHome),
+            AppNavDestination(
+              icon: Icons.description_outlined,
+              selectedIcon: Icons.description_rounded,
               label: l10n.navPapers,
             ),
-            NavigationDestination(
-              icon: const Icon(Icons.edit_note_outlined),
-              selectedIcon: const Icon(Icons.edit_note),
-              label: l10n.navPractice,
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.insights_outlined),
-              selectedIcon: const Icon(Icons.insights),
+            AppNavDestination(icon: Icons.bolt_outlined, selectedIcon: Icons.bolt_rounded, label: l10n.navPractice),
+            AppNavDestination(
+              icon: Icons.insights_outlined,
+              selectedIcon: Icons.insights_rounded,
               label: l10n.navProgress,
             ),
           ],

@@ -115,6 +115,12 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// The flag button sits below the options; bring it into view first.
+  Future<void> tapFlag(WidgetTester tester) async {
+    await reveal(tester, find.text('Flag for later'));
+    await tester.tap(find.text('Flag for later'));
+  }
+
   Future<void> tapOption(WidgetTester tester, String letter) async {
     await reveal(tester, option(letter));
     await tester.tap(option(letter));
@@ -414,7 +420,7 @@ void main() {
       final id = (await running(tester))!.attemptId;
       expect(find.widgetWithText(OutlinedButton, 'Previous'), findsOneWidget);
       expect(tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'Previous')).onPressed, isNull);
-      await tester.tap(find.text('Flag for later'));
+      await tapFlag(tester);
       await tester.pumpAndSettle();
       expect(find.text('Flagged'), findsOneWidget);
       expect((await saved(tester, id))['q1'], (null, true));
@@ -539,12 +545,12 @@ void main() {
       await tapOption(tester, 'খ'); // q1 answered
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Flag for later')); // q2 flagged, blank
+      await tapFlag(tester); // q2 flagged, blank
       await tester.pumpAndSettle();
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
       await tapOption(tester, 'ক'); // q3 answered and flagged
-      await tester.tap(find.text('Flag for later'));
+      await tapFlag(tester);
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Answer sheet'));
       await tester.pumpAndSettle();
@@ -806,7 +812,7 @@ void main() {
     testWidgets('a flagged question without an answer is counted as blank', (tester) async {
       await pump(tester);
       await start(tester);
-      await tester.tap(find.text('Flag for later'));
+      await tapFlag(tester);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();

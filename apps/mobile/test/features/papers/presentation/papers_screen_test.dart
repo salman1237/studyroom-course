@@ -5,6 +5,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:studyroom_course/app/nav_bar.dart';
 import 'package:studyroom_course/core/api/course_api.dart';
 import 'package:studyroom_course/features/course_home/domain/home.dart';
 import 'package:studyroom_course/features/onboarding/presentation/target_screen.dart';
@@ -174,7 +175,7 @@ void main() {
       papers.detailPending = Completer<void>();
       await tester.pumpWidget(const SizedBox());
       await pumpApp(tester, target: MemoryTargetStore('DU-A-bn'), papers: papers, activity: activity, settle: false);
-      for (var i = 0; i < 20 && find.byType(NavigationBar).evaluate().isEmpty; i++) {
+      for (var i = 0; i < 20 && find.byType(AppNavBar).evaluate().isEmpty; i++) {
         await tester.pump(const Duration(milliseconds: 50));
       }
       await tester.tap(find.text('Papers'));

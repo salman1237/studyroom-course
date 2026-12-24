@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:studyroom_course/app/nav_bar.dart';
 import 'package:studyroom_course/core/api/campus365_api.dart';
 import 'package:studyroom_course/core/config/app_config.dart';
 import 'package:studyroom_course/core/widgets/demo_badge.dart';
@@ -14,7 +15,7 @@ import '../../helpers/auth_fakes.dart';
 
 Finder field(String label) => find.widgetWithText(TextFormField, label);
 Finder appBar(String title) => find.widgetWithText(AppBar, title);
-Finder navLabel(String label) => find.descendant(of: find.byType(NavigationBar), matching: find.text(label));
+Finder navLabel(String label) => find.descendant(of: find.byType(AppNavBar), matching: find.text(label));
 
 Future<void> fillIn(WidgetTester tester, {String email = testEmail, String password = testPassword}) async {
   await tester.enterText(field('Email'), email);
@@ -50,7 +51,7 @@ void main() {
       expect(field('Password'), findsOneWidget);
       expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
       expect(find.widgetWithText(OutlinedButton, 'Try the demo'), findsOneWidget);
-      expect(find.byType(NavigationBar), findsNothing);
+      expect(find.byType(AppNavBar), findsNothing);
       expect(api.calls, isEmpty);
     });
 
@@ -151,7 +152,7 @@ void main() {
           await tester.pumpAndSettle();
           expect(find.text(message), findsOneWidget);
           expect(find.byIcon(Icons.error_outline), findsOneWidget); // icon + words, not colour alone
-          expect(find.byType(NavigationBar), findsNothing);
+          expect(find.byType(AppNavBar), findsNothing);
           expect(tokens.token, isNull);
         });
       }
@@ -262,7 +263,7 @@ void main() {
       tokens.token = 'test-token';
       await pumpAppNoSettle(tester, api: api, tokens: tokens);
       expect(find.bySemanticsLabel('Checking your sign-in'), findsOneWidget);
-      expect(find.byType(NavigationBar), findsNothing);
+      expect(find.byType(AppNavBar), findsNothing);
       me.complete(testUser);
       await tester.pumpAndSettle();
       expect(appBar('Course home'), findsOneWidget);

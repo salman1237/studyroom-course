@@ -75,6 +75,35 @@ flutter:
     - assets/grading/
     - assets/catalog/
     - assets/demo/
+    # Font licences, shipped with the fonts and registered for the licence page (D-045; Settings links to it in F071).
+    - assets/fonts/OFL-PlusJakartaSans.txt
+    - assets/fonts/OFL-HindSiliguri.txt
+
+  # Bundled, never fetched at run time (offline; no request to a font server). SIL OFL 1.1 (D-045).
+  # Latin: Plus Jakarta Sans, as on the Campus365 web. Bangla: Hind Siliguri (the theme's fallback family).
+  fonts:
+    - family: PlusJakartaSans
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans-Regular.ttf
+        - asset: assets/fonts/PlusJakartaSans-Italic.ttf
+          style: italic
+        - asset: assets/fonts/PlusJakartaSans-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/PlusJakartaSans-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/PlusJakartaSans-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/PlusJakartaSans-ExtraBold.ttf
+          weight: 800
+    - family: HindSiliguri
+      fonts:
+        - asset: assets/fonts/HindSiliguri-Regular.ttf
+        - asset: assets/fonts/HindSiliguri-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/HindSiliguri-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/HindSiliguri-Bold.ttf
+          weight: 700
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

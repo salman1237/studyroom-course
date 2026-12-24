@@ -817,3 +817,23 @@ proposal on the design canvas (https://claude.ai/artifact/R9qZKu2BQcJdPoZx3ZKoFL
 - Tracking: `feature.py` has no add command, so the eight entries (F047-F049, F068-F072; F050-F067 were taken) were
   added to `feature_list.json` as `not_started` in phase D with the human's approval. Phase D therefore reads 29/37
   until they pass; the P1 gate waits for them.
+- F047 (built 2026-12-24), where the build departs from the canvas, and why:
+  - White text never sits on #D946EF (3.5:1): the hero gradient and the primary button end on #C026D3 (4.7:1);
+    #D946EF stays in the bar's bubble, behind an icon. The hero's two white circles are 3% and 2% (over #C026D3 a
+    white overlay above 3% drops white text below 4.5:1). Light answer colours were darkened so their words keep
+    4.5:1 on the grey ground and on a 10% tint of themselves over a card or the ground, as the review and drill tags
+    draw them: correct #136C35, wrong #B91C1C, held #9A4409, blank #475569. Chips draw on an opaque 6% tint over the
+    card colour, so a chip reads the same on any surface. (Found by the reviewer: the first build checked chips on
+    cards only and the hero's bare stops only.)
+  - The hero's slowly drifting gradient was dropped: an animation that never ends costs battery and keeps widget
+    tests from settling. Motion is one-shot only.
+  - The bottom bar sits below the content (Scaffold.bottomNavigationBar), not over it: content scrolling behind
+    a floating bar would need every screen's padding changed, and the last row could hide under it. So there is no
+    blur (nothing behind to blur); the bar is the card colour at 95% with the brand glow.
+  - Bar labels shrink to fit their tab instead of being cut with an ellipsis (Bangla at text scale 2.0).
+  - `scripts/review_diff.py` skips only its e-mail check for `apps/mobile/assets/fonts/OFL-*.txt` (every other rule
+    still runs there): the Hind Siliguri licence's copyright line carries the foundry's contact address, and the OFL
+    requires it to ship unchanged. A change to the harness's own gate, made in F047; the human should know.
+  - Bar tabs are equal height and laid out from the top, so the selected icon stays in the bubble at any text size;
+    each tab tells TalkBack "Tab n of 4" as Material's bar did. A loading PillButton keeps its colours (busy, not
+    disabled).

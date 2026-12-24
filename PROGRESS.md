@@ -5,17 +5,28 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **D demo** (P0 complete). P1 (full app) is **locked** until the client approves the demo.
-- Features: 36 / 54 passing (P0 7, D 29, P1 18). Active: none. **Phase D complete** (F046 approved by the human,
-  2026-12-24). P1 gate LOCKED until the client approves the demo. Blocked: none. **Phase P0 complete.**
+- Features: 37 / 62 passing (P0 7, D 30/37, P1 18). Active: none (next: F048, redesign of launch/sign in/target).
+  Phase D was complete (F046 approved by the human, 2026-12-24); on 2026-12-24 the human approved the redesign and
+  its eight features (F047-F049, F068-F072) were added to phase D (D-045), so the P1 gate also waits for them.
+  P1 gate LOCKED. Blocked: none. **Phase P0 complete.**
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
-0. 2026-12-24, asked by the human: redesign every screen of the app before P1, in the Campus365 web's look (analysed
-   on campus365.app and its Study Room: Plus Jakarta Sans 800 headlines, indigo #4F46E5 → violet #7C3AED → fuchsia
-   #D946EF gradient, cool grey ground, white 16-24 px cards, pill controls, 150 ms taps). Proposal (private design
-   canvas, 11 artboards: design language, sign in, Course home, bottom navigation, papers in Bangla, exam, result,
-   review, progress, leaderboard, settings; 2026-12-24 the human chose no side drawer, a stylish floating bottom bar): https://claude.ai/artifact/R9qZKu2BQcJdPoZx3ZKoFL. Waits for the human's
-   approval. Then the redesign needs feature entries (WIP = 1; feature_list.json only through scripts/feature.py).
+0. Redesign (D-045), approved by the human on 2026-12-24 on the design canvas
+   https://claude.ai/artifact/R9qZKu2BQcJdPoZx3ZKoFL (no side drawer; a floating bottom bar; Hind Siliguri for Bangla).
+   Order: F047 design system + bar → F048 launch/sign in/target → F049 home/papers/start sheet → F068 exam + answer
+   sheet → F069 result + review → F070 practice + drill → F071 progress/leaderboard/settings + states → F072 the
+   human checks the redesigned app on the phone (manual).
+   F047 passing (2026-12-24): tokens, theme, bundled fonts with OFL licences, AppMotion (Reduce Motion), GradientHero,
+   AppCard, PillButton, StatusChip, AppNavBar (equal-height tabs, icon stays in the bubble at any text size, "Tab n
+   of 4" for TalkBack). Reviewer: FAIL (bar alignment at large text; contrast of chips on the ground and text over
+   the hero circles), fixed, then PASS. Light answer colours darkened (correct #136C35, held #9A4409). 752 mobile
+   tests; checked on the phone (debug build: fonts, bar, dark, Bangla; 0 Flutter errors), phone restored.
+   Departures from the canvas, for the human (D-045): the bar sits below the content, not over it, so it is not
+   frosted; the hero's gradient does not drift. `scripts/review_diff.py` now skips its e-mail check for the font
+   licence files only (the OFL's copyright line has the foundry's address).
+   For F071: Settings has no licence page yet; add an "Open-source licences" row (showLicensePage) so the fonts' OFL
+   texts (registered in main.dart) can be read in the app.
 1. Phase D complete. F046 passing: the human walked through docs/Demo_Script.md on the phone (all fine, no issues)
    and approved it on 2026-12-24. Next (human): the client demo per docs/Demo_Script.md; if approved, the human opens
    the P1 gate and says "continue". Agents start no P1 feature before that.

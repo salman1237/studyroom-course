@@ -59,9 +59,25 @@ Bottom navigation: **Home · Papers · Practice · Progress**. Exam, result and 
 - No global mutable singletons.
 
 ## 5. Design system
-- Tokens in `app/theme/tokens.dart` (colours light/dark, spacing 4/8/12/16/24/32, radius 12/16/24, durations 80/200/300 ms).
-- Fonts: a Bangla-capable family for both scripts (e.g. Hind Siliguri for body, a rounded display font for headings),
-  bundled as assets with their OFL licence files.
+The Campus365 web's look (D-045; design canvas https://claude.ai/artifact/R9qZKu2BQcJdPoZx3ZKoFL).
+- Tokens in `app/theme/tokens.dart`: colours light/dark (`AppPalette`, `BrandColors`, `AnswerColors`), spacing
+  4/8/12/16/24/32, radius 12/16/20 (cards)/24/26 (bar)/pill, durations 150 (taps) / 200 / 280 (enter) / 300 /
+  360 (icon lift) / 420 (bar bubble) / 600 ms (fill and count-up), curves `AppCurves.standard|spring|enter`.
+- Brand: indigo #4F46E5 -> violet #7C3AED -> fuchsia. Behind white text use `heroGradient` (ends on #C026D3,
+  every stop 4.5:1 with white); `accentGradient` (ends on #D946EF) only behind icons. Cool grey ground #F5F7FB,
+  white cards with a #E5E7EB hairline; dark: ground #080C16, cards #0C1322.
+- Fonts: Plus Jakarta Sans (Latin, 800 headlines with negative letter-spacing) with Hind Siliguri as the fallback
+  family for Bangla, both bundled in `assets/fonts/` with their OFL licences (registered for Flutter's licence page
+  in `main.dart`; Settings gets a link to that page in F071); never fetched at run time. Body text has line height 1.5.
+- Shared widgets in `core/widgets`: `GradientHero`, `AppCard`, `PillButton` (52 dp, presses in, spinner while
+  loading), `StatusChip` (icon + words on an opaque 6% tint, so it reads the same on a card or the ground).
+  The bottom bar is `app/nav_bar.dart` (`AppNavBar`): equal-height tabs laid out from the top, so the selected
+  icon stays in the bubble at any text size; TalkBack hears "Tab n of 4".
+- Motion: every movement takes its duration from `AppMotion.of(context, …)`, which is zero under Reduce Motion
+  (the tap ripple is feedback, not movement, and stays).
+  No animation repeats forever (a battery cost, and it would keep tests from settling).
+- Contrast: `test/app/theme_test.dart` checks every text colour on the surface it is used on, tints and overlays
+  included (NFR-A3); add a pair there when a new colour, tint or overlay is used behind or as text.
 - Answer states: correct = green + check icon + "Correct"; wrong = red + cross icon + "Wrong"; blank = grey + dash +
   "Not answered"; held = amber + info icon + "Under review, not scored".
 - Bangla option letters ক খ গ ঘ for Bangla sets; A B C D for English sets.
