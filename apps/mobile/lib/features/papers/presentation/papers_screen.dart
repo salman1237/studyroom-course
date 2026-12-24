@@ -7,8 +7,12 @@ import '../../../app/theme/tokens.dart';
 import '../../../core/api/course_api.dart';
 import '../../../core/l10n/digits.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_top_bar.dart';
 import '../../../core/widgets/notice.dart';
+import '../../../core/widgets/pill_button.dart';
+import '../../../core/widgets/rise.dart';
+import '../../../core/widgets/status_chip.dart';
 import '../../../domain/exact.dart';
 import '../../course_home/data/course_home_data.dart';
 import '../../exam/data/exam_controller.dart';
@@ -101,9 +105,9 @@ class _Failed extends ConsumerWidget {
               isError: true,
             ),
             const SizedBox(height: AppSpacing.lg),
-            FilledButton(
+            PillButton(
+              label: gone ? l10n.homeChooseTarget : l10n.tryAgain,
               onPressed: gone ? () => context.push(Routes.target) : () => ref.invalidate(papersListProvider),
-              child: Text(gone ? l10n.homeChooseTarget : l10n.tryAgain),
             ),
           ],
         ),
@@ -129,14 +133,24 @@ class _List extends StatelessWidget {
         if (list.offline) ...[Notice(message: l10n.papersOffline), const SizedBox(height: AppSpacing.md)],
         Semantics(header: true, child: Text(list.course.title.of(language), style: theme.textTheme.titleLarge)),
         const SizedBox(height: AppSpacing.xs),
-        Text(l10n.targetPaperCount(list.rows.length), style: theme.textTheme.bodyMedium),
-        const SizedBox(height: AppSpacing.md),
+        Text(
+          l10n.targetPaperCount(list.rows.length),
+          style: theme.textTheme.bodyMedium?.copyWith(color: BrandColors.of(context).muted),
+        ),
+        const SizedBox(height: AppSpacing.lg),
         if (list.rows.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
             child: Text(l10n.papersNone, textAlign: TextAlign.center, style: theme.textTheme.bodyLarge),
           ),
-        for (final row in list.rows) _PaperCard(row, list.course, showUpdated: !list.offline),
+        for (final (i, row) in list.rows.indexed)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.md),
+            child: Rise(
+              delay: Rise.stagger * i,
+              child: _PaperCard(row, list.course, showUpdated: !list.offline),
+            ),
+          ),
       ],
     );
   }
@@ -156,7 +170,6 @@ class _PaperCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final language = Localizations.localeOf(context).languageCode;
     final set = row.set;
     final year = set.yearLabel.of(language);
@@ -169,77 +182,88 @@ class _PaperCard extends StatelessWidget {
       if (set.bonusCount > 0) l10n.papersBonus(set.bonusCount),
     ];
     final twin = set.twinNoteCode == null ? null : (set.language == 'bn' ? l10n.papersTwinEn : l10n.papersTwinBn);
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => context.push(Routes.startPaper(set.noteCode)),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+    final brand = BrandColors.of(context);
+    final quiet = theme.textTheme.bodyMedium?.copyWith(color: brand.muted);
+    final updated = showUpdated && row.updated;
+    return AppCard(
+      onTap: () => context.push(Routes.startPaper(set.noteCode)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Wrap(
-                spacing: AppSpacing.sm,
-                runSpacing: AppSpacing.xs,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Semantics(header: true, child: Text(name, style: theme.textTheme.titleMedium)),
-                  if (showUpdated && row.updated) _UpdatedBadge(),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(set.language == 'bn' ? l10n.targetVersionBn : l10n.targetVersionEn),
-              for (final line in counts) Text(line),
-              // Always readable: SetSummary refuses any other negative mark.
-              if (negative != null)
-                Text(
-                  negative == Exact.zero
-                      ? l10n.papersNoNegative
-                      : l10n.papersNegative(shortDecimal(negative, language)),
+              Expanded(
+                child: Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.xs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: Text(name, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                    ),
+                    if (updated)
+                      // The note under the facts says it in full for screen readers.
+                      ExcludeSemantics(
+                        child: StatusChip(
+                          label: l10n.papersUpdated,
+                          icon: Icons.new_releases_rounded,
+                          tone: ChipTone.brand,
+                        ),
+                      ),
+                  ],
                 ),
-              if (twin != null) Text(twin),
-              const SizedBox(height: AppSpacing.sm),
-              _Fact(
-                icon: best == null ? Icons.remove : Icons.emoji_events_outlined,
-                text: best == null
-                    ? l10n.papersNotTaken
-                    : l10n.papersBest(localDigits(best.halfUp(1).format(1), language)),
               ),
-              _Fact(
-                icon: row.downloaded ? Icons.offline_pin_outlined : Icons.cloud_download_outlined,
-                text: row.downloaded
-                    ? l10n.papersDownloaded
-                    : (showUpdated ? l10n.papersNotDownloaded : l10n.papersNeedsInternet),
-              ),
-              if (showUpdated && row.updated) _Fact(icon: Icons.update, text: l10n.papersUpdatedNote),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                l10n.papersSource(course.title.of(language), year),
-                style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+              const SizedBox(width: AppSpacing.sm),
+              ExcludeSemantics(
+                child: Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(shape: BoxShape.circle, gradient: brand.heroGradient),
+                  child: const Icon(Icons.arrow_forward_rounded, size: 18, color: Colors.white),
+                ),
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _UpdatedBadge extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return ExcludeSemantics(
-      // The note under the facts says it in full for screen readers.
-      child: DecoratedBox(
-        decoration: BoxDecoration(color: scheme.tertiaryContainer, borderRadius: BorderRadius.circular(AppRadius.sm)),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
-          child: Text(
-            context.l10n.papersUpdated,
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(color: scheme.onTertiaryContainer),
+          const SizedBox(height: AppSpacing.xs),
+          Text(set.language == 'bn' ? l10n.targetVersionBn : l10n.targetVersionEn, style: quiet),
+          for (final line in counts) Text(line, style: quiet),
+          // Always readable: SetSummary refuses any other negative mark.
+          if (negative != null)
+            Text(
+              negative == Exact.zero ? l10n.papersNoNegative : l10n.papersNegative(shortDecimal(negative, language)),
+              style: quiet,
+            ),
+          if (twin != null) Text(twin, style: quiet),
+          const SizedBox(height: AppSpacing.md),
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
+            children: [
+              StatusChip(
+                icon: best == null ? Icons.remove : Icons.emoji_events_rounded,
+                tone: best == null ? ChipTone.neutral : ChipTone.success,
+                label: best == null
+                    ? l10n.papersNotTaken
+                    : l10n.papersBest(localDigits(best.halfUp(1).format(1), language)),
+              ),
+              StatusChip(
+                icon: row.downloaded ? Icons.offline_pin_rounded : Icons.cloud_download_outlined,
+                tone: row.downloaded ? ChipTone.brand : ChipTone.neutral,
+                label: row.downloaded
+                    ? l10n.papersDownloaded
+                    : (showUpdated ? l10n.papersNotDownloaded : l10n.papersNeedsInternet),
+              ),
+            ],
           ),
-        ),
+          if (updated) _Fact(icon: Icons.update, text: l10n.papersUpdatedNote),
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            l10n.papersSource(course.title.of(language), year),
+            style: theme.textTheme.bodySmall?.copyWith(color: brand.muted),
+          ),
+        ],
       ),
     );
   }

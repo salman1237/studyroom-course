@@ -14,7 +14,7 @@ import '../../helpers/app_harness.dart';
 import '../../helpers/auth_fakes.dart';
 
 Finder field(String label) => find.widgetWithText(TextFormField, label);
-Finder appBar(String title) => find.widgetWithText(AppBar, title);
+Finder appBar(String title) => screenTitle(title);
 Finder navLabel(String label) => find.descendant(of: find.byType(AppNavBar), matching: find.text(label));
 
 Future<void> fillIn(WidgetTester tester, {String email = testEmail, String password = testPassword}) async {

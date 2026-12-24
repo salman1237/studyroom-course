@@ -2,7 +2,9 @@ import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:studyroom_course/core/widgets/gradient_hero.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyroom_course/app/app.dart';
 import 'package:studyroom_course/app/locale.dart';
@@ -122,4 +124,29 @@ Future<void> pumpAppNoSettle(
     ),
   );
   await tester.pump();
+}
+
+/// A screen's title: in its app bar, or, where the screen puts it in its body (Course home, Settings), its heading.
+/// It finds the title's words themselves, so `findsOneWidget` still catches two titles on screen.
+Finder screenTitle(String title) => find.byElementPredicate((element) {
+  final widget = element.widget;
+  if (widget is! Text || widget.data != title) return false;
+  var titled = false;
+  element.visitAncestorElements((ancestor) {
+    final w = ancestor.widget;
+    titled = w is AppBar || (w is Semantics && (w.properties.header ?? false));
+    return !titled;
+  });
+  return titled;
+}, description: 'the screen title "$title"');
+
+/// Every word on the brand gradient is white (a style read from outside the hero would keep the ink colour).
+void expectWhiteOnHero(WidgetTester tester) {
+  final words = tester.renderObjectList<RenderParagraph>(
+    find.descendant(of: find.byType(GradientHero), matching: find.byType(RichText)),
+  );
+  expect(words, isNotEmpty);
+  for (final word in words) {
+    expect(word.text.style?.color, Colors.white, reason: word.text.toPlainText());
+  }
 }

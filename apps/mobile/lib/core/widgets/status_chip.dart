@@ -47,7 +47,8 @@ class StatusChip extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 16, color: color),
+            // Grows with the text, so it still reads as a sign beside large words.
+            Icon(icon, size: MediaQuery.textScalerOf(context).scale(16), color: color),
             const SizedBox(width: AppSpacing.xs),
             Flexible(
               child: Text(label, style: Theme.of(context).textTheme.labelMedium!.copyWith(color: color)),

@@ -5,6 +5,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:studyroom_course/core/widgets/app_card.dart';
 import 'package:studyroom_course/app/nav_bar.dart';
 import 'package:studyroom_course/core/api/course_api.dart';
 import 'package:studyroom_course/features/course_home/domain/home.dart';
@@ -24,7 +25,7 @@ Future<void> scrollTo(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
-Finder card(String title) => find.ancestor(of: find.text(title), matching: find.byType(Card));
+Finder card(String title) => find.ancestor(of: find.text(title), matching: find.byType(AppCard));
 
 Finder inCard(String title, String text) => find.descendant(of: card(title), matching: find.text(text));
 
@@ -257,30 +258,37 @@ void main() {
   testWidgets('the fact icons grow with the text', (tester) async {
     double iconSize(IconData icon) => tester.widget<Icon>(find.byIcon(icon).first).size!;
     await pumpPapers(tester);
-    expect(iconSize(Icons.remove), 20);
+    expect(iconSize(Icons.remove), 16);
     await pumpPapers(tester, textScale: 2);
-    expect(iconSize(Icons.remove), 40);
-    expect(iconSize(Icons.cloud_download_outlined), 40);
+    expect(iconSize(Icons.remove), 32);
+    expect(iconSize(Icons.cloud_download_outlined), 32);
   });
 
   group('text scale 2.0 on a 360×690 phone', () {
     for (final locale in const [Locale('en'), Locale('bn')]) {
-      testWidgets('nothing overflows and the last paper can be reached (${locale.languageCode})', (tester) async {
-        tester.view.physicalSize = const Size(360, 690);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        papers.stored = {'DU_A_2025-26': 'v0-2026-12-01'};
-        activity.value = CourseActivity(mocks: [testMock('DU_A_2025-26', '62.5', 2)]);
-        await pumpPapers(tester, locale: locale, textScale: 2);
-        expect(tester.takeException(), isNull);
-        final last = find.text(locale.languageCode == 'bn' ? '২০২৪–২৫ ভর্তি পরীক্ষা' : '2024–25 admission test');
-        await scrollTo(tester, last);
-        expect(tester.takeException(), isNull);
-        papers.courseFailWith = const CourseApiUnavailable('course');
-        await pumpPapers(tester, locale: locale, textScale: 2);
-        expect(tester.takeException(), isNull);
-        expect(find.byType(FilledButton).hitTestable(), findsOneWidget);
-      });
+      for (final brightness in Brightness.values) {
+        testWidgets(
+          'nothing overflows and the last paper can be reached (${locale.languageCode}, ${brightness.name})',
+          (tester) async {
+            tester.platformDispatcher.platformBrightnessTestValue = brightness;
+            addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+            tester.view.physicalSize = const Size(360, 690);
+            tester.view.devicePixelRatio = 1;
+            addTearDown(tester.view.reset);
+            papers.stored = {'DU_A_2025-26': 'v0-2026-12-01'};
+            activity.value = CourseActivity(mocks: [testMock('DU_A_2025-26', '62.5', 2)]);
+            await pumpPapers(tester, locale: locale, textScale: 2);
+            expect(tester.takeException(), isNull);
+            final last = find.text(locale.languageCode == 'bn' ? '২০২৪–২৫ ভর্তি পরীক্ষা' : '2024–25 admission test');
+            await scrollTo(tester, last);
+            expect(tester.takeException(), isNull);
+            papers.courseFailWith = const CourseApiUnavailable('course');
+            await pumpPapers(tester, locale: locale, textScale: 2);
+            expect(tester.takeException(), isNull);
+            expect(find.byType(FilledButton).hitTestable(), findsOneWidget);
+          },
+        );
+      }
     }
   });
 }

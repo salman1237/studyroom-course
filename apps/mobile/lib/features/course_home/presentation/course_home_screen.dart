@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,11 +7,17 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/routes.dart';
+import '../../../app/theme/motion.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/api/course_api.dart';
+import '../../../core/auth/session.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_top_bar.dart';
+import '../../../core/widgets/gradient_hero.dart';
 import '../../../core/widgets/notice.dart';
+import '../../../core/widgets/pill_button.dart';
+import '../../../core/widgets/rise.dart';
 import '../../auth/presentation/sign_out_button.dart';
 import '../../exam/data/exam_controller.dart';
 import '../../papers/presentation/paper_text.dart';
@@ -19,6 +26,7 @@ import '../domain/home.dart';
 
 /// Course home (FR-2.2, FR-7.4): the target's name, the readiness ring ("—" before the first mock), Continue (the
 /// running exam, or the suggested next paper; the friendly first step for a new student) and shortcuts.
+/// The look (D-045): a greeting, the avatar to Settings, the target and ring on the gradient hero, round tiles.
 class CourseHomeScreen extends ConsumerWidget {
   const CourseHomeScreen({super.key});
 
@@ -28,17 +36,8 @@ class CourseHomeScreen extends ConsumerWidget {
     final home = ref.watch(courseHomeProvider);
     final clock = ref.watch(homeClockProvider);
     return Scaffold(
-      appBar: AppTopBar(
-        title: l10n.homeTitle,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.settings_outlined),
-            tooltip: l10n.settingsTitle,
-            onPressed: () => context.push(Routes.settings),
-          ),
-          const SignOutButton(),
-        ],
-      ),
+      // With data the title is the body's heading, under the greeting; loading or failed, the app bar names the screen.
+      appBar: AppTopBar(title: home is AsyncData ? null : l10n.homeTitle, actions: const [_Avatar(), SignOutButton()]),
       body: SafeArea(
         child: switch (home) {
           AsyncData(:final value) => _Home(value, clock),
@@ -76,9 +75,9 @@ class _Failed extends ConsumerWidget {
               isError: true,
             ),
             const SizedBox(height: AppSpacing.lg),
-            FilledButton(
+            PillButton(
+              label: gone ? l10n.homeChooseTarget : l10n.tryAgain,
               onPressed: gone ? () => context.push(Routes.target) : () => ref.invalidate(courseHomeProvider),
-              child: Text(gone ? l10n.homeChooseTarget : l10n.tryAgain),
             ),
           ],
         ),
@@ -87,36 +86,174 @@ class _Failed extends ConsumerWidget {
   }
 }
 
-class _Home extends StatelessWidget {
+class _Home extends ConsumerWidget {
   const _Home(this.home, this.clock);
 
   final CourseHome home;
   final DateTime Function() clock;
 
   @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final muted = BrandColors.of(context).muted;
+    final signedIn = ref.watch(sessionProvider).value is SignedIn;
+    final hour = clock().toLocal().hour;
+    final greeting = hour >= 4 && hour < 12
+        ? l10n.homeGreetingMorning
+        : (hour >= 12 && hour < 17 ? l10n.homeGreetingAfternoon : l10n.homeGreetingEvening);
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.xl),
+      children: [
+        Text(
+          greeting,
+          style: theme.textTheme.bodyMedium?.copyWith(color: muted, fontWeight: FontWeight.w600),
+        ),
+        Semantics(header: true, child: Text(l10n.homeTitle, style: theme.textTheme.headlineSmall)),
+        const SizedBox(height: AppSpacing.lg),
+        if (home.offline) ...[Notice(message: l10n.homeOffline), const SizedBox(height: AppSpacing.md)],
+        const _HandInNotice(),
+        Rise(child: _TargetHero(home)),
+        const SizedBox(height: AppSpacing.lg),
+        Rise(delay: Rise.stagger, child: _NextStepCard(home.next, clock)),
+        const SizedBox(height: AppSpacing.xl),
+        Rise(
+          delay: Rise.stagger * 2,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(header: true, child: Text(l10n.homeShortcuts, style: theme.textTheme.titleMedium)),
+              const SizedBox(height: AppSpacing.md),
+              _Tiles([
+                _Tile(
+                  icon: Icons.description_rounded,
+                  label: l10n.papersTitle,
+                  colors: const [AppPalette.indigoBright, AppPalette.indigo],
+                  onTap: () => context.go(Routes.papers),
+                ),
+                _Tile(
+                  icon: Icons.bolt_rounded, // as on the bottom bar
+                  label: l10n.practiceTitle,
+                  colors: const [AppPalette.violetBright, AppPalette.violet],
+                  onTap: () => context.go(Routes.practice),
+                ),
+                _Tile(
+                  icon: Icons.insights_rounded,
+                  label: l10n.progressTitle,
+                  colors: const [AppPalette.fuchsia, AppPalette.fuchsiaDeep],
+                  onTap: () => context.go(Routes.progress),
+                ),
+                // Signed in only, as on Progress: in demo mode the leaderboard has nothing to show.
+                if (signedIn)
+                  _Tile(
+                    icon: Icons.leaderboard_rounded,
+                    label: l10n.leaderboardTitle,
+                    colors: const [AppPalette.sky, AppPalette.indigoBright],
+                    onTap: () => context.push(Routes.leaderboard),
+                  ),
+              ]),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The student's avatar, which opens Settings: their first letter when Campus365 gave a name, else a person.
+class _Avatar extends ConsumerWidget {
+  const _Avatar();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final session = ref.watch(sessionProvider).value;
+    final name = session is SignedIn ? session.user?.username.trim() ?? '' : '';
+    final brand = BrandColors.of(context);
+    return IconButton(
+      tooltip: context.l10n.settingsTitle,
+      onPressed: () => context.push(Routes.settings),
+      // TalkBack says "Settings" (the tooltip); the letter would only be noise.
+      icon: ExcludeSemantics(
+        child: Container(
+          width: 36,
+          height: 36,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(shape: BoxShape.circle, gradient: brand.heroGradient),
+          child: name.isEmpty
+              ? const Icon(Icons.person_rounded, color: Colors.white, size: 22)
+              : Text(
+                  name.characters.first.toUpperCase(),
+                  textScaler: TextScaler.noScaling, // inside a fixed circle; the tooltip and label carry the meaning
+                  style: Theme.of(context).textTheme.titleMedium
+                      ?.copyWith(color: Colors.white, fontWeight: FontWeight.w800),
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The target's name and the readiness ring, on the brand gradient.
+class _TargetHero extends StatelessWidget {
+  const _TargetHero(this.home);
+
+  final CourseHome home;
+
+  @override
   Widget build(BuildContext context) {
+    final value = home.readiness;
+    final large = MediaQuery.textScalerOf(context).scale(1) > 1.5;
+    final ring = _Readiness(value);
+    // Built inside the hero, so the words take its white text theme.
+    return GradientHero(
+      child: Builder(
+        builder: (context) {
+          final words = _heroWords(context, value);
+          return large
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    words,
+                    const SizedBox(height: AppSpacing.lg),
+                    ring,
+                  ],
+                )
+              : Row(
+                  children: [
+                    Expanded(child: words),
+                    const SizedBox(width: AppSpacing.lg),
+                    ring,
+                  ],
+                );
+        },
+      ),
+    );
+  }
+
+  Widget _heroWords(BuildContext context, int? value) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final language = Localizations.localeOf(context).languageCode;
-    return ListView(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (home.offline) ...[Notice(message: l10n.homeOffline), const SizedBox(height: AppSpacing.md)],
-        const _HandInNotice(),
-        Semantics(
-          header: true,
-          child: Text(home.course.course.title.of(language), style: theme.textTheme.headlineSmall),
+        Text(
+          l10n.homeYourTarget,
+          style: theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700, letterSpacing: 0.6),
         ),
-        const SizedBox(height: AppSpacing.lg),
-        _Readiness(home.readiness),
-        const SizedBox(height: AppSpacing.lg),
-        _NextStepCard(home.next, clock),
-        const SizedBox(height: AppSpacing.xl),
-        Semantics(header: true, child: Text(l10n.homeShortcuts, style: theme.textTheme.titleMedium)),
+        const SizedBox(height: AppSpacing.xs),
+        Semantics(header: true, child: Text(home.course.course.title.of(language), style: theme.textTheme.titleLarge)),
         const SizedBox(height: AppSpacing.sm),
-        _Shortcut(icon: Icons.description_outlined, label: l10n.papersTitle, route: Routes.papers),
-        _Shortcut(icon: Icons.edit_note_outlined, label: l10n.practiceTitle, route: Routes.practice),
-        _Shortcut(icon: Icons.insights_outlined, label: l10n.progressTitle, route: Routes.progress),
+        ExcludeSemantics(
+          // The ring's own label says it in full.
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.homeReadinessLabel, style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
+              Text(value == null ? l10n.homeReadinessEmpty : l10n.homeReadinessOutOf, style: theme.textTheme.bodySmall),
+            ],
+          ),
+        ),
       ],
     );
   }
@@ -156,67 +293,76 @@ class _HandInNotice extends ConsumerWidget {
   }
 }
 
-/// The ring: the estimate out of 100, or "—" (never 0) before the first mock, always labelled "estimate".
+/// The ring: the estimate out of 100, or "—" (never 0) before the first mock, always labelled "estimate". It fills
+/// once when shown (none under Reduce Motion).
 class _Readiness extends StatelessWidget {
   const _Readiness(this.value);
 
   final int? value;
 
-  static const double _size = 128;
+  static const double _size = 96;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final value = this.value;
     final locale = Localizations.localeOf(context).toLanguageTag();
     final number = value == null ? '—' : NumberFormat.decimalPattern(locale).format(value);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Semantics(
-          container: true,
-          label: value == null ? l10n.homeReadinessSemanticsNone : l10n.homeReadinessSemantics(value),
-          child: ExcludeSemantics(
-            child: Column(
-              children: [
-                SizedBox.square(
-                  dimension: _size,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      CircularProgressIndicator(
-                        value: (value ?? 0) / 100,
-                        strokeWidth: 10,
-                        backgroundColor: scheme.surfaceContainerHighest,
-                        color: scheme.primary,
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(AppSpacing.xl),
-                        child: FittedBox(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(number, style: theme.textTheme.displaySmall),
-                              if (value != null) Text(l10n.homeReadinessOutOf, style: theme.textTheme.bodySmall),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+    return Semantics(
+      container: true,
+      label: value == null ? l10n.homeReadinessSemanticsNone : l10n.homeReadinessSemantics(value),
+      child: ExcludeSemantics(
+        child: SizedBox.square(
+          dimension: _size,
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: (value ?? 0) / 100),
+            duration: AppMotion.of(context, AppDurations.fill),
+            curve: AppCurves.enter,
+            builder: (context, fraction, child) =>
+                CustomPaint(key: const Key('readiness-ring'), painter: ReadinessRingPainter(fraction), child: child),
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: FittedBox(
+                child: Text(
+                  number,
+                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
                 ),
-                const SizedBox(height: AppSpacing.md),
-                Text(l10n.homeReadinessLabel, style: theme.textTheme.titleMedium, textAlign: TextAlign.center),
-                if (value == null) Text(l10n.homeReadinessEmpty, textAlign: TextAlign.center),
-              ],
+              ),
             ),
           ),
         ),
       ),
     );
   }
+}
+
+/// A white arc over a faint white track, from the top, clockwise; [fraction] is 0..1.
+class ReadinessRingPainter extends CustomPainter {
+  const ReadinessRingPainter(this.fraction);
+
+  final double fraction;
+
+  static const double stroke = 10;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = (Offset.zero & size).deflate(stroke / 2);
+    final track = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..color = Colors.white.withValues(alpha: 0.25);
+    canvas.drawArc(rect, 0, 2 * math.pi, false, track);
+    if (fraction <= 0) return;
+    final arc = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.round
+      ..color = Colors.white;
+    canvas.drawArc(rect, -math.pi / 2, 2 * math.pi * fraction.clamp(0, 1), false, arc);
+  }
+
+  @override
+  bool shouldRepaint(ReadinessRingPainter old) => old.fraction != fraction;
 }
 
 class _NextStepCard extends StatefulWidget {
@@ -291,53 +437,128 @@ class _NextStepCardState extends State<_NextStepCard> {
       NoPaper() => (l10n.homeNoPapers, const <String>[], null, null),
     };
     final theme = Theme.of(context);
-    return Card(
-      color: theme.colorScheme.primaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Semantics(
-              header: true,
-              child: Text(
-                title,
-                style: theme.textTheme.titleLarge?.copyWith(color: theme.colorScheme.onPrimaryContainer),
+    final brand = BrandColors.of(context);
+    final running = widget.next is ContinueExam;
+    final first = switch (widget.next) {
+      NextPaper(:final first) => first,
+      _ => false,
+    };
+    final answers = theme.extension<AnswerColors>() ?? AnswerColors.light;
+    final (IconData icon, Color tint) = running
+        ? (Icons.timer_rounded, answers.held)
+        : (first ? Icons.rocket_launch_rounded : Icons.description_rounded, theme.colorScheme.primary);
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ExcludeSemantics(
+                child: Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: Color.alphaBlend(tint.withValues(alpha: 0.12), brand.card),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                  ),
+                  child: Icon(icon, color: tint),
+                ),
               ),
-            ),
-            for (final line in lines) ...[
-              const SizedBox(height: AppSpacing.xs),
-              Text(line, style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.onPrimaryContainer)),
-            ],
-            if (action != null) ...[
-              const SizedBox(height: AppSpacing.md),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: FilledButton(onPressed: onPressed, child: Text(action)),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: Text(title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                    ),
+                    for (final line in lines) ...[
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(line, style: theme.textTheme.bodyMedium?.copyWith(color: brand.muted)),
+                    ],
+                  ],
+                ),
               ),
             ],
+          ),
+          if (action != null) ...[
+            const SizedBox(height: AppSpacing.lg),
+            PillButton(label: action, onPressed: onPressed),
           ],
-        ),
+        ],
       ),
     );
   }
 }
 
-class _Shortcut extends StatelessWidget {
-  const _Shortcut({required this.icon, required this.label, required this.route});
+/// The shortcuts: four across, fewer when large text needs the room (each tile is one tap target).
+class _Tiles extends StatelessWidget {
+  const _Tiles(this.tiles);
+
+  final List<_Tile> tiles;
+
+  @override
+  Widget build(BuildContext context) {
+    final scale = MediaQuery.textScalerOf(context).scale(1);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const gap = AppSpacing.sm;
+        final columns = (constraints.maxWidth / (76 * scale)).floor().clamp(2, tiles.length);
+        final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
+        return Wrap(
+          key: const Key('home-shortcuts'),
+          spacing: gap,
+          runSpacing: AppSpacing.md,
+          children: [for (final tile in tiles) SizedBox(width: width, child: tile)],
+        );
+      },
+    );
+  }
+}
+
+class _Tile extends StatelessWidget {
+  const _Tile({required this.icon, required this.label, required this.colors, required this.onTap});
 
   final IconData icon;
   final String label;
-  final String route;
+  final List<Color> colors;
+  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Card(
-    child: ListTile(
-      minTileHeight: AppSizes.minTapTarget + AppSpacing.sm,
-      leading: Icon(icon),
-      title: Text(label),
-      trailing: const Icon(Icons.chevron_right),
-      onTap: () => context.go(route),
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(AppRadius.md),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: AppSizes.minTapTarget),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+          child: Column(
+            children: [
+              ExcludeSemantics(
+                child: Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                    gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: colors),
+                  ),
+                  child: Icon(icon, color: Colors.white, size: 26),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
+              ),
+            ],
+          ),
+        ),
+      ),
     ),
   );
 }

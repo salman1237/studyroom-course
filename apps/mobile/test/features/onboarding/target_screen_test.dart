@@ -29,7 +29,7 @@ Future<void> tapText(WidgetTester tester, String text) async {
   await tester.pumpAndSettle();
 }
 
-Finder appBar(String title) => find.widgetWithText(AppBar, title);
+Finder appBar(String title) => screenTitle(title);
 
 void main() {
   late MemoryTargetStore target;

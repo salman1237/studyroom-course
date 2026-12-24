@@ -5,7 +5,7 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **D demo** (P0 complete). P1 (full app) is **locked** until the client approves the demo.
-- Features: 38 / 62 passing (P0 7, D 31/37, P1 18). Active: none (next: **F049**, redesign: home, papers, start sheet).
+- Features: 39 / 62 passing (P0 7, D 32/37, P1 18). Active: none (next: **F068**, redesign: exam and answer sheet).
   Phase D was complete (F046 approved by the human, 2026-12-24); on 2026-12-24 the human approved the redesign and
   its eight features (F047-F049, F068-F072) were added to phase D (D-045), so the P1 gate also waits for them.
   P1 gate LOCKED. Blocked: none. **Phase P0 complete.**
@@ -36,6 +36,19 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
    colour when disabled; tests now type mid-rise and read the real ground colour. 772 mobile tests.
    For the human: on a 360 dp phone the two buttons sit below the fold (they fit on your 412 dp phone). Should the
    header get smaller on short screens? Not changed without your say.
+   F049 passing (2026-12-24): Course home with a greeting (morning/afternoon/evening by the phone's clock), the avatar to Settings
+   (the first letter of the Campus365 name, else a person), target + readiness ring on the gradient hero (the ring
+   fills once, none under Reduce Motion), the next step as a card with a tinted icon, round gradient tiles (Papers,
+   Practice, Progress, and Leaderboard when signed in, as on Progress; fewer per row at large text). Papers: cards
+   with chips (best score, saved offline), an arrow, staggered rise; chip icons grow with the text. Start sheet:
+   the paper on the hero, facts in a card with tinted icons, rules card, gradient Start. The phone check found the
+   hero's words dark (styles read from outside the hero): fixed, with a test that every word on a hero is white.
+   Reviewer: PASS with should-fixes, all done: Course home is named in the app bar while loading or failed, TalkBack
+   says "Settings" for the avatar (not the letter), `screenTitle` in tests counts the title's words (no `.first`),
+   Mobile_Guidelines/routes say avatar → Settings and Home tile → leaderboard, tokens for radius/spacing/text.
+   The tiles' light gradient starts (sky #0EA5E9 ~2.8:1 under the white icon) are decorative: each tile has its
+   words under it and the icon is hidden from TalkBack. 790 mobile tests; phone: demo, home, papers, start sheet,
+   0 Flutter errors; demo left.
    For F071: Settings has no licence page yet; add an "Open-source licences" row (showLicensePage) so the fonts' OFL
    texts (registered in main.dart) can be read in the app.
 1. Phase D complete. F046 passing: the human walked through docs/Demo_Script.md on the phone (all fine, no issues)
@@ -505,6 +518,9 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 
 ## BN to review (Bangla drafted by an agent)
+- `apps/mobile/lib/l10n/app_bn.arb` (F049): Course home greetings `homeGreetingMorning` "শুভ সকাল",
+  `homeGreetingAfternoon` "শুভ অপরাহ্ন" (or "শুভ বিকেল"?), `homeGreetingEvening` "শুভ সন্ধ্যা", and `homeYourTarget`
+  "আপনার লক্ষ্য" (EN "YOUR TARGET").
 - `apps/mobile/lib/l10n/app_bn.arb` (F048): the brand header, `brandEyebrow` "Campus365 · স্টাডি রুম" and
   `signInTagline` "আসল বিগত প্রশ্ন, পরীক্ষার মতোই সময় ধরে।" (EN "Real past papers, timed like the exam.").
   Spelling: the eyebrow says "Study Room" (as the Campus365 web does) but the app title says "StudyRoom". Which one?

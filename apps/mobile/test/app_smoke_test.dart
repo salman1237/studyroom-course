@@ -27,7 +27,7 @@ void main() {
     for (final label in _en) {
       expect(navLabel(label), findsOneWidget);
     }
-    expect(find.widgetWithText(AppBar, 'Course home'), findsOneWidget);
+    expect(screenTitle('Course home'), findsOneWidget);
   });
 
   testWidgets('each tab opens its screen', (tester) async {
@@ -36,7 +36,7 @@ void main() {
     for (final entry in titles.entries) {
       await tester.tap(navLabel(entry.key));
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(AppBar, entry.value), findsOneWidget, reason: entry.key);
+      expect(screenTitle(entry.value), findsOneWidget, reason: entry.key);
     }
   });
 
@@ -47,7 +47,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(AppBar, 'Course home'), findsOneWidget, reason: tab);
+      expect(screenTitle('Course home'), findsOneWidget, reason: tab);
     }
   });
 
@@ -69,7 +69,7 @@ void main() {
     for (final label in _bn) {
       expect(navLabel(label), findsOneWidget);
     }
-    expect(find.widgetWithText(AppBar, 'কোর্স হোম'), findsOneWidget);
+    expect(screenTitle('কোর্স হোম'), findsOneWidget);
     await tester.tap(navLabel('প্রশ্নপত্র'));
     await tester.pumpAndSettle();
     expect(find.widgetWithText(AppBar, 'বিগত প্রশ্নপত্র'), findsOneWidget);

@@ -1622,5 +1622,21 @@
   "signInTagline": "Real past papers, timed like the exam.",
   "@signInTagline": {
     "description": "Under the app title on the sign-in screen."
+  },
+  "homeGreetingMorning": "Good morning",
+  "@homeGreetingMorning": {
+    "description": "Course home greeting, 04:00-11:59"
+  },
+  "homeGreetingAfternoon": "Good afternoon",
+  "@homeGreetingAfternoon": {
+    "description": "Course home greeting, 12:00-16:59"
+  },
+  "homeGreetingEvening": "Good evening",
+  "@homeGreetingEvening": {
+    "description": "Course home greeting, 17:00-03:59"
+  },
+  "homeYourTarget": "YOUR TARGET",
+  "@homeYourTarget": {
+    "description": "Course home: small label above the chosen target, on the gradient card"
   }
 }

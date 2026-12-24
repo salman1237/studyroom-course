@@ -2,6 +2,7 @@
 // ring ("—" before the first mock), Continue (running exam or next paper; the first step for a new student),
 // shortcuts, offline, errors, a target no longer served, and text scale 2.0 on a 360×690 phone.
 import 'dart:async';
+import 'dart:ui' show AccessibilityFeatures;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,12 +10,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:studyroom_course/features/exam/data/exam_controller.dart'
     show HandIn, HandInReason, handInNoticeProvider;
 import 'package:studyroom_course/app/router.dart';
+import 'package:studyroom_course/app/theme/tokens.dart';
+import 'package:studyroom_course/core/widgets/app_card.dart';
+import 'package:studyroom_course/core/widgets/gradient_hero.dart';
 import 'package:studyroom_course/core/api/course_api.dart';
 import 'package:studyroom_course/core/widgets/demo_badge.dart';
 import 'package:studyroom_course/domain/exact.dart';
 import 'package:studyroom_course/features/course_home/domain/home.dart';
 import 'package:studyroom_course/features/course_home/presentation/course_home_screen.dart';
 import 'package:studyroom_course/features/onboarding/presentation/target_screen.dart';
+import 'package:studyroom_course/features/settings/presentation/settings_screen.dart';
 
 import '../../helpers/activity_fakes.dart';
 import '../../helpers/app_harness.dart';
@@ -34,6 +39,13 @@ CourseActivity twoMocks() => CourseActivity(
 );
 
 Finder ring(String label) => find.bySemanticsLabel(label);
+
+/// A shortcut tile on Course home (not the bottom bar's tab of the same name).
+Finder shortcut(String label) =>
+    find.descendant(of: find.byKey(const Key('home-shortcuts')), matching: find.widgetWithText(InkWell, label));
+
+double ringFraction(WidgetTester tester) =>
+    (tester.widget<CustomPaint>(find.byKey(const Key('readiness-ring'))).painter! as ReadinessRingPainter).fraction;
 
 Future<void> scrollTo(WidgetTester tester, Finder finder) async {
   if (finder.evaluate().isEmpty) {
@@ -124,10 +136,7 @@ void main() {
       expect(find.text('—'), findsNothing);
       expect(find.text('Appears after your first mock.'), findsNothing);
       expect(ring('Readiness estimate: 56 out of 100'), findsOneWidget);
-      final indicator = tester.widget<CircularProgressIndicator>(
-        find.descendant(of: find.byType(Card).first, matching: find.byType(CircularProgressIndicator)),
-      );
-      expect(indicator.value, closeTo(0.56, 1e-9));
+      expect(ringFraction(tester), closeTo(0.56, 1e-9));
       expect(find.text('Take your first mock'), findsNothing);
       expect(find.text('Suggested next paper'), findsOneWidget);
       expect(find.text('2024–25 admission test'), findsOneWidget);
@@ -238,6 +247,136 @@ void main() {
     });
   });
 
+  group('the new look', () {
+    testWidgets('the target and the ring sit on the brand gradient; the ring fills once', (tester) async {
+      activity.value = twoMocks();
+      await pumpHome(tester);
+      final hero = find.ancestor(
+        of: find.text('DU Unit-A (Science), Bangla version'),
+        matching: find.byType(GradientHero),
+      );
+      expect(hero, findsOneWidget);
+      expect(find.descendant(of: hero, matching: find.byKey(const Key('readiness-ring'))), findsOneWidget);
+      expect(find.text('YOUR TARGET'), findsOneWidget);
+      expectWhiteOnHero(tester);
+      activity.value = CourseActivity.none; // the empty ring's words too
+      await pumpHome(tester, locale: const Locale('bn'));
+      expectWhiteOnHero(tester);
+      activity.value = twoMocks();
+      // Shown afresh: the ring starts empty and fills to the estimate, then stops.
+      await tester.pumpWidget(const SizedBox());
+      await pumpApp(
+        tester,
+        target: MemoryTargetStore('DU-A-bn'),
+        papers: papers,
+        activity: activity,
+        clock: () => clockNow,
+        settle: false,
+      );
+      for (var i = 0; i < 40 && find.byKey(const Key('readiness-ring')).evaluate().isEmpty; i++) {
+        await tester.pump(const Duration(milliseconds: 10));
+      }
+      expect(ringFraction(tester), lessThan(0.56));
+      await tester.pumpAndSettle();
+      expect(ringFraction(tester), closeTo(0.56, 1e-9));
+      expect(tester.hasRunningAnimations, isFalse);
+    });
+
+    testWidgets('Reduce Motion: the ring is full on its first frame', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue = _ReducedMotion();
+      addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      activity.value = twoMocks();
+      await pumpApp(
+        tester,
+        target: MemoryTargetStore('DU-A-bn'),
+        papers: papers,
+        activity: activity,
+        clock: () => clockNow,
+        settle: false,
+      );
+      for (var i = 0; i < 40 && find.byKey(const Key('readiness-ring')).evaluate().isEmpty; i++) {
+        await tester.pump(const Duration(milliseconds: 10));
+      }
+      await tester.pump();
+      expect(ringFraction(tester), closeTo(0.56, 1e-9));
+    });
+
+    for (final (hour, en, bn) in const [
+      (7, 'Good morning', 'শুভ সকাল'),
+      (14, 'Good afternoon', 'শুভ অপরাহ্ন'),
+      (20, 'Good evening', 'শুভ সন্ধ্যা'),
+      (2, 'Good evening', 'শুভ সন্ধ্যা'),
+    ]) {
+      testWidgets('at $hour:00 the greeting says "$en"', (tester) async {
+        final local = DateTime(2026, 12, 23, hour);
+        clockNow = local;
+        await pumpHome(tester);
+        expect(find.text(en), findsOneWidget);
+        await pumpHome(tester, locale: const Locale('bn'));
+        expect(find.text(bn), findsOneWidget);
+      });
+    }
+
+    testWidgets("the avatar shows the student's first letter and opens Settings", (tester) async {
+      await pumpHome(tester);
+      final avatar = find.byTooltip('Settings');
+      expect(avatar, findsOneWidget);
+      expect(find.descendant(of: avatar, matching: find.text('T')), findsOneWidget); // test-student
+      final semantics = tester.ensureSemantics();
+      expect(tester.getSemantics(avatar).label, isNot(contains('T')), reason: 'TalkBack says Settings, not the letter');
+      expect(tester.getSemantics(avatar).tooltip, 'Settings');
+      semantics.dispose();
+      await tester.tap(avatar);
+      await tester.pumpAndSettle();
+      expect(find.byType(SettingsScreen), findsOneWidget);
+    });
+
+    testWidgets('signed in: a Leaderboard tile; demo mode: none (nothing to show there)', (tester) async {
+      await pumpHome(tester);
+      await scrollTo(tester, shortcut('Leaderboard'));
+      expect(shortcut('Leaderboard'), findsOneWidget);
+      await tester.tap(shortcut('Leaderboard'));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(AppBar, 'Leaderboard'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox()); // a fresh app for the demo
+      await pumpApp(
+        tester,
+        token: null,
+        target: MemoryTargetStore('DU-A-bn'),
+        papers: papers,
+        activity: activity,
+        clock: () => clockNow,
+      );
+      await tester.ensureVisible(find.text('Try the demo'));
+      await tester.pump();
+      await tester.tap(find.text('Try the demo'));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(of: find.byTooltip('Settings'), matching: find.byIcon(Icons.person_rounded)),
+        findsOneWidget,
+      );
+      await scrollTo(tester, shortcut('Progress'));
+      expect(shortcut('Leaderboard'), findsNothing);
+    });
+
+    for (final brightness in Brightness.values) {
+      testWidgets('${brightness.name}: the cards use the brand card colour', (tester) async {
+        tester.platformDispatcher.platformBrightnessTestValue = brightness;
+        addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+        await pumpHome(tester);
+        final card = tester.widget<Material>(
+          find
+              .descendant(
+                of: find.ancestor(of: find.text('Take your first mock'), matching: find.byType(AppCard)),
+                matching: find.byType(Material),
+              )
+              .first,
+        );
+        expect(card.color, brightness == Brightness.dark ? AppPalette.cardDark : AppPalette.cardLight);
+      });
+    }
+  });
+
   group('going places', () {
     testWidgets('the shortcuts open Past papers, Practice and Progress', (tester) async {
       for (final (label, title) in [
@@ -246,9 +385,9 @@ void main() {
         ('Progress', 'Progress'),
       ]) {
         await pumpHome(tester);
-        final shortcut = find.widgetWithText(ListTile, label);
-        await scrollTo(tester, shortcut);
-        await tester.tap(shortcut);
+        final tile = shortcut(label);
+        await scrollTo(tester, tile);
+        await tester.tap(tile);
         await tester.pumpAndSettle();
         expect(find.byType(CourseHomeScreen), findsNothing, reason: label);
         expect(find.widgetWithText(AppBar, title), findsOneWidget, reason: label);
@@ -265,10 +404,10 @@ void main() {
       expect(find.text('2025–26 admission test'), findsOneWidget);
     });
 
-    testWidgets('shortcut rows are at least 48 dp tall', (tester) async {
+    testWidgets('shortcut tiles are at least 48 dp tall', (tester) async {
       await pumpHome(tester);
       for (final label in ['Past papers', 'Practice', 'Progress']) {
-        final tile = find.widgetWithText(ListTile, label);
+        final tile = shortcut(label);
         await scrollTo(tester, tile);
         expect(tester.getSize(tile).height, greaterThanOrEqualTo(48), reason: label);
       }
@@ -359,32 +498,48 @@ void main() {
 
   group('text scale 2.0 on a 360×690 phone', () {
     for (final locale in const [Locale('en'), Locale('bn')]) {
-      testWidgets('nothing overflows and everything can be reached (${locale.languageCode})', (tester) async {
-        tester.view.physicalSize = const Size(360, 690);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        for (final (value, running) in [
-          (CourseActivity.none, null),
-          (twoMocks(), null),
-          (CourseActivity.none, ('DU_A_2024-25', const Duration(minutes: 9))),
-        ]) {
-          activity.value = value;
-          await pumpHome(tester, locale: locale, textScale: 2, running: running);
+      for (final brightness in Brightness.values) {
+        testWidgets('nothing overflows and everything can be reached (${locale.languageCode}, ${brightness.name})', (
+          tester,
+        ) async {
+          tester.platformDispatcher.platformBrightnessTestValue = brightness;
+          addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+          tester.view.physicalSize = const Size(360, 690);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          for (final (value, running) in [
+            (CourseActivity.none, null),
+            (twoMocks(), null),
+            (CourseActivity.none, ('DU_A_2024-25', const Duration(minutes: 9))),
+          ]) {
+            activity.value = value;
+            await pumpHome(tester, locale: locale, textScale: 2, running: running);
+            expect(tester.takeException(), isNull);
+            final last = shortcut(locale.languageCode == 'bn' ? 'অগ্রগতি' : 'Progress');
+            await scrollTo(tester, last);
+            expect(tester.takeException(), isNull);
+            expect(last.hitTestable(), findsOneWidget);
+          }
+          activity.value = CourseActivity.none;
+          papers.sets['DU-A-bn'] = [];
+          await pumpHome(tester, locale: locale, textScale: 2); // the no-papers card
           expect(tester.takeException(), isNull);
-          final last = find.widgetWithText(ListTile, locale.languageCode == 'bn' ? 'অগ্রগতি' : 'Progress');
-          await scrollTo(tester, last);
+          papers.courseFailWith = const CourseApiUnavailable('course');
+          await pumpHome(tester, locale: locale, textScale: 2); // the longest error notice
           expect(tester.takeException(), isNull);
-          expect(last.hitTestable(), findsOneWidget);
-        }
-        activity.value = CourseActivity.none;
-        papers.sets['DU-A-bn'] = [];
-        await pumpHome(tester, locale: locale, textScale: 2); // the no-papers card
-        expect(tester.takeException(), isNull);
-        papers.courseFailWith = const CourseApiUnavailable('course');
-        await pumpHome(tester, locale: locale, textScale: 2); // the longest error notice
-        expect(tester.takeException(), isNull);
-        expect(find.byType(FilledButton).hitTestable(), findsOneWidget);
-      });
+          final title = locale.languageCode == 'bn' ? 'কোর্স হোম' : 'Course home';
+          expect(screenTitle(title), findsOneWidget, reason: 'named when failed too');
+          expect(find.byType(FilledButton).hitTestable(), findsOneWidget);
+        });
+      }
     }
   });
+}
+
+class _ReducedMotion implements AccessibilityFeatures {
+  @override
+  bool get disableAnimations => true;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => false;
 }

@@ -8,8 +8,12 @@ import '../../../core/api/course_api.dart';
 import '../../../core/auth/session.dart';
 import '../../../core/db/exam_store.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_top_bar.dart';
+import '../../../core/widgets/gradient_hero.dart';
 import '../../../core/widgets/notice.dart';
+import '../../../core/widgets/pill_button.dart';
+import '../../../core/widgets/rise.dart';
 import '../../papers/presentation/paper_text.dart';
 import '../data/exam_controller.dart';
 import '../data/exam_screens_data.dart';
@@ -114,50 +118,91 @@ class _Sheet extends StatelessWidget {
     final paper = sheet.paper;
     final language = Localizations.localeOf(context).languageCode;
     final running = runningAttemptId;
-    return ListView(
+    final muted = BrandColors.of(context).muted;
+    // Short, so built whole (a notice under the facts is always there for TalkBack to reach).
+    return SingleChildScrollView(
       padding: const EdgeInsets.all(AppSpacing.lg),
-      children: [
-        Semantics(header: true, child: Text(paperName(context, set), style: theme.textTheme.titleLarge)),
-        const SizedBox(height: AppSpacing.xs),
-        Text(paper.language == 'bn' ? l10n.targetVersionBn : l10n.targetVersionEn, style: theme.textTheme.bodyLarge),
-        const SizedBox(height: AppSpacing.xs),
-        Text(
-          paper.sourceIn(language),
-          style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        _Fact(icon: Icons.timer_outlined, text: l10n.startTimed(paper.durationMin)),
-        _Fact(icon: Icons.format_list_numbered, text: l10n.startQuestions(paper.questions.length)),
-        _Fact(icon: Icons.remove_circle_outline, text: negativeMarkingText(context, paper.negativeMarking)),
-        if (paper.heldCount > 0) _Fact(icon: Icons.info_outline, text: l10n.papersHeld(paper.heldCount)),
-        const SizedBox(height: AppSpacing.md),
-        Text(l10n.startRules, style: theme.textTheme.bodyMedium),
-        const SizedBox(height: AppSpacing.sm),
-        Text(l10n.startClear, style: theme.textTheme.bodyMedium),
-        const SizedBox(height: AppSpacing.lg),
-        if (error case final message?) ...[
-          Notice(message: message, isError: true),
-          const SizedBox(height: AppSpacing.md),
-        ],
-        if (running != null) ...[
-          Notice(message: l10n.startRunning),
-          const SizedBox(height: AppSpacing.md),
-          FilledButton(onPressed: () => context.go(Routes.exam(running)), child: Text(l10n.homeOpenExam)),
-        ] else
-          FilledButton(
-            onPressed: starting ? null : onStart,
-            child: starting
-                ? Semantics(
-                    label: l10n.startStarting,
-                    child: const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)),
-                  )
-                : Text(l10n.startButton),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Rise(
+            // The theme read here is the screen's: the words say white themselves (styles from outside the hero keep
+            // their own colour).
+            child: GradientHero(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      paperName(context, set),
+                      style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, color: Colors.white),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    paper.language == 'bn' ? l10n.targetVersionBn : l10n.targetVersionEn,
+                    style: theme.textTheme.bodyLarge?.copyWith(color: Colors.white),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(paper.sourceIn(language), style: theme.textTheme.bodySmall?.copyWith(color: Colors.white)),
+                ],
+              ),
+            ),
           ),
-      ],
+          const SizedBox(height: AppSpacing.lg),
+          Rise(
+            delay: Rise.stagger,
+            child: AppCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _Fact(icon: Icons.timer_rounded, text: l10n.startTimed(paper.durationMin)),
+                  _Fact(icon: Icons.format_list_numbered_rounded, text: l10n.startQuestions(paper.questions.length)),
+                  _Fact(icon: Icons.remove_circle_outline, text: negativeMarkingText(context, paper.negativeMarking)),
+                  if (paper.heldCount > 0) _Fact(icon: Icons.info_outline, text: l10n.papersHeld(paper.heldCount)),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Rise(
+            delay: Rise.stagger * 2,
+            child: AppCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(l10n.startRules, style: theme.textTheme.bodyMedium?.copyWith(color: muted)),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(l10n.startClear, style: theme.textTheme.bodyMedium?.copyWith(color: muted)),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          if (error case final message?) ...[
+            Notice(message: message, isError: true),
+            const SizedBox(height: AppSpacing.md),
+          ],
+          if (running != null) ...[
+            Notice(message: l10n.startRunning),
+            const SizedBox(height: AppSpacing.md),
+            PillButton(label: l10n.homeOpenExam, onPressed: () => context.go(Routes.exam(running))),
+          ] else
+            PillButton(
+              label: l10n.startButton,
+              icon: Icons.play_arrow_rounded,
+              loading: starting,
+              loadingLabel: l10n.startStarting,
+              onPressed: onStart,
+            ),
+        ],
+      ),
     );
   }
 }
 
+/// One fact with its icon in a tinted square; the icon grows with the text.
 class _Fact extends StatelessWidget {
   const _Fact({required this.icon, required this.text});
 
@@ -165,17 +210,30 @@ class _Fact extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        ExcludeSemantics(child: Icon(icon, size: 20)),
-        const SizedBox(width: AppSpacing.sm),
-        Expanded(child: Text(text, style: Theme.of(context).textTheme.bodyLarge)),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final primary = theme.colorScheme.primary;
+    final size = MediaQuery.textScalerOf(context).scale(20);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+      child: Row(
+        children: [
+          ExcludeSemantics(
+            child: Container(
+              padding: const EdgeInsets.all(AppSpacing.sm),
+              decoration: BoxDecoration(
+                color: Color.alphaBlend(primary.withValues(alpha: 0.10), BrandColors.of(context).card),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+              ),
+              child: Icon(icon, size: size, color: primary),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(child: Text(text, style: theme.textTheme.bodyLarge)),
+        ],
+      ),
+    );
+  }
 }
 
 class _Failed extends StatelessWidget {
@@ -194,7 +252,7 @@ class _Failed extends StatelessWidget {
         Notice(message: message, isError: true),
         if (onRetry case final retry?) ...[
           const SizedBox(height: AppSpacing.md),
-          FilledButton(onPressed: retry, child: Text(context.l10n.tryAgain)),
+          PillButton(label: context.l10n.tryAgain, onPressed: retry),
         ],
       ],
     ),

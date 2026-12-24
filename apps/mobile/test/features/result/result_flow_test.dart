@@ -60,6 +60,8 @@ void main() {
   Future<void> takeMock(WidgetTester tester) async {
     router(tester).push(Routes.startPaper('DU_A_2025-26'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byType(FilledButton));
+    await tester.pump();
     await tester.tap(find.byType(FilledButton));
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel(RegExp('^Option ক')).first);

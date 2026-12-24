@@ -84,6 +84,11 @@ abstract final class AppPalette {
   /// The hero gradient's last stop: white text on #D946EF is only 3.5:1, on #C026D3 it is 4.7:1.
   static const Color fuchsiaDeep = Color(0xFFC026D3);
 
+  // Lighter starts for the Course home tiles' gradients (white icons only, no words on them).
+  static const Color indigoBright = Color(0xFF6366F1);
+  static const Color violetBright = Color(0xFF8B5CF6);
+  static const Color sky = Color(0xFF0EA5E9);
+
   // Light.
   static const Color groundLight = Color(0xFFF5F7FB);
   static const Color cardLight = Color(0xFFFFFFFF);

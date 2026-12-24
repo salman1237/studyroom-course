@@ -132,7 +132,7 @@ void main() {
   testWidgets('a saved language is used from launch', (tester) async {
     await db.setPreference(Preference.language, 'bn');
     await pumpApp(tester, locale: null, database: db, target: target);
-    expect(find.widgetWithText(AppBar, 'কোর্স হোম'), findsOneWidget);
+    expect(screenTitle('কোর্স হোম'), findsOneWidget);
   });
 
   testWidgets('theme: dark and light at once, saved; Same as the phone follows the phone', (tester) async {
