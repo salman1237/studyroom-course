@@ -26,6 +26,9 @@ abstract final class Routes {
   /// Language, theme, target, sign out and About (FR-9.1): full screen, opened from Course home.
   static const String settings = '/settings';
 
+  /// Downloads (FR-3.5): the papers stored on this phone, their storage, delete one. From Settings → Storage.
+  static const String downloads = '/settings/downloads';
+
   /// A paper's start sheet (FR-4.1): its rules, then Start.
   static String startPaper(String noteCode) => '/papers/${Uri.encodeComponent(noteCode)}/start';
 

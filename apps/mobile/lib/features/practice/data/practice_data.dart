@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/db/app_database.dart';
+import '../../../core/db/bundle_revision.dart';
 
 import '../../exam/domain/exam_paper.dart';
 import '../../onboarding/data/target_controller.dart';
@@ -30,18 +30,6 @@ class PracticeSetup {
 /// (each 200 saves, and a save reads the setup again). Only a fetch that worked is remembered: offline, the next read
 /// tries again.
 final refetchedReleasesProvider = Provider<Set<String>>((ref) => <String>{});
-
-/// Goes up whenever a bundle is stored or replaced on this phone.
-final bundleRevisionProvider = NotifierProvider<BundleRevision, int>(BundleRevision.new);
-
-class BundleRevision extends Notifier<int> {
-  @override
-  int build() {
-    final saved = ref.watch(appDatabaseProvider).bundleSaved.listen((_) => state++);
-    ref.onDispose(saved.cancel);
-    return 0;
-  }
-}
 
 /// The practice setup for the chosen target, read again whenever a bundle is stored or replaced (a paper downloaded
 /// from Past papers, a new release with a corrected key or a newly held question: the drill always draws from what

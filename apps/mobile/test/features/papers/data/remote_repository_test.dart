@@ -63,10 +63,10 @@ void main() {
     });
 
     test(
-      'a download or a new release fires bundleSaved (Practice reads its papers again, F041); 304 does not',
+      'a download or a new release fires bundlesChanged (Practice reads its papers again, F041); 304 does not',
       () async {
         var saved = 0;
-        final sub = db.bundleSaved.listen((_) => saved++);
+        final sub = db.bundlesChanged.listen((_) => saved++);
         addTearDown(sub.cancel);
         await repo.bundle(code);
         expect(saved, 1);

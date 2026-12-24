@@ -5,8 +5,8 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **P1 full app** (P0 and D complete). The P1 gate was opened by the human on 2026-12-24.
-- Features: 49 / 62 passing (P0 7, D 37/37, P1 5/18). **Phase D complete** (2026-12-24): F072 approved by the
-  human (salman); **P1 gate opened** (approved by abir, 2026-12-24). P1: F050 blocked on Q-23; F051-F054, F060 passing; F055-F059, F061, F062, F064 blocked on open questions.
+- Features: 50 / 62 passing (P0 7, D 37/37, P1 6/18). **Phase D complete** (2026-12-24): F072 approved by the
+  human (salman); **P1 gate opened** (approved by abir, 2026-12-24). P1: F050 blocked on Q-23; F051-F054, F060, F063 passing; F055-F059, F061, F062, F064 blocked on open questions.
   F072, agent's part (2026-12-24): F047-F071 each checked on the phone (EN/BN, light/dark, font 2.0). `verify.sh e2e`
   on the emulator (pixel_api36) did not finish: the emulator crashed twice mid-run (exit 132, then 139 with
   `-gpu swiftshader_indirect`; nothing in its log). Not a test failure, but the end-to-end flow is unproven on the
@@ -22,9 +22,9 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
-P1 (gate open 2026-12-24). Passing: F051-F054, F060. Blocked on open questions: F050 (Q-23), F055 (Q-02), F056
-(Q-08), F057 (Q-09), F058 (Q-03), F059 (Q-30), F061 (Q-07), F062 (Q-31), F064 (Q-05). Next: `feature.py next`
-(F063 Downloads; then F066 Android release signing and F067 iOS, which may need the human). Mobile features: check on
+P1 (gate open 2026-12-24). Passing: F051-F054, F060, F063. Blocked on open questions: F050 (Q-23), F055 (Q-02),
+F056 (Q-08), F057 (Q-09), F058 (Q-03), F059 (Q-30), F061 (Q-07), F062 (Q-31), F064 (Q-05). Next: `feature.py next`
+(F066 Android release signing and F067 iOS: both depend on blocked features or need the human). Mobile features: check on
 the phone. For the human: Q-30, Q-31 (OPEN), Q-26 to Q-29 (ASSUMED, to confirm).
 Earlier (phase D, done):
 0. Redesign (D-045), approved by the human on 2026-12-24 on the design canvas
@@ -487,6 +487,10 @@ Earlier (phase D, done):
 - Q-04 (study-room leaderboard timeframes and shape) before F043.
 
 ## Noticed (out of scope for the active feature)
+- F063 (reviewer, 2026-12-24): readiness (`stored_activity.dart` `_scoredIn`) counts every right answer of an older
+  release when the current release's bundle isn't on the phone, including questions held in the newer release.
+  Old fallback ("not on the phone yet"), but deleting a download now reaches it easily. Coverage only (capped at
+  the scorable count; no mark changes). Better: read the held list from the course listing, or skip those answers.
 - F060 (reviewer, 2026-12-24): a submit that loses the race to Delete my course data's learner-row lock fails its
   foreign key inside `attempts/service.py`, which treats constraint errors as a 500 whose logged traceback includes
   the uid in the SQL parameters. The data stays right (the phone retries; `ensure_learner` re-creates the row), but
@@ -631,6 +635,10 @@ Earlier (phase D, done):
 
 
 ## BN to review (Bangla drafted by an agent)
+- `apps/mobile/lib/l10n/app_bn.arb` (F063): `settingsStorage` "স্টোরেজ", `settingsDownloads` "ডাউনলোড করা প্রশ্নপত্র",
+  `downloadsTitle` "ডাউনলোড", `downloadsSummary`, `downloadsNote`, `downloadsSizeKb` "কেবি", `downloadsSizeMb` "এমবি",
+  `downloadsEmpty`, `downloadsLoading`, `downloadsError`, `downloadsDelete`, `downloadsDeleteTitle`,
+  `downloadsDeleteBody`, `downloadsDeleteConfirm`, `downloadsDeleted`, `downloadsDeleteFailed`, `downloadsUnknownPaper`.
 - `apps/mobile/lib/l10n/app_bn.arb` (F060): `settingsDeleteData` "আমার কোর্সের তথ্য মুছুন", `deleteDataTitle`,
   `deleteDataBody`, `deleteDataConfirm` "মুছুন", `deleteDataWorking`, `deleteDataDone`, `deleteDataOffline`,
   `deleteDataSignedOut`, `deleteDataPhoneFailed`, `deleteDataRefused`, `deleteDataNoCampus365`.
@@ -705,6 +713,19 @@ Earlier (phase D, done):
   `~/.local/bin` (not on PATH) and the docker group is not active (`permission denied` on the socket).
 
 ## Log
+### 2026-12-24 — F063 passing
+- Downloads (FR-3.5, D-051): Settings → Storage → "Downloaded papers" (with the total) opens `/settings/downloads`:
+  each stored paper, newest first, with university, unit, version and size (UTF-8 bytes, decimal KB/MB), and Delete
+  (asks first). Deleting fires `bundlesChanged`: Practice, Fix my mistakes and Past papers' "Saved on this phone"
+  follow; exams keep their own copy (D-030), so results and reviews stay. A damaged copy is listed by its code.
+  17 new EN/BN keys.
+- Reviewer: FAIL (Past papers kept saying "Saved on this phone" for a deleted paper: its tab stays alive under
+  Settings), fixed with a test (`bundleRevisionProvider` moved to `core/db`, watched by Past papers); should-fixes
+  taken (no missed update during the first read, with a test; a review opens after its paper is deleted), then PASS.
+- Phone (debug build, 2026-12-24): demo → Settings → Storage shows "0 papers · 0 KB on this phone"; Downloads shows
+  the summary and the empty notice, in English and in Bangla at font 2.0 (fits); 0 Flutter errors. Phone restored
+  (font 1.0, language "Same as the phone", demo left, stay-awake off). Listing and deleting real downloads needs a
+  signed-in student (port 8100 isn't tunnelled): covered by widget tests.
 ### 2026-12-24 — F060 passing
 - Delete my course data (FR-9.3, D-050): `DELETE /api/v1/me` (new `privacy` module) deletes the learner's attempts
   (answers and corrections by cascade) and learner row in one transaction, the row locked first; 204 also when there

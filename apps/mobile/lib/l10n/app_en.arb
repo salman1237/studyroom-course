@@ -1834,5 +1834,112 @@
   "deleteDataNoCampus365": "Couldn't reach Campus365 to renew your sign-in. Nothing was deleted. Try again when you're online.",
   "@deleteDataNoCampus365": {
     "description": "Delete my course data: Campus365 unreachable while renewing the sign-in; nothing was deleted"
+  },
+  "settingsStorage": "Storage",
+  "@settingsStorage": {
+    "description": "Settings group heading: storage on this phone"
+  },
+  "settingsDownloads": "Downloaded papers",
+  "@settingsDownloads": {
+    "description": "Settings row opening the Downloads screen"
+  },
+  "downloadsTitle": "Downloads",
+  "@downloadsTitle": {
+    "description": "Downloads screen title"
+  },
+  "downloadsSummary": "{count, plural, one{{count} paper} other{{count} papers}} · {size} on this phone",
+  "@downloadsSummary": {
+    "description": "Downloads: how many papers and how much storage in all",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadsNote": "A deleted paper downloads again when you open it online. Your results and reviews stay.",
+  "@downloadsNote": {
+    "description": "Downloads: what deleting means"
+  },
+  "downloadsSizeKb": "{amount} KB",
+  "@downloadsSizeKb": {
+    "description": "A storage size in kilobytes; amount already in the display language's digits",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadsSizeMb": "{amount} MB",
+  "@downloadsSizeMb": {
+    "description": "A storage size in megabytes; amount already in the display language's digits",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadsEmpty": "No papers are downloaded on this phone yet. A paper downloads when you open it in Past papers.",
+  "@downloadsEmpty": {
+    "description": "Downloads: nothing stored"
+  },
+  "downloadsLoading": "Loading downloads",
+  "@downloadsLoading": {
+    "description": "Downloads: loading (screen reader)"
+  },
+  "downloadsError": "Couldn't read the downloads on this phone.",
+  "@downloadsError": {
+    "description": "Downloads: the list couldn't be read"
+  },
+  "downloadsDelete": "Delete {paper}",
+  "@downloadsDelete": {
+    "description": "Downloads: the delete button of one paper (tooltip and screen reader)",
+    "placeholders": {
+      "paper": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadsDeleteTitle": "Delete this download?",
+  "@downloadsDeleteTitle": {
+    "description": "Downloads: confirm dialog title"
+  },
+  "downloadsDeleteBody": "{paper} will be removed from this phone. Practice and Fix my mistakes use only downloaded papers. Your results and reviews stay, and you can download it again when you're online.",
+  "@downloadsDeleteBody": {
+    "description": "Downloads: confirm dialog body",
+    "placeholders": {
+      "paper": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadsDeleteConfirm": "Delete",
+  "@downloadsDeleteConfirm": {
+    "description": "Downloads: confirm dialog button"
+  },
+  "downloadsDeleted": "{paper} was deleted from this phone.",
+  "@downloadsDeleted": {
+    "description": "Downloads: snack bar after a delete",
+    "placeholders": {
+      "paper": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadsDeleteFailed": "Couldn't delete the download. Try again.",
+  "@downloadsDeleteFailed": {
+    "description": "Downloads: a delete that failed"
+  },
+  "downloadsUnknownPaper": "Paper {code}",
+  "@downloadsUnknownPaper": {
+    "description": "Downloads: a stored paper whose details can't be read, by its code",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
   }
 }

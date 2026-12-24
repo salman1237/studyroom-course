@@ -46,6 +46,7 @@ lib/
 | `/progress` | Progress | |
 | `/leaderboard` | Campus365 Study Room leaderboard | full screen, opened from Progress and the Leaderboard tile on Course home (D-045); hidden in demo mode |
 | `/settings` | Settings | full screen, opened from the avatar on Course home (D-042, D-045) |
+| `/settings/downloads` | Downloads | full screen, from Settings → Storage: stored papers, their size, delete (F063, D-051) |
 Bottom navigation: **Home · Papers · Practice · Progress**. Exam, result and review hide the bottom bar.
 
 - Every screen shown while signed in or in demo mode uses `core/widgets/app_top_bar.dart` (`AppTopBar`), which carries

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/routes.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/api/course_api.dart';
+import '../../../core/db/bundle_revision.dart';
 import '../../../core/l10n/digits.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/app_card.dart';
@@ -42,6 +43,8 @@ final papersListProvider = FutureProvider.autoDispose<PapersList>((ref) async {
   final source = ref.watch(courseActivitySourceProvider);
   // A mock handed in changes its paper's best score (results are stored with it).
   ref.watch(examControllerProvider.select(runningExamOf));
+  // A paper downloaded or deleted (Downloads, F063) changes which rows say "Saved on this phone".
+  ref.watch(bundleRevisionProvider);
   final courseId = await target;
   if (courseId == null) throw StateError('Past papers without a target'); // the router never shows it then
   final catalog = await papers.course(courseId);

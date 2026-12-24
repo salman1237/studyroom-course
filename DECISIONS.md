@@ -987,3 +987,27 @@ FR-9.3).**
   - Known gap: if the phone can't be wiped after the server's 204, the queue is still there and the next sync may
     send a queued attempt again, putting it back on the server. The message says to try again, and trying again
     deletes it on both sides. Rare (local storage failing), so no separate repair step.
+
+**D-051 (2026-12-24) Downloads lists what is stored on this phone, and deleting one touches only that copy (F063,
+FR-3.5).**
+  - Settings → Storage → "Downloaded papers" (with the total) opens `/settings/downloads`: every row of `bundles`,
+    newest download first, as "{year} admission test (Set …)", the university code, the bundle's own unit label, the
+    version, and its size. Size = UTF-8 bytes of the stored text, in decimal units as Android counts them (KB whole
+    and rounded up, so nothing stored shows 0; MB with one decimal above 999 KB). Labels are read inside SQLite
+    (`json_extract`, guarded by `json_valid`) so no paper is parsed to list it; a damaged copy is listed by its code
+    and can be deleted.
+  - Delete asks first (it says practice and Fix my mistakes draw only from downloaded papers, that results and
+    reviews stay, and that it downloads again online), then removes that row and fires `bundlesChanged` (renamed
+    from `bundleSaved`), so Practice reads its papers again and Past papers stops saying "Saved on this phone" (its
+    tab stays alive under Settings, so `papersListProvider` watches `bundleRevisionProvider`, now in `core/db`). The
+    Downloads list listens to that event before its first read, so a change made meanwhile is read too (a drift
+    `.watch()` query was tried: it leaves a timer pending in widget tests). Side effect, accepted: Past papers now
+    reads again on every download too (one more course-listing request while the start sheet downloads a paper; a
+    304 fires nothing), which also fixes the old lag where a paper just downloaded still said "Downloads when you
+    open it". Exams keep their own copy of the paper (D-030), so a
+    running exam, results and reviews are untouched; the paper downloads again when opened online.
+  - Shown signed in and in the demo alike: bundles are public content kept across sign-out, and the demo's own
+    papers ship in the app (not in `bundles`), so they are never listed or deleted.
+  - The unit label is the bundle's own (it may already say the version, e.g. "Unit A — Bangla Version"); the version
+    is still shown, because an English bundle's unit label doesn't say "English".
+

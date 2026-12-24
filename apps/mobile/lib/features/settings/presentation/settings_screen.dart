@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../downloads/data/downloads_data.dart';
+import '../../downloads/presentation/downloads_screen.dart';
 import '../../../app/app_info.dart';
 import '../../../app/locale.dart';
 import '../../../app/routes.dart';
@@ -69,6 +71,7 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ),
             _Group(title: l10n.settingsTarget, child: const _Target()),
+            _Group(title: l10n.settingsStorage, child: const _Downloads()),
             _Group(
               title: l10n.settingsAccount,
               child: const Column(children: [SignOutButton.tile(), _DeleteMyData()]),
@@ -200,6 +203,26 @@ class _Target extends ConsumerWidget {
           onTap: () => context.push(Routes.target),
         ),
       ],
+    );
+  }
+}
+
+/// Downloads (FR-3.5, F063): how much the stored papers take, and the screen that deletes them.
+class _Downloads extends ConsumerWidget {
+  const _Downloads();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final downloads = ref.watch(downloadsProvider).value;
+    return ListTile(
+      leading: const Icon(Icons.download_done_rounded),
+      title: Text(l10n.settingsDownloads),
+      subtitle: downloads == null
+          ? null
+          : Text(l10n.downloadsSummary(downloads.length, sizeText(context, downloads.fold(0, (s, d) => s + d.bytes)))),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () => context.push(Routes.downloads),
     );
   }
 }

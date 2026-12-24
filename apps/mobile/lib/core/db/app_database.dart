@@ -6,6 +6,36 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 part 'app_database.g.dart';
 
+/// A stored bundle as the Downloads screen lists it (F063): no questions. The labels are null when the stored text
+/// lacks them (a damaged copy): the screen still lists it by its note code, so it can be deleted.
+class StoredDownload {
+  const StoredDownload({
+    required this.noteCode,
+    required this.release,
+    required this.downloadedAt,
+    required this.bytes,
+    this.yearEn,
+    this.yearBn,
+    this.setLabel,
+    this.language,
+    this.university,
+    this.unitEn,
+    this.unitBn,
+  });
+
+  final String noteCode;
+  final String release;
+  final DateTime downloadedAt;
+  final int bytes;
+  final String? yearEn;
+  final String? yearBn;
+  final String? setLabel;
+  final String? language;
+  final String? university;
+  final String? unitEn;
+  final String? unitBn;
+}
+
 /// A set's bundle as last downloaded (docs/Data_Model.md §2). Public content: survives sign-out (Rule B6).
 @DataClassName('StoredBundle')
 class Bundles extends Table {
@@ -207,10 +237,54 @@ class AppDatabase extends _$AppDatabase {
   Future<StoredBundle?> bundle(String noteCode) =>
       (select(bundles)..where((b) => b.noteCode.equals(noteCode))).getSingleOrNull();
 
-  final _bundleSaved = StreamController<void>.broadcast(sync: true);
+  final _bundlesChanged = StreamController<void>.broadcast(sync: true);
 
-  /// Fires after [saveBundle]: a set downloaded or replaced by a new release (practice reads its papers again, F041).
-  Stream<void> get bundleSaved => _bundleSaved.stream;
+  /// Fires after [saveBundle] (a set downloaded or replaced by a new release) and [deleteBundle] (a download deleted,
+  /// F063): practice reads its papers again (F041).
+  Stream<void> get bundlesChanged => _bundlesChanged.stream;
+
+  /// Every stored bundle without its questions (FR-3.5, F063): what it is, its release, when it was downloaded and the
+  /// bytes its text takes (UTF-8). The labels are read inside SQLite, so no paper is parsed in Dart. Newest first.
+  Future<List<StoredDownload>> downloads() => _downloads().get();
+
+  Selectable<StoredDownload> _downloads() {
+    // A damaged copy (not JSON) makes json_extract fail: its labels read as null instead, and it is still listed.
+    String field(String path, String as) => "CASE WHEN json_valid(json) THEN json_extract(json, '\$.$path') END AS $as";
+    return customSelect(
+      'SELECT note_code, release, downloaded_at, length(CAST(json AS BLOB)) AS bytes, '
+      '${field('academic_year.en', 'year_en')}, ${field('academic_year.bn', 'year_bn')}, '
+      '${field('set_label', 'set_label')}, ${field('language', 'language')}, '
+      '${field('university.code', 'university')}, ${field('unit.en', 'unit_en')}, ${field('unit.bn', 'unit_bn')} '
+      'FROM bundles ORDER BY downloaded_at DESC, note_code',
+      readsFrom: {bundles},
+    ).map(
+      (r) => StoredDownload(
+        noteCode: r.read<String>('note_code'),
+        release: r.read<String>('release'),
+        downloadedAt: r.read<DateTime>('downloaded_at'),
+        bytes: r.read<int>('bytes'),
+        yearEn: _text(r, 'year_en'),
+        yearBn: _text(r, 'year_bn'),
+        setLabel: _text(r, 'set_label'),
+        language: _text(r, 'language'),
+        university: _text(r, 'university'),
+        unitEn: _text(r, 'unit_en'),
+        unitBn: _text(r, 'unit_bn'),
+      ),
+    );
+  }
+
+  static String? _text(QueryRow r, String column) {
+    final value = r.data[column];
+    return value is String ? value : null;
+  }
+
+  /// Deletes the stored copy of a set (F063). Exams keep their own copy of the paper they ran (D-030), so results and
+  /// reviews stay; the set downloads again when it is opened online.
+  Future<void> deleteBundle(String noteCode) async {
+    await (delete(bundles)..where((b) => b.noteCode.equals(noteCode))).go();
+    _bundlesChanged.add(null);
+  }
 
   /// note_code → release of every stored bundle.
   Future<Map<String, String>> storedReleases() async {
@@ -229,12 +303,12 @@ class AppDatabase extends _$AppDatabase {
     await into(bundles).insertOnConflictUpdate(
       BundlesCompanion.insert(noteCode: noteCode, release: release, etag: Value(etag), json: json, downloadedAt: at),
     );
-    _bundleSaved.add(null);
+    _bundlesChanged.add(null);
   }
 
   @override
   Future<void> close() async {
-    await _bundleSaved.close();
+    await _bundlesChanged.close();
     return super.close();
   }
 
