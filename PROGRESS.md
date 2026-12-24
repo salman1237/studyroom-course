@@ -5,8 +5,8 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **P1 full app** (P0 and D complete). The P1 gate was opened by the human on 2026-12-24.
-- Features: 46 / 62 passing (P0 7, D 37/37, P1 2/18). **Phase D complete** (2026-12-24): F072 approved by the
-  human (salman); **P1 gate opened** (approved by abir, 2026-12-24). P1: F050 blocked on Q-23; F051, F052 passing.
+- Features: 47 / 62 passing (P0 7, D 37/37, P1 3/18). **Phase D complete** (2026-12-24): F072 approved by the
+  human (salman); **P1 gate opened** (approved by abir, 2026-12-24). P1: F050 blocked on Q-23; F051, F052, F053 passing.
   F072, agent's part (2026-12-24): F047-F071 each checked on the phone (EN/BN, light/dark, font 2.0). `verify.sh e2e`
   on the emulator (pixel_api36) did not finish: the emulator crashed twice mid-run (exit 132, then 139 with
   `-gpu swiftshader_indirect`; nothing in its log). Not a test failure, but the end-to-end flow is unproven on the
@@ -481,6 +481,12 @@ Earlier (phase D, done):
 - Q-04 (study-room leaderboard timeframes and shape) before F043.
 
 ## Noticed (out of scope for the active feature)
+- F053 (reviewer, 2026-12-24): `mistakesToFixProvider` and `DrillController.start` both parse every stored attempt's
+  bundle (`pastAttempts`) on the UI isolate each time the sync revision, a running mock or the papers change; this
+  grows with history. If Practice gets slow for heavy users, cache parsed papers by attempt id or move it to an isolate.
+  Also `pastAttempts`/`mistakesPerSession` make practice ↔ mistakes import each other; a shared module would be tidier.
+  Not covered by a test: the count refreshing after a mock is handed in while Practice stays open (the watch of
+  `runningExamOf`, same pattern as progress_data); driving the exam controller in a widget test hung twice.
 - F052 (reviewer, 2026-12-24): stem/option html is compared exactly, so an importer converter or cleaner change between
   two releases would make every answered mock "an answered question was reworded" and keep the old key's mark. Watch
   the "not re-graded" lines after the first real corrected release; if common, compare normalised text. Also
@@ -609,6 +615,9 @@ Earlier (phase D, done):
 
 
 ## BN to review (Bangla drafted by an agent)
+- `apps/mobile/lib/l10n/app_bn.arb` (F053): `mistakesTitle` "ভুলগুলো ঠিক করুন", `mistakesIntro`, `mistakesCount`
+  "{count}টি প্রশ্ন ঠিক করার বাকি", `mistakesNone`, `mistakesAtATime` "একবারে সর্বোচ্চ {count}টি, পুরোনোগুলো আগে।",
+  `mistakesStart` "ভুল প্রশ্নগুলো অনুশীলন করুন" (wording from the content reviewer).
 - `apps/mobile/lib/l10n/app_bn.arb` (F052): `homeCorrectionNotice` "{paper}: উত্তরমালা সংশোধন করা হয়েছে। আপনার নম্বর
   {oldMark} থেকে {newMark} হয়েছে।", `homeCorrectionNoticeUnnamed` "আপনার দেওয়া একটি মক টেস্টের উত্তরমালা সংশোধন করা
   হয়েছে। …", `homeCorrectionDismiss` "বন্ধ করুন".
@@ -673,6 +682,17 @@ Earlier (phase D, done):
   `~/.local/bin` (not on PATH) and the docker group is not active (`permission denied` on the socket).
 
 ## Log
+### 2026-12-24 — F053 passing
+- Fix my mistakes (FR-6.2, D-048, Q-28 ASSUMED): a card on Practice with the count of questions whose latest showing
+  in any mode was wrong or blank (mock = whole paper, drill = questions asked; held/bonus/keyless never), graded on
+  each attempt's own paper by the shared engine. "Practise my mistakes" runs up to 20, oldest first, as a drill (saved
+  and sent like one), so a right answer takes a question off the list. One start at a time from Practice (shared
+  guard, released before the drill screen opens so a sign-out redirect can't leave it stuck).
+- Reviewer: FAIL (a weakened practice test), then FAIL (the first guard stuck after a sign-out mid-drill, found with
+  a probe), fixed, then PASS. Content reviewer: PASS; its Bangla wording taken. 893 mobile tests.
+- Phone (debug build, 2026-12-24): demo DU Unit-A BN → Practice shows "Nothing to fix yet"; a drill with 2 skipped
+  → "2 questions to fix"; "Practise my mistakes" asked those 2 (summary titled "Fix my mistakes"), one answered right
+  → "1 question to fix". 0 Flutter errors; demo left; font 1.0, stay-awake off; dump file deleted.
 ### 2026-12-24 — F052 passing
 - Corrections (D-047, Q-26 ASSUMED, Q-27 ASSUMED). Backend: the importer re-grades each set's attempts on other
   releases in the set's transaction on every run (comparable releases only: same ids and negative marking, corrected

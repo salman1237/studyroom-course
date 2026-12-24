@@ -12,6 +12,7 @@ import '../../../core/db/exam_store.dart';
 import '../../../domain/grading.dart';
 import '../../exam/data/exam_controller.dart' show newAttemptId;
 import '../../exam/domain/exam_paper.dart';
+import '../../mistakes/domain/mistakes.dart';
 import '../../result/data/attempt_sync.dart';
 import '../../result/domain/attempt_payload.dart';
 import '../domain/drill.dart';
@@ -39,7 +40,9 @@ final class DrillState {
   });
 
   final String courseId;
-  final String subject;
+
+  /// The subject drilled; null for a "Fix my mistakes" session (F053), which mixes subjects.
+  final String? subject;
 
   /// The count asked for (a smaller pool gives fewer [questions]).
   final int count;
@@ -83,7 +86,7 @@ final class DrillState {
       );
 }
 
-/// There is nothing to drill: no downloaded question in that subject.
+/// There is nothing to drill: no downloaded question in that subject (or no mistake to fix).
 class DrillEmpty implements Exception {
   const DrillEmpty();
 }
@@ -121,7 +124,7 @@ class DrillController extends Notifier<DrillState?> {
     await _closeOpen();
     final demo = _demo;
     final rules = await ref.read(gradingRulesProvider.future);
-    final history = lastOutcomes(await _past(courseId, demo), rules);
+    final history = lastOutcomes(await pastAttempts(_store, courseId, demo: demo), rules);
     final drawn = drawDrill(
       papers: papers,
       subject: subject,
@@ -129,6 +132,33 @@ class DrillController extends Notifier<DrillState?> {
       history: history,
       random: ref.read(drillRandomProvider)(),
     );
+    await _open(courseId: courseId, subject: subject, count: count, demo: demo, drawn: drawn, texts: texts);
+  });
+
+  /// Opens a "Fix my mistakes" session (FR-6.2, F053): the oldest questions the student last got wrong or left blank,
+  /// in any mode, that [papers] (the target's downloaded papers, as in [start]) can still drill; at most
+  /// [mistakesPerSession]. Throws [DrillEmpty] when there is none. Its answers are saved and sent as drill answers, so
+  /// a question answered right leaves the list.
+  Future<void> startMistakes({
+    required String courseId,
+    required List<ExamPaper> papers,
+    required Map<String, String> texts,
+  }) => _serial(() async {
+    await _closeOpen();
+    final demo = _demo;
+    final rules = await ref.read(gradingRulesProvider.future);
+    final drawn = mistakeQuestions(mistakes(await pastAttempts(_store, courseId, demo: demo), rules), papers);
+    await _open(courseId: courseId, subject: null, count: mistakesPerSession, demo: demo, drawn: drawn, texts: texts);
+  });
+
+  Future<void> _open({
+    required String courseId,
+    required String? subject,
+    required int count,
+    required bool demo,
+    required List<DrillQuestion> drawn,
+    required Map<String, String> texts,
+  }) async {
     if (drawn.isEmpty) throw const DrillEmpty();
     final owner = demo ? null : await _owner();
     final now = _now();
@@ -168,7 +198,7 @@ class DrillController extends Notifier<DrillState?> {
       outcomes: const {},
       finished: false,
     );
-  });
+  }
 
   /// Answers the question shown with [choice] (A-D), or skips it (null). Saved first; then the outcome is shown with
   /// the correct answer and the explanation. A question is answered once.
@@ -252,31 +282,6 @@ class DrillController extends Notifier<DrillState?> {
     if (!demo) unawaited(ref.read(attemptSyncProvider).run());
   }
 
-  /// Every submitted attempt of [courseId] in this session (mocks and drills) with its answers.
-  Future<List<PastAttempt>> _past(String courseId, bool demo) async {
-    final exams = [
-      for (final (exam, _) in await _store.submittedMocks(courseId, demo: demo)) exam,
-      ...await _store.submittedDrills(courseId, demo: demo),
-    ];
-    final past = <PastAttempt>[];
-    for (final exam in exams) {
-      final ExamPaper paper;
-      try {
-        paper = ExamPaper.parse(exam.bundle);
-      } on ExamPaperError {
-        continue; // a paper this build can't read: its answers don't order drills
-      }
-      past.add(
-        PastAttempt(
-          paper: paper,
-          answers: {for (final a in await _store.answers(exam.attemptId)) a.questionId: a.choice},
-          at: exam.submittedAt ?? exam.startedAt,
-        ),
-      );
-    }
-    return past;
-  }
-
   Future<String?> _owner() async {
     if (ref.read(sessionProvider).value case SignedIn(:final user?)) return user.uid;
     try {
@@ -300,3 +305,30 @@ class DrillController extends Notifier<DrillState?> {
 }
 
 final drillControllerProvider = NotifierProvider<DrillController, DrillState?>(DrillController.new);
+
+/// Every submitted attempt of [courseId] started in a demo session or not ([demo]), mocks and drills, with its answers
+/// and paper (a mock as showing its whole paper). One whose paper this build can't read is left out.
+Future<List<PastAttempt>> pastAttempts(ExamStore store, String courseId, {required bool demo}) async {
+  final exams = [
+    for (final (exam, _) in await store.submittedMocks(courseId, demo: demo)) exam,
+    ...await store.submittedDrills(courseId, demo: demo),
+  ];
+  final past = <PastAttempt>[];
+  for (final exam in exams) {
+    final ExamPaper paper;
+    try {
+      paper = ExamPaper.parse(exam.bundle);
+    } on ExamPaperError {
+      continue; // a paper this build can't read: its answers don't count
+    }
+    past.add(
+      PastAttempt(
+        paper: paper,
+        answers: {for (final a in await store.answers(exam.attemptId)) a.questionId: a.choice},
+        at: exam.submittedAt ?? exam.startedAt,
+        wholePaper: exam.mode == 'mock',
+      ),
+    );
+  }
+  return past;
+}

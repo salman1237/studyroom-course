@@ -312,6 +312,8 @@ void main() {
       expect(label('Skipped: 1'), findsOneWidget);
       expect(find.text('2 of 2 questions done'), findsOneWidget);
       await tapText(tester, 'Back to Practice');
+      expect(find.text('Practice done'), findsNothing);
+      await reveal(tester, find.text('Subject drill')); // the list keeps its scroll position
       expect(find.text('Subject drill'), findsOneWidget);
     });
 

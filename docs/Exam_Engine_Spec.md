@@ -84,6 +84,9 @@ Per target (course), from the student's own attempts:
 - Pool: non-held questions from the target's downloaded sets matching the subject.
 - Order: never answered → previously wrong → previously right (random within each group, with a seeded RNG in tests).
 - Show the correct answer and explanation right after each answer; record per-question outcomes for coverage and accuracy.
+- Fix my mistakes (FR-6.2, F053, Q-28): the questions whose latest showing in any mode was wrong or blank (a mock
+  shows its whole paper, a drill the questions it asked), held/bonus/keyless never; a session of up to 20, oldest
+  first, runs as a drill, so a question answered right leaves the list.
 
 ## 8. Golden cases (must include)
 1. All right → mark = total, percent 100.

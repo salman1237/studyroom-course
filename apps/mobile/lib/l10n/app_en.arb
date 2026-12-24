@@ -1673,5 +1673,41 @@
   "homeCorrectionDismiss": "Dismiss",
   "@homeCorrectionDismiss": {
     "description": "Course home: closes the corrected-mark notice"
+  },
+  "mistakesTitle": "Fix my mistakes",
+  "@mistakesTitle": {
+    "description": "Practice: heading of the Fix my mistakes card, and the name of such a session in the drill summary (FR-6.2)"
+  },
+  "mistakesIntro": "Questions you got wrong, left blank or skipped in mocks and drills. Answer one right and it leaves the list.",
+  "@mistakesIntro": {
+    "description": "Practice: what Fix my mistakes is (FR-6.2)"
+  },
+  "mistakesCount": "{count, plural, one{{count} question to fix} other{{count} questions to fix}}",
+  "@mistakesCount": {
+    "description": "Practice: how many questions are waiting to be fixed",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "mistakesNone": "Nothing to fix yet. Questions you get wrong or leave blank will appear here.",
+  "@mistakesNone": {
+    "description": "Practice: no question is waiting to be fixed"
+  },
+  "mistakesAtATime": "Up to {count} at a time, oldest first.",
+  "@mistakesAtATime": {
+    "description": "Practice: how many mistakes one session asks, and in which order",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "mistakesStart": "Practise my mistakes",
+  "@mistakesStart": {
+    "description": "Practice: starts a Fix my mistakes session"
   }
 }

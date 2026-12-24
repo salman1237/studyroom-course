@@ -396,10 +396,10 @@ class _Summary extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    subjectName(names, drill.subject, language),
-                    style: onHero.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-                  ),
+                  Text(switch (drill.subject) {
+                    final subject? => subjectName(names, subject, language),
+                    null => l10n.mistakesTitle,
+                  }, style: onHero.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                   const SizedBox(height: AppSpacing.sm),
                   Text(
                     l10n.drillSummaryDone(n(drill.answers.length), n(drill.questions.length)),

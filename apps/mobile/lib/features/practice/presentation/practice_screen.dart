@@ -14,6 +14,8 @@ import '../../../core/widgets/notice.dart';
 import '../../../core/widgets/pill_button.dart';
 import '../../../core/widgets/rise.dart';
 import '../../exam/data/exam_screens_data.dart';
+import '../../mistakes/data/mistakes_data.dart';
+import '../../mistakes/domain/mistakes.dart';
 import '../data/drill_controller.dart';
 import '../data/practice_data.dart';
 import '../domain/drill.dart';
@@ -54,6 +56,25 @@ class _Setup extends ConsumerStatefulWidget {
   ConsumerState<_Setup> createState() => _SetupState();
 }
 
+/// One drill starts at a time from Practice: a quick tap on both "Start practice" and "Practise my mistakes" must
+/// not open two sessions. Held only while the session is being opened: once the drill screen is pushed it covers
+/// Practice, and a drill route removed without a pop (a sign-out redirect) can never leave the guard taken.
+final _drillStartingProvider = NotifierProvider<_DrillStarting, bool>(_DrillStarting.new);
+
+class _DrillStarting extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  /// Takes the guard; false when a start is already running.
+  bool take() {
+    if (state) return false;
+    state = true;
+    return true;
+  }
+
+  void release() => state = false;
+}
+
 class _SetupState extends ConsumerState<_Setup> {
   late String? _subject = _initial();
   int _count = drillCounts.first;
@@ -75,6 +96,8 @@ class _SetupState extends ConsumerState<_Setup> {
   Future<void> _start() async {
     final subject = _subject;
     if (subject == null || _starting) return;
+    final guard = ref.read(_drillStartingProvider.notifier);
+    if (!guard.take()) return;
     setState(() {
       _starting = true;
       _failed = false;
@@ -89,10 +112,12 @@ class _SetupState extends ConsumerState<_Setup> {
             papers: widget.setup.papers,
             texts: widget.setup.texts,
           );
+      guard.release();
       if (mounted) await context.push(Routes.drill);
     } on Object {
       if (mounted) setState(() => _failed = true);
     } finally {
+      guard.release();
       if (mounted) setState(() => _starting = false);
     }
   }
@@ -221,8 +246,121 @@ class _SetupState extends ConsumerState<_Setup> {
             const SizedBox(height: AppSpacing.md),
             Notice(message: l10n.practiceStartFailed, isError: true),
           ],
+          const SizedBox(height: AppSpacing.xl),
+          Rise(
+            delay: Rise.stagger * 2,
+            child: _Mistakes(setup: widget.setup),
+          ),
         ],
       ],
+    );
+  }
+}
+
+/// Fix my mistakes (FR-6.2, F053): how many questions wait to be fixed, and a session of them.
+class _Mistakes extends ConsumerStatefulWidget {
+  const _Mistakes({required this.setup});
+
+  final PracticeSetup setup;
+
+  @override
+  ConsumerState<_Mistakes> createState() => _MistakesState();
+}
+
+class _MistakesState extends ConsumerState<_Mistakes> {
+  bool _starting = false;
+  bool _failed = false;
+  bool _empty = false;
+
+  Future<void> _start() async {
+    if (_starting) return;
+    final guard = ref.read(_drillStartingProvider.notifier);
+    if (!guard.take()) return;
+    setState(() {
+      _starting = true;
+      _failed = false;
+      _empty = false;
+    });
+    try {
+      await ref
+          .read(drillControllerProvider.notifier)
+          .startMistakes(courseId: widget.setup.courseId, papers: widget.setup.papers, texts: widget.setup.texts);
+      guard.release();
+      if (mounted) await context.push(Routes.drill);
+    } on DrillEmpty {
+      // The count was stale (e.g. a set was removed): say there is nothing to fix and count again.
+      if (mounted) {
+        ref.invalidate(mistakesToFixProvider);
+        setState(() => _empty = true);
+      }
+    } on Object {
+      if (mounted) setState(() => _failed = true);
+    } finally {
+      guard.release();
+      if (mounted) setState(() => _starting = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final muted = BrandColors.of(context).muted;
+    // Unknown (loading, or the store can't be read) shows no count and no button, never a wrong "nothing to fix".
+    final count = ref.watch(mistakesToFixProvider).value;
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              ExcludeSemantics(
+                child: Icon(
+                  Icons.replay_rounded,
+                  color: theme.colorScheme.primary,
+                  size: MediaQuery.textScalerOf(context).scale(24),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    l10n.mistakesTitle,
+                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(l10n.mistakesIntro, style: theme.textTheme.bodyMedium?.copyWith(color: muted)),
+          if (count != null) ...[
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              count == 0 ? l10n.mistakesNone : l10n.mistakesCount(count),
+              style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+            ),
+            if (count > 0) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(l10n.mistakesAtATime(mistakesPerSession), style: theme.textTheme.bodySmall?.copyWith(color: muted)),
+              const SizedBox(height: AppSpacing.md),
+              PillButton(
+                label: l10n.mistakesStart,
+                icon: Icons.play_arrow_rounded,
+                tone: PillTone.secondary,
+                loading: _starting,
+                onPressed: _start,
+              ),
+            ],
+          ],
+          if (_empty && count != 0) ...[const SizedBox(height: AppSpacing.md), Notice(message: l10n.mistakesNone)],
+          if (_failed) ...[
+            const SizedBox(height: AppSpacing.md),
+            Notice(message: l10n.practiceStartFailed, isError: true),
+          ],
+        ],
+      ),
     );
   }
 }

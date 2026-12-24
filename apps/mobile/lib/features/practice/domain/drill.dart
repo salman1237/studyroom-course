@@ -21,13 +21,15 @@ final class DrillQuestion {
 enum LastOutcome { wrong, right }
 
 /// One submitted or open attempt as the drill order reads it: its paper, its answers (null = blank or skipped) and
-/// when it happened.
+/// when it happened. [wholePaper]: a mock, which showed every question of its paper (one without an answer was left
+/// blank); a drill showed only the questions in [answers].
 final class PastAttempt {
-  const PastAttempt({required this.paper, required this.answers, required this.at});
+  const PastAttempt({required this.paper, required this.answers, required this.at, this.wholePaper = false});
 
   final ExamPaper paper;
   final Map<String, String?> answers;
   final DateTime at;
+  final bool wholePaper;
 }
 
 /// (note code, question id) → the outcome of the latest attempt that answered it, by grading each attempt's answers

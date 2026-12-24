@@ -317,5 +317,11 @@
   "homeYourTarget": "আপনার লক্ষ্য",
   "homeCorrectionNotice": "{paper}: উত্তরমালা সংশোধন করা হয়েছে। আপনার নম্বর {oldMark} থেকে {newMark} হয়েছে।",
   "homeCorrectionNoticeUnnamed": "আপনার দেওয়া একটি মক টেস্টের উত্তরমালা সংশোধন করা হয়েছে। আপনার নম্বর {oldMark} থেকে {newMark} হয়েছে।",
-  "homeCorrectionDismiss": "বন্ধ করুন"
+  "homeCorrectionDismiss": "বন্ধ করুন",
+  "mistakesTitle": "ভুলগুলো ঠিক করুন",
+  "mistakesIntro": "মক টেস্ট ও অনুশীলনে যে প্রশ্নগুলোর উত্তর ভুল হয়েছে, দেননি বা বাদ দিয়েছেন। কোনোটির সঠিক উত্তর দিলে সেটি তালিকা থেকে সরে যাবে।",
+  "mistakesCount": "{count, plural, other{{count}টি প্রশ্ন ঠিক করার বাকি}}",
+  "mistakesNone": "এখনো ঠিক করার কিছু নেই। যেসব প্রশ্নে ভুল করবেন বা ফাঁকা রাখবেন, সেগুলো এখানে দেখা যাবে।",
+  "mistakesAtATime": "একবারে সর্বোচ্চ {count}টি, পুরোনোগুলো আগে।",
+  "mistakesStart": "ভুল প্রশ্নগুলো অনুশীলন করুন"
 }

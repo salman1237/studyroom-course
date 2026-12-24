@@ -942,3 +942,15 @@ proposal on the design canvas (https://claude.ai/artifact/R9qZKu2BQcJdPoZx3ZKoFL
     sync exists). One still queued, a demo's or another student's waits.
   - Reviewers' remaining notes, not done: the correction's release ids are not tied to the attempt's set by a composite
     key (only the service writes them).
+
+**D-048 (2026-12-24) Fix my mistakes is a drill over the student's own mistakes (F053, FR-6.2, Q-28).**
+  - The list is derived, not stored: from the attempts on the phone (mocks and drills of the target, demo or not as the
+    session is), each graded by the result's engine on its own paper, so it never disagrees with a mark and follows a
+    correction (F052 replaces the paper). The latest showing decides: a mock shows its whole paper (an unanswered
+    question was left blank), a drill the questions it asked (skipped = blank). Nothing new to sync or wipe.
+  - A session is a drill (`DrillController.startMistakes`, `subject` null): its answers are saved as `drill` sessions
+    and sent like any drill, so a right answer takes the question off the list on this phone, and the drill order and
+    progress count it too. Up to 20 at a time, oldest mistake first (nothing is starved). Questions are shown as the
+    downloaded papers read now; one since held, or from a set no longer on the phone, is left out.
+  - It lives on the Practice screen as a card under the subject drill (count, "Up to 20 at a time", start), not a
+    separate route: the outline's "Fix my mistakes · Practise" is that card.
