@@ -5,8 +5,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/api/campus365_api.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_top_bar.dart';
+import '../../../core/widgets/gradient_hero.dart';
 import '../../../core/widgets/notice.dart';
+import '../../../core/widgets/pill_button.dart';
+import '../../../core/widgets/status_chip.dart';
 import '../data/leaderboard_data.dart';
 
 /// The Campus365 Study Room leaderboard (FR-8.1): Weekly / Monthly / All time, the student's own row, read-only.
@@ -23,6 +27,8 @@ class LeaderboardScreen extends StatelessWidget {
       (LeaderboardTimeframe.monthly, l10n.leaderboardMonthly),
       (LeaderboardTimeframe.allTime, l10n.leaderboardAllTime),
     ];
+    final theme = Theme.of(context);
+    final brand = BrandColors.of(context);
     return DefaultTabController(
       length: tabs.length,
       child: Scaffold(
@@ -31,9 +37,24 @@ class LeaderboardScreen extends StatelessWidget {
           child: Column(
             children: [
               // scrollable: at text scale 2.0 three fixed tabs on 360 dp fade their labels out
+              // Pills (D-045): the chosen one on the brand gradient in white (4.5:1 on every stop), the others muted.
               TabBar(
+                key: const Key('leaderboard-tabs'),
                 isScrollable: true,
                 tabAlignment: TabAlignment.start,
+                padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.xs),
+                labelPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                dividerColor: Colors.transparent,
+                indicatorSize: TabBarIndicatorSize.tab,
+                indicator: BoxDecoration(
+                  gradient: brand.heroGradient,
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                ),
+                splashBorderRadius: BorderRadius.circular(AppRadius.pill),
+                labelColor: Colors.white,
+                unselectedLabelColor: brand.muted,
+                labelStyle: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
+                unselectedLabelStyle: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
                 tabs: [for (final (_, label) in tabs) Tab(text: label)],
               ),
               Expanded(child: TabBarView(children: [for (final (timeframe, _) in tabs) _Board(timeframe)])),
@@ -89,7 +110,11 @@ class _Problem extends ConsumerWidget {
             ),
             if (!signedOut) ...[
               const SizedBox(height: AppSpacing.lg),
-              FilledButton(onPressed: () => ref.invalidate(leaderboardProvider(timeframe)), child: Text(l10n.tryAgain)),
+              PillButton(
+                icon: Icons.refresh_rounded,
+                label: l10n.tryAgain,
+                onPressed: () => ref.invalidate(leaderboardProvider(timeframe)),
+              ),
             ],
           ],
         ),
@@ -111,32 +136,55 @@ class _Rows extends StatelessWidget {
     final you = board.currentUser;
     final total = board.totalParticipants;
     return ListView(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.xl),
       children: [
-        Text(l10n.leaderboardSource, style: theme.textTheme.bodySmall),
-        const SizedBox(height: AppSpacing.sm),
-        Card(
-          color: theme.colorScheme.primaryContainer,
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Text(
-              you == null
-                  ? l10n.leaderboardNotRanked
-                  : l10n.leaderboardYourPlace(number.format(you.rank), number.format(you.points)),
-              style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.onPrimaryContainer),
-            ),
+        Text(l10n.leaderboardSource, style: theme.textTheme.bodySmall?.copyWith(color: BrandColors.of(context).muted)),
+        const SizedBox(height: AppSpacing.md),
+        // Built inside the hero, so the words take its white text theme.
+        GradientHero(
+          key: const Key('leaderboard-you'),
+          child: Builder(
+            builder: (context) {
+              final onHero = Theme.of(context).textTheme;
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.emoji_events_rounded, size: MediaQuery.textScalerOf(context).scale(28)),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          you == null
+                              ? l10n.leaderboardNotRanked
+                              : l10n.leaderboardYourPlace(number.format(you.rank), number.format(you.points)),
+                          style: onHero.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                        ),
+                        if (total != null) ...[
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(l10n.leaderboardParticipants(total), style: onHero.bodyMedium),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
         ),
-        if (total != null) ...[const SizedBox(height: AppSpacing.sm), Text(l10n.leaderboardParticipants(total))],
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.lg),
         if (board.entries.isEmpty) Notice(message: l10n.leaderboardEmpty),
         for (final entry in board.entries)
-          _Row(
-            entry: entry,
-            mine:
-                entry.isCurrentUser ||
-                (you?.userId != null && you?.userId?.toLowerCase() == entry.userId?.toLowerCase()),
-            number: number,
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: _Row(
+              entry: entry,
+              mine:
+                  entry.isCurrentUser ||
+                  (you?.userId != null && you?.userId?.toLowerCase() == entry.userId?.toLowerCase()),
+              number: number,
+            ),
           ),
       ],
     );
@@ -162,30 +210,78 @@ class _Row extends StatelessWidget {
           ? l10n.leaderboardRowYouSemantics(rank, points)
           : l10n.leaderboardRowSemantics(rank, entry.name, points),
       child: ExcludeSemantics(
-        child: Card(
-          color: mine ? theme.colorScheme.secondaryContainer : null,
+        child: AppCard(
+          highlighted: mine, // said in words too: the "You" chip
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: AppSizes.minTapTarget + AppSpacing.sm),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
-              // Stacked, not a ListTile: at text scale 2.0 points beside a long name leave no room (360 dp phone).
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Wrap(
-                    spacing: AppSpacing.md,
-                    crossAxisAlignment: WrapCrossAlignment.center,
+            constraints: const BoxConstraints(minHeight: AppSizes.minTapTarget),
+            // Rank, then the name above the points: at text scale 2.0 points beside a long name leave no room.
+            child: Row(
+              children: [
+                RankBadge(rank: entry.rank, text: l10n.leaderboardRank(rank)),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(l10n.leaderboardRank(rank), style: theme.textTheme.titleMedium),
-                      Text(entry.name, style: theme.textTheme.bodyLarge),
-                      if (mine) Text(l10n.leaderboardYou, style: theme.textTheme.labelLarge),
+                      Wrap(
+                        spacing: AppSpacing.sm,
+                        runSpacing: AppSpacing.xs,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(entry.name, style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w700)),
+                          if (mine)
+                            StatusChip(label: l10n.leaderboardYou, icon: Icons.person_rounded, tone: ChipTone.brand),
+                        ],
+                      ),
+                      Text(
+                        l10n.leaderboardPoints(points),
+                        style: theme.textTheme.bodyMedium?.copyWith(color: BrandColors.of(context).muted),
+                      ),
                     ],
                   ),
-                  Text(l10n.leaderboardPoints(points), style: theme.textTheme.bodyMedium),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The place ("#4") in a circle: the top three on the brand gradient in white, the rest on a faint brand tint in
+/// the brand colour. It grows with the text; a long number shrinks to fit inside.
+class RankBadge extends StatelessWidget {
+  const RankBadge({required this.rank, required this.text, super.key});
+
+  final int rank;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final brand = BrandColors.of(context);
+    final top = rank >= 1 && rank <= 3;
+    final size = 40 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
+    final primary = theme.colorScheme.primary;
+    return Container(
+      key: const Key('rank-badge'),
+      width: size,
+      height: size,
+      padding: EdgeInsets.all(size * 0.14),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: top ? brand.heroGradient : null,
+        color: top ? null : StatusChip.backgroundOf(context, primary),
+        border: top ? null : Border.all(color: primary.withValues(alpha: 0.3)),
+      ),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          text,
+          style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: top ? Colors.white : primary),
         ),
       ),
     );

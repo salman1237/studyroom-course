@@ -8,6 +8,7 @@ import '../../../core/api/course_api.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/app_top_bar.dart';
 import '../../../core/widgets/notice.dart';
+import '../../../core/widgets/pill_button.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/rise.dart';
 import '../../../app/theme/motion.dart';
@@ -109,7 +110,11 @@ class _TargetScreenState extends ConsumerState<TargetScreen> {
               isError: true,
             ),
             const SizedBox(height: AppSpacing.lg),
-            FilledButton(onPressed: () => ref.invalidate(targetCoursesProvider), child: Text(l10n.tryAgain)),
+            PillButton(
+              icon: Icons.refresh_rounded,
+              label: l10n.tryAgain,
+              onPressed: () => ref.invalidate(targetCoursesProvider),
+            ),
           ],
         ),
       ),

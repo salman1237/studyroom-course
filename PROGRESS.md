@@ -5,8 +5,8 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **D demo** (P0 complete). P1 (full app) is **locked** until the client approves the demo.
-- Features: 42 / 62 passing (P0 7, D 35/37, P1 18). Active: none (next: **F071**, redesign: progress, leaderboard,
-  settings and the states).
+- Features: 43 / 62 passing (P0 7, D 36/37, P1 18). Active: none. Next: **F072**, the human checks the redesigned
+  app on the phone (manual); then phase D is complete again.
   Phase D was complete (F046 approved by the human, 2026-12-24); on 2026-12-24 the human approved the redesign and
   its eight features (F047-F049, F068-F072) were added to phase D (D-045), so the P1 gate also waits for them.
   P1 gate LOCKED. Blocked: none. **Phase P0 complete.**
@@ -94,6 +94,16 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
    uses them too). Phone at font 1.0 and 2.0: the subject pill vanished on the grey ground, given its own tint;
    0 Flutter errors; font set back to 1.0, demo left. Reviewer and exam-content reviewer: PASS; their notes done (a
    drill test for "no explanation"; the box's key renamed explanation-box). 824 mobile tests.
+   F071 passing (2026-12-24): Progress with readiness on the gradient hero (the shared ring, now
+   core/widgets/readiness_ring.dart) and its inputs, the weakest subject, accuracy by subject with bars that fill
+   (shared core/widgets/fill_bar.dart, also the result's bars) and each paper as cards with chips; the leaderboard
+   with pill tabs, your place on the hero, rank badges and your row marked with "You"; Settings in cards under their
+   headings with a new "Open-source licences" row (the fonts' OFL); Notice rounder with a hairline border; the target
+   picker's error state a pill button. Both reviewers PASS; their notes done (Try again tests check the pill button, an
+   empty-state card test). On the phone (light, dark, font 2.0, licences page): uiautomator showed "Account" read as part
+   of the Leave the demo button and the About text as part of the licences button; each made its own node, with a
+   test, and checked again on the phone. 0 Flutter errors; demo left, theme Same as the phone, font 1.0. 848 mobile
+   tests. For the human (D-045): the ring and bars fill in 600 ms, above Rules E6's 300 ms (since F047).
    For the human: the exam-content reviewer left a 2.7 GB scratch copy of apps/mobile at
    /tmp/claude-1000/s/108517934721/scratchpad/mob (outside the repo); neither of us may run `rm -rf`, so delete it
    when convenient (a reboot also clears it).
@@ -567,6 +577,7 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 
 ## BN to review (Bangla drafted by an agent)
+- `apps/mobile/lib/l10n/app_bn.arb` (F071): `settingsLicences` "ওপেন-সোর্স লাইসেন্স" (EN "Open-source licences").
 - `apps/mobile/lib/l10n/app_bn.arb` (F049): Course home greetings `homeGreetingMorning` "শুভ সকাল",
   `homeGreetingAfternoon` "শুভ অপরাহ্ন" (or "শুভ বিকেল"?), `homeGreetingEvening` "শুভ সন্ধ্যা", and `homeYourTarget`
   "আপনার লক্ষ্য" (EN "YOUR TARGET").

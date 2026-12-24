@@ -8,6 +8,7 @@ import '../../../app/routes.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/l10n/digits.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_top_bar.dart';
 import '../../auth/presentation/sign_out_button.dart';
 import '../../onboarding/data/target_controller.dart';
@@ -15,7 +16,8 @@ import '../../onboarding/presentation/target_screen.dart';
 import '../../papers/data/catalog.dart';
 
 /// Settings (FR-9.1): language and theme, applied at once and kept on the phone (D-042); the chosen target and a way
-/// to change it; sign out (or leave the demo); About with the version, the disclaimer and the sources.
+/// to change it; sign out (or leave the demo); About with the version, the disclaimer, the sources and the open-source
+/// licences (the bundled fonts' OFL among them). Each group is a card under its heading (D-045).
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -27,47 +29,68 @@ class SettingsScreen extends ConsumerWidget {
       appBar: const AppTopBar(title: null),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.xl),
           children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-              child: Semantics(
-                header: true,
-                child: Text(l10n.settingsTitle, style: Theme.of(context).textTheme.headlineSmall),
+            Semantics(
+              header: true,
+              child: Text(
+                l10n.settingsTitle,
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
               ),
             ),
-            _Header(l10n.settingsLanguage),
-            _Choice<Locale>(
-              provider: appLocaleProvider,
-              options: [
-                (null, l10n.settingsLanguageSystem),
-                (const Locale('en'), l10n.settingsLanguageEnglish),
-                (const Locale('bn'), l10n.settingsLanguageBangla),
-              ],
-              labelLocale: (value) => value, // each language's own name read out in that language
-              save: (ref, value) => ref.read(appLocaleProvider.notifier).set(value),
+            _Group(
+              title: l10n.settingsLanguage,
+              child: _Choice<Locale>(
+                provider: appLocaleProvider,
+                options: [
+                  (null, l10n.settingsLanguageSystem),
+                  (const Locale('en'), l10n.settingsLanguageEnglish),
+                  (const Locale('bn'), l10n.settingsLanguageBangla),
+                ],
+                labelLocale: (value) => value, // each language's own name read out in that language
+                save: (ref, value) => ref.read(appLocaleProvider.notifier).set(value),
+              ),
             ),
-            _Header(l10n.settingsTheme),
-            _Choice<ThemeMode>(
-              provider: appThemeModeProvider,
-              options: [
-                (null, l10n.settingsThemeSystem),
-                (ThemeMode.light, l10n.settingsThemeLight),
-                (ThemeMode.dark, l10n.settingsThemeDark),
-              ],
-              save: (ref, value) => ref.read(appThemeModeProvider.notifier).set(value),
+            _Group(
+              title: l10n.settingsTheme,
+              child: _Choice<ThemeMode>(
+                provider: appThemeModeProvider,
+                options: [
+                  (null, l10n.settingsThemeSystem),
+                  (ThemeMode.light, l10n.settingsThemeLight),
+                  (ThemeMode.dark, l10n.settingsThemeDark),
+                ],
+                save: (ref, value) => ref.read(appThemeModeProvider.notifier).set(value),
+              ),
             ),
-            _Header(l10n.settingsTarget),
-            const _Target(),
-            _Header(l10n.settingsAccount),
-            const SignOutButton.tile(),
-            _Header(l10n.settingsAbout),
-            const _About(),
+            _Group(title: l10n.settingsTarget, child: const _Target()),
+            _Group(title: l10n.settingsAccount, child: const SignOutButton.tile()),
+            _Group(title: l10n.settingsAbout, child: const _About()),
           ],
         ),
       ),
     );
   }
+}
+
+/// A heading and its card.
+class _Group extends StatelessWidget {
+  const _Group({required this.title, required this.child});
+
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      _Header(title),
+      AppCard(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+        child: child,
+      ),
+    ],
+  );
 }
 
 class _Header extends StatelessWidget {
@@ -79,10 +102,15 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.lg, AppSpacing.md, AppSpacing.xs),
+      padding: const EdgeInsets.fromLTRB(AppSpacing.xs, AppSpacing.xl, AppSpacing.xs, AppSpacing.sm),
+      // its own node: beside the card's one row (Account) it would otherwise be read as part of that button
       child: Semantics(
+        container: true,
         header: true,
-        child: Text(text, style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.primary)),
+        child: Text(
+          text,
+          style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.primary, fontWeight: FontWeight.w800),
+        ),
       ),
     );
   }
@@ -177,24 +205,41 @@ class _About extends StatelessWidget {
     final theme = Theme.of(context);
     final language = Localizations.localeOf(context).languageCode;
     Widget heading(String text, TextStyle? style) => Semantics(header: true, child: Text(text, style: style));
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          heading(l10n.appTitle, theme.textTheme.titleMedium),
-          const SizedBox(height: AppSpacing.xs),
-          Text(l10n.settingsVersion(localDigits(appVersion, language), localDigits('$appBuild', language))),
-          const SizedBox(height: AppSpacing.md),
-          heading(l10n.settingsDisclaimerTitle, theme.textTheme.titleSmall),
-          const SizedBox(height: AppSpacing.xs),
-          Text(l10n.settingsDisclaimer),
-          const SizedBox(height: AppSpacing.md),
-          heading(l10n.settingsSourcesTitle, theme.textTheme.titleSmall),
-          const SizedBox(height: AppSpacing.xs),
-          Text(l10n.settingsSources),
-        ],
-      ),
+    final version = l10n.settingsVersion(localDigits(appVersion, language), localDigits('$appBuild', language));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // A node of its own: otherwise its words join the licences row below and are read as part of that button.
+        Semantics(
+          container: true,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.sm),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                heading(l10n.appTitle, theme.textTheme.titleMedium),
+                const SizedBox(height: AppSpacing.xs),
+                Text(version),
+                const SizedBox(height: AppSpacing.md),
+                heading(l10n.settingsDisclaimerTitle, theme.textTheme.titleSmall),
+                const SizedBox(height: AppSpacing.xs),
+                Text(l10n.settingsDisclaimer),
+                const SizedBox(height: AppSpacing.md),
+                heading(l10n.settingsSourcesTitle, theme.textTheme.titleSmall),
+                const SizedBox(height: AppSpacing.xs),
+                Text(l10n.settingsSources),
+              ],
+            ),
+          ),
+        ),
+        const Divider(height: 1),
+        ListTile(
+          leading: const Icon(Icons.article_outlined),
+          title: Text(l10n.settingsLicences),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => showLicensePage(context: context, applicationName: l10n.appTitle, applicationVersion: version),
+        ),
+      ],
     );
   }
 }

@@ -2,16 +2,26 @@
 // estimate) and its inputs, the weakest subject only after 10 answers with Practise, accuracy by subject, each
 // paper's mocks with best and last, offline, errors, loading, and text scale 2.0 on a 360×690 phone.
 import 'dart:async';
+import 'dart:ui' show AccessibilityFeatures;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyroom_course/app/router.dart';
 import 'package:studyroom_course/app/routes.dart';
+import 'package:studyroom_course/app/theme/tokens.dart';
 import 'package:studyroom_course/core/api/course_api.dart';
+import 'package:studyroom_course/core/widgets/app_card.dart';
+import 'package:studyroom_course/core/widgets/fill_bar.dart';
+import 'package:studyroom_course/core/widgets/gradient_hero.dart';
+import 'package:studyroom_course/core/widgets/pill_button.dart';
+import 'package:studyroom_course/core/widgets/readiness_ring.dart';
+import 'package:studyroom_course/core/widgets/status_chip.dart';
+import 'package:studyroom_course/features/leaderboard/presentation/leaderboard_screen.dart';
 import 'package:studyroom_course/domain/exact.dart';
 import 'package:studyroom_course/features/course_home/domain/home.dart';
 import 'package:studyroom_course/features/onboarding/presentation/target_screen.dart';
+import 'package:studyroom_course/features/progress/presentation/progress_screen.dart';
 import 'package:studyroom_course/features/result/presentation/result_screen.dart';
 
 import '../../helpers/activity_fakes.dart';
@@ -268,4 +278,164 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+  group('the new look (F071)', () {
+    double contrast(Color a, Color b) {
+      final (l1, l2) = (a.computeLuminance(), b.computeLuminance());
+      return (l1 > l2 ? l1 + 0.05 : l2 + 0.05) / (l1 > l2 ? l2 + 0.05 : l1 + 0.05);
+    }
+
+    double fill(WidgetTester tester, String subject) => tester
+        .widget<FillBarTrack>(
+          find.descendant(of: find.byKey(Key('progress-bar-$subject')), matching: find.byType(FillBarTrack)),
+        )
+        .value;
+
+    for (final brightness in Brightness.values) {
+      testWidgets('readiness on the gradient hero: the ring at 56 of 100, every word white (${brightness.name})', (
+        tester,
+      ) async {
+        tester.platformDispatcher.platformBrightnessTestValue = brightness;
+        addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+        await open(tester);
+        final hero = find.byKey(const Key('readiness-hero'));
+        expect(tester.widget(hero), isA<GradientHero>());
+        for (final words in [
+          'Readiness (estimate)',
+          'Mock average (latest 3): 65.0%',
+          'Minutes studied in the last 7 days: 150',
+        ]) {
+          expect(find.descendant(of: hero, matching: find.text(words)), findsOneWidget);
+        }
+        final ring = find.descendant(of: hero, matching: find.byKey(const Key('readiness-ring')));
+        expect((tester.widget<CustomPaint>(ring).painter! as ReadinessRingPainter).fraction, closeTo(0.56, 1e-9));
+        expect(find.bySemanticsLabel('Readiness estimate: 56 out of 100'), findsOneWidget); // said once, whole
+        expectWhiteOnHero(tester);
+      });
+
+      testWidgets('cards: weakest, subjects and each paper; muted words keep 4.5:1 on a card (${brightness.name})', (
+        tester,
+      ) async {
+        tester.platformDispatcher.platformBrightnessTestValue = brightness;
+        addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+        await open(tester);
+        final brand = BrandColors.of(tester.element(find.byType(ProgressScreen)));
+        expect(tester.widget(find.byKey(const Key('weakest-card'))), isA<AppCard>());
+        // the weakest subject's Practise is the main pill button (a FilledButton), with words
+        expect(find.widgetWithText(FilledButton, 'Practise Physics'), findsOneWidget);
+        await reveal(tester, find.byKey(const Key('subjects-card')));
+        expect(tester.widget(find.byKey(const Key('subjects-card'))), isA<AppCard>());
+        expect(contrast(brand.muted, brand.card), greaterThanOrEqualTo(4.5));
+        await reveal(tester, find.text('Last: 42.00 (70.0%)'));
+        // the paper's version and its mock count are chips (icon + words); See last result a second (outlined) pill
+        final version = find.ancestor(of: find.text('Bangla version'), matching: find.byType(StatusChip));
+        expect(version, findsWidgets);
+        expect(find.ancestor(of: find.text('2 mocks taken'), matching: find.byType(StatusChip)), findsOneWidget);
+        expect(find.widgetWithText(OutlinedButton, 'See last result'), findsWidgets);
+      });
+
+      testWidgets('a new student: the first step is a card with the main pill button (${brightness.name})', (
+        tester,
+      ) async {
+        tester.platformDispatcher.platformBrightnessTestValue = brightness;
+        addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+        activity.value = CourseActivity.none;
+        await open(tester);
+        final card = find.ancestor(of: find.text('Take your first mock'), matching: find.byType(AppCard));
+        expect(card, findsOneWidget);
+        expect(
+          find.descendant(of: card, matching: find.widgetWithText(PillButton, 'Go to Past papers')),
+          findsOneWidget,
+        );
+        expect(find.byType(GradientHero), findsNothing); // no readiness hero before any activity
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('subject bars: each filled to its share right (right of answered)', (tester) async {
+      await open(tester);
+      await reveal(tester, find.byKey(const Key('progress-bar-physics')));
+      expect(fill(tester, 'physics'), closeTo(0.4, 1e-9));
+      await reveal(tester, find.byKey(const Key('progress-bar-chemistry')));
+      expect(fill(tester, 'chemistry'), closeTo(0.75, 1e-9));
+    });
+
+    testWidgets('a bar fills from empty once when shown; at once under Reduce Motion', (tester) async {
+      Future<void> show() => tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(extensions: const [BrandColors.light]),
+          home: const Scaffold(body: FillBar(value: 0.4)),
+        ),
+      );
+      await show();
+      expect(tester.widget<FillBarTrack>(find.byType(FillBarTrack)).value, 0);
+      await tester.pump(const Duration(milliseconds: 300));
+      final half = tester.widget<FillBarTrack>(find.byType(FillBarTrack)).value;
+      expect(half, inExclusiveRange(0, 0.4));
+      await tester.pumpAndSettle();
+      expect(tester.widget<FillBarTrack>(find.byType(FillBarTrack)).value, closeTo(0.4, 1e-9));
+
+      await tester.pumpWidget(const SizedBox());
+      tester.platformDispatcher.accessibilityFeaturesTestValue = _ReducedMotion();
+      addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      await show();
+      await tester.pump();
+      expect(tester.widget<FillBarTrack>(find.byType(FillBarTrack)).value, closeTo(0.4, 1e-9));
+    });
+
+    testWidgets('signed in: the leaderboard is one card, read as a button, that opens it', (tester) async {
+      await open(tester);
+      final link = find.byKey(const Key('leaderboard-link'));
+      await reveal(tester, link);
+      expect(tester.widget(link), isA<AppCard>());
+      expect(
+        tester.getSemantics(find.ancestor(of: link, matching: find.byType(MergeSemantics)).first),
+        isSemantics(
+          isButton: true,
+          hasTapAction: true,
+          label: 'Campus365 Study Room leaderboard\nSee where you stand among Campus365 Study Room students.',
+        ),
+      );
+      await tester.tap(link);
+      await tester.pumpAndSettle();
+      expect(find.byType(LeaderboardScreen), findsOneWidget);
+    });
+
+    testWidgets("can't be read: the notice, and Try again as a pill button", (tester) async {
+      papers.courseFailWith = const CourseApiUnavailable('course');
+      await open(tester);
+      expect(find.widgetWithText(PillButton, 'Try again'), findsOneWidget); // the new look, not a plain button
+      expect(find.byIcon(Icons.error_outline), findsOneWidget);
+    });
+
+    for (final language in ['en', 'bn']) {
+      testWidgets('dark mode at text scale 2.0 on 360×690 ($language): nothing overflows, the ring under the words', (
+        tester,
+      ) async {
+        tester.view.physicalSize = const Size(360, 690);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+        addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+        await open(tester, locale: Locale(language), textScale: 2);
+        expect(tester.takeException(), isNull);
+        final ring = find.byType(ReadinessRing);
+        final label = find.text(language == 'bn' ? 'প্রস্তুতি (আনুমানিক)' : 'Readiness (estimate)');
+        expect(tester.getTopLeft(ring).dy, greaterThan(tester.getBottomLeft(label).dy));
+        final down = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down);
+        for (var i = 0; i < 25; i++) {
+          await tester.drag(down.last, const Offset(0, -300));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+        }
+      });
+    }
+  });
+}
+
+class _ReducedMotion implements AccessibilityFeatures {
+  @override
+  bool get disableAnimations => true;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => false;
 }

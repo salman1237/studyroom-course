@@ -13,6 +13,7 @@ import 'package:studyroom_course/app/router.dart';
 import 'package:studyroom_course/app/theme/tokens.dart';
 import 'package:studyroom_course/core/widgets/app_card.dart';
 import 'package:studyroom_course/core/widgets/gradient_hero.dart';
+import 'package:studyroom_course/core/widgets/readiness_ring.dart';
 import 'package:studyroom_course/core/api/course_api.dart';
 import 'package:studyroom_course/core/widgets/demo_badge.dart';
 import 'package:studyroom_course/domain/exact.dart';

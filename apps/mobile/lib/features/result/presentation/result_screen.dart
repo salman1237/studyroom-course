@@ -8,6 +8,7 @@ import '../../../app/theme/tokens.dart';
 import '../../../core/l10n/digits.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/app_card.dart';
+import '../../../core/widgets/fill_bar.dart';
 import '../../../core/widgets/app_top_bar.dart';
 import '../../../core/widgets/gradient_hero.dart';
 import '../../../core/widgets/notice.dart';
@@ -496,38 +497,13 @@ class _SubjectRow extends ConsumerWidget {
               tween: Tween(begin: 0, end: subjectFill(line)),
               duration: AppMotion.of(context, AppDurations.fill),
               curve: AppCurves.enter,
-              builder: (context, value, _) => _Bar(value: value),
+              builder: (context, value, _) => FillBarTrack(value: value),
             ),
           ),
         ],
       ),
     );
   }
-}
-
-class _Bar extends StatelessWidget {
-  const _Bar({required this.value});
-
-  final double value;
-
-  @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(AppRadius.pill),
-    child: SizedBox(
-      height: 8,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          ColoredBox(color: BrandColors.of(context).border),
-          FractionallySizedBox(
-            alignment: AlignmentDirectional.centerStart,
-            widthFactor: value.clamp(0, 1),
-            child: DecoratedBox(decoration: BoxDecoration(gradient: BrandColors.of(context).accentGradient)),
-          ),
-        ],
-      ),
-    ),
-  );
 }
 
 class _Status extends StatelessWidget {

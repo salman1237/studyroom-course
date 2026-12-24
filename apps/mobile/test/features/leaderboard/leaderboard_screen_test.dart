@@ -7,6 +7,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyroom_course/app/router.dart';
 import 'package:studyroom_course/app/routes.dart';
+import 'package:studyroom_course/app/theme/tokens.dart';
+import 'package:studyroom_course/core/widgets/app_card.dart';
+import 'package:studyroom_course/core/widgets/gradient_hero.dart';
+import 'package:studyroom_course/core/widgets/pill_button.dart';
+import 'package:studyroom_course/core/widgets/status_chip.dart';
 import 'package:studyroom_course/core/api/campus365_api.dart';
 import 'package:studyroom_course/core/telemetry/event_log.dart';
 import 'package:studyroom_course/features/auth/presentation/sign_in_screen.dart';
@@ -298,4 +303,126 @@ void main() {
       }
     });
   }
+  group('the new look (F071)', () {
+    double contrast(Color a, Color b) {
+      final (l1, l2) = (a.computeLuminance(), b.computeLuminance());
+      return (l1 > l2 ? l1 + 0.05 : l2 + 0.05) / (l1 > l2 ? l2 + 0.05 : l1 + 0.05);
+    }
+
+    Color? wordColor(WidgetTester tester, Finder of, String text) => tester
+        .renderObject<RenderParagraph>(find.descendant(of: of, matching: find.text(text)).first)
+        .text
+        .style
+        ?.color;
+
+    for (final brightness in Brightness.values) {
+      testWidgets('tabs are pills: the chosen one white on the gradient, the others muted (${brightness.name})', (
+        tester,
+      ) async {
+        tester.platformDispatcher.platformBrightnessTestValue = brightness;
+        addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+        await open(tester);
+        final bar = find.byKey(const Key('leaderboard-tabs'));
+        final tabs = tester.widget<TabBar>(bar);
+        final brand = BrandColors.of(tester.element(bar));
+        expect((tabs.indicator! as BoxDecoration).gradient, brand.heroGradient);
+        expect(tabs.dividerColor, Colors.transparent);
+        Color label(String name) => tester
+            .renderObject<RenderParagraph>(
+              find.descendant(of: find.widgetWithText(Tab, name), matching: find.byType(RichText)),
+            )
+            .text
+            .style!
+            .color!;
+        expect(label('Weekly'), Colors.white);
+        expect(label('Monthly'), brand.muted);
+        expect(contrast(brand.muted, brand.ground), greaterThanOrEqualTo(4.5));
+        await tab(tester, 'Monthly');
+        expect((label('Weekly'), label('Monthly')), (brand.muted, Colors.white));
+      });
+
+      testWidgets('your place on the gradient hero in white; ranks in badges; your row marked (${brightness.name})', (
+        tester,
+      ) async {
+        tester.platformDispatcher.platformBrightnessTestValue = brightness;
+        addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+        api.leaderboards['weekly'] = () async => board(
+          count: 3,
+          you: const LeaderboardEntry(rank: 4, name: 'Test Student', points: 85, isCurrentUser: true),
+        );
+        await open(tester);
+        final hero = find.byKey(const Key('leaderboard-you'));
+        expect(tester.widget(hero), isA<GradientHero>());
+        expect(find.descendant(of: hero, matching: find.text('Your place: #4 · 85 points')), findsOneWidget);
+        expectWhiteOnHero(tester);
+        final context = tester.element(hero);
+        final brand = BrandColors.of(context);
+        final primary = Theme.of(context).colorScheme.primary;
+        final badges = tester.widgetList<RankBadge>(find.byType(RankBadge)).toList();
+        expect([for (final b in badges) b.rank], [1, 2, 3, 4]);
+        for (final badge in badges) {
+          final box = find.byWidget(badge);
+          final decoration =
+              tester
+                      .widget<Container>(find.descendant(of: box, matching: find.byKey(const Key('rank-badge'))))
+                      .decoration!
+                  as BoxDecoration;
+          final word = wordColor(tester, box, '#${badge.rank}');
+          if (badge.rank <= 3) {
+            expect((decoration.gradient, word), (brand.heroGradient, Colors.white));
+          } else {
+            expect(decoration.gradient, isNull);
+            expect(word, primary);
+            expect(contrast(primary, decoration.color!), greaterThanOrEqualTo(4.5));
+          }
+        }
+        // the student's own row: a highlighted card and the words "You" in a chip (not colour alone)
+        final mine = find.ancestor(of: find.text('You'), matching: find.byType(AppCard));
+        expect(tester.widget<AppCard>(mine).highlighted, isTrue);
+        expect(find.ancestor(of: find.text('You'), matching: find.byType(StatusChip)), findsOneWidget);
+        final others = tester.widgetList<AppCard>(find.byType(AppCard)).where((c) => !c.highlighted);
+        expect(others, hasLength(3));
+        expect(row('Rank 4: you, 85 points'), findsOneWidget);
+      });
+    }
+
+    testWidgets('offline: the notice, and Try again as a pill button', (tester) async {
+      api.leaderboards['weekly'] = () async => throw const Campus365Unavailable('leaderboard');
+      await open(tester);
+      expect(find.widgetWithText(PillButton, 'Try again'), findsOneWidget); // the new look, not a plain button
+      expect(find.byIcon(Icons.error_outline), findsOneWidget);
+    });
+
+    testWidgets('dark mode at text scale 2.0 on 360×690: badges grow, long ranks fit, nothing overflows', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 690);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      api.leaderboards['weekly'] = () async => Leaderboard(
+        entries: [
+          const LeaderboardEntry(rank: 1, name: 'Test Learner 1', points: 2000),
+          for (var i = 2; i <= 4; i++)
+            LeaderboardEntry(rank: i * 1000, name: 'A rather long display name number $i', points: 1234567),
+        ],
+        currentUser: null,
+        totalParticipants: 123456,
+      );
+      await open(tester, textScale: 2);
+      expect(tester.takeException(), isNull);
+      final down = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down);
+      for (var i = 0; i < 10 && find.byType(RankBadge).evaluate().isEmpty; i++) {
+        await tester.drag(down.last, const Offset(0, -200));
+        await tester.pumpAndSettle();
+      }
+      expect(tester.getSize(find.byKey(const Key('rank-badge')).first), const Size(80, 80));
+      for (var i = 0; i < 10; i++) {
+        await tester.drag(down.last, const Offset(0, -300));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      }
+    });
+  });
 }

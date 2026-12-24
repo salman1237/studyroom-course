@@ -1,6 +1,8 @@
 // F044 Settings (FR-9.1): language EN/BN at once without a restart and kept, theme light/dark/system, the target and
 // "Change target" (back to Settings after a choice), sign out / leave the demo, About (version, disclaimer, sources);
 // Bangla, and text scale 2.0 on a 360×690 phone.
+import 'dart:ui' show SemanticsAction;
+
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:studyroom_course/app/app_info.dart';
 import 'package:studyroom_course/core/auth/session.dart';
 import 'package:studyroom_course/core/db/app_database.dart';
+import 'package:studyroom_course/core/widgets/app_card.dart';
 import 'package:studyroom_course/core/l10n/digits.dart';
 import 'package:studyroom_course/features/auth/presentation/sign_in_screen.dart';
 import 'package:studyroom_course/features/onboarding/presentation/target_screen.dart';
@@ -248,4 +251,103 @@ void main() {
       }
     });
   }
+  group('the new look (F071)', () {
+    testWidgets('each group is a card under its heading', (tester) async {
+      await open(tester);
+      for (final (heading, inside) in [
+        ('Language', 'English'),
+        ('Theme', 'Dark'),
+        ('Your target', 'Change target'),
+        ('Account', 'Sign out'),
+        ('About', 'Sources'),
+      ]) {
+        final down = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down);
+        for (var i = 0; i < 20 && find.text(inside).evaluate().isEmpty; i++) {
+          await tester.drag(down.last, const Offset(0, -200));
+          await tester.pumpAndSettle();
+        }
+        expect(
+          find.ancestor(of: find.text(inside).last, matching: find.byType(AppCard)),
+          findsOneWidget,
+          reason: inside,
+        );
+        // the heading sits outside the card, above it
+        expect(
+          find.ancestor(of: find.text(heading), matching: find.byType(AppCard)),
+          findsNothing,
+          reason: heading,
+        );
+      }
+    });
+
+    for (final demo in [false, true]) {
+      testWidgets('each heading is read alone as a heading, and each row alone as a button (demo: $demo)', (
+        tester,
+      ) async {
+        final handle = tester.ensureSemantics();
+        await open(tester, demo: demo, token: demo ? null : 'test-token');
+        for (final heading in ['Language', 'Theme', 'Your target', 'Account', 'About']) {
+          final down = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down);
+          for (var i = 0; i < 20 && find.text(heading).evaluate().isEmpty; i++) {
+            await tester.drag(down.last, const Offset(0, -200));
+            await tester.pumpAndSettle();
+          }
+          final node = tester.getSemantics(find.text(heading));
+          expect(node.label, heading, reason: heading);
+          expect(node.flagsCollection.isHeader, isTrue, reason: heading);
+          expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isFalse, reason: heading);
+        }
+        // the chosen target is words, not part of the Change target button beside it
+        await tester.drag(
+          find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).last,
+          const Offset(0, 3000),
+        );
+        await tester.pumpAndSettle();
+        final chosen = tester.getSemantics(find.text('DU Unit-A (Science), Bangla version'));
+        expect(chosen.label, 'DU Unit-A (Science), Bangla version');
+        expect(tester.getSemantics(find.text('Change target')).label, 'Change target');
+        await tester.drag(
+          find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).last,
+          const Offset(0, -3000),
+        );
+        await tester.pumpAndSettle();
+        // the licences row is a button of its own words only, not of the About text above it
+        final licences = tester.getSemantics(find.text('Open-source licences'));
+        expect(licences.label, 'Open-source licences');
+        expect(licences.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+        final about = tester.getSemantics(find.textContaining('not affiliated with the University of Dhaka'));
+        expect(about.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
+        handle.dispose();
+      });
+    }
+
+    for (final (language, label) in [('en', 'Open-source licences'), ('bn', 'ওপেন-সোর্স লাইসেন্স')]) {
+      testWidgets('About: $label opens the licences (the bundled fonts\' OFL among them) ($language)', (tester) async {
+        await open(tester, locale: Locale(language));
+        await tapText(tester, label);
+        expect(find.byType(LicensePage), findsOneWidget);
+        expect(
+          find.text(language == 'bn' ? 'স্টাডিরুম ভর্তি কোর্স' : 'StudyRoom Admission Course'),
+          findsWidgets,
+        ); // the app's name
+      });
+    }
+
+    testWidgets('dark mode at text scale 2.0 on 360×690: nothing overflows down to the licences', (tester) async {
+      tester.view.physicalSize = const Size(360, 690);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      await open(tester, textScale: 2);
+      expect(tester.takeException(), isNull);
+      final down = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down);
+      for (var i = 0; i < 25 && find.text('Open-source licences').evaluate().isEmpty; i++) {
+        await tester.drag(down.last, const Offset(0, -300));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      }
+      expect(find.text('Open-source licences'), findsOneWidget);
+    });
+  });
 }

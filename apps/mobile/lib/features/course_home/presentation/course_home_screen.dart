@@ -1,13 +1,10 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/routes.dart';
-import '../../../app/theme/motion.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/api/course_api.dart';
 import '../../../core/auth/session.dart';
@@ -17,6 +14,7 @@ import '../../../core/widgets/app_top_bar.dart';
 import '../../../core/widgets/gradient_hero.dart';
 import '../../../core/widgets/notice.dart';
 import '../../../core/widgets/pill_button.dart';
+import '../../../core/widgets/readiness_ring.dart';
 import '../../../core/widgets/rise.dart';
 import '../../auth/presentation/sign_out_button.dart';
 import '../../exam/data/exam_controller.dart';
@@ -203,7 +201,7 @@ class _TargetHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final value = home.readiness;
     final large = MediaQuery.textScalerOf(context).scale(1) > 1.5;
-    final ring = _Readiness(value);
+    final ring = ReadinessRing(value);
     // Built inside the hero, so the words take its white text theme.
     return GradientHero(
       child: Builder(
@@ -291,78 +289,6 @@ class _HandInNotice extends ConsumerWidget {
       ),
     );
   }
-}
-
-/// The ring: the estimate out of 100, or "—" (never 0) before the first mock, always labelled "estimate". It fills
-/// once when shown (none under Reduce Motion).
-class _Readiness extends StatelessWidget {
-  const _Readiness(this.value);
-
-  final int? value;
-
-  static const double _size = 96;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final value = this.value;
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    final number = value == null ? '—' : NumberFormat.decimalPattern(locale).format(value);
-    return Semantics(
-      container: true,
-      label: value == null ? l10n.homeReadinessSemanticsNone : l10n.homeReadinessSemantics(value),
-      child: ExcludeSemantics(
-        child: SizedBox.square(
-          dimension: _size,
-          child: TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0, end: (value ?? 0) / 100),
-            duration: AppMotion.of(context, AppDurations.fill),
-            curve: AppCurves.enter,
-            builder: (context, fraction, child) =>
-                CustomPaint(key: const Key('readiness-ring'), painter: ReadinessRingPainter(fraction), child: child),
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: FittedBox(
-                child: Text(
-                  number,
-                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// A white arc over a faint white track, from the top, clockwise; [fraction] is 0..1.
-class ReadinessRingPainter extends CustomPainter {
-  const ReadinessRingPainter(this.fraction);
-
-  final double fraction;
-
-  static const double stroke = 10;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = (Offset.zero & size).deflate(stroke / 2);
-    final track = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke
-      ..color = Colors.white.withValues(alpha: 0.25);
-    canvas.drawArc(rect, 0, 2 * math.pi, false, track);
-    if (fraction <= 0) return;
-    final arc = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke
-      ..strokeCap = StrokeCap.round
-      ..color = Colors.white;
-    canvas.drawArc(rect, -math.pi / 2, 2 * math.pi * fraction.clamp(0, 1), false, arc);
-  }
-
-  @override
-  bool shouldRepaint(ReadinessRingPainter old) => old.fraction != fraction;
 }
 
 class _NextStepCard extends StatefulWidget {

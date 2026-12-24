@@ -859,3 +859,21 @@ proposal on the design canvas (https://claude.ai/artifact/R9qZKu2BQcJdPoZx3ZKoFL
     (seen on the phone).
   - The drill's outcome chip keeps its live region, so TalkBack reads "Right" or "Wrong" as soon as it appears. The
     thin bar under "Question n of m" is decorative; the heading says the same.
+- F071 (progress, leaderboard, settings and the shared states, built 2026-12-24):
+  - The readiness ring and the filling bar are shared widgets (`core/widgets/readiness_ring.dart`, `fill_bar.dart`),
+    used by Course home, Progress and the result, so the three draw the same estimate and the same bars.
+  - Progress: readiness on the gradient hero with its inputs; the weakest subject, accuracy by subject and each paper
+    as cards; the paper's version and mock count as chips; "See last result" a second (outlined) pill. The leaderboard
+    link is one card, read as one button.
+  - Leaderboard: the three periods stay a TabBar (scrollable, so labels are whole at text scale 2.0), drawn as pills
+    (the chosen one on the gradient). Your place is on the hero. Places 1-3 have a gradient badge, the rest a tinted one;
+    the student's row is a highlighted card and says "You" in a chip. A long rank shrinks to fit its circle at 2.0.
+  - Settings: each group is a card under its heading. Each heading is its own semantics node: next to a card with one
+    row (Account) it was read as part of that button (seen with uiautomator on the phone); so is the About text, which
+    otherwise joined the licences row's button. About has a new
+    "Open-source licences" row (showLicensePage), so the bundled fonts' OFL can be read in the app.
+  - Shared states: `Notice` is rounder with a hairline border and a top-aligned icon, everywhere it is used. An icon that
+    grew with the text was tried and dropped: at 2.0 it pushed Past papers' Try again off a 360×690 screen. The target
+    picker's error state uses the pill button, like the other error states.
+  - Not changed, for the human: `AppDurations.fill` is 600 ms (set in F047, used by the ring and the bars), longer than
+    Rules E6's 300 ms. It runs once, never on an answer, and is skipped under Reduce Motion; say if it should be 300 ms.
