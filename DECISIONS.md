@@ -800,3 +800,20 @@ the documented shape). The F037 kill check
 is opt-in (`F037_KILL_CHECK=true`): one `flutter test` pass can't kill the app and would leave its phase file behind.
 Through the human's adb tunnel `flutter test` can't connect, so on the phone the file is built as the app (§9 step 4);
 the signed-in flow there needs port 8100 in the tunnel.
+
+**D-045 (2026-12-24) Redesign every screen before P1, in the Campus365 web's look (asked and approved by the human).**
+The human asked for the whole app to follow campus365.app and its Study Room before P1 starts, and approved the
+proposal on the design canvas (https://claude.ai/artifact/R9qZKu2BQcJdPoZx3ZKoFL) on 2026-12-24.
+- Look: Plus Jakarta Sans (800 headlines, tight letter-spacing) for Latin, **Hind Siliguri** for Bangla (the human's
+  choice over Noto Sans Bengali and Anek Bangla); both bundled with their OFL licences, never fetched at run time
+  (offline, and no request to a font server). Indigo #4F46E5 -> violet #7C3AED -> fuchsia #D946EF gradient on hero
+  cards and the active tab; cool grey ground; white 16-24 px cards; pill buttons; 150 ms taps as on the web.
+- Navigation: **no side drawer** (the human's choice). A floating frosted bottom bar (Home, Papers, Practice,
+  Progress, with labels) whose gradient bubble springs to the tapped tab; hidden on exam, result and review.
+  Settings opens from the avatar on Course home; the leaderboard from Progress and the Home tiles.
+- Motion: every animation has a Reduce Motion path (MediaQuery.disableAnimations) with no movement beyond a fade.
+- Answer states keep colour + icon + words (Rule E5); exam behaviour, marks and keys are untouched: this is a visual
+  change only, and every existing test must still pass.
+- Tracking: `feature.py` has no add command, so the eight entries (F047-F049, F068-F072; F050-F067 were taken) were
+  added to `feature_list.json` as `not_started` in phase D with the human's approval. Phase D therefore reads 29/37
+  until they pass; the P1 gate waits for them.

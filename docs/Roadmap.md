@@ -21,6 +21,9 @@ Build **only** what the current phase lists. Ideas go to "Future" below and are 
   the physical phone (`docs/Testing_Standards.md` §9).
 - A demo APK installed on a real Android phone; the `manual:` demo feature (F046) approved by the human after walking through
   `docs/Demo_Script.md`.
+- The redesign (F047-F049, F068-F072, added 2026-12-24 at the human's request): every screen in the Campus365 web's
+  look, as approved on the design canvas (D-045). It belongs to phase D, so the P1 gate waits for it; F072 is the
+  human's check of the redesigned app on the phone.
 - Demo content: the sets in `content/catalog/demo_sets.json` (DU Unit-A Bangla + English, and one Bangla-only target).
 - Known demo limits, said out loud in the demo: answers ship inside bundles (no ranked mode), no XP sync to Campus365,
   no payments, no doubts/CampusMate, Android only.

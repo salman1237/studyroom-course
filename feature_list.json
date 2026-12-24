@@ -782,6 +782,110 @@
       }
     },
     {
+      "id": "F047",
+      "phase": "D",
+      "module": "design",
+      "app": "mobile",
+      "behavior": "Design system from the Campus365 web: tokens (indigo #4F46E5 -> violet #7C3AED -> fuchsia #D946EF, cool grey ground, light/dark), bundled Plus Jakarta Sans + Hind Siliguri with OFL licences, motion tokens that honour Reduce Motion, shared widgets (gradient hero, card, pill button, chip), and the floating frosted bottom bar with the springing gradient pill and labels",
+      "fr": "Redesign (human-approved 2026-12-24, design canvas https://claude.ai/artifact/R9qZKu2BQcJdPoZx3ZKoFL)",
+      "verification": "cd apps/mobile && flutter test test/app test/core/widgets",
+      "depends_on": [
+        "F046"
+      ],
+      "state": "not_started"
+    },
+    {
+      "id": "F048",
+      "phase": "D",
+      "module": "design",
+      "app": "mobile",
+      "behavior": "Redesign: launch, sign in, target picker and the sign-out dialog in the new look, EN and BN, light and dark, text scale 2.0",
+      "fr": "Redesign (human-approved 2026-12-24, design canvas https://claude.ai/artifact/R9qZKu2BQcJdPoZx3ZKoFL)",
+      "verification": "cd apps/mobile && flutter test test/features/auth test/features/onboarding",
+      "depends_on": [
+        "F047"
+      ],
+      "state": "not_started"
+    },
+    {
+      "id": "F049",
+      "phase": "D",
+      "module": "design",
+      "app": "mobile",
+      "behavior": "Redesign: Course home (gradient hero with readiness, tiles, avatar to Settings), past papers and the start sheet in the new look, EN and BN, light and dark, text scale 2.0",
+      "fr": "Redesign (human-approved 2026-12-24, design canvas https://claude.ai/artifact/R9qZKu2BQcJdPoZx3ZKoFL)",
+      "verification": "cd apps/mobile && flutter test test/features/course_home test/features/papers",
+      "depends_on": [
+        "F048"
+      ],
+      "state": "not_started"
+    },
+    {
+      "id": "F068",
+      "phase": "D",
+      "module": "design",
+      "app": "mobile",
+      "behavior": "Redesign: exam screen (timer pill that pulses in the last 5 minutes, option cards, flag) and the answer sheet (OMR) in the new look; exam behaviour unchanged; EN and BN, light and dark, text scale 2.0",
+      "fr": "Redesign (human-approved 2026-12-24, design canvas https://claude.ai/artifact/R9qZKu2BQcJdPoZx3ZKoFL)",
+      "verification": "cd apps/mobile && flutter test test/features/exam",
+      "depends_on": [
+        "F049"
+      ],
+      "state": "not_started"
+    },
+    {
+      "id": "F069",
+      "phase": "D",
+      "module": "design",
+      "app": "mobile",
+      "behavior": "Redesign: result (mark counts up, by-subject bars fill in) and review in the new look; marks, keys and states unchanged; EN and BN, light and dark, text scale 2.0",
+      "fr": "Redesign (human-approved 2026-12-24, design canvas https://claude.ai/artifact/R9qZKu2BQcJdPoZx3ZKoFL)",
+      "verification": "cd apps/mobile && flutter test test/features/result test/features/review",
+      "depends_on": [
+        "F068"
+      ],
+      "state": "not_started"
+    },
+    {
+      "id": "F070",
+      "phase": "D",
+      "module": "design",
+      "app": "mobile",
+      "behavior": "Redesign: practice and drill in the new look, EN and BN, light and dark, text scale 2.0",
+      "fr": "Redesign (human-approved 2026-12-24, design canvas https://claude.ai/artifact/R9qZKu2BQcJdPoZx3ZKoFL)",
+      "verification": "cd apps/mobile && flutter test test/features/practice",
+      "depends_on": [
+        "F069"
+      ],
+      "state": "not_started"
+    },
+    {
+      "id": "F071",
+      "phase": "D",
+      "module": "design",
+      "app": "mobile",
+      "behavior": "Redesign: progress (readiness ring, subject bars), leaderboard and settings in the new look, plus empty, error and offline states, EN and BN, light and dark, text scale 2.0",
+      "fr": "Redesign (human-approved 2026-12-24, design canvas https://claude.ai/artifact/R9qZKu2BQcJdPoZx3ZKoFL)",
+      "verification": "cd apps/mobile && flutter test test/features/progress test/features/leaderboard test/features/settings",
+      "depends_on": [
+        "F070"
+      ],
+      "state": "not_started"
+    },
+    {
+      "id": "F072",
+      "phase": "D",
+      "module": "design",
+      "app": "mobile",
+      "behavior": "Redesign done: every screen in the new look on the real phone (EN/BN, light/dark), end-to-end exam flow still passes (verify.sh e2e), docs/Demo_Script.md walk-through still passes",
+      "fr": "Redesign (human-approved 2026-12-24, design canvas https://claude.ai/artifact/R9qZKu2BQcJdPoZx3ZKoFL)",
+      "verification": "manual: the human checks the redesigned app on the phone against the design canvas and walks through docs/Demo_Script.md",
+      "depends_on": [
+        "F071"
+      ],
+      "state": "not_started"
+    },
+    {
       "id": "F050",
       "phase": "P1",
       "module": "exam",
