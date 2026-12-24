@@ -17,6 +17,9 @@ abstract final class Routes {
   static const String drill = '/practice/drill';
   static const String progress = '/progress';
 
+  /// The Campus365 Study Room leaderboard (FR-8.1): signed in only, opened from Progress.
+  static const String leaderboard = '/leaderboard';
+
   /// A paper's start sheet (FR-4.1): its rules, then Start.
   static String startPaper(String noteCode) => '/papers/${Uri.encodeComponent(noteCode)}/start';
 

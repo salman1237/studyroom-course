@@ -43,7 +43,7 @@ lib/
 | `/practice` | Subject drill setup | `?subject=physics` (FR-7.3's Practise button) |
 | `/practice/drill` | Subject drill, one question at a time (FR-4.7) | full screen; back asks "End this practice?" and keeps what was answered |
 | `/progress` | Progress | |
-| `/leaderboard` | Campus365 Study Room leaderboard | hidden in demo mode |
+| `/leaderboard` | Campus365 Study Room leaderboard | full screen, opened from Progress; hidden in demo mode |
 | `/settings` | Settings | |
 Bottom navigation: **Home · Papers · Practice · Progress**. Exam, result and review hide the bottom bar.
 

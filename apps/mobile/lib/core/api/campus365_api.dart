@@ -50,10 +50,42 @@ class Campus365User {
   final String username;
 }
 
+/// One row of the Study Room leaderboard. Only the documented `LeaderboardEntry` names are read (Q-04): `rank`,
+/// `display_name` (or `username`), `total_points`, `is_current_user`. Shown on screen, never logged or stored.
+class LeaderboardEntry {
+  const LeaderboardEntry({
+    required this.rank,
+    required this.name,
+    required this.points,
+    this.isCurrentUser = false,
+    this.userId,
+  });
+
+  final int rank;
+  final String name;
+  final int points;
+  final bool isCurrentUser;
+
+  /// `user_id`, only to tell the student's own row (`current_user_entry`) in `entries`; never shown or stored.
+  final String? userId;
+}
+
+/// `GET /api/v1/study-libraries/leaderboard` for one timeframe, in the documented `LeaderboardResponse` layout.
+class Leaderboard {
+  const Leaderboard({required this.entries, this.currentUser, this.totalParticipants});
+
+  final List<LeaderboardEntry> entries;
+
+  /// `current_user_entry`, or else the entry marked `is_current_user`; null when the student isn't ranked.
+  final LeaderboardEntry? currentUser;
+  final int? totalParticipants;
+}
+
 final _uuid = RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$', caseSensitive: false);
 final _headerSafe = RegExp(r'^[\x21-\x7E]+$');
 
-/// The app's only Campus365 client (Mobile_Guidelines §2): login, refresh, me, logout. Paths are from
+/// The app's only Campus365 client (Mobile_Guidelines §2): login, refresh, me, logout, the Study Room leaderboard
+/// (read-only). Paths are from
 /// `packages/campus365-openapi/openapi.beta.json`; no other endpoint is called in phase D (Rule I3).
 class Campus365Api {
   Campus365Api(this._dio);
@@ -135,6 +167,64 @@ class Campus365Api {
     final status = response.statusCode ?? 0;
     if (status == 401 || status == 403) return;
     _check(endpoint, status);
+  }
+
+  /// The most rows one page may ask for (the documented global leaderboard's limit; the study-room one is `any`).
+  static const leaderboardPerPageMax = 100;
+
+  /// `GET /api/v1/study-libraries/leaderboard` (typed `any`, Q-04). Only the documented `LeaderboardResponse` layout is
+  /// accepted: an object with a list of `entries`; `current_user_entry` and `total_participants` optional. No other
+  /// name or layout is guessed (a lifetime score shown as a weekly one would mislead students): anything else is a
+  /// [Campus365ShapeError], and a 4xx (e.g. a timeframe the server doesn't know) a [Campus365RequestError]. Both show
+  /// as "Not available". The same rules as course-service's client (Campus365_Integration §2a), plus two the app
+  /// needs and both read documented fields: the own row from `is_current_user` when there is no `current_user_entry`,
+  /// and a negative `total_participants` ignored.
+  Future<Leaderboard> studyRoomLeaderboard(
+    String token, {
+    required String timeframe,
+    int page = 1,
+    int perPage = 20,
+  }) async {
+    const endpoint = 'leaderboard';
+    if (page < 1 || perPage < 1 || perPage > leaderboardPerPageMax) {
+      throw ArgumentError('page $page, per_page $perPage');
+    }
+    final response = await _send(
+      endpoint,
+      () => _dio.get<Object?>(
+        '/api/v1/study-libraries/leaderboard',
+        queryParameters: {'timeframe': timeframe, 'page': page, 'per_page': perPage},
+        options: _auth(endpoint, token),
+      ),
+    );
+    final status = response.statusCode ?? 0;
+    _checkAuthed(endpoint, status);
+    final body = _json(response.data);
+    if (body is! Map || body['entries'] is! List) throw Campus365ShapeError(endpoint, status);
+    final entries = [for (final e in body['entries'] as List) _entry(e, status)];
+    final current = body['current_user_entry'];
+    final total = body['total_participants'];
+    return Leaderboard(
+      entries: entries,
+      currentUser: current != null ? _entry(current, status) : entries.where((e) => e.isCurrentUser).firstOrNull,
+      totalParticipants: total is int && total >= 0 ? total : null,
+    );
+  }
+
+  LeaderboardEntry _entry(Object? raw, int status) {
+    if (raw is! Map) throw Campus365ShapeError('leaderboard', status);
+    final rank = raw['rank'];
+    final points = raw['total_points'];
+    String? text(Object? v) => v is String && v.trim().isNotEmpty ? v.trim() : null;
+    final name = text(raw['display_name']) ?? text(raw['username']);
+    if (rank is! int || points is! int || name == null) throw Campus365ShapeError('leaderboard', status);
+    return LeaderboardEntry(
+      rank: rank,
+      name: name,
+      points: points,
+      isCurrentUser: raw['is_current_user'] == true,
+      userId: text(raw['user_id']),
+    );
   }
 
   Options _auth(String endpoint, String token) {

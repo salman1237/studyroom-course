@@ -154,6 +154,219 @@ void main() {
     });
   });
 
+  group('a call refused mid-session (F043, Rule I4)', () {
+    const studentB = Campus365User(uid: '00000000-0000-4000-8000-00000000000b', username: 'test-student-b');
+
+    Future<SessionToken> held(ProviderContainer c) async => (await c.read(sessionProvider.notifier).currentToken())!;
+
+    /// Until the refresh of [token] has been sent (so a sign-out after it happens while the refresh runs).
+    Future<void> refreshSent(String token) async {
+      for (var i = 0; i < 100 && !api.calls.contains('refresh $token'); i++) {
+        await Future<void>.delayed(Duration.zero);
+      }
+      expect(api.calls.where((call) => call == 'refresh $token'), hasLength(1));
+    }
+
+    /// Student A's token was read; A signs out and B signs in before A's refusal arrives.
+    Future<SessionToken> aThenB(ProviderContainer c) async {
+      final a = await held(c);
+      await c.read(sessionProvider.notifier).signOut();
+      api.onLogin = () async => 'token-b';
+      api.meByToken['token-b'] = () async => studentB;
+      await c.read(sessionProvider.notifier).signIn(email: testEmail, password: testPassword);
+      expect(tokens.token, 'token-b');
+      api.calls.clear();
+      return a;
+    }
+
+    test('renew: one refresh, the fresh token stored; calls refused together share it', () async {
+      tokens.token = 'test-token';
+      final c = container();
+      await c.read(sessionProvider.future);
+      final token = await held(c);
+      final refreshed = Completer<String>();
+      api.onRefresh = () => refreshed.future;
+      final first = c.read(sessionProvider.notifier).renew(token);
+      final second = c.read(sessionProvider.notifier).renew(token);
+      refreshed.complete('fresh-token');
+      final fresh = await Future.wait([first, second]);
+      expect([for (final t in fresh) t?.token], ['fresh-token', 'fresh-token']);
+      expect(api.calls.where((call) => call.startsWith('refresh')), ['refresh test-token']);
+      expect(tokens.token, 'fresh-token');
+      expect(c.read(sessionProvider).value, isA<SignedIn>());
+    });
+
+    test('renew refused: signed out as expired, the token cleared; unreachable: rethrown, still signed in', () async {
+      tokens.token = 'test-token';
+      final c = container();
+      await c.read(sessionProvider.future);
+      final token = await held(c);
+      api.onRefresh = () async => throw const Campus365Unavailable('refresh');
+      await expectLater(c.read(sessionProvider.notifier).renew(token), throwsA(isA<Campus365Unavailable>()));
+      expect(tokens.token, 'test-token');
+      expect(c.read(sessionProvider).value, isA<SignedIn>());
+      api.onRefresh = () async => throw const Campus365Unauthorized('refresh', 401);
+      expect(await c.read(sessionProvider.notifier).renew(token), isNull);
+      expect(tokens.token, isNull);
+      expect(
+        c.read(sessionProvider).value,
+        isA<SignedOut>().having((s) => s.reason, 'reason', SignedOutReason.expired),
+      );
+    });
+
+    test('the fresh token cannot be stored: signed out as expired, nothing returned', () async {
+      tokens.token = 'test-token';
+      final c = container();
+      await c.read(sessionProvider.future);
+      final token = await held(c);
+      api.onRefresh = () async => 'fresh-token';
+      tokens.failWrite = true;
+      expect(await c.read(sessionProvider.notifier).renew(token), isNull);
+      expect(tokens.token, isNull);
+      expect(
+        c.read(sessionProvider).value,
+        isA<SignedOut>().having((s) => s.reason, 'reason', SignedOutReason.expired),
+      );
+    });
+
+    test('signed out while the refresh runs: the fresh token is never stored', () async {
+      tokens.token = 'test-token';
+      final c = container();
+      await c.read(sessionProvider.future);
+      final token = await held(c);
+      final refreshed = Completer<String>();
+      api.onRefresh = () => refreshed.future;
+      final renewal = c.read(sessionProvider.notifier).renew(token);
+      await refreshSent('test-token');
+      await c.read(sessionProvider.notifier).signOut();
+      refreshed.complete('fresh-token');
+      expect(await renewal, isNull);
+      expect(tokens.token, isNull);
+    });
+
+    test(
+      "A's refusal after B signed in: no refresh, B's token and session untouched (refresh would succeed)",
+      () async {
+        tokens.token = 'test-token';
+        final c = container();
+        await c.read(sessionProvider.future);
+        final a = await aThenB(c);
+        api.onRefresh = () async => 'fresh-a';
+        expect(await c.read(sessionProvider.notifier).renew(a), isNull);
+        expect(api.calls.where((call) => call.startsWith('refresh')), isEmpty);
+        expect(tokens.token, 'token-b');
+        expect(c.read(sessionProvider).value, isA<SignedIn>().having((s) => s.user?.uid, 'uid', studentB.uid));
+      },
+    );
+
+    test("A's refusal after B signed in (refresh would be refused): B stays signed in", () async {
+      tokens.token = 'test-token';
+      final c = container();
+      await c.read(sessionProvider.future);
+      final a = await aThenB(c);
+      expect(await c.read(sessionProvider.notifier).renew(a), isNull);
+      await c.read(sessionProvider.notifier).expireIf(a);
+      expect(tokens.token, 'token-b');
+      expect(c.read(sessionProvider).value, isA<SignedIn>().having((s) => s.user?.uid, 'uid', studentB.uid));
+    });
+
+    test('B signs in while A\'s refresh runs: the fresh token is not stored beside B', () async {
+      tokens.token = 'test-token';
+      final c = container();
+      await c.read(sessionProvider.future);
+      final a = await held(c);
+      final refreshed = Completer<String>();
+      api.onRefresh = () => refreshed.future;
+      final renewal = c.read(sessionProvider.notifier).renew(a);
+      await refreshSent('test-token');
+      await c.read(sessionProvider.notifier).signOut();
+      api.onLogin = () async => 'token-b';
+      api.meByToken['token-b'] = () async => studentB;
+      await c.read(sessionProvider.notifier).signIn(email: testEmail, password: testPassword);
+      refreshed.complete('fresh-a');
+      expect(await renewal, isNull);
+      expect(tokens.token, 'token-b');
+      expect(c.read(sessionProvider).value, isA<SignedIn>());
+    });
+
+    test('a token refused after its refresh already finished: the stored one is used, no second refresh', () async {
+      tokens.token = 'test-token';
+      final c = container();
+      await c.read(sessionProvider.future);
+      final weekly = await held(c);
+      final monthly = await held(c); // read before the refresh below stored its token
+      api.onRefresh = () async => 'fresh-token';
+      expect((await c.read(sessionProvider.notifier).renew(weekly))?.token, 'fresh-token');
+      api.onRefresh = () async => throw const Campus365Unauthorized('refresh', 401); // the old token, refreshed again
+      expect((await c.read(sessionProvider.notifier).renew(monthly))?.token, 'fresh-token');
+      expect(api.calls.where((call) => call.startsWith('refresh')), ['refresh test-token']);
+      expect(tokens.token, 'fresh-token');
+      expect(c.read(sessionProvider).value, isA<SignedIn>());
+    });
+
+    for (final refused in [false, true]) {
+      test('the token replaced while its refresh runs (refresh ${refused ? 'refused' : 'accepted'}): '
+          'the stored one is used, nothing expired or overwritten', () async {
+        tokens.token = 'test-token';
+        final c = container();
+        await c.read(sessionProvider.future);
+        final token = await held(c);
+        api.onRefresh = () async {
+          tokens.token = 'other-fresh'; // as another refresh storing its token
+          if (refused) throw const Campus365Unauthorized('refresh', 401);
+          return 'late-fresh';
+        };
+        expect((await c.read(sessionProvider.notifier).renew(token))?.token, 'other-fresh');
+        expect(tokens.token, 'other-fresh');
+        expect(c.read(sessionProvider).value, isA<SignedIn>());
+      });
+    }
+
+    test('signed out as the refusal arrives: no refresh is even sent', () async {
+      tokens.token = 'test-token';
+      final c = container();
+      await c.read(sessionProvider.future);
+      final token = await held(c);
+      api.onRefresh = () async => 'fresh-token';
+      Future<void>? signingOut;
+      tokens.onRead = () {
+        if (signingOut != null) return;
+        tokens.onRead = null; // sign-out reads the token too
+        signingOut = c.read(sessionProvider.notifier).signOut();
+      };
+      expect(await c.read(sessionProvider.notifier).renew(token), isNull);
+      await signingOut;
+      expect(api.calls.where((call) => call.startsWith('refresh')), isEmpty);
+      expect(tokens.token, isNull);
+    });
+
+    test('expireIf: only while that token is still the stored one in the same session', () async {
+      tokens.token = 'test-token';
+      final c = container();
+      await c.read(sessionProvider.future);
+      final old = await held(c);
+      tokens.token = 'fresh-token'; // replaced meanwhile
+      await c.read(sessionProvider.notifier).expireIf(old);
+      expect(tokens.token, 'fresh-token');
+      expect(c.read(sessionProvider).value, isA<SignedIn>());
+      await c.read(sessionProvider.notifier).expireIf(await held(c));
+      expect(tokens.token, isNull);
+      expect(
+        c.read(sessionProvider).value,
+        isA<SignedOut>().having((s) => s.reason, 'reason', SignedOutReason.expired),
+      );
+    });
+
+    test('currentToken: none stored, or unreadable, gives null', () async {
+      final c = container();
+      await c.read(sessionProvider.future);
+      expect(await c.read(sessionProvider.notifier).currentToken(), isNull);
+      tokens.token = 'test-token';
+      tokens.failRead = true;
+      expect(await c.read(sessionProvider.notifier).currentToken(), isNull);
+    });
+  });
+
   group('sign in (FR-1.1)', () {
     test('logs in, checks /auth/me, stores the token and signs in', () async {
       final c = container();

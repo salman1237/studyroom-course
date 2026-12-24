@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/routes.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/api/course_api.dart';
+import '../../../core/auth/session.dart';
 import '../../../core/l10n/digits.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/app_top_bar.dart';
@@ -101,9 +102,10 @@ class _Progress extends StatelessWidget {
           child: Text(view.course.course.title.of(language), style: theme.textTheme.headlineSmall),
         ),
         const SizedBox(height: AppSpacing.lg),
-        if (progress.isEmpty)
-          const _FirstStep()
-        else ...[
+        if (progress.isEmpty) ...[
+          const _FirstStep(),
+          const _LeaderboardLink(),
+        ] else ...[
           _Readiness(progress),
           const SizedBox(height: AppSpacing.lg),
           _Weakest(progress.weakest),
@@ -111,8 +113,34 @@ class _Progress extends StatelessWidget {
           _Subjects(progress.activity.subjects),
           const SizedBox(height: AppSpacing.xl),
           _Mocks(progress),
+          const SizedBox(height: AppSpacing.lg),
+          const _LeaderboardLink(),
         ],
       ],
+    );
+  }
+}
+
+/// FR-8.1: the Campus365 Study Room leaderboard, signed in only (hidden in demo mode).
+class _LeaderboardLink extends ConsumerWidget {
+  const _LeaderboardLink();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(sessionProvider).value is! SignedIn) return const SizedBox.shrink();
+    final l10n = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.md),
+      child: Card(
+        child: ListTile(
+          minTileHeight: AppSizes.minTapTarget + AppSpacing.sm,
+          leading: const Icon(Icons.leaderboard_outlined),
+          title: Text(l10n.leaderboardOpen),
+          subtitle: Text(l10n.leaderboardOpenBody),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.push(Routes.leaderboard),
+        ),
+      ),
     );
   }
 }

@@ -8,6 +8,10 @@ import 'private_data.dart';
 import 'token_store.dart';
 
 /// Who is using the app (FR-1.1–FR-1.4).
+/// A Campus365 token as read for one call, with the session it was read in (so a late refusal can't touch a later
+/// session).
+typedef SessionToken = ({String token, int generation});
+
 sealed class Session {
   const Session();
 }
@@ -132,6 +136,91 @@ class SessionController extends AsyncNotifier<Session> {
     if (_stale(generation)) return;
     await _tokens.write(token);
     state = AsyncData(SignedIn(user: user));
+  }
+
+  /// The stored token with the session it belongs to, for a call made mid-session; null when there is none (or it
+  /// can't be read). Pass it back to [renew] or [expireIf] if the call is refused.
+  Future<SessionToken?> currentToken() async {
+    final generation = _generation;
+    final token = await _storedToken();
+    if (token == null || _stale(generation)) return null;
+    return (token: token, generation: generation);
+  }
+
+  /// Rule I4 for a call refused mid-session (401/403): one refresh. The fresh token is stored and returned; a refresh
+  /// that is refused (or can't be stored) ends the session as expired ("Please sign in again") and returns null.
+  /// Campus365 unreachable rethrows [Campus365Unavailable]: the caller says so and the session stays.
+  ///
+  /// Only for the session [refused] was read in: after a sign-out or another sign-in it returns null and changes
+  /// nothing (an old student's token must never be stored beside a new student's uid). A token already replaced (by a
+  /// refresh that finished meanwhile) returns the stored one without refreshing again. Calls refused at the same time
+  /// share one refresh (a second refresh of the same token would be refused once the first has replaced it).
+  Future<SessionToken?> renew(SessionToken refused) {
+    if (_stale(refused.generation)) return Future.value();
+    final running = _renewing;
+    if (running != null && running.$1 == refused) return running.$2;
+    final renewal = _renew(refused);
+    _renewing = (refused, renewal);
+    return renewal.whenComplete(() {
+      if (identical(_renewing?.$2, renewal)) _renewing = null;
+    });
+  }
+
+  (SessionToken, Future<SessionToken?>)? _renewing;
+
+  /// Still the session [held] was read in, with [held]'s token stored.
+  Future<bool> _holds(SessionToken held) async {
+    if (_stale(held.generation)) return false;
+    final stored = await _storedToken();
+    return !_stale(held.generation) && stored == held.token;
+  }
+
+  /// A token stored in [refused]'s session in place of it (a refresh finished meanwhile), or null.
+  Future<SessionToken?> _replaced(SessionToken refused) async {
+    final stored = await _storedToken();
+    if (_stale(refused.generation) || stored == null || stored == refused.token) return null;
+    return (token: stored, generation: refused.generation);
+  }
+
+  Future<SessionToken?> _renew(SessionToken refused) async {
+    final generation = refused.generation;
+    final before = await _replaced(refused);
+    if (before != null) return before; // replaced meanwhile: use it
+    if (!await _holds(refused)) return null; // signed out (or in again), or no token any more
+    final String fresh;
+    try {
+      fresh = await _api.refresh(refused.token);
+    } on Campus365Unavailable {
+      rethrow;
+    } on Exception {
+      final meanwhile = await _replaced(refused);
+      if (meanwhile != null) return meanwhile;
+      if (!_stale(generation)) await expire();
+      return null;
+    }
+    final meanwhile = await _replaced(refused);
+    if (meanwhile != null) return meanwhile;
+    if (!await _holds(refused)) return null; // signed out (or in again) meanwhile: this refresh is no one's now
+    try {
+      await _tokens.write(fresh);
+    } on Exception {
+      if (!_stale(generation)) await expire();
+      return null;
+    }
+    return _stale(generation) ? null : (token: fresh, generation: generation);
+  }
+
+  /// [held] refused again after its refresh: back to sign-in with "Please sign in again", unless the session has
+  /// moved on (signed out, signed in again, or the token replaced) meanwhile. As at launch, only the token is
+  /// cleared; unsent attempts stay for when the student signs in again (D-028).
+  Future<void> expireIf(SessionToken held) async {
+    if (await _holds(held)) await expire();
+  }
+
+  Future<void> expire() async {
+    ++_generation;
+    await _clearToken();
+    state = const AsyncData(SignedOut(reason: SignedOutReason.expired));
   }
 
   /// FR-1.2.

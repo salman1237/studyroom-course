@@ -59,6 +59,11 @@
   token the app never receives (and might end the app's session). Refresh-once-then-sign-out is the app's job (§5).
 - Logging: one `c365_call` event per request (endpoint name, status or outcome, duration). No URL query, token or body.
 
+## 2b. The app's client (`apps/mobile/lib/core/api/campus365_api.dart`)
+- dio, base URL from `C365_API_BASE`, redirects not followed. `login`, `refresh`, `me`, `logout` (F030) and
+  `studyRoomLeaderboard` (F043, D-041), parsed with the same rules as §2a. A refused token mid-session: one refresh
+  (`SessionController.renew`), one retry, then "Please sign in again".
+
 ## 3. How course-service validates a token
 1. Read `Authorization: Bearer <t>`. Missing → 401 `auth_required`.
 2. Look up `sha256(t)` in the in-process TTL cache (`C365_ME_CACHE_SECONDS`, default 60). Hit → use the cached `uid`.

@@ -710,3 +710,37 @@ bundles carry inline SVG, null answers and null explanations.** (F014)
   are ordered by note code, descending, as the server.
 - Mutation checks: 17 mutants; 14 caught at first, 3 survivors showed missing tests (a tie with fewer answers later,
   equal percents without a mark, See last result on a paper whose best is not its last), added; 17/17 caught.
+
+**D-041 (2026-12-24) Study Room leaderboard in the app (F043).** `/leaderboard`, full screen, opened from a card on
+Progress that only a signed-in student sees (hidden in demo mode; the route itself says "Sign in to see the
+leaderboard" and calls nothing).
+- **Call:** `Campus365Api.studyRoomLeaderboard` (`GET /api/v1/study-libraries/leaderboard`, the one read-only call
+  phase D adds to the app's Campus365 client), first page of 20, tabs Weekly / Monthly / All time sending
+  `weekly` / `monthly` / `all` (Q-04's default). Parsed with course-service's client rules (Campus365_Integration
+  §2a): only the documented `LeaderboardResponse` layout and `LeaderboardEntry` names; any other layout or name is a
+  shape error (logged as `c365_shape_error {endpoint: leaderboard}`, no payload) and a 4xx (e.g. a timeframe the
+  server doesn't know) a request error, both shown as "This leaderboard isn't available right now" with Try again;
+  unreachable says so. Two additions, both on documented fields: without `current_user_entry` the own row is the
+  entry marked `is_current_user`, and a negative `total_participants` is ignored. Names and points are shown as sent,
+  never "fixed" (§8); nothing from the board is stored.
+- **Own row:** "Your place: #rank · points" from `current_user_entry`, else the row marked `is_current_user`. A row
+  is highlighted and labelled "You" only when it is marked `is_current_user` or has `current_user_entry`'s `user_id`
+  (never by rank and name: two students can share both). Not ranked → said so.
+- **Refused token (Rule I4):** the call reads its token with `SessionController.currentToken()`, which carries the
+  session it was read in. `renew` refreshes once (calls refused at the same time share it), stores the fresh token
+  and the call is retried once; a refused refresh, or a second refusal (`expireIf`), ends the session as expired
+  ("Please sign in again", token cleared, unsent attempts kept as D-028). Only for the session the token was read in:
+  after a sign-out or another sign-in a late refusal changes nothing (no refresh, no token written beside another
+  student's uid, no expiry of the new student); a token already replaced by a refresh that finished meanwhile is
+  used without refreshing again (a second refresh of the old token would be refused and end a valid session).
+  Campus365 unreachable during the refresh keeps the session and shows the offline message.
+- Phone (2026-12-24): signed in with the test account, the beta API answered all three timeframes in the documented
+  layout (Q-04 note); Weekly and All time empty, Monthly 2 rows, the test account not among them ("not on this
+  leaderboard yet", confirmed from `is_current_user` and `user_id`). Demo: no card.
+- Rows are stacked (rank and name, then points), not a ListTile, and the tabs scroll: at text scale 2.0 on a 360 dp
+  phone a ListTile left no room for the points, and three fixed tabs faded their labels out.
+- Mutation checks: provider/API/screen 15 mutants, 12 caught at first; 2 survivors showed missing tests (a negative
+  participant count, "You" known only from `current_user_entry`), added; 1 equivalent (the session check before the
+  token read: a demo session has no stored token). Session renewal (after the code review) 9 mutants: 7 caught (one
+  after an added test: no refresh sent once signed out); 2 equivalent (duplicate stale-session checks that run
+  anyway).

@@ -5,11 +5,20 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **D demo** (P0 complete). P1 (full app) is **locked** until the client approves the demo.
-- Features: 32 / 54 passing (P0 7, D 29, P1 18). Active: none (F042 passing; next F043). Blocked: none. **Phase P0 complete.**
+- Features: 33 / 54 passing (P0 7, D 29, P1 18). Active: none (F043 passing; next F044). Blocked: none. **Phase P0 complete.**
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
-0. **Next: F043** (Campus365 Study Room leaderboard). F042 passing (Progress screen, D-040): `/progress` from the
+0. F043 passing (Study Room leaderboard, D-041): `/leaderboard` from Progress (signed in only), Weekly / Monthly /
+   All time, own row by `is_current_user` / `user_id`, documented shape only (Q-04) else "not available" (logged
+   `c365_shape_error`), one refresh on a refused token only for the session the token was read in
+   (`currentToken` / `renew` / `expireIf`). Code review: FAIL ×2 (a late refusal could store A's token beside B's
+   uid or expire B; then the "during the refresh" tests never let the refresh start), fixed; PASS. 682 app tests.
+   Phone: demo shows no card; signed in (test account, beta API) all three tabs load in the documented layout
+   (Monthly 2 rows, the others empty, "not on this leaderboard yet" correct), BN at 2.0 fine, 0 Flutter errors,
+   phone restored. The phone still can't reach course-service (port 8100 not carried by the tunnel), so the board
+   was opened from a temporary entry with the target fixed (not committed).
+   F042 passing (Progress screen, D-040): `/progress` from the
    phone's stored attempts (same source as Course home), readiness + inputs, weakest subject after 10 answers (Q-21)
    with Practise, accuracy by subject, per-paper best/last with See last result, first step for a new student.
    Reviews: code PASS, content PASS (numbers equal course-service's own code on the 4 demo papers; 400 random
@@ -413,6 +422,8 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 
 ## BN to review (Bangla drafted by an agent)
+- `apps/mobile/lib/l10n/app_bn.arb` (F043): leaderboard (20 strings, keys `leaderboardTitle` … `leaderboardOpenBody`).
+  Check especially "সর্বকালের" (All time), "আপনার অবস্থান" and "{rank} নম্বর" in the screen-reader label.
 - `apps/mobile/lib/l10n/app_bn.arb` (F042): Progress screen (20 strings, keys `progressLoading` … `progressEmptyBody`).
   Check especially "বিষয়ভিত্তিক সঠিকতা", "এরপর অনুশীলন করুন", "সবচেয়ে দুর্বল বিষয়" and the estimate note.
 - `apps/mobile/lib/l10n/app_bn.arb` (F041): practice setup and drill (31 strings, keys `practiceLoading` …
@@ -449,6 +460,9 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 - Physical phone (2026-12-23): TMRV07P5G, Android 16 (API 36), arm64, id `BS88823AA14C0601334`. It is plugged into the
   human's computer and reached through an SSH tunnel to its adb server: `export ANDROID_ADB_SERVER_PORT=5038`
   before `adb`/`flutter`. Tunnel closed → port 5038 doesn't answer → ask the human to reopen it.
+  Port 8100 (course-service) is not carried (2026-12-24: `adb reverse` + phone `curl` → empty reply, nothing reaches
+  the build machine), so a signed-in student stops at "Choose your target" on the phone. Needs `-L 8100:localhost:8100`
+  in the human's tunnel (and nothing else on 8100 on their computer).
 - Dev machine (2026-12-23): `python`, `uv`, `docker` installed mid-session. Until the next login, `uv` is only in
   `~/.local/bin` (not on PATH) and the docker group is not active (`permission denied` on the socket).
 

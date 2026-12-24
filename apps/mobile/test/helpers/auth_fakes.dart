@@ -122,6 +122,19 @@ class FakeCampus365Api implements Campus365Api {
     calls.add('logout $token');
     return onLogout();
   }
+
+  /// timeframe → the leaderboard served for it; one missing is a 4xx (`Campus365RequestError`). [leaderboardToken]
+  /// is the only token accepted (else 401).
+  Map<String, Answer<Leaderboard>> leaderboards = {};
+  String leaderboardToken = 'test-token';
+
+  @override
+  Future<Leaderboard> studyRoomLeaderboard(String token, {required String timeframe, int page = 1, int perPage = 20}) {
+    calls.add('leaderboard $timeframe $token');
+    if (token != leaderboardToken) return Future.error(const Campus365Unauthorized('leaderboard', 401));
+    final answer = leaderboards[timeframe];
+    return answer == null ? Future.error(const Campus365RequestError('leaderboard', 422)) : answer();
+  }
 }
 
 /// The chosen target in memory (F031). `DU-A-bn` is a made-up choice for tests that need one.

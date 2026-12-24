@@ -43,6 +43,11 @@ CourseActivity activityWithMocks() => CourseActivity(
   ],
 );
 
+/// Text with a Latin digit, the brand name "Campus365" apart.
+final latinDigits = find.byWidgetPredicate(
+  (w) => w is Text && RegExp('[0-9]').hasMatch((w.data ?? '').replaceAll('Campus365', '')),
+);
+
 void main() {
   late FakePapersRepository papers;
   late FakeActivity activity;
@@ -233,7 +238,7 @@ void main() {
     await open(tester, locale: const Locale('bn'));
     expect(find.text('৫৬'), findsOneWidget); // the readiness number in Bangla digits
     expect(find.text('অন্তত একবার সঠিক উত্তর দেওয়া প্রশ্ন: ৪০.০%'), findsOneWidget);
-    expect(find.textContaining(RegExp('[0-9]')), findsNothing);
+    expect(latinDigits, findsNothing);
     expect(find.text('মক টেস্টের গড় (সর্বশেষ ৩টি): ৬৫.০%'), findsOneWidget);
     expect(find.text('গত ৭ দিনে পড়ার সময়: ১৫০ মিনিট'), findsOneWidget);
     expect(
@@ -243,7 +248,7 @@ void main() {
     expect(find.text('পদার্থবিজ্ঞান অনুশীলন করুন'), findsOneWidget);
     await reveal(tester, find.text('৩টি মক টেস্ট দেওয়া হয়েছে'));
     await reveal(tester, find.text('সেরা: \u2212২.৫০ (৬৫.০%)'));
-    expect(find.textContaining(RegExp('[0-9]')), findsNothing); // never a Latin digit
+    expect(latinDigits, findsNothing); // never a Latin digit
   });
 
   for (final language in ['en', 'bn']) {

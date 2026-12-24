@@ -1456,5 +1456,128 @@
   "progressSubjectsNone": "No answers yet: only questions not answered or under review so far.",
   "@progressSubjectsNone": {
     "description": "Progress: mocks exist but none had an answer that counts."
+  },
+  "leaderboardTitle": "Leaderboard",
+  "@leaderboardTitle": {
+    "description": "Leaderboard screen title."
+  },
+  "leaderboardWeekly": "Weekly",
+  "@leaderboardWeekly": {
+    "description": "Leaderboard tab."
+  },
+  "leaderboardMonthly": "Monthly",
+  "@leaderboardMonthly": {
+    "description": "Leaderboard tab."
+  },
+  "leaderboardAllTime": "All time",
+  "@leaderboardAllTime": {
+    "description": "Leaderboard tab."
+  },
+  "leaderboardSource": "Shared with Campus365 Study Room.",
+  "@leaderboardSource": {
+    "description": "Leaderboard: where the board comes from."
+  },
+  "leaderboardLoading": "Loading the leaderboard",
+  "@leaderboardLoading": {
+    "description": "Leaderboard: loading."
+  },
+  "leaderboardSignIn": "Sign in with your Campus365 account to see the leaderboard.",
+  "@leaderboardSignIn": {
+    "description": "Leaderboard in demo mode or signed out."
+  },
+  "leaderboardOffline": "Can't load the leaderboard without internet. Connect and try again.",
+  "@leaderboardOffline": {
+    "description": "Leaderboard: Campus365 can't be reached."
+  },
+  "leaderboardUnavailable": "This leaderboard isn't available right now.",
+  "@leaderboardUnavailable": {
+    "description": "Leaderboard: a response the app can't read, or a timeframe the server refused."
+  },
+  "leaderboardEmpty": "No one is on this leaderboard yet.",
+  "@leaderboardEmpty": {
+    "description": "Leaderboard: an empty board."
+  },
+  "leaderboardPoints": "{points} points",
+  "@leaderboardPoints": {
+    "description": "Leaderboard: a row's points.",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "leaderboardRank": "#{rank}",
+  "@leaderboardRank": {
+    "description": "Leaderboard: a row's rank.",
+    "placeholders": {
+      "rank": {
+        "type": "String"
+      }
+    }
+  },
+  "leaderboardYou": "You",
+  "@leaderboardYou": {
+    "description": "Leaderboard: marks the student's own row."
+  },
+  "leaderboardYourPlace": "Your place: #{rank} · {points} points",
+  "@leaderboardYourPlace": {
+    "description": "Leaderboard: the student's own rank and points.",
+    "placeholders": {
+      "rank": {
+        "type": "String"
+      },
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "leaderboardNotRanked": "You're not on this leaderboard yet.",
+  "@leaderboardNotRanked": {
+    "description": "Leaderboard: the student has no row."
+  },
+  "leaderboardParticipants": "{count, plural, one{{count} student on this leaderboard} other{{count} students on this leaderboard}}",
+  "@leaderboardParticipants": {
+    "description": "Leaderboard: total participants.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "leaderboardRowSemantics": "Rank {rank}: {name}, {points} points",
+  "@leaderboardRowSemantics": {
+    "description": "Leaderboard: screen-reader label of a row.",
+    "placeholders": {
+      "rank": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "leaderboardRowYouSemantics": "Rank {rank}: you, {points} points",
+  "@leaderboardRowYouSemantics": {
+    "description": "Leaderboard: screen-reader label of the student's own row.",
+    "placeholders": {
+      "rank": {
+        "type": "String"
+      },
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "leaderboardOpen": "Campus365 Study Room leaderboard",
+  "@leaderboardOpen": {
+    "description": "Progress: the card that opens the leaderboard."
+  },
+  "leaderboardOpenBody": "See where you stand among Campus365 Study Room students.",
+  "@leaderboardOpenBody": {
+    "description": "Progress: under the leaderboard card's title."
   }
 }
