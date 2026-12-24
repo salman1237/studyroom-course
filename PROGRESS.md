@@ -4,9 +4,9 @@ Read at session start. Update at session end (the stop-gate hook enforces it).
 Keep it short: this is a handoff note, not a diary. Move older sessions to "Log" at the bottom.
 
 ## Status
-- Phase: **D demo** (P0 complete). P1 (full app) is **locked** until the client approves the demo.
-- Features: 43 / 62 passing (P0 7, D 36/37, P1 18). Active: **F072** (manual: the human checks the redesigned app on
-  the phone against the design canvas and walks through docs/Demo_Script.md); then phase D is complete again.
+- Phase: **P1 full app** (P0 and D complete). The P1 gate was opened by the human on 2026-12-24.
+- Features: 44 / 62 passing (P0 7, D 37/37, P1 0/18). **Phase D complete** (2026-12-24): F072 approved by the human
+  (salman); **P1 gate opened** by the human (approved by abir, 2026-12-24). Now building P1, starting with F050.
   F072, agent's part (2026-12-24): F047-F071 each checked on the phone (EN/BN, light/dark, font 2.0). `verify.sh e2e`
   on the emulator (pixel_api36) did not finish: the emulator crashed twice mid-run (exit 132, then 139 with
   `-gpu swiftshader_indirect`; nothing in its log). Not a test failure, but the end-to-end flow is unproven on the

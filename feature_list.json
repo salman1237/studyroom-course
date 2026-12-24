@@ -6,8 +6,8 @@
     "P1": {
       "requires_phase": "D",
       "description": "Client approved the demo (docs/Demo_Script.md)",
-      "approved_by": null,
-      "approved_at": null
+      "approved_by": "abir",
+      "approved_at": "2026-12-24T17:30:53"
     }
   },
   "features": [
@@ -939,8 +939,13 @@
       "depends_on": [
         "F071"
       ],
-      "state": "active",
-      "started_at": "2026-12-24T09:52:48"
+      "state": "passing",
+      "started_at": "2026-12-24T09:52:48",
+      "evidence": {
+        "verified_at": "2026-12-24T17:30:53",
+        "approved_by": "salman",
+        "commit": "29590e1"
+      }
     },
     {
       "id": "F050",
