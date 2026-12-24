@@ -5,8 +5,13 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **D demo** (P0 complete). P1 (full app) is **locked** until the client approves the demo.
-- Features: 43 / 62 passing (P0 7, D 36/37, P1 18). Active: none. Next: **F072**, the human checks the redesigned
-  app on the phone (manual); then phase D is complete again.
+- Features: 43 / 62 passing (P0 7, D 36/37, P1 18). Active: **F072** (manual: the human checks the redesigned app on
+  the phone against the design canvas and walks through docs/Demo_Script.md); then phase D is complete again.
+  F072, agent's part (2026-12-24): F047-F071 each checked on the phone (EN/BN, light/dark, font 2.0). `verify.sh e2e`
+  on the emulator (pixel_api36) did not finish: the emulator crashed twice mid-run (exit 132, then 139 with
+  `-gpu swiftshader_indirect`; nothing in its log). Not a test failure, but the end-to-end flow is unproven on the
+  redesign until it runs. The normal local stack was put back both times. Running it on the phone (E2E_DEVICE) would
+  uninstall the app there and clear its data, so it waits for the human's say-so.
   Phase D was complete (F046 approved by the human, 2026-12-24); on 2026-12-24 the human approved the redesign and
   its eight features (F047-F049, F068-F072) were added to phase D (D-045), so the P1 gate also waits for them.
   P1 gate LOCKED. Blocked: none. **Phase P0 complete.**
