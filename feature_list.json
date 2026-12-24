@@ -773,7 +773,8 @@
       "depends_on": [
         "F045"
       ],
-      "state": "not_started"
+      "state": "active",
+      "started_at": "2026-12-24T04:08:14"
     },
     {
       "id": "F050",

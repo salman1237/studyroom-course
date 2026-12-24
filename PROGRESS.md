@@ -5,11 +5,26 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **D demo** (P0 complete). P1 (full app) is **locked** until the client approves the demo.
-- Features: 35 / 54 passing (P0 7, D 29, P1 18). Active: none (F045 passing; next F046, manual). Blocked: none. **Phase P0 complete.**
+- Features: 35 / 54 passing (P0 7, D 29, P1 18). Active: F046 (manual: waits for the human's walk-through). Blocked: none. **Phase P0 complete.**
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
-0. F045 passing (the L3 gate, D-044): `integration_test/exam_flow_test.dart`. Demo: Try the demo → DU Unit A English →
+0. F046 active, `manual:`: only the human can approve it, after walking through docs/Demo_Script.md.
+   Prepared by the agent on 2026-12-24:
+   - Cold start (NFR-P3), release build 1.0.0 on TMRV07P5G / Android 16, `am start -W` after `am force-stop`, 6 runs:
+     TotalTime 313, 245, 252, 245, 230, 233 ms (median ~245 ms) to the first frame, which is the sign-in screen (the
+     phone is signed out; a demo session is not kept between launches). Not yet measured: cold start straight to
+     Course home for a signed-in student (needs course-service reachable from the phone), and on a 3 GB phone (this
+     one has 7.6 GB).
+   - The demo flow (Try the demo → target → paper → answer, flag, reopen → submit → result → review) passes on this
+     phone as `integration_test/exam_flow_test.dart` (F045); 0 crashes.
+   - For the human, from docs/Demo_Script.md: step 12 (leaderboard) and the signed-in path need course-service
+     reachable from the phone (the tunnel lacks port 8100, and a release build allows HTTPS only: Q-12); step 14
+     (airplane mode) changes the phone, so it was left to the human.
+   - The CI APK (`latest` release) is signed with GitHub's runner debug key, not this machine's: it won't install
+     over a locally built app (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`); uninstalling first wipes the app's data on
+     the phone. Not done without asking.
+1. F045 passing (the L3 gate, D-044): `integration_test/exam_flow_test.dart`. Demo: Try the demo → DU Unit A English →
    Papers → 2025–26 paper → right, wrong, flag → a new app over the same database file → Continue your exam: same
    attempt, same end time, time left not increased, answers and flag kept → Submit → result counted from the bundle's
    key and rules.json (Mark 0.75, 1/1/84, 4 under review) → Review: Wrong (1) shows the chosen and the correct option.
@@ -454,6 +469,8 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 - Fresh clone: `lib/l10n/generated/` is gitignored, so `flutter analyze` (verify.sh static) fails until
   `flutter pub get` has run; init.sh or verify.sh could run it first.
 - `scripts/verify.sh static` runs `dart format` on `lib test` only, not `integration_test/` (clean today, F045).
+- CI's release APK is signed with each runner's debug key (D-043), so it can't update a locally built app, and
+  maybe not one from another run's runner either. A fixed demo signing key as a repository secret would fix it (human).
 
 
 ## BN to review (Bangla drafted by an agent)
