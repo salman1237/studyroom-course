@@ -6,7 +6,7 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 ## Status
 - Phase: **P1 full app** (P0 and D complete). The P1 gate was opened by the human on 2026-12-24.
 - Features: 44 / 62 passing (P0 7, D 37/37, P1 0/18). **Phase D complete** (2026-12-24): F072 approved by the human
-  (salman); **P1 gate opened** by the human (approved by abir, 2026-12-24). Now building P1, starting with F050.
+  (salman); **P1 gate opened** by the human (approved by abir, 2026-12-24). Building P1: F050 blocked on Q-23; next F051.
   F072, agent's part (2026-12-24): F047-F071 each checked on the phone (EN/BN, light/dark, font 2.0). `verify.sh e2e`
   on the emulator (pixel_api36) did not finish: the emulator crashed twice mid-run (exit 132, then 139 with
   `-gpu swiftshader_indirect`; nothing in its log). Not a test failure, but the end-to-end flow is unproven on the
@@ -466,7 +466,9 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 2. Phase D continues after the importer chain: `feature.py next` picks the order.
 
 ## Blocked
-- None. (F030 was unblocked on 2026-12-23 after a real sign-in on the phone.)
+- F050 (ranked mock) on **Q-23** (2026-12-24): which papers are ranked, and how their key is kept from students
+  who can already download every full bundle (and the demo APK ships four). Nothing built; F065 (load test) waits on F050.
+  (F030 was unblocked on 2026-12-23 after a real sign-in on the phone.)
 
 ## Open questions that will matter soon
 - Q-01a (Campus365 login response shape): a real sign-in works with the client's default token chain (2026-12-23,
