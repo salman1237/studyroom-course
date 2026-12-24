@@ -1057,7 +1057,8 @@
       "depends_on": [
         "F046"
       ],
-      "state": "not_started"
+      "state": "blocked",
+      "blocked_reason": "Q-02"
     },
     {
       "id": "F056",
@@ -1070,7 +1071,8 @@
       "depends_on": [
         "F046"
       ],
-      "state": "not_started"
+      "state": "blocked",
+      "blocked_reason": "Q-08"
     },
     {
       "id": "F057",
@@ -1083,7 +1085,8 @@
       "depends_on": [
         "F046"
       ],
-      "state": "not_started"
+      "state": "blocked",
+      "blocked_reason": "Q-09"
     },
     {
       "id": "F058",
@@ -1096,7 +1099,8 @@
       "depends_on": [
         "F046"
       ],
-      "state": "not_started"
+      "state": "blocked",
+      "blocked_reason": "Q-03"
     },
     {
       "id": "F059",
@@ -1135,7 +1139,8 @@
       "depends_on": [
         "F046"
       ],
-      "state": "not_started"
+      "state": "blocked",
+      "blocked_reason": "Q-07"
     },
     {
       "id": "F062",
@@ -1174,7 +1179,8 @@
       "depends_on": [
         "F046"
       ],
-      "state": "not_started"
+      "state": "blocked",
+      "blocked_reason": "Q-05"
     },
     {
       "id": "F065",
