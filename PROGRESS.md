@@ -5,7 +5,8 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **D demo** (P0 complete). P1 (full app) is **locked** until the client approves the demo.
-- Features: 41 / 62 passing (P0 7, D 34/37, P1 18). Active: none (next: **F070**, redesign: practice and drill).
+- Features: 42 / 62 passing (P0 7, D 35/37, P1 18). Active: none (next: **F071**, redesign: progress, leaderboard,
+  settings and the states).
   Phase D was complete (F046 approved by the human, 2026-12-24); on 2026-12-24 the human approved the redesign and
   its eight features (F047-F049, F068-F072) were added to phase D (D-045), so the P1 gate also waits for them.
   P1 gate LOCKED. Blocked: none. **Phase P0 complete.**
@@ -85,6 +86,14 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
    checks use `textScaler.scale(1)` as the other screens do; a caption under the subject bars ("right answers").
    Both reviewers then PASS. 814 mobile tests. Final build on the phone: a demo mock to the result (−0.25 with a real
    minus) and review, 0 Flutter errors, demo left, font 1.0.
+   F070 passing (2026-12-24): practice setup on a gradient hero, subject and count as filter pills in a card, a
+   gradient Start pill (loading while it starts); drill with "Question n of m", a thin progress bar, the subject
+   pill and the outcome chip (still a live region), option cards with the shared letter circles (outlined until
+   answered, then red for yours if wrong and green for the correct one), the explanation box, pill Skip/Next;
+   summary on the hero with the counts as cards. Shared parts moved to core/widgets/answer_parts.dart (the review
+   uses them too). Phone at font 1.0 and 2.0: the subject pill vanished on the grey ground, given its own tint;
+   0 Flutter errors; font set back to 1.0, demo left. Reviewer and exam-content reviewer: PASS; their notes done (a
+   drill test for "no explanation"; the box's key renamed explanation-box). 824 mobile tests.
    For the human: the exam-content reviewer left a 2.7 GB scratch copy of apps/mobile at
    /tmp/claude-1000/s/108517934721/scratchpad/mob (outside the repo); neither of us may run `rm -rf`, so delete it
    when convenient (a reboot also clears it).

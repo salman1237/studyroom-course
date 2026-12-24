@@ -7,6 +7,7 @@ import '../../../app/theme/tokens.dart';
 import '../../../core/content/rich_field.dart';
 import '../../../core/l10n/digits.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/widgets/answer_parts.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_top_bar.dart';
 import '../../../core/widgets/filter_pill.dart';
@@ -242,7 +243,7 @@ class _Question extends StatelessWidget {
                   ),
                 ),
                 _Outcome(item: item),
-                _Chip(subjectName(names, q.subject, language)),
+                SubjectPill(subjectName(names, q.subject, language)),
               ],
             ),
             if (q.bonus && !q.held && bonusReason is String && bonusReason.trim().isNotEmpty) ...[
@@ -270,7 +271,7 @@ class _Question extends StatelessWidget {
               Text(l10n.reviewHeldNote, style: theme.textTheme.bodyMedium?.copyWith(color: brand.muted)),
             ],
             const SizedBox(height: AppSpacing.md),
-            _Explanation(
+            ExplanationBox(
               // A held question's explanation can name the disputed answer: hidden while it is under review (Q-20).
               child: q.held
                   ? Text(l10n.reviewHeldExplanation, style: theme.textTheme.bodyMedium?.copyWith(color: brand.muted))
@@ -398,7 +399,7 @@ class _Option extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     ExcludeSemantics(
-                      child: _Letter(letter: letter, color: filled ? edge : null),
+                      child: AnswerLetter(letter: letter, color: filled ? edge : null),
                     ),
                     const SizedBox(width: AppSpacing.md),
                     Expanded(
@@ -454,121 +455,6 @@ class _Tag extends StatelessWidget {
       ),
     ],
   );
-}
-
-class _Chip extends StatelessWidget {
-  const _Chip(this.name);
-
-  final String name;
-
-  @override
-  Widget build(BuildContext context) {
-    final brand = BrandColors.of(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(color: brand.ground, borderRadius: BorderRadius.circular(AppRadius.pill)),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: AppSpacing.xs),
-        child: Text(
-          name,
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(color: brand.muted, fontWeight: FontWeight.w700),
-        ),
-      ),
-    );
-  }
-}
-
-/// An option's letter in a circle: filled with [color] where the option is marked (your answer, the correct one),
-/// outlined otherwise. It grows with the text, so the letter always fits.
-class _Letter extends StatelessWidget {
-  const _Letter({required this.letter, required this.color});
-
-  final String letter;
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final brand = BrandColors.of(context);
-    final size = 34 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
-    final fill = color;
-    final ink = fill == null ? brand.muted : _inkOn(fill);
-    return Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: fill,
-        border: fill == null ? Border.all(color: theme.colorScheme.outline, width: 2) : null,
-      ),
-      child: Text(
-        letter,
-        style: theme.textTheme.titleSmall?.copyWith(color: ink, fontWeight: FontWeight.w800),
-      ),
-    );
-  }
-}
-
-/// White or the dark ink, whichever stands out more on [fill] (a mid-tone answer colour fools a brightness guess).
-Color _inkOn(Color fill) {
-  double contrast(Color a, Color b) {
-    final (l1, l2) = (a.computeLuminance(), b.computeLuminance());
-    return (l1 > l2 ? l1 + 0.05 : l2 + 0.05) / (l1 > l2 ? l2 + 0.05 : l1 + 0.05);
-  }
-
-  return contrast(Colors.white, fill) >= contrast(AppPalette.inkLight, fill) ? Colors.white : AppPalette.inkLight;
-}
-
-/// The explanation, in a soft primary-tinted box under the options.
-class _Explanation extends StatelessWidget {
-  const _Explanation({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final brand = BrandColors.of(context);
-    return DecoratedBox(
-      key: const ValueKey('review-explanation'),
-      decoration: BoxDecoration(
-        color: Color.alphaBlend(scheme.primary.withValues(alpha: 0.08), brand.card),
-        borderRadius: BorderRadius.circular(AppRadius.md),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Semantics(
-              header: true,
-              child: Row(
-                children: [
-                  ExcludeSemantics(
-                    child: Icon(
-                      Icons.lightbulb_outline,
-                      color: scheme.primary,
-                      size: MediaQuery.textScalerOf(context).scale(18),
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                  Flexible(
-                    child: Text(
-                      context.l10n.reviewExplanation,
-                      style: theme.textTheme.titleSmall?.copyWith(color: scheme.primary, fontWeight: FontWeight.w800),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            child,
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 class _Failed extends StatelessWidget {

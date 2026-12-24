@@ -6,8 +6,13 @@ import '../../../app/routes.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/l10n/digits.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_top_bar.dart';
+import '../../../core/widgets/filter_pill.dart';
+import '../../../core/widgets/gradient_hero.dart';
 import '../../../core/widgets/notice.dart';
+import '../../../core/widgets/pill_button.dart';
+import '../../../core/widgets/rise.dart';
 import '../../exam/data/exam_screens_data.dart';
 import '../data/drill_controller.dart';
 import '../data/practice_data.dart';
@@ -96,65 +101,122 @@ class _SetupState extends ConsumerState<_Setup> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final brand = BrandColors.of(context);
     final language = Localizations.localeOf(context).languageCode;
     final names = ref.watch(subjectNamesProvider).value;
     final subjects = widget.setup.subjects;
     final available = subjects[_subject] ?? 0;
+    TextStyle? heading() => theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700);
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.lg),
       children: [
-        Semantics(header: true, child: Text(l10n.practiceDrillHeading, style: theme.textTheme.headlineSmall)),
-        const SizedBox(height: AppSpacing.sm),
-        Text(l10n.practiceDrillIntro, style: theme.textTheme.bodyMedium),
+        Rise(
+          child: GradientHero(
+            // Built inside the hero, so the words take its white text theme.
+            child: Builder(
+              builder: (context) {
+                final onHero = Theme.of(context).textTheme;
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Semantics(
+                            header: true,
+                            child: Text(
+                              l10n.practiceDrillHeading,
+                              style: onHero.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          Text(l10n.practiceDrillIntro, style: onHero.bodyMedium),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    ExcludeSemantics(child: Icon(Icons.bolt_rounded, size: MediaQuery.textScalerOf(context).scale(36))),
+                  ],
+                );
+              },
+            ),
+          ),
+        ),
         const SizedBox(height: AppSpacing.lg),
         if (subjects.isEmpty) ...[
           Notice(message: l10n.practiceNoPapers),
           const SizedBox(height: AppSpacing.md),
-          FilledButton.tonalIcon(
+          PillButton(
+            label: l10n.practiceGoToPapers,
+            icon: Icons.description_outlined,
+            tone: PillTone.secondary,
             onPressed: () => context.go(Routes.papers),
-            icon: const Icon(Icons.description_outlined),
-            label: Text(l10n.practiceGoToPapers),
           ),
         ] else ...[
-          Semantics(header: true, child: Text(l10n.practiceSubjectLabel, style: theme.textTheme.titleMedium)),
-          const SizedBox(height: AppSpacing.sm),
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: [
-              for (final MapEntry(key: s, value: n) in subjects.entries)
-                ChoiceChip(
-                  label: Text(l10n.practiceSubjectChip(subjectName(names, s, language), localDigits('$n', language))),
-                  selected: _subject == s,
-                  onSelected: (_) => setState(() => _subject = s),
-                ),
-            ],
+          Rise(
+            delay: Rise.stagger,
+            child: AppCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Semantics(header: true, child: Text(l10n.practiceSubjectLabel, style: heading())),
+                  const SizedBox(height: AppSpacing.sm),
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.xs,
+                    children: [
+                      for (final MapEntry(key: s, value: n) in subjects.entries)
+                        FilterPill(
+                          label: l10n.practiceSubjectChip(subjectName(names, s, language), localDigits('$n', language)),
+                          selected: _subject == s,
+                          onSelected: () => setState(() => _subject = s),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  Semantics(header: true, child: Text(l10n.practiceCountLabel, style: heading())),
+                  const SizedBox(height: AppSpacing.sm),
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.xs,
+                    children: [
+                      for (final n in drillCounts)
+                        FilterPill(
+                          label: l10n.practiceCountChip(localDigits('$n', language)),
+                          selected: _count == n,
+                          onSelected: () => setState(() => _count = n),
+                        ),
+                    ],
+                  ),
+                  if (available < _count) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ExcludeSemantics(
+                          child: Icon(
+                            Icons.info_outline,
+                            color: brand.muted,
+                            size: MediaQuery.textScalerOf(context).scale(18),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.xs),
+                        Expanded(
+                          child: Text(
+                            l10n.practiceOnlyAvailable(available),
+                            style: theme.textTheme.bodyMedium?.copyWith(color: brand.muted),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+            ),
           ),
           const SizedBox(height: AppSpacing.lg),
-          Semantics(header: true, child: Text(l10n.practiceCountLabel, style: theme.textTheme.titleMedium)),
-          const SizedBox(height: AppSpacing.sm),
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: [
-              for (final n in drillCounts)
-                ChoiceChip(
-                  label: Text(l10n.practiceCountChip(localDigits('$n', language))),
-                  selected: _count == n,
-                  onSelected: (_) => setState(() => _count = n),
-                ),
-            ],
-          ),
-          if (available < _count) ...[
-            const SizedBox(height: AppSpacing.md),
-            Text(l10n.practiceOnlyAvailable(available), style: theme.textTheme.bodyMedium),
-          ],
-          const SizedBox(height: AppSpacing.lg),
-          FilledButton.icon(
-            onPressed: _starting ? null : _start,
-            icon: const Icon(Icons.play_arrow),
-            label: Text(l10n.practiceStart),
-          ),
+          PillButton(label: l10n.practiceStart, icon: Icons.play_arrow_rounded, loading: _starting, onPressed: _start),
           if (_failed) ...[
             const SizedBox(height: AppSpacing.md),
             Notice(message: l10n.practiceStartFailed, isError: true),
@@ -181,7 +243,7 @@ class _Failed extends StatelessWidget {
           children: [
             Text(l10n.practiceLoadFailed, textAlign: TextAlign.center),
             const SizedBox(height: AppSpacing.md),
-            FilledButton(onPressed: onRetry, child: Text(l10n.tryAgain)),
+            PillButton(label: l10n.tryAgain, onPressed: onRetry),
           ],
         ),
       ),

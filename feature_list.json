@@ -897,7 +897,15 @@
       "depends_on": [
         "F069"
       ],
-      "state": "not_started"
+      "state": "passing",
+      "started_at": "2026-12-24T08:36:06",
+      "evidence": {
+        "verified_at": "2026-12-24T09:06:12",
+        "command": "cd apps/mobile && flutter test test/features/practice",
+        "commit": "0bf260b",
+        "dirty": true,
+        "full_check": true
+      }
     },
     {
       "id": "F071",

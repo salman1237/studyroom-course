@@ -3,13 +3,19 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/routes.dart';
+import '../../../app/theme/motion.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/content/rich_field.dart';
 import '../../../core/l10n/digits.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/widgets/answer_parts.dart';
+import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_top_bar.dart';
+import '../../../core/widgets/gradient_hero.dart';
 import '../../../core/widgets/notice.dart';
+import '../../../core/widgets/pill_button.dart';
 import '../../../core/widgets/rich_question.dart';
+import '../../../core/widgets/status_chip.dart';
 import '../../../domain/grading.dart' show Outcome;
 import '../../exam/data/exam_screens_data.dart';
 import '../../exam/domain/exam_paper.dart';
@@ -120,7 +126,7 @@ class _Question extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
+    final brand = BrandColors.of(context);
     final language = Localizations.localeOf(context).languageCode;
     final names = ref.watch(subjectNamesProvider).value;
     final q = drill.current;
@@ -141,19 +147,30 @@ class _Question extends ConsumerWidget {
               localDigits('${drill.index + 1}', language),
               localDigits('${drill.questions.length}', language),
             ),
-            style: theme.textTheme.headlineSmall,
+            style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
           ),
         ),
-        const SizedBox(height: AppSpacing.xs),
-        Text(subjectName(names, q.question.subject, language), style: theme.textTheme.titleSmall),
+        const SizedBox(height: AppSpacing.sm),
+        // The heading says where the drill is; the bar only pictures it.
+        ExcludeSemantics(child: _Progress(value: (drill.index + (done ? 1 : 0)) / drill.questions.length)),
+        const SizedBox(height: AppSpacing.sm),
+        Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.xs,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            SubjectPill(subjectName(names, q.question.subject, language)),
+            if (done) _OutcomeLine(outcome: outcome),
+          ],
+        ),
         const SizedBox(height: AppSpacing.xs),
         Text(
           l10n.drillFrom(q.paper.sourceIn(language)),
-          style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+          style: theme.textTheme.bodySmall?.copyWith(color: brand.muted),
         ),
         const SizedBox(height: AppSpacing.md),
-        if (done) ...[_OutcomeLine(outcome: outcome), const SizedBox(height: AppSpacing.md)],
-        if (stem != null) RichQuestion(stem, style: theme.textTheme.bodyLarge),
+        // Normal weight, as in the exam and the review: bold would make the maths bold.
+        if (stem != null) RichQuestion(stem, style: theme.textTheme.bodyLarge?.copyWith(height: 1.5)),
         if (q.question.json['svg'] != null) ...[
           const SizedBox(height: AppSpacing.sm),
           Notice(message: l10n.figureNotShown), // as the exam and the review: never a figure question without saying so
@@ -175,19 +192,18 @@ class _Question extends ConsumerWidget {
         ],
         const SizedBox(height: AppSpacing.md),
         if (!done)
-          OutlinedButton(onPressed: () => onAnswer(null), child: Text(l10n.drillSkip))
+          PillButton(label: l10n.drillSkip, tone: PillTone.secondary, onPressed: () => onAnswer(null))
         else ...[
-          Semantics(header: true, child: Text(l10n.reviewExplanation, style: theme.textTheme.titleSmall)),
-          const SizedBox(height: AppSpacing.xs),
-          if (explanation != null)
-            RichQuestion(explanation, style: theme.textTheme.bodyMedium)
-          else
-            Text(
-              rawExplanation == null ? l10n.reviewNoExplanation : l10n.reviewExplanationUnreadable,
-              style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
-            ),
+          ExplanationBox(
+            child: explanation != null
+                ? RichQuestion(explanation, style: theme.textTheme.bodyMedium?.copyWith(height: 1.6))
+                : Text(
+                    rawExplanation == null ? l10n.reviewNoExplanation : l10n.reviewExplanationUnreadable,
+                    style: theme.textTheme.bodyMedium?.copyWith(color: brand.muted),
+                  ),
+          ),
           const SizedBox(height: AppSpacing.lg),
-          FilledButton(onPressed: onNext, child: Text(drill.last ? l10n.drillSeeSummary : l10n.drillNext)),
+          PillButton(label: drill.last ? l10n.drillSeeSummary : l10n.drillNext, onPressed: onNext),
         ],
       ],
     );
@@ -212,27 +228,18 @@ class _OutcomeLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final colors = theme.extension<AnswerColors>()!;
-    final (icon, color, text) = switch (outcome) {
-      Outcome.right => (Icons.check_circle, colors.correct, l10n.reviewCorrect),
-      Outcome.wrong => (Icons.cancel, colors.wrong, l10n.reviewWrong),
-      _ => (Icons.remove_circle_outline, colors.blank, l10n.drillSkipped),
+    final (icon, tone, text) = switch (outcome) {
+      Outcome.right => (Icons.check_circle, ChipTone.success, l10n.reviewCorrect),
+      Outcome.wrong => (Icons.cancel, ChipTone.danger, l10n.reviewWrong),
+      _ => (Icons.remove_circle_outline, ChipTone.neutral, l10n.drillSkipped),
     };
+    // Read out as soon as it appears: the student has just tapped an option.
     return Semantics(
       container: true,
       liveRegion: true,
       label: text,
       excludeSemantics: true,
-      child: Row(
-        children: [
-          Icon(icon, color: color, size: 28),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Text(text, style: theme.textTheme.titleMedium?.copyWith(color: color)),
-          ),
-        ],
-      ),
+      child: StatusChip(label: text, icon: icon, tone: tone),
     );
   }
 }
@@ -262,11 +269,11 @@ class _Option extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
+    final brand = BrandColors.of(context);
     final colors = theme.extension<AnswerColors>()!;
     final correct = done && question.answer == choice;
     final mineColor = outcome == Outcome.right ? colors.correct : colors.wrong;
-    final edge = correct ? colors.correct : (done && mine ? mineColor : scheme.outlineVariant);
+    final edge = correct ? colors.correct : (done && mine ? mineColor : brand.border);
     final marked = correct || (done && mine);
     final tags = [if (done && mine) l10n.reviewYourAnswer, if (correct) l10n.reviewCorrectAnswer];
     final options = question.json['options'];
@@ -278,7 +285,7 @@ class _Option extends StatelessWidget {
         button: !done,
         label: done ? l10n.reviewOptionLabel(letter, [for (final t in tags) ', $t'].join()) : l10n.examOption(letter),
         child: Material(
-          color: marked ? edge.withValues(alpha: 0.10) : scheme.surfaceContainerLow,
+          color: marked ? Color.alphaBlend(edge.withValues(alpha: 0.08), brand.card) : brand.card,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.md),
             side: BorderSide(color: edge, width: marked ? 2 : 1),
@@ -297,12 +304,7 @@ class _Option extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         ExcludeSemantics(
-                          child: CircleAvatar(
-                            radius: 16,
-                            backgroundColor: scheme.surfaceContainerHighest,
-                            foregroundColor: scheme.onSurface,
-                            child: Text(letter),
-                          ),
+                          child: AnswerLetter(letter: letter, color: marked ? edge : null),
                         ),
                         const SizedBox(width: AppSpacing.md),
                         Expanded(
@@ -352,7 +354,7 @@ class _Tag extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      Icon(icon, color: color, size: 18),
+      Icon(icon, color: color, size: MediaQuery.textScalerOf(context).scale(18)),
       const SizedBox(width: AppSpacing.xs),
       Flexible(
         child: Text(text, style: Theme.of(context).textTheme.labelLarge?.copyWith(color: color)),
@@ -371,17 +373,43 @@ class _Summary extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final colors = theme.extension<AnswerColors>()!;
+    final colors = Theme.of(context).extension<AnswerColors>()!;
     final language = Localizations.localeOf(context).languageCode;
     final names = ref.watch(subjectNamesProvider).value;
     String n(int v) => localDigits('$v', language);
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.lg),
       children: [
-        Semantics(header: true, child: Text(l10n.drillSummaryTitle, style: theme.textTheme.headlineSmall)),
-        const SizedBox(height: AppSpacing.xs),
-        Text(subjectName(names, drill.subject, language), style: theme.textTheme.titleSmall),
+        GradientHero(
+          // Built inside the hero, so the words take its white text theme.
+          child: Builder(
+            builder: (context) {
+              final onHero = Theme.of(context).textTheme;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      l10n.drillSummaryTitle,
+                      style: onHero.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    subjectName(names, drill.subject, language),
+                    style: onHero.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    l10n.drillSummaryDone(n(drill.answers.length), n(drill.questions.length)),
+                    style: onHero.bodyMedium,
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
         const SizedBox(height: AppSpacing.lg),
         _Count(icon: Icons.check_circle, color: colors.correct, text: l10n.drillSummaryRight(n(drill.right))),
         _Count(icon: Icons.cancel, color: colors.wrong, text: l10n.drillSummaryWrong(n(drill.wrong))),
@@ -390,13 +418,8 @@ class _Summary extends ConsumerWidget {
           color: colors.blank,
           text: l10n.drillSummarySkipped(n(drill.skipped)),
         ),
-        const SizedBox(height: AppSpacing.sm),
-        Text(
-          l10n.drillSummaryDone(n(drill.answers.length), n(drill.questions.length)),
-          style: theme.textTheme.bodyMedium,
-        ),
-        const SizedBox(height: AppSpacing.xl),
-        FilledButton(onPressed: onBack, child: Text(l10n.drillBackToPractice)),
+        const SizedBox(height: AppSpacing.lg),
+        PillButton(label: l10n.drillBackToPractice, onPressed: onBack),
       ],
     );
   }
@@ -416,15 +439,55 @@ class _Count extends StatelessWidget {
       container: true,
       label: text,
       excludeSemantics: true,
-      child: Row(
-        children: [
-          Icon(icon, color: color),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(child: Text(text, style: Theme.of(context).textTheme.titleMedium)),
-        ],
+      child: AppCard(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Row(
+          children: [
+            Icon(icon, color: color, size: MediaQuery.textScalerOf(context).scale(24)),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Text(text, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+            ),
+          ],
+        ),
       ),
     ),
   );
+}
+
+/// The share of the drill done, as a thin gradient bar.
+class _Progress extends StatelessWidget {
+  const _Progress({required this.value});
+
+  final double value;
+
+  @override
+  Widget build(BuildContext context) {
+    final brand = BrandColors.of(context);
+    return ClipRRect(
+      key: const ValueKey('drill-progress'),
+      borderRadius: BorderRadius.circular(AppRadius.pill),
+      child: SizedBox(
+        height: 6,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            ColoredBox(color: brand.border),
+            TweenAnimationBuilder<double>(
+              tween: Tween(end: value.clamp(0, 1)),
+              duration: AppMotion.of(context, AppDurations.medium),
+              curve: AppCurves.standard,
+              builder: (context, v, _) => FractionallySizedBox(
+                alignment: AlignmentDirectional.centerStart,
+                widthFactor: v,
+                child: DecoratedBox(decoration: BoxDecoration(gradient: brand.accentGradient)),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// The drill is gone (signed out, or the app was reopened here): nothing to show.
@@ -444,7 +507,7 @@ class _Gone extends StatelessWidget {
           children: [
             Text(l10n.drillGone, textAlign: TextAlign.center),
             const SizedBox(height: AppSpacing.md),
-            FilledButton(onPressed: onBack, child: Text(l10n.drillBackToPractice)),
+            PillButton(label: l10n.drillBackToPractice, onPressed: onBack),
           ],
         ),
       ),

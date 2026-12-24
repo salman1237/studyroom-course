@@ -9,9 +9,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyroom_course/app/router.dart';
 import 'package:studyroom_course/app/routes.dart';
+import 'package:studyroom_course/app/theme/tokens.dart';
 import 'package:studyroom_course/core/api/course_api.dart';
 import 'package:studyroom_course/core/db/app_database.dart';
 import 'package:studyroom_course/core/db/exam_store.dart';
+import 'package:studyroom_course/core/widgets/answer_parts.dart';
+import 'package:studyroom_course/core/widgets/app_card.dart';
+import 'package:studyroom_course/core/widgets/rich_question.dart';
+import 'package:studyroom_course/core/widgets/status_chip.dart';
 import 'package:studyroom_course/features/practice/data/drill_controller.dart';
 
 import '../../helpers/app_harness.dart';
@@ -387,4 +392,154 @@ void main() {
       expect(await tester.runAsync(() => db.select(db.syncQueue).get()), isEmpty); // the demo sends nothing
     });
   }
+
+  group('the new look (F070)', () {
+    /// The circle round [letter]'s option: its fill (null when outlined).
+    Color? fill(WidgetTester tester, String letter) =>
+        tester.widget<AnswerLetter>(find.byWidgetPredicate((w) => w is AnswerLetter && w.letter == letter)).color;
+
+    double contrast(Color a, Color b) {
+      final (l1, l2) = (a.computeLuminance(), b.computeLuminance());
+      return (l1 > l2 ? l1 + 0.05 : l2 + 0.05) / (l1 > l2 ? l2 + 0.05 : l1 + 0.05);
+    }
+
+    for (final brightness in Brightness.values) {
+      testWidgets('setup: white words on the hero, subject and count as pills (${brightness.name})', (tester) async {
+        tester.platformDispatcher.platformBrightnessTestValue = brightness;
+        addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+        await open(tester);
+        expectWhiteOnHero(tester);
+        final physics = tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Physics (2)'));
+        expect(physics.selected, isTrue);
+        expect(physics.showCheckmark, isFalse);
+        final primary = Theme.of(tester.element(find.byType(ChoiceChip).first)).colorScheme.primary;
+        expect(physics.color!.resolve({WidgetState.selected}), primary);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('drill: letters outlined until answered; then yours red, the correct green (${brightness.name})', (
+        tester,
+      ) async {
+        tester.platformDispatcher.platformBrightnessTestValue = brightness;
+        addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+        await open(tester);
+        await tapText(tester, 'Start practice');
+        for (final letter in ['A', 'B', 'C', 'D']) {
+          expect(fill(tester, letter), isNull, reason: letter);
+        }
+        final key = shown(tester) == 'q1' ? 'A' : 'B';
+        await tapOption(tester, 'D');
+        final colors = brightness == Brightness.dark ? AnswerColors.dark : AnswerColors.light;
+        expect(fill(tester, 'D'), colors.wrong);
+        expect(fill(tester, key), colors.correct);
+        expect(fill(tester, 'C'), isNull);
+        for (final letter in ['D', key]) {
+          final ink = tester
+              .widget<Text>(
+                find.descendant(
+                  of: find.byWidgetPredicate((w) => w is AnswerLetter && w.letter == letter),
+                  matching: find.text(letter),
+                ),
+              )
+              .style!
+              .color!;
+          expect(contrast(ink, fill(tester, letter)!), greaterThanOrEqualTo(4.5), reason: letter);
+        }
+      });
+    }
+
+    testWidgets('drill: the outcome is a chip read out at once; the explanation in its box; the bar moves on', (
+      tester,
+    ) async {
+      await open(tester);
+      await tapText(tester, 'Start practice');
+      double bar() => tester
+          .widget<FractionallySizedBox>(
+            find.descendant(
+              of: find.byKey(const ValueKey('drill-progress')),
+              matching: find.byType(FractionallySizedBox),
+            ),
+          )
+          .widthFactor!;
+      expect(bar(), 0);
+      await tapOption(tester, 'D');
+      expect(bar(), 0.5); // one of two done
+      final chip = tester.widget<StatusChip>(find.byType(StatusChip));
+      expect((chip.label, chip.tone, chip.icon), ('Wrong', ChipTone.danger, Icons.cancel));
+      final live = tester.widget<Semantics>(
+        find.ancestor(of: find.byType(StatusChip), matching: find.byType(Semantics)).first,
+      );
+      expect(live.properties.liveRegion, isTrue);
+      await reveal(tester, find.byType(ExplanationBox));
+      expect(find.descendant(of: find.byType(ExplanationBox), matching: find.text('Explanation')), findsOneWidget);
+      for (final text in tester.widgetList<RichQuestion>(find.byType(RichQuestion))) {
+        expect((text.style?.fontWeight ?? FontWeight.normal).value, lessThanOrEqualTo(FontWeight.w500.value));
+      }
+    });
+
+    for (final brightness in Brightness.values) {
+      testWidgets('the subject pill shows on the grey ground, and its words read (${brightness.name})', (tester) async {
+        tester.platformDispatcher.platformBrightnessTestValue = brightness;
+        addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+        await open(tester);
+        await tapText(tester, 'Start practice');
+        final pill = find.byType(SubjectPill);
+        final context = tester.element(pill);
+        final brand = BrandColors.of(context);
+        final background = SubjectPill.backgroundOf(context);
+        final box = tester.widget<DecoratedBox>(find.descendant(of: pill, matching: find.byType(DecoratedBox)).first);
+        expect((box.decoration as BoxDecoration).color, background);
+        expect(background, isNot(brand.ground));
+        expect(contrast(brand.muted, background), greaterThanOrEqualTo(4.5));
+      });
+    }
+
+    testWidgets('a question with no explanation says so, in the explanation box', (tester) async {
+      final repo = FakePapersRepository()
+        ..stored['DU_A_2025-26'] = 'v1-test'
+        ..bundles['DU_A_2025-26'] = paperText(noteCode: 'DU_A_2025-26');
+      await open(tester, repo: repo);
+      await tapText(tester, 'Start practice');
+      await tapOption(tester, 'D');
+      await reveal(tester, find.byType(ExplanationBox));
+      expect(
+        find.descendant(
+          of: find.byType(ExplanationBox),
+          matching: find.text('There is no explanation for this question.'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('summary: on the hero, the counts as cards', (tester) async {
+      await open(tester);
+      await tapText(tester, 'Start practice');
+      await tapOption(tester, 'D');
+      await tapText(tester, 'Next question');
+      await tapText(tester, 'Skip');
+      await tapText(tester, 'See summary');
+      expectWhiteOnHero(tester);
+      for (final count in ['Right: 0', 'Wrong: 1', 'Skipped: 1']) {
+        expect(
+          find.ancestor(of: find.text(count), matching: find.byType(AppCard)),
+          findsOneWidget,
+          reason: count,
+        );
+      }
+    });
+
+    testWidgets('dark mode at text scale 2.0 on 360×690: setup and an answered question fit', (tester) async {
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      tester.view.physicalSize = const Size(360, 690);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await open(tester, textScale: 2);
+      expect(tester.takeException(), isNull);
+      await tapText(tester, 'Start practice');
+      await tapOption(tester, 'D');
+      await reveal(tester, find.text('Next question'));
+      expect(tester.takeException(), isNull);
+    });
+  });
 }

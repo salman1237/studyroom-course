@@ -445,10 +445,7 @@ void main() {
     testWidgets('the explanation sits in its own tinted box with its heading', (tester) async {
       await open(tester);
       await reveal(tester, find.text('Because A.'));
-      final box = find.ancestor(
-        of: find.text('Because A.'),
-        matching: find.byKey(const ValueKey('review-explanation')),
-      );
+      final box = find.ancestor(of: find.text('Because A.'), matching: find.byKey(const ValueKey('explanation-box')));
       expect(box, findsOneWidget);
       expect(find.descendant(of: box, matching: find.text('Explanation')), findsOneWidget);
       expect(find.descendant(of: box, matching: find.byIcon(Icons.lightbulb_outline)), findsOneWidget);

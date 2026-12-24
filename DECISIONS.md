@@ -852,3 +852,10 @@ proposal on the design canvas (https://claude.ai/artifact/R9qZKu2BQcJdPoZx3ZKoFL
     so the two are never confused (the exam-content reviewer's warning from F068).
   - A filled option letter takes white or dark ink, whichever contrasts more with its circle: Flutter's brightness
     guess gave 2.8:1 on a dark-mode answer colour (caught by a test). Letters and tag icons grow with the text.
+- F070 (practice and drill, built 2026-12-24). The canvas had no practice board, so this follows the review's look:
+  - The letter circle, its ink, the explanation box and the subject pill are shared by the review and the drill
+    (`core/widgets/answer_parts.dart`), so an answered question looks the same in both.
+  - The subject pill has its own 10% tint over the card: on the drill's grey ground the page colour made it vanish
+    (seen on the phone).
+  - The drill's outcome chip keeps its live region, so TalkBack reads "Right" or "Wrong" as soon as it appears. The
+    thin bar under "Question n of m" is decorative; the heading says the same.
