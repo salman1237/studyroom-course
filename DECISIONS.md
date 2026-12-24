@@ -837,3 +837,18 @@ proposal on the design canvas (https://claude.ai/artifact/R9qZKu2BQcJdPoZx3ZKoFL
   - Bar tabs are equal height and laid out from the top, so the selected icon stays in the bubble at any text size;
     each tab tells TalkBack "Tab n of 4" as Material's bar did. A loading PillButton keeps its colours (busy, not
     disabled).
+- F069 (result and review, built 2026-12-24), where the build departs from the canvas, and why:
+  - Review stays one scrolling list with its filters. The canvas showed one question at a time with "Previous wrong /
+    Next wrong", but that would change how review works, and F069 is a visual change only. It could be a P1 idea.
+  - The review stem is normal weight (the canvas had 600): a bold stem makes its maths bold, and in physics bold can
+    mean a vector. Seen on the phone; a test now keeps every question text at most w500.
+  - Words on the result hero are pure white (the canvas faded some to 90%), so they keep full contrast on the
+    gradient. The status line sits on the hero as a white pill with light-theme colours, in dark mode too.
+  - The mark counts up once, the first time it is shown (none under Reduce Motion). A server mark arriving while the
+    screen is open replaces it at once, without counting. TalkBack always hears the whole mark, never a step.
+  - "Review answers" is the gradient pill, "Back to Course home" the outlined one under it (the gradient one when the
+    paper can't be reviewed). Count tiles are two to a row, one at large text.
+  - The student's own flag is grey with an outlined flag; "Under review, not scored" stays amber with an info icon,
+    so the two are never confused (the exam-content reviewer's warning from F068).
+  - A filled option letter takes white or dark ink, whichever contrasts more with its circle: Flutter's brightness
+    guess gave 2.8:1 on a dark-mode answer colour (caught by a test). Letters and tag icons grow with the text.

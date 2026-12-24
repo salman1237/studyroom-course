@@ -751,8 +751,8 @@ void main() {
       expect(await running(tester), isNull);
       final exam = await tester.runAsync(() => ExamStore(db).exam(id));
       expect(exam!.status, ExamStatus.submitted.name);
-      await reveal(tester, find.widgetWithText(FilledButton, 'Back to Course home'));
-      await tester.tap(find.widgetWithText(FilledButton, 'Back to Course home'));
+      await reveal(tester, find.widgetWithText(OutlinedButton, 'Back to Course home'));
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Back to Course home'));
       await tester.pumpAndSettle();
       expect(find.byType(CourseHomeScreen), findsOneWidget);
       expect(find.text('Continue your exam'), findsNothing);
@@ -1075,8 +1075,8 @@ void main() {
       await tester.tap(find.text('See your result'));
       await tester.pumpAndSettle();
       expect(find.byType(ResultScreen), findsOneWidget);
-      await reveal(tester, find.widgetWithText(FilledButton, 'Back to Course home'));
-      await tester.tap(find.widgetWithText(FilledButton, 'Back to Course home'));
+      await reveal(tester, find.widgetWithText(OutlinedButton, 'Back to Course home'));
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Back to Course home'));
       await tester.pumpAndSettle();
       expect(find.byType(CourseHomeScreen), findsOneWidget);
       expect(find.text("Time's up. Your answers were submitted."), findsNothing); // said once

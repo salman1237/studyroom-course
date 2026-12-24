@@ -7,9 +7,14 @@ import '../../../app/theme/tokens.dart';
 import '../../../core/content/rich_field.dart';
 import '../../../core/l10n/digits.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_top_bar.dart';
+import '../../../core/widgets/filter_pill.dart';
 import '../../../core/widgets/notice.dart';
+import '../../../core/widgets/pill_button.dart';
 import '../../../core/widgets/rich_question.dart';
+import '../../../core/widgets/rise.dart';
+import '../../../core/widgets/status_chip.dart';
 import '../../../domain/grading.dart' show Outcome;
 import '../../exam/data/exam_screens_data.dart';
 import '../../exam/domain/exam_paper.dart';
@@ -108,7 +113,7 @@ class _ReviewState extends ConsumerState<_Review> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
+    final brand = BrandColors.of(context);
     final language = Localizations.localeOf(context).languageCode;
     final names = ref.watch(subjectNamesProvider).value;
     final paper = widget.view.paper;
@@ -120,27 +125,30 @@ class _ReviewState extends ConsumerState<_Review> {
     final header = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Semantics(header: true, child: Text(l10n.reviewTitle, style: theme.textTheme.headlineMedium)),
-        const SizedBox(height: AppSpacing.sm),
+        Semantics(
+          header: true,
+          child: Text(l10n.reviewTitle, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+        ),
+        const SizedBox(height: AppSpacing.xs),
         // Where the paper comes from, as the bundle words it (FR-3.4, Rule A4).
-        Text(paper.sourceIn(language), style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+        Text(paper.sourceIn(language), style: theme.textTheme.bodySmall?.copyWith(color: brand.muted)),
         const SizedBox(height: AppSpacing.md),
-        Text(l10n.reviewFiltersLabel, style: theme.textTheme.titleSmall),
+        Text(l10n.reviewFiltersLabel, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
         const SizedBox(height: AppSpacing.xs),
         Wrap(
           spacing: AppSpacing.sm,
           runSpacing: AppSpacing.xs,
           children: [
             for (final f in ReviewFilter.values)
-              ChoiceChip(
-                label: Text(switch (f) {
+              FilterPill(
+                label: switch (f) {
                   ReviewFilter.all => l10n.reviewFilterAll(n(counts[f]!)),
                   ReviewFilter.wrong => l10n.reviewFilterWrong(n(counts[f]!)),
                   ReviewFilter.blank => l10n.reviewFilterBlank(n(counts[f]!)),
                   ReviewFilter.flagged => l10n.reviewFilterFlagged(n(counts[f]!)),
-                }),
+                },
                 selected: _filter == f,
-                onSelected: (_) => _set(filter: f),
+                onSelected: () => _set(filter: f),
               ),
           ],
         ),
@@ -149,16 +157,16 @@ class _ReviewState extends ConsumerState<_Review> {
           spacing: AppSpacing.sm,
           runSpacing: AppSpacing.xs,
           children: [
-            ChoiceChip(
-              label: Text(l10n.reviewSubjectAll),
+            FilterPill(
+              label: l10n.reviewSubjectAll,
               selected: _subject == null,
-              onSelected: (_) => _set(clearSubject: true),
+              onSelected: () => _set(clearSubject: true),
             ),
             for (final s in subjectsOf(items))
-              ChoiceChip(
-                label: Text(subjectName(names, s, language)),
+              FilterPill(
+                label: subjectName(names, s, language),
                 selected: _subject == s,
-                onSelected: (_) => _set(subject: s),
+                onSelected: () => _set(subject: s),
               ),
           ],
         ),
@@ -170,21 +178,26 @@ class _ReviewState extends ConsumerState<_Review> {
       padding: const EdgeInsets.all(AppSpacing.lg),
       itemCount: 1 + (shown.isEmpty ? 1 : shown.length),
       itemBuilder: (context, index) {
-        if (index == 0) return header;
+        if (index == 0) return Rise(child: header);
         if (shown.isEmpty) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(l10n.reviewNone, style: theme.textTheme.bodyLarge),
-              const SizedBox(height: AppSpacing.sm),
-              OutlinedButton(
-                onPressed: () => _set(filter: ReviewFilter.all, clearSubject: true),
-                child: Text(l10n.reviewShowAll),
-              ),
-            ],
+          return AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(l10n.reviewNone, style: theme.textTheme.bodyLarge),
+                const SizedBox(height: AppSpacing.md),
+                PillButton(
+                  label: l10n.reviewShowAll,
+                  tone: PillTone.secondary,
+                  onPressed: () => _set(filter: ReviewFilter.all, clearSubject: true),
+                ),
+              ],
+            ),
           );
         }
-        return _Question(item: shown[index - 1], letters: letters, names: names);
+        final card = _Question(item: shown[index - 1], letters: letters, names: names);
+        // Only the first few rise in: a Rise keeps its card alive, and a paper has up to a hundred.
+        return index <= 3 ? Rise(delay: Rise.stagger * index, child: card) : card;
       },
     );
   }
@@ -203,6 +216,7 @@ class _Question extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final brand = BrandColors.of(context);
     final language = Localizations.localeOf(context).languageCode;
     final q = item.question;
     final rawExplanation = q.json['explanation'];
@@ -210,73 +224,65 @@ class _Question extends StatelessWidget {
     final bonusReason = q.json['bonus_reason'];
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-      child: Card(
-        margin: EdgeInsets.zero,
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Wrap(
-                spacing: AppSpacing.md,
-                runSpacing: AppSpacing.xs,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      l10n.reviewQuestion(localDigits('${q.num}', language)),
-                      style: theme.textTheme.titleMedium,
-                    ),
+      child: AppCard(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Wrap(
+              spacing: AppSpacing.md,
+              runSpacing: AppSpacing.xs,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(
+                    l10n.reviewQuestion(localDigits('${q.num}', language)),
+                    style: theme.textTheme.titleMedium?.copyWith(color: scheme.primary, fontWeight: FontWeight.w800),
                   ),
-                  _Chip(subjectName(names, q.subject, language)),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              _Outcome(item: item),
-              if (q.bonus && !q.held && bonusReason is String && bonusReason.trim().isNotEmpty) ...[
-                const SizedBox(height: AppSpacing.xs),
-                Text(l10n.reviewBonusReason(bonusReason.trim()), style: theme.textTheme.bodyMedium),
-              ],
-              if (item.flagged) ...[
-                const SizedBox(height: AppSpacing.xs),
-                _Line(icon: Icons.flag, color: scheme.onSurfaceVariant, text: l10n.reviewFlagged),
-              ],
-              const SizedBox(height: AppSpacing.md),
-              if (_field(q.json['stem']) case final stem?) RichQuestion(stem, style: theme.textTheme.bodyLarge),
-              if (q.json['svg'] != null) ...[
-                const SizedBox(height: AppSpacing.sm),
-                Notice(message: l10n.figureNotShown),
-              ],
-              const SizedBox(height: AppSpacing.md),
-              for (final (i, choice) in choices.indexed) _Option(item: item, choice: choice, letter: letters[i]),
-              if (item.choice == null && !q.held) ...[
-                const SizedBox(height: AppSpacing.xs),
-                Text(l10n.reviewNotAnswered, style: theme.textTheme.bodyMedium),
-              ],
-              if (q.held) ...[
-                const SizedBox(height: AppSpacing.xs),
-                Text(l10n.reviewHeldNote, style: theme.textTheme.bodyMedium),
-              ],
-              const SizedBox(height: AppSpacing.md),
-              Semantics(header: true, child: Text(l10n.reviewExplanation, style: theme.textTheme.titleSmall)),
-              const SizedBox(height: AppSpacing.xs),
-              // A held question's explanation can name the disputed answer: hidden while it is under review (Q-20).
-              if (q.held)
-                Text(
-                  l10n.reviewHeldExplanation,
-                  style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
-                )
-              else if (explanation != null)
-                RichQuestion(explanation, style: theme.textTheme.bodyMedium)
-              else
-                Text(
-                  // There is one this build can't show: never say there is none.
-                  rawExplanation == null ? l10n.reviewNoExplanation : l10n.reviewExplanationUnreadable,
-                  style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
                 ),
+                _Outcome(item: item),
+                _Chip(subjectName(names, q.subject, language)),
+              ],
+            ),
+            if (q.bonus && !q.held && bonusReason is String && bonusReason.trim().isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(l10n.reviewBonusReason(bonusReason.trim()), style: theme.textTheme.bodyMedium),
             ],
-          ),
+            // The student's own flag is grey, never the amber of "under review, not scored".
+            if (item.flagged) ...[
+              const SizedBox(height: AppSpacing.sm),
+              _Line(icon: Icons.flag_outlined, color: brand.muted, text: l10n.reviewFlagged),
+            ],
+            const SizedBox(height: AppSpacing.md),
+            // Normal weight, as in the exam: a bold stem would make its maths bold, and bold can mean a vector.
+            if (_field(q.json['stem']) case final stem?)
+              RichQuestion(stem, style: theme.textTheme.bodyLarge?.copyWith(height: 1.5)),
+            if (q.json['svg'] != null) ...[const SizedBox(height: AppSpacing.sm), Notice(message: l10n.figureNotShown)],
+            const SizedBox(height: AppSpacing.md),
+            for (final (i, choice) in choices.indexed) _Option(item: item, choice: choice, letter: letters[i]),
+            if (item.choice == null && !q.held) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(l10n.reviewNotAnswered, style: theme.textTheme.bodyMedium?.copyWith(color: brand.muted)),
+            ],
+            if (q.held) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(l10n.reviewHeldNote, style: theme.textTheme.bodyMedium?.copyWith(color: brand.muted)),
+            ],
+            const SizedBox(height: AppSpacing.md),
+            _Explanation(
+              // A held question's explanation can name the disputed answer: hidden while it is under review (Q-20).
+              child: q.held
+                  ? Text(l10n.reviewHeldExplanation, style: theme.textTheme.bodyMedium?.copyWith(color: brand.muted))
+                  : explanation != null
+                  ? RichQuestion(explanation, style: theme.textTheme.bodyMedium?.copyWith(height: 1.6))
+                  : Text(
+                      // There is one this build can't show: never say there is none.
+                      rawExplanation == null ? l10n.reviewNoExplanation : l10n.reviewExplanationUnreadable,
+                      style: theme.textTheme.bodyMedium?.copyWith(color: brand.muted),
+                    ),
+            ),
+          ],
         ),
       ),
     );
@@ -302,33 +308,35 @@ class _Outcome extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final colors = Theme.of(context).extension<AnswerColors>()!;
     final q = item.question;
-    final (icon, color, text) = q.held
-        ? (Icons.info_outline, colors.held, l10n.resultHeld)
+    final (icon, tone, text) = q.held
+        ? (Icons.info_outline, ChipTone.warning, l10n.resultHeld)
         : q.bonus
-        ? (Icons.card_giftcard, colors.correct, l10n.reviewBonus) // the mark is everyone's (Q-14: no key to compare)
+        ? (Icons.card_giftcard, ChipTone.success, l10n.reviewBonus) // the mark is everyone's (Q-14: no key to compare)
         : switch (item.outcome) {
-            Outcome.right => (Icons.check_circle, colors.correct, l10n.reviewCorrect),
-            Outcome.wrong => (Icons.cancel, colors.wrong, l10n.reviewWrong),
-            _ => (Icons.remove_circle_outline, colors.blank, l10n.resultBlank),
+            Outcome.right => (Icons.check_circle, ChipTone.success, l10n.reviewCorrect),
+            Outcome.wrong => (Icons.cancel, ChipTone.danger, l10n.reviewWrong),
+            _ => (Icons.remove_circle_outline, ChipTone.neutral, l10n.resultBlank),
           };
-    return _Line(icon: icon, color: color, text: text, strong: true);
+    return Semantics(
+      container: true,
+      label: text,
+      excludeSemantics: true,
+      child: StatusChip(label: text, icon: icon, tone: tone),
+    );
   }
 }
 
 class _Line extends StatelessWidget {
-  const _Line({required this.icon, required this.color, required this.text, this.strong = false});
+  const _Line({required this.icon, required this.color, required this.text});
 
   final IconData icon;
   final Color color;
   final String text;
-  final bool strong;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final style = strong ? theme.textTheme.titleSmall?.copyWith(color: color) : theme.textTheme.bodyMedium;
+    final style = Theme.of(context).textTheme.bodyMedium?.copyWith(color: color, fontWeight: FontWeight.w600);
     return Semantics(
       container: true,
       label: text,
@@ -336,7 +344,7 @@ class _Line extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: color, size: 22),
+          Icon(icon, color: color, size: MediaQuery.textScalerOf(context).scale(20)),
           const SizedBox(width: AppSpacing.sm),
           Expanded(child: Text(text, style: style)),
         ],
@@ -365,7 +373,10 @@ class _Option extends StatelessWidget {
     final mineColor = q.held || q.bonus
         ? scheme.primary
         : (item.outcome == Outcome.right ? colors.correct : colors.wrong);
-    final edge = correct ? colors.correct : (mine ? mineColor : scheme.outlineVariant);
+    final brand = BrandColors.of(context);
+    final edge = correct ? colors.correct : (mine ? mineColor : brand.border);
+    // The letter's circle is filled in the option's colour where it is marked, outlined where it isn't.
+    final filled = correct || mine;
     final tags = [if (mine) l10n.reviewYourAnswer, if (correct) l10n.reviewCorrectAnswer];
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
@@ -374,7 +385,7 @@ class _Option extends StatelessWidget {
         label: l10n.reviewOptionLabel(letter, [for (final t in tags) ', $t'].join()),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: correct || mine ? edge.withValues(alpha: 0.10) : scheme.surfaceContainerLow,
+            color: filled ? Color.alphaBlend(edge.withValues(alpha: 0.08), brand.card) : brand.card,
             borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border.all(color: edge, width: correct || mine ? 2 : 1),
           ),
@@ -387,12 +398,7 @@ class _Option extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     ExcludeSemantics(
-                      child: CircleAvatar(
-                        radius: 16,
-                        backgroundColor: scheme.surfaceContainerHighest,
-                        foregroundColor: scheme.onSurface,
-                        child: Text(letter),
-                      ),
+                      child: _Letter(letter: letter, color: filled ? edge : null),
                     ),
                     const SizedBox(width: AppSpacing.md),
                     Expanded(
@@ -441,7 +447,7 @@ class _Tag extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      Icon(icon, color: color, size: 18),
+      Icon(icon, color: color, size: MediaQuery.textScalerOf(context).scale(18)),
       const SizedBox(width: AppSpacing.xs),
       Flexible(
         child: Text(text, style: Theme.of(context).textTheme.labelLarge?.copyWith(color: color)),
@@ -457,12 +463,109 @@ class _Chip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final brand = BrandColors.of(context);
     return DecoratedBox(
-      decoration: BoxDecoration(color: scheme.secondaryContainer, borderRadius: BorderRadius.circular(AppRadius.sm)),
+      decoration: BoxDecoration(color: brand.ground, borderRadius: BorderRadius.circular(AppRadius.pill)),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
-        child: Text(name, style: Theme.of(context).textTheme.labelLarge?.copyWith(color: scheme.onSecondaryContainer)),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: AppSpacing.xs),
+        child: Text(
+          name,
+          style: Theme.of(context).textTheme.labelMedium?.copyWith(color: brand.muted, fontWeight: FontWeight.w700),
+        ),
+      ),
+    );
+  }
+}
+
+/// An option's letter in a circle: filled with [color] where the option is marked (your answer, the correct one),
+/// outlined otherwise. It grows with the text, so the letter always fits.
+class _Letter extends StatelessWidget {
+  const _Letter({required this.letter, required this.color});
+
+  final String letter;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final brand = BrandColors.of(context);
+    final size = 34 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
+    final fill = color;
+    final ink = fill == null ? brand.muted : _inkOn(fill);
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: fill,
+        border: fill == null ? Border.all(color: theme.colorScheme.outline, width: 2) : null,
+      ),
+      child: Text(
+        letter,
+        style: theme.textTheme.titleSmall?.copyWith(color: ink, fontWeight: FontWeight.w800),
+      ),
+    );
+  }
+}
+
+/// White or the dark ink, whichever stands out more on [fill] (a mid-tone answer colour fools a brightness guess).
+Color _inkOn(Color fill) {
+  double contrast(Color a, Color b) {
+    final (l1, l2) = (a.computeLuminance(), b.computeLuminance());
+    return (l1 > l2 ? l1 + 0.05 : l2 + 0.05) / (l1 > l2 ? l2 + 0.05 : l1 + 0.05);
+  }
+
+  return contrast(Colors.white, fill) >= contrast(AppPalette.inkLight, fill) ? Colors.white : AppPalette.inkLight;
+}
+
+/// The explanation, in a soft primary-tinted box under the options.
+class _Explanation extends StatelessWidget {
+  const _Explanation({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final brand = BrandColors.of(context);
+    return DecoratedBox(
+      key: const ValueKey('review-explanation'),
+      decoration: BoxDecoration(
+        color: Color.alphaBlend(scheme.primary.withValues(alpha: 0.08), brand.card),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Semantics(
+              header: true,
+              child: Row(
+                children: [
+                  ExcludeSemantics(
+                    child: Icon(
+                      Icons.lightbulb_outline,
+                      color: scheme.primary,
+                      size: MediaQuery.textScalerOf(context).scale(18),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                  Flexible(
+                    child: Text(
+                      context.l10n.reviewExplanation,
+                      style: theme.textTheme.titleSmall?.copyWith(color: scheme.primary, fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            child,
+          ],
+        ),
       ),
     );
   }
@@ -485,7 +588,7 @@ class _Failed extends StatelessWidget {
           children: [
             Text(message, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyLarge),
             const SizedBox(height: AppSpacing.md),
-            if (onRetry != null) FilledButton(onPressed: onRetry, child: Text(l10n.tryAgain)),
+            if (onRetry case final retry?) PillButton(label: l10n.tryAgain, onPressed: retry),
             TextButton(onPressed: () => context.go(Routes.home), child: Text(l10n.examBackHome)),
           ],
         ),

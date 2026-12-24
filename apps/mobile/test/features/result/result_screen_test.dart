@@ -1,4 +1,6 @@
 // F039: the result screen (FR-5.1, Exam_Engine_Spec §5).
+import 'dart:ui' show AccessibilityFeatures;
+
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,10 +8,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:studyroom_course/core/api/course_api.dart';
 import 'package:studyroom_course/app/router.dart';
 import 'package:studyroom_course/app/routes.dart';
+import 'package:studyroom_course/app/theme/tokens.dart';
 import 'package:studyroom_course/core/db/app_database.dart';
 import 'package:studyroom_course/core/db/exam_store.dart';
+import 'package:studyroom_course/core/widgets/gradient_hero.dart';
+import 'package:studyroom_course/domain/exact.dart';
 import 'package:studyroom_course/features/course_home/presentation/course_home_screen.dart';
 import 'package:studyroom_course/features/result/data/attempt_sync.dart';
+import 'package:studyroom_course/features/result/domain/attempt_result.dart' show SubjectLine;
 import 'package:studyroom_course/features/result/presentation/result_screen.dart';
 
 import '../../helpers/app_harness.dart';
@@ -106,10 +112,11 @@ void main() {
       expect(find.text('Bonus'), findsNothing); // only when a paper has bonus questions
       expect(find.text('Time taken: 43:00'), findsOneWidget);
       expect(find.text('Your first attempt at this paper.'), findsOneWidget);
+      // The status is on the hero, with the mark.
+      expect(find.text("Not sent yet. It will be sent when you're online."), findsOneWidget);
       await reveal(tester, find.text('Chemistry'));
       expect(find.text('Physics'), findsOneWidget);
       expect(find.text('Mark 11.50 · 12 right, 2 wrong, 1 not answered'), findsOneWidget);
-      await reveal(tester, find.text("Not sent yet. It will be sent when you're online."));
       expect(find.text("Time's up. Your answers were submitted."), findsNothing);
     });
 
@@ -203,6 +210,9 @@ void main() {
       });
       expect(find.text('Change since last time: \u22121.25'), findsOneWidget);
       expect(find.text('Updated paper: corrected since your last attempt'), findsOneWidget);
+      // The arrow says what the words say: down.
+      expect(find.byIcon(Icons.trending_down), findsOneWidget);
+      expect(find.byIcon(Icons.trending_up), findsNothing);
     });
 
     testWidgets('an earlier attempt without a result is skipped', (tester) async {
@@ -327,8 +337,9 @@ void main() {
         expect(find.descendant(of: find.byType(AppBar), matching: title), findsNothing);
         expect(tester.renderObject<RenderParagraph>(title).didExceedMaxLines, isFalse);
         expect(find.text(locale.languageCode == 'bn' ? 'ডেমো' : 'Demo'), findsOneWidget);
+        // Beside "Review answers", the way home is the secondary pill.
         final home = find.widgetWithText(
-          FilledButton,
+          OutlinedButton,
           locale.languageCode == 'bn' ? 'কোর্স হোমে ফিরুন' : 'Back to Course home',
         );
         await reveal(tester, home);
@@ -340,9 +351,202 @@ void main() {
     }
   });
 
+  group('the new look (F069)', () {
+    test('a counting mark is the reported mark scaled exactly, at its places, and the mark itself at the end', () {
+      expect(countingMark('61.75', 0), '0.00');
+      expect(countingMark('61.75', 0.5), '30.88'); // 30.875, half up
+      expect(countingMark('61.75', 0.999), '61.69');
+      expect(countingMark('61.75', 1), '61.75');
+      expect(countingMark('-1.25', 0.5), '-0.63');
+      expect(countingMark('-0.25', 0.001), '0.00'); // rounds to zero: no sign
+      expect(countingMark('58', 0.5), '29');
+      expect(countingMark('not a mark', 0.5), 'not a mark');
+    });
+
+    test("a subject's bar is its right answers among those counted", () {
+      expect(subjectFill(const SubjectLine(mark: '11.50', right: 12, wrong: 2, blank: 1)), 0.8);
+      expect(subjectFill(const SubjectLine(mark: '0.00', right: 0, wrong: 0, blank: 0)), 0);
+    });
+
+    Future<void> pumpMark(WidgetTester tester, String mark) => tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: CountingMark(mark: mark)),
+      ),
+    );
+
+    testWidgets('the mark counts up from zero once, then stands as reported', (tester) async {
+      await pumpMark(tester, '61.75');
+      expect(find.text('0.00'), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 150));
+      final midway = Exact.tryParse(tester.widget<Text>(find.byType(Text)).data)!;
+      expect(midway > Exact.zero && midway < Exact.tryParse('61.75')!, isTrue, reason: '$midway');
+      await tester.pumpAndSettle();
+      expect(find.text('61.75'), findsOneWidget);
+      // The server's mark arriving: in place at once, no counting again.
+      await pumpMark(tester, '61.50');
+      expect(find.text('61.50'), findsOneWidget);
+      expect(tester.hasRunningAnimations, isFalse);
+    });
+
+    testWidgets('a negative mark counts down with a real minus sign', (tester) async {
+      await pumpMark(tester, '-3.25');
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(tester.widget<Text>(find.byType(Text)).data, startsWith('\u2212'));
+      await tester.pumpAndSettle();
+      expect(find.text('\u22123.25'), findsOneWidget);
+    });
+
+    testWidgets('Reduce Motion: the mark is there at once, and the bars are full at once', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue = _ReducedMotion();
+      addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      await pumpMark(tester, '61.75');
+      expect(find.text('61.75'), findsOneWidget);
+      expect(tester.hasRunningAnimations, isFalse);
+      await open(tester, () => one());
+      await reveal(tester, find.byKey(const ValueKey('subject-bar-physics')));
+      final bar = tester.widget<TweenAnimationBuilder<double>>(find.byKey(const ValueKey('subject-bar-physics')));
+      expect(bar.duration, Duration.zero);
+    });
+
+    testWidgets('the mark is said whole while it counts', (tester) async {
+      db = memoryDatabase();
+      await tester.runAsync(() => one());
+      await pumpApp(
+        tester,
+        database: db,
+        courseApi: FakeCourseApi()..onSubmit = (_) async => throw const CourseApiUnavailable('attempts'),
+      );
+      container(tester).read(routerProvider).go(Routes.result('a2'));
+      for (var i = 0; i < 20 && find.byType(CountingMark).evaluate().isEmpty; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 5)));
+        await tester.pump();
+      }
+      expect(find.byType(CountingMark), findsOneWidget);
+      // Past the page's first frame, still counting: TalkBack reads the node the counting digits belong to, the
+      // whole mark, never a step on the way.
+      await tester.pump(const Duration(milliseconds: 50));
+      final digits = find.descendant(of: find.byType(CountingMark), matching: find.byType(Text));
+      expect(tester.widget<Text>(digits).data, isNot('61.75'));
+      expect(tester.getSemantics(find.byType(CountingMark)).label, 'Mark 61.75, 68.6%');
+      await tester.pumpAndSettle();
+      expect(find.text('61.75'), findsOneWidget);
+    });
+
+    testWidgets("the server's mark arriving while the result is read again: no spinner, no counting again", (
+      tester,
+    ) async {
+      db = memoryDatabase();
+      final store = _SlowResults(db);
+      await tester.runAsync(() => one());
+      await pumpApp(
+        tester,
+        database: db,
+        examStore: store,
+        courseApi: FakeCourseApi()..onSubmit = (_) async => throw const CourseApiUnavailable('attempts'),
+      );
+      container(tester).read(routerProvider).go(Routes.result('a2'));
+      await tester.pumpAndSettle();
+      expect(find.text('61.75'), findsOneWidget);
+      final mark = tester.state(find.byType(CountingMark));
+      await tester.runAsync(() => store.storeServerResult('a2', resultText(mark: '61.50', percent: '68.3')));
+      store.slow = true; // the phone's database answering more slowly than a frame
+      container(tester).read(syncRevisionProvider.notifier).bump();
+      final shown = <String?>[];
+      for (var frame = 0; frame < 12; frame++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(find.byType(CircularProgressIndicator), findsNothing, reason: 'frame $frame');
+        shown.add(
+          tester.widget<Text>(find.descendant(of: find.byType(CountingMark), matching: find.byType(Text))).data,
+        );
+      }
+      await tester.pumpAndSettle();
+      expect(shown.toSet().difference({'61.75', '61.50'}), isEmpty, reason: '$shown');
+      expect(find.text('61.50'), findsOneWidget);
+      expect(tester.state(find.byType(CountingMark)), same(mark));
+    });
+
+    testWidgets('the by-subject bars fill to each subject\'s share of right answers', (tester) async {
+      await open(tester, () => one());
+      double fill(String subject) => tester
+          .widget<FractionallySizedBox>(
+            find.descendant(
+              of: find.byKey(ValueKey('subject-bar-$subject')),
+              matching: find.byType(FractionallySizedBox),
+            ),
+          )
+          .widthFactor!;
+      await reveal(tester, find.byKey(const ValueKey('subject-bar-chemistry')));
+      expect(fill('physics'), closeTo(12 / 15, 1e-9));
+      expect(fill('chemistry'), closeTo(10 / 15, 1e-9));
+      final bar = tester.widget<TweenAnimationBuilder<double>>(find.byKey(const ValueKey('subject-bar-physics')));
+      expect(bar.duration, AppDurations.fill);
+      expect(bar.tween.begin, 0);
+    });
+
+    for (final brightness in Brightness.values) {
+      testWidgets('the hero is white words on the gradient, the status a white pill (${brightness.name})', (
+        tester,
+      ) async {
+        tester.platformDispatcher.platformBrightnessTestValue = brightness;
+        addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+        await open(tester, () => one(source: 'server'));
+        expect(
+          find.descendant(of: find.byType(GradientHero), matching: find.text('Checked by the server.')),
+          findsOneWidget,
+        );
+        expectWhiteOnHero(tester, whiteBoxes: find.byKey(const ValueKey('result-status-pill')));
+        final status = tester.renderObject<RenderParagraph>(find.text('Checked by the server.'));
+        expect(status.text.style?.color, AnswerColors.light.correct); // the pill is white in dark mode too
+      });
+    }
+
+    testWidgets('the counts are tiles, two to a row; one to a row at text scale 2.0', (tester) async {
+      await open(tester, () => one());
+      Rect tile(String label) => tester.getRect(find.bySemanticsLabel(label));
+      expect(tile('Right: 66').top, tile('Wrong: 17').top);
+      expect(tile('Not answered: 7').top, greaterThan(tile('Right: 66').bottom));
+      await tester.pumpWidget(const SizedBox());
+      tester.view.physicalSize = const Size(360, 690);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await open(tester, () => one(), textScale: 2);
+      await reveal(tester, find.bySemanticsLabel('Wrong: 17'));
+      expect(tile('Wrong: 17').top, greaterThan(tile('Right: 66').bottom - 1));
+      expect(tile('Wrong: 17').left, tile('Right: 66').left);
+    });
+  });
+
+  test('the arrow beside the change follows its sign', () {
+    expect(changeIcon('61.75', '58.00'), Icons.trending_up);
+    expect(changeIcon('61.75', '63.00'), Icons.trending_down);
+    expect(changeIcon('58.00', '58'), Icons.trending_flat);
+    expect(changeIcon('-1.00', '-2.50'), Icons.trending_up);
+  });
+
   test('the change since last time: at the mark\'s places, with its sign', () {
     expect(markChange('61.75', '58.00'), '+3.75');
     expect(markChange('61.75', '63.00'), '\u22121.25');
     expect(markChange('58.00', '58'), '0.00');
   });
+}
+
+class _ReducedMotion implements AccessibilityFeatures {
+  @override
+  bool get disableAnimations => true;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => false;
+}
+
+/// The exam store, with results read more slowly once [slow] is set (as a phone's database can be).
+class _SlowResults extends ExamStore {
+  _SlowResults(super.db);
+
+  bool slow = false;
+
+  @override
+  Future<StoredResult?> result(String attemptId) async {
+    if (slow) await Future<void>.delayed(const Duration(milliseconds: 80));
+    return super.result(attemptId);
+  }
 }

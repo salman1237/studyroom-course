@@ -5,7 +5,7 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **D demo** (P0 complete). P1 (full app) is **locked** until the client approves the demo.
-- Features: 40 / 62 passing (P0 7, D 33/37, P1 18). Active: none (next: **F069**, redesign: result and review).
+- Features: 41 / 62 passing (P0 7, D 34/37, P1 18). Active: none (next: **F070**, redesign: practice and drill).
   Phase D was complete (F046 approved by the human, 2026-12-24); on 2026-12-24 the human approved the redesign and
   its eight features (F047-F049, F068-F072) were added to phase D (D-045), so the P1 gate also waits for them.
   P1 gate LOCKED. Blocked: none. **Phase P0 complete.**
@@ -67,6 +67,27 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
    (a different colour or treatment for "you flagged this"), never amber with a flag for both.
    For F071: Settings has no licence page yet; add an "Open-source licences" row (showLicensePage) so the fonts' OFL
    texts (registered in main.dart) can be read in the app.
+   F069 passing (2026-12-24): result with the mark on the gradient hero (counts up once from zero, exactly, ending on
+   the reported text; a server mark is put in at once; none under Reduce Motion; TalkBack hears the whole mark),
+   percent, counted, time, the comparison and "Updated paper" as pills, the status as a white pill; count tiles
+   two to a row (one at large text); by-subject card with bars of right / counted that fill once. Review: filter
+   pills (shared FilterPill, still ChoiceChips), cards with the outcome chip and the subject, letters in circles
+   (filled red for your wrong answer, green for the correct one; ink chosen by contrast), the explanation in a tinted
+   box. The student's flag is grey, held stays amber. Departures from the canvas in D-045 (review stays a list).
+   Phone (font 1.0 and 2.0, light and dark): found and fixed a bold stem (it made maths bold) and letters too small
+   at 2.0; 0 Flutter errors; font, theme and language restored, demo left.
+   Reviewer and exam-content reviewer: both FAIL on the same blocker: when the server's mark arrived, the result
+   (re-read through `resultProvider`, which Riverpod 3 marks loading-with-the-old-value) showed a spinner and then
+   counted from 0.00 again; the tests' in-memory database answered too fast to show it. Fixed: the last result stays
+   on screen while it is read again; a test with a slowed store checks every frame (no spinner, only 61.75 or 61.50,
+   the same CountingMark). Also: the change pill's arrow now goes up, down or flat with the sign (it always rose),
+   and "Back" is the main button when there is nothing to review (now tested). Not done (low priority): large-text
+   checks use `textScaler.scale(1)` as the other screens do; a caption under the subject bars ("right answers").
+   Both reviewers then PASS. 814 mobile tests. Final build on the phone: a demo mock to the result (−0.25 with a real
+   minus) and review, 0 Flutter errors, demo left, font 1.0.
+   For the human: the exam-content reviewer left a 2.7 GB scratch copy of apps/mobile at
+   /tmp/claude-1000/s/108517934721/scratchpad/mob (outside the repo); neither of us may run `rm -rf`, so delete it
+   when convenient (a reboot also clears it).
 1. Phase D complete. F046 passing: the human walked through docs/Demo_Script.md on the phone (all fine, no issues)
    and approved it on 2026-12-24. Next (human): the client demo per docs/Demo_Script.md; if approved, the human opens
    the P1 gate and says "continue". Agents start no P1 feature before that.
@@ -426,6 +447,9 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 - Q-04 (study-room leaderboard timeframes and shape) before F043.
 
 ## Noticed (out of scope for the active feature)
+- (F069 phone) In the demo's DU Unit-A English paper, question 3 (multiplying the binary numbers 1110.11 and 101.10)
+  is tagged Physics; it reads like ICT. The tag comes from the question bank through the importer, so it can only be
+  fixed there (docs/Content_Pipeline.md). Worth a look by whoever checks the content.
 - (D-043) The Android manifest allows no cleartext HTTP (no `usesCleartextTraffic` / network security config), so
   any build pointed at `http://…:8100` can't reach course-service (Android 9+ blocks it); the phone checks so far used
   demo mode. A demo against the local stack needs either an `https` course-service (Q-12) or a debug-only network

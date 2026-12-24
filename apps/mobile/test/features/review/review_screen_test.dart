@@ -8,9 +8,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyroom_course/app/router.dart';
 import 'package:studyroom_course/app/routes.dart';
+import 'package:studyroom_course/app/theme/tokens.dart';
 import 'package:studyroom_course/core/api/course_api.dart';
 import 'package:studyroom_course/core/content/rules_asset.dart';
 import 'package:studyroom_course/core/db/app_database.dart';
+import 'package:studyroom_course/core/widgets/app_card.dart';
+import 'package:studyroom_course/core/widgets/rich_question.dart';
+import 'package:studyroom_course/core/widgets/status_chip.dart';
 import 'package:studyroom_course/domain/grading.dart' show GradingError;
 import 'package:studyroom_course/features/result/presentation/result_screen.dart';
 import 'package:studyroom_course/features/review/presentation/review_screen.dart';
@@ -195,9 +199,9 @@ void main() {
       }
       await tester.tap(find.widgetWithText(ChoiceChip, 'Wrong (2)'));
       await tester.pumpAndSettle();
-      await reveal(tester, find.text('Question 5'));
       expect(find.text('Question 1'), findsNothing);
-      expect(find.text('Question 2'), findsOneWidget);
+      expect(find.text('Question 2'), findsOneWidget); // first: the cards are tall, it scrolls away below
+      await reveal(tester, find.text('Question 5'));
       expect(find.text('Question 4'), findsNothing);
       await tester.drag(find.byType(ListView), const Offset(0, 5000)); // back up to the filters
       await tester.pumpAndSettle();
@@ -294,6 +298,9 @@ void main() {
         seeding: () => seed(bundle: '{"schema": 9}'),
       );
       expect(find.text('Review answers'), findsNothing);
+      // With nothing to review, the way home is the main button.
+      await reveal(tester, find.widgetWithText(FilledButton, 'Back to Course home'));
+      expect(find.widgetWithText(OutlinedButton, 'Back to Course home'), findsNothing);
     });
 
     testWidgets('no such attempt: said, with a way home', (tester) async {
@@ -347,5 +354,143 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+  });
+
+  group('the new look (F069)', () {
+    Finder card(String title) => find.ancestor(of: find.text(title), matching: find.byType(AppCard));
+
+    /// The circle round [letter] in [title]'s card.
+    BoxDecoration circle(WidgetTester tester, String title, String letter) =>
+        tester
+                .widget<Container>(
+                  find
+                      .ancestor(
+                        of: find.descendant(of: card(title), matching: find.text(letter)),
+                        matching: find.byType(Container),
+                      )
+                      .first,
+                )
+                .decoration!
+            as BoxDecoration;
+
+    double contrast(Color a, Color b) {
+      final (l1, l2) = (a.computeLuminance(), b.computeLuminance());
+      return (l1 > l2 ? l1 + 0.05 : l2 + 0.05) / (l1 > l2 ? l2 + 0.05 : l1 + 0.05);
+    }
+
+    for (final brightness in Brightness.values) {
+      testWidgets(
+        'letters: your wrong answer filled red, the correct one green, the rest outlined (${brightness.name})',
+        (tester) async {
+          tester.platformDispatcher.platformBrightnessTestValue = brightness;
+          addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+          await open(tester);
+          await reveal(tester, find.descendant(of: card('Question 2'), matching: find.text('D')));
+          final colors = brightness == Brightness.dark ? AnswerColors.dark : AnswerColors.light;
+          expect(circle(tester, 'Question 2', 'C').color, colors.wrong); // yours
+          expect(circle(tester, 'Question 2', 'B').color, colors.correct);
+          expect(circle(tester, 'Question 2', 'A').color, isNull);
+          expect(circle(tester, 'Question 2', 'A').border, isNotNull);
+          // The letter reads on its filled circle (NFR-A3).
+          for (final letter in ['B', 'C']) {
+            final ink = tester
+                .renderObject<RenderParagraph>(find.descendant(of: card('Question 2'), matching: find.text(letter)))
+                .text
+                .style!
+                .color!;
+            expect(
+              contrast(ink, circle(tester, 'Question 2', letter).color!),
+              greaterThanOrEqualTo(4.5),
+              reason: letter,
+            );
+          }
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
+
+    testWidgets('the outcome is a chip with its icon and words; held is amber, your flag grey, never the same', (
+      tester,
+    ) async {
+      await open(tester);
+      await reveal(tester, find.text('Question 2'));
+      final wrong = tester.widget<StatusChip>(
+        find.descendant(of: card('Question 2'), matching: find.byType(StatusChip)),
+      );
+      expect((wrong.label, wrong.tone, wrong.icon), ('Wrong', ChipTone.danger, Icons.cancel));
+      final flag = tester.widget<Icon>(
+        find.descendant(of: card('Question 2'), matching: find.byIcon(Icons.flag_outlined)),
+      );
+      await reveal(tester, find.text('Question 4'));
+      final held = tester.widget<StatusChip>(
+        find.descendant(of: card('Question 4'), matching: find.byType(StatusChip)),
+      );
+      expect((held.tone, held.icon), (ChipTone.warning, Icons.info_outline));
+      expect(flag.color, isNot(AnswerColors.light.held));
+      expect(flag.color, AppPalette.mutedLight);
+    });
+
+    testWidgets('no question text is bold: bold maths could read as a vector', (tester) async {
+      await open(tester);
+      await reveal(tester, find.text('Because A.'));
+      final texts = tester.widgetList<RichQuestion>(
+        find.descendant(of: card('Question 1'), matching: find.byType(RichQuestion)),
+      );
+      expect(texts, isNotEmpty);
+      for (final text in texts) {
+        expect((text.style?.fontWeight ?? FontWeight.normal).value, lessThanOrEqualTo(FontWeight.w500.value));
+      }
+    });
+
+    testWidgets('the explanation sits in its own tinted box with its heading', (tester) async {
+      await open(tester);
+      await reveal(tester, find.text('Because A.'));
+      final box = find.ancestor(
+        of: find.text('Because A.'),
+        matching: find.byKey(const ValueKey('review-explanation')),
+      );
+      expect(box, findsOneWidget);
+      expect(find.descendant(of: box, matching: find.text('Explanation')), findsOneWidget);
+      expect(find.descendant(of: box, matching: find.byIcon(Icons.lightbulb_outline)), findsOneWidget);
+    });
+
+    testWidgets('filters are pills: the chosen one filled with the primary colour, no tick', (tester) async {
+      await open(tester);
+      final all = tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'All (5)'));
+      final wrong = tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Wrong (2)'));
+      final primary = Theme.of(tester.element(find.byType(ReviewScreen))).colorScheme.primary;
+      expect(all.selected, isTrue);
+      expect(all.showCheckmark, isFalse);
+      expect(all.color!.resolve({WidgetState.selected}), primary);
+      expect(wrong.selected, isFalse);
+      expect(wrong.color!.resolve({}), isNot(primary));
+      // At least 48 dp to tap.
+      expect(tester.getSize(find.widgetWithText(ChoiceChip, 'Wrong (2)')).height, greaterThanOrEqualTo(48));
+    });
+
+    testWidgets('at text scale 2.0 the letter and the tag icons grow with the words', (tester) async {
+      tester.view.physicalSize = const Size(360, 690);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await open(tester, textScale: 2);
+      final letter = find.descendant(of: card('Question 2'), matching: find.text('B'));
+      await reveal(tester, letter);
+      final circle = tester.getSize(find.ancestor(of: letter, matching: find.byType(Container)).first);
+      expect(circle.width, 68);
+      expect(tester.getSize(letter).height, greaterThan(circle.height / 3)); // not a speck in a big ring
+      final tick = find.descendant(of: card('Question 2'), matching: find.byIcon(Icons.check));
+      expect(tester.getSize(tick).height, 36);
+    });
+
+    testWidgets('dark mode at text scale 2.0: nothing overflows', (tester) async {
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      tester.view.physicalSize = const Size(360, 690);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await open(tester, textScale: 2);
+      await reveal(tester, find.text('Question 5'));
+      expect(tester.takeException(), isNull);
+    });
   });
 }

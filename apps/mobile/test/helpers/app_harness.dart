@@ -140,13 +140,24 @@ Finder screenTitle(String title) => find.byElementPredicate((element) {
   return titled;
 }, description: 'the screen title "$title"');
 
-/// Every word on the brand gradient is white (a style read from outside the hero would keep the ink colour).
-void expectWhiteOnHero(WidgetTester tester) {
+/// Every word on the brand gradient is white (a style read from outside the hero would keep the ink colour). Words
+/// inside [whiteBoxes] (a white pill on the hero) sit on white instead, so they must not be white.
+void expectWhiteOnHero(WidgetTester tester, {Finder? whiteBoxes}) {
   final words = tester.renderObjectList<RenderParagraph>(
     find.descendant(of: find.byType(GradientHero), matching: find.byType(RichText)),
   );
+  final onWhite = whiteBoxes == null
+      ? <RenderParagraph>{}
+      : tester
+            .renderObjectList<RenderParagraph>(find.descendant(of: whiteBoxes, matching: find.byType(RichText)))
+            .toSet();
   expect(words, isNotEmpty);
   for (final word in words) {
-    expect(word.text.style?.color, Colors.white, reason: word.text.toPlainText());
+    final color = word.text.style?.color;
+    if (onWhite.contains(word)) {
+      expect(color, isNot(Colors.white), reason: word.text.toPlainText());
+    } else {
+      expect(color, Colors.white, reason: word.text.toPlainText());
+    }
   }
 }
