@@ -10,8 +10,12 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   F072, agent's part (2026-12-24): F047-F071 each checked on the phone (EN/BN, light/dark, font 2.0). `verify.sh e2e`
   on the emulator (pixel_api36) did not finish: the emulator crashed twice mid-run (exit 132, then 139 with
   `-gpu swiftshader_indirect`; nothing in its log). Not a test failure, but the end-to-end flow is unproven on the
-  redesign until it runs. The normal local stack was put back both times. Running it on the phone (E2E_DEVICE) would
-  uninstall the app there and clear its data, so it waits for the human's say-so.
+  redesign until it runs. The normal local stack was put back both times. With the human's yes, it was run on the
+  phone (E2E_DEVICE) the same day: no test loaded ("Connection refused" on 127.0.0.1). `flutter test` reaches the app
+  through an `adb forward`, and through the tunnel the forward opens on the human's computer, not on the build machine
+  (the same reason port 8100 doesn't reach the phone). The test runs' 9 leftover forwards were removed, the normal
+  debug demo build was reinstalled (its data was cleared), stack back, font 1.0. So e2e needs a working emulator here,
+  or the phone on an adb server on this machine.
   Phase D was complete (F046 approved by the human, 2026-12-24); on 2026-12-24 the human approved the redesign and
   its eight features (F047-F049, F068-F072) were added to phase D (D-045), so the P1 gate also waits for them.
   P1 gate LOCKED. Blocked: none. **Phase P0 complete.**
@@ -629,6 +633,8 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 - Physical phone (2026-12-23): TMRV07P5G, Android 16 (API 36), arm64, id `BS88823AA14C0601334`. It is plugged into the
   human's computer and reached through an SSH tunnel to its adb server: `export ANDROID_ADB_SERVER_PORT=5038`
   before `adb`/`flutter`. Tunnel closed → port 5038 doesn't answer → ask the human to reopen it.
+  `flutter test integration_test` on the phone can't run through this tunnel either: its VM-service `adb forward`
+  opens on the human's computer (2026-12-24). The local emulator (pixel_api36) crashed twice mid-run the same day.
   Port 8100 (course-service) is not carried (2026-12-24: `adb reverse` + phone `curl` → empty reply, nothing reaches
   the build machine), so a signed-in student stops at "Choose your target" on the phone. Needs `-L 8100:localhost:8100`
   in the human's tunnel (and nothing else on 8100 on their computer).
