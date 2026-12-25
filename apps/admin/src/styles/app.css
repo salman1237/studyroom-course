@@ -642,3 +642,393 @@ code {
   align-self: auto;
   min-height: 48px;
 }
+
+/* Overview (F082) */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.page-head-row {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.eyebrow {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--indigo);
+}
+
+h2 {
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 700;
+}
+
+.btn-light {
+  min-height: 44px;
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+
+.btn-light:hover {
+  border-color: #c7d2fe;
+}
+
+.btn.small {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+.refreshing .tiles,
+.refreshing .split {
+  opacity: 0.6;
+  transition: opacity 0.2s ease;
+}
+
+.callout-light {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  font-size: 14px;
+}
+
+.tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.tile {
+  flex: 1 1 210px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition:
+    transform 0.28s var(--ease),
+    box-shadow 0.28s var(--ease);
+}
+
+.tile:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px -12px rgba(79, 70, 229, 0.28);
+}
+
+.tile-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.tile-value {
+  font-size: 34px;
+  line-height: 40px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.tile-sub {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ink-2);
+}
+
+.text-link {
+  color: var(--indigo);
+  font-weight: 600;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.text-link:hover {
+  text-decoration: underline;
+}
+
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pill {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pill.on {
+  background: var(--indigo);
+  border-color: var(--indigo);
+  color: #fff;
+}
+
+.split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.split > :first-child {
+  flex: 2 1 480px;
+  min-width: 0;
+}
+
+.split > :last-child {
+  flex: 1 1 300px;
+}
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.chart {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.chart-empty {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.chart-plot {
+  display: flex;
+  gap: 10px;
+  height: 200px;
+}
+
+.chart-axis {
+  position: relative;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  min-width: 24px;
+}
+
+.chart-axis span {
+  position: absolute;
+  right: 0;
+  transform: translateY(50%);
+}
+
+.chart-area {
+  position: relative;
+  flex: 1;
+}
+
+.chart-grid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: #eef0f4;
+}
+
+.chart-columns {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: stretch;
+}
+
+.chart-slot {
+  position: relative;
+  flex: 1;
+  display: flex;
+  justify-content: center;
+}
+
+.chart-col {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: default;
+}
+
+.chart-bar {
+  display: block;
+  width: min(24px, 70%);
+  border-radius: 4px 4px 0 0;
+  background: var(--indigo);
+  transition:
+    height 0.5s var(--ease),
+    background-color 0.15s ease;
+}
+
+.chart-col.active .chart-bar,
+.chart-col:hover .chart-bar {
+  background: #6366f1;
+}
+
+.chart-label {
+  position: absolute;
+  top: -20px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.chart-tip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--side);
+  color: #e2e8f0;
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.chart-tip strong {
+  color: #fff;
+  font-size: 15px;
+}
+
+.chart-tip-rows {
+  color: var(--side-muted);
+}
+
+.chart-x {
+  display: flex;
+  justify-content: space-between;
+  padding-left: 34px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.data-table th,
+.data-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.data-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.big-line {
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.big-line strong {
+  font-size: 22px;
+  color: var(--ink);
+}
+
+.meter {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--indigo-soft);
+  overflow: hidden;
+}
+
+.meter-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--indigo);
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+}
+
+.facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.facts dt {
+  color: var(--muted);
+}
+
+.facts dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile,
+  .chart-bar {
+    transition: none;
+  }
+}
+
+.warn-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #78350f;
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.warn-badge {
+  flex: none;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #b45309;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+}

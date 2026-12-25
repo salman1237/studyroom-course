@@ -163,6 +163,7 @@ async def test_all_imports_every_published_set_and_a_failing_set_does_not_stop_t
     }
     failed = next(s for s in result.sets if s.note_code == "DU_A_2024-25")
     assert failed.error is not None and "HTTP 404" in failed.error
+    assert failed.error_kind == "fetch"
     assert (result.sets_ok, result.sets_failed) == (4, 1)
     # The upcoming set (no page yet) is never fetched.
     assert not any("2026-27" in path for path in fetcher.requested)
@@ -330,6 +331,7 @@ def test_a_set_whose_unit_does_not_match_its_note_code_fails_alone() -> None:
 
     assert planned["JU_A_2022-23_S1"].error is not None
     assert "does not match the unit in note code" in planned["JU_A_2022-23_S1"].error
+    assert planned["JU_A_2022-23_S1"].error_kind == "content"
     assert planned["DU_A_2025-26"].error is None
 
 

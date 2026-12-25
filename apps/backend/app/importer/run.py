@@ -38,7 +38,7 @@ from app.importer.demo import CourseSpec, DemoSet, DemoSets
 from app.importer.exam_html import ExamParseError, extract_exam_json, fetch_exam_page, parse_exam_html
 from app.importer.fetch import Fetcher, FetchError
 from app.importer.models import ImportRun
-from app.importer.plan import PlannedSet
+from app.importer.plan import ErrorKind, PlannedSet
 from app.importer.store import StoreError, lock_set, store_set, stored_twin
 from app.importer.subjects import SubjectMap, UnknownSubjectError
 from app.importer.withdraw import withdraw_sets
@@ -49,6 +49,10 @@ SET_ERRORS = (CatalogError, FetchError, ExamParseError, BundleError, UnknownSubj
 
 class SetError(ValueError):
     pass
+
+
+class RegradeError(StoreError):
+    """Re-grading the stored attempts failed: the set is rolled back (a storage failure, not a content refusal)."""
 
 
 @dataclass
@@ -69,6 +73,11 @@ class SetResult:
     course_id: str | None = None
     twin_note_code: str | None = None
     error: str | None = None
+    # With `error`, why the set wasn't imported (the console splits "refused" from "failed", F082):
+    # content (the importer's checks refused the page, or it changes a stored release), fetch (the page couldn't be
+    # fetched), store (the database refused it or a re-grade failed), file (the bundle file couldn't be written),
+    # bug (the run stopped on it).
+    error_kind: ErrorKind | None = None
 
     @property
     def ok(self) -> bool:
@@ -208,6 +217,7 @@ async def _import_set(
 ) -> None:
     if planned.error is not None or planned.course is None:
         item.error = planned.error or f"ERROR  {planned.note_code}: no course (a bug in plan.py)"
+        item.error_kind = (planned.error_kind or "content") if planned.error is not None else "bug"
         return
     code = planned.note_code
     item.course_id, item.twin_note_code = planned.course.id, planned.twin_note_code
@@ -217,6 +227,7 @@ async def _import_set(
         built = build_set(html, note, catalog, planned.course, planned.twin_note_code, subjects)
     except (*SET_ERRORS, SetError) as exc:
         item.error = str(exc)
+        item.error_kind = "fetch" if isinstance(exc, FetchError) else "content"
         return
     bundle, report = built.bundle, built.report
     item.release = bundle.release
@@ -250,22 +261,23 @@ async def _import_set(
             except DBAPIError:
                 raise
             except Exception as exc:
-                raise StoreError(
+                raise RegradeError(
                     f"{code}: re-grading stored attempts failed ({type(exc).__name__}); the set was left as it was"
                 ) from exc
             item.regraded, item.regrade_failed = regrade.regraded, regrade.failed
             item.regrade_not_comparable, item.regrade_reasons = regrade.not_comparable, regrade.reasons
-    except StoreError as exc:
+    except StoreError as exc:  # a stored release the source has since changed (content), or a failed re-grade
         item.outcome, item.error = "failed", str(exc)
+        item.error_kind = "store" if isinstance(exc, RegradeError) else "content"
         return
     except DBAPIError as exc:
-        item.outcome, item.error = "failed", _db_error(code, exc)
+        item.outcome, item.error, item.error_kind = "failed", _db_error(code, exc), "store"
         return
     if bundles_dir is not None:
         try:
             item.bundle_file = write_bundle_file(bundles_dir, built).name
         except OSError as exc:
-            item.error = _file_error(code, bundle.release, exc)
+            item.error, item.error_kind = _file_error(code, bundle.release, exc), "file"
 
 
 async def _finish(session: AsyncSession, run_row: ImportRun, result: RunResult) -> None:
@@ -321,6 +333,7 @@ async def run_import(
                 "WHY    The set's transaction, if any, was rolled back; later sets were not tried.\n"
                 "FIX    Read the traceback, fix the importer with a test, then run the import again."
             )
+            current.error_kind = "bug"
         with contextlib.suppress(Exception):  # the original error matters more; it is re-raised below
             await _finish(session, run_row, result)
         raise

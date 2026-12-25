@@ -244,6 +244,7 @@ async def test_changed_content_under_the_same_release_is_refused(db_session: Asy
     assert failed.outcome == "failed"
     assert failed.error is not None and "already imported with different content" in failed.error
     assert "FIX" in failed.error
+    assert failed.error_kind == "content"
     assert result.sets[0].outcome == "unchanged"  # the other set is not blocked
     db_session.expire_all()
     rows = list(
@@ -302,6 +303,7 @@ async def test_a_wrong_demo_entry_fails_that_set(
     result = await run(db_session, catalog, demo=demo)
     assert result.sets[0].outcome == "failed"
     assert result.sets[0].error is not None and problem in result.sets[0].error
+    assert result.sets[0].error_kind == "content"
     assert await db_session.get(QuestionSet, "DU_A_2025-26_EN") is None
 
 
@@ -336,6 +338,7 @@ async def test_a_db_constraint_failure_leaves_nothing_of_that_set(
 
     assert [s.outcome for s in result.sets] == ["failed", "imported"]
     assert result.sets[0].error is not None and "the DB refused the set" in result.sets[0].error
+    assert result.sets[0].error_kind == "store"
     assert await db_session.get(QuestionSet, "DU_A_2025-26_EN") is None
     assert await db_session.get(Course, "DU-A-en") is None  # the whole set's transaction was rolled back
     assert await count(db_session, QuestionSetRelease) == 1
@@ -383,6 +386,8 @@ async def test_an_unexpected_error_stops_the_run_but_completes_its_report(
     assert run_row.report["aborted"] == "TypeError"
     assert [s["outcome"] for s in run_row.report["sets"]] == ["imported", "failed"]
     assert "the run stopped on an unexpected TypeError (a bug)" in run_row.report["sets"][1]["error"]
+    assert run_row.report["sets"][1]["error_kind"] == "bug"
+    assert run_row.report["sets"][0]["error_kind"] is None
     assert (run_row.sets_ok, run_row.sets_failed) == (1, 1)
 
 
@@ -481,6 +486,7 @@ async def test_an_unwritable_bundle_dir_fails_the_set_but_keeps_the_db(
     error = result.sets[1].error
     assert error is not None and "release v1-2026-12-14 is in the DB but its bundle file was not written" in error
     assert "re-run with --write-bundles" in error
+    assert [s.error_kind for s in result.sets] == ["file", "file"]
     run_row = await db_session.scalar(select(ImportRun))
     assert run_row is not None and (run_row.sets_ok, run_row.sets_failed) == (0, 2)
     assert await count(db_session, QuestionSetRelease) == 2
@@ -620,3 +626,20 @@ def test_a_set_whose_file_was_not_written_prints_as_failed() -> None:
     assert cli._set_line(item) == (
         "DU_B_2025-26           FAILED       v1-2026-12-14  imported in the DB, file not written"
     )
+
+
+async def test_a_page_that_cannot_be_fetched_fails_as_fetch(
+    db_session: AsyncSession, catalog: Catalog, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Demo path (`_import_set`): a page that won't download is a fetch failure, not a content refusal (F082)."""
+    real = run_module.fetch_exam_page
+
+    def missing_bn(fetcher: Fetcher, note: Any) -> str:
+        if note.note_code == "DU_B_2025-26":
+            raise FetchError("ERROR  GET x failed: HTTP 503\nWHY    test\nFIX    test")
+        return real(fetcher, note)
+
+    monkeypatch.setattr(run_module, "fetch_exam_page", missing_bn)
+    result = await run(db_session, catalog)
+    kinds = {s.note_code: (s.outcome, s.error_kind) for s in result.sets}
+    assert kinds == {"DU_A_2025-26_EN": ("imported", None), "DU_B_2025-26": ("failed", "fetch")}

@@ -490,6 +490,7 @@ async def test_an_unexpected_re_grade_error_fails_that_set_alone_and_stores_noth
 
     assert item.outcome == "failed"
     assert item.error == f"{BN}: re-grading stored attempts failed (KeyError); the set was left as it was"
+    assert item.error_kind == "store"  # a storage failure, not a content refusal (the console tells them apart)
     stored = await db_session.scalar(
         select(func.count()).select_from(QuestionSetRelease).where(QuestionSetRelease.release == V2)
     )

@@ -1476,7 +1476,15 @@
       "depends_on": [
         "F081"
       ],
-      "state": "not_started"
+      "state": "passing",
+      "started_at": "2026-12-25T18:33:34",
+      "evidence": {
+        "verified_at": "2026-12-25T19:21:31",
+        "command": "cd apps/backend && uv run pytest tests/modules/admin/test_overview.py -q && cd ../admin && npm test -- overview",
+        "commit": "dee331c",
+        "dirty": true,
+        "full_check": true
+      }
     },
     {
       "id": "F083",

@@ -144,7 +144,11 @@ could not be written counts as failed), 2 when the run could not start (bad argu
 the database probe). An unexpected error (a bug) stops the run with a traceback; its `import_run` row is still completed
 with `aborted`. Each real run stores an `import_run` row: `report` = `{dry_run, write_bundles, aborted, sets:
 [{note_code, outcome, release, questions, held, bonus, latex_fallbacks, html_removed, bundle_file, course_id,
-twin_note_code, error}]}` (each printed line also names the course and the twin). `demo_sets.json` gives each set its
+twin_note_code, error, error_kind}], withdrawn, withdrawal_refused}` (each printed line also names the course and
+the twin). `error_kind` says why a set wasn't imported (F082): `content` (the checks refused the page, or it would
+change a stored release), `fetch`, `store` (the database refused it or a re-grade failed), `file` or `bug`; the
+admin console shows `content` as refused and the rest as failed. Runs recorded before it have no `error_kind` and
+are not split. `demo_sets.json` gives each set its
 course (checked against the set's university, unit and language) and its twin (must be a published catalogue set; it
 need not be a demo set). Changing a twin, or changing the importer, for a release that is already imported is refused: a
 release is immutable (D-021). Before importing, the CLI checks that the database is reachable and migrated to the latest

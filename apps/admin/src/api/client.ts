@@ -4,6 +4,9 @@ import type { components } from "./schema";
 export type AdminSession = components["schemas"]["AdminSession"];
 export type AdminMe = components["schemas"]["AdminMe"];
 export type ReadyStatus = components["schemas"]["ReadyStatus"];
+export type AdminOverview = components["schemas"]["AdminOverview"];
+export type AttemptDay = components["schemas"]["AttemptDay"];
+export type ImportRunSummary = components["schemas"]["ImportRunSummary"];
 
 export const API_PREFIX = "/api/v1";
 
@@ -78,4 +81,6 @@ export const api = {
     request<AdminMe>("/admin/me", { token, ...(signal ? { signal } : {}) }),
   signOut: (token: string) => request<undefined>("/admin/session", { method: "DELETE", token }),
   ready: (signal?: AbortSignal) => request<ReadyStatus>("/health/ready", signal ? { signal } : {}),
+  overview: (token: string, signal?: AbortSignal) =>
+    request<AdminOverview>("/admin/overview", { token, ...(signal ? { signal } : {}) }),
 };

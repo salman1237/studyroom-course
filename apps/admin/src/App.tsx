@@ -4,6 +4,7 @@ import { useAuth } from "./auth/AuthContext";
 import { SECTIONS } from "./layout/sections";
 import { Shell } from "./layout/Shell";
 import { NotFound } from "./pages/NotFound";
+import { Overview } from "./pages/Overview";
 import { Placeholder } from "./pages/Placeholder";
 import { SignIn } from "./pages/SignIn";
 import { Unavailable } from "./pages/Unavailable";
@@ -38,7 +39,7 @@ export function App() {
       <Route element={<Shell />}>
         {SECTIONS.map((section) =>
           section.path === "/" ? (
-            <Route key={section.id} index element={<Placeholder section={section} />} />
+            <Route key={section.id} index element={<Overview />} />
           ) : (
             <Route
               key={section.id}

@@ -114,6 +114,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Overview
+         * @description The console's overview (F082): live courses and papers, hidden papers, students (total and seen in 7 days),
+         *     open question reports, attempts handed in per Dhaka day for 14 days by mode, and the importer's last runs with
+         *     the next daily sync. Counted from stored rows.
+         */
+        get: operations["overview_api_v1_admin_overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/reports": {
         parameters: {
             query?: never;
@@ -590,6 +612,20 @@ export interface components {
             /** Username */
             username: string | null;
         };
+        /** AdminOverview */
+        AdminOverview: {
+            attempts: components["schemas"]["AttemptsByDay"];
+            courses: components["schemas"]["CourseCounts"];
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+            imports: components["schemas"]["ImportStatus"];
+            papers: components["schemas"]["PaperCounts"];
+            reports: components["schemas"]["ReportCounts"];
+            students: components["schemas"]["StudentCounts"];
+        };
         /**
          * AdminReport
          * @description One report as staff see it: the question and what was said about it, never who said it.
@@ -738,6 +774,22 @@ export interface components {
             outcome: "right" | "wrong" | "blank" | "held" | "bonus";
             /** Question Id */
             question_id: string;
+        };
+        /** AttemptDay */
+        AttemptDay: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Drill */
+            drill: number;
+            /** Mock */
+            mock: number;
+            /** Practice */
+            practice: number;
+            /** Ranked */
+            ranked: number;
         };
         /** AttemptDetail */
         AttemptDetail: {
@@ -895,6 +947,19 @@ export interface components {
             /** Time Taken Seconds */
             time_taken_seconds: number;
         };
+        /** AttemptsByDay */
+        AttemptsByDay: {
+            /**
+             * Days
+             * @description The last 14 days, oldest first, today last
+             */
+            days: components["schemas"]["AttemptDay"][];
+            /**
+             * Timezone
+             * @description Days are calendar days in this time zone, by `submitted_at`: when the phone says the attempt was handed in (an attempt synced later counts on that day)
+             */
+            timezone: string;
+        };
         /**
          * ClientResult
          * @description What the app's own grading showed (Dart engine); compared, never trusted.
@@ -986,6 +1051,14 @@ export interface components {
             right: number;
             /** Wrong */
             wrong: number;
+        };
+        /** CourseCounts */
+        CourseCounts: {
+            /**
+             * Live
+             * @description Courses with at least one paper a student can open
+             */
+            live: number;
         };
         /** CourseDetail */
         CourseDetail: {
@@ -1124,6 +1197,68 @@ export interface components {
             /** Phone */
             phone?: string | null;
         };
+        /** ImportRunSummary */
+        ImportRunSummary: {
+            /**
+             * Aborted
+             * @description The error type that stopped the run early: later sets were not tried, so the counts are partial
+             */
+            aborted: string | null;
+            /**
+             * Finished At
+             * @description null while the run is still going
+             */
+            finished_at: string | null;
+            /**
+             * Mode
+             * @description `all` (the daily sync), `demo` or `sets`
+             */
+            mode: string;
+            /**
+             * Sets Errored
+             * @description Of `sets_failed`, failed: a fetch, storage or bundle-file failure, or a bug (retried next run). A bundle-file failure (only with --write-bundles, which the daily sync doesn't use) leaves the set stored
+             */
+            sets_errored: number | null;
+            /**
+             * Sets Failed
+             * @description Sets tried but not imported, for any reason
+             */
+            sets_failed: number;
+            /** Sets Ok */
+            sets_ok: number;
+            /**
+             * Sets Refused
+             * @description Of `sets_failed`, refused by the importer's checks (or changing a stored release); null for a run still going or one recorded before the importer kept the reason
+             */
+            sets_refused: number | null;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /**
+             * Withdrawal Refused
+             * @description The run would have hidden too many sets as withdrawn and hid none: needs a human
+             */
+            withdrawal_refused: boolean;
+        };
+        /** ImportStatus */
+        ImportStatus: {
+            /** @description The newest finished `import --all` */
+            last_full_run: components["schemas"]["ImportRunSummary"] | null;
+            last_run: components["schemas"]["ImportRunSummary"] | null;
+            /**
+             * Next Sync At
+             * Format: date-time
+             * @description The next daily sync (CATALOG_SYNC_AT, UTC)
+             */
+            next_sync_at: string;
+            /**
+             * Sync Overdue
+             * @description No `import --all` finished after the last daily sync time (3 hours' grace) and none started since is still going: the catalogue fetch failed or catalog-sync isn't running
+             */
+            sync_overdue: boolean;
+        };
         /** Label */
         Label: {
             /** Bn */
@@ -1195,6 +1330,19 @@ export interface components {
              * Format: date-time
              */
             submitted_at: string;
+        };
+        /** PaperCounts */
+        PaperCounts: {
+            /**
+             * Hidden
+             * @description Stored papers the question bank no longer publishes (withdrawn): hidden
+             */
+            hidden: number;
+            /**
+             * Live
+             * @description Papers a student can open (PUBLISHED, current release stored, active course)
+             */
+            live: number;
         };
         /** Profile */
         Profile: {
@@ -1434,6 +1582,11 @@ export interface components {
              */
             status: "ok";
         };
+        /** ReportCounts */
+        ReportCounts: {
+            /** Open */
+            open: number;
+        };
         /** ReportIn */
         ReportIn: {
             /**
@@ -1582,6 +1735,19 @@ export interface components {
              * Format: uri
              */
             url: string;
+        };
+        /** StudentCounts */
+        StudentCounts: {
+            /**
+             * Active 7D
+             * @description Of those, seen in the last 7 days
+             */
+            active_7d: number;
+            /**
+             * Total
+             * @description Learners course-service has seen; console admins and guide editors not counted
+             */
+            total: number;
         };
         /** SubjectOut */
         SubjectOut: {
@@ -2115,6 +2281,53 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminMe"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    overview_api_v1_admin_overview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOverview"];
                 };
             };
             /** @description Unauthorized */

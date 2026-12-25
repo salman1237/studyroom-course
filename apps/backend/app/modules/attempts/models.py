@@ -75,6 +75,8 @@ class Attempt(Base):
 
 # Latest attempts per learner and set (docs/Data_Model.md §1 indexes).
 Index("ix_attempt_uid_note_code_submitted_at", Attempt.uid, Attempt.note_code, Attempt.submitted_at.desc())
+# Attempts handed in per day across all learners: the console overview's 14 days (F082, migration 0009).
+Index("ix_attempt_submitted_at", Attempt.submitted_at)
 
 
 class AttemptAnswer(Base):

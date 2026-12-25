@@ -37,6 +37,8 @@ services:
       PUBLICATIONS_BASE: https://publications.campus365.pro
       ADMIN_UIDS: ${ADMIN_UIDS:-}
       GUIDE_ADMIN_UIDS: ${GUIDE_ADMIN_UIDS:-}
+      # The daily sync's time (UTC): catalog-sync runs it, course-service shows it in the console (F082).
+      CATALOG_SYNC_AT: "21:00"
     expose:
       - "8100"
     depends_on:
@@ -69,7 +71,6 @@ services:
       - "python -m app.importer guide && python -m app.importer import --all; exec python -m app.importer sync"
     environment:
       <<: *service-env
-      CATALOG_SYNC_AT: "21:00"
     depends_on:
       course-service:
         condition: service_healthy

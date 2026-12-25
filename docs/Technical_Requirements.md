@@ -59,7 +59,7 @@ Names only; values live in `.env` (not committed). Defaults in `.env.example` ar
 | `WEB_CONCURRENCY` | `4` (Dockerfile) | uvicorn worker processes; one misses NFR-P1 at 50 concurrent users (F065, D-065) |
 | `C365_TIMEOUT_SECONDS` | `10` | outbound HTTP timeout |
 | `PUBLICATIONS_BASE` | `https://publications.campus365.pro` | question bank base URL (importer only) |
-| `CATALOG_SYNC_AT` | `21:00` | UTC time of day (HH:MM) of the importer's daily `sync` (`import --all`); 21:00 UTC = 03:00 in Dhaka |
+| `CATALOG_SYNC_AT` | `21:00` | UTC time of day (HH:MM) of the importer's daily `sync` (`import --all`); 21:00 UTC = 03:00 in Dhaka. course-service reads it too, to show the next sync in the console (F082): set it the same for both |
 | `CORS_ORIGINS` | `` | empty for mobile-only |
 | `LOG_LEVEL` | `INFO` | |
 | `GUIDE_ADMIN_UIDS` | `` | Campus365 user ids allowed to edit the university guide in `/admin/guide` (F077, Q-32), comma-separated; empty: nobody. They don't get the admin console (D-068) |

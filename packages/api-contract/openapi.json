@@ -139,6 +139,45 @@
         "title": "AdminMe",
         "type": "object"
       },
+      "AdminOverview": {
+        "additionalProperties": false,
+        "properties": {
+          "attempts": {
+            "$ref": "#/components/schemas/AttemptsByDay"
+          },
+          "courses": {
+            "$ref": "#/components/schemas/CourseCounts"
+          },
+          "generated_at": {
+            "format": "date-time",
+            "title": "Generated At",
+            "type": "string"
+          },
+          "imports": {
+            "$ref": "#/components/schemas/ImportStatus"
+          },
+          "papers": {
+            "$ref": "#/components/schemas/PaperCounts"
+          },
+          "reports": {
+            "$ref": "#/components/schemas/ReportCounts"
+          },
+          "students": {
+            "$ref": "#/components/schemas/StudentCounts"
+          }
+        },
+        "required": [
+          "generated_at",
+          "courses",
+          "papers",
+          "students",
+          "reports",
+          "attempts",
+          "imports"
+        ],
+        "title": "AdminOverview",
+        "type": "object"
+      },
       "AdminReport": {
         "description": "One report as staff see it: the question and what was said about it, never who said it.",
         "properties": {
@@ -491,6 +530,41 @@
           "flagged"
         ],
         "title": "AnswerOut",
+        "type": "object"
+      },
+      "AttemptDay": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "drill": {
+            "title": "Drill",
+            "type": "integer"
+          },
+          "mock": {
+            "title": "Mock",
+            "type": "integer"
+          },
+          "practice": {
+            "title": "Practice",
+            "type": "integer"
+          },
+          "ranked": {
+            "title": "Ranked",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "date",
+          "mock",
+          "practice",
+          "drill",
+          "ranked"
+        ],
+        "title": "AttemptDay",
         "type": "object"
       },
       "AttemptDetail": {
@@ -849,6 +923,30 @@
         "title": "AttemptResult",
         "type": "object"
       },
+      "AttemptsByDay": {
+        "additionalProperties": false,
+        "properties": {
+          "days": {
+            "description": "The last 14 days, oldest first, today last",
+            "items": {
+              "$ref": "#/components/schemas/AttemptDay"
+            },
+            "title": "Days",
+            "type": "array"
+          },
+          "timezone": {
+            "description": "Days are calendar days in this time zone, by `submitted_at`: when the phone says the attempt was handed in (an attempt synced later counts on that day)",
+            "title": "Timezone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "timezone",
+          "days"
+        ],
+        "title": "AttemptsByDay",
+        "type": "object"
+      },
       "ClientResult": {
         "additionalProperties": false,
         "description": "What the app's own grading showed (Dart engine); compared, never trusted.",
@@ -1054,6 +1152,21 @@
           "held"
         ],
         "title": "CountsOut",
+        "type": "object"
+      },
+      "CourseCounts": {
+        "additionalProperties": false,
+        "properties": {
+          "live": {
+            "description": "Courses with at least one paper a student can open",
+            "title": "Live",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "live"
+        ],
+        "title": "CourseCounts",
         "type": "object"
       },
       "CourseDetail": {
@@ -1398,6 +1511,142 @@
         "title": "Helpline",
         "type": "object"
       },
+      "ImportRunSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "aborted": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The error type that stopped the run early: later sets were not tried, so the counts are partial",
+            "title": "Aborted"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null while the run is still going",
+            "title": "Finished At"
+          },
+          "mode": {
+            "description": "`all` (the daily sync), `demo` or `sets`",
+            "title": "Mode",
+            "type": "string"
+          },
+          "sets_errored": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Of `sets_failed`, failed: a fetch, storage or bundle-file failure, or a bug (retried next run). A bundle-file failure (only with --write-bundles, which the daily sync doesn't use) leaves the set stored",
+            "title": "Sets Errored"
+          },
+          "sets_failed": {
+            "description": "Sets tried but not imported, for any reason",
+            "title": "Sets Failed",
+            "type": "integer"
+          },
+          "sets_ok": {
+            "title": "Sets Ok",
+            "type": "integer"
+          },
+          "sets_refused": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Of `sets_failed`, refused by the importer's checks (or changing a stored release); null for a run still going or one recorded before the importer kept the reason",
+            "title": "Sets Refused"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "withdrawal_refused": {
+            "description": "The run would have hidden too many sets as withdrawn and hid none: needs a human",
+            "title": "Withdrawal Refused",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "mode",
+          "started_at",
+          "finished_at",
+          "sets_ok",
+          "sets_failed",
+          "sets_refused",
+          "sets_errored",
+          "aborted",
+          "withdrawal_refused"
+        ],
+        "title": "ImportRunSummary",
+        "type": "object"
+      },
+      "ImportStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "last_full_run": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ImportRunSummary"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The newest finished `import --all`"
+          },
+          "last_run": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ImportRunSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "next_sync_at": {
+            "description": "The next daily sync (CATALOG_SYNC_AT, UTC)",
+            "format": "date-time",
+            "title": "Next Sync At",
+            "type": "string"
+          },
+          "sync_overdue": {
+            "description": "No `import --all` finished after the last daily sync time (3 hours' grace) and none started since is still going: the catalogue fetch failed or catalog-sync isn't running",
+            "title": "Sync Overdue",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "last_run",
+          "last_full_run",
+          "next_sync_at",
+          "sync_overdue"
+        ],
+        "title": "ImportStatus",
+        "type": "object"
+      },
       "Label": {
         "properties": {
           "bn": {
@@ -1581,6 +1830,27 @@
           "submitted_at"
         ],
         "title": "MockMark",
+        "type": "object"
+      },
+      "PaperCounts": {
+        "additionalProperties": false,
+        "properties": {
+          "hidden": {
+            "description": "Stored papers the question bank no longer publishes (withdrawn): hidden",
+            "title": "Hidden",
+            "type": "integer"
+          },
+          "live": {
+            "description": "Papers a student can open (PUBLISHED, current release stored, active course)",
+            "title": "Live",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "live",
+          "hidden"
+        ],
+        "title": "PaperCounts",
         "type": "object"
       },
       "Profile": {
@@ -2090,6 +2360,20 @@
         "title": "ReadyStatus",
         "type": "object"
       },
+      "ReportCounts": {
+        "additionalProperties": false,
+        "properties": {
+          "open": {
+            "title": "Open",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "open"
+        ],
+        "title": "ReportCounts",
+        "type": "object"
+      },
       "ReportIn": {
         "additionalProperties": false,
         "properties": {
@@ -2416,6 +2700,27 @@
           "checked"
         ],
         "title": "Source",
+        "type": "object"
+      },
+      "StudentCounts": {
+        "additionalProperties": false,
+        "properties": {
+          "active_7d": {
+            "description": "Of those, seen in the last 7 days",
+            "title": "Active 7D",
+            "type": "integer"
+          },
+          "total": {
+            "description": "Learners course-service has seen; console admins and guide editors not counted",
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "active_7d"
+        ],
+        "title": "StudentCounts",
         "type": "object"
       },
       "SubjectOut": {
@@ -2962,7 +3267,7 @@
     },
     "securitySchemes": {
       "HTTPBearer": {
-        "description": "A Campus365 access token of an admin",
+        "description": "A Campus365 access token",
         "scheme": "bearer",
         "type": "http"
       }
@@ -3496,6 +3801,63 @@
           }
         ],
         "summary": "Me",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/overview": {
+      "get": {
+        "description": "The console's overview (F082): live courses and papers, hidden papers, students (total and seen in 7 days),\nopen question reports, attempts handed in per Dhaka day for 14 days by mode, and the importer's last runs with\nthe next daily sync. Counted from stored rows.",
+        "operationId": "overview_api_v1_admin_overview_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOverview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Overview",
         "tags": [
           "admin"
         ]

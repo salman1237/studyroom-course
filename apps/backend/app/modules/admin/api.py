@@ -13,6 +13,8 @@ from pydantic import BaseModel, ConfigDict
 from app.clients.campus365 import Campus365Client
 from app.core.errors import ErrorEnvelope
 from app.modules.admin.deps import AdminDep, console_admins, refuse_admin
+from app.modules.admin.overview import OverviewServiceDep
+from app.modules.admin.schemas import AdminOverview
 from app.modules.universities.admin import sign_in
 from app.modules.universities.admin_api import end_session
 from app.modules.universities.schemas import AdminSession, AdminSignIn
@@ -55,3 +57,11 @@ async def delete_session(
     """Sign out of Campus365 (the console also forgets the token). 401 `auth_required` without a token."""
     await end_session(request)
     return Response(status_code=204)
+
+
+@router.get("/overview", response_model=AdminOverview, responses=_ERRORS)
+async def overview(_admin: AdminDep, service: OverviewServiceDep) -> AdminOverview:
+    """The console's overview (F082): live courses and papers, hidden papers, students (total and seen in 7 days),
+    open question reports, attempts handed in per Dhaka day for 14 days by mode, and the importer's last runs with
+    the next daily sync. Counted from stored rows."""
+    return await service.overview()

@@ -85,6 +85,10 @@ class CourseTitles:
             ) from None
 
 
+# Why a set wasn't imported (run.py SetResult.error_kind; the admin console splits refused from failed, F082).
+ErrorKind = Literal["content", "fetch", "store", "file", "bug"]
+
+
 @dataclass(frozen=True)
 class PlannedSet:
     note_code: str
@@ -93,6 +97,7 @@ class PlannedSet:
     html: str | None = None  # the page, when the plan already fetched it (`--all`)
     keep_stored_twin: bool = False
     error: str | None = None  # the set failed while planning; it is reported, never built
+    error_kind: ErrorKind | None = None  # with `error`: `fetch` when the page couldn't be fetched, else `content`
 
 
 def plan_demo(demo: DemoSets, note_codes: list[str]) -> list[PlannedSet]:
@@ -208,17 +213,22 @@ def plan_all(
             html = fetch_exam_page(fetcher, note)
             exam = parse_exam_html(html, note)
         except (CatalogError, FetchError, ExamParseError, BundleError) as exc:
-            planned[note.note_code] = PlannedSet(note_code=note.note_code, error=str(exc))
+            kind: ErrorKind = "fetch" if isinstance(exc, FetchError) else "content"
+            planned[note.note_code] = PlannedSet(note_code=note.note_code, error=str(exc), error_kind=kind)
             continue
         try:
             unit = unit_code(note)
         except ValueError as exc:
-            planned[note.note_code] = PlannedSet(note_code=note.note_code, error=_unit_error(note, exc))
+            planned[note.note_code] = PlannedSet(
+                note_code=note.note_code, error=_unit_error(note, exc), error_kind="content"
+            )
             continue
         edition = edition_language(note)
         if edition is not None and edition != exam.language_primary:
             planned[note.note_code] = PlannedSet(
-                note_code=note.note_code, error=_language_error(note, edition, exam.language_primary)
+                note_code=note.note_code,
+                error=_language_error(note, edition, exam.language_primary),
+                error_kind="content",
             )
             continue
         fetched.append(_Fetched(note, html, exam, unit))
@@ -239,14 +249,14 @@ def plan_all(
             continue
         course = derived_course(item.note, item.exam, item.unit, titles)
         if not COURSE_ID.fullmatch(course.id):
-            planned[code] = PlannedSet(note_code=code, error=_course_id_error(code, course.id))
+            planned[code] = PlannedSet(note_code=code, error=_course_id_error(code, course.id), error_kind="content")
             continue
         course = courses.setdefault(course.id, course)  # a demo course, or the first set's title for a new one
         planned[code] = PlannedSet(
             note_code=code, course=course, twin_note_code=twins.get(code), html=item.html, keep_stored_twin=True
         )
     listed_invalid = [
-        PlannedSet(note_code=code, error=_invalid_error(code, catalog.invalid[code]))
+        PlannedSet(note_code=code, error=_invalid_error(code, catalog.invalid[code]), error_kind="content")
         for code in sorted(catalog.invalid_published)
     ]
     return [planned[note.note_code] for note in catalog.published()] + listed_invalid

@@ -5,13 +5,27 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **P1 full app** (P0 and D complete; P1 gate opened by the human on 2026-12-24).
-- Features (2026-12-25): P0 7/7, D 37/37, P1 20/33 passing (F050-F054, F059-F063, F065, F073-F081); F081-F087 (admin console) added 2026-12-25. The human answered the open questions (D-058);
+- Features (2026-12-25): P0 7/7, D 37/37, P1 21/33 passing (F050-F054, F059-F063, F065, F073-F082); F081-F087 (admin console) added 2026-12-25. The human answered the open questions (D-058);
   F078-F080 added; F055, F056, F057, F058, F064 deferred (blocked as "deferred", not built).
 - Release APK: GitHub "latest" is rebuilt on every push to main (Admission Aid with the Campus365 icon since 92f3802).
 - Known gaps: `verify.sh e2e` can't run here (the emulator crashes; the phone's tunnel can't carry `adb forward`);
   the phone doesn't reach course-service (port 8100 not in the tunnel). See "Known issues".
 
 ## Doing
+- **F082 console overview: passing 2026-12-25** (deploy check below). `GET /api/v1/admin/overview` (`app/modules/admin/{repo,
+  overview,schemas}.py`, counted from stored rows; `import_run` already records every importer run, so no migration)
+  and the Overview page (stat tiles, attempts per Dhaka day with a kind filter, per-column tooltips and a table view,
+  the question bank sync card). Console admins are left out of the student counts (they sign in, so they are learner
+  rows). `CATALOG_SYNC_AT` moved into the deployed compose's shared environment so course-service shows the same
+  time catalog-sync uses. Screenshots with sample data (headless Chrome, wide and phone width) checked by eye.
+  After review: the importer records each failed set's `error_kind` (content / fetch / store / file / bug; a failed
+  re-grade is its own `RegradeError`), so the overview says "N not imported: X refused by the checks, Y failed
+  (fetch, storage, file or a bug)" (runs before that aren't split); an aborted run doesn't claim a published total; a refused mass
+  withdrawal and an overdue sync (no `all` run finished 3 h after the sync time, unless one started since is still going and
+  under 6 h) show as warnings; Escape closes a column's tooltip however it opened; the 14 days are a
+  `submitted_at` range served by a new index (migration `0009`); the sync time comes from `importer.schedule.next_run`;
+  guide editors are left out of the students too; a 403 tells the admin they're off the list. Second review PASS;
+  its should-fixes done (kind tests for fetch/file/bug, a split test through the real importer). Next: F083.
 - **F081 admin console foundation: passing 2026-12-25.** The human asked on 2026-12-25 for a full admin
   panel and API docs at https://admissionaid.salmandev.io, approved the design canvas
   https://claude.ai/artifact/8kVJYkETPMRQJxdkeNUjZu and chose React + Vite + TypeScript; F081-F087 added to
@@ -511,6 +525,12 @@ Earlier (phase D, done):
 - Q-04 (study-room leaderboard timeframes and shape) before F043.
 
 ## Noticed (out of scope for the active feature)
+- 2026-12-25 (F082 review): `app/importer/run.py`: a `CancelledError`/`KeyboardInterrupt` during the re-grade, after
+  `store_set` set the outcome to `imported`, rolls the set back but leaves `outcome` imported and `error` None (it
+  counts in `sets_ok`); an error from `withdraw_sets` that isn't a `DBAPIError` leaves the run's row unfinished (the
+  console then shows it running, and Late after 6 h).
+- 2026-12-25 (F082): migration `0009` builds `ix_attempt_submitted_at` with a plain `CREATE INDEX`, which blocks writes
+  to `attempt` while it builds: fine at today's size; use `CREATE INDEX CONCURRENTLY` for later indexes on big tables.
 - F066 (2026-12-25): NFR-S5 "rate-limit attempt submits per user (P1)" has no feature and is not built (no limiter in
   course-service). Needed before a public release; listed in `docs/release/play_console_checklist.md` §6.
 - Deployed course-service (D-066): the Postgres volume on the VPS has no backups. Needed before real students use it.

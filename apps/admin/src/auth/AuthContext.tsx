@@ -22,13 +22,14 @@ interface AuthValue {
   signOut: () => Promise<void>;
   /** Check the saved session again (after "unavailable"). */
   retry: () => void;
-  /** A route answered 401: the token is no longer good. */
-  expire: () => void;
+  /** A route answered 401 (the token is no longer good) or 403 (no longer an admin): back to sign-in. */
+  expire: (reason?: "expired" | "notAdmin") => void;
 }
 
 const AuthContext = createContext<AuthValue | null>(null);
 
 const EXPIRED = "Your session ended. Sign in again.";
+const NOT_ADMIN = "This account is no longer on the admin list. Ask an admin if you still need access.";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>(() =>
@@ -103,9 +104,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [state]);
 
-  const expire = useCallback(() => {
+  const expire = useCallback((reason: "expired" | "notAdmin" = "expired") => {
     clearToken();
-    setState({ status: "signedOut", notice: EXPIRED });
+    setState({ status: "signedOut", notice: reason === "notAdmin" ? NOT_ADMIN : EXPIRED });
   }, []);
 
   const value = useMemo(
