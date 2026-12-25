@@ -7,7 +7,7 @@ from app.modules.content.models import Question, QuestionSet, QuestionSetRelease
 from app.modules.corrections.models import AttemptCorrection
 from app.modules.courses.models import Course, University
 from app.modules.learners.models import Learner
-from app.modules.universities.models import GuideUniversity
+from app.modules.universities.models import GuideChange, GuideUniversity
 
 __all__ = [
     "Attempt",
@@ -15,6 +15,7 @@ __all__ = [
     "AttemptCorrection",
     "Base",
     "Course",
+    "GuideChange",
     "GuideUniversity",
     "ImportRun",
     "Learner",

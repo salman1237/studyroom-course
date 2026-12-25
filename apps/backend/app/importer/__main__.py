@@ -4,7 +4,7 @@
     uv run python -m app.importer import (--demo | NOTE_CODE ...) [--dry-run | --write-bundles] [--catalog-file PATH]
     uv run python -m app.importer import --all [--dry-run] [--catalog-file PATH]
     uv run python -m app.importer sync [--at HH:MM]    # import --all every day (CATALOG_SYNC_AT, UTC)
-    uv run python -m app.importer guide [--check] [--dir PATH]   # the university admission guide (F074)
+    uv run python -m app.importer guide [--check] [--dir PATH] [--replace-panel-edits]   # the admission guide (F074)
 
 Exit codes: 0 every set imported (or checked), 1 at least one set failed, 2 the run could not start.
 """
@@ -290,7 +290,9 @@ def _guide_command(args: argparse.Namespace, stdout: TextIO, stderr: TextIO) -> 
         try:
             await _check_database(engine)
             async with create_sessionmaker(engine)() as session:
-                await guide_files.load(session, entries, stdout, allow_empty=args.allow_empty)
+                await guide_files.load(
+                    session, entries, stdout, allow_empty=args.allow_empty, replace_panel_edits=args.replace_panel_edits
+                )
         finally:
             await engine.dispose()
 
@@ -345,6 +347,11 @@ def main(
     guide.add_argument("--check", action="store_true", help="only validate the files; write nothing")
     guide.add_argument("--dir", help="another directory of university files")
     guide.add_argument("--allow-empty", action="store_true", help="let a load of no files empty the guide")
+    guide.add_argument(
+        "--replace-panel-edits",
+        action="store_true",
+        help="overwrite universities last saved in the admin panel with the files' versions (F077)",
+    )
     args = parser.parse_args(argv)
     if args.command == "guide":
         return _guide_command(args, stdout, stderr)

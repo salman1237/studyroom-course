@@ -236,4 +236,8 @@ Not question content: facts about universities for the guide (FR-21). One file p
 `uv run python -m app.importer guide` makes `guide_university` hold exactly those universities, in one transaction,
 or nothing if any file is invalid (a load of no files is refused unless `--allow-empty`; explicit nulls are refused:
 leave an unknown fact out). Every section cites its sources with the date checked (Q-36); third-party
-portals are never copied. The admin panel (F077) will edit the same documents.
+portals are never copied. The admin panel (F077, `/admin/guide`) edits the same documents in the database, validated
+the same way; a university saved there is marked (`edited_at`) and the next `guide` load leaves it as the admins left it
+(reported as "kept"), unless `--replace-panel-edits`, which writes the files' version (and drops universities only the
+panel added). To keep a panel edit for good, copy it into the university's file (the panel's history holds the saved
+document).

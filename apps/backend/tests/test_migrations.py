@@ -29,6 +29,7 @@ DATA_MODEL_TABLES = {
     "attempt_correction",
     "import_run",
     "guide_university",
+    "guide_change",
 }
 
 

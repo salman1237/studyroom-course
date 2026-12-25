@@ -23,6 +23,9 @@ from app.modules.courses.api import router as courses_router
 from app.modules.health.api import router as health_router
 from app.modules.privacy.api import router as privacy_router
 from app.modules.progress.api import router as progress_router
+from app.modules.universities.admin_api import install_no_store
+from app.modules.universities.admin_api import page_router as guide_admin_page_router
+from app.modules.universities.admin_api import router as guide_admin_router
 from app.modules.universities.api import router as guide_router
 
 API_PREFIX = "/api/v1"
@@ -69,9 +72,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.sessionmaker = create_sessionmaker(app.state.engine)
     app.state.c365_client = Campus365Client.from_settings(settings)
     app.state.identity_cache = IdentityCache(settings.c365_me_cache_seconds)
+    app.state.guide_admin_uids = settings.guide_admin_uid_set  # F077, Q-32
     app.state.grading_rules = check_storable(load_rules(GRADING_RULES))  # bad rules stop start-up, never grade wrongly
     app.state.readiness_rules = ReadinessRules.from_mapping(json.loads(GRADING_RULES.read_text(encoding="utf-8")))
     install_error_handling(app)
+    install_no_store(app)
     app.include_router(health_router, prefix=API_PREFIX)
     app.include_router(auth_router, prefix=API_PREFIX)
     app.include_router(courses_router, prefix=API_PREFIX)
@@ -80,4 +85,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(corrections_router, prefix=API_PREFIX)
     app.include_router(privacy_router, prefix=API_PREFIX)
     app.include_router(guide_router, prefix=API_PREFIX)
+    app.include_router(guide_admin_router, prefix=API_PREFIX)
+    app.include_router(guide_admin_page_router)
     return app

@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import CheckConstraint, Text
+from sqlalchemy import BigInteger, CheckConstraint, Identity, Index, Text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -31,3 +31,28 @@ class GuideUniversity(Base):
     created_at: Mapped[CreatedAt]
     updated_at: Mapped[UpdatedAt]
     loaded_at: Mapped[datetime | None] = mapped_column(doc="When the importer last wrote this row")
+    edited_by: Mapped[str | None] = mapped_column(Text, doc="Campus365 uid of the last admin-panel save (F077)")
+    edited_at: Mapped[datetime | None] = mapped_column(
+        doc="When an admin last saved it in the panel; null: as loaded from content/universities/"
+    )
+
+
+class GuideChange(Base):
+    """One save from the admin panel (F077, Q-32): who (Campus365 uid), when, and the document after it. Kept forever,
+    so every fact the app shows can be traced to the file load or to the admin who wrote it, and an old version can
+    be read back. No foreign key: the history outlives anything done to the university's row."""
+
+    __tablename__ = "guide_change"
+    __table_args__ = (
+        CheckConstraint("action IN ('create', 'update')", name="action_known"),
+        Index("ix_guide_change_university_at", "university_id", "at"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    university_id: Mapped[str] = mapped_column(Text)
+    action: Mapped[str] = mapped_column(Text)
+    by_uid: Mapped[str] = mapped_column(Text, doc="The admin's Campus365 uid")
+    at: Mapped[CreatedAt]
+    before_hash: Mapped[str | None] = mapped_column(Text, doc="content_hash before the save; null for a create")
+    after_hash: Mapped[str] = mapped_column(Text)
+    doc: Mapped[dict[str, Any]] = mapped_column(JSONB, doc="The whole document after the save")

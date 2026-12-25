@@ -49,6 +49,10 @@ class IdentityCache:
             return None
         return identity
 
+    def evict(self, key: str) -> None:
+        """Forgets a token at sign-out, so it stops working here at once rather than when its entry expires."""
+        self._entries.pop(key, None)
+
     def put(self, key: str, identity: Identity) -> None:
         if self._ttl <= 0:
             return

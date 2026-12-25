@@ -35,6 +35,8 @@ class Settings(BaseSettings):
     # Listed in Technical_Requirements §4; empty for the mobile-only demo. No CORS middleware until a feature needs it.
     cors_origins: str = ""
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+    # The university guide's admins (F077, Q-32): Campus365 user ids, comma-separated. Empty: nobody can edit.
+    guide_admin_uids: str = ""
 
     @field_validator("catalog_sync_at")
     @classmethod
@@ -50,6 +52,10 @@ class Settings(BaseSettings):
                 f"DATABASE_URL must be set when APP_ENV={self.app_env} (the default is for local dev only)"
             )
         return self
+
+    @property
+    def guide_admin_uid_set(self) -> frozenset[str]:
+        return frozenset(uid.strip() for uid in self.guide_admin_uids.split(",") if uid.strip())
 
     @property
     def cors_origin_list(self) -> list[str]:

@@ -52,6 +52,22 @@ def nulls(value: object, where: str = "") -> list[str]:
     return []
 
 
+def parse_document(raw: object) -> tuple[University | None, list[str]]:
+    """[raw] (parsed JSON) as a valid document, or None with one line per problem ("where: what"), never its
+    contents. Used for the content files and the admin panel's saves alike (D-053: validated when written)."""
+    found = nulls(raw)
+    if found:
+        return None, [f"{where}: null (leave the key out when a fact is unknown)" for where in found]
+    try:
+        return University.model_validate(raw), []
+    except ValidationError as exc:
+        problems = []
+        for error in exc.errors():
+            where = ".".join(str(p) for p in error["loc"]) or "(document)"
+            problems.append(f"{where}: {error['msg']}")
+        return None, problems
+
+
 def read_guide(directory: Path) -> list[GuideEntry]:
     """Every university in [directory], sorted by id. Raises [GuideFilesError] listing every problem found."""
     if not directory.is_dir():
@@ -64,16 +80,9 @@ def read_guide(directory: Path) -> list[GuideEntry]:
         except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
             problems.append(f"{path.name}: not readable JSON ({type(exc).__name__})")
             continue
-        found = nulls(raw)
-        if found:
-            problems += [f"{path.name}: {where}: null (leave the key out when a fact is unknown)" for where in found]
-            continue
-        try:
-            university = University.model_validate(raw)
-        except ValidationError as exc:
-            for error in exc.errors():
-                where = ".".join(str(p) for p in error["loc"]) or "(document)"
-                problems.append(f"{path.name}: {where}: {error['msg']}")
+        university, found = parse_document(raw)
+        if university is None:
+            problems += [f"{path.name}: {problem}" for problem in found]
             continue
         if university.id != path.stem:
             problems.append(f"{path.name}: id {university.id!r} differs from the file name")

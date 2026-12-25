@@ -111,7 +111,9 @@ async def _validation_error(_request: Request, exc: RequestValidationError) -> J
 
 async def _unhandled_error(request: Request, exc: Exception) -> JSONResponse:
     log.error("unhandled_error", path=route_template(request), error_type=type(exc).__name__, exc_info=exc)
-    return error_response(500, "internal_error", "Something went wrong on our side.")
+    response = error_response(500, "internal_error", "Something went wrong on our side.")
+    response.headers["Cache-Control"] = "no-store"  # never cached, here or in front of an admin route (F077)
+    return response
 
 
 async def _log_request(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:

@@ -25,8 +25,8 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 ## Next steps
 P1 (gate open 2026-12-24). Passing: F051-F054, F059, F060, F063. Blocked on open questions: F050 (Q-23), F055 (Q-02),
 F056 (Q-08), F057 (Q-09), F058 (Q-03), F061 (Q-07), F062 (Q-31), F064 (Q-05).
-Next (human request 2026-12-25, Admission Aid): F074 guide backend (passing) → F075 data (**blocked on Q-37**, built on branch `f075-guide-data`) → F073 name and logo (**passing**) → F076 app section (**passing**; logo kit
-downloaded to the scratchpad; launcher icon drafted as vector drawables) → F077 admin panel. Defaults: Q-32 to Q-36.
+Next (human request 2026-12-25, Admission Aid): F074 guide backend (passing) → F075 data (**blocked on Q-37**, built on branch `f075-guide-data`) → F073 name and logo (**passing**) → F076 app section (**passing**) → F077 admin panel (**passing**,
+backend, `/admin/guide`). Defaults: Q-32 to Q-36.
 Mobile features: check on the phone. For the human: Q-31 (OPEN), Q-26 to Q-29 and Q-32 to Q-36 (ASSUMED, to confirm).
 Earlier (phase D, done):
 0. Redesign (D-045), approved by the human on 2026-12-24 on the design canvas
@@ -491,6 +491,10 @@ Earlier (phase D, done):
 - Q-04 (study-room leaderboard timeframes and shape) before F043.
 
 ## Noticed (out of scope for the active feature)
+- When F075 (guide data) merges: its schema makes `profile.admission_test` and `short_name` optional, but the admin
+  page's form (admin.js `UNIVERSITY`, a hand-written mirror of document.py) has them required. Make both optional in
+  the form then (`sel(..., true)`, `bi(..., true)`), or 130 of its files can't be saved from the panel. Also for the
+  human: the local check's database `course_admin_check` on the compose Postgres can be dropped (test data only).
 - iOS app icons are still Flutter's default (F073 did Android first): make the AppIcon set from the brand kit's
   1024 px app tile when iOS work starts.
 - Guide data gaps (F075, 2026-12-25): admission facts for CU, JU, KU, CoU, SUST, BUET, KUET, CUET, the GST and
@@ -743,6 +747,35 @@ Earlier (phase D, done):
   `~/.local/bin` (not on PATH) and the docker group is not active (`permission denied` on the socket).
 
 ## Log
+### 2026-12-25 — F077 (the guide's admin panel) passing
+- `/admin/guide` (D-057): sign in with a Campus365 account on the `GUIDE_ADMIN_UIDS` list, the universities with
+  search and "last change", "Add university", an editor for every section (EN and BN side by side, units with dates,
+  fees, seats, circular; links, helplines, halls, departments, rankings, routes, living costs, sources; optional
+  sections ticked in or out), the problems listed when a save is refused, a conflict message with the edits as JSON,
+  each university's changes and the recent changes (who and when). Routes under `/api/v1/admin/guide`.
+- Migration `0006`: `guide_change` and `guide_university.edited_by`/`edited_at`. The file importer keeps panel edits
+  unless `--replace-panel-edits`. `GUIDE_ADMIN_UIDS` in `.env.example` and Technical_Requirements §4.
+- Tests: 41 in tests/modules/universities/test_admin.py (the page and its headers, sign-in for admins, others, wrong
+  passwords and Campus365 down, who may call each route, list and read, add, edit, stale version, add over an
+  existing one, unchanged saves, 7 kinds of invalid documents, history, the importer keeping and replacing edits, no
+  email, password, token or uid in the logs). All 1036 backend tests pass (after review round 1); contract regenerated (only additions).
+- Checked in headless Chrome against a local course-service and a stand-in Campus365 (test values only): the sign-in
+  form, the list, the editor, a save (the public page showed the new seats), a refused save (window reversed: the
+  problem listed), the history. Two layout fixes from it (a stray "null", the section checkboxes). The sign-in itself
+  wasn't driven there: the repo's hook blocks any sign-in from the shell, so the page was opened with a test token in
+  its session storage; the sign-in route is covered by the API tests. The local check's database
+  `course_admin_check` was left on the compose Postgres (the hook blocks dropping it); it holds only test fixtures.
+- Reviewer FAIL: the service ran its own queries (Rule D1). Fixed: they are in `repo.py` (`get_for_update`,
+  `insert_university`, `update_university`, `add_change`, `list_changes`), the admin check in `deps.py`. Should-fix
+  done: required choices start empty; unreadable numbers and dates refuse the save; logout when `me` fails after
+  login; sign-out evicts the cached identity; 500s are no-store; `[hidden]` hides the signed-in bar; Q-38 (no
+  throttle, ASSUMED); the admin uid kept after `DELETE /me` recorded (D-057, Data_Model). Tests: 51 (the create race,
+  the row lock, the database down on save, an integrity error, no-store on 401/403/404/409/422/503/500, replace with
+  the files' own document, the exact CSP, the page's form run in node over the fixtures: no document changed, unknown
+  keys kept, nothing chosen for a new university); the reviewer's 7 surviving mutations now caught (2 re-checked).
+- Re-review PASS (29 of 30 mutations caught). Should-fix done: the unreadable-field check is its own function,
+  skips fields in an unticked section, and is tested in node (2 mutations caught). When F075 merges, add its
+  documents to the form round-trip test.
 ### 2026-12-25 — F076 (Universities section in the app) passing
 - A fifth tab "Universities" (Q-33): the admission routine (application openings, last days and exam dates from today
   on, by date, grouped by month, with days to go) and every university with search (EN/BN name, short name, code) and

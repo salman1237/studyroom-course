@@ -1,6 +1,7 @@
 from datetime import datetime
+from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, SecretStr
 
 from app.modules.universities.document import AdmissionTest, Category, Division, Ownership, Text, University
 
@@ -29,3 +30,61 @@ class UniversityPage(BaseModel):
     page: int
     per_page: int
     total: int
+
+
+# --- the admin panel (F077) ----------------------------------------------------------------------------------------
+
+
+class AdminSignIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    email: str = Field(min_length=3, max_length=254)
+    password: SecretStr = Field(min_length=1, max_length=200)
+
+
+class AdminSession(BaseModel):
+    token: str = Field(description="The Campus365 access token: send it as `Authorization: Bearer` to the admin routes")
+    uid: str
+    username: str | None
+
+
+class AdminUniversityRow(BaseModel):
+    id: str
+    name: Text
+    ownership: Ownership
+    version: str = Field(description="The document's content hash: send it back when saving")
+    updated_at: datetime
+    edited_by: str | None = Field(description="Campus365 uid of the last panel save; null: as loaded from the files")
+    edited_at: datetime | None
+
+
+class AdminDocument(BaseModel):
+    doc: dict[str, Any] = Field(description="The stored document (app/modules/universities/document.py)")
+    version: str
+    edited_by: str | None
+    edited_at: datetime | None
+
+
+class AdminSave(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    doc: dict[str, Any] = Field(description="The whole document, validated like a content file")
+    version: str | None = Field(
+        description="The version this edit started from (from GET); null to add a new university"
+    )
+
+
+class AdminSaved(BaseModel):
+    version: str
+    changed: bool = Field(description="False when the document was already exactly this; nothing was recorded")
+
+
+class AdminChange(BaseModel):
+    id: int
+    university_id: str
+    action: Literal["create", "update"]
+    by_uid: str
+    by_username: str | None
+    at: datetime
+    before_hash: str | None
+    after_hash: str

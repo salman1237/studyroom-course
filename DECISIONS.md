@@ -1094,3 +1094,32 @@ through the app's own channel (F076, FR-21, Q-33, Q-35, Q-36).**
     isn't the guide says "can't load it right now" instead. The guide's `district` is English only, so the Bangla
     page shows the division alone (a data limitation until the guide has a Bangla district).
 
+
+**D-057 (2026-12-25) The guide's admin panel: Campus365 admins on an allowlist edit whole documents, validated like
+the files, with every save recorded (F077, Q-32).**
+  - Who: the Campus365 uids in `GUIDE_ADMIN_UIDS` (outside git; empty means nobody). Campus365 owns identity: the
+    panel's sign-in passes the email and password to Campus365's login once (never stored or logged) and hands the
+    Campus365 token back to the page, which keeps it in `sessionStorage` (gone when the tab closes) and sends it as a
+    bearer token; every admin route checks it through `/auth/me`, like the app's routes, then the allowlist. A valid
+    account that isn't on the list is signed out again and refused (403 `not_guide_admin`).
+  - The page is served by course-service at `/admin/guide`: three static files (HTML, CSS, plain JavaScript, no build
+    step and no third-party code) under a strict Content-Security-Policy (`default-src 'none'`, scripts and calls from
+    the same origin only, no framing); every text from the server is put on the page as text, never HTML. English only:
+    it is a staff tool; every fact a student reads is still entered in English and Bangla.
+  - What a save is: the whole document, checked by the same `parse_document` as the content files (schema, sources,
+    no nulls, dates), so the app can never get a document the files could not hold. Each save names the version it
+    started from (the content hash): a save from an old version is refused (409 `edit_conflict`), never merged; the
+    page then shows the admin's edits as JSON to copy, and reloads. A save that changes nothing records nothing.
+  - Record: `guide_change` (migration `0006`) keeps every save (who, when, the hashes before and after, the whole
+    document after), never updated or deleted; `guide_university.edited_by`/`edited_at` mark the last panel save.
+  - Files and panel together: `python -m app.importer guide` leaves a university last saved in the panel as it is
+    (reported as "kept"), so a content-file load never silently undoes an admin's edit; `--replace-panel-edits` makes
+    the files win again (and drops universities only the panel added). The app sees a save on its next refresh: the
+    `/guide` ETag comes from the content hashes.
+  - No delete: universities are added and edited, not removed, from the panel (a removal goes through the files).
+  - Review round 1: the panel's queries live in the repo (row lock `FOR UPDATE`, insert, change record, history),
+    the admin check in `deps.py`; a required choice starts empty ("choose"), so a new university or section never
+    gets a value nobody picked; a number or date the browser can't read refuses the save instead of dropping the fact;
+    a Campus365 session is logged out again when `me` fails after login; sign-out evicts the token from the identity
+    cache at once; every 500 is `no-store` too. No sign-in throttle of our own (Q-38). A guide admin's uid stays in
+    the history after `DELETE /me` (F060): the audit trail of a public document, recorded in Data_Model.
