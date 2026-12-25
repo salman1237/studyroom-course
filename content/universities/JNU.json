@@ -1,0 +1,165 @@
+{
+  "id": "JNU",
+  "name": {
+    "en": "Jagannath University",
+    "bn": "জগন্নাথ বিশ্ববিদ্যালয়"
+  },
+  "short_name": {
+    "en": "JnU",
+    "bn": "JnU"
+  },
+  "profile": {
+    "ownership": "public",
+    "category": "general",
+    "admission_test": "own",
+    "established": 2005,
+    "website": "http://jnu.ac.bd",
+    "wikipedia": "https://en.wikipedia.org/wiki/Jagannath_University",
+    "sources": [
+      "wikipedia",
+      "uni-list",
+      "admission-tests"
+    ]
+  },
+  "location": {
+    "division": "Dhaka",
+    "district": "Dhaka",
+    "address": {
+      "en": "Sadarghat, Dhaka",
+      "bn": "ঢাকা"
+    },
+    "lat": 23.71028,
+    "lng": 90.41111,
+    "sources": [
+      "wikipedia"
+    ]
+  },
+  "units": [
+    {
+      "id": "A",
+      "name": {
+        "en": "Unit A",
+        "bn": "ইউনিট A"
+      },
+      "session": "2026-27",
+      "exam_date": "2027-01-01",
+      "exam_note": {
+        "en": "10:00 AM",
+        "bn": "সকাল ১০টা"
+      },
+      "eligibility": {
+        "en": "Science only: at least GPA 3.00 in SSC and in HSC, 7.00 in total",
+        "bn": "শুধু বিজ্ঞান: এসএসসি ও এইচএসসিতে ন্যূনতম জিপিএ ৩.০০ করে, মোট ৭.০০"
+      },
+      "sources": [
+        "jnu-portal"
+      ]
+    },
+    {
+      "id": "B",
+      "name": {
+        "en": "Unit B",
+        "bn": "ইউনিট B"
+      },
+      "session": "2026-27",
+      "exam_date": "2027-01-15",
+      "exam_note": {
+        "en": "10:00 AM",
+        "bn": "সকাল ১০টা"
+      },
+      "eligibility": {
+        "en": "Science, Humanities or Business Studies: at least GPA 3.00 in SSC and in HSC, 6.00 in total",
+        "bn": "বিজ্ঞান, মানবিক বা ব্যবসায় শিক্ষা: এসএসসি ও এইচএসসিতে ন্যূনতম জিপিএ ৩.০০ করে, মোট ৬.০০"
+      },
+      "sources": [
+        "jnu-portal"
+      ]
+    },
+    {
+      "id": "C",
+      "name": {
+        "en": "Unit C",
+        "bn": "ইউনিট C"
+      },
+      "session": "2026-27",
+      "exam_date": "2027-01-22",
+      "exam_note": {
+        "en": "10:00 AM",
+        "bn": "সকাল ১০টা"
+      },
+      "eligibility": {
+        "en": "Science, Humanities or Business Studies: at least GPA 3.00 in SSC and in HSC, 6.50 in total",
+        "bn": "বিজ্ঞান, মানবিক বা ব্যবসায় শিক্ষা: এসএসসি ও এইচএসসিতে ন্যূনতম জিপিএ ৩.০০ করে, মোট ৬.৫০"
+      },
+      "sources": [
+        "jnu-portal"
+      ]
+    },
+    {
+      "id": "D",
+      "name": {
+        "en": "Unit D",
+        "bn": "ইউনিট D"
+      },
+      "session": "2026-27",
+      "exam_date": "2027-01-23",
+      "exam_note": {
+        "en": "10:00 AM",
+        "bn": "সকাল ১০টা"
+      },
+      "eligibility": {
+        "en": "Science, Humanities or Business Studies: at least GPA 3.00 in SSC and in HSC, 6.00 in total",
+        "bn": "বিজ্ঞান, মানবিক বা ব্যবসায় শিক্ষা: এসএসসি ও এইচএসসিতে ন্যূনতম জিপিএ ৩.০০ করে, মোট ৬.০০"
+      },
+      "sources": [
+        "jnu-portal"
+      ]
+    },
+    {
+      "id": "E",
+      "name": {
+        "en": "Unit E",
+        "bn": "ইউনিট E"
+      },
+      "session": "2026-27",
+      "exam_date": "2027-01-08",
+      "exam_note": {
+        "en": "10:00 AM",
+        "bn": "সকাল ১০টা"
+      },
+      "eligibility": {
+        "en": "Science, Humanities or Business Studies: at least GPA 2.75 in SSC and in HSC, 5.50 in total",
+        "bn": "বিজ্ঞান, মানবিক বা ব্যবসায় শিক্ষা: এসএসসি ও এইচএসসিতে ন্যূনতম জিপিএ ২.৭৫ করে, মোট ৫.৫০"
+      },
+      "sources": [
+        "jnu-portal"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "wikipedia",
+      "title": "Jagannath University - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Jagannath_University",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "admission-tests",
+      "title": "List of admission tests to colleges and universities - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_admission_tests_to_colleges_and_universities",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "jnu-portal",
+      "title": "Jagannath University undergraduate admission test 2026-27",
+      "url": "https://admission.jnu.ac.bd/",
+      "checked": "2026-12-25"
+    }
+  ]
+}

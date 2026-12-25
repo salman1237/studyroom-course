@@ -1,0 +1,25 @@
+{
+  "id": "P-CUB2",
+  "name": {
+    "en": "Canadian University of Bangladesh",
+    "bn": "Canadian University of Bangladesh"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "general",
+    "established": 2015,
+    "website": "http://cub.edu.bd/",
+    "wikipedia": "https://en.wikipedia.org/wiki/Canadian_University_of_Bangladesh",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

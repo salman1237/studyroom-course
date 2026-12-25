@@ -123,11 +123,11 @@ const list = (label, item, itemLabel) => ({ kind: "list", label, item, itemLabel
 const UNIVERSITY = obj("University", {
   id: str("Code (capital letters, e.g. DU)", { code: true }),
   name: bi("Name"),
-  short_name: bi("Short name"),
+  short_name: bi("Short name", true),
   profile: obj("Profile", {
     ownership: sel("Public or private", OWNERSHIP),
     category: sel("Type", CATEGORY),
-    admission_test: sel("Admission test", ADMISSION_TEST),
+    admission_test: sel("Admission test", ADMISSION_TEST, true),
     established: int("Established (year)"),
     website: url("Website"),
     wikipedia: url("Wikipedia"),
@@ -294,7 +294,7 @@ function unreadableFields(ctx) {
 function isWide(field) { return field.kind === "bi" || field.kind === "refs"; }
 
 const BLANK = {
-  id: "", name: { en: "", bn: "" }, short_name: { en: "", bn: "" },
+  id: "", name: { en: "", bn: "" },
   profile: { sources: [] },
   units: [], rankings: [], transport: [], sources: [],
 };

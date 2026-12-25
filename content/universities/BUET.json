@@ -1,0 +1,91 @@
+{
+  "id": "BUET",
+  "name": {
+    "en": "Bangladesh University of Engineering and Technology",
+    "bn": "বাংলাদেশ প্রকৌশল বিশ্ববিদ্যালয়"
+  },
+  "short_name": {
+    "en": "BUET",
+    "bn": "BUET"
+  },
+  "profile": {
+    "ownership": "public",
+    "category": "engineering",
+    "admission_test": "own",
+    "established": 1962,
+    "website": "https://www.buet.ac.bd",
+    "wikipedia": "https://en.wikipedia.org/wiki/Bangladesh_University_of_Engineering_and_Technology",
+    "sources": [
+      "wikipedia",
+      "uni-list",
+      "admission-tests"
+    ]
+  },
+  "location": {
+    "division": "Dhaka",
+    "district": "Dhaka",
+    "address": {
+      "en": "Palashi, Dhaka",
+      "bn": "ঢাকা"
+    },
+    "lat": 23.72667,
+    "lng": 90.3925,
+    "sources": [
+      "wikipedia"
+    ]
+  },
+  "rankings": [
+    {
+      "name": "QS World University Rankings",
+      "year": 2027,
+      "rank": "711-720",
+      "sources": [
+        "wikipedia"
+      ]
+    },
+    {
+      "name": "THE World University Rankings",
+      "year": 2026,
+      "rank": "1001-1200",
+      "sources": [
+        "wikipedia"
+      ]
+    },
+    {
+      "name": "QS Asia University Rankings",
+      "year": 2026,
+      "rank": "165",
+      "sources": [
+        "wikipedia"
+      ]
+    },
+    {
+      "name": "THE Asia University Rankings",
+      "year": 2025,
+      "rank": "301-350",
+      "sources": [
+        "wikipedia"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "wikipedia",
+      "title": "Bangladesh University of Engineering and Technology - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Bangladesh_University_of_Engineering_and_Technology",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "admission-tests",
+      "title": "List of admission tests to colleges and universities - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_admission_tests_to_colleges_and_universities",
+      "checked": "2026-12-25"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "P-SMUCT",
+  "name": {
+    "en": "Shanto-Mariam University of Creative Technology",
+    "bn": "Shanto-Mariam University of Creative Technology"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "specialized",
+    "established": 2003,
+    "website": "http://smuct.edu.bd/",
+    "wikipedia": "https://en.wikipedia.org/wiki/Shanto-Mariam_University_of_Creative_Technology",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

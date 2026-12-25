@@ -1,0 +1,25 @@
+{
+  "id": "P-MIU",
+  "name": {
+    "en": "Manarat International University",
+    "bn": "Manarat International University"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "general",
+    "established": 2001,
+    "website": "http://www.manarat.ac.bd/",
+    "wikipedia": "https://en.wikipedia.org/wiki/Manarat_International_University",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

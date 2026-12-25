@@ -1,0 +1,25 @@
+{
+  "id": "P-BAUSTK",
+  "name": {
+    "en": "Bangladesh Army University of Science & Technology, Khulna",
+    "bn": "Bangladesh Army University of Science & Technology, Khulna"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "science_technology",
+    "established": 2021,
+    "website": "https://baustkhulna.ac.bd/",
+    "wikipedia": "https://en.wikipedia.org/wiki/Bangladesh_Army_University_of_Science_%26_Technology,_Khulna",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

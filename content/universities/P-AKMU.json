@@ -1,0 +1,24 @@
+{
+  "id": "P-AKMU",
+  "name": {
+    "en": "Anwer Khan Modern University",
+    "bn": "Anwer Khan Modern University"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "general",
+    "established": 2016,
+    "website": "https://akmu.edu.bd",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

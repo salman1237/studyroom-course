@@ -1,0 +1,94 @@
+{
+  "id": "HSTU",
+  "name": {
+    "en": "Hajee Mohammad Danesh Science and Technology University",
+    "bn": "হাজী মোহাম্মদ দানেশ বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়"
+  },
+  "short_name": {
+    "en": "HSTU",
+    "bn": "HSTU"
+  },
+  "profile": {
+    "ownership": "public",
+    "category": "science_technology",
+    "admission_test": "own",
+    "established": 1999,
+    "website": "http://hstu.ac.bd",
+    "wikipedia": "https://en.wikipedia.org/wiki/Hajee_Mohammad_Danesh_Science_%26_Technology_University",
+    "helplines": [
+      {
+        "label": {
+          "en": "Admission help line (10 AM to 6 PM)",
+          "bn": "ভর্তি হেল্পলাইন (সকাল ১০টা থেকে সন্ধ্যা ৬টা)"
+        },
+        "phone": "+8801729266246"
+      },
+      {
+        "label": {
+          "en": "Admission help line (10 AM to 6 PM)",
+          "bn": "ভর্তি হেল্পলাইন (সকাল ১০টা থেকে সন্ধ্যা ৬টা)"
+        },
+        "phone": "+8801822026222"
+      },
+      {
+        "label": {
+          "en": "Admission help line (10 AM to 6 PM)",
+          "bn": "ভর্তি হেল্পলাইন (সকাল ১০টা থেকে সন্ধ্যা ৬টা)"
+        },
+        "phone": "+8801515256810"
+      },
+      {
+        "label": {
+          "en": "Admission email",
+          "bn": "ভর্তি ই-মেইল"
+        },
+        "email": "admission@hstu.ac.bd"
+      }
+    ],
+    "sources": [
+      "wikipedia",
+      "uni-list",
+      "admission-tests",
+      "hstu-portal"
+    ]
+  },
+  "location": {
+    "division": "Rangpur",
+    "district": "Dinajpur",
+    "address": {
+      "en": "Dinajpur",
+      "bn": "দিনাজপুর"
+    },
+    "lat": 25.69806,
+    "lng": 88.655,
+    "sources": [
+      "wikipedia"
+    ]
+  },
+  "sources": [
+    {
+      "id": "wikipedia",
+      "title": "Hajee Mohammad Danesh Science and Technology University - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Hajee_Mohammad_Danesh_Science_%26_Technology_University",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "admission-tests",
+      "title": "List of admission tests to colleges and universities - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_admission_tests_to_colleges_and_universities",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "hstu-portal",
+      "title": "HSTU admission portal",
+      "url": "https://admission.hstu.ac.bd/",
+      "checked": "2026-12-25"
+    }
+  ]
+}

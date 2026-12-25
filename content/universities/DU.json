@@ -1,0 +1,238 @@
+{
+  "id": "DU",
+  "name": {
+    "en": "University of Dhaka",
+    "bn": "ঢাকা বিশ্ববিদ্যালয়"
+  },
+  "short_name": {
+    "en": "DU",
+    "bn": "DU"
+  },
+  "profile": {
+    "ownership": "public",
+    "category": "general",
+    "admission_test": "own",
+    "established": 1921,
+    "website": "https://www.du.ac.bd/",
+    "wikipedia": "https://en.wikipedia.org/wiki/University_of_Dhaka",
+    "helplines": [
+      {
+        "label": {
+          "en": "Admission helpline",
+          "bn": "ভর্তি হেল্পলাইন"
+        },
+        "phone": "09666361991"
+      },
+      {
+        "label": {
+          "en": "Admission helpline",
+          "bn": "ভর্তি হেল্পলাইন"
+        },
+        "phone": "09666361070"
+      },
+      {
+        "label": {
+          "en": "Admission helpline email",
+          "bn": "ভর্তি হেল্পলাইন ই-মেইল"
+        },
+        "email": "helpline@eis.du.ac.bd"
+      }
+    ],
+    "sources": [
+      "wikipedia",
+      "uni-list",
+      "admission-tests",
+      "du-portal"
+    ]
+  },
+  "location": {
+    "division": "Dhaka",
+    "district": "Dhaka",
+    "address": {
+      "en": "Shahbag, Dhaka",
+      "bn": "ঢাকা"
+    },
+    "lat": 23.73306,
+    "lng": 90.39111,
+    "sources": [
+      "wikipedia"
+    ]
+  },
+  "units": [
+    {
+      "id": "A",
+      "name": {
+        "en": "Science Unit",
+        "bn": "বিজ্ঞান ইউনিট"
+      },
+      "session": "2026-27",
+      "application_opens": "2026-11-11",
+      "application_closes": "2026-11-28",
+      "sources": [
+        "du-portal"
+      ],
+      "exam_date": "2026-12-12",
+      "exam_note": {
+        "en": "11:00 AM to 12:30 PM",
+        "bn": "সকাল ১১টা থেকে দুপুর ১২টা ৩০ মিনিট"
+      }
+    },
+    {
+      "id": "B",
+      "name": {
+        "en": "Arts, Law and Social Science Unit",
+        "bn": "কলা, আইন ও সামাজিক বিজ্ঞান ইউনিট"
+      },
+      "session": "2026-27",
+      "application_opens": "2026-11-11",
+      "application_closes": "2026-11-28",
+      "sources": [
+        "du-portal"
+      ],
+      "exam_date": "2026-12-19",
+      "exam_note": {
+        "en": "11:00 AM to 12:30 PM",
+        "bn": "সকাল ১১টা থেকে দুপুর ১২টা ৩০ মিনিট"
+      }
+    },
+    {
+      "id": "C",
+      "name": {
+        "en": "Business Studies Unit",
+        "bn": "ব্যবসায় শিক্ষা ইউনিট"
+      },
+      "session": "2026-27",
+      "application_opens": "2026-11-11",
+      "application_closes": "2026-11-28",
+      "sources": [
+        "du-portal"
+      ],
+      "exam_date": "2026-12-26",
+      "exam_note": {
+        "en": "11:00 AM to 12:30 PM",
+        "bn": "সকাল ১১টা থেকে দুপুর ১২টা ৩০ মিনিট"
+      }
+    },
+    {
+      "id": "FINE-ARTS",
+      "name": {
+        "en": "Fine Arts Unit",
+        "bn": "চারুকলা ইউনিট"
+      },
+      "session": "2026-27",
+      "application_opens": "2026-11-11",
+      "application_closes": "2026-11-28",
+      "sources": [
+        "du-portal"
+      ],
+      "exam_date": "2026-12-22",
+      "exam_note": {
+        "en": "11:00 AM to 12:30 PM",
+        "bn": "সকাল ১১টা থেকে দুপুর ১২টা ৩০ মিনিট"
+      }
+    },
+    {
+      "id": "IBA",
+      "name": {
+        "en": "IBA Unit",
+        "bn": "আইবিএ ইউনিট"
+      },
+      "session": "2026-27",
+      "application_opens": "2026-11-11",
+      "application_closes": "2026-11-28",
+      "sources": [
+        "du-portal"
+      ],
+      "exam_date": "2026-12-05",
+      "exam_note": {
+        "en": "10:00 AM to 12:00 noon",
+        "bn": "সকাল ১০টা থেকে দুপুর ১২টা"
+      }
+    },
+    {
+      "id": "SPORTS",
+      "name": {
+        "en": "Sports Unit",
+        "bn": "খেলোয়াড় ইউনিট"
+      },
+      "session": "2026-27",
+      "application_opens": "2026-12-15",
+      "application_closes": "2026-12-30",
+      "eligibility": {
+        "en": "For national-level athletes.",
+        "bn": "জাতীয় পর্যায়ের খেলোয়াড়দের জন্য।"
+      },
+      "sources": [
+        "du-portal"
+      ]
+    }
+  ],
+  "halls": {
+    "count": 20,
+    "note": {
+      "en": "20 residential halls and 3 hostels",
+      "bn": "২০টি আবাসিক হল ও ৩টি হোস্টেল"
+    },
+    "sources": [
+      "du-site"
+    ]
+  },
+  "rankings": [
+    {
+      "name": "QS World University Rankings",
+      "year": 2027,
+      "rank": "=600",
+      "sources": [
+        "wikipedia"
+      ]
+    },
+    {
+      "name": "THE World University Rankings",
+      "year": 2026,
+      "rank": "801-1000",
+      "sources": [
+        "wikipedia"
+      ]
+    },
+    {
+      "name": "QS Asia University Rankings",
+      "year": 2026,
+      "rank": "132",
+      "sources": [
+        "wikipedia"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "wikipedia",
+      "title": "University of Dhaka - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/University_of_Dhaka",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "admission-tests",
+      "title": "List of admission tests to colleges and universities - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_admission_tests_to_colleges_and_universities",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "du-portal",
+      "title": "University of Dhaka admission portal, 2026-27",
+      "url": "https://admission.eis.du.ac.bd/",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "du-site",
+      "title": "University of Dhaka website",
+      "url": "https://www.du.ac.bd/",
+      "checked": "2026-12-25"
+    }
+  ]
+}

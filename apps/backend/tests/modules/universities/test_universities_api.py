@@ -142,6 +142,20 @@ async def test_the_list_filters_and_pages(http: httpx.AsyncClient, loaded: None)
     assert second["total"] == 2 and [u["id"] for u in second["items"]] == ["TU"]
 
 
+async def test_a_university_without_short_name_or_test_is_listed(
+    http: httpx.AsyncClient, db_session: AsyncSession
+) -> None:
+    d = fixture_doc("QZ")
+    del d["short_name"], d["profile"]["admission_test"]
+    await load(db_session, [entry(University.model_validate(d))], io.StringIO())
+    [item] = (await http.get("/api/v1/universities")).json()["items"]
+    assert item["short_name"] is None and item["admission_test"] is None
+    found = (await http.get("/api/v1/universities?q=example")).json()["items"]
+    assert [u["id"] for u in found] == ["QZ"], "search still works without a short name"
+    detail = (await http.get("/api/v1/universities/QZ")).json()
+    assert "short_name" not in detail and "admission_test" not in detail["profile"]
+
+
 async def test_unknown_filters_and_bad_paging_are_422(http: httpx.AsyncClient) -> None:
     for query in ("ownership=semi", "category=arts", "division=Dhakaa", "per_page=101", "page=0", "q="):
         r = await http.get(f"/api/v1/universities?{query}")

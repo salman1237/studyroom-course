@@ -1298,8 +1298,15 @@
       "depends_on": [
         "F074"
       ],
-      "state": "not_started",
-      "started_at": "2026-12-25T02:16:59"
+      "state": "passing",
+      "started_at": "2026-12-25T06:33:20",
+      "evidence": {
+        "verified_at": "2026-12-25T06:51:27",
+        "command": "python scripts/check_universities.py",
+        "commit": "b752b5b",
+        "dirty": true,
+        "full_check": true
+      }
     },
     {
       "id": "F076",

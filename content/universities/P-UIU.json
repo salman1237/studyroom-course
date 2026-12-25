@@ -1,0 +1,25 @@
+{
+  "id": "P-UIU",
+  "name": {
+    "en": "United International University",
+    "bn": "United International University"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "general",
+    "established": 2003,
+    "website": "https://uiu.ac.bd/",
+    "wikipedia": "https://en.wikipedia.org/wiki/United_International_University",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

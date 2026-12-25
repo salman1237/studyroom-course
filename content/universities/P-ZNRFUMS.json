@@ -1,0 +1,24 @@
+{
+  "id": "P-ZNRFUMS",
+  "name": {
+    "en": "ZNRF University of Management Sciences",
+    "bn": "ZNRF University of Management Sciences"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "general",
+    "established": 2018,
+    "website": "http://www.zums.edu.bd",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

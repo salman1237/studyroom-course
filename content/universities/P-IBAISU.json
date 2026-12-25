@@ -1,0 +1,25 @@
+{
+  "id": "P-IBAISU",
+  "name": {
+    "en": "IBAIS University",
+    "bn": "IBAIS University"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "general",
+    "established": 2002,
+    "website": "http://www.ibaisuniv.edu.bd/",
+    "wikipedia": "https://en.wikipedia.org/wiki/IBAIS_University",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

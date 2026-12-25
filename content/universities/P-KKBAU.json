@@ -1,0 +1,25 @@
+{
+  "id": "P-KKBAU",
+  "name": {
+    "en": "Khulna Khan Bahadur Ahsanullah University",
+    "bn": "Khulna Khan Bahadur Ahsanullah University"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "general",
+    "established": 2018,
+    "website": "https://www.kkbau.ac.bd/",
+    "wikipedia": "https://en.wikipedia.org/wiki/Khulna_Khan_Bahadur_Ahsanullah_University",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

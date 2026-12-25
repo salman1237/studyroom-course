@@ -1,0 +1,119 @@
+{
+  "id": "RU",
+  "name": {
+    "en": "University of Rajshahi",
+    "bn": "রাজশাহী বিশ্ববিদ্যালয়"
+  },
+  "short_name": {
+    "en": "RU",
+    "bn": "RU"
+  },
+  "profile": {
+    "ownership": "public",
+    "category": "general",
+    "admission_test": "own",
+    "established": 1953,
+    "website": "https://www.ru.ac.bd/",
+    "wikipedia": "https://en.wikipedia.org/wiki/University_of_Rajshahi",
+    "sources": [
+      "wikipedia",
+      "uni-list",
+      "admission-tests"
+    ]
+  },
+  "location": {
+    "division": "Rajshahi",
+    "district": "Rajshahi",
+    "address": {
+      "en": "Motihar, Rajshahi",
+      "bn": "রাজশাহী"
+    },
+    "lat": 24.37,
+    "lng": 88.63694,
+    "sources": [
+      "wikipedia"
+    ]
+  },
+  "units": [
+    {
+      "id": "A",
+      "name": {
+        "en": "Unit A",
+        "bn": "ইউনিট A"
+      },
+      "session": "2026-27",
+      "application_opens": "2026-11-15",
+      "application_closes": "2026-11-30",
+      "eligibility": {
+        "en": "Science: at least GPA 3.50 in both SSC and HSC (with 4th subject), 7.50 in total. Humanities and Business Studies: at least 3.00 in both, 6.50 in total. The rule for your HSC group applies whichever unit you apply to.",
+        "bn": "বিজ্ঞান: এসএসসি ও এইচএসসি উভয় পরীক্ষায় (৪র্থ বিষয়সহ) ন্যূনতম জিপিএ ৩.৫০, মোট ৭.৫০। মানবিক ও বাণিজ্য: উভয় পরীক্ষায় ন্যূনতম ৩.০০, মোট ৬.৫০। যে ইউনিটেই আবেদন করুন, এইচএসসির শাখার যোগ্যতা প্রযোজ্য।"
+      },
+      "sources": [
+        "ru-portal"
+      ],
+      "exam_date": "2027-02-20"
+    },
+    {
+      "id": "B",
+      "name": {
+        "en": "Unit B",
+        "bn": "ইউনিট B"
+      },
+      "session": "2026-27",
+      "application_opens": "2026-11-15",
+      "application_closes": "2026-11-30",
+      "eligibility": {
+        "en": "Science: at least GPA 3.50 in both SSC and HSC (with 4th subject), 7.50 in total. Humanities and Business Studies: at least 3.00 in both, 6.50 in total. The rule for your HSC group applies whichever unit you apply to.",
+        "bn": "বিজ্ঞান: এসএসসি ও এইচএসসি উভয় পরীক্ষায় (৪র্থ বিষয়সহ) ন্যূনতম জিপিএ ৩.৫০, মোট ৭.৫০। মানবিক ও বাণিজ্য: উভয় পরীক্ষায় ন্যূনতম ৩.০০, মোট ৬.৫০। যে ইউনিটেই আবেদন করুন, এইচএসসির শাখার যোগ্যতা প্রযোজ্য।"
+      },
+      "sources": [
+        "ru-portal"
+      ],
+      "exam_date": "2027-02-12"
+    },
+    {
+      "id": "C",
+      "name": {
+        "en": "Unit C",
+        "bn": "ইউনিট C"
+      },
+      "session": "2026-27",
+      "application_opens": "2026-11-15",
+      "application_closes": "2026-11-30",
+      "eligibility": {
+        "en": "Science: at least GPA 3.50 in both SSC and HSC (with 4th subject), 7.50 in total. Humanities and Business Studies: at least 3.00 in both, 6.50 in total. The rule for your HSC group applies whichever unit you apply to.",
+        "bn": "বিজ্ঞান: এসএসসি ও এইচএসসি উভয় পরীক্ষায় (৪র্থ বিষয়সহ) ন্যূনতম জিপিএ ৩.৫০, মোট ৭.৫০। মানবিক ও বাণিজ্য: উভয় পরীক্ষায় ন্যূনতম ৩.০০, মোট ৬.৫০। যে ইউনিটেই আবেদন করুন, এইচএসসির শাখার যোগ্যতা প্রযোজ্য।"
+      },
+      "sources": [
+        "ru-portal"
+      ],
+      "exam_date": "2027-02-13"
+    }
+  ],
+  "sources": [
+    {
+      "id": "wikipedia",
+      "title": "University of Rajshahi - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/University_of_Rajshahi",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "admission-tests",
+      "title": "List of admission tests to colleges and universities - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_admission_tests_to_colleges_and_universities",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "ru-portal",
+      "title": "University of Rajshahi undergraduate admission 2026-2027",
+      "url": "https://admission.ru.ac.bd/",
+      "checked": "2026-12-25"
+    }
+  ]
+}

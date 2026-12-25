@@ -1,0 +1,55 @@
+{
+  "id": "BMARU",
+  "name": {
+    "en": "Bangladesh Maritime University",
+    "bn": "বাংলাদেশ মেরিটাইম বিশ্ববিদ্যালয়"
+  },
+  "short_name": {
+    "en": "BMU",
+    "bn": "BMU"
+  },
+  "profile": {
+    "ownership": "public",
+    "category": "specialized",
+    "established": 2013,
+    "website": "http://bmu.edu.bd",
+    "wikipedia": "https://en.wikipedia.org/wiki/Bangladesh_Maritime_University",
+    "sources": [
+      "wikipedia",
+      "uni-list"
+    ]
+  },
+  "location": {
+    "division": "Dhaka",
+    "district": "Dhaka",
+    "address": {
+      "en": "Pallabi, Mirpur, Dhaka (temporary campus)",
+      "bn": "ঢাকা (অস্থায়ী ক্যাম্পাস)"
+    },
+    "lat": 23.82722,
+    "lng": 90.36389,
+    "sources": [
+      "wikipedia"
+    ]
+  },
+  "halls": {
+    "count": 3,
+    "sources": [
+      "wikipedia"
+    ]
+  },
+  "sources": [
+    {
+      "id": "wikipedia",
+      "title": "Bangladesh Maritime University - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Bangladesh_Maritime_University",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

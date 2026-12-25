@@ -50,10 +50,10 @@ def _summary(row: GuideUniversity) -> UniversitySummary:
         {
             "id": row.id,
             "name": doc["name"],
-            "short_name": doc["short_name"],
+            "short_name": doc.get("short_name"),
             "ownership": row.ownership,
             "category": row.category,
-            "admission_test": profile["admission_test"],
+            "admission_test": profile.get("admission_test"),
             "division": row.division,
             "established": profile.get("established"),
             "unit_count": len(doc.get("units", [])),

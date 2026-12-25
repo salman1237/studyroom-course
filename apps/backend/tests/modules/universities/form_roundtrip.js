@@ -52,7 +52,7 @@ for (const doc of JSON.parse(fs.readFileSync(process.argv[3], "utf8"))) {
 const blank = vm.runInContext("build(UNIVERSITY, BLANK, { editing: false, inputs: [] }).get()", ctx);
 
 // Unreadable fields: a number the browser can't read refuses the save, unless its section is unticked.
-ctx.__doc = JSON.parse(fs.readFileSync(process.argv[3], "utf8")).find((d) => d.halls);
+ctx.__doc = JSON.parse(fs.readFileSync(process.argv[3], "utf8")).find((d) => d.halls && d.units && d.units.length);
 const unreadable = vm.runInContext(`(() => {
   const ctx = { editing: true, inputs: [] };
   const form = build(UNIVERSITY, __doc, ctx);
@@ -71,6 +71,23 @@ const unreadable = vm.runInContext(`(() => {
   tick.checked = false;
   tick.listeners.change.forEach((f) => f());
   out.hallsUnticked = unreadableFields(ctx);
+  // An optional choice can always go back to "(not known)"; a required one starts on a disabled "(choose)".
+  const select = (text) => {
+    const walk = (n) => {
+      for (const c of n.children || []) {
+        if (c.tagName === "LABEL" && c.children[0] && c.children[0].data === text) return c.parent.children[1];
+        const found = walk(c);
+        if (found) return found;
+      }
+      return null;
+    };
+    return walk(form.el);
+  };
+  const empty = (text) => select(text).options[0];
+  out.emptyChoice = {
+    admissionTest: [empty("Admission test").children[0].data, "disabled" in empty("Admission test").attrs],
+    ownership: [empty("Public or private").children[0].data, "disabled" in empty("Public or private").attrs],
+  };
   return out;
 })()`, Object.assign(ctx, { __root: rootNode }));
 console.log(JSON.stringify({ changed, blank, unreadable }));

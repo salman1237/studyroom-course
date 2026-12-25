@@ -1,0 +1,25 @@
+{
+  "id": "P-TUCA",
+  "name": {
+    "en": "Tagore University of Creative Arts",
+    "bn": "Tagore University of Creative Arts"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "specialized",
+    "established": 2016,
+    "website": "https://www.tuca.edu.bd/",
+    "wikipedia": "https://en.wikipedia.org/wiki/Tagore_University_of_Creative_Arts",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

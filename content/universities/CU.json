@@ -1,0 +1,63 @@
+{
+  "id": "CU",
+  "name": {
+    "en": "University of Chittagong",
+    "bn": "চট্টগ্রাম বিশ্ববিদ্যালয়"
+  },
+  "short_name": {
+    "en": "CU",
+    "bn": "CU"
+  },
+  "profile": {
+    "ownership": "public",
+    "category": "general",
+    "admission_test": "own",
+    "established": 1966,
+    "website": "https://www.cu.ac.bd",
+    "wikipedia": "https://en.wikipedia.org/wiki/University_of_Chittagong",
+    "sources": [
+      "wikipedia",
+      "uni-list",
+      "admission-tests"
+    ]
+  },
+  "location": {
+    "division": "Chattogram",
+    "district": "Chattogram",
+    "address": {
+      "en": "Hathazari Upazila, Chattogram",
+      "bn": "চট্টগ্রাম"
+    },
+    "lat": 22.47,
+    "lng": 91.79028,
+    "sources": [
+      "wikipedia"
+    ]
+  },
+  "halls": {
+    "count": 14,
+    "sources": [
+      "wikipedia"
+    ]
+  },
+  "sources": [
+    {
+      "id": "wikipedia",
+      "title": "University of Chittagong - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/University_of_Chittagong",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "admission-tests",
+      "title": "List of admission tests to colleges and universities - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_admission_tests_to_colleges_and_universities",
+      "checked": "2026-12-25"
+    }
+  ]
+}

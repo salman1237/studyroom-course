@@ -241,3 +241,9 @@ the same way; a university saved there is marked (`edited_at`) and the next `gui
 (reported as "kept"), unless `--replace-panel-edits`, which writes the files' version (and drops universities only the
 panel added). To keep a panel edit for good, copy it into the university's file (the panel's history holds the saved
 document).
+`python scripts/check_universities.py` (also runs the validator; `verify.sh check` runs it with `--no-schema`) checks what the
+schema can't: every public university is there, the main tests have the expected admission test (own, GST cluster,
+agricultural cluster), no source is a third-party admission portal, and it warns on sources older than 400 days and
+on untranslated Bangla names, short names and addresses. F075 data: 62 public and 108 private universities, 2026-27
+admission units for DU, RU, JnU, RUET and BUP (2026-12-25). The other tests show "not yet collected" until an
+admin fills them in the panel (Q-37, D-058).

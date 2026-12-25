@@ -1,0 +1,49 @@
+{
+  "id": "DCU",
+  "name": {
+    "en": "Dhaka Central University",
+    "bn": "ঢাকা কেন্দ্রীয় বিশ্ববিদ্যালয়"
+  },
+  "short_name": {
+    "en": "DCU",
+    "bn": "DCU"
+  },
+  "profile": {
+    "ownership": "public",
+    "category": "general",
+    "established": 2026,
+    "website": "https://dcu.ac.bd/",
+    "wikipedia": "https://en.wikipedia.org/wiki/Dhaka_Central_University",
+    "sources": [
+      "wikipedia",
+      "uni-list"
+    ]
+  },
+  "location": {
+    "division": "Dhaka",
+    "district": "Dhaka",
+    "address": {
+      "en": "Agargaon, Dhaka (temporary office)",
+      "bn": "ঢাকা (অস্থায়ী কার্যালয়)"
+    },
+    "lat": 23.77583,
+    "lng": 90.37556,
+    "sources": [
+      "wikipedia"
+    ]
+  },
+  "sources": [
+    {
+      "id": "wikipedia",
+      "title": "Dhaka Central University - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Dhaka_Central_University",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

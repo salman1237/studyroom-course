@@ -1,0 +1,25 @@
+{
+  "id": "P-UGV",
+  "name": {
+    "en": "University of Global Village",
+    "bn": "University of Global Village"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "general",
+    "established": 2016,
+    "website": "http://ugv.edu.bd/",
+    "wikipedia": "https://en.wikipedia.org/wiki/University_of_Global_Village",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

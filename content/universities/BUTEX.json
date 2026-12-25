@@ -1,0 +1,55 @@
+{
+  "id": "BUTEX",
+  "name": {
+    "en": "Bangladesh University of Textiles",
+    "bn": "বাংলাদেশ টেক্সটাইল বিশ্ববিদ্যালয়"
+  },
+  "short_name": {
+    "en": "BUTEX",
+    "bn": "BUTEX"
+  },
+  "profile": {
+    "ownership": "public",
+    "category": "specialized",
+    "established": 2010,
+    "website": "http://butex.edu.bd",
+    "wikipedia": "https://en.wikipedia.org/wiki/Bangladesh_University_of_Textiles",
+    "sources": [
+      "wikipedia",
+      "uni-list"
+    ]
+  },
+  "location": {
+    "division": "Dhaka",
+    "district": "Dhaka",
+    "address": {
+      "en": "Tejgaon, Dhaka",
+      "bn": "ঢাকা"
+    },
+    "lat": 23.76028,
+    "lng": 90.4,
+    "sources": [
+      "wikipedia"
+    ]
+  },
+  "halls": {
+    "count": 4,
+    "sources": [
+      "wikipedia"
+    ]
+  },
+  "sources": [
+    {
+      "id": "wikipedia",
+      "title": "Bangladesh University of Textiles - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Bangladesh_University_of_Textiles",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

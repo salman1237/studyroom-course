@@ -1,0 +1,25 @@
+{
+  "id": "P-QU",
+  "name": {
+    "en": "Queens University",
+    "bn": "Queens University"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "general",
+    "established": 1996,
+    "website": "http://queensuniversity.edu.bd/",
+    "wikipedia": "https://en.wikipedia.org/wiki/Queens_University_(Bangladesh)",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

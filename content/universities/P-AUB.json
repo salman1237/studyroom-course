@@ -1,0 +1,25 @@
+{
+  "id": "P-AUB",
+  "name": {
+    "en": "Asian University of Bangladesh",
+    "bn": "Asian University of Bangladesh"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "general",
+    "established": 1996,
+    "website": "http://www.aub.edu.bd/",
+    "wikipedia": "https://en.wikipedia.org/wiki/Asian_University_of_Bangladesh",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

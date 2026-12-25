@@ -1,0 +1,25 @@
+{
+  "id": "P-BU2",
+  "name": {
+    "en": "Britannia University",
+    "bn": "Britannia University"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "general",
+    "established": 2010,
+    "website": "http://britannia.edu.bd/",
+    "wikipedia": "https://en.wikipedia.org/wiki/Britannia_University",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

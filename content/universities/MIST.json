@@ -1,0 +1,36 @@
+{
+  "id": "MIST",
+  "name": {
+    "en": "Military Institute of Science and Technology",
+    "bn": "মিলিটারি ইনস্টিটিউট অব সায়েন্স অ্যান্ড টেকনোলজি"
+  },
+  "short_name": {
+    "en": "MIST",
+    "bn": "MIST"
+  },
+  "profile": {
+    "ownership": "public",
+    "category": "engineering",
+    "established": 1998,
+    "website": "http://mist.ac.bd",
+    "wikipedia": "https://en.wikipedia.org/wiki/Military_Institute_of_Science_and_Technology",
+    "sources": [
+      "wikipedia",
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "wikipedia",
+      "title": "Military Institute of Science and Technology - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Military_Institute_of_Science_and_Technology",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

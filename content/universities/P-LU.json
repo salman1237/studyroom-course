@@ -1,0 +1,25 @@
+{
+  "id": "P-LU",
+  "name": {
+    "en": "Leading University",
+    "bn": "Leading University"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "general",
+    "established": 2002,
+    "website": "http://lus.ac.bd/",
+    "wikipedia": "https://en.wikipedia.org/wiki/Leading_University",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

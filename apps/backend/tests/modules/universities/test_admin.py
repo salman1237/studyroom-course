@@ -696,7 +696,10 @@ ADMIN_JS = Path(__file__).parents[3] / "app" / "modules" / "universities" / "adm
 
 def test_the_page_form_keeps_every_stored_document_exactly_and_guesses_nothing(tmp_path: Path) -> None:
     assert NODE is not None, "node is needed to run the admin page's form (Technical_Requirements §1)"
-    docs = [entry(University.model_validate(fixture_doc(name))).doc for name in ("QZ", "TU")]
+    files = sorted((Path(__file__).parents[5] / "content" / "universities").glob("*.json"))
+    assert len(files) >= 170  # every real document of the guide (F075), plus the two fixtures
+    sources = [json.loads(f.read_text(encoding="utf-8")) for f in files] + [fixture_doc("QZ"), fixture_doc("TU")]
+    docs = [entry(University.model_validate(doc)).doc for doc in sources]
     future = copy.deepcopy(docs[1])
     future["profile"]["accreditation"] = {"body": "a key a newer schema adds"}  # unknown keys survive the form
     future["id"] = "FU"
@@ -713,4 +716,10 @@ def test_the_page_form_keeps_every_stored_document_exactly_and_guesses_nothing(t
     assert blank["profile"] == {"helplines": [], "sources": []}
     assert "location" not in blank and "halls" not in blank and blank["units"] == []
     # a number the browser can't read refuses the save, but not inside an unticked section (it isn't sent)
-    assert result["unreadable"] == {"none": [], "seats": ["Seats"], "halls": ["Number of halls"], "hallsUnticked": []}
+    unreadable = result["unreadable"]
+    assert {k: unreadable[k] for k in ("none", "seats", "halls", "hallsUnticked")} == {
+        "none": [], "seats": ["Seats"], "halls": ["Number of halls"], "hallsUnticked": []
+    }  # fmt: skip
+    # the admission test may be unknown (F075 schema) and can be set back to it; ownership is always chosen
+    assert unreadable["emptyChoice"] == {"admissionTest": ["(not known)", False], "ownership": ["(choose)", True]}
+    assert "short_name" not in blank  # optional: no empty pair sent for a new university

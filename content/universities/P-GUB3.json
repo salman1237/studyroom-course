@@ -1,0 +1,25 @@
+{
+  "id": "P-GUB3",
+  "name": {
+    "en": "Global University Bangladesh",
+    "bn": "Global University Bangladesh"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "general",
+    "established": 2015,
+    "website": "http://globaluniversity.edu.bd/",
+    "wikipedia": "https://en.wikipedia.org/wiki/Global_University_Bangladesh",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

@@ -4,23 +4,13 @@ Read at session start. Update at session end (the stop-gate hook enforces it).
 Keep it short: this is a handoff note, not a diary. Move older sessions to "Log" at the bottom.
 
 ## Status
-- Phase: **P1 full app** (P0 and D complete). The P1 gate was opened by the human on 2026-12-24.
-- Features: 52 / 67 passing (P0 7, D 37/37, P1 8/23). F059 and F074 passing (2026-12-25). New work from the human
-  (2026-12-25): Admission Aid (F073 name and Campus365 logo; F074-F077 university admission guide). **Phase D complete** (2026-12-24): F072 approved by the
-  human (salman); **P1 gate opened** (approved by abir, 2026-12-24). P1: F050 blocked on Q-23; F051-F054, F060, F063 passing; F055-F059, F061, F062, F064 blocked on open questions.
-  F072, agent's part (2026-12-24): F047-F071 each checked on the phone (EN/BN, light/dark, font 2.0). `verify.sh e2e`
-  on the emulator (pixel_api36) did not finish: the emulator crashed twice mid-run (exit 132, then 139 with
-  `-gpu swiftshader_indirect`; nothing in its log). Not a test failure, but the end-to-end flow is unproven on the
-  redesign until it runs. The normal local stack was put back both times. With the human's yes, it was run on the
-  phone (E2E_DEVICE) the same day: no test loaded ("Connection refused" on 127.0.0.1). `flutter test` reaches the app
-  through an `adb forward`, and through the tunnel the forward opens on the human's computer, not on the build machine
-  (the same reason port 8100 doesn't reach the phone). The test runs' 9 leftover forwards were removed, the normal
-  debug demo build was reinstalled (its data was cleared), stack back, font 1.0. So e2e needs a working emulator here,
-  or the phone on an adb server on this machine.
-  Phase D was complete (F046 approved by the human, 2026-12-24); on 2026-12-24 the human approved the redesign and
-  its eight features (F047-F049, F068-F072) were added to phase D (D-045), so the P1 gate also waits for them.
-  P1 gate LOCKED. Blocked: none. **Phase P0 complete.**
-- Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
+- Phase: **P1 full app** (P0 and D complete; P1 gate opened by the human on 2026-12-24).
+- Features (2026-12-25): P0 7/7, D 37/37, P1 11/26 passing (F051-F054, F059, F060, F063, F073, F074, F076, F077);
+  F075 active (guide data, merged, reviewed). The human answered the open questions (D-058): F050, F061, F062 ready;
+  F078-F080 added; F055, F056, F057, F058, F064 deferred (blocked as "deferred", not built).
+- Release APK: GitHub "latest" is rebuilt on every push to main (Admission Aid with the Campus365 icon since 92f3802).
+- Known gaps: `verify.sh e2e` can't run here (the emulator crashes; the phone's tunnel can't carry `adb forward`);
+  the phone doesn't reach course-service (port 8100 not in the tunnel). See "Known issues".
 
 ## Next steps
 P1 (gate open 2026-12-24). Passing: F051-F054, F059, F060, F063, F073, F074, F076, F077. The human answered the open
@@ -486,10 +476,11 @@ Earlier (phase D, done):
 - Q-04 (study-room leaderboard timeframes and shape) before F043.
 
 ## Noticed (out of scope for the active feature)
-- When F075 (guide data) merges: its schema makes `profile.admission_test` and `short_name` optional, but the admin
-  page's form (admin.js `UNIVERSITY`, a hand-written mirror of document.py) has them required. Make both optional in
-  the form then (`sel(..., true)`, `bi(..., true)`), or 130 of its files can't be saved from the panel. Also for the
-  human: the local check's database `course_admin_check` on the compose Postgres can be dropped (test data only).
+- For the human: the local check's database `course_admin_check` on the compose Postgres can be dropped (test data only).
+- Guide data (F075 review, 2026-12-25): BUP's circular says one application fee (1200 taka) covers all three faculties
+  (FST, FET, FMS), but the guide shows 1200 on each unit, which reads as 3600. `Unit` has no fee note; an admin
+  should add a note (eligibility or a new field) or the schema a `fee_note`. SAUST and Sunamganj SSTU both have the
+  short name "SSTU" (both sourced).
 - iOS app icons are still Flutter's default (F073 did Android first): make the AppIcon set from the brand kit's
   1024 px app tile when iOS work starts.
 - Guide data gaps (F075, 2026-12-25): admission facts for CU, JU, KU, CoU, SUST, BUET, KUET, CUET, the GST and
@@ -742,6 +733,20 @@ Earlier (phase D, done):
   `~/.local/bin` (not on PATH) and the docker group is not active (`permission denied` on the socket).
 
 ## Log
+### 2026-12-25 — F075 (guide data) passing: merged into main after the human's answer to Q-37
+- Q-37 answered (D-058): ship what is sourced. Branch `f075-guide-data` merged: 170 university files, the schema with
+  `short_name` and `profile.admission_test` optional, `scripts/check_universities.py` (in `verify.sh check`), the
+  review_diff guide-email rule. Conflicts in DECISIONS, PROGRESS, Content_Pipeline and Open_Questions only (both
+  sides kept; the answered questions kept as answered).
+- Admin panel (F077) follows the schema: short name and admission test are optional in the form; the form test now
+  round-trips all 170 real documents and the two fixtures: none changed. 85 guide tests pass; `verify.sh check` OK.
+- The tests whose official sites couldn't be read show "not yet collected" until an admin fills them in the panel.
+- Reviewer PASS (merge clean; schema agrees across API, app, form; DU, RU, JnU, RUET, BUP, HSTU facts match their
+  official pages; 159 Wikipedia articles exist). Should-fix done: DU's sports unit (খেলোয়াড় ইউনিট, applications
+  15-30 Dec 2026, for national-level athletes) added from the DU portal; RMU's short name from the cited list; the
+  form test checks the admission test can be set back to "(not known)" (mutation caught) and a new university sends
+  no short name; review_diff's institution email rule no longer allows a name after the role. BUP's one-fee note
+  and SSTU are under "Noticed".
 ### 2026-12-25 — F077 (the guide's admin panel) passing
 - `/admin/guide` (D-057): sign in with a Campus365 account on the `GUIDE_ADMIN_UIDS` list, the universities with
   search and "last change", "Add university", an editor for every section (EN and BN side by side, units with dates,

@@ -43,6 +43,7 @@ harness_static() {
   step "harness: grading golden cases"    "$PY" scripts/check_grading.py
   step "harness: question bundles"        "$PY" scripts/check_bundles.py
   step "harness: l10n parity"             "$PY" scripts/check_l10n.py
+  step "harness: university guide"        "$PY" scripts/check_universities.py --no-schema
   step "harness: script tests"            "$PY" -m unittest discover -s scripts/tests -q
   if [ -f "$MOBILE/pubspec.yaml" ]; then
     step "harness: mobile assets == sources" assets_in_sync

@@ -1424,16 +1424,24 @@
         "additionalProperties": false,
         "properties": {
           "admission_test": {
-            "enum": [
-              "own",
-              "gst",
-              "agricultural",
-              "engineering",
-              "medical",
-              "none"
+            "anyOf": [
+              {
+                "enum": [
+                  "own",
+                  "gst",
+                  "agricultural",
+                  "engineering",
+                  "medical",
+                  "none"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
             ],
-            "title": "Admission Test",
-            "type": "string"
+            "description": "Absent when no source says which test",
+            "title": "Admission Test"
           },
           "category": {
             "enum": [
@@ -1516,8 +1524,7 @@
         "required": [
           "sources",
           "ownership",
-          "category",
-          "admission_test"
+          "category"
         ],
         "title": "Profile",
         "type": "object"
@@ -2220,7 +2227,15 @@
             "type": "array"
           },
           "short_name": {
-            "$ref": "#/components/schemas/Text"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Text"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Absent when no source gives an abbreviation"
           },
           "sources": {
             "items": {
@@ -2248,7 +2263,6 @@
         "required": [
           "id",
           "name",
-          "short_name",
           "profile",
           "sources"
         ],
@@ -2289,16 +2303,23 @@
       "UniversitySummary": {
         "properties": {
           "admission_test": {
-            "enum": [
-              "own",
-              "gst",
-              "agricultural",
-              "engineering",
-              "medical",
-              "none"
+            "anyOf": [
+              {
+                "enum": [
+                  "own",
+                  "gst",
+                  "agricultural",
+                  "engineering",
+                  "medical",
+                  "none"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
             ],
-            "title": "Admission Test",
-            "type": "string"
+            "title": "Admission Test"
           },
           "category": {
             "enum": [
@@ -2363,7 +2384,14 @@
             "type": "string"
           },
           "short_name": {
-            "$ref": "#/components/schemas/Text"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Text"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "unit_count": {
             "title": "Unit Count",

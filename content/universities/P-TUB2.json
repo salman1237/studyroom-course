@@ -1,0 +1,24 @@
+{
+  "id": "P-TUB2",
+  "name": {
+    "en": "Trust University, Barishal",
+    "bn": "Trust University, Barishal"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "general",
+    "established": 2018,
+    "website": "https://trustuniversity.edu.bd",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

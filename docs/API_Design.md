@@ -197,7 +197,8 @@ starts over. Logged as `course_data_deleted` with the number of attempts only, o
 the error type only.
 
 **University guide (F074, FR-21).** A university's document is `apps/backend/app/modules/universities/document.py`: `id`
-(its code, `DU`), `name`/`short_name` `{en, bn}`, `profile` (ownership, category, admission test, established,
+(its code, `DU`; private universities `P-NSU`), `name` `{en, bn}`, `short_name` `{en, bn}` (absent when no source gives
+one; null in the list), `profile` (ownership, category, admission test (absent/null when unsourced), established,
 website, Wikipedia, helplines), `location` (division, district, address, lat/lng), `units` (session, seats, fee,
 application window, exam date, circular), `halls`, `departments`, `rankings`, `transport` (mode, origin, description,
 cost range in taka), `living` (monthly cost range), and `sources` (title, URL, date checked). Every section names its

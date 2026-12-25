@@ -1,0 +1,24 @@
+{
+  "id": "P-USET",
+  "name": {
+    "en": "University of Skill Enrichment and Technology",
+    "bn": "University of Skill Enrichment and Technology"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "general",
+    "established": 2018,
+    "website": "http://uset.edu.bd",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "AAUB",
+  "name": {
+    "en": "Aviation and Aerospace University, Bangladesh",
+    "bn": "অ্যাভিয়েশন অ্যান্ড অ্যারোস্পেস বিশ্ববিদ্যালয়, বাংলাদেশ"
+  },
+  "short_name": {
+    "en": "AAUB",
+    "bn": "AAUB"
+  },
+  "profile": {
+    "ownership": "public",
+    "category": "specialized",
+    "established": 2019,
+    "website": "http://aaub.edu.bd",
+    "wikipedia": "https://en.wikipedia.org/wiki/Aviation_and_Aerospace_University,_Bangladesh",
+    "sources": [
+      "wikipedia",
+      "uni-list"
+    ]
+  },
+  "location": {
+    "division": "Rangpur",
+    "district": "Lalmonirhat",
+    "address": {
+      "en": "Lalmonirhat (permanent campus)",
+      "bn": "লালমনিরহাট (স্থায়ী ক্যাম্পাস)"
+    },
+    "lat": 25.8905,
+    "lng": 89.43561,
+    "sources": [
+      "wikipedia"
+    ]
+  },
+  "sources": [
+    {
+      "id": "wikipedia",
+      "title": "Aviation and Aerospace University, Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Aviation_and_Aerospace_University,_Bangladesh",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

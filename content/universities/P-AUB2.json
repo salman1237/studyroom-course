@@ -1,0 +1,25 @@
+{
+  "id": "P-AUB2",
+  "name": {
+    "en": "Asa University Bangladesh",
+    "bn": "Asa University Bangladesh"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "general",
+    "established": 2006,
+    "website": "http://www.asaub.edu.bd/",
+    "wikipedia": "https://en.wikipedia.org/wiki/Asa_University_Bangladesh",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

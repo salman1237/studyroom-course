@@ -16,10 +16,10 @@ class Guide(BaseModel):
 class UniversitySummary(BaseModel):
     id: str = Field(examples=["DU"])
     name: Text
-    short_name: Text
+    short_name: Text | None
     ownership: Ownership
     category: Category
-    admission_test: AdmissionTest
+    admission_test: AdmissionTest | None
     division: Division | None
     established: int | None
     unit_count: int

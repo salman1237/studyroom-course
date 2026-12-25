@@ -1,0 +1,24 @@
+{
+  "id": "P-DMBUST",
+  "name": {
+    "en": "Dr. Momtaz Begum University of Science and Technology",
+    "bn": "Dr. Momtaz Begum University of Science and Technology"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "science_technology",
+    "established": 2021,
+    "website": "http://must.ac.bd/",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

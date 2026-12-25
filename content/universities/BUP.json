@@ -1,0 +1,228 @@
+{
+  "id": "BUP",
+  "name": {
+    "en": "Bangladesh University of Professionals",
+    "bn": "বাংলাদেশ ইউনিভার্সিটি অব প্রফেশনালস্"
+  },
+  "short_name": {
+    "en": "BUP",
+    "bn": "BUP"
+  },
+  "profile": {
+    "ownership": "public",
+    "category": "general",
+    "admission_test": "own",
+    "established": 2008,
+    "website": "http://bup.edu.bd",
+    "wikipedia": "https://en.wikipedia.org/wiki/Bangladesh_University_of_Professionals",
+    "helplines": [
+      {
+        "label": {
+          "en": "Admission help line",
+          "bn": "ভর্তি হেল্পলাইন"
+        },
+        "phone": "09666790790"
+      },
+      {
+        "label": {
+          "en": "Admission help line",
+          "bn": "ভর্তি হেল্পলাইন"
+        },
+        "phone": "01769028540"
+      },
+      {
+        "label": {
+          "en": "Admission help line",
+          "bn": "ভর্তি হেল্পলাইন"
+        },
+        "phone": "01769028541"
+      },
+      {
+        "label": {
+          "en": "Admission email",
+          "bn": "ভর্তি ই-মেইল"
+        },
+        "email": "admission@bup.edu.bd"
+      }
+    ],
+    "sources": [
+      "wikipedia",
+      "uni-list",
+      "admission-tests",
+      "bup-portal"
+    ]
+  },
+  "location": {
+    "division": "Dhaka",
+    "district": "Dhaka",
+    "address": {
+      "en": "Mirpur Cantonment, Dhaka",
+      "bn": "ঢাকা"
+    },
+    "lat": 23.84111,
+    "lng": 90.35778,
+    "sources": [
+      "wikipedia"
+    ]
+  },
+  "units": [
+    {
+      "id": "FASS",
+      "name": {
+        "en": "Faculty of Arts and Social Sciences",
+        "bn": "কলা ও সামাজিক বিজ্ঞান অনুষদ"
+      },
+      "session": "2026-27",
+      "application_fee_bdt": 1200,
+      "application_opens": "2026-12-01",
+      "application_closes": "2027-01-05",
+      "circular_url": "https://admission.bup.edu.bd/Upload/Notices/BUP%20Admission%20Advertisement%202026-2027.pdf",
+      "sources": [
+        "bup-circular"
+      ],
+      "exam_date": "2027-01-16",
+      "exam_note": {
+        "en": "10:30 to 11:30 AM",
+        "bn": "সকাল ১০:৩০ থেকে ১১:৩০"
+      }
+    },
+    {
+      "id": "FST",
+      "name": {
+        "en": "Faculty of Science and Technology",
+        "bn": "বিজ্ঞান ও প্রযুক্তি অনুষদ"
+      },
+      "session": "2026-27",
+      "application_fee_bdt": 1200,
+      "application_opens": "2026-12-01",
+      "application_closes": "2027-01-05",
+      "circular_url": "https://admission.bup.edu.bd/Upload/Notices/BUP%20Admission%20Advertisement%202026-2027.pdf",
+      "sources": [
+        "bup-circular"
+      ],
+      "exam_date": "2027-01-22",
+      "exam_note": {
+        "en": "10:30 to 11:30 AM",
+        "bn": "সকাল ১০:৩০ থেকে ১১:৩০"
+      }
+    },
+    {
+      "id": "FET",
+      "name": {
+        "en": "Faculty of Engineering and Technology",
+        "bn": "প্রকৌশল ও প্রযুক্তি অনুষদ"
+      },
+      "session": "2026-27",
+      "application_fee_bdt": 1200,
+      "application_opens": "2026-12-01",
+      "application_closes": "2027-01-05",
+      "circular_url": "https://admission.bup.edu.bd/Upload/Notices/BUP%20Admission%20Advertisement%202026-2027.pdf",
+      "sources": [
+        "bup-circular"
+      ],
+      "exam_date": "2027-01-22",
+      "exam_note": {
+        "en": "10:30 to 11:30 AM",
+        "bn": "সকাল ১০:৩০ থেকে ১১:৩০"
+      }
+    },
+    {
+      "id": "FMS",
+      "name": {
+        "en": "Faculty of Medical Studies",
+        "bn": "মেডিকেল স্টাডিজ অনুষদ"
+      },
+      "session": "2026-27",
+      "application_fee_bdt": 1200,
+      "application_opens": "2026-12-01",
+      "application_closes": "2027-01-05",
+      "circular_url": "https://admission.bup.edu.bd/Upload/Notices/BUP%20Admission%20Advertisement%202026-2027.pdf",
+      "sources": [
+        "bup-circular"
+      ],
+      "exam_date": "2027-01-22",
+      "exam_note": {
+        "en": "10:30 to 11:30 AM",
+        "bn": "সকাল ১০:৩০ থেকে ১১:৩০"
+      }
+    },
+    {
+      "id": "FSSS",
+      "name": {
+        "en": "Faculty of Security and Strategic Studies",
+        "bn": "নিরাপত্তা ও কৌশলগত অধ্যয়ন অনুষদ"
+      },
+      "session": "2026-27",
+      "application_fee_bdt": 1200,
+      "application_opens": "2026-12-01",
+      "application_closes": "2027-01-05",
+      "circular_url": "https://admission.bup.edu.bd/Upload/Notices/BUP%20Admission%20Advertisement%202026-2027.pdf",
+      "sources": [
+        "bup-circular"
+      ],
+      "exam_date": "2027-01-22",
+      "exam_note": {
+        "en": "3:30 to 4:30 PM",
+        "bn": "বিকাল ৩:৩০ থেকে ৪:৩০"
+      }
+    },
+    {
+      "id": "FBS",
+      "name": {
+        "en": "Faculty of Business Studies",
+        "bn": "ব্যবসায় শিক্ষা অনুষদ"
+      },
+      "session": "2026-27",
+      "application_fee_bdt": 1200,
+      "application_opens": "2026-12-01",
+      "application_closes": "2027-01-05",
+      "circular_url": "https://admission.bup.edu.bd/Upload/Notices/BUP%20Admission%20Advertisement%202026-2027.pdf",
+      "sources": [
+        "bup-circular"
+      ],
+      "exam_date": "2027-01-23",
+      "exam_note": {
+        "en": "10:30 to 11:30 AM (Finance and Banking, Marketing, AIS, Management); 3:30 to 4:30 PM (BBA General, MBA)",
+        "bn": "সকাল ১০:৩০ থেকে ১১:৩০ (ফিন্যান্স অ্যান্ড ব্যাংকিং, মার্কেটিং, এআইএস, ম্যানেজমেন্ট); বিকাল ৩:৩০ থেকে ৪:৩০ (বিবিএ জেনারেল, এমবিএ)"
+      }
+    }
+  ],
+  "halls": {
+    "count": 2,
+    "sources": [
+      "wikipedia"
+    ]
+  },
+  "sources": [
+    {
+      "id": "wikipedia",
+      "title": "Bangladesh University of Professionals - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Bangladesh_University_of_Professionals",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "admission-tests",
+      "title": "List of admission tests to colleges and universities - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_admission_tests_to_colleges_and_universities",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "bup-circular",
+      "title": "BUP admission circular, session 2026-2027 (17 November 2026)",
+      "url": "https://admission.bup.edu.bd/Upload/Notices/BUP%20Admission%20Advertisement%202026-2027.pdf",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "bup-portal",
+      "title": "BUP admission portal",
+      "url": "https://admission.bup.edu.bd/",
+      "checked": "2026-12-25"
+    }
+  ]
+}

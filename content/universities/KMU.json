@@ -1,0 +1,49 @@
+{
+  "id": "KMU",
+  "name": {
+    "en": "Khulna Medical University",
+    "bn": "খুলনা মেডিক্যাল বিশ্ববিদ্যালয়"
+  },
+  "short_name": {
+    "en": "KMU",
+    "bn": "KMU"
+  },
+  "profile": {
+    "ownership": "public",
+    "category": "medical",
+    "established": 2021,
+    "website": "http://kmu.ac.bd",
+    "wikipedia": "https://en.wikipedia.org/wiki/Khulna_Medical_University",
+    "sources": [
+      "wikipedia",
+      "uni-list"
+    ]
+  },
+  "location": {
+    "division": "Khulna",
+    "district": "Khulna",
+    "address": {
+      "en": "Nirala, Khulna (temporary)",
+      "bn": "খুলনা (অস্থায়ী)"
+    },
+    "lat": 22.80194,
+    "lng": 89.55472,
+    "sources": [
+      "wikipedia"
+    ]
+  },
+  "sources": [
+    {
+      "id": "wikipedia",
+      "title": "Khulna Medical University - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Khulna_Medical_University",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

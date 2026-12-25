@@ -1,0 +1,25 @@
+{
+  "id": "P-AIUB",
+  "name": {
+    "en": "American International University-Bangladesh",
+    "bn": "American International University-Bangladesh"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "general",
+    "established": 1994,
+    "website": "https://www.aiub.edu/",
+    "wikipedia": "https://en.wikipedia.org/wiki/American_International_University-Bangladesh",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

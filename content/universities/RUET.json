@@ -1,0 +1,105 @@
+{
+  "id": "RUET",
+  "name": {
+    "en": "Rajshahi University of Engineering & Technology",
+    "bn": "রাজশাহী প্রকৌশল ও প্রযুক্তি বিশ্ববিদ্যালয়"
+  },
+  "short_name": {
+    "en": "RUET",
+    "bn": "রুয়েট"
+  },
+  "profile": {
+    "ownership": "public",
+    "category": "engineering",
+    "admission_test": "own",
+    "established": 2003,
+    "website": "http://www.ruet.ac.bd",
+    "wikipedia": "https://en.wikipedia.org/wiki/Rajshahi_University_of_Engineering_%26_Technology",
+    "sources": [
+      "wikipedia",
+      "uni-list",
+      "admission-tests"
+    ]
+  },
+  "location": {
+    "division": "Rajshahi",
+    "district": "Rajshahi",
+    "address": {
+      "en": "Rajshahi-Dhaka Highway, Rajshahi",
+      "bn": "রাজশাহী"
+    },
+    "lat": 24.36361,
+    "lng": 88.62806,
+    "sources": [
+      "wikipedia"
+    ]
+  },
+  "units": [
+    {
+      "id": "KA",
+      "name": {
+        "en": "Group Ka (Engineering and URP)",
+        "bn": "'ক' গ্রুপ (ইঞ্জিনিয়ারিং ও ইউআরপি)"
+      },
+      "session": "2026-27",
+      "application_opens": "2026-12-12",
+      "application_closes": "2027-01-07",
+      "exam_date": "2027-01-28",
+      "circular_url": "https://www.ruet.ac.bd/public/storage/notices/notice-of-undergraduate-admission-2026-27.pdf",
+      "sources": [
+        "ruet-circular"
+      ],
+      "application_fee_bdt": 1500,
+      "exam_note": {
+        "en": "MCQ, 9:30 AM to 12:00 noon",
+        "bn": "এমসিকিউ, সকাল ৯:৩০ থেকে দুপুর ১২:০০"
+      }
+    },
+    {
+      "id": "KHA",
+      "name": {
+        "en": "Group Kha (Engineering, URP and Architecture)",
+        "bn": "'খ' গ্রুপ (ইঞ্জিনিয়ারিং, ইউআরপি ও আর্কিটেকচার)"
+      },
+      "session": "2026-27",
+      "application_opens": "2026-12-12",
+      "application_closes": "2027-01-07",
+      "exam_date": "2027-01-28",
+      "circular_url": "https://www.ruet.ac.bd/public/storage/notices/notice-of-undergraduate-admission-2026-27.pdf",
+      "sources": [
+        "ruet-circular"
+      ],
+      "application_fee_bdt": 1700,
+      "exam_note": {
+        "en": "MCQ 9:30 AM to 12:00 noon, then freehand drawing and visual spatial intelligence 12:15 to 1:15 PM",
+        "bn": "এমসিকিউ সকাল ৯:৩০ থেকে দুপুর ১২:০০, তারপর মুক্তহস্ত অংকন এবং দৃষ্টিগত ও স্থানিক ধীশক্তি দুপুর ১২:১৫ থেকে ১:১৫"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "wikipedia",
+      "title": "Rajshahi University of Engineering & Technology - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Rajshahi_University_of_Engineering_%26_Technology",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "admission-tests",
+      "title": "List of admission tests to colleges and universities - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_admission_tests_to_colleges_and_universities",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "ruet-circular",
+      "title": "RUET first-year undergraduate admission circular, session 2026-2027 (2 December 2026)",
+      "url": "https://www.ruet.ac.bd/public/storage/notices/notice-of-undergraduate-admission-2026-27.pdf",
+      "checked": "2026-12-25"
+    }
+  ]
+}

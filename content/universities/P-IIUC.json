@@ -1,0 +1,25 @@
+{
+  "id": "P-IIUC",
+  "name": {
+    "en": "International Islamic University, Chittagong",
+    "bn": "International Islamic University, Chittagong"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "general",
+    "established": 1995,
+    "website": "http://www.iiuc.ac.bd/",
+    "wikipedia": "https://en.wikipedia.org/wiki/International_Islamic_University,_Chittagong",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

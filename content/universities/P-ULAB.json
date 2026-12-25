@@ -1,0 +1,25 @@
+{
+  "id": "P-ULAB",
+  "name": {
+    "en": "University of Liberal Arts Bangladesh",
+    "bn": "University of Liberal Arts Bangladesh"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "general",
+    "established": 2004,
+    "website": "http://ulab.edu.bd/",
+    "wikipedia": "https://en.wikipedia.org/wiki/University_of_Liberal_Arts_Bangladesh",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

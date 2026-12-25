@@ -1,0 +1,63 @@
+{
+  "id": "KUET",
+  "name": {
+    "en": "Khulna University of Engineering & Technology",
+    "bn": "খুলনা প্রকৌশল ও প্রযুক্তি বিশ্ববিদ্যালয়"
+  },
+  "short_name": {
+    "en": "KUET",
+    "bn": "KUET"
+  },
+  "profile": {
+    "ownership": "public",
+    "category": "engineering",
+    "admission_test": "own",
+    "established": 2003,
+    "website": "http://kuet.ac.bd",
+    "wikipedia": "https://en.wikipedia.org/wiki/Khulna_University_of_Engineering_%26_Technology",
+    "sources": [
+      "wikipedia",
+      "uni-list",
+      "admission-tests"
+    ]
+  },
+  "location": {
+    "division": "Khulna",
+    "district": "Khulna",
+    "address": {
+      "en": "Fulbarigate, Khulna",
+      "bn": "খুলনা"
+    },
+    "lat": 22.9,
+    "lng": 89.50194,
+    "sources": [
+      "wikipedia"
+    ]
+  },
+  "halls": {
+    "count": 7,
+    "sources": [
+      "wikipedia"
+    ]
+  },
+  "sources": [
+    {
+      "id": "wikipedia",
+      "title": "Khulna University of Engineering & Technology - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Khulna_University_of_Engineering_%26_Technology",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "admission-tests",
+      "title": "List of admission tests to colleges and universities - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_admission_tests_to_colleges_and_universities",
+      "checked": "2026-12-25"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "P-RSTU",
+  "name": {
+    "en": "Rajshahi Science & Technology University",
+    "bn": "Rajshahi Science & Technology University"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "science_technology",
+    "established": 2013,
+    "website": "http://rstu.edu.bd/",
+    "wikipedia": "https://en.wikipedia.org/wiki/Rajshahi_Science_%26_Technology_University",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

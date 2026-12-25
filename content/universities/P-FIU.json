@@ -1,0 +1,25 @@
+{
+  "id": "P-FIU",
+  "name": {
+    "en": "Fareast International University",
+    "bn": "Fareast International University"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "general",
+    "established": 2013,
+    "website": "http://www.fiu.edu.bd/",
+    "wikipedia": "https://en.wikipedia.org/wiki/Fareast_International_University",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}
