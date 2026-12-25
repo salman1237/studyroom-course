@@ -25,6 +25,8 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   and `'` is encoded (a copied curl line stays whole), a picked operation takes focus, the answer is announced (a
   status region always present), a 401 on an admin read says the session ended, `/docs/<anything>` opens the docs
   signed in too.
+  Live 2026-12-25 at admissionaid.salmandev.io/docs (8d4a4c8): the page answers, its chunk loads, the download is
+  the contract (41 operations).
 - **F086 console university guide: passing 2026-12-25.** The console's University guide section
   (`apps/admin/src/pages/Guide.tsx` + `pages/guide/`) on the F077 routes: the list with search (code or name, EN or
   BN) and filters (public/private, type, division, sources not checked in 6 months or a year) kept in the address;
