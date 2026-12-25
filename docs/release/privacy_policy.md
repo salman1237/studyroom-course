@@ -1,0 +1,136 @@
+# Admission Aid: privacy policy (draft, F066)
+
+**Status: draft.** Facts below are checked against the code on 2026-12-25 (Data_Model.md, API_Design.md, D-061,
+D-066). Before it is published, the human fills in the placeholders and confirms who publishes the app:
+`{{OPERATOR}}` (the company or person that publishes the app on Google Play), `{{CONTACT_EMAIL}}` (a privacy contact
+that someone reads), `{{EFFECTIVE_DATE}}`, `{{LOG_DAYS}}` (how long server logs are kept, D-066) and
+`{{SENTRY_DAYS}}` (the Sentry project's retention, F062). A change to what the app collects changes this file in the
+same commit. Email deletion requests are handled with the runbook in `play_console_checklist.md` §7. The Bangla is
+drafted by an agent (PROGRESS.md "BN to review").
+
+---
+
+## English
+
+**Admission Aid** is an admission-test practice app by `{{OPERATOR}}`, part of Campus365 StudyRoom.
+Effective `{{EFFECTIVE_DATE}}`.
+
+### What we collect and why
+- **Your Campus365 account.** You sign in with your Campus365 account. The app sends the email and password you type
+  only to Campus365, to sign you in, and never stores them; our server never receives them. The app keeps the
+  sign-in token Campus365 gives it in the phone's secure storage. Our server receives that token with each request,
+  asks Campus365 who you are, and stores only your Campus365 user id and username, with when you were first and last
+  seen.
+- **Your practice.** The mock tests and drills you take: which paper, the answer you chose for each question, when
+  you started and handed in, and your marks. For a ranked mock, the start time is recorded on our server when you
+  start it. We use this to show your results, reviews and progress, and to re-mark an attempt when an answer key is
+  corrected.
+- **Questions you report.** When you report a question (for example a wrong answer key), we store the question, the
+  reason you chose and the note you wrote, so our staff can check it.
+- **Crash reports, only if you say yes.** The app asks you first and sends nothing until you agree. If you agree, a
+  crash sends a technical report (the error and where in the code it happened, the app version and the Android
+  version) to our crash-reporting service, Sentry. Reports never contain your name, email, phone number, sign-in
+  token or answers. You can turn this off in Settings.
+
+We do **not** collect your location, contacts, photos, files or phone number. There are no ads, no advertising ids
+and no analytics. We do not sell or share your data with anyone for advertising.
+
+### On your phone
+Downloaded papers, the course list and the university guide are stored on the phone so they work offline. Your mocks,
+drills, results and reviews are kept on the phone, and sent to our server when you are online, until you sign out or
+delete your course data. Language, theme and the daily reminder time are settings on this phone; the reminder is
+created on the phone and is never sent anywhere. Signing out removes your sign-in token, your target and your mocks,
+results and reviews from the phone (downloaded papers stay; they are public content).
+
+### Who else is involved
+- **Campus365** runs your account and the Study Room leaderboard. Its own privacy policy applies to your account.
+- **Sentry** receives crash reports, only if you agreed.
+- Our server runs on a rented server (VPS). Data travels encrypted (HTTPS).
+
+### How long we keep it
+- Your practice data and reported questions: while you use the app, so your progress and reviews stay available,
+  until you delete them (below).
+- Server logs: technical records (for example which attempt was stored, and a shortened hash of your user id, never
+  your username or answers). Our service does not log IP addresses; the hosting's web proxy may log them. Logs
+  are kept for `{{LOG_DAYS}}` days.
+- While our server checks a sign-in, it keeps your user id and username in memory for up to one minute.
+- Crash reports: kept by Sentry for `{{SENTRY_DAYS}}` days.
+
+<a id="delete-your-data"></a>
+### Delete your data
+- **In the app:** Settings → *Delete my course data*. This deletes, on our server, every attempt you took (with your
+  answers and any re-marking, ranked mocks included), your reported questions and your user record, and deletes your
+  mocks, results and progress from the phone. You stay signed in. It cannot be undone.
+- **Without the app:** email `{{CONTACT_EMAIL}}` from the email address of your Campus365 account, with the subject
+  "Delete my Admission Aid data" and your Campus365 username. We check with Campus365 that the account is yours
+  before deleting anything, then delete the same data within 30 days and reply when it is done.
+- Your **Campus365 account** itself is not deleted by this; ask Campus365 to delete it.
+
+### Children
+The app is made for students preparing for university admission tests (usually 17 and older). It is not directed at
+children under 13.
+
+### Changes and contact
+If this policy changes, we update this page and its date. Questions: `{{CONTACT_EMAIL}}`.
+
+---
+
+## বাংলা
+
+**Admission Aid** হলো `{{OPERATOR}}`-এর একটি ভর্তি পরীক্ষার প্রস্তুতির অ্যাপ, Campus365 StudyRoom-এর অংশ।
+কার্যকর: `{{EFFECTIVE_DATE}}`।
+
+### আমরা কী সংগ্রহ করি এবং কেন
+- **আপনার Campus365 অ্যাকাউন্ট।** আপনি Campus365 অ্যাকাউন্ট দিয়ে সাইন ইন করেন। আপনি যে ইমেইল ও পাসওয়ার্ড লেখেন, অ্যাপ
+  সেগুলো শুধু Campus365-এ পাঠায় সাইন ইন করানোর জন্য, কখনো জমা রাখে না; আমাদের সার্ভার এগুলো কখনো পায় না। Campus365 যে
+  সাইন-ইন টোকেন দেয়, অ্যাপ সেটি ফোনের সুরক্ষিত স্টোরেজে রাখে। আমাদের সার্ভার প্রতিটি অনুরোধে সেই টোকেন পায়, Campus365-এর
+  কাছে জেনে নেয় আপনি কে, আর শুধু আপনার Campus365 ইউজার আইডি ও ইউজারনেম রাখে, সঙ্গে আপনি প্রথম ও শেষ কবে এসেছিলেন।
+- **আপনার অনুশীলন।** আপনি যে মক টেস্ট ও ড্রিল দেন: কোন প্রশ্নপত্র, প্রতিটি প্রশ্নে আপনার বেছে নেওয়া উত্তর, কখন শুরু ও জমা
+  দিয়েছেন, আর আপনার নম্বর। র‍্যাঙ্কড মক শুরু করলে শুরুর সময় তখনই আমাদের সার্ভারে লেখা হয়। এগুলো দিয়ে আমরা আপনার ফল,
+  রিভিউ ও অগ্রগতি দেখাই, আর কোনো উত্তরমালা সংশোধন হলে আবার নম্বর দিই।
+- **আপনি যে প্রশ্ন রিপোর্ট করেন।** কোনো প্রশ্ন রিপোর্ট করলে (যেমন ভুল উত্তর), আমরা প্রশ্নটি, আপনার বেছে নেওয়া কারণ ও
+  আপনার লেখা নোট রাখি, যাতে আমাদের কর্মীরা যাচাই করতে পারেন।
+- **ক্র্যাশ রিপোর্ট, শুধু আপনি রাজি হলে।** অ্যাপ আগে আপনাকে জিজ্ঞেস করে, রাজি না হওয়া পর্যন্ত কিছুই পাঠায় না। রাজি হলে,
+  অ্যাপ ক্র্যাশ করলে একটি কারিগরি রিপোর্ট (ত্রুটি ও কোডের কোথায় হয়েছে, অ্যাপের ভার্সন ও Android ভার্সন) আমাদের
+  ক্র্যাশ-রিপোর্টিং সেবা Sentry-তে যায়। রিপোর্টে কখনো আপনার নাম, ইমেইল, ফোন নম্বর, সাইন-ইন টোকেন বা উত্তর থাকে না।
+  সেটিংস থেকে এটি বন্ধ করা যায়।
+
+আমরা আপনার অবস্থান, কনট্যাক্ট, ছবি, ফাইল বা ফোন নম্বর সংগ্রহ করি **না**। কোনো বিজ্ঞাপন, বিজ্ঞাপন আইডি বা
+অ্যানালিটিক্স নেই। বিজ্ঞাপনের জন্য আমরা আপনার তথ্য কারও কাছে বিক্রি বা শেয়ার করি না।
+
+### আপনার ফোনে
+ডাউনলোড করা প্রশ্নপত্র, কোর্সের তালিকা ও বিশ্ববিদ্যালয় গাইড ফোনে রাখা হয়, যাতে অফলাইনে চলে। আপনার মক, ড্রিল, ফল ও রিভিউ
+ফোনে থাকে, আর অনলাইনে থাকলে আমাদের সার্ভারে পাঠানো হয়, যতক্ষণ না আপনি সাইন আউট করেন বা কোর্সের তথ্য মুছে ফেলেন। ভাষা,
+থিম ও প্রতিদিনের রিমাইন্ডারের সময় এই ফোনের সেটিং; রিমাইন্ডার ফোনেই তৈরি হয়, কোথাও পাঠানো হয় না। সাইন আউট করলে আপনার
+সাইন-ইন টোকেন, লক্ষ্য, আর মক, ফল ও রিভিউ ফোন থেকে মুছে যায় (ডাউনলোড করা প্রশ্নপত্র থাকে, সেগুলো সবার জন্য উন্মুক্ত)।
+
+### আর কারা যুক্ত
+- **Campus365** আপনার অ্যাকাউন্ট ও Study Room লিডারবোর্ড চালায়। আপনার অ্যাকাউন্টের ক্ষেত্রে তাদের নিজস্ব গোপনীয়তা নীতি
+  প্রযোজ্য।
+- **Sentry** ক্র্যাশ রিপোর্ট পায়, শুধু আপনি রাজি হলে।
+- আমাদের সার্ভার একটি ভাড়া করা সার্ভারে (VPS) চলে। তথ্য এনক্রিপ্ট হয়ে (HTTPS) আসা-যাওয়া করে।
+
+### কতদিন রাখি
+- আপনার অনুশীলনের তথ্য ও রিপোর্ট করা প্রশ্ন: আপনি অ্যাপ ব্যবহার করা পর্যন্ত, যাতে অগ্রগতি ও রিভিউ পাওয়া যায়, যতক্ষণ না
+  আপনি মুছে ফেলেন (নিচে দেখুন)।
+- সার্ভারের লগ: কারিগরি রেকর্ড (যেমন কোন পরীক্ষা জমা হলো, আর আপনার ইউজার আইডির একটি সংক্ষিপ্ত হ্যাশ; কখনো
+  ইউজারনেম বা উত্তর নয়)। আমাদের সেবা আইপি ঠিকানা লগ করে না; হোস্টিংয়ের ওয়েব প্রক্সি করতে পারে। লগ `{{LOG_DAYS}}` দিন
+  রাখা হয়।
+- সাইন-ইন যাচাইয়ের সময় আমাদের সার্ভার আপনার ইউজার আইডি ও ইউজারনেম সর্বোচ্চ এক মিনিট মেমরিতে রাখে।
+- ক্র্যাশ রিপোর্ট: Sentry `{{SENTRY_DAYS}}` দিন রাখে।
+
+### আপনার তথ্য মুছে ফেলুন
+- **অ্যাপে:** সেটিংস → *আমার কোর্সের তথ্য মুছুন*। এতে আমাদের সার্ভার থেকে আপনার দেওয়া সব পরীক্ষা (উত্তর ও
+  পুনর্মূল্যায়নসহ, র‍্যাঙ্কড মকও), রিপোর্ট করা প্রশ্ন ও আপনার ইউজার রেকর্ড মুছে যায়, আর ফোন থেকেও আপনার মক, ফল ও অগ্রগতি
+  মুছে যায়। আপনি সাইন ইন থাকবেন। এটি আর ফেরানো যায় না।
+- **অ্যাপ ছাড়া:** আপনার Campus365 অ্যাকাউন্টের ইমেইল থেকে `{{CONTACT_EMAIL}}`-এ "Delete my Admission Aid data" বিষয়
+  লিখে, আপনার Campus365 ইউজারনেমসহ ইমেইল করুন। কিছু মোছার আগে আমরা Campus365-এর কাছে যাচাই করি অ্যাকাউন্টটি আপনার কি
+  না, তারপর ৩০ দিনের মধ্যে একই তথ্য মুছে দিই এবং শেষ হলে উত্তর দিই।
+- এতে আপনার **Campus365 অ্যাকাউন্ট** মুছে যায় না; সেটি মুছতে Campus365-কে বলুন।
+
+### শিশু
+অ্যাপটি বিশ্ববিদ্যালয় ভর্তি পরীক্ষার প্রস্তুতি নেওয়া শিক্ষার্থীদের জন্য (সাধারণত ১৭ বছর বা বেশি)। এটি ১৩ বছরের কম বয়সী
+শিশুদের জন্য নয়।
+
+### পরিবর্তন ও যোগাযোগ
+এই নীতি বদলালে আমরা এই পাতা ও তারিখ হালনাগাদ করি। প্রশ্ন থাকলে: `{{CONTACT_EMAIL}}`।

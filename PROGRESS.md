@@ -23,8 +23,11 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   the build. Checked: no key gives the debug certificate (that APK is on the phone); a throwaway test key (outside the
   repo, deleted after) signed the release APK with its own certificate; a missing value or store file fails with
   the missing names.
-  Next for F066: store listing texts EN+BN, privacy policy and data-deletion pages, Play Console checklist; the upload
-  to the internal testing track waits for the human's Play account.
+  Drafted 2026-12-25 in `docs/release/`: `privacy_policy.md` (EN+BN), `store_listing.md` (EN+BN), `data_safety.md`
+  (Play's data safety and deletion answers, checked against the code), `play_console_checklist.md`. Placeholders the
+  human fills: `{{OPERATOR}}` (which Play account publishes), `{{CONTACT_EMAIL}}`, `{{POLICY_URL}}` (where the
+  policy is published), `{{EFFECTIVE_DATE}}`. Waits for the human: those, the Play account, the upload key on their
+  machine, the reviewers' test account, then the internal-track install (the manual check).
 
 P1 (gate open 2026-12-24). Passing: F050-F054, F059-F063, F065, F073-F080. The human answered the open
 questions on 2026-12-25 (D-058). Next: F066/F067 releases (manual: they need the human's Play Console and
@@ -488,6 +491,14 @@ Earlier (phase D, done):
 - Q-04 (study-room leaderboard timeframes and shape) before F043.
 
 ## Noticed (out of scope for the active feature)
+- F066 (2026-12-25): NFR-S5 "rate-limit attempt submits per user (P1)" has no feature and is not built (no limiter in
+  course-service). Needed before a public release; listed in `docs/release/play_console_checklist.md` §6.
+- Deployed course-service (D-066): the Postgres volume on the VPS has no backups. Needed before real students use it.
+- Logs' `uid_hash` (auth/service.py:66) is an unsalted sha256 cut to 16 hex characters: if Campus365 uids can be
+  listed, the hash can be reversed by trying them. The privacy draft says "a shortened hash"; salting it (a secret
+  outside git) is a separate change.
+- Deployed course-service: Docker log rotation is not set in `infra/deploy/docker-compose.yml`, so logs grow until a
+  redeploy; the privacy policy's `{{LOG_DAYS}}` needs a rotation to match (checklist §0).
 - F079 review (2026-12-25): POST /attempts accepts any stored release, visible or not (attempts/service.py), so a
   learner who knows a withdrawn set's note code and release name could post a junk attempt and then fetch its full
   bundle through the F079 fallback. Ranked-only sets stay protected (409 `ranked_only`) and the content was public
@@ -659,6 +670,8 @@ Earlier (phase D, done):
 
 
 ## BN to review (Bangla drafted by an agent)
+- Release texts (F066): the Bangla halves of `docs/release/privacy_policy.md` and `docs/release/store_listing.md`
+  (formal আপনি, like the app).
 - Crash reports (F062): "অ্যাপের ক্র্যাশ ঠিক করতে সাহায্য করবেন?", the card's body, "রিপোর্ট পাঠান", "না, ধন্যবাদ",
   "ক্র্যাশ রিপোর্ট", "ক্র্যাশ রিপোর্ট পাঠান" and its help line, "পছন্দটি সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।".
 - Ranked mocks (F050): the `papersRanked*`, `startRanked*`, `resultRanked*` and `reviewRankedWithheld` strings
