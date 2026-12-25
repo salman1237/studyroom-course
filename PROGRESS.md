@@ -12,7 +12,9 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   the phone doesn't reach course-service (port 8100 not in the tunnel). See "Known issues".
 
 ## Doing
-- **F082 console overview: passing 2026-12-25** (deploy check below). `GET /api/v1/admin/overview` (`app/modules/admin/{repo,
+- **F082 console overview: passing 2026-12-25.** Live (Dokploy deploy of a2d5c74, containers healthy, so migration
+  `0009` ran before uvicorn): `/api/v1/admin/overview` gives 401 `auth_required` without a token on both domains,
+  `/overview` serves the console. `GET /api/v1/admin/overview` (`app/modules/admin/{repo,
   overview,schemas}.py`, counted from stored rows; `import_run` already records every importer run, so no migration)
   and the Overview page (stat tiles, attempts per Dhaka day with a kind filter, per-column tooltips and a table view,
   the question bank sync card). Console admins are left out of the student counts (they sign in, so they are learner
