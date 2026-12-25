@@ -30,6 +30,8 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   the tests that check it (`form_roundtrip.js`, the page-serving tests in `test_admin.py`, `reports_view.js`); the
   console tests (`apps/admin/src/pages/guide/spec.guide.test.ts`, `guide.test.tsx`, `reports.test.tsx`) already check
   the same promises.
+  Live 2026-12-25 at admissionaid.salmandev.io (3550a48): the list route answers 401 without a token, the bundle has
+  the guide section.
 - **F085 console students: passing 2026-12-25.** Live (Dokploy deploy of 404fd44, migration 0010 ran: course-service healthy): the four
   routes give 401 without a token, and the served console has the Students page. `GET /api/v1/admin/students` (search by part of a username, any
   case, or a whole uid; staff left out as in the overview), `GET .../students/{uid}` (each course with exactly the
