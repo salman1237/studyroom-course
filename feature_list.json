@@ -1259,7 +1259,8 @@
         "F060",
         "F062"
       ],
-      "state": "not_started"
+      "state": "active",
+      "started_at": "2026-12-25T14:08:11"
     },
     {
       "id": "F067",

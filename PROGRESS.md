@@ -12,7 +12,11 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   the phone doesn't reach course-service (port 8100 not in the tunnel). See "Known issues".
 
 ## Doing
-- Nothing active. Next: F066 (Android release).
+- **F066 Android release (active, started 2026-12-25), nothing built yet.** Needs from the human: the Play developer
+  account (publisher), the upload signing key (kept outside git), who signs off the privacy policy, and how
+  deletion requests are taken. Can be prepared without them: Gradle release signing from a key file outside git
+  (debug signing stays for the CI "latest" APK), store listing texts EN+BN, privacy policy and data-deletion pages,
+  Play Console checklist. The human paused the questions on 2026-12-25 and asked for a status report.
 
 P1 (gate open 2026-12-24). Passing: F050-F054, F059-F063, F065, F073-F080. The human answered the open
 questions on 2026-12-25 (D-058). Next: F066/F067 releases (manual: they need the human's Play Console and
