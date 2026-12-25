@@ -1941,5 +1941,93 @@
         "type": "String"
       }
     }
+  },
+  "settingsReminder": "Reminder",
+  "@settingsReminder": {
+    "description": "Settings group heading: the daily study reminder"
+  },
+  "reminderDaily": "Daily study reminder",
+  "@reminderDaily": {
+    "description": "Settings: the reminder switch"
+  },
+  "reminderOff": "Off",
+  "@reminderOff": {
+    "description": "Settings: the reminder is off"
+  },
+  "reminderEvery": "Every day at {time}",
+  "@reminderEvery": {
+    "description": "Settings: when the reminder comes; time already formatted",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderTime": "Time",
+  "@reminderTime": {
+    "description": "Settings: the row that changes the reminder's time"
+  },
+  "reminderSet": "You'll be reminded every day at {time}.",
+  "@reminderSet": {
+    "description": "Snack bar: the reminder is on",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderDenied": "Notifications are off for this app. Turn them on in your phone's settings, then try again.",
+  "@reminderDenied": {
+    "description": "Snack bar: the phone refused notifications"
+  },
+  "reminderBlocked": "Reminders are turned off in your phone's settings, so the reminder can't show.",
+  "@reminderBlocked": {
+    "description": "Settings, under the reminder switch: the reminder is on but the phone no longer lets this app notify"
+  },
+  "reminderFailed": "Couldn't change the reminder. Try again.",
+  "@reminderFailed": {
+    "description": "Snack bar: the reminder couldn't be changed"
+  },
+  "reminderTitle": "Time to study",
+  "@reminderTitle": {
+    "description": "The reminder notification's title"
+  },
+  "reminderBody": "A few questions today keep your streak going.",
+  "@reminderBody": {
+    "description": "The reminder notification's text"
+  },
+  "reminderChannel": "Study reminder",
+  "@reminderChannel": {
+    "description": "Android notification channel name (shown in the phone's notification settings)"
+  },
+  "reminderChannelDescription": "A daily reminder at the time you chose in Settings.",
+  "@reminderChannelDescription": {
+    "description": "Android notification channel description"
+  },
+  "streakDays": "{count, plural, one{{count}-day streak} other{{count}-day streak}}",
+  "@streakDays": {
+    "description": "Course home: days in a row with an answered question",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "streakDone": "Today counts.",
+  "@streakDone": {
+    "description": "Course home: today already has an answer"
+  },
+  "streakKeep": "Answer a question today to keep it going.",
+  "@streakKeep": {
+    "description": "Course home: a streak that needs today's answer"
+  },
+  "streakStart": "Answer a question today to start a streak.",
+  "@streakStart": {
+    "description": "Course home: no streak yet"
+  },
+  "streakNone": "No streak yet",
+  "@streakNone": {
+    "description": "Course home: the streak card's heading with no streak"
   }
 }

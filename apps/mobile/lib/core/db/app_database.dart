@@ -86,6 +86,10 @@ enum Preference {
 
   /// The theme chosen in Settings (`light` / `dark`); none follows the phone. Kept at sign-out (not private).
   theme,
+
+  /// The daily study reminder's time (`20:00`, F059); none: off. A setting of this phone, kept at sign-out (not
+  /// private; the notification says nothing about the student).
+  reminderTime,
 }
 
 /// A mock as started on this phone (Exam_Engine_Spec §3, FR-4.4/4.5). Private: wiped at sign-out (Rule B6). At most

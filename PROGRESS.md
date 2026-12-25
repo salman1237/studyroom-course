@@ -5,7 +5,8 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **P1 full app** (P0 and D complete). The P1 gate was opened by the human on 2026-12-24.
-- Features: 50 / 62 passing (P0 7, D 37/37, P1 6/18). **Phase D complete** (2026-12-24): F072 approved by the
+- Features: 51 / 67 passing (P0 7, D 37/37, P1 7/23). F059 passing (2026-12-25). New work from the human
+  (2026-12-25): Admission Aid (F073 name and Campus365 logo; F074-F077 university admission guide). **Phase D complete** (2026-12-24): F072 approved by the
   human (salman); **P1 gate opened** (approved by abir, 2026-12-24). P1: F050 blocked on Q-23; F051-F054, F060, F063 passing; F055-F059, F061, F062, F064 blocked on open questions.
   F072, agent's part (2026-12-24): F047-F071 each checked on the phone (EN/BN, light/dark, font 2.0). `verify.sh e2e`
   on the emulator (pixel_api36) did not finish: the emulator crashed twice mid-run (exit 132, then 139 with
@@ -22,10 +23,12 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
-P1 (gate open 2026-12-24). Passing: F051-F054, F060, F063. Blocked on open questions: F050 (Q-23), F055 (Q-02),
-F056 (Q-08), F057 (Q-09), F058 (Q-03), F059 (Q-30), F061 (Q-07), F062 (Q-31), F064 (Q-05). Next: `feature.py next`
-(F066 Android release signing and F067 iOS: both depend on blocked features or need the human). Mobile features: check on
-the phone. For the human: Q-30, Q-31 (OPEN), Q-26 to Q-29 (ASSUMED, to confirm).
+P1 (gate open 2026-12-24). Passing: F051-F054, F059, F060, F063. Blocked on open questions: F050 (Q-23), F055 (Q-02),
+F056 (Q-08), F057 (Q-09), F058 (Q-03), F061 (Q-07), F062 (Q-31), F064 (Q-05).
+Next (human request 2026-12-25, Admission Aid): F074 guide backend (unblock: it was paused for F059; content model
+`apps/backend/app/modules/guide/document.py` started) → F075 data → F076 app section → F073 name and logo (logo kit
+downloaded to the scratchpad; launcher icon drafted as vector drawables) → F077 admin panel. Defaults: Q-32 to Q-36.
+Mobile features: check on the phone. For the human: Q-31 (OPEN), Q-26 to Q-29 and Q-32 to Q-36 (ASSUMED, to confirm).
 Earlier (phase D, done):
 0. Redesign (D-045), approved by the human on 2026-12-24 on the design canvas
    https://claude.ai/artifact/R9qZKu2BQcJdPoZx3ZKoFL (no side drawer; a floating bottom bar; Hind Siliguri for Bangla).
@@ -474,8 +477,8 @@ Earlier (phase D, done):
 - P1 features waiting on an OPEN question (blocked 2026-12-24, nothing built): F055 XP sync (**Q-02**: no endpoint lets
   an external service award Campus365 XP), F056 doubts (**Q-08**), F057 CampusMate (**Q-09**), F058 access and pricing
   (**Q-03**), F061 question reports (**Q-07**), F064 social sign-in (**Q-05**). Each needs the human's / client's answer.
-- F059 daily reminder + streak on **Q-30** (Rule G6: a notification package needs the human's yes; streak definition),
-  F062 crash reporting/analytics on **Q-31** (provider, key, events, consent). Blocked 2026-12-24, nothing built.
+- F074 paused 2026-12-25 (blocked only to finish F059 on the phone, WIP = 1): unblock and start it next.
+- F062 crash reporting/analytics on **Q-31** (provider, key, events, consent). Blocked 2026-12-24, nothing built.
 - F050 (ranked mock) on **Q-23** (2026-12-24): which papers are ranked, and how their key is kept from students
   who can already download every full bundle (and the demo APK ships four). Nothing built; F065 (load test) waits on F050.
   (F030 was unblocked on 2026-12-23 after a real sign-in on the phone.)
@@ -487,6 +490,10 @@ Earlier (phase D, done):
 - Q-04 (study-room leaderboard timeframes and shape) before F043.
 
 ## Noticed (out of scope for the active feature)
+- F059 (reviewer, 2026-12-25): the reminder's small icon is `@mipmap/ic_launcher`. Fine with today's transparent
+  Flutter logo, but a full-bleed or adaptive launcher icon (store, Q-10) turns it into a white blob in the status bar:
+  add a monochrome `drawable/ic_stat_reminder` then. Also: a tap on the switch in the few ms before the saved time
+  has loaded would show Off over a saved reminder (harmless: turning on again schedules the same).
 - F063 (reviewer, 2026-12-24): readiness (`stored_activity.dart` `_scoredIn`) counts every right answer of an older
   release when the current release's bundle isn't on the phone, including questions held in the newer release.
   Old fallback ("not on the phone yet"), but deleting a download now reaches it easily. Coverage only (capped at
@@ -635,6 +642,11 @@ Earlier (phase D, done):
 
 
 ## BN to review (Bangla drafted by an agent)
+- `apps/mobile/lib/l10n/app_bn.arb` (F059): `settingsReminder` "রিমাইন্ডার", `reminderDaily`, `reminderOff` "বন্ধ",
+  `reminderEvery`, `reminderTime` "সময়", `reminderSet`, `reminderDenied`, `reminderFailed`, `reminderTitle`
+  "পড়ার সময় হয়েছে", `reminderBody`, `reminderChannel`, `reminderChannelDescription`, `streakDays`
+  "{count} দিনের ধারাবাহিকতা" (is "ধারাবাহিকতা" right for "streak"?), `streakDone`, `streakKeep`, `streakStart`,
+  `streakNone`, `reminderBlocked`.
 - `apps/mobile/lib/l10n/app_bn.arb` (F063): `settingsStorage` "স্টোরেজ", `settingsDownloads` "ডাউনলোড করা প্রশ্নপত্র",
   `downloadsTitle` "ডাউনলোড", `downloadsSummary`, `downloadsNote`, `downloadsSizeKb` "কেবি", `downloadsSizeMb` "এমবি",
   `downloadsEmpty`, `downloadsLoading`, `downloadsError`, `downloadsDelete`, `downloadsDeleteTitle`,
@@ -713,6 +725,25 @@ Earlier (phase D, done):
   `~/.local/bin` (not on PATH) and the docker group is not active (`permission denied` on the socket).
 
 ## Log
+### 2026-12-25 — F059 passing
+- Daily study reminder (FR-9.2, D-052): Settings → Reminder, off by default; turning it on asks Android for the
+  notification permission (a no keeps it off with a message), then 8 PM, changeable with the time picker; one local
+  notification (flutter_local_notifications 23.2.0 + timezone + flutter_timezone, approved by the human, Q-30),
+  inexact, rescheduled in the app's language at every launch and language change. On but notifications since
+  turned off in the phone's settings: a line under the switch says so (checked on open, after turning on, on resume).
+- Streak (FR-17, Q-30 ASSUMED): consecutive local days with an answered question (mocks and drills; demo exams only
+  in the demo), on Course home under the next-step card; it reads again after every answer (taps during a read share
+  one read).
+- Tests: 47 in test/features/reminders; mutations caught (permission ignored, off without cancel, failed save,
+  no resync, blanks or demo counted, events removed, demo ignored, blocked line hidden or shown when off, no recheck
+  on resume, Course home gate, closed-stream guard, keepOnlyOwner event). `verify.sh check` OK. Reviewer: PASS twice
+  (should-fix items done: blocked notifications, guest test, gate, closed guard, keepOnlyOwner, coalescing).
+- Phone (debug, then the release build): streak 0 → 1 after one answer; permission prompt, "Don't allow" message,
+  Allow → alarm at 20:00; set 3 minutes ahead, the notification posted on time in both builds ("Time to study", channel
+  study_reminder; the release build proves R8 keeps the plugin's stored schedule) and moved to the next day; the
+  blocked line with notifications revoked, gone after granting and coming back; Bangla at 2.0 fits (Settings group,
+  blocked line, streak card); off cancels the alarm. Phone restored (font 1.0, app language = phone, permission
+  revoked, no alarm). Not checked on the phone: blocking only the reminder channel (no adb command; covered by tests).
 ### 2026-12-24 — F063 passing
 - Downloads (FR-3.5, D-051): Settings → Storage → "Downloaded papers" (with the total) opens `/settings/downloads`:
   each stored paper, newest first, with university, unit, version and size (UTF-8 bytes, decimal KB/MB), and Delete

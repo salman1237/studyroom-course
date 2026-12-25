@@ -32,6 +32,29 @@ class ExamStore {
   /// Fires after [clear]: whoever holds an exam in memory drops it.
   Stream<void> get cleared => _cleared.stream;
 
+  final _answered = StreamController<void>.broadcast(sync: true);
+
+  /// Fires after an answer is saved (a mock or a drill) and after [clear]: the study streak reads again (F059).
+  Stream<void> get answered => _answered.stream;
+
+  /// Tells [events]'s listeners, unless the store is already closed: an answer committed just as the store is
+  /// disposed is still reported saved (Rule E).
+  static void _changed(StreamController<void> events) {
+    if (!events.isClosed) events.add(null);
+  }
+
+  /// When each question with a choice was last answered, in the demo's exams or the signed-in student's ([demo]),
+  /// mocks and drills alike (F059: the streak). A skipped or cleared question has no choice and doesn't count.
+  Future<List<DateTime>> answeredAt({required bool demo}) async {
+    final query =
+        _db.selectOnly(_db.examAnswers).join([
+            innerJoin(_db.examSessions, _db.examSessions.attemptId.equalsExp(_db.examAnswers.attemptId)),
+          ])
+          ..addColumns([_db.examAnswers.updatedAt])
+          ..where(_db.examAnswers.choice.isNotNull() & _db.examSessions.demo.equals(demo));
+    return [for (final row in await query.get()) row.read(_db.examAnswers.updatedAt)!];
+  }
+
   /// The phone's running exam, whatever its course.
   Future<StoredExam?> running() =>
       (_db.select(_db.examSessions)..where((e) => e.status.equals(ExamStatus.running.name))).getSingleOrNull();
@@ -60,20 +83,22 @@ class ExamStore {
     required DateTime at,
     required Duration seen,
     required BootReading? boot,
-  }) => _db.transaction(() async {
-    await _touch(attemptId, seen, boot);
-    await _db
-        .into(_db.examAnswers)
-        .insertOnConflictUpdate(
-          ExamAnswersCompanion.insert(
-            attemptId: attemptId,
-            questionId: questionId,
-            choice: Value(choice),
-            flagged: flagged,
-            updatedAt: at,
-          ),
-        );
-  });
+  }) => _db
+      .transaction(() async {
+        await _touch(attemptId, seen, boot);
+        await _db
+            .into(_db.examAnswers)
+            .insertOnConflictUpdate(
+              ExamAnswersCompanion.insert(
+                attemptId: attemptId,
+                questionId: questionId,
+                choice: Value(choice),
+                flagged: flagged,
+                updatedAt: at,
+              ),
+            );
+      })
+      .then((_) => _changed(_answered));
 
   /// The elapsed time (and the boot clock with it) read at a tick. Throws [ExamNotRunning].
   Future<void> saveSeen(String attemptId, Duration seen, BootReading? boot) => _touch(attemptId, seen, boot);
@@ -132,23 +157,25 @@ class ExamStore {
     required String questionId,
     required String? choice,
     required DateTime at,
-  }) => _db.transaction(() async {
-    final open = await (_db.select(
-      _db.examSessions,
-    )..where((e) => e.attemptId.equals(attemptId) & e.status.equals(ExamStatus.drilling.name))).getSingleOrNull();
-    if (open == null) throw const ExamNotRunning();
-    await _db
-        .into(_db.examAnswers)
-        .insertOnConflictUpdate(
-          ExamAnswersCompanion.insert(
-            attemptId: attemptId,
-            questionId: questionId,
-            choice: Value(choice),
-            flagged: false,
-            updatedAt: at,
-          ),
-        );
-  });
+  }) => _db
+      .transaction(() async {
+        final open = await (_db.select(
+          _db.examSessions,
+        )..where((e) => e.attemptId.equals(attemptId) & e.status.equals(ExamStatus.drilling.name))).getSingleOrNull();
+        if (open == null) throw const ExamNotRunning();
+        await _db
+            .into(_db.examAnswers)
+            .insertOnConflictUpdate(
+              ExamAnswersCompanion.insert(
+                attemptId: attemptId,
+                questionId: questionId,
+                choice: Value(choice),
+                flagged: false,
+                updatedAt: at,
+              ),
+            );
+      })
+      .then((_) => _changed(_answered));
 
   /// Closes the open sessions of one drill ([attemptIds]: one per set) with what was answered, together. Each set's
   /// attempt carries only the time spent on its own questions, so a drill across sets is never counted twice
@@ -417,7 +444,8 @@ class ExamStore {
     await (_db.delete(
       _db.examSessions,
     )..where((e) => e.demo.equals(false) & (e.ownerUid.isNull() | e.ownerUid.equals(uid).not()))).go();
-    _cleared.add(null);
+    _changed(_cleared);
+    _changed(_answered);
   }
 
   /// A launch check that reached Campus365 with the stored token: exams started before the uid was known are this
@@ -435,11 +463,15 @@ class ExamStore {
       await _db.delete(_db.examAnswers).go();
       await _db.delete(_db.examSessions).go();
     });
-    _cleared.add(null);
+    _changed(_cleared);
+    _changed(_answered);
   }
 
-  /// Closes [cleared].
-  void dispose() => _cleared.close();
+  /// Closes [cleared] and [answered].
+  void dispose() {
+    _cleared.close();
+    _answered.close();
+  }
 
   Future<void> _touch(String attemptId, Duration seen, BootReading? boot) async {
     final changed =

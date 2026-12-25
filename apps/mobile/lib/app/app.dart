@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/auth/session.dart';
+import '../features/reminders/presentation/reminder_settings.dart';
 import '../features/result/data/attempt_sync.dart';
 import '../features/result/data/correction_sync.dart';
 import '../l10n/generated/app_localizations.dart';
@@ -58,6 +59,8 @@ class _AppState extends ConsumerState<App> {
       localeListResolutionCallback: (deviceLocales, supported) => resolveAppLocale(deviceLocales, supported),
       // gen-l10n's list: the app's strings plus material_ui's Material/Cupertino/Widgets delegates (D-017).
       localizationsDelegates: AppLocalizations.localizationsDelegates,
+      // the daily reminder's words follow the app's language (F059)
+      builder: (context, child) => ReminderSync(child: child ?? const SizedBox.shrink()),
       debugShowCheckedModeBanner: false,
     );
   }

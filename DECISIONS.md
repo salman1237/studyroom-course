@@ -1011,3 +1011,26 @@ FR-3.5).**
   - The unit label is the bundle's own (it may already say the version, e.g. "Unit A — Bangla Version"); the version
     is still shown, because an English bundle's unit label doesn't say "English".
 
+**D-052 (2026-12-25) The daily reminder is one local notification; the streak counts days with an answered question
+(F059, FR-9.2, FR-17, Q-30).**
+  - Packages approved by the human (2026-12-25): `flutter_local_notifications` 23.2.0, `timezone` 0.11.2,
+    `flutter_timezone` 5.1.1. Android: compileSdk 37 (`maxOf(flutter default, 37)`), desugaring, the boot permission
+    and the plugin's receivers; `inexactAllowWhileIdle`, so no exact-alarm permission (it may come a few minutes late).
+    The phone's zone comes from `flutter_timezone`; Asia/Dhaka if it can't be read.
+  - Settings → Reminder: off by default. Turning it on asks the phone for permission (never at launch); a no keeps it
+    off and says how to allow notifications. Then 8 in the evening, changeable with the time picker (Material's own
+    format: 12-hour in English, 24-hour in Bangla, Bangla digits). Saved as the `reminderTime` preference (kept at
+    sign-out). A save that fails puts the phone back as Settings shows it. Off cancels the notification first.
+  - The notification's words (title, text, Android channel name) are in the app's language: a saved reminder is
+    scheduled again whenever the app's language is known or changes, so at every launch too (`ReminderSync` in
+    `MaterialApp.builder`). It says nothing about the student.
+  - Streak (Q-30's default, ASSUMED): consecutive local days with at least one question answered with a choice
+    (mocks and drills; the demo's exams count only in the demo); today counts once answered, and until then a run to
+    yesterday still stands ("answer today to keep it going"). Course home shows it under the next-step card and
+    waits for its first read before showing, so nothing jumps; it reads again after every answer saved.
+  - Known limits: an answer's time is its last change, so flagging an answered question on a later day moves it to
+    that day (only possible within one mock); the card doesn't change by itself at midnight (it reads again on the
+    next answer or visit). iOS is set up but untested (no Mac, F067).
+  - On, but notifications since turned off for the app (or the reminder's channel blocked) in the phone's settings:
+    Settings says so under the switch, checked on opening, after turning on and whenever the app comes back.
+

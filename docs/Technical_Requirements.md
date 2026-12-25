@@ -42,6 +42,7 @@ a SKIP line when `flutter` isn't on PATH. The build VM must have Flutter, the An
 | Maths | `flutter_math_fork` |
 | HTML subset (bold, sub/sup, line breaks, tables) | our own renderer `core/widgets/rich_question.dart` on `html` (dart-lang's HTML5 parser) (D-032) |
 | SVG diagrams | `flutter_svg` |
+| Daily study reminder (local notification, F059) | `flutter_local_notifications` 23.2.0, `timezone` 0.11.2, `flutter_timezone` 5.1.1 (approved by the human 2026-12-25, Q-30). Android: compileSdk 37, library desugaring (`desugar_jdk_libs` 2.1.4), `RECEIVE_BOOT_COMPLETED` and the plugin's two receivers; no exact-alarm permission |
 | l10n | `flutter_localizations`, `intl`, ARB files with `flutter gen-l10n` |
 | Tests | `flutter_test`, `integration_test`, `mocktail` |
 

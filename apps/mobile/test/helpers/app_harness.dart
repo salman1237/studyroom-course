@@ -20,10 +20,12 @@ import 'package:studyroom_course/domain/timer.dart';
 import 'package:studyroom_course/features/course_home/data/course_home_data.dart';
 import 'package:studyroom_course/features/exam/data/exam_controller.dart';
 import 'package:studyroom_course/features/papers/data/papers_repository.dart';
+import 'package:studyroom_course/features/reminders/data/reminder_scheduler.dart';
 import 'package:studyroom_course/features/result/data/attempt_sync.dart';
 
 import 'auth_fakes.dart';
 import 'papers_fakes.dart';
+import 'reminder_fakes.dart';
 
 class FixedLocale extends AppLocale {
   FixedLocale(this._locale);
@@ -70,6 +72,7 @@ Future<void> pumpApp(
   Duration? examTick,
   CourseApi? courseApi,
   DateTime Function()? syncClock,
+  FakeReminderScheduler? reminders,
   List<Override> overrides = const [],
   bool settle = true,
 }) async {
@@ -94,6 +97,7 @@ Future<void> pumpApp(
         if (examTick != null) examTickProvider.overrideWithValue(examTick),
         if (courseApi != null) courseApiProvider.overrideWithValue(courseApi),
         if (syncClock != null) syncClockProvider.overrideWithValue(syncClock),
+        reminderSchedulerProvider.overrideWithValue(reminders ?? FakeReminderScheduler()),
         ...overrides,
       ],
       child: const App(),
@@ -119,6 +123,7 @@ Future<void> pumpAppNoSettle(
         appDatabaseProvider.overrideWithValue(memoryDatabase()),
         targetStoreProvider.overrideWithValue(MemoryTargetStore('DU-A-bn')),
         papersRepositoryProvider.overrideWithValue(FakePapersRepository()),
+        reminderSchedulerProvider.overrideWithValue(FakeReminderScheduler()),
       ],
       child: const App(),
     ),

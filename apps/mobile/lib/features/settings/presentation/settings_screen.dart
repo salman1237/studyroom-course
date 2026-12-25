@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../reminders/presentation/reminder_settings.dart';
 import '../../downloads/data/downloads_data.dart';
 import '../../downloads/presentation/downloads_screen.dart';
 import '../../../app/app_info.dart';
@@ -71,6 +72,7 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ),
             _Group(title: l10n.settingsTarget, child: const _Target()),
+            _Group(title: l10n.settingsReminder, child: const ReminderSettings()),
             _Group(title: l10n.settingsStorage, child: const _Downloads()),
             _Group(
               title: l10n.settingsAccount,

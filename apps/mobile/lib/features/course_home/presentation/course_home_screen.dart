@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../reminders/data/streak_data.dart';
+import '../../reminders/presentation/streak_card.dart';
 import '../../../app/routes.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/api/course_api.dart';
@@ -34,7 +36,12 @@ class CourseHomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final home = ref.watch(courseHomeProvider);
+    final loaded = ref.watch(courseHomeProvider);
+    // The streak card is part of the page from its first frame (F059): waiting for its first read (a few ms) means
+    // nothing below it jumps down after the page shows. A failed read counts as read (the card then hides itself).
+    final streak = ref.watch(streakProvider);
+    final streakRead = streak.hasValue || streak.hasError; // a reload keeps the last streak on screen
+    final home = loaded is AsyncData && !streakRead ? const AsyncLoading<CourseHome>() : loaded;
     final clock = ref.watch(homeClockProvider);
     return Scaffold(
       // With data the title is the body's heading, under the greeting; loading or failed, the app bar names the screen.
@@ -118,6 +125,8 @@ class _Home extends ConsumerWidget {
         Rise(child: _TargetHero(home)),
         const SizedBox(height: AppSpacing.lg),
         Rise(delay: Rise.stagger, child: _NextStepCard(home.next, clock)),
+        const SizedBox(height: AppSpacing.lg),
+        const Rise(delay: Rise.stagger, child: StreakCard()),
         const SizedBox(height: AppSpacing.xl),
         Rise(
           delay: Rise.stagger * 2,

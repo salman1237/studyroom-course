@@ -1,7 +1,7 @@
 {
   "$note": "WIP=1. States: not_started -> active -> passing | blocked. Only `python scripts/feature.py verify <ID>` (or a human `approve` for manual items) may set passing; hook-enforced. Size: one session per item. Phase P1 is locked until a human runs `feature.py gate P1 --by <name>` after the client approves the demo.",
   "project": "StudyRoom Admission Course",
-  "updated": "2026-12-24",
+  "updated": "2026-12-25",
   "gates": {
     "P1": {
       "requires_phase": "D",
@@ -1113,9 +1113,15 @@
       "depends_on": [
         "F046"
       ],
-      "state": "blocked",
-      "started_at": "2026-12-24T20:41:34",
-      "blocked_reason": "Q-30"
+      "state": "passing",
+      "started_at": "2026-12-25T01:31:47",
+      "evidence": {
+        "verified_at": "2026-12-25T01:48:00",
+        "command": "cd apps/mobile && flutter test test/features/reminders",
+        "commit": "a0d0d64",
+        "dirty": true,
+        "full_check": true
+      }
     },
     {
       "id": "F060",
@@ -1241,6 +1247,73 @@
       "verification": "manual: TestFlight build installed on an iPhone",
       "depends_on": [
         "F066"
+      ],
+      "state": "not_started"
+    },
+    {
+      "id": "F073",
+      "phase": "P1",
+      "module": "brand",
+      "app": "mobile",
+      "behavior": "The app is called Admission Aid (launcher label, sign-in header, app bar, About, notification channel) in EN and BN, with the Campus365 logo from the official brand kit: the launcher icon (adaptive, with a monochrome layer for themed icons; PNG fallback for Android 7) and the sign-in/brand header",
+      "fr": "Human request 2026-12-25 (Campus365 logo kit, Google Drive folder Campus365-Final-Logo-Kit)",
+      "verification": "cd apps/mobile && flutter test test/features/brand",
+      "depends_on": [
+        "F072"
+      ],
+      "state": "not_started"
+    },
+    {
+      "id": "F074",
+      "phase": "P1",
+      "module": "universities",
+      "app": "backend",
+      "behavior": "course-service serves the university admission guide: universities (public/private/category, established, location with coordinates, website, Wikipedia, helpline, rankings, halls, departments, transport and living-cost notes) with their admission units (seats, fees, application window, exam date, circular link), each fact with its source and the date it was checked; loaded from content/universities/*.json; GET /api/v1/universities and /api/v1/universities/{id}, public",
+      "fr": "Human request 2026-12-25 (admission routine section)",
+      "verification": "cd apps/backend && uv run pytest tests/modules/universities -q",
+      "depends_on": [
+        "F072"
+      ],
+      "state": "blocked",
+      "started_at": "2026-12-25T01:29:21",
+      "blocked_reason": "paused 2026-12-25: phone back, finishing F059 first (WIP=1)"
+    },
+    {
+      "id": "F075",
+      "phase": "P1",
+      "module": "universities",
+      "app": "content",
+      "behavior": "The guide's data: every public university in Bangladesh and the main admission tests (DU, RU, CU, JU, JnU, BUET, CKRUET, the GST and agricultural clusters, medical, BUP, IUT, SUST and the rest), collected from official circulars and university websites, each fact cited with a URL and checked date; unknown facts left empty, never guessed; private universities listed with their basic facts",
+      "fr": "Human request 2026-12-25",
+      "verification": "python scripts/check_universities.py",
+      "depends_on": [
+        "F074"
+      ],
+      "state": "not_started"
+    },
+    {
+      "id": "F076",
+      "phase": "P1",
+      "module": "universities",
+      "app": "mobile",
+      "behavior": "Universities section in the app: the admission routine (upcoming application windows and exam dates, by date), the university list with search and filters (public/private, category, division), a university page (overview, units, seats, fees, dates, circular, halls and living, how to get there and costs, map in the phone's maps app, website/Wikipedia/helpline links), each fact with its source and checked date; works offline from the last download; EN and BN",
+      "fr": "Human request 2026-12-25",
+      "verification": "cd apps/mobile && flutter test test/features/universities",
+      "depends_on": [
+        "F074"
+      ],
+      "state": "not_started"
+    },
+    {
+      "id": "F077",
+      "phase": "P1",
+      "module": "universities",
+      "app": "backend",
+      "behavior": "Admin panel for the guide: admins (Campus365 accounts on an allowlist) add and edit universities, units, dates and links from a web page served by course-service, every change recorded with who and when; the app sees changes on its next refresh",
+      "fr": "Human request 2026-12-25",
+      "verification": "cd apps/backend && uv run pytest tests/modules/universities/test_admin.py -q",
+      "depends_on": [
+        "F074"
       ],
       "state": "not_started"
     }
