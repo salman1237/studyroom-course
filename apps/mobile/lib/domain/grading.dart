@@ -4,8 +4,10 @@
 ///
 /// Per question, first match wins (rules `precedence`): held → not scored (held wins over bonus); bonus → `bonus_mark`
 /// whatever the choice; blank → `blank_mark`; right → `mark_per_correct`; wrong → -negative marking (from the bundle).
-/// Counts: right/wrong/blank by the student's choice for every non-held question (a bonus question too, and also in
-/// `bonus`), held separately, so right + wrong + blank + held == number of questions.
+/// Counts: right/wrong/blank by the student's choice for every non-held question that has an answer key (a bonus
+/// question with a key too, and also in `bonus`); a bonus question without a key (rules `bonus_without_key` =
+/// `bonus_only`, Q-14, F078) is only in `bonus` and its outcome is [Outcome.bonus], since no choice can be compared
+/// with it; held separately. So right + wrong + blank + held + (bonus questions without a key) == number of questions.
 ///
 /// Arithmetic is exact ([Exact]): marks are sums of values with at most `mark_decimals` places (anything more precise
 /// is refused), so a mark is never rounded; percent is clamped at `percent_floor`, then rounded half-up.
@@ -18,7 +20,7 @@ const _choices = {'A', 'B', 'C', 'D'};
 const _precedence = ['held', 'bonus', 'blank', 'right', 'wrong'];
 const _ruleKeys = {
   'schema', r'$note', 'mark_per_correct', 'bonus_mark', 'blank_mark', 'negative_marking', 'precedence', //
-  'mark_decimals', 'percent_decimals', 'rounding', 'percent_floor', 'readiness',
+  'mark_decimals', 'percent_decimals', 'rounding', 'percent_floor', 'readiness', 'bonus_without_key',
 };
 
 /// The input can't be graded as given (unknown question, bad choice, missing answer key, bad rules).
@@ -65,6 +67,9 @@ final class GradingRules {
         precedence.length != _precedence.length ||
         !Iterable<int>.generate(_precedence.length).every((i) => precedence[i] == _precedence[i])) {
       throw GradingError('rules precedence must be $_precedence, got $precedence');
+    }
+    if (data['bonus_without_key'] != 'bonus_only') {
+      throw GradingError("rules bonus_without_key must be 'bonus_only', got ${data['bonus_without_key']}");
     }
     if (data['rounding'] != 'half_up') throw GradingError("rules rounding must be 'half_up', got ${data['rounding']}");
     if (data['negative_marking'] != 'from_bundle') {
@@ -118,7 +123,8 @@ final class GradedQuestion {
   final bool bonus;
 }
 
-enum Outcome { held, right, wrong, blank }
+/// What a question came to. [bonus]: a bonus question without an answer key (Q-14), +1 whatever the choice.
+enum Outcome { held, right, wrong, blank, bonus }
 
 final class Counts {
   const Counts({this.right = 0, this.wrong = 0, this.blank = 0, this.bonus = 0, this.held = 0});
@@ -240,6 +246,14 @@ GradeResult grade(
       continue;
     }
     final choice = answers[q.id];
+    if (q.bonus && q.answer == null) {
+      bonus++; // bonus only (Q-14): +1 for everyone, never right, wrong or blank
+      outcomes[q.id] = Outcome.bonus;
+      total += rules.bonusMark;
+      s.mark += rules.bonusMark;
+      s.scored++;
+      continue;
+    }
     final outcome = choice == null ? Outcome.blank : (choice == q.answer ? Outcome.right : Outcome.wrong);
     final Exact mark;
     if (q.bonus) {
@@ -250,7 +264,7 @@ GradeResult grade(
         Outcome.blank => rules.blankMark,
         Outcome.right => rules.markPerCorrect,
         Outcome.wrong => -negativeMarking,
-        Outcome.held => throw StateError('unreachable'),
+        Outcome.held || Outcome.bonus => throw StateError('unreachable'),
       };
     }
     switch (outcome) {
@@ -263,7 +277,7 @@ GradeResult grade(
       case Outcome.blank:
         blank++;
         s.blank++;
-      case Outcome.held:
+      case Outcome.held || Outcome.bonus:
         throw StateError('unreachable');
     }
     outcomes[q.id] = outcome;

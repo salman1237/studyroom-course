@@ -44,6 +44,7 @@ SetSummary testSet(
   'set_label': setLabel,
   'held_count': held,
   'bonus_count': bonus,
+  'bonus_only_count': 0,
   'negative_marking': negative,
   'twin_note_code': twin,
 });

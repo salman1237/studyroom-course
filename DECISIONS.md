@@ -1271,3 +1271,30 @@ the files, with every save recorded (F077, Q-32).**
 - Tests: `test/core/analytics`. The real SDK runs with a capturing transport and a planted user, tag, breadcrumb,
   log, feedback, transaction and an email/token message: only the scrubbed `event` leaves. With the scrubber removed
   the test fails. Reporter race tests use an injected init/close.
+
+**D-062 (2026-12-25) Bonus questions without an answer key count as bonus only (F078, Q-14).** The human's answer to Q-14.
+- Rule: a bonus question with no answer key (not held) gives +1 to everyone. Its outcome is `bonus`; it is counted
+  only in `bonus`, never in right, wrong or blank, overall or per subject. It still counts in `scored_total` and its
+  subject's mark. A bonus question with a key is unchanged (+1, counted by the student's choice and in `bonus`).
+  Held still wins.
+- Where the rule lives: `rules.json` gets `bonus_without_key: "bonus_only"`; both engines refuse any other value.
+  Golden cases G13-G15 were added. G13 and G14 fail under the old rule, which counted a pick as wrong and a blank as
+  blank. `scripts/check_grading.py` implements the same rule and the new count identity:
+  right + wrong + blank + held + bonus-only == questions.
+- Shown: the result's Bonus tile and the review's "Bonus" chip were already there. The review's Wrong and Not answered
+  filters now leave these questions out.
+- Kept out of practice, drill and mistakes (already, by `drillable`). Kept out of coverage: course-service's query
+  drops them from the denominator. The phone subtracts the new listing field `bonus_only_count` (an older stored
+  listing without it counts none).
+- Stored attempts are not re-graded because of this rule (only when a correction re-grades one anyway, F052, are
+  all its outcome rows rewritten). The mark is the same under both rules (+1 either way); only the stored outcome of
+  such a question (`wrong`/`blank`) and the counts of attempts submitted before this change differ. Re-grading stored
+  attempts needs the human's yes (grading-rules skill), and nothing a student sees as a mark changes.
+- Exam-content review: FAIL on one point, fixed. The phone's covered set still counted a question the current release
+  made bonus only, while course-service did not; it now leaves it out too, with a test that fails without the fix.
+  Also done:
+  - A correction re-grade (F052) now writes every outcome the new grading changed, not only the corrected question's,
+    so an old attempt's rows agree with its re-graded counts. A test covers it.
+  - The coverage doc comment now says non-held, non-bonus-only.
+- Left as it is (cosmetic): a subject made only of bonus-only questions shows its mark with 0 right, 0 wrong and 0
+  not answered on the result's by-subject row; the Bonus tile above counts it.

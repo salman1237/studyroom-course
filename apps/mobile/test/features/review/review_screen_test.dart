@@ -193,16 +193,16 @@ void main() {
       tester,
     ) async {
       await open(tester);
-      // Wrong: q2, and the bonus pick (counted wrong until Q-14 is answered, as on the result screen).
-      for (final chip in ['All (5)', 'Wrong (2)', 'Not answered (1)', 'Flagged (1)']) {
+      // Wrong: q2 only; the bonus pick (q5, no answer key) is bonus only, never wrong (Q-14, F078).
+      for (final chip in ['All (5)', 'Wrong (1)', 'Not answered (1)', 'Flagged (1)']) {
         expect(find.widgetWithText(ChoiceChip, chip), findsOneWidget, reason: chip);
       }
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Wrong (2)'));
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Wrong (1)'));
       await tester.pumpAndSettle();
       expect(find.text('Question 1'), findsNothing);
-      expect(find.text('Question 2'), findsOneWidget); // first: the cards are tall, it scrolls away below
-      await reveal(tester, find.text('Question 5'));
+      expect(find.text('Question 2'), findsOneWidget);
       expect(find.text('Question 4'), findsNothing);
+      expect(find.text('Question 5'), findsNothing); // bonus only: not wrong
       await tester.drag(find.byType(ListView), const Offset(0, 5000)); // back up to the filters
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(ChoiceChip, 'Not answered (1)'));
@@ -252,7 +252,7 @@ void main() {
 
     testWidgets('?filter=wrong opens it filtered; an unknown filter or subject shows everything', (tester) async {
       await open(tester, location: Routes.review('a2', filter: 'wrong'));
-      expect(tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Wrong (2)')).selected, isTrue);
+      expect(tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Wrong (1)')).selected, isTrue);
       expect(find.text('Question 1'), findsNothing);
       await open(tester, location: '/review/a2?filter=nonsense&subject=astrology');
       expect(tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'All (5)')).selected, isTrue);
@@ -269,7 +269,7 @@ void main() {
       );
       expect(find.text('উত্তর পর্যালোচনা'), findsOneWidget);
       expect(find.widgetWithText(ChoiceChip, 'সব (৫)'), findsOneWidget);
-      expect(find.widgetWithText(ChoiceChip, 'ভুল (২)'), findsOneWidget);
+      expect(find.widgetWithText(ChoiceChip, 'ভুল (১)'), findsOneWidget);
       await reveal(tester, find.text('প্রশ্ন ১'));
       expect(label('সঠিক'), findsOneWidget);
       expect(label('অপশন ক, আপনার উত্তর, সঠিক উত্তর'), findsOneWidget);
@@ -454,7 +454,7 @@ void main() {
     testWidgets('filters are pills: the chosen one filled with the primary colour, no tick', (tester) async {
       await open(tester);
       final all = tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'All (5)'));
-      final wrong = tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Wrong (2)'));
+      final wrong = tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Wrong (1)'));
       final primary = Theme.of(tester.element(find.byType(ReviewScreen))).colorScheme.primary;
       expect(all.selected, isTrue);
       expect(all.showCheckmark, isFalse);
@@ -462,7 +462,7 @@ void main() {
       expect(wrong.selected, isFalse);
       expect(wrong.color!.resolve({}), isNot(primary));
       // At least 48 dp to tap.
-      expect(tester.getSize(find.widgetWithText(ChoiceChip, 'Wrong (2)')).height, greaterThanOrEqualTo(48));
+      expect(tester.getSize(find.widgetWithText(ChoiceChip, 'Wrong (1)')).height, greaterThanOrEqualTo(48));
     });
 
     testWidgets('at text scale 2.0 the letter and the tag icons grow with the words', (tester) async {

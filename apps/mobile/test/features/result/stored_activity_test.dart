@@ -38,8 +38,8 @@ void main() {
     currentBundle: (noteCode, release) async => onPhone[(noteCode, release)],
   );
 
-  // paperText(): 5 questions, q4 held (so 4 count), q5 bonus.
-  SetSummary set(String noteCode) => SetSummary(
+  // paperText(): 5 questions, q4 held, q5 bonus without a key (bonus only, F078): 3 count for coverage.
+  SetSummary set(String noteCode, {int bonusOnly = 1}) => SetSummary(
     noteCode: noteCode,
     academicYear: '2025-26',
     yearLabel: const Label(en: '2025–26', bn: '২০২৫–২৬'),
@@ -52,6 +52,7 @@ void main() {
     durationMin: 45,
     negativeMarking: '0.25',
     twinNoteCode: null,
+    bonusOnlyCount: bonusOnly,
   );
 
   Future<void> mock(
@@ -83,7 +84,7 @@ void main() {
 
   test('subjects (F042): right and wrong per subject over every mock, by the paper it ran; blank and held are no '
       'answer', () async {
-    // paperText(): q1 A, q2 B physics; q3 C, q4 D held chemistry; q5 math bonus without a key (a pick is wrong, D-025).
+    // paperText(): q1 A, q2 B physics; q3 C, q4 D held chemistry; q5 math bonus without a key: bonus only, no answer (F078).
     await mock(
       'a1',
       startedAt: now.subtract(const Duration(days: 2)),
@@ -99,7 +100,7 @@ void main() {
     final read = await activity().read('DU-A-bn', [set('TEST_2025-26')]);
     expect(
       [for (final s in read.subjects) (s.subject, s.right, s.wrong)],
-      [('chemistry', 2, 0), ('math', 0, 1), ('physics', 1, 2)], // held q4 not an answer; sorted by id
+      [('chemistry', 2, 0), ('physics', 1, 2)], // held q4 and bonus-only q5 are not answers; sorted by id
     );
   });
 
@@ -152,16 +153,28 @@ void main() {
     ); // q4 held
     await mock('c', startedAt: day, noteCode: 'TEST_2024-25', answers: {'q2': 'B'}); // another set: its own q2
     final sets = [set('TEST_2025-26'), set('TEST_2024-25'), set('TEST_2023-24')];
-    // right: (25-26, q1), (25-26, q3), (24-25, q2) = 3 of 12 scorable
-    expect((await activity().read('DU-A-bn', sets)).coveragePercent, Exact.tryParse('25.0'));
-    expect((await activity().read('DU-A-bn', [set('TEST_2025-26')])).coveragePercent, Exact.tryParse('50.0'));
+    // right: (25-26, q1), (25-26, q3), (24-25, q2) = 3 of 9 scorable (each set: 5, minus held q4 and bonus-only q5)
+    expect((await activity().read('DU-A-bn', sets)).coveragePercent, Exact.tryParse('33.3'));
+    expect((await activity().read('DU-A-bn', [set('TEST_2025-26')])).coveragePercent, Exact.tryParse('66.7'));
     expect((await activity().read('DU-A-bn', [])).coveragePercent, Exact.zero);
+  });
+
+  test('coverage leaves out bonus questions without an answer key (Q-14, F078), as course-service', () async {
+    await mock('a', startedAt: now.subtract(const Duration(days: 1)), answers: {'q1': 'A'});
+    // 1 of 3 = 33.3; an older stored listing without the count leaves 4 scorable: 1 of 4 = 25.0
+    expect((await activity().read('DU-A-bn', [set('TEST_2025-26')])).coveragePercent, Exact.tryParse('33.3'));
+    expect(
+      (await activity().read('DU-A-bn', [set('TEST_2025-26', bonusOnly: 0)])).coveragePercent,
+      Exact.tryParse('25.0'),
+    );
   });
 
   test('coverage rounds half up to 1 decimal, as course-service', () async {
     await mock('a', startedAt: now.subtract(const Duration(days: 1)), answers: {'q1': 'A'});
-    final sets = [set('TEST_2025-26'), set('X1'), set('X2')]; // 1 of 12 = 8.333…
-    expect((await activity().read('DU-A-bn', sets)).coveragePercent, Exact.tryParse('8.3'));
+    final sets = [set('TEST_2025-26'), set('X1'), set('X2')]; // 1 of 9 = 11.111…
+    expect((await activity().read('DU-A-bn', sets)).coveragePercent, Exact.tryParse('11.1'));
+    final eight = [set('TEST_2025-26', bonusOnly: 0), set('X1', bonusOnly: 0), set('X2', bonusOnly: 0)]; // 1 of 12
+    expect((await activity().read('DU-A-bn', eight)).coveragePercent, Exact.tryParse('8.3'));
   });
 
   test(
@@ -179,17 +192,34 @@ void main() {
           ('q5', 'math', null, false, true),
         ],
       );
-      final sets = [set('TEST_2025-26')]; // 4 scorable (as the listing says)
-      expect((await activity().read('DU-A-bn', sets)).coveragePercent, Exact.tryParse('25.0')); // q2 only
+      final sets = [set('TEST_2025-26')]; // 3 scorable (as the listing says)
+      expect((await activity().read('DU-A-bn', sets)).coveragePercent, Exact.tryParse('33.3')); // q2 only
       // Without the current bundle on the phone, the older release's are counted (D-037, until F043)…
       final saved = onPhone.remove(('TEST_2025-26', 'v1-test'))!;
       final reader = activity();
-      expect((await reader.read('DU-A-bn', sets)).coveragePercent, Exact.tryParse('50.0'));
+      expect((await reader.read('DU-A-bn', sets)).coveragePercent, Exact.tryParse('66.7'));
       // …until it is downloaded: the same reader looks again.
       onPhone[('TEST_2025-26', 'v1-test')] = saved;
-      expect((await reader.read('DU-A-bn', sets)).coveragePercent, Exact.tryParse('25.0'));
+      expect((await reader.read('DU-A-bn', sets)).coveragePercent, Exact.tryParse('33.3'));
     },
   );
+
+  test('coverage: a question the current release made bonus only no longer counts, as course-service (F078)', () async {
+    final day = now.subtract(const Duration(days: 1));
+    await mock('old', startedAt: day, release: 'v0-old', answers: {'q1': 'A', 'q2': 'B'}); // both right on v0
+    // A correction (v1-test) makes q2 a bonus question without a key; its bundle is on the phone.
+    onPhone[('TEST_2025-26', 'v1-test')] = paperText(
+      questions: const [
+        ('q1', 'physics', 'A', false, false),
+        ('q2', 'physics', null, false, true),
+        ('q3', 'chemistry', 'C', false, false),
+        ('q4', 'chemistry', 'D', true, false),
+        ('q5', 'math', null, false, true),
+      ],
+    );
+    final sets = [set('TEST_2025-26', bonusOnly: 2)]; // 5 - held q4 - bonus-only q2, q5 = 2 scorable
+    expect((await activity().read('DU-A-bn', sets)).coveragePercent, Exact.tryParse('50.0')); // q1 only, not q2
+  });
 
   test('rules not readable yet: nothing counted this time, and counted at the next read (not cached)', () async {
     await mock('a', startedAt: now.subtract(const Duration(days: 1)), answers: {'q1': 'A'});
@@ -197,6 +227,6 @@ void main() {
     rulesFail = true;
     expect((await reader.read('DU-A-bn', [set('TEST_2025-26')])).coveragePercent, Exact.zero);
     rulesFail = false;
-    expect((await reader.read('DU-A-bn', [set('TEST_2025-26')])).coveragePercent, Exact.tryParse('25.0'));
+    expect((await reader.read('DU-A-bn', [set('TEST_2025-26')])).coveragePercent, Exact.tryParse('33.3')); // 1 of 3
   });
 }

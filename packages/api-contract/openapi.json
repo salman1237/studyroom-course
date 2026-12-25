@@ -2256,6 +2256,11 @@
             "title": "Bonus Count",
             "type": "integer"
           },
+          "bonus_only_count": {
+            "description": "Bonus questions without an answer key (Q-14): +1 to everyone, never answered right or wrong, so left out of practice and of coverage. Included in bonus_count.",
+            "title": "Bonus Only Count",
+            "type": "integer"
+          },
           "duration_min": {
             "title": "Duration Min",
             "type": "integer"
@@ -2341,6 +2346,7 @@
           "question_count",
           "held_count",
           "bonus_count",
+          "bonus_only_count",
           "duration_min",
           "negative_marking",
           "twin_note_code",

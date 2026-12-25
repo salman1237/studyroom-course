@@ -127,7 +127,8 @@ class StoredActivity implements CourseActivitySource {
   }
 
   Future<Exact> _coverage(List<(StoredExam, _Graded)> graded, List<SetSummary> sets) async {
-    final scorable = sets.fold(0, (sum, s) => sum + (s.questionCount - s.heldCount));
+    // bonus only (Q-14, F078): never answerable right, so not in the denominator, as course-service counts it
+    final scorable = sets.fold(0, (sum, s) => sum + (s.questionCount - s.heldCount - s.bonusOnlyCount));
     if (scorable <= 0) return Exact.zero;
     final current = {for (final s in sets) s.noteCode: s.release};
     final covered = <(String, String)>{};
@@ -186,7 +187,8 @@ class StoredActivity implements CourseActivitySource {
       if (text != null) {
         ids = {
           for (final q in ExamPaper.parse(text).questions)
-            if (!q.held) q.id,
+            // scored and answerable: not held, not bonus only (Q-14, F078), as course-service counts coverage
+            if (!q.held && !(q.bonus && q.answer == null)) q.id,
         };
       }
     } on Object {

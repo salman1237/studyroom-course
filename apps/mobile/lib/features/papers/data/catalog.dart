@@ -118,6 +118,7 @@ class SetSummary {
     required this.negativeMarking,
     required this.twinNoteCode,
     this.ranked = false,
+    this.bonusOnlyCount = 0,
   });
 
   factory SetSummary.fromJson(Object? json) {
@@ -128,6 +129,10 @@ class SetSummary {
     if (twin != null && twin is! String) throw const CatalogShapeError('set.twin_note_code');
     final ranked = json['ranked'];
     if (ranked != null && ranked is! bool) throw const CatalogShapeError('set.ranked');
+    final bonusOnly = json['bonus_only_count'];
+    if (bonusOnly != null && (bonusOnly is! int || bonusOnly < 0)) {
+      throw const CatalogShapeError('set.bonus_only_count');
+    }
     return SetSummary(
       noteCode: _field<String>(json, 'note_code', 'set'),
       academicYear: _field<String>(json, 'academic_year', 'set'),
@@ -143,6 +148,7 @@ class SetSummary {
       negativeMarking: _negativeMarking(json, 'set'),
       twinNoteCode: twin as String?,
       ranked: ranked == true,
+      bonusOnlyCount: bonusOnly as int? ?? 0,
     );
   }
 
@@ -170,6 +176,10 @@ class SetSummary {
   /// it is handed in; never in a mock, practice or a drill. A listing without the field (older stored copy) is not.
   final bool ranked;
 
+  /// Bonus questions without an answer key (Q-14, F078): +1 to everyone, never answered right, so not in coverage.
+  /// Included in [bonusCount]. A listing without the field (older stored copy) has none.
+  final int bonusOnlyCount;
+
   Map<String, Object?> toJson() => {
     'note_code': noteCode,
     'academic_year': academicYear,
@@ -184,6 +194,7 @@ class SetSummary {
     'negative_marking': negativeMarking,
     'twin_note_code': twinNoteCode,
     'ranked': ranked,
+    'bonus_only_count': bonusOnlyCount,
   };
 }
 

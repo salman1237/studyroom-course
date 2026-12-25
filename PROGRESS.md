@@ -5,17 +5,17 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **P1 full app** (P0 and D complete; P1 gate opened by the human on 2026-12-24).
-- Features (2026-12-25): P0 7/7, D 37/37, P1 15/26 passing (F050-F054, F059-F063, F073-F077). The human answered the open questions (D-058);
+- Features (2026-12-25): P0 7/7, D 37/37, P1 16/26 passing (F050-F054, F059-F063, F073-F078). The human answered the open questions (D-058);
   F078-F080 added; F055, F056, F057, F058, F064 deferred (blocked as "deferred", not built).
 - Release APK: GitHub "latest" is rebuilt on every push to main (Admission Aid with the Campus365 icon since 92f3802).
 - Known gaps: `verify.sh e2e` can't run here (the emulator crashes; the phone's tunnel can't carry `adb forward`);
   the phone doesn't reach course-service (port 8100 not in the tunnel). See "Known issues".
 
 ## Doing
-- Nothing active. Next: F078 bonus-only questions (grading).
+- Nothing active. Next: F079.
 
-P1 (gate open 2026-12-24). Passing: F050-F054, F059-F063, F073-F077. The human answered the open
-questions on 2026-12-25 (D-058). Next, in order: F078 bonus-only questions (grading) → F079 withdrawn sets hidden → F080 application id → F065 load test
+P1 (gate open 2026-12-24). Passing: F050-F054, F059-F063, F073-F078. The human answered the open
+questions on 2026-12-25 (D-058). Next, in order: F079 withdrawn sets hidden → F080 application id → F065 load test
 and F066/F067 releases (manual). Deferred, not built: F055, F056, F057, F058, F064.
 Mobile features: check on the phone. For the human: the Sentry DSN (F062), Q-01a/Q-04 (redacted Campus365 responses),
 Q-26 to Q-29, Q-32 to Q-36, Q-38 to Q-42 (ASSUMED, to confirm; Q-41: a ranked hand-in is on time by the phone's word). Staff read question reports at /admin/guide
@@ -744,6 +744,17 @@ Earlier (phase D, done):
   `~/.local/bin` (not on PATH) and the docker group is not active (`permission denied` on the socket).
 
 ## Log
+### 2026-12-25 — F078 (bonus-only questions) passing
+- Built (D-062, Q-14): rules `bonus_without_key: bonus_only`; Python, Dart and the reference give a bonus question with
+  no key the outcome `bonus` (+1 for everyone, never right/wrong/blank); golden G13-G15. Coverage, practice and drill
+  leave them out (server query; phone via the new listing field `bonus_only_count`); review filters exclude them.
+  A correction re-grade now rewrites every outcome row that changed.
+- Tests changed because the rule changed: review filter counts (Wrong 2 → 1), the phone coverage fixture (3 scorable
+  per set, not 4). Exam-content review round 1 FAIL (the phone still counted a question the current release made
+  bonus only), fixed with a test that fails without it; round 2 PASS.
+- Checks: `verify.sh check` OK, check_grading 15 cases, mobile 1172+ tests. Phone (release build): a demo mock graded on
+  the new engine (1 wrong + 85 blank + 4 held = 90, −0.25), review filters agree, no errors; phone restored. No demo
+  paper has a bonus question, so the Bonus label is checked by tests only. Stored attempts are not re-graded.
 ### 2026-12-25 — F062 (crash reports) passing
 - Built (D-061): `sentry_flutter` 10.10.0, crash reports only, no analytics. A consent card on Course home from the
   first launch until answered; Settings → Crash reports. Every report rebuilt by `core/analytics/crash_scrub.dart`

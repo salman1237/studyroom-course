@@ -45,6 +45,11 @@ def grade(rules: dict[str, Any], inp: dict[str, Any]) -> dict[str, Any]:
             continue
         scored += 1
         s["scored"] += 1
+        if item.get("bonus") and item["answer"] is None:  # bonus only (rules bonus_without_key, Q-14)
+            counts["bonus"] += 1
+            total += bonus_mark
+            s["mark"] += bonus_mark
+            continue
         outcome = "blank" if choice is None else ("right" if choice == item["answer"] else "wrong")
         counts[outcome] += 1
         s[outcome] += 1
@@ -99,6 +104,8 @@ def main() -> int:
         return 1
     if rules.get("schema") != "studyroom.grading/1":
         errors.append("rules.json: schema must be 'studyroom.grading/1'")
+    if rules.get("bonus_without_key") != "bonus_only":
+        errors.append("rules.json: bonus_without_key must be 'bonus_only' (Q-14)")
     if rules.get("precedence", [None])[0] != "held":
         errors.append("rules.json: 'held' must come first in precedence (held questions are never scored)")
     ids: set[str] = set()
@@ -113,7 +120,9 @@ def main() -> int:
             if exp.get(key) != got[key]:
                 errors.append(f"{cid}: expected {key}={exp.get(key)!r}, reference gives {got[key]!r}")
         c = got["counts"]
-        if c["right"] + c["wrong"] + c["blank"] + c["held"] != len(case["input"]["questions"]):
+        qs = case["input"]["questions"]
+        keyless = sum(1 for x in qs if x.get("bonus") and x["answer"] is None and not x.get("held"))
+        if c["right"] + c["wrong"] + c["blank"] + c["held"] + keyless != len(case["input"]["questions"]):
             errors.append(f"{cid}: counts don't add up to the number of questions")
     for case in golden.get("readiness", []):
         cid = case.get("id", "?")

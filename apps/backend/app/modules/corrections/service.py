@@ -103,10 +103,13 @@ async def regrade_attempt(
     for name, value in values.items():
         setattr(attempt, name, value)
     attempt.release_id = to.id
-    # Only a corrected question's outcome can change (the same choices, penalty and other keys).
+    # Every outcome the new grading changed: a corrected question's, and one a later grading rule names differently
+    # (an attempt stored before F078 kept `wrong`/`blank` for a bonus question without a key, now `bonus`), so the
+    # rows always agree with the counts written above.
     corrected = comparison.corrected & graded_ids
+    stored = {a.question_id: a.outcome for a in rows}
     await repo.set_outcomes(
-        session, attempt.attempt_id, {qid: str(o) for qid, o in graded.outcomes.items() if qid in corrected}
+        session, attempt.attempt_id, {qid: str(o) for qid, o in graded.outcomes.items() if stored.get(qid) != o}
     )
     await repo.add_correction(
         session,

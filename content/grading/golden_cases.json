@@ -2075,6 +2075,156 @@
      }
     }
    }
+  },
+  {
+   "id": "G13_bonus_no_key_picked",
+   "description": "A bonus question with no answer key that the student answered: +1, counted only as bonus, never right or wrong (Q-14, F078)",
+   "input": {
+    "negative_marking": "0.25",
+    "questions": [
+     {
+      "id": "q01",
+      "subject": "gk",
+      "answer": "D",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q02",
+      "subject": "gk",
+      "answer": null,
+      "held": false,
+      "bonus": true
+     }
+    ],
+    "answers": {
+     "q01": "D",
+     "q02": "A"
+    }
+   },
+   "expected": {
+    "mark": "2.00",
+    "percent": "100.0",
+    "scored_total": 2,
+    "counts": {
+     "right": 1,
+     "wrong": 0,
+     "blank": 0,
+     "bonus": 1,
+     "held": 0
+    },
+    "by_subject": {
+     "gk": {
+      "mark": "2.00",
+      "percent": "100.0",
+      "right": 1,
+      "wrong": 0,
+      "blank": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "G14_bonus_no_key_blank",
+   "description": "A bonus question with no answer key left blank: +1, counted only as bonus, never blank (Q-14, F078); its subject's percent is 100",
+   "input": {
+    "negative_marking": "0.25",
+    "questions": [
+     {
+      "id": "q01",
+      "subject": "gk",
+      "answer": "B",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q02",
+      "subject": "math",
+      "answer": null,
+      "held": false,
+      "bonus": true
+     }
+    ],
+    "answers": {
+     "q01": "C"
+    }
+   },
+   "expected": {
+    "mark": "0.75",
+    "percent": "37.5",
+    "scored_total": 2,
+    "counts": {
+     "right": 0,
+     "wrong": 1,
+     "blank": 0,
+     "bonus": 1,
+     "held": 0
+    },
+    "by_subject": {
+     "gk": {
+      "mark": "-0.25",
+      "percent": "0.0",
+      "right": 0,
+      "wrong": 1,
+      "blank": 0
+     },
+     "math": {
+      "mark": "1.00",
+      "percent": "100.0",
+      "right": 0,
+      "wrong": 0,
+      "blank": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "G15_held_bonus_no_key",
+   "description": "A held bonus question with no answer key is held: not scored, not bonus",
+   "input": {
+    "negative_marking": "0.25",
+    "questions": [
+     {
+      "id": "q01",
+      "subject": "gk",
+      "answer": null,
+      "held": true,
+      "bonus": true
+     },
+     {
+      "id": "q02",
+      "subject": "gk",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     }
+    ],
+    "answers": {
+     "q01": "A",
+     "q02": "A"
+    }
+   },
+   "expected": {
+    "mark": "1.00",
+    "percent": "100.0",
+    "scored_total": 1,
+    "counts": {
+     "right": 1,
+     "wrong": 0,
+     "blank": 0,
+     "bonus": 0,
+     "held": 1
+    },
+    "by_subject": {
+     "gk": {
+      "mark": "1.00",
+      "percent": "100.0",
+      "right": 1,
+      "wrong": 0,
+      "blank": 0
+     }
+    }
+   }
   }
  ],
  "readiness": [

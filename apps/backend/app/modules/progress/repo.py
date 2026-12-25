@@ -69,13 +69,14 @@ async def subject_counts(session: AsyncSession, uid: str, course_id: str) -> lis
 async def coverage(session: AsyncSession, uid: str, course_id: str) -> tuple[int, int]:
     """(answered right at least once, scorable questions) over the course's current releases (Exam_Engine_Spec §6).
 
-    Scorable = not held. A question counts when this learner answered it right in any attempt on that set (any
+    Scorable = not held and not bonus only (a bonus question without an answer key can never be answered right, Q-14,
+    F078). A question counts when this learner answered it right in any attempt on that set (any
     release: question ids are the source's and stay the same across releases)."""
     visible = visible_sets().where(QuestionSet.course_id == course_id).subquery()
     scorable = (
         select(Question.id, visible.c.note_code)
         .join(visible, visible.c.release_id == Question.release_id)
-        .where(Question.held.is_(False))
+        .where(Question.held.is_(False), ~and_(Question.bonus, Question.answer.is_(None)))
         .subquery()
     )
     total = await session.scalar(select(func.count()).select_from(scorable))

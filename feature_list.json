@@ -1384,7 +1384,15 @@
       "depends_on": [
         "F046"
       ],
-      "state": "not_started"
+      "state": "passing",
+      "started_at": "2026-12-25T10:20:31",
+      "evidence": {
+        "verified_at": "2026-12-25T11:02:48",
+        "command": "cd apps/backend && uv run pytest tests/domain -q",
+        "commit": "069b6a2",
+        "dirty": true,
+        "full_check": true
+      }
     },
     {
       "id": "F079",

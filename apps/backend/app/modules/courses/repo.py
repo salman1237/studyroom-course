@@ -28,6 +28,7 @@ class SetRow:
     question_count: int
     held_count: int
     bonus_count: int
+    bonus_only_count: int
     duration_min: int
     negative_marking: Decimal
 
@@ -86,6 +87,8 @@ async def sets_for_course(session: AsyncSession, course_id: str) -> list[SetRow]
             func.count().label("total"),
             func.sum(Question.held.cast(Integer)).label("held"),
             func.sum(Question.bonus.cast(Integer)).label("bonus"),
+            # bonus only (Q-14, F078): a bonus question without an answer key, not held
+            func.sum(and_(Question.bonus, ~Question.held, Question.answer.is_(None)).cast(Integer)).label("bonus_only"),
         )
         .where(Question.release_id.in_(select(visible.c.release_id)))  # only this course's current releases
         .group_by(Question.release_id)
@@ -103,6 +106,7 @@ async def sets_for_course(session: AsyncSession, course_id: str) -> list[SetRow]
             counts.c.total,
             counts.c.held,
             counts.c.bonus,
+            counts.c.bonus_only,
         )
         .join(visible, visible.c.note_code == QuestionSet.note_code)
         .join(QuestionSetRelease, QuestionSetRelease.id == visible.c.release_id)
@@ -121,10 +125,11 @@ async def sets_for_course(session: AsyncSession, course_id: str) -> list[SetRow]
             question_count=int(total or 0),
             held_count=int(held or 0),
             bonus_count=int(bonus or 0),
+            bonus_only_count=int(bonus_only or 0),
             duration_min=duration_min,
             negative_marking=negative_marking,
         )
-        for qs, release, duration_min, negative_marking, year_label, twin, total, held, bonus in rows
+        for qs, release, duration_min, negative_marking, year_label, twin, total, held, bonus, bonus_only in rows
     ]
 
 

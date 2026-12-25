@@ -17,7 +17,8 @@ final class ReviewItem {
   String? get correct => question.held || question.bonus ? null : question.answer;
 }
 
-/// The review's filters (FR-5.3). [wrong] and [blank] follow the engine's outcomes; a held question is neither.
+/// The review's filters (FR-5.3). [wrong] and [blank] follow the engine's outcomes; a held question is neither, nor is
+/// a bonus question without an answer key (its outcome is [Outcome.bonus], Q-14).
 enum ReviewFilter { all, wrong, blank, flagged }
 
 bool _matches(ReviewItem item, ReviewFilter filter) => switch (filter) {

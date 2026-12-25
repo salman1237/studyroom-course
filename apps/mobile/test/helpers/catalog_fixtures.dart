@@ -31,6 +31,7 @@ Map<String, Object?> setJson({
   'question_count': 60,
   'held_count': 2,
   'bonus_count': 0,
+  'bonus_only_count': 0,
   'duration_min': 45,
   'negative_marking': '0.25',
   'twin_note_code': null,

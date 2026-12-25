@@ -18,6 +18,7 @@ For each question `q` with the student's choice `c` (`null` = blank):
 | Case | Mark |
 |---|---|
 | `q.held == true` | not scored: 0, excluded from `scored_total` (held wins over bonus) |
+| `q.bonus_reason` set, no answer key | `+1` for everyone; outcome `bonus`, never right, wrong or blank (Q-14, F078) |
 | `q.bonus_reason` set | `+1` whatever `c` is (blank included) |
 | `c == null` | `0` |
 | `c == q.answer` | `+1` |
@@ -27,8 +28,12 @@ For each question `q` with the student's choice `c` (`null` = blank):
 - `mark = Σ marks`, rounded to 2 decimals **only for display**; store the exact value as a decimal string
   (e.g. `"61.75"`) to avoid float drift between Dart and Python.
 - `percent = max(0, mark / scored_total × 100)`, rounded half-up to 1 decimal. If `scored_total == 0`: percent `0`.
-- Counts reported: `right`, `wrong`, `blank`, `bonus`, `held`. `right + wrong + blank + held == total` (bonus questions are
-  counted in right/wrong/blank by the student's choice and also in `bonus`).
+- Counts reported: `right`, `wrong`, `blank`, `bonus`, `held`. A bonus question **with** an answer key is counted in
+  right/wrong/blank by the student's choice and also in `bonus`. A bonus question **without** a key ("bonus only",
+  rules `bonus_without_key: bonus_only`, Q-14, F078) is counted only in `bonus`: no choice can be compared with a
+  key that isn't there, so it is shown as "Bonus" in the result and review, never as right, wrong or blank. So
+  `right + wrong + blank + held + bonus-only == total`. Per subject the same: it adds its +1 and its place in
+  `scored_total`, not a right, wrong or blank.
 - **Per subject:** the same formulas over that subject's questions.
 - **Exactness (both engines, D-025):** marks are exact decimal sums. Percent is computed as an exact fraction
   (`mark × 100 / scored_total`), clamped at `percent_floor`, then rounded half-up, so no binary float or intermediate
@@ -92,7 +97,9 @@ For each question `q` with the student's choice `c` (`null` = blank):
 ## 6. Readiness (estimate, 0–100)
 Per target (course), from the student's own attempts:
 - `A` = mean percent of the **last 3 mocks** in this course (0 if none).
-- `C` = coverage: share of the course's non-held questions answered correctly at least once (0–100).
+- `C` = coverage: share of the course's non-held questions answered correctly at least once (0–100). Bonus-only
+  questions (no answer key, Q-14) are left out of the denominator: they can never be answered right. Course-service
+  reads them from the questions; the phone from the listing's `bonus_only_count`.
 - `S` = consistency: `min(100, minutes studied in the last 7 days / 300 × 100)` (300 min/week = 100).
 - `readiness = round(0.6·A + 0.3·C + 0.1·S)`.
 - Precision (D-027): A is the exact mean of the mocks' stored percents; C enters as shown, i.e. rounded half-up to
@@ -101,7 +108,8 @@ Per target (course), from the student's own attempts:
 - Weights live in `content/grading/rules.json` (`readiness`), with golden cases.
 
 ## 7. Practice / drill selection
-- Pool: non-held questions from the target's downloaded sets matching the subject.
+- Pool: non-held, non-bonus questions with an answer key from the target's downloaded sets matching the subject
+  (bonus-only questions can never be answered right, Q-14).
 - Order: never answered → previously wrong → previously right (random within each group, with a seeded RNG in tests).
 - Show the correct answer and explanation right after each answer; record per-question outcomes for coverage and accuracy.
 - Fix my mistakes (FR-6.2, F053, Q-28): the questions whose latest showing in any mode was wrong or blank (a mock
@@ -124,3 +132,6 @@ Per target (course), from the student's own attempts:
 11. Percent 12.25 rounds half-up to 12.3 (floats or banker's rounding give 12.2).
 12. A question both held and bonus is held (not scored).
 13. A bonus question answered wrongly gives +1 and is counted as wrong and as bonus.
+14. A bonus question without an answer key, answered: +1, counted only as bonus (F078).
+15. A bonus question without an answer key, left blank: +1, counted only as bonus; its subject's percent is 100.
+16. A held bonus question without an answer key is held (not scored, not bonus).

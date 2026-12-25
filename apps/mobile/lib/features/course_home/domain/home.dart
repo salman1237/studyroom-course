@@ -113,8 +113,9 @@ class CourseActivity {
   final RunningExam? running;
   final List<MockRecord> mocks;
 
-  /// Share of the course's non-held questions answered right at least once, 0–100, **already rounded half-up to 1
-  /// decimal** as it is shown (Exam_Engine_Spec §6, D-027): the engine takes it as given.
+  /// Share of the course's non-held, non-bonus-only questions answered right at least once, 0–100,
+  /// **already rounded half-up to 1 decimal** as it is shown (Exam_Engine_Spec §6, D-027): the engine
+  /// takes it as given.
   final Exact coveragePercent;
 
   /// Whole minutes studied in this course in the last 7 days, a practice/drill capped as Q-15 says.

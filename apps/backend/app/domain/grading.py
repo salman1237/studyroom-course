@@ -5,8 +5,10 @@ the same rules and both pass `content/grading/golden_cases.json`. Course-service
 
 Per question, first match wins (rules `precedence`): held → not scored (held wins over bonus); bonus → `bonus_mark`
 whatever the choice; blank → `blank_mark`; right → `mark_per_correct`; wrong → -negative_marking (from the bundle).
-Counts: right/wrong/blank by the student's choice for every non-held question (a bonus question too, and also in
-`bonus`), held separately, so right + wrong + blank + held == number of questions.
+Counts: right/wrong/blank by the student's choice for every non-held question that has an answer key (a bonus question
+with a key too, and also in `bonus`); a bonus question without a key (rules `bonus_without_key` = `bonus_only`, Q-14,
+F078) is only in `bonus` and its outcome is `bonus`, since no choice can be compared with it; held separately. So
+right + wrong + blank + held + (bonus questions without a key) == number of questions.
 
 Arithmetic is exact: marks are `Decimal` sums of values with at most `mark_decimals` places (negative marking and
 rule values with more places are refused), so a mark is never rounded; percent is a `Fraction`, clamped at
@@ -27,10 +29,10 @@ PRECEDENCE = ("held", "bonus", "blank", "right", "wrong")
 SCHEMA = "studyroom.grading/1"
 RULE_KEYS = frozenset({
     "schema", "$note", "mark_per_correct", "bonus_mark", "blank_mark", "negative_marking", "precedence",
-    "mark_decimals", "percent_decimals", "rounding", "percent_floor", "readiness",
+    "mark_decimals", "percent_decimals", "rounding", "percent_floor", "readiness", "bonus_without_key",
 })  # fmt: skip
 
-Outcome = Literal["held", "right", "wrong", "blank"]
+Outcome = Literal["held", "right", "wrong", "blank", "bonus"]
 
 
 class GradingError(ValueError):
@@ -75,6 +77,8 @@ class GradingRules:
             raise GradingError(f"rules schema must be {SCHEMA!r}, got {data.get('schema')!r}")
         if tuple(data.get("precedence") or ()) != PRECEDENCE:
             raise GradingError(f"rules precedence must be {list(PRECEDENCE)}, got {data.get('precedence')!r}")
+        if data.get("bonus_without_key") != "bonus_only":
+            raise GradingError(f"rules bonus_without_key must be 'bonus_only', got {data.get('bonus_without_key')!r}")
         if data.get("rounding") != "half_up":
             raise GradingError(f"rules rounding must be 'half_up', got {data.get('rounding')!r}")
         if data.get("negative_marking") != "from_bundle":
@@ -240,6 +244,13 @@ def grade(
             outcomes[q.id] = "held"
             continue
         choice = answers.get(q.id)
+        if q.bonus and q.answer is None:  # bonus only (Q-14): +1 for everyone, never right, wrong or blank
+            counts["bonus"] += 1
+            outcomes[q.id] = "bonus"
+            total += rules.bonus_mark
+            s["mark"] += rules.bonus_mark
+            s["scored"] += 1
+            continue
         outcome: Outcome = "blank" if choice is None else ("right" if choice == q.answer else "wrong")
         if q.bonus:
             counts["bonus"] += 1

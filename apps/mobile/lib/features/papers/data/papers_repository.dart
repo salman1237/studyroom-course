@@ -277,6 +277,9 @@ class DemoPapersRepository implements PapersRepository {
       questionCount: questions.length,
       heldCount: questions.where((q) => q['held'] == true).length,
       bonusCount: questions.where((q) => q['bonus_reason'] != null).length,
+      bonusOnlyCount: questions
+          .where((q) => q['bonus_reason'] != null && q['answer'] == null && q['held'] != true)
+          .length,
       durationMin: duration,
       negativeMarking: negative.format(2),
       twinNoteCode: twin is String && shipped.containsKey(twin) ? twin : null,

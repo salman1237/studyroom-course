@@ -34,6 +34,10 @@ class SetSummary(BaseModel):
     question_count: int
     held_count: int = Field(description="Questions under review: shown, never scored")
     bonus_count: int
+    bonus_only_count: int = Field(
+        description="Bonus questions without an answer key (Q-14): +1 to everyone, never answered right or wrong, so "
+        "left out of practice and of coverage. Included in bonus_count."
+    )
     duration_min: int
     negative_marking: str = Field(description="Marks deducted per wrong answer, as a decimal string", examples=["0.25"])
     twin_note_code: str | None

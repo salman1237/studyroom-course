@@ -28,7 +28,7 @@ from app.core.db import SessionDep, get_session
 from app.domain.readiness import readiness
 from app.importer.paths import bundles_dir
 from app.main import create_app
-from app.modules.content.models import QuestionSet
+from app.modules.content.models import Question, QuestionSet
 from app.modules.courses.models import Course
 from app.modules.progress import repo
 from app.modules.progress.service import ProgressService, get_progress_service, percent_text
@@ -225,6 +225,24 @@ async def test_coverage_counts_each_question_answered_right_once(
     for n in (1, 2):  # the same question right twice counts once
         await mock(http, n, {first: key()[first]}, "2026-12-23T09:00:00Z", "2026-12-23T09:01:00Z")
     assert (await progress(http))["readiness_inputs"]["coverage"] == percent_text(Fraction(100, 58))  # 1.7
+
+
+async def test_a_bonus_question_without_a_key_is_left_out_of_coverage(
+    http: httpx.AsyncClient,
+    c365: respx.MockRouter,
+    db_session: AsyncSession,
+    imported: None,
+) -> None:
+    """Q-14, F078: it can never be answered right, so it is not in the denominator (58 scorable → 57); the catalog
+    reports it as bonus only."""
+    first, other = [qid for qid in key() if qid not in HELD][:2]
+    await db_session.execute(update(Question).where(Question.id == other).values(bonus=True, answer=None))
+    await db_session.commit()
+    await mock(http, 1, {first: key()[first]}, "2026-12-23T09:00:00Z", "2026-12-23T09:01:00Z")
+
+    assert (await progress(http))["readiness_inputs"]["coverage"] == percent_text(Fraction(100, 57))  # 1.8
+    detail = (await http.get("/api/v1/courses/DU-B-bn", headers=AUTH)).json()
+    assert detail["sets"][0]["bonus_only_count"] == 1
 
 
 async def test_practice_counts_for_accuracy_and_coverage_but_is_not_a_mock(

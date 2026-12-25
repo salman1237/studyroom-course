@@ -192,6 +192,34 @@ async def test_a_corrected_key_re_grades_a_stored_mock_and_records_the_change(
     assert row.corrected_question_ids == [Q1]
 
 
+async def test_a_re_grade_also_rewrites_an_outcome_a_later_rule_names_differently(
+    http: httpx.AsyncClient, c365: respx.MockRouter, imported: None, db_session: AsyncSession, catalog: Catalog
+) -> None:
+    """F078: an attempt stored before a rule change (a bonus question without a key kept `wrong`) gets every outcome
+    the new grading changed, not only the corrected question's, so its rows agree with its counts."""
+    answers = {**sheet(), Q1: "C"}
+    await post(http, answers=answers)
+    after = graded(answers, v2_key(**{Q1: "C"}))
+    other = next(qid for qid, o in after.outcomes.items() if qid != Q1 and o in ("right", "wrong"))
+    stale = "blank"  # a label the engine no longer gives this question, as an older rule would have stored
+    await db_session.execute(
+        update(AttemptAnswer)
+        .where(AttemptAnswer.attempt_id == uuid.UUID(int=1), AttemptAnswer.question_id == other)
+        .values(outcome=stale)
+    )
+    await db_session.commit()
+
+    await import_v2(db_session, catalog, Q1_KEY)
+
+    rows = dict(
+        (await db_session.execute(
+            select(AttemptAnswer.question_id, AttemptAnswer.outcome).where(AttemptAnswer.attempt_id == uuid.UUID(int=1))
+        )).tuples().all()
+    )  # fmt: skip
+    assert rows[other] == after.outcomes[other] != stale
+    assert rows == {qid: str(o) for qid, o in after.outcomes.items()}
+
+
 async def test_the_student_is_told_once_and_only_about_their_own_attempts(
     http: httpx.AsyncClient, c365: respx.MockRouter, imported: None, db_session: AsyncSession, catalog: Catalog
 ) -> None:

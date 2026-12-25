@@ -39,8 +39,8 @@ Matcher refused(String containing) =>
 void main() {
   group('golden cases (the same file as the Python engine)', () {
     final cases = (golden['grading']! as List).cast<Map<String, Object?>>();
-    test('there are 12 grading and 4 readiness cases', () {
-      expect(cases, hasLength(12));
+    test('there are 15 grading and 4 readiness cases', () {
+      expect(cases, hasLength(15));
       expect(golden['readiness'], hasLength(4));
     });
 
@@ -52,6 +52,13 @@ void main() {
         final result = grade(questions, answers, d(input['negative_marking']! as String), rules);
         final expected = c['expected']! as Map<String, Object?>;
         expect(result.toJson(), expected);
+        final keyless = input['questions']! as List;
+        final bonusOnly = keyless
+            .cast<Map<String, Object?>>()
+            .where((j) => j['bonus'] == true && j['answer'] == null && j['held'] != true)
+            .length;
+        final n = result.counts;
+        expect(n.right + n.wrong + n.blank + n.held + bonusOnly, questions.length);
         // and the subjects in the same order (first appearance), which Map equality ignores
         expect(result.bySubject.keys, (expected['by_subject']! as Map).keys);
       });
@@ -73,7 +80,7 @@ void main() {
   });
 
   group('per question', () {
-    test('outcomes per id, and right + wrong + blank + held == questions', () {
+    test('outcomes per id, and right + wrong + blank + held + bonus only == questions', () {
       final qs = [q('a'), q('b'), q('c'), q('d', held: true), q('e', bonus: true), q('f', bonus: true, answer: null)];
       final r = grade(qs, {'a': 'A', 'b': 'C', 'd': 'A', 'e': 'B', 'f': 'A'}, d('0.25'), rules);
       expect(r.outcomes, {
@@ -81,12 +88,12 @@ void main() {
         'b': Outcome.wrong,
         'c': Outcome.blank,
         'd': Outcome.held,
-        'e': Outcome.wrong, // a bonus question counts by the student's choice, marked bonus_mark
-        'f': Outcome.wrong, // no key: any choice is not "right" (Q-14, D-025)
+        'e': Outcome.wrong, // a bonus question with a key counts by the student's choice, marked bonus_mark
+        'f': Outcome.bonus, // no key: bonus only, never right, wrong or blank (Q-14, F078)
       });
       final c = r.counts;
-      expect((c.right, c.wrong, c.blank, c.bonus, c.held), (1, 3, 1, 2, 1));
-      expect(c.right + c.wrong + c.blank + c.held, qs.length);
+      expect((c.right, c.wrong, c.blank, c.bonus, c.held), (1, 2, 1, 2, 1));
+      expect(c.right + c.wrong + c.blank + c.held + 1, qs.length); // + the bonus-only question
       expect(r.markText, '2.75'); // 1 - 0.25 + 0 + 1 + 1
     });
 
@@ -180,6 +187,8 @@ void main() {
         refused('precedence'),
       );
       expect(() => GradingRules.fromJson(rulesWith({'rounding': 'half_even'})), refused('rounding'));
+      expect(() => GradingRules.fromJson(rulesWith({'bonus_without_key': 'by_choice'})), refused('bonus_without_key'));
+      expect(() => GradingRules.fromJson(rulesWith({'bonus_without_key': null})), refused('bonus_without_key'));
       expect(() => GradingRules.fromJson(rulesWith({'negative_marking': '0.25'})), refused('from_bundle'));
     });
 

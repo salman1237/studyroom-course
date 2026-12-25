@@ -155,6 +155,18 @@ void main() {
       expect(SetSummary.fromJson(SetSummary.fromJson(setJson(ranked: true)).toJson()).ranked, isTrue);
     });
 
+    test('a listing carries its bonus-only count (F078); an older stored listing without it has none', () {
+      expect(SetSummary.fromJson({...setJson(), 'bonus_only_count': 2}).bonusOnlyCount, 2);
+      expect(SetSummary.fromJson({...setJson()}..remove('bonus_only_count')).bonusOnlyCount, 0);
+      for (final bad in ['2', -1, 1.5]) {
+        expect(() => SetSummary.fromJson({...setJson(), 'bonus_only_count': bad}), throwsA(isA<CatalogShapeError>()));
+      }
+      expect(
+        SetSummary.fromJson(SetSummary.fromJson({...setJson(), 'bonus_only_count': 3}).toJson()).bonusOnlyCount,
+        3,
+      );
+    });
+
     test('a withheld paper can never be graded or started as a mock', () async {
       final paper = ExamPaper.parse(withheldPaper());
       expect(paper.answersWithheld, isTrue);

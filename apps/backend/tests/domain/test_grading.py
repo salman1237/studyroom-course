@@ -42,7 +42,8 @@ def test_golden_grading_case(case: dict[str, Any]) -> None:
     result = grade(questions_of(inp), inp["answers"], Decimal(inp["negative_marking"]), RULES)
     assert result.as_dict() == case["expected"]
     c = result.counts
-    assert c.right + c.wrong + c.blank + c.held == len(inp["questions"])
+    keyless = sum(1 for x in inp["questions"] if x["bonus"] and x["answer"] is None and not x["held"])
+    assert c.right + c.wrong + c.blank + c.held + keyless == len(inp["questions"])  # bonus only: in none of them
     assert sum(s.mark for s in result.by_subject.values()) == result.mark  # subjects sum to the total, exactly
     assert sum(s.scored_total for s in result.by_subject.values()) == result.scored_total
 
@@ -88,6 +89,26 @@ def test_outcomes_name_every_question() -> None:
     result = grade(qs, {"a": "A", "b": "C", "d": "A", "e": "A"}, Decimal("0.25"), RULES)
     assert result.outcomes == {"a": "right", "b": "wrong", "c": "blank", "d": "held", "e": "right"}
     assert result.mark_text == "1.75"  # 1 - 0.25 + 0 + (held) + 1
+
+
+def test_a_bonus_question_without_a_key_is_bonus_only() -> None:
+    """Q-14, F078: +1 whatever the choice, outcome `bonus`, never right, wrong or blank (a keyed bonus keeps its
+    outcome by the choice)."""
+    qs = [q("a"), q("b", bonus=True, answer=None), q("c", bonus=True, answer=None), q("d", bonus=True)]
+    result = grade(qs, {"a": "A", "b": "C", "d": "B"}, Decimal("0.25"), RULES)
+    assert result.outcomes == {"a": "right", "b": "bonus", "c": "bonus", "d": "wrong"}
+    assert result.counts.as_dict() == {"right": 1, "wrong": 1, "blank": 0, "bonus": 3, "held": 0}
+    assert result.mark_text == "4.00" and result.scored_total == 4
+    assert result.by_subject["physics"].as_dict() == {
+        "mark": "4.00", "percent": "100.0", "right": 1, "wrong": 1, "blank": 0,
+    }  # fmt: skip
+
+
+def test_rules_must_say_bonus_only_for_a_bonus_without_a_key() -> None:
+    for value in (None, "by_choice"):
+        changed = {**RULES_DATA, "bonus_without_key": value}
+        with pytest.raises(GradingError, match="bonus_without_key"):
+            GradingRules.from_mapping(changed)
 
 
 def test_no_negative_zero_when_negative_marking_is_zero() -> None:

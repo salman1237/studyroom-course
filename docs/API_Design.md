@@ -78,12 +78,14 @@ the same as an unknown one (`If-None-Match: *` included).
 {"id": "DU-B-bn", "…": "…", "set_count": 1,
  "sets": [{"note_code": "DU_B_2025-26", "academic_year": "2025-26", "year_label": {"en": "2025–26", "bn": "…"},
            "set_label": null, "language": "bn", "release": "v1-2026-12-14", "question_count": 60,
-           "held_count": 2, "bonus_count": 0, "duration_min": 45, "negative_marking": "0.25",
+           "held_count": 2, "bonus_count": 0, "bonus_only_count": 0, "duration_min": 45, "negative_marking": "0.25",
            "twin_note_code": null}]}
 ```
 `academic_year` is a sort key; show `year_label` (from the release's bundle). Counts come from the stored question rows
 of the current release. `held_count` questions are shown but never scored. A question can be both held and bonus and
-then counts in both: held wins (never scored), so never add `bonus_count` to the maximum mark on its own; the grading
+then counts in both: held wins (never scored), so never add `bonus_count` to the maximum mark on its own.
+`bonus_only_count` (F078, Q-14): the bonus questions without an answer key (not held), included in `bonus_count`;
+they are never answered right, so the phone leaves them out of coverage. The grading
 rules decide (`content/grading/rules.json`). `negative_marking` is a decimal string with the column's two places
 (`"0.25"`, `"0.20"`, `"0.00"`): parse it as a decimal, never compare it as text. `twin_note_code` is `null` unless
 the twin is itself served, so it can drive a "switch language" action directly; the bundle's own `twin_note_code` is the

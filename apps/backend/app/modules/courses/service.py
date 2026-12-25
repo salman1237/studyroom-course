@@ -86,6 +86,7 @@ class CourseService:
                     question_count=s.question_count,
                     held_count=s.held_count,
                     bonus_count=s.bonus_count,
+                    bonus_only_count=s.bonus_only_count,
                     duration_min=s.duration_min,
                     negative_marking=format(s.negative_marking, "f"),
                     twin_note_code=s.twin_note_code,
