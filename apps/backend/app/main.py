@@ -23,6 +23,7 @@ from app.modules.courses.api import router as courses_router
 from app.modules.health.api import router as health_router
 from app.modules.privacy.api import router as privacy_router
 from app.modules.progress.api import router as progress_router
+from app.modules.universities.api import router as guide_router
 
 API_PREFIX = "/api/v1"
 # A checked copy of content/grading/rules.json (scripts/sync_assets.py): the image ships only app/ (D-026).
@@ -78,4 +79,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(progress_router, prefix=API_PREFIX)
     app.include_router(corrections_router, prefix=API_PREFIX)
     app.include_router(privacy_router, prefix=API_PREFIX)
+    app.include_router(guide_router, prefix=API_PREFIX)
     return app

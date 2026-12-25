@@ -5,7 +5,8 @@
 
 ## 1. Conventions
 - Base path `/api/v1`. JSON only, UTF-8. snake_case fields. Timestamps ISO-8601 UTC (`2026-12-23T10:00:00Z`).
-- **Auth:** every route except health needs `Authorization: Bearer <Campus365 access token>`
+- **Auth:** every route except health and the university guide (`/guide`, `/universities`: public facts, no student
+  data, readable in the demo and before sign-in; F074) needs `Authorization: Bearer <Campus365 access token>`
   (`docs/Campus365_Integration.md` §3). The dependency `current_learner` returns `{uid, username}`. It may commit the
   request's session (the learner upsert on a cache miss), so it must resolve before anything in the request writes; it
   refuses a session with pending changes. The contract marks bearer routes with the `HTTPBearer` security scheme.
@@ -17,7 +18,7 @@
   |---|---|
   | 400 | `bad_request` |
   | 401 | `auth_required`, `token_invalid` |
-  | 404 | `course_not_found`, `set_not_found`, `release_not_found`, `attempt_not_found` |
+  | 404 | `course_not_found`, `set_not_found`, `release_not_found`, `attempt_not_found`, `university_not_found` |
   | 409 | `attempt_conflict` (same `attempt_id`, different payload) |
   | 422 | `validation_error` (Pydantic details in `details`) |
   | 503 | `identity_unavailable`, `db_unavailable` |
@@ -45,6 +46,9 @@
 | POST | `/api/v1/reports` | bearer | P1 | — | report a question |
 | DELETE | `/api/v1/me` | bearer | P1 | F060 | delete my course data: attempts (with answers and corrections) and my learner row; 204, also when there was nothing; 401, 503 |
 | POST | `/api/v1/ranked/{note_code}/start` · `/submit` | bearer | P1 | — | ranked mock without answers in the bundle |
+| GET | `/api/v1/guide` | none | P1 | F074 | the whole university admission guide `{universities: [document…], updated_at}` for the app's offline copy; `ETag` (sha256 over ids and content hashes), `If-None-Match` → 304; `Cache-Control: public, max-age=0, must-revalidate` |
+| GET | `/api/v1/universities` | none | P1 | F074 | a page of university summaries sorted by English name; filters `ownership`, `category`, `division`, `q` (name, short name or code, EN or BN); 422 for an unknown value |
+| GET | `/api/v1/universities/{university_id}` | none | P1 | F074 | one university's guide document; 404 `university_not_found` |
 
 ## 3. Key schemas
 
@@ -185,6 +189,13 @@ the next sign-in check or attempt). 401 `auth_required` / `token_invalid`, 503 `
 The learner row is locked first (`SELECT … FOR UPDATE`), so an attempt stored at the same moment waits and then
 starts over. Logged as `course_data_deleted` with the number of attempts only, or `course_data_delete_failed` with
 the error type only.
+
+**University guide (F074, FR-21).** A university's document is `apps/backend/app/modules/universities/document.py`: `id`
+(its code, `DU`), `name`/`short_name` `{en, bn}`, `profile` (ownership, category, admission test, established,
+website, Wikipedia, helplines), `location` (division, district, address, lat/lng), `units` (session, seats, fee,
+application window, exam date, circular), `halls`, `departments`, `rankings`, `transport` (mode, origin, description,
+cost range in taka), `living` (monthly cost range), and `sources` (title, URL, date checked). Every section names its
+sources; absent facts are absent keys, never nulls. Loaded from `content/universities/` (`python -m app.importer guide`).
 
 ## 4. Versioning
 Breaking changes need `/api/v2`. Additive fields are allowed in v1; the app must ignore unknown fields.

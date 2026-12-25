@@ -1,0 +1,43 @@
+{
+  "id": "TU",
+  "name": {"en": "Test University of Science", "bn": "টেস্ট বিজ্ঞান বিশ্ববিদ্যালয়"},
+  "short_name": {"en": "TU", "bn": "টেবি"},
+  "profile": {
+    "ownership": "public",
+    "category": "science_technology",
+    "admission_test": "gst",
+    "established": 2001,
+    "website": "https://tu.example.edu/",
+    "wikipedia": "https://en.wikipedia.org/wiki/Example",
+    "helplines": [{"label": {"en": "Admission office", "bn": "ভর্তি অফিস"}, "phone": "+880 1700-000000", "email": "admission@example.com"}],
+    "sources": ["site"]
+  },
+  "location": {
+    "division": "Khulna",
+    "district": "Khulna",
+    "address": {"en": "Test Road, Khulna", "bn": "টেস্ট রোড, খুলনা"},
+    "lat": 22.9,
+    "lng": 89.5,
+    "sources": ["site"]
+  },
+  "units": [
+    {"id": "A", "name": {"en": "Unit A (Science)", "bn": "ক ইউনিট (বিজ্ঞান)"}, "session": "2026-27", "seats": 1200,
+     "application_fee_bdt": 1200, "application_opens": "2027-01-05", "application_closes": "2027-01-20",
+     "exam_date": "2027-02-14", "circular_url": "https://tu.example.edu/circular.pdf", "sources": ["circular"]},
+    {"id": "B", "name": {"en": "Unit B (Humanities)", "bn": "খ ইউনিট (মানবিক)"}, "session": "2026-27", "sources": ["circular"]}
+  ],
+  "halls": {"count": 6, "capacity": 4000, "sources": ["site"]},
+  "departments": {"items": [{"en": "Physics", "bn": "পদার্থবিজ্ঞান"}, {"en": "Chemistry", "bn": "রসায়ন"}], "sources": ["site"]},
+  "rankings": [{"name": "Example Ranking", "year": 2026, "rank": "801-1000", "sources": ["rank"]}],
+  "transport": [
+    {"mode": "bus", "origin": {"en": "Dhaka (Gabtoli)", "bn": "ঢাকা (গাবতলী)"},
+     "description": {"en": "Intercity bus to Khulna, then a local ride.", "bn": "আন্তঃজেলা বাসে খুলনা, তারপর স্থানীয় যানে।"},
+     "cost_bdt_min": 700, "cost_bdt_max": 1400, "sources": ["site"]}
+  ],
+  "living": {"monthly_bdt_min": 5000, "monthly_bdt_max": 9000, "note": {"en": "In a hall; more in a mess.", "bn": "হলে; মেসে বেশি।"}, "sources": ["site"]},
+  "sources": [
+    {"id": "site", "title": "Test University website", "url": "https://tu.example.edu/", "checked": "2026-12-25"},
+    {"id": "circular", "title": "Admission circular 2026-27", "url": "https://tu.example.edu/circular.pdf", "checked": "2026-12-25"},
+    {"id": "rank", "title": "Example Ranking 2026", "url": "https://ranking.example.org/2026", "checked": "2026-12-25"}
+  ]
+}

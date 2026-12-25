@@ -5,7 +5,7 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **P1 full app** (P0 and D complete). The P1 gate was opened by the human on 2026-12-24.
-- Features: 51 / 67 passing (P0 7, D 37/37, P1 7/23). F059 passing (2026-12-25). New work from the human
+- Features: 52 / 67 passing (P0 7, D 37/37, P1 8/23). F059 and F074 passing (2026-12-25). New work from the human
   (2026-12-25): Admission Aid (F073 name and Campus365 logo; F074-F077 university admission guide). **Phase D complete** (2026-12-24): F072 approved by the
   human (salman); **P1 gate opened** (approved by abir, 2026-12-24). P1: F050 blocked on Q-23; F051-F054, F060, F063 passing; F055-F059, F061, F062, F064 blocked on open questions.
   F072, agent's part (2026-12-24): F047-F071 each checked on the phone (EN/BN, light/dark, font 2.0). `verify.sh e2e`
@@ -25,8 +25,7 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 ## Next steps
 P1 (gate open 2026-12-24). Passing: F051-F054, F059, F060, F063. Blocked on open questions: F050 (Q-23), F055 (Q-02),
 F056 (Q-08), F057 (Q-09), F058 (Q-03), F061 (Q-07), F062 (Q-31), F064 (Q-05).
-Next (human request 2026-12-25, Admission Aid): F074 guide backend (unblock: it was paused for F059; content model
-`apps/backend/app/modules/guide/document.py` started) → F075 data → F076 app section → F073 name and logo (logo kit
+Next (human request 2026-12-25, Admission Aid): F074 guide backend (passing) → F075 data (next) → F076 app section → F073 name and logo (logo kit
 downloaded to the scratchpad; launcher icon drafted as vector drawables) → F077 admin panel. Defaults: Q-32 to Q-36.
 Mobile features: check on the phone. For the human: Q-31 (OPEN), Q-26 to Q-29 and Q-32 to Q-36 (ASSUMED, to confirm).
 Earlier (phase D, done):
@@ -477,7 +476,6 @@ Earlier (phase D, done):
 - P1 features waiting on an OPEN question (blocked 2026-12-24, nothing built): F055 XP sync (**Q-02**: no endpoint lets
   an external service award Campus365 XP), F056 doubts (**Q-08**), F057 CampusMate (**Q-09**), F058 access and pricing
   (**Q-03**), F061 question reports (**Q-07**), F064 social sign-in (**Q-05**). Each needs the human's / client's answer.
-- F074 paused 2026-12-25 (blocked only to finish F059 on the phone, WIP = 1): unblock and start it next.
 - F062 crash reporting/analytics on **Q-31** (provider, key, events, consent). Blocked 2026-12-24, nothing built.
 - F050 (ranked mock) on **Q-23** (2026-12-24): which papers are ranked, and how their key is kept from students
   who can already download every full bundle (and the demo APK ships four). Nothing built; F065 (load test) waits on F050.
@@ -725,6 +723,21 @@ Earlier (phase D, done):
   `~/.local/bin` (not on PATH) and the docker group is not active (`permission denied` on the socket).
 
 ## Log
+### 2026-12-25 — F074 passing (guide backend): reviewer FAIL fixed, re-review PASS
+- University admission guide in course-service (FR-21, D-053): `guide_university` (migration 0005), one validated
+  document per university (`app/modules/universities/document.py`: profile, location, units, halls, departments, rankings,
+  transport, living, sources; every section cites sources with the date checked), loaded all or nothing from
+  `content/universities/` by `python -m app.importer guide [--check]` (also a `verify.sh check` step). Public routes:
+  `GET /guide` (ETag/304), `GET /universities` (filters, pages), `GET /universities/{id}`.
+- Reviewer FAIL: the verification path (`tests/modules/universities`) didn't match where the tests were; module and
+  tests renamed to `universities`. Should-fix done: a citation check per section kind, `checked` required and not in
+  the future, `_` escaping, code and Bangla short-name search, lat/lng bounds, a commit test, an empty load refused
+  unless `--allow-empty`, CLI errors as ERROR/WHY/FIX, one read policy (validated on write, served as stored),
+  explicit nulls refused, blank text, helplines without contact, halls without facts, exam before the window closes,
+  `university_not_found` in the error table, the ETag helper moved to `app/core/http_cache.py`.
+- Tests: 32 in tests/modules/universities with fictional fixtures (TU, QZ); every mutation caught (the reviewer's
+  nine survivors and the new rules included).
+  Contract regenerated. content/universities/ is still empty: F075 fills it.
 ### 2026-12-25 — F059 passing
 - Daily study reminder (FR-9.2, D-052): Settings → Reminder, off by default; turning it on asks Android for the
   notification permission (a no keeps it off with a message), then 8 PM, changeable with the time picker; one local

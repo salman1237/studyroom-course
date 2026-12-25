@@ -55,6 +55,7 @@ backend_static() {
   step "backend: ruff check"    in_dir "$BACKEND" uv run ruff check .
   step "backend: ruff format"   in_dir "$BACKEND" uv run ruff format --check .
   step "backend: mypy --strict" in_dir "$BACKEND" uv run mypy --strict app
+  step "content: university guide files" in_dir "$BACKEND" uv run python -m app.importer guide --check
 }
 
 mobile_static() {

@@ -1034,3 +1034,23 @@ FR-3.5).**
   - On, but notifications since turned off for the app (or the reminder's channel blocked) in the phone's settings:
     Settings says so under the switch, checked on opening, after turning on and whenever the app comes back.
 
+
+**D-053 (2026-12-25) The university admission guide is one sourced document per university, public, loaded all or
+nothing (F074, FR-21, Q-32 to Q-36).**
+  - Asked for by the human on 2026-12-25 ("Admission Aid"): a section with every university's admission facts.
+  - Storage: `guide_university` (migration `0005`) holds each university's whole document as jsonb, validated by one
+    Pydantic model (`app/modules/universities/document.py`), with the list's filter columns copied out. A document rather
+    than a dozen tables: the facts vary a lot between universities, the app reads whole pages, and the admin panel
+    (F077) can edit and re-validate one document. Separate from `university` (the importer's course targets); the id is
+    the same code (`DU`), so a course can link to its guide page.
+  - Sources (Q-36): every section names its sources (URL, title, date checked); an unknown fact is absent, never
+    guessed; every source must be cited and every citation must exist. Third-party portals (such as the one the human
+    pointed to, marked "all rights reserved") are only a pointer to official circulars, never copied.
+  - Loading: `python -m app.importer guide` from `content/universities/`, all or nothing (one bad file → nothing
+    written), and the table then holds exactly the files' universities (F077 will change this once admins edit).
+    A load of no files is refused unless `--allow-empty` (a wrong `--dir` must never wipe the guide). An unknown fact
+    is an absent key: a file with an explicit null is refused.
+  - One read policy: documents are validated when written (the loader; F077 likewise) and every read serves them as
+    stored, so `/guide`, the list and a page always agree; a schema change means a reload.
+  - API: `GET /guide` (all of it, ETag/304, for the app's offline copy), `GET /universities` (filters, pages),
+    `GET /universities/{id}`. Public: no token, so the demo and signed-out students can read it; no student data.

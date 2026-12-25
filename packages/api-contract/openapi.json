@@ -742,6 +742,34 @@
         "title": "CourseSummary",
         "type": "object"
       },
+      "Departments": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Text"
+            },
+            "minItems": 1,
+            "title": "Items",
+            "type": "array"
+          },
+          "sources": {
+            "description": "Ids of the document's sources this section comes from",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Sources",
+            "type": "array"
+          }
+        },
+        "required": [
+          "sources",
+          "items"
+        ],
+        "title": "Departments",
+        "type": "object"
+      },
       "ErrorBody": {
         "properties": {
           "code": {
@@ -777,6 +805,38 @@
         "title": "ErrorEnvelope",
         "type": "object"
       },
+      "Guide": {
+        "description": "The whole guide, for the app to keep offline (one download, revalidated with `If-None-Match`).",
+        "properties": {
+          "universities": {
+            "description": "Every university, sorted by id",
+            "items": {
+              "$ref": "#/components/schemas/University"
+            },
+            "title": "Universities",
+            "type": "array"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When any university last changed; null for an empty guide",
+            "title": "Updated At"
+          }
+        },
+        "required": [
+          "universities",
+          "updated_at"
+        ],
+        "title": "Guide",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -788,6 +848,60 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "Halls": {
+        "additionalProperties": false,
+        "properties": {
+          "capacity": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Students the halls hold",
+            "title": "Capacity"
+          },
+          "count": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Count"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Text"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sources": {
+            "description": "Ids of the document's sources this section comes from",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Sources",
+            "type": "array"
+          }
+        },
+        "required": [
+          "sources"
+        ],
+        "title": "Halls",
         "type": "object"
       },
       "HealthStatus": {
@@ -802,6 +916,43 @@
           "status"
         ],
         "title": "HealthStatus",
+        "type": "object"
+      },
+      "Helpline": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "label": {
+            "$ref": "#/components/schemas/Text"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "pattern": "^\\+?[0-9 ()-]{5,24}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          }
+        },
+        "required": [
+          "label"
+        ],
+        "title": "Helpline",
         "type": "object"
       },
       "Label": {
@@ -820,6 +971,112 @@
           "bn"
         ],
         "title": "Label",
+        "type": "object"
+      },
+      "Living": {
+        "additionalProperties": false,
+        "properties": {
+          "monthly_bdt_max": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Bdt Max"
+          },
+          "monthly_bdt_min": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Bdt Min"
+          },
+          "note": {
+            "$ref": "#/components/schemas/Text"
+          },
+          "sources": {
+            "description": "Ids of the document's sources this section comes from",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Sources",
+            "type": "array"
+          }
+        },
+        "required": [
+          "sources",
+          "note"
+        ],
+        "title": "Living",
+        "type": "object"
+      },
+      "Location": {
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "$ref": "#/components/schemas/Text"
+          },
+          "district": {
+            "minLength": 1,
+            "title": "District",
+            "type": "string"
+          },
+          "division": {
+            "enum": [
+              "Barishal",
+              "Chattogram",
+              "Dhaka",
+              "Khulna",
+              "Mymensingh",
+              "Rajshahi",
+              "Rangpur",
+              "Sylhet"
+            ],
+            "title": "Division",
+            "type": "string"
+          },
+          "lat": {
+            "description": "Inside Bangladesh",
+            "maximum": 26.7,
+            "minimum": 20.5,
+            "title": "Lat",
+            "type": "number"
+          },
+          "lng": {
+            "maximum": 92.7,
+            "minimum": 88.0,
+            "title": "Lng",
+            "type": "number"
+          },
+          "sources": {
+            "description": "Ids of the document's sources this section comes from",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Sources",
+            "type": "array"
+          }
+        },
+        "required": [
+          "sources",
+          "division",
+          "district",
+          "address",
+          "lat",
+          "lng"
+        ],
+        "title": "Location",
         "type": "object"
       },
       "Me": {
@@ -883,6 +1140,108 @@
         "title": "MockMark",
         "type": "object"
       },
+      "Profile": {
+        "additionalProperties": false,
+        "properties": {
+          "admission_test": {
+            "enum": [
+              "own",
+              "gst",
+              "agricultural",
+              "engineering",
+              "medical",
+              "none"
+            ],
+            "title": "Admission Test",
+            "type": "string"
+          },
+          "category": {
+            "enum": [
+              "general",
+              "science_technology",
+              "engineering",
+              "agricultural",
+              "medical",
+              "specialized"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "established": {
+            "anyOf": [
+              {
+                "maximum": 2100.0,
+                "minimum": 1800.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Established"
+          },
+          "helplines": {
+            "items": {
+              "$ref": "#/components/schemas/Helpline"
+            },
+            "title": "Helplines",
+            "type": "array"
+          },
+          "ownership": {
+            "enum": [
+              "public",
+              "private"
+            ],
+            "title": "Ownership",
+            "type": "string"
+          },
+          "sources": {
+            "description": "Ids of the document's sources this section comes from",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Sources",
+            "type": "array"
+          },
+          "website": {
+            "anyOf": [
+              {
+                "format": "uri",
+                "maxLength": 2083,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website"
+          },
+          "wikipedia": {
+            "anyOf": [
+              {
+                "format": "uri",
+                "maxLength": 2083,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wikipedia"
+          }
+        },
+        "required": [
+          "sources",
+          "ownership",
+          "category",
+          "admission_test"
+        ],
+        "title": "Profile",
+        "type": "object"
+      },
       "Progress": {
         "properties": {
           "by_subject": {
@@ -936,6 +1295,51 @@
         "title": "Progress",
         "type": "object"
       },
+      "Ranking": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "examples": [
+              "QS World University Rankings"
+            ],
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "rank": {
+            "examples": [
+              "554",
+              "801-1000"
+            ],
+            "minLength": 1,
+            "title": "Rank",
+            "type": "string"
+          },
+          "sources": {
+            "description": "Ids of the document's sources this section comes from",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Sources",
+            "type": "array"
+          },
+          "year": {
+            "maximum": 2100.0,
+            "minimum": 2000.0,
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sources",
+          "name",
+          "year",
+          "rank"
+        ],
+        "title": "Ranking",
+        "type": "object"
+      },
       "ReadinessInputs": {
         "properties": {
           "accuracy": {
@@ -987,6 +1391,71 @@
           "database"
         ],
         "title": "ReadyStatus",
+        "type": "object"
+      },
+      "Route": {
+        "additionalProperties": false,
+        "properties": {
+          "cost_bdt_max": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Bdt Max"
+          },
+          "cost_bdt_min": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Bdt Min"
+          },
+          "description": {
+            "$ref": "#/components/schemas/Text"
+          },
+          "mode": {
+            "enum": [
+              "bus",
+              "train",
+              "launch",
+              "air",
+              "metro",
+              "local"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "origin": {
+            "$ref": "#/components/schemas/Text",
+            "description": "Where the trip starts, e.g. Dhaka (Gabtoli)"
+          },
+          "sources": {
+            "description": "Ids of the document's sources this section comes from",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Sources",
+            "type": "array"
+          }
+        },
+        "required": [
+          "sources",
+          "mode",
+          "origin",
+          "description"
+        ],
+        "title": "Route",
         "type": "object"
       },
       "SetProgress": {
@@ -1118,6 +1587,43 @@
         "title": "SetSummary",
         "type": "object"
       },
+      "Source": {
+        "additionalProperties": false,
+        "properties": {
+          "checked": {
+            "description": "When the fact was last checked against this source",
+            "format": "date",
+            "title": "Checked",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "description": "The page or document, e.g. the circular's title",
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "format": "uri",
+            "maxLength": 2083,
+            "minLength": 1,
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "url",
+          "checked"
+        ],
+        "title": "Source",
+        "type": "object"
+      },
       "SubjectOut": {
         "properties": {
           "blank": {
@@ -1207,6 +1713,395 @@
           "accuracy"
         ],
         "title": "SubjectProgress",
+        "type": "object"
+      },
+      "Text": {
+        "additionalProperties": false,
+        "properties": {
+          "bn": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Bn",
+            "type": "string"
+          },
+          "en": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "En",
+            "type": "string"
+          }
+        },
+        "required": [
+          "en",
+          "bn"
+        ],
+        "title": "Text",
+        "type": "object"
+      },
+      "Unit": {
+        "additionalProperties": false,
+        "description": "One admission unit (or the whole test, for a university with one) in one session.",
+        "properties": {
+          "application_closes": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Application Closes"
+          },
+          "application_fee_bdt": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Application Fee Bdt"
+          },
+          "application_opens": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Application Opens"
+          },
+          "circular_url": {
+            "anyOf": [
+              {
+                "format": "uri",
+                "maxLength": 2083,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Circular Url"
+          },
+          "eligibility": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Text"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "exam_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exam Date"
+          },
+          "exam_note": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Text"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "examples": [
+              "A"
+            ],
+            "pattern": "^[A-Za-z0-9-]{1,16}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Text"
+          },
+          "seats": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seats"
+          },
+          "session": {
+            "examples": [
+              "2026-27"
+            ],
+            "pattern": "^20[0-9]{2}-[0-9]{2}$",
+            "title": "Session",
+            "type": "string"
+          },
+          "sources": {
+            "description": "Ids of the document's sources this section comes from",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Sources",
+            "type": "array"
+          }
+        },
+        "required": [
+          "sources",
+          "id",
+          "name",
+          "session"
+        ],
+        "title": "Unit",
+        "type": "object"
+      },
+      "University": {
+        "additionalProperties": false,
+        "properties": {
+          "departments": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Departments"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "halls": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Halls"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "description": "Its code, as in course ids",
+            "examples": [
+              "DU"
+            ],
+            "pattern": "^[A-Z][A-Z0-9-]{1,15}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "living": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Living"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Location"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "$ref": "#/components/schemas/Text"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/Profile"
+          },
+          "rankings": {
+            "items": {
+              "$ref": "#/components/schemas/Ranking"
+            },
+            "title": "Rankings",
+            "type": "array"
+          },
+          "short_name": {
+            "$ref": "#/components/schemas/Text"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            },
+            "minItems": 1,
+            "title": "Sources",
+            "type": "array"
+          },
+          "transport": {
+            "items": {
+              "$ref": "#/components/schemas/Route"
+            },
+            "title": "Transport",
+            "type": "array"
+          },
+          "units": {
+            "items": {
+              "$ref": "#/components/schemas/Unit"
+            },
+            "title": "Units",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "short_name",
+          "profile",
+          "sources"
+        ],
+        "title": "University",
+        "type": "object"
+      },
+      "UniversityPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/UniversitySummary"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "per_page": {
+            "title": "Per Page",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "per_page",
+          "total"
+        ],
+        "title": "UniversityPage",
+        "type": "object"
+      },
+      "UniversitySummary": {
+        "properties": {
+          "admission_test": {
+            "enum": [
+              "own",
+              "gst",
+              "agricultural",
+              "engineering",
+              "medical",
+              "none"
+            ],
+            "title": "Admission Test",
+            "type": "string"
+          },
+          "category": {
+            "enum": [
+              "general",
+              "science_technology",
+              "engineering",
+              "agricultural",
+              "medical",
+              "specialized"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "division": {
+            "anyOf": [
+              {
+                "enum": [
+                  "Barishal",
+                  "Chattogram",
+                  "Dhaka",
+                  "Khulna",
+                  "Mymensingh",
+                  "Rajshahi",
+                  "Rangpur",
+                  "Sylhet"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Division"
+          },
+          "established": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Established"
+          },
+          "id": {
+            "examples": [
+              "DU"
+            ],
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Text"
+          },
+          "ownership": {
+            "enum": [
+              "public",
+              "private"
+            ],
+            "title": "Ownership",
+            "type": "string"
+          },
+          "short_name": {
+            "$ref": "#/components/schemas/Text"
+          },
+          "unit_count": {
+            "title": "Unit Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "short_name",
+          "ownership",
+          "category",
+          "admission_test",
+          "division",
+          "established",
+          "unit_count"
+        ],
+        "title": "UniversitySummary",
         "type": "object"
       },
       "ValidationError": {
@@ -1704,6 +2599,69 @@
         ]
       }
     },
+    "/api/v1/guide": {
+      "get": {
+        "description": "The whole university admission guide (public) with `ETag`; `If-None-Match` with that tag gives 304.",
+        "operationId": "get_guide_api_v1_guide_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "if-none-match",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "If-None-Match"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Guide"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "304": {
+            "description": "The copy named in If-None-Match is current"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Get Guide",
+        "tags": [
+          "guide"
+        ]
+      }
+    },
     "/api/v1/health": {
       "get": {
         "description": "Liveness: the process is up. Needs no token and doesn't touch the database.",
@@ -2186,6 +3144,226 @@
         "summary": "Get Bundle",
         "tags": [
           "courses"
+        ]
+      }
+    },
+    "/api/v1/universities": {
+      "get": {
+        "description": "Universities of the guide (public), sorted by English name, filtered by ownership, category, division or a\nname; 422 for an unknown filter value.",
+        "operationId": "list_universities_api_v1_universities_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "ownership",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "public",
+                    "private"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ownership"
+            }
+          },
+          {
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "general",
+                    "science_technology",
+                    "engineering",
+                    "agricultural",
+                    "medical",
+                    "specialized"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          },
+          {
+            "in": "query",
+            "name": "division",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "Barishal",
+                    "Chattogram",
+                    "Dhaka",
+                    "Khulna",
+                    "Mymensingh",
+                    "Rajshahi",
+                    "Rangpur",
+                    "Sylhet"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Division"
+            }
+          },
+          {
+            "description": "Part of a name or code",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Part of a name or code",
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "per_page",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Per Page",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UniversityPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "List Universities",
+        "tags": [
+          "guide"
+        ]
+      }
+    },
+    "/api/v1/universities/{university_id}": {
+      "get": {
+        "description": "One university's guide page (public), as stored. 404 `university_not_found`.",
+        "operationId": "get_university_api_v1_universities__university_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "university_id",
+            "required": true,
+            "schema": {
+              "title": "University Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/University"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Get University",
+        "tags": [
+          "guide"
         ]
       }
     }

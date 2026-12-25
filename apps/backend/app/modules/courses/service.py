@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import SessionDep
 from app.core.errors import AppError
+from app.core.http_cache import matches
 from app.modules.courses import repo
 from app.modules.courses.models import Course
 from app.modules.courses.schemas import CourseDetail, CoursePage, CourseSummary, Label, SetSummary
@@ -40,14 +41,6 @@ class BundleResult:
 def etag_for(release: str, source_hash: str) -> str:
     digest = source_hash.removeprefix("sha256:")[:HASH_PREFIX]
     return f'"{release}:{digest}"'
-
-
-def matches(if_none_match: str | None, etag: str) -> bool:
-    """RFC 9110 weak comparison: any listed tag (with or without `W/`) equal to ours, or `*`."""
-    if not if_none_match:
-        return False
-    tags = (t.strip() for t in if_none_match.split(","))
-    return any(tag == "*" or tag.removeprefix("W/") == etag for tag in tags)
 
 
 def _summary(course: Course, set_count: int) -> dict[str, Any]:

@@ -28,6 +28,7 @@ DATA_MODEL_TABLES = {
     "attempt_answer",
     "attempt_correction",
     "import_run",
+    "guide_university",
 }
 
 

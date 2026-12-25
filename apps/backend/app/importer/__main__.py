@@ -4,6 +4,7 @@
     uv run python -m app.importer import (--demo | NOTE_CODE ...) [--dry-run | --write-bundles] [--catalog-file PATH]
     uv run python -m app.importer import --all [--dry-run] [--catalog-file PATH]
     uv run python -m app.importer sync [--at HH:MM]    # import --all every day (CATALOG_SYNC_AT, UTC)
+    uv run python -m app.importer guide [--check] [--dir PATH]   # the university admission guide (F074)
 
 Exit codes: 0 every set imported (or checked), 1 at least one set failed, 2 the run could not start.
 """
@@ -19,16 +20,18 @@ from typing import TextIO
 
 from alembic.config import Config as AlembicConfig
 from alembic.script import ScriptDirectory
+from pydantic import ValidationError
 from sqlalchemy import text
-from sqlalchemy.exc import DBAPIError
+from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
 from app.core.config import Settings
 from app.core.db import create_engine, create_sessionmaker
+from app.importer import guide as guide_files
 from app.importer.catalog import Catalog, CatalogError, CatalogNote, fetch_catalog
 from app.importer.demo import DemoSets, DemoSetsError
 from app.importer.fetch import Fetcher, FetchError
-from app.importer.paths import bundles_dir
+from app.importer.paths import ContentDirNotFoundError, bundles_dir, universities_dir
 from app.importer.plan import CourseTitles, CourseTitlesError, plan_all, plan_demo
 from app.importer.run import RunResult, SetResult, run_import
 from app.importer.schedule import run_daily
@@ -256,6 +259,64 @@ def _sync_command(
     return 0
 
 
+def _guide_command(args: argparse.Namespace, stdout: TextIO, stderr: TextIO) -> int:
+    try:
+        directory = Path(args.dir) if args.dir else universities_dir()
+    except ContentDirNotFoundError as exc:
+        stderr.write(f"{exc}\n")
+        return 2
+    entries = guide_files.check(directory, stdout, stderr)
+    if entries is None:
+        return 1
+    if args.check:
+        return 0
+    if not entries and not args.allow_empty:
+        stderr.write(
+            f"ERROR  no university files in {directory}\n"
+            "WHY    A load makes the guide hold exactly these files: loading none would empty it.\n"
+            "FIX    Check --dir, or pass --allow-empty if the guide really should be emptied.\n"
+        )
+        return 1
+    try:
+        settings = Settings()
+    except ValidationError as exc:
+        stderr.write(
+            f"ERROR  the settings are not valid ({exc.error_count()} problem(s))\nFIX    Check apps/backend/.env.\n"
+        )
+        return 2
+
+    async def write() -> None:
+        engine = create_engine(settings)
+        try:
+            await _check_database(engine)
+            async with create_sessionmaker(engine)() as session:
+                await guide_files.load(session, entries, stdout, allow_empty=args.allow_empty)
+        finally:
+            await engine.dispose()
+
+    try:
+        asyncio.run(write())
+    except (IntegrityError, DBAPIError) as exc:
+        stderr.write(
+            f"ERROR  the database refused the guide ({type(exc).__name__}); nothing was written\n"
+            "WHY    A constraint of guide_university failed, or the connection broke during the load.\n"
+            "FIX    Run the load again; if it repeats, compare the table with migration 0005.\n"
+        )
+        return 2
+    except _NoDatabaseError as exc:
+        stderr.write(
+            f"ERROR  cannot reach the database ({exc})\n"
+            "WHY    The guide is written to the guide_university table.\n"
+            "FIX    Start it (docker compose -f infra/docker-compose.yml up -d postgres) and check DATABASE_URL, "
+            "or pass --check to only validate the files.\n"
+        )
+        return 2
+    except _SchemaBehindError as exc:
+        stderr.write(f"ERROR  {exc}\nFIX    cd apps/backend && uv run alembic upgrade head, then load again.\n")
+        return 2
+    return 0
+
+
 def main(
     argv: list[str] | None = None,
     *,
@@ -280,7 +341,13 @@ def main(
     sync.add_argument("--at", type=_sync_time, help="HH:MM in UTC (default: CATALOG_SYNC_AT, 21:00)")
     sync.add_argument("--catalog-file", help=argparse.SUPPRESS)
     sync.add_argument("--demo-file", help=argparse.SUPPRESS)
+    guide = commands.add_parser("guide", help="load the university admission guide from content/universities/")
+    guide.add_argument("--check", action="store_true", help="only validate the files; write nothing")
+    guide.add_argument("--dir", help="another directory of university files")
+    guide.add_argument("--allow-empty", action="store_true", help="let a load of no files empty the guide")
     args = parser.parse_args(argv)
+    if args.command == "guide":
+        return _guide_command(args, stdout, stderr)
     try:
         if args.command == "import":
             return _import_command(args, stdout, stderr, fetcher_factory)

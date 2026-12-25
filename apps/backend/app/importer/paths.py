@@ -39,3 +39,7 @@ def course_titles_file() -> Path:
 
 def bundles_dir() -> Path:
     return content_dir() / "bundles"
+
+
+def universities_dir() -> Path:
+    return content_dir() / "universities"

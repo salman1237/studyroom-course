@@ -228,3 +228,12 @@ notice. Then it marks the corrections seen. An attempt not on this phone is mark
 The question bank belongs to Campus365 (the client). Bundles in `content/bundles/` are committed **only for the demo
 sets** and this repository stays **private**. Never publish bundles or this repo publicly without the client's
 written OK.
+
+## 10. University admission guide (P1, F074-F075)
+Not question content: facts about universities for the guide (FR-21). One file per university in
+`content/universities/<ID>.json` (rules: `content/universities/README.md`; schema: `app/modules/universities/document.py`).
+`uv run python -m app.importer guide --check` validates every file (also a `verify.sh check` step);
+`uv run python -m app.importer guide` makes `guide_university` hold exactly those universities, in one transaction,
+or nothing if any file is invalid (a load of no files is refused unless `--allow-empty`; explicit nulls are refused:
+leave an unknown fact out). Every section cites its sources with the date checked (Q-36); third-party
+portals are never copied. The admin panel (F077) will edit the same documents.

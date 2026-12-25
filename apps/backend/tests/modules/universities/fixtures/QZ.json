@@ -1,0 +1,7 @@
+{
+  "id": "QZ",
+  "name": {"en": "Example Private University", "bn": "উদাহরণ প্রাইভেট বিশ্ববিদ্যালয়"},
+  "short_name": {"en": "EPU", "bn": "উপ্রাবি"},
+  "profile": {"ownership": "private", "category": "general", "admission_test": "own", "sources": ["site"]},
+  "sources": [{"id": "site", "title": "EPU website", "url": "https://epu.example.edu/", "checked": "2026-12-25"}]
+}
