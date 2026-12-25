@@ -5,41 +5,18 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **P1 full app** (P0 and D complete; P1 gate opened by the human on 2026-12-24).
-- Features (2026-12-25): P0 7/7, D 37/37, P1 18/26 passing (F050-F054, F059-F063, F073-F080). The human answered the open questions (D-058);
+- Features (2026-12-25): P0 7/7, D 37/37, P1 19/26 passing (F050-F054, F059-F063, F065, F073-F080). The human answered the open questions (D-058);
   F078-F080 added; F055, F056, F057, F058, F064 deferred (blocked as "deferred", not built).
 - Release APK: GitHub "latest" is rebuilt on every push to main (Admission Aid with the Campus365 icon since 92f3802).
 - Known gaps: `verify.sh e2e` can't run here (the emulator crashes; the phone's tunnel can't carry `adb forward`);
   the phone doesn't reach course-service (port 8100 not in the tunnel). See "Known issues".
 
 ## Doing
-- **F065 load test (active, started 2026-12-25), committed, awaiting the human's approval.** `apps/backend/tools/load_test.py` (D-065): 50
-  concurrent learners, no think time, 20 mocks each over the 11 papers of DU-B-bn, 30 s reads + 30 s uploads, log
-  level INFO, local Postgres, synthetic Campus365 (instant, so its latency is not included). Each endpoint's p95 in ms
-  (target: reads < 300, upload < 800; 0 failed requests in both runs):
+- Nothing active. Next: F066 (Android release).
 
-  | endpoint | 4 workers (image now) | 1 worker (image before) |
-  |---|---|---|
-  | GET /courses | 190 | 461 |
-  | GET /courses/{id} | 194 | 452 |
-  | GET /me/progress | 257 | 480 |
-  | GET /attempts | 206 | 477 |
-  | GET /attempts/{id} | 221 | 474 |
-  | GET /me/corrections | 182 | 479 |
-  | GET /sets/{code}/bundle | 182 | 449 |
-  | GET /universities | 167 | 446 |
-  | GET /universities/{id} | 159 | 465 |
-  | GET /guide | 182 | 444 |
-  | POST /attempts | 429 | 1,571 |
-
-  One worker is CPU-bound, so the Dockerfile sets `WEB_CONCURRENCY=4`; the admin panel now checks tokens with
-  Campus365 on every request (the identity cache is per worker). Not measured: ranked submit (no ranked-only paper
-  yet). Reviewer round 1 FAIL (F065 was never started with feature.py; the read mix lacked attempts, corrections and
-  the guide), fixed, with its should-fixes; round 2 PASS (worst read p95 246 ms in its own run). Awaits the
-  human's approval (manual verification: the FIX line of feature.py's verify output names the command).
-
-P1 (gate open 2026-12-24). Passing: F050-F054, F059-F063, F073-F080. The human answered the open
-questions on 2026-12-25 (D-058). Next: F065 load test
-and F066/F067 releases (manual). Deferred, not built: F055, F056, F057, F058, F064.
+P1 (gate open 2026-12-24). Passing: F050-F054, F059-F063, F065, F073-F080. The human answered the open
+questions on 2026-12-25 (D-058). Next: F066/F067 releases (manual: they need the human's Play Console and
+Apple accounts). Deferred, not built: F055, F056, F057, F058, F064.
 Mobile features: check on the phone. For the human: the Sentry DSN (F062), Q-01a/Q-04 (redacted Campus365 responses),
 Q-26 to Q-29, Q-32 to Q-36, Q-38 to Q-42 (ASSUMED, to confirm; Q-41: a ranked hand-in is on time by the phone's word). Staff read question reports at /admin/guide
 ("Question reports") with a guide admin account.
@@ -774,6 +751,31 @@ Earlier (phase D, done):
   `~/.local/bin` (not on PATH) and the docker group is not active (`permission denied` on the socket).
 
 ## Log
+### 2026-12-25 — F065 (load test) passing, approved by the human
+- Approved by salman (manual verification). `apps/backend/tools/load_test.py` (D-065): 50
+  concurrent learners, no think time, 20 mocks each over the 11 papers of DU-B-bn, 30 s reads + 30 s uploads, log
+  level INFO, local Postgres, synthetic Campus365 (instant, so its latency is not included). Each endpoint's p95 in ms
+  (target: reads < 300, upload < 800; 0 failed requests in both runs):
+
+  | endpoint | 4 workers (image now) | 1 worker (image before) |
+  |---|---|---|
+  | GET /courses | 190 | 461 |
+  | GET /courses/{id} | 194 | 452 |
+  | GET /me/progress | 257 | 480 |
+  | GET /attempts | 206 | 477 |
+  | GET /attempts/{id} | 221 | 474 |
+  | GET /me/corrections | 182 | 479 |
+  | GET /sets/{code}/bundle | 182 | 449 |
+  | GET /universities | 167 | 446 |
+  | GET /universities/{id} | 159 | 465 |
+  | GET /guide | 182 | 444 |
+  | POST /attempts | 429 | 1,571 |
+
+  One worker is CPU-bound, so the Dockerfile sets `WEB_CONCURRENCY=4`; the admin panel now checks tokens with
+  Campus365 on every request (the identity cache is per worker). Not measured: ranked submit (no ranked-only paper
+  yet). Reviewer round 1 FAIL (F065 was never started with feature.py; the read mix lacked attempts, corrections and
+  the guide), fixed, with its should-fixes; round 2 PASS (worst read p95 246 ms in its own run). Awaits the
+  human's approval (manual verification: the FIX line of feature.py's verify output names the command).
 ### 2026-12-25 — F080 (application id) passing
 - Built (D-064, Q-10): `app.campus365.admissionaid` for the Android applicationId and namespace, the Kotlin package
   (MainActivity moved), the iOS bundle ids, and the channels `admissionaid/boot_clock` / `admissionaid/links` in

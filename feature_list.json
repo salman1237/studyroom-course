@@ -1238,8 +1238,13 @@
       "depends_on": [
         "F050"
       ],
-      "state": "active",
-      "started_at": "2026-12-25T12:44:38"
+      "state": "passing",
+      "started_at": "2026-12-25T12:44:38",
+      "evidence": {
+        "verified_at": "2026-12-25T14:07:16",
+        "approved_by": "salman",
+        "commit": "8a1133c"
+      }
     },
     {
       "id": "F066",
