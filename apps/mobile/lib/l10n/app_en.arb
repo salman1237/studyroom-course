@@ -2636,5 +2636,65 @@
   "reportSignIn": "Sign in with your Campus365 account to report a question.",
   "@reportSignIn": {
     "description": "Review in the demo: reports need an account"
+  },
+  "papersRanked": "Ranked",
+  "@papersRanked": {
+    "description": "Paper card chip: a ranked-only paper (F050)"
+  },
+  "papersRankedNote": "Ranked mock: taken once, marked on the server",
+  "@papersRankedNote": {
+    "description": "Paper card: what a ranked paper is"
+  },
+  "papersRankedOnline": "Starts online",
+  "@papersRankedOnline": {
+    "description": "Paper card chip: a ranked mock needs the internet to start"
+  },
+  "startRankedOnce": "A ranked mock is taken once: you can't take this paper again, as a mock or in practice.",
+  "@startRankedOnce": {
+    "description": "Start sheet, ranked mock"
+  },
+  "startRankedClock": "The server's clock times it. It starts when you tap Start and keeps running if you leave the app.",
+  "@startRankedClock": {
+    "description": "Start sheet, ranked mock"
+  },
+  "startRankedAnswers": "Your mark and the answers appear after you hand in, once the server has marked it.",
+  "@startRankedAnswers": {
+    "description": "Start sheet, ranked mock"
+  },
+  "startRankedSending": "Starting needs the internet. If you're offline at the end, your answers are sent when you're back online. Sent too late, they're marked but not ranked.",
+  "@startRankedSending": {
+    "description": "Start sheet, ranked mock: offline and late hand-ins"
+  },
+  "startRankedButton": "Start ranked mock",
+  "@startRankedButton": {
+    "description": "Start sheet button for a ranked mock"
+  },
+  "startRankedTaken": "You have already taken or started this ranked mock (in Bangla or English).",
+  "@startRankedTaken": {
+    "description": "Start sheet: course-service says this ranked mock was handed in"
+  },
+  "startRankedOffline": "Couldn't reach the server. Starting a ranked mock needs the internet.",
+  "@startRankedOffline": {
+    "description": "Start sheet: the ranked start could not reach course-service"
+  },
+  "startRankedGone": "This paper is no longer a ranked mock. Go back and open it again.",
+  "@startRankedGone": {
+    "description": "Start sheet: course-service no longer ranks this paper"
+  },
+  "resultRankedWaiting": "Ranked mock: your answers are saved. The server marks them; your mark and the answers appear once they are sent.",
+  "@resultRankedWaiting": {
+    "description": "Result screen: a ranked mock handed in, not marked yet"
+  },
+  "resultRankedOnTime": "Ranked mock: counted in the ranking.",
+  "@resultRankedOnTime": {
+    "description": "Result screen: a ranked mock handed in and received in time"
+  },
+  "resultRankedLate": "Ranked mock: marked, but not counted in the ranking. It was handed in after the end or sent too late.",
+  "@resultRankedLate": {
+    "description": "Result screen: a ranked mock marked but not ranked"
+  },
+  "reviewRankedWithheld": "The answers appear once the server has marked this ranked mock.",
+  "@reviewRankedWithheld": {
+    "description": "Review opened before a ranked mock is marked"
   }
 }

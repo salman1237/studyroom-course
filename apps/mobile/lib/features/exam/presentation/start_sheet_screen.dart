@@ -15,6 +15,8 @@ import '../../../core/widgets/notice.dart';
 import '../../../core/widgets/pill_button.dart';
 import '../../../core/widgets/rise.dart';
 import '../../papers/presentation/paper_text.dart';
+import '../../ranked/data/ranked_starter.dart';
+import '../../ranked/domain/ranked_start.dart';
 import '../data/exam_controller.dart';
 import '../data/exam_screens_data.dart';
 import '../domain/exam_paper.dart';
@@ -46,13 +48,32 @@ class _StartSheetScreenState extends ConsumerState<StartSheetScreen> {
       if (ref.read(examControllerProvider).hasError) ref.invalidate(examControllerProvider);
       await ref.read(examControllerProvider.future); // a saved exam is reopened before a new one may start
       final demo = ref.read(sessionProvider).value is GuestSession;
-      final attemptId = await ref
-          .read(examControllerProvider.notifier)
-          .start(sheet.bundleText, courseId: sheet.courseId, demo: demo);
+      final exam = ref.read(examControllerProvider.notifier);
+      final String attemptId;
+      if (sheet.set.ranked) {
+        // F050: course-service starts it (its id, its clock) and serves the paper without answers.
+        final ranked = await ref.read(rankedStarterProvider).start(sheet.set.noteCode);
+        attemptId = await exam.startRanked(ranked, courseId: sheet.courseId);
+      } else {
+        attemptId = await exam.start(sheet.bundleText, courseId: sheet.courseId, demo: demo);
+      }
       if (mounted) context.go(Routes.exam(attemptId));
       return;
     } on ExamAlreadyRunning {
       _error = l10n.startRunning;
+    } on RankedOnPhone catch (e) {
+      if (mounted) context.go(Routes.result(e.attemptId)); // handed in on this phone: its result says where it stands
+      return;
+    } on CourseApiConflict {
+      _error = l10n.startRankedTaken;
+    } on CourseApiNotFound {
+      _error = l10n.startRankedGone;
+    } on CourseApiUnauthorized {
+      _error = l10n.signInAgain;
+    } on CourseApiUnavailable {
+      _error = l10n.startRankedOffline;
+    } on RankedShapeError {
+      _error = l10n.startLoadFailed;
     } on Object {
       _error = l10n.startLoadFailed; // a paper the phone can't grade, storage failing
     }
@@ -116,6 +137,7 @@ class _Sheet extends StatelessWidget {
     final theme = Theme.of(context);
     final set = sheet.set;
     final paper = sheet.paper;
+    final ranked = set.ranked;
     final language = Localizations.localeOf(context).languageCode;
     final running = runningAttemptId;
     final muted = BrandColors.of(context).muted;
@@ -161,6 +183,7 @@ class _Sheet extends StatelessWidget {
                   _Fact(icon: Icons.format_list_numbered_rounded, text: l10n.startQuestions(paper.questions.length)),
                   _Fact(icon: Icons.remove_circle_outline, text: negativeMarkingText(context, paper.negativeMarking)),
                   if (paper.heldCount > 0) _Fact(icon: Icons.info_outline, text: l10n.papersHeld(paper.heldCount)),
+                  if (ranked) _Fact(icon: Icons.military_tech_rounded, text: l10n.startRankedOnce),
                 ],
               ),
             ),
@@ -172,7 +195,14 @@ class _Sheet extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(l10n.startRules, style: theme.textTheme.bodyMedium?.copyWith(color: muted)),
+                  if (ranked) ...[
+                    Text(l10n.startRankedClock, style: theme.textTheme.bodyMedium?.copyWith(color: muted)),
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(l10n.startRankedAnswers, style: theme.textTheme.bodyMedium?.copyWith(color: muted)),
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(l10n.startRankedSending, style: theme.textTheme.bodyMedium?.copyWith(color: muted)),
+                  ] else
+                    Text(l10n.startRules, style: theme.textTheme.bodyMedium?.copyWith(color: muted)),
                   const SizedBox(height: AppSpacing.sm),
                   Text(l10n.startClear, style: theme.textTheme.bodyMedium?.copyWith(color: muted)),
                 ],
@@ -190,7 +220,7 @@ class _Sheet extends StatelessWidget {
             PillButton(label: l10n.homeOpenExam, onPressed: () => context.go(Routes.exam(running))),
           ] else
             PillButton(
-              label: l10n.startButton,
+              label: ranked ? l10n.startRankedButton : l10n.startButton,
               icon: Icons.play_arrow_rounded,
               loading: starting,
               loadingLabel: l10n.startStarting,

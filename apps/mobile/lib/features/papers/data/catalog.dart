@@ -117,6 +117,7 @@ class SetSummary {
     required this.durationMin,
     required this.negativeMarking,
     required this.twinNoteCode,
+    this.ranked = false,
   });
 
   factory SetSummary.fromJson(Object? json) {
@@ -125,6 +126,8 @@ class SetSummary {
     final twin = json['twin_note_code'];
     if (setLabel != null && setLabel is! String) throw const CatalogShapeError('set.set_label');
     if (twin != null && twin is! String) throw const CatalogShapeError('set.twin_note_code');
+    final ranked = json['ranked'];
+    if (ranked != null && ranked is! bool) throw const CatalogShapeError('set.ranked');
     return SetSummary(
       noteCode: _field<String>(json, 'note_code', 'set'),
       academicYear: _field<String>(json, 'academic_year', 'set'),
@@ -139,6 +142,7 @@ class SetSummary {
       // A decimal string ("0.25"): parse it with Exact, never compare it as text or read it as a double.
       negativeMarking: _negativeMarking(json, 'set'),
       twinNoteCode: twin as String?,
+      ranked: ranked == true,
     );
   }
 
@@ -162,6 +166,10 @@ class SetSummary {
   /// Null unless the twin is itself listed, so it can drive "switch language" directly.
   final String? twinNoteCode;
 
+  /// A ranked-only paper (F050, FR-4.8): taken once, started and marked on course-service, its answers withheld until
+  /// it is handed in; never in a mock, practice or a drill. A listing without the field (older stored copy) is not.
+  final bool ranked;
+
   Map<String, Object?> toJson() => {
     'note_code': noteCode,
     'academic_year': academicYear,
@@ -175,6 +183,7 @@ class SetSummary {
     'duration_min': durationMin,
     'negative_marking': negativeMarking,
     'twin_note_code': twinNoteCode,
+    'ranked': ranked,
   };
 }
 

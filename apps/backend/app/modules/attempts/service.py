@@ -23,8 +23,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.db import SessionDep
 from app.core.errors import AppError, DatabaseUnavailableError
 from app.domain.grading import GradeResult, GradingError, GradingRules, grade
+from app.domain.ranked import RankedSets
 from app.modules.attempts import repo
-from app.modules.attempts.models import Attempt
+from app.modules.attempts.models import SCORED_MODES, Attempt
 from app.modules.attempts.results import graded_questions, result_values
 from app.modules.attempts.schemas import (
     AnswerOut,
@@ -39,6 +40,7 @@ from app.modules.auth.service import CurrentLearner
 from app.modules.content.models import Question, QuestionSetRelease
 from app.modules.corrections import repo as corrections_repo
 from app.modules.corrections.service import regrade_new_attempt
+from app.modules.ranked.policy import ranked_family
 
 log = structlog.get_logger()
 _DB_DOWN = (OperationalError, InterfaceError, OSError, TimeoutError)  # retryable; constraint errors are bugs (500)
@@ -69,6 +71,13 @@ class AttemptInvalidError(AppError):
     code = "validation_error"
 
 
+class RankedOnlyError(AppError):
+    """A ranked-only paper (F050) is never practised or taken as a normal mock: its answers stay on the server."""
+
+    status_code = 409
+    code = "ranked_only"
+
+
 class GradingFailedError(AppError):
     """The stored paper or the rules cannot grade valid input: a server problem, never the client's (so the app's
     queue keeps the attempt and retries instead of dropping it as invalid)."""
@@ -88,7 +97,7 @@ def payload_hash(payload: AttemptIn) -> str:
     """sha256 of a canonical form: times in UTC, answers by id, flags sorted, a mock's null answers dropped (missing
     and null both mean blank there), client decimals at fixed places ("61.7" = "61.70"). Equal meaning, equal hash."""
     answers = payload.answers
-    if payload.mode == "mock":
+    if payload.mode in SCORED_MODES:
         answers = {qid: choice for qid, choice in answers.items() if choice is not None}
     client = payload.client_result
     canonical = {
@@ -111,7 +120,7 @@ def payload_hash(payload: AttemptIn) -> str:
 def time_taken_seconds(payload: AttemptIn, duration_min: int) -> int:
     """Mock: min(submitted_at, end_at) - started_at, end_at = started_at + duration (§3). Practice/drill: untimed."""
     end = payload.submitted_at
-    if payload.mode == "mock":
+    if payload.mode in SCORED_MODES:
         end = min(end, payload.started_at + timedelta(minutes=duration_min))
     return int((end - payload.started_at).total_seconds())
 
@@ -158,7 +167,7 @@ def _graded_set(payload: AttemptIn, rows: list[Question]) -> list[Question]:
             f"{len(unknown)} question id(s) are not in {payload.note_code} {payload.release}.",
             {"unknown_question_ids": unknown[:20]},
         )
-    if payload.mode == "mock":
+    if payload.mode in SCORED_MODES:
         return rows
     shown = [q for q in rows if q.id in payload.answers]
     if not shown:
@@ -172,7 +181,7 @@ def _graded_set(payload: AttemptIn, rows: list[Question]) -> list[Question]:
 def _rows(
     payload: AttemptIn, release: QuestionSetRelease, graded: GradeResult, uid: str, digest: str
 ) -> dict[str, Any]:
-    mock = payload.mode == "mock"
+    mock = payload.mode in SCORED_MODES
     client = payload.client_result
     return {
         "attempt_id": payload.attempt_id,
@@ -191,13 +200,20 @@ def _rows(
 
 
 class AttemptService:
-    def __init__(self, session: AsyncSession, rules: GradingRules) -> None:
+    def __init__(self, session: AsyncSession, rules: GradingRules, ranked: RankedSets) -> None:
         self._session = session
         self._rules = rules
+        self._ranked = ranked
 
-    async def submit(self, learner: CurrentLearner, payload: AttemptIn) -> AttemptResult:
+    async def submit(self, learner: CurrentLearner, payload: AttemptIn, *, ranked: bool = False) -> AttemptResult:
+        """[ranked]: called by the ranked service (F050) with mode `ranked` and the server's start time; the public
+        route refuses mode `ranked` (422) and any attempt on a ranked-only paper (409 `ranked_only`)."""
+        if not ranked and payload.mode == "ranked":
+            raise AttemptInvalidError("A ranked mock is started and submitted through /api/v1/ranked.")
         digest = payload_hash(payload)
         try:
+            if not ranked and await ranked_family(self._session, self._ranked, payload.note_code):
+                raise RankedOnlyError(f"{payload.note_code} is for ranked mocks only.")  # it or its twin is ranked
             existing = await repo.get_attempt(self._session, payload.attempt_id)
             if existing is not None:
                 return await self._replay(existing, learner, digest)
@@ -304,7 +320,7 @@ class AttemptService:
 
 
 def get_attempt_service(request: Request, session: SessionDep) -> AttemptService:
-    return AttemptService(session, request.app.state.grading_rules)
+    return AttemptService(session, request.app.state.grading_rules, request.app.state.ranked_sets)
 
 
 AttemptServiceDep = Annotated[AttemptService, Depends(get_attempt_service)]

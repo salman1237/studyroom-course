@@ -142,6 +142,18 @@ async def release_bundle(session: AsyncSession, note_code: str, release: str) ->
     return BundleRow(release=found[0], source_hash=found[1], bundle=found[2]) if found else None
 
 
+async def stored_release_bundle(session: AsyncSession, note_code: str, release: str) -> BundleRow | None:
+    """A stored release of the set, visible or not: a ranked mock's paper, released with its result (F050) even when
+    the set was withdrawn or hidden since it started (Q-25: its result and review still open)."""
+    row = await session.execute(
+        select(QuestionSetRelease.release, QuestionSetRelease.source_hash, QuestionSetRelease.bundle).where(
+            QuestionSetRelease.note_code == note_code, QuestionSetRelease.release == release
+        )
+    )
+    found = row.first()
+    return BundleRow(release=found[0], source_hash=found[1], bundle=found[2]) if found else None
+
+
 async def current_bundle(session: AsyncSession, note_code: str) -> BundleRow | None:
     visible = visible_sets().where(QuestionSet.note_code == note_code).subquery()
     row = await session.execute(

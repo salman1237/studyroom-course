@@ -321,12 +321,13 @@ Future<List<PastAttempt>> pastAttempts(ExamStore store, String courseId, {requir
     } on ExamPaperError {
       continue; // a paper this build can't read: its answers don't count
     }
+    if (paper.answersWithheld) continue; // a ranked mock not marked yet: no answers to judge them by (F050)
     past.add(
       PastAttempt(
         paper: paper,
         answers: {for (final a in await store.answers(exam.attemptId)) a.questionId: a.choice},
         at: exam.submittedAt ?? exam.startedAt,
-        wholePaper: exam.mode == 'mock',
+        wholePaper: exam.mode != 'drill',
       ),
     );
   }

@@ -11,6 +11,7 @@ final class AttemptResult {
     required this.counts,
     required this.bySubject,
     required this.timeTakenSeconds,
+    this.onTime,
   });
 
   factory AttemptResult.fromJson(Object? json) {
@@ -31,6 +32,11 @@ final class AttemptResult {
       ),
       bySubject: _subjects(subjects),
       timeTakenSeconds: _count(json['time_taken_seconds'], 'time_taken_seconds'),
+      onTime: switch (json['on_time']) {
+        final bool value => value,
+        null => null,
+        _ => throw const FormatException('result: on_time'),
+      },
     );
   }
 
@@ -45,6 +51,10 @@ final class AttemptResult {
   /// Subject id → its line, in paper order.
   final Map<String, SubjectLine> bySubject;
   final int timeTakenSeconds;
+
+  /// A ranked mock's (F050): handed in by its end and received within the upload window, so it counts as ranked;
+  /// null for any other attempt.
+  final bool? onTime;
 
   /// Exact values of [mark] and [percent] (checked when read, so never null).
   Exact get markValue => Exact.tryParse(mark)!;

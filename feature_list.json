@@ -958,8 +958,15 @@
       "depends_on": [
         "F046"
       ],
-      "state": "not_started",
-      "started_at": "2026-12-24T17:31:35"
+      "state": "passing",
+      "started_at": "2026-12-25T07:48:27",
+      "evidence": {
+        "verified_at": "2026-12-25T09:32:09",
+        "command": "cd apps/backend && uv run pytest tests/modules/ranked -q",
+        "commit": "bb28cbe",
+        "dirty": true,
+        "full_check": true
+      }
     },
     {
       "id": "F051",

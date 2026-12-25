@@ -8,15 +8,18 @@ matching tag (or `*`) → 304 with no body. Phase D bundles include answers and 
 from dataclasses import dataclass
 from typing import Annotated, Any
 
-from fastapi import Depends
+from fastapi import Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import SessionDep
 from app.core.errors import AppError
 from app.core.http_cache import matches
+from app.domain.ranked import RankedSets, withhold_answers
 from app.modules.courses import repo
 from app.modules.courses.models import Course
 from app.modules.courses.schemas import CourseDetail, CoursePage, CourseSummary, Label, SetSummary
+from app.modules.ranked import repo as ranked_repo
+from app.modules.ranked.policy import ranked_among, ranked_family
 
 HASH_PREFIX = 16  # hex characters of the sha256 after "sha256:"
 CACHE_CONTROL = "private, max-age=0, must-revalidate"
@@ -55,8 +58,9 @@ def _summary(course: Course, set_count: int) -> dict[str, Any]:
 
 
 class CourseService:
-    def __init__(self, session: AsyncSession) -> None:
+    def __init__(self, session: AsyncSession, ranked: RankedSets) -> None:
         self._session = session
+        self._ranked = ranked
 
     async def list_courses(self, *, page: int, per_page: int) -> CoursePage:
         rows, total = await repo.list_courses(self._session, offset=(page - 1) * per_page, limit=per_page)
@@ -68,6 +72,7 @@ class CourseService:
         if course is None:
             raise CourseNotFoundError(f"No course {course_id}.")
         sets = await repo.sets_for_course(self._session, course_id)
+        ranked = await ranked_among(self._session, self._ranked, [s.note_code for s in sets])
         return CourseDetail(
             **_summary(course, len(sets)),
             sets=[
@@ -84,13 +89,20 @@ class CourseService:
                     duration_min=s.duration_min,
                     negative_marking=format(s.negative_marking, "f"),
                     twin_note_code=s.twin_note_code,
+                    ranked=s.note_code in ranked,
                 )
                 for s in sets
             ],
         )
 
-    async def bundle(self, note_code: str, if_none_match: str | None, release: str | None = None) -> BundleResult:
-        """The current release's bundle, or the stored [release] of the set (F052). Hidden or unknown: 404."""
+    async def bundle(
+        self, uid: str, note_code: str, if_none_match: str | None, release: str | None = None
+    ) -> BundleResult:
+        """The current release's bundle, or the stored [release] of the set (F052). Hidden or unknown: 404.
+
+        A ranked-only set (F050), or its twin, comes without answers, explanations and bonus reasons until learner
+        [uid] has handed in their ranked attempt of it (in either language); its ETag starts `W-` then, so a withheld
+        copy never answers for the full one."""
         found = await (
             repo.current_bundle(self._session, note_code)
             if release is None
@@ -98,12 +110,17 @@ class CourseService:
         )
         if found is None:
             raise SetNotFoundError(f"No question set {note_code}.")
+        bundle = found.bundle
         etag = etag_for(found.release, found.source_hash)
-        return BundleResult(etag=etag, bundle=None if matches(if_none_match, etag) else found.bundle)
+        family = await ranked_family(self._session, self._ranked, note_code)
+        if family and not await ranked_repo.submitted(self._session, uid, family):
+            bundle = withhold_answers(bundle)
+            etag = '"W-' + etag[1:]
+        return BundleResult(etag=etag, bundle=None if matches(if_none_match, etag) else bundle)
 
 
-def get_course_service(session: SessionDep) -> CourseService:
-    return CourseService(session)
+def get_course_service(request: Request, session: SessionDep) -> CourseService:
+    return CourseService(session, request.app.state.ranked_sets)
 
 
 CourseServiceDep = Annotated[CourseService, Depends(get_course_service)]

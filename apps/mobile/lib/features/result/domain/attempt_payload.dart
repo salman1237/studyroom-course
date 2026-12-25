@@ -64,3 +64,23 @@ String _utc(DateTime t) {
   return '${u.year.toString().padLeft(4, '0')}-${two(u.month)}-${two(u.day)}T${two(u.hour)}:${two(u.minute)}:'
       '${two(u.second)}Z';
 }
+
+/// The `POST /api/v1/ranked/{note_code}/submit` body for a handed-in ranked mock (F050, API_Design §2), built once at
+/// hand-in and queued: resent unchanged. [submittedAt] is on the server's clock (the phone's hand-in plus the offset
+/// measured at start). Only answered questions are sent, flags sorted, so the same hand-in is always the same text.
+String rankedPayload({
+  required String attemptId,
+  required String release,
+  required DateTime submittedAt,
+  required Map<String, String> answers,
+  required Set<String> flags,
+}) {
+  final ids = answers.keys.toList()..sort();
+  return jsonEncode({
+    'attempt_id': attemptId,
+    'release': release,
+    'submitted_at': _utc(submittedAt),
+    'answers': {for (final id in ids) id: answers[id]},
+    'flags': flags.toList()..sort(),
+  });
+}

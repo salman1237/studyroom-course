@@ -98,7 +98,7 @@ void main() {
     await v1.setPreference(Preference.targetCourseId, 'DU-A-bn');
     expect(await v1.preference(Preference.targetCourseId), 'DU-A-bn');
     final version = await v1.customSelect('PRAGMA user_version').getSingle();
-    expect(version.data.values.single, 6);
+    expect(version.data.values.single, 7);
   });
 
   test('a version 2 database (F031) is upgraded in place: bundles and the target stay, exams can be stored', () async {
@@ -167,7 +167,7 @@ void main() {
       reason: 'the upgrade adds the one-running-exam index too',
     );
     final version = await v2.customSelect('PRAGMA user_version').getSingle();
-    expect(version.data.values.single, 6);
+    expect(version.data.values.single, 7);
   });
 
   test('a version 3 database (F037 first build) gains the boot clock columns; a running exam in it stays', () async {
@@ -222,7 +222,7 @@ void main() {
     final saved = (await store.running())!;
     expect((saved.seenMs, saved.bootCount, saved.bootMs), (660000, 3, 7200000));
     final version = await v3.customSelect('PRAGMA user_version').getSingle();
-    expect(version.data.values.single, 6);
+    expect(version.data.values.single, 7);
   });
 
   test('a version 4 database (F037) gains the owner column and the send queue; a submitted exam in it stays', () async {
@@ -280,7 +280,7 @@ void main() {
     expect((await store.exam('a1'))!.ownerUid, 'uid-1');
     expect(await store.queuedCount(), 0);
     final version = await v4.customSelect('PRAGMA user_version').getSingle();
-    expect(version.data.values.single, 6);
+    expect(version.data.values.single, 7);
   });
 
   test('a version 5 database (F039) gains the correction notices (F052); its exams stay', () async {
@@ -354,7 +354,72 @@ void main() {
     expect((await store.correctionNotices('DU-B-bn')).single.newMark, '2.00');
     expect((await store.exam('a1'))!.release, 'v2');
     final version = await v5.customSelect('PRAGMA user_version').getSingle();
-    expect(version.data.values.single, 6);
+    expect(version.data.values.single, 7);
+  });
+
+  test('a version 6 database (F052) gains the ranked clock offset (F050); a running exam in it stays', () async {
+    final dir = await Directory.systemTemp.createTemp('studyroom_v6_');
+    addTearDown(() => dir.delete(recursive: true));
+    final file = File('${dir.path}/studyroom.sqlite');
+    final v6 = AppDatabase(
+      NativeDatabase(
+        file,
+        setup: (raw) {
+          if (raw.userVersion != 0) return;
+          raw.execute(
+            'CREATE TABLE bundles (note_code TEXT NOT NULL, release TEXT NOT NULL, etag TEXT NULL, '
+            'json TEXT NOT NULL, downloaded_at INTEGER NOT NULL, PRIMARY KEY (note_code))',
+          );
+          raw.execute(
+            'CREATE TABLE catalog_cache (key TEXT NOT NULL, json TEXT NOT NULL, fetched_at INTEGER NOT NULL, '
+            'PRIMARY KEY (key))',
+          );
+          raw.execute('CREATE TABLE preferences (key TEXT NOT NULL, value TEXT NOT NULL, PRIMARY KEY (key))');
+          raw.execute(
+            'CREATE TABLE exam_sessions (attempt_id TEXT NOT NULL, course_id TEXT NOT NULL, note_code TEXT NOT NULL, '
+            'release TEXT NOT NULL, mode TEXT NOT NULL, demo INTEGER NOT NULL CHECK (demo IN (0, 1)), '
+            'owner_uid TEXT NULL, started_at INTEGER NOT NULL, end_at INTEGER NOT NULL, seen_ms INTEGER NOT NULL, '
+            'boot_count INTEGER NULL, boot_ms INTEGER NULL, submitted_at INTEGER NULL, status TEXT NOT NULL, '
+            'bundle TEXT NOT NULL, PRIMARY KEY (attempt_id))',
+          );
+          raw.execute(
+            'CREATE TABLE exam_answers (attempt_id TEXT NOT NULL REFERENCES exam_sessions (attempt_id) ON DELETE CASCADE, '
+            'question_id TEXT NOT NULL, choice TEXT NULL, flagged INTEGER NOT NULL CHECK (flagged IN (0, 1)), '
+            'updated_at INTEGER NOT NULL, PRIMARY KEY (attempt_id, question_id))',
+          );
+          raw.execute(
+            'CREATE TABLE attempt_results (attempt_id TEXT NOT NULL REFERENCES exam_sessions (attempt_id) ON DELETE '
+            'CASCADE, result_json TEXT NOT NULL, source TEXT NOT NULL, PRIMARY KEY (attempt_id))',
+          );
+          raw.execute(
+            'CREATE TABLE sync_queue (id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, '
+            'attempt_id TEXT NOT NULL UNIQUE REFERENCES exam_sessions (attempt_id) ON DELETE CASCADE, '
+            'payload TEXT NOT NULL, tries INTEGER NOT NULL, next_try_at INTEGER NOT NULL, last_error_code TEXT NULL)',
+          );
+          raw.execute(
+            'CREATE TABLE correction_notices (attempt_id TEXT NOT NULL REFERENCES exam_sessions (attempt_id) ON DELETE '
+            'CASCADE, course_id TEXT NOT NULL, note_code TEXT NOT NULL, old_mark TEXT NOT NULL, new_mark TEXT NOT NULL, '
+            'created_at INTEGER NOT NULL, PRIMARY KEY (attempt_id))',
+          );
+          raw.execute("CREATE UNIQUE INDEX one_running_exam ON exam_sessions (status) WHERE status = 'running'");
+          raw.execute(
+            "INSERT INTO exam_sessions (attempt_id, course_id, note_code, release, mode, demo, owner_uid, started_at, "
+            "end_at, seen_ms, submitted_at, status, bundle) VALUES ('a1', 'DU-B-bn', 'DU_B_2025-26', 'v1', 'mock', 0, "
+            "'uid-1', 1798016400, 1798019100, 600000, NULL, 'running', '{}')",
+          );
+          raw.userVersion = 6;
+        },
+      ),
+    );
+    addTearDown(v6.close);
+    final store = ExamStore(v6);
+    final running = (await store.running())!;
+    expect(running.attemptId, 'a1');
+    expect(running.clockOffsetMs, isNull, reason: 'an exam from before is not a ranked mock');
+    await store.saveSeen('a1', const Duration(minutes: 11), null);
+    expect((await store.running())!.seenMs, 660000);
+    final version = await v6.customSelect('PRAGMA user_version').getSingle();
+    expect(version.data.values.single, 7);
   });
 
   test('answers and results go with their exam (foreign keys on)', () async {

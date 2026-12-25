@@ -55,6 +55,7 @@ final class ExamPaper {
     required this.questions,
     required this.sourceEn,
     required this.sourceBn,
+    required this.answersWithheld,
   });
 
   /// Reads the bundle text exactly as stored. Throws [ExamPaperError] for anything the exam can't run on.
@@ -76,6 +77,8 @@ final class ExamPaper {
     if (source is! Map || source['en'] is! String || source['bn'] is! String) {
       throw ExamPaperError('$noteCode: source'); // every screen of the paper shows it (FR-3.4, Rule A4)
     }
+    final withheld = data['answers_withheld'];
+    if (withheld != null && withheld is! bool) throw ExamPaperError('$noteCode: answers_withheld');
     final items = data['questions'];
     if (items is! List || items.isEmpty) throw ExamPaperError('$noteCode: questions');
     final questions = <ExamQuestion>[];
@@ -94,6 +97,7 @@ final class ExamPaper {
       questions: List.unmodifiable(questions),
       sourceEn: source['en'] as String,
       sourceBn: source['bn'] as String,
+      answersWithheld: withheld == true,
     );
   }
 
@@ -109,6 +113,10 @@ final class ExamPaper {
   /// Where the paper comes from, as the bundle words it (never "official", Rule A4).
   final String sourceEn;
   final String sourceBn;
+
+  /// A ranked-only paper as served before its student hands in (F050): no answers, explanations or bonus reasons. It
+  /// is only ever run as a ranked mock, never graded, reviewed or drilled on the phone.
+  final bool answersWithheld;
 
   /// The source line in [languageCode] (`bn` or anything else → English).
   String sourceIn(String languageCode) => languageCode == 'bn' ? sourceBn : sourceEn;
@@ -131,6 +139,7 @@ final class ExamPaper {
 
   /// Throws [ExamPaperError] unless the paper can be graded under [rules] (keys, negative marking places).
   void checkGradable(GradingRules rules) {
+    if (answersWithheld) throw ExamPaperError('$noteCode: answers withheld (a ranked mock)');
     try {
       grade(const {}, rules);
     } on GradingError catch (e) {

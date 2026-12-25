@@ -34,6 +34,31 @@ class FakeCourseApi implements CourseApi {
     return onAttempt(attemptId);
   }
 
+  /// `POST /ranked/{note_code}/start` and `/submit` (F050): every call is recorded in [ranked] as `start` or `submit`,
+  /// a space and the note code (a submit's body in [rankedBodies]), with its token in [tokens]. [onRankedStart] and
+  /// [onRankedSubmit] answer (throw a CourseApiException to fail).
+  final ranked = <String>[];
+  final rankedBodies = <String>[];
+  Future<String> Function(String noteCode) onRankedStart = (noteCode) async =>
+      throw const CourseApiNotFound('ranked_start', 404);
+  Future<String> Function(String noteCode, String payload) onRankedSubmit = (noteCode, payload) async =>
+      throw const CourseApiNotFound('ranked_submit', 404);
+
+  @override
+  Future<String> startRanked(String noteCode, {required String token}) {
+    ranked.add('start $noteCode');
+    tokens.add(token);
+    return onRankedStart(noteCode);
+  }
+
+  @override
+  Future<String> submitRanked(String noteCode, String payload, {required String token}) {
+    ranked.add('submit $noteCode');
+    rankedBodies.add(payload);
+    tokens.add(token);
+    return onRankedSubmit(noteCode, payload);
+  }
+
   /// `DELETE /me` (F060): every call's token is recorded in [deletes]; [onDeleteMe] answers (throw to fail it).
   final deletes = <String>[];
   Future<void> Function() onDeleteMe = () async {};

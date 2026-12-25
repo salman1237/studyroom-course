@@ -1191,3 +1191,41 @@ the files, with every save recorded (F077, Q-32).**
     503 (never 500). The release must be of the report's set (composite FK). A replaced report gets a new
     `updated_at` and comes back to the top of the staff list. "Reported" is forgotten when the session changes
     (Rule B6). The staff view is driven in a test (`tests/modules/reports/reports_view.js`).
+
+**D-060 (2026-12-25) Ranked mocks (F050, FR-4.8, Q-23): ranked-only papers, started and marked on course-service.**
+  - Which papers: the list in `content/ranked/ranked_sets.json` (`sets`, `grace_hours`), reviewed through git and copied
+    to `apps/backend/app/domain/ranked_sets.json` by `scripts/sync_assets.py` (a demo paper is refused: it ships in the
+    app with its answers). The list starts empty (the human's choice): no paper leaves practice until one is added. A
+    malformed list stops start-up, never "nothing ranked".
+  - A ranked-only paper is never a mock, practice or drill: `POST /attempts` refuses it (409 `ranked_only`) and the
+    app leaves it out of practice and drills. `GET /sets/{nc}/bundle` serves it with every answer, explanation and
+    bonus reason null (`answers_withheld: true`, ETag `"W-…`) until that learner has handed it in.
+  - Once per learner: `POST /ranked/{nc}/start` creates `ranked_attempt` (server id, `started_at` on the server's
+    clock, `ends_at`, `upload_by` = end + 24 h); a repeat before the hand-in returns the same one (the timer never
+    restarts); after it, 409 `ranked_already_taken`.
+  - The phone times it from the server's start (the clock offset measured at start, stored as
+    `exam_sessions.clock_offset_ms`), never grades it, and queues the hand-in (`submitted_at` on the server's clock)
+    for `POST /ranked/{nc}/submit`, so a phone offline at the end still hands in. The server grades it through the same
+    attempt service (mode `ranked`, a mark like a mock: progress and readiness count it), and answers with `on_time`
+    and the paper with its answers, which the phone stores with the exam for review.
+  - Ranked = `on_time`: handed in by the end + 1 minute (the phone's message can take a moment) and received by
+    `upload_by` (Q-23: a late upload is graded, not ranked). The stored hand-in time is kept between the start and
+    `upload_by`, so a retry of the same body is the same attempt.
+  - Q-40 (ASSUMED): deleting my course data deletes my ranked attempt too, so it could be taken again.
+  - Review round 1 (FAIL, fixed):
+    - A paper and its language twin are one ranked mock (`app/modules/ranked/policy.py`): either is ranked when
+      either is listed; both are withheld, never mocks or practice; started once, in either language (409 otherwise).
+      Two starts of one learner run one by one (the learner row is locked). `sync_assets.py` refuses a demo paper's twin.
+    - Graded on a release corrected meanwhile (F052), the result and the released paper are that release's; the phone
+      stores that release with the exam (it used to refuse the answer for good).
+    - The released paper is read without the visibility filter: a set hidden before the hand-in still releases its paper.
+    - The stored hand-in is never after its receipt; a retry keeps the first one.
+    - Q-41 (ASSUMED): `on_time` trusts the phone's hand-in time within the grace window (Q-23's choice). Any client
+      can claim an on-time hand-in up to 24 h late; with a second account, after seeing the answers. Visible to the
+      human before the leaderboard (F065).
+    - Listing a paper hides nothing already served: list it before its first import (in `ranked_sets.json`'s note).
+    - `DELETE /me` between the grading and its read-back: the phone's retry gets 404 and stays queued (rare; the data
+      is deleted on purpose).
+    - Round 2 PASS. Left as it is: two identical first hand-ins at the same moment, each claiming a time after its
+      receipt, are clamped to two receipts, so the second gets 409; the phone sends one at a time and its retry then
+      matches the stored one (after the long wait).

@@ -826,6 +826,15 @@ class $ExamSessionsTable extends ExamSessions with TableInfo<$ExamSessionsTable,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _clockOffsetMsMeta = const VerificationMeta('clockOffsetMs');
+  @override
+  late final GeneratedColumn<int> clockOffsetMs = GeneratedColumn<int>(
+    'clock_offset_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _submittedAtMeta = const VerificationMeta('submittedAt');
   @override
   late final GeneratedColumn<DateTime> submittedAt = GeneratedColumn<DateTime>(
@@ -867,6 +876,7 @@ class $ExamSessionsTable extends ExamSessions with TableInfo<$ExamSessionsTable,
     seenMs,
     bootCount,
     bootMs,
+    clockOffsetMs,
     submittedAt,
     status,
     bundle,
@@ -934,6 +944,12 @@ class $ExamSessionsTable extends ExamSessions with TableInfo<$ExamSessionsTable,
     if (data.containsKey('boot_ms')) {
       context.handle(_bootMsMeta, bootMs.isAcceptableOrUnknown(data['boot_ms']!, _bootMsMeta));
     }
+    if (data.containsKey('clock_offset_ms')) {
+      context.handle(
+        _clockOffsetMsMeta,
+        clockOffsetMs.isAcceptableOrUnknown(data['clock_offset_ms']!, _clockOffsetMsMeta),
+      );
+    }
     if (data.containsKey('submitted_at')) {
       context.handle(_submittedAtMeta, submittedAt.isAcceptableOrUnknown(data['submitted_at']!, _submittedAtMeta));
     }
@@ -968,6 +984,7 @@ class $ExamSessionsTable extends ExamSessions with TableInfo<$ExamSessionsTable,
       seenMs: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}seen_ms'])!,
       bootCount: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}boot_count']),
       bootMs: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}boot_ms']),
+      clockOffsetMs: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}clock_offset_ms']),
       submittedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}submitted_at']),
       status: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}status'])!,
       bundle: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}bundle'])!,
@@ -989,7 +1006,8 @@ class StoredExam extends DataClass implements Insertable<StoredExam> {
   final String noteCode;
   final String release;
 
-  /// `mock`, or `drill` (F041: one session per set a subject drill draws from).
+  /// `mock`, `ranked` (F050: a ranked mock, started and marked on course-service), or `drill` (F041: one session per
+  /// set a subject drill draws from).
   final String mode;
 
   /// Started in a demo session: never sent to course-service.
@@ -1010,6 +1028,10 @@ class StoredExam extends DataClass implements Insertable<StoredExam> {
   /// The phone's boot count and boot clock (ms) when [seenMs] was saved (D-035); null without a boot clock.
   final int? bootCount;
   final int? bootMs;
+
+  /// A ranked mock (F050): course-service's clock minus the phone's, in ms, measured at its start. Its start and end
+  /// are stored on the phone's clock; the hand-in is sent on the server's (+ this). Null for every other exam.
+  final int? clockOffsetMs;
   final DateTime? submittedAt;
 
   /// `running` (a mock), `drilling` (an open drill session), `submitted` or `synced` ([ExamStatus]).
@@ -1030,6 +1052,7 @@ class StoredExam extends DataClass implements Insertable<StoredExam> {
     required this.seenMs,
     this.bootCount,
     this.bootMs,
+    this.clockOffsetMs,
     this.submittedAt,
     required this.status,
     required this.bundle,
@@ -1055,6 +1078,9 @@ class StoredExam extends DataClass implements Insertable<StoredExam> {
     if (!nullToAbsent || bootMs != null) {
       map['boot_ms'] = Variable<int>(bootMs);
     }
+    if (!nullToAbsent || clockOffsetMs != null) {
+      map['clock_offset_ms'] = Variable<int>(clockOffsetMs);
+    }
     if (!nullToAbsent || submittedAt != null) {
       map['submitted_at'] = Variable<DateTime>(submittedAt);
     }
@@ -1077,6 +1103,7 @@ class StoredExam extends DataClass implements Insertable<StoredExam> {
       seenMs: Value(seenMs),
       bootCount: bootCount == null && nullToAbsent ? const Value.absent() : Value(bootCount),
       bootMs: bootMs == null && nullToAbsent ? const Value.absent() : Value(bootMs),
+      clockOffsetMs: clockOffsetMs == null && nullToAbsent ? const Value.absent() : Value(clockOffsetMs),
       submittedAt: submittedAt == null && nullToAbsent ? const Value.absent() : Value(submittedAt),
       status: Value(status),
       bundle: Value(bundle),
@@ -1098,6 +1125,7 @@ class StoredExam extends DataClass implements Insertable<StoredExam> {
       seenMs: serializer.fromJson<int>(json['seenMs']),
       bootCount: serializer.fromJson<int?>(json['bootCount']),
       bootMs: serializer.fromJson<int?>(json['bootMs']),
+      clockOffsetMs: serializer.fromJson<int?>(json['clockOffsetMs']),
       submittedAt: serializer.fromJson<DateTime?>(json['submittedAt']),
       status: serializer.fromJson<String>(json['status']),
       bundle: serializer.fromJson<String>(json['bundle']),
@@ -1119,6 +1147,7 @@ class StoredExam extends DataClass implements Insertable<StoredExam> {
       'seenMs': serializer.toJson<int>(seenMs),
       'bootCount': serializer.toJson<int?>(bootCount),
       'bootMs': serializer.toJson<int?>(bootMs),
+      'clockOffsetMs': serializer.toJson<int?>(clockOffsetMs),
       'submittedAt': serializer.toJson<DateTime?>(submittedAt),
       'status': serializer.toJson<String>(status),
       'bundle': serializer.toJson<String>(bundle),
@@ -1138,6 +1167,7 @@ class StoredExam extends DataClass implements Insertable<StoredExam> {
     int? seenMs,
     Value<int?> bootCount = const Value.absent(),
     Value<int?> bootMs = const Value.absent(),
+    Value<int?> clockOffsetMs = const Value.absent(),
     Value<DateTime?> submittedAt = const Value.absent(),
     String? status,
     String? bundle,
@@ -1154,6 +1184,7 @@ class StoredExam extends DataClass implements Insertable<StoredExam> {
     seenMs: seenMs ?? this.seenMs,
     bootCount: bootCount.present ? bootCount.value : this.bootCount,
     bootMs: bootMs.present ? bootMs.value : this.bootMs,
+    clockOffsetMs: clockOffsetMs.present ? clockOffsetMs.value : this.clockOffsetMs,
     submittedAt: submittedAt.present ? submittedAt.value : this.submittedAt,
     status: status ?? this.status,
     bundle: bundle ?? this.bundle,
@@ -1172,6 +1203,7 @@ class StoredExam extends DataClass implements Insertable<StoredExam> {
       seenMs: data.seenMs.present ? data.seenMs.value : this.seenMs,
       bootCount: data.bootCount.present ? data.bootCount.value : this.bootCount,
       bootMs: data.bootMs.present ? data.bootMs.value : this.bootMs,
+      clockOffsetMs: data.clockOffsetMs.present ? data.clockOffsetMs.value : this.clockOffsetMs,
       submittedAt: data.submittedAt.present ? data.submittedAt.value : this.submittedAt,
       status: data.status.present ? data.status.value : this.status,
       bundle: data.bundle.present ? data.bundle.value : this.bundle,
@@ -1193,6 +1225,7 @@ class StoredExam extends DataClass implements Insertable<StoredExam> {
           ..write('seenMs: $seenMs, ')
           ..write('bootCount: $bootCount, ')
           ..write('bootMs: $bootMs, ')
+          ..write('clockOffsetMs: $clockOffsetMs, ')
           ..write('submittedAt: $submittedAt, ')
           ..write('status: $status, ')
           ..write('bundle: $bundle')
@@ -1214,6 +1247,7 @@ class StoredExam extends DataClass implements Insertable<StoredExam> {
     seenMs,
     bootCount,
     bootMs,
+    clockOffsetMs,
     submittedAt,
     status,
     bundle,
@@ -1234,6 +1268,7 @@ class StoredExam extends DataClass implements Insertable<StoredExam> {
           other.seenMs == this.seenMs &&
           other.bootCount == this.bootCount &&
           other.bootMs == this.bootMs &&
+          other.clockOffsetMs == this.clockOffsetMs &&
           other.submittedAt == this.submittedAt &&
           other.status == this.status &&
           other.bundle == this.bundle);
@@ -1252,6 +1287,7 @@ class ExamSessionsCompanion extends UpdateCompanion<StoredExam> {
   final Value<int> seenMs;
   final Value<int?> bootCount;
   final Value<int?> bootMs;
+  final Value<int?> clockOffsetMs;
   final Value<DateTime?> submittedAt;
   final Value<String> status;
   final Value<String> bundle;
@@ -1269,6 +1305,7 @@ class ExamSessionsCompanion extends UpdateCompanion<StoredExam> {
     this.seenMs = const Value.absent(),
     this.bootCount = const Value.absent(),
     this.bootMs = const Value.absent(),
+    this.clockOffsetMs = const Value.absent(),
     this.submittedAt = const Value.absent(),
     this.status = const Value.absent(),
     this.bundle = const Value.absent(),
@@ -1287,6 +1324,7 @@ class ExamSessionsCompanion extends UpdateCompanion<StoredExam> {
     required int seenMs,
     this.bootCount = const Value.absent(),
     this.bootMs = const Value.absent(),
+    this.clockOffsetMs = const Value.absent(),
     this.submittedAt = const Value.absent(),
     required String status,
     required String bundle,
@@ -1315,6 +1353,7 @@ class ExamSessionsCompanion extends UpdateCompanion<StoredExam> {
     Expression<int>? seenMs,
     Expression<int>? bootCount,
     Expression<int>? bootMs,
+    Expression<int>? clockOffsetMs,
     Expression<DateTime>? submittedAt,
     Expression<String>? status,
     Expression<String>? bundle,
@@ -1333,6 +1372,7 @@ class ExamSessionsCompanion extends UpdateCompanion<StoredExam> {
       if (seenMs != null) 'seen_ms': seenMs,
       if (bootCount != null) 'boot_count': bootCount,
       if (bootMs != null) 'boot_ms': bootMs,
+      if (clockOffsetMs != null) 'clock_offset_ms': clockOffsetMs,
       if (submittedAt != null) 'submitted_at': submittedAt,
       if (status != null) 'status': status,
       if (bundle != null) 'bundle': bundle,
@@ -1353,6 +1393,7 @@ class ExamSessionsCompanion extends UpdateCompanion<StoredExam> {
     Value<int>? seenMs,
     Value<int?>? bootCount,
     Value<int?>? bootMs,
+    Value<int?>? clockOffsetMs,
     Value<DateTime?>? submittedAt,
     Value<String>? status,
     Value<String>? bundle,
@@ -1371,6 +1412,7 @@ class ExamSessionsCompanion extends UpdateCompanion<StoredExam> {
       seenMs: seenMs ?? this.seenMs,
       bootCount: bootCount ?? this.bootCount,
       bootMs: bootMs ?? this.bootMs,
+      clockOffsetMs: clockOffsetMs ?? this.clockOffsetMs,
       submittedAt: submittedAt ?? this.submittedAt,
       status: status ?? this.status,
       bundle: bundle ?? this.bundle,
@@ -1417,6 +1459,9 @@ class ExamSessionsCompanion extends UpdateCompanion<StoredExam> {
     if (bootMs.present) {
       map['boot_ms'] = Variable<int>(bootMs.value);
     }
+    if (clockOffsetMs.present) {
+      map['clock_offset_ms'] = Variable<int>(clockOffsetMs.value);
+    }
     if (submittedAt.present) {
       map['submitted_at'] = Variable<DateTime>(submittedAt.value);
     }
@@ -1447,6 +1492,7 @@ class ExamSessionsCompanion extends UpdateCompanion<StoredExam> {
           ..write('seenMs: $seenMs, ')
           ..write('bootCount: $bootCount, ')
           ..write('bootMs: $bootMs, ')
+          ..write('clockOffsetMs: $clockOffsetMs, ')
           ..write('submittedAt: $submittedAt, ')
           ..write('status: $status, ')
           ..write('bundle: $bundle, ')
@@ -3210,6 +3256,7 @@ typedef $$ExamSessionsTableCreateCompanionBuilder = ExamSessionsCompanion Functi
   required int seenMs,
   Value<int?> bootCount,
   Value<int?> bootMs,
+  Value<int?> clockOffsetMs,
   Value<DateTime?> submittedAt,
   required String status,
   required String bundle,
@@ -3228,6 +3275,7 @@ typedef $$ExamSessionsTableUpdateCompanionBuilder = ExamSessionsCompanion Functi
   Value<int> seenMs,
   Value<int?> bootCount,
   Value<int?> bootMs,
+  Value<int?> clockOffsetMs,
   Value<DateTime?> submittedAt,
   Value<String> status,
   Value<String> bundle,
@@ -3338,6 +3386,9 @@ class $$ExamSessionsTableFilterComposer extends Composer<_$AppDatabase, $ExamSes
 
   ColumnFilters<int> get bootMs =>
       $composableBuilder(column: $table.bootMs, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get clockOffsetMs =>
+      $composableBuilder(column: $table.clockOffsetMs, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<DateTime> get submittedAt =>
       $composableBuilder(column: $table.submittedAt, builder: (column) => ColumnFilters(column));
@@ -3465,6 +3516,9 @@ class $$ExamSessionsTableOrderingComposer extends Composer<_$AppDatabase, $ExamS
   ColumnOrderings<int> get bootMs =>
       $composableBuilder(column: $table.bootMs, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<int> get clockOffsetMs =>
+      $composableBuilder(column: $table.clockOffsetMs, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<DateTime> get submittedAt =>
       $composableBuilder(column: $table.submittedAt, builder: (column) => ColumnOrderings(column));
 
@@ -3506,6 +3560,9 @@ class $$ExamSessionsTableAnnotationComposer extends Composer<_$AppDatabase, $Exa
   GeneratedColumn<int> get bootCount => $composableBuilder(column: $table.bootCount, builder: (column) => column);
 
   GeneratedColumn<int> get bootMs => $composableBuilder(column: $table.bootMs, builder: (column) => column);
+
+  GeneratedColumn<int> get clockOffsetMs =>
+      $composableBuilder(column: $table.clockOffsetMs, builder: (column) => column);
 
   GeneratedColumn<DateTime> get submittedAt =>
       $composableBuilder(column: $table.submittedAt, builder: (column) => column);
@@ -3633,6 +3690,7 @@ class $$ExamSessionsTableTableManager
                 Value<int> seenMs = const Value.absent(),
                 Value<int?> bootCount = const Value.absent(),
                 Value<int?> bootMs = const Value.absent(),
+                Value<int?> clockOffsetMs = const Value.absent(),
                 Value<DateTime?> submittedAt = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 Value<String> bundle = const Value.absent(),
@@ -3650,6 +3708,7 @@ class $$ExamSessionsTableTableManager
                 seenMs: seenMs,
                 bootCount: bootCount,
                 bootMs: bootMs,
+                clockOffsetMs: clockOffsetMs,
                 submittedAt: submittedAt,
                 status: status,
                 bundle: bundle,
@@ -3669,6 +3728,7 @@ class $$ExamSessionsTableTableManager
                 required int seenMs,
                 Value<int?> bootCount = const Value.absent(),
                 Value<int?> bootMs = const Value.absent(),
+                Value<int?> clockOffsetMs = const Value.absent(),
                 Value<DateTime?> submittedAt = const Value.absent(),
                 required String status,
                 required String bundle,
@@ -3686,6 +3746,7 @@ class $$ExamSessionsTableTableManager
                 seenMs: seenMs,
                 bootCount: bootCount,
                 bootMs: bootMs,
+                clockOffsetMs: clockOffsetMs,
                 submittedAt: submittedAt,
                 status: status,
                 bundle: bundle,

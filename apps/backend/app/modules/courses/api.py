@@ -45,7 +45,7 @@ async def get_course(course_id: str, _learner: CurrentLearnerDep, service: Cours
 )
 async def get_bundle(
     note_code: str,
-    _learner: CurrentLearnerDep,
+    learner: CurrentLearnerDep,
     service: CourseServiceDep,
     if_none_match: Annotated[str | None, Header()] = None,
     release: Annotated[
@@ -58,8 +58,9 @@ async def get_bundle(
     ] = None,
 ) -> Response:
     """The set's current bundle (or its stored `release`) with `ETag`; `If-None-Match` with that tag gives 304.
-    404 `set_not_found` for a hidden or unknown set or release."""
-    result = await service.bundle(note_code, if_none_match, release)
+    404 `set_not_found` for a hidden or unknown set or release. A ranked-only set (F050) has its answers withheld
+    (`answers_withheld: true`) until I have handed in my ranked attempt of it."""
+    result = await service.bundle(learner.uid, note_code, if_none_match, release)
     headers = {"ETag": result.etag, "Cache-Control": CACHE_CONTROL}
     if result.bundle is None:
         return Response(status_code=304, headers=headers)

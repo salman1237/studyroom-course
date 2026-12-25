@@ -15,6 +15,7 @@ import '../../../domain/grading.dart';
 import '../../../domain/timer.dart';
 import '../../result/data/attempt_sync.dart';
 import '../../result/data/correction_sync.dart';
+import '../../ranked/domain/ranked_start.dart';
 import '../../result/domain/attempt_payload.dart';
 import '../domain/exam_paper.dart';
 
@@ -33,6 +34,14 @@ String newAttemptId([Random? random]) {
   final hex = [for (final b in bytes) b.toRadixString(16).padLeft(2, '0')].join();
   return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-${hex.substring(12, 16)}-'
       '${hex.substring(16, 20)}-${hex.substring(20)}';
+}
+
+/// [startRanked] was given a ranked mock this phone already has (handed in here, not yet marked): its result is the
+/// place to go.
+class RankedOnPhone implements Exception {
+  const RankedOnPhone(this.attemptId);
+
+  final String attemptId;
 }
 
 /// An exam handed in while the student may not have seen it (by its timer, or when the app opened after its end):
@@ -94,6 +103,7 @@ final class ExamState {
     required this.flags,
     required this.remaining,
     this.demo = false,
+    this.clockOffset,
     this.submittedAt,
     this.result,
     this.timeUp = false,
@@ -103,6 +113,12 @@ final class ExamState {
 
   /// Started in a demo session: kept on the phone, never sent.
   final bool demo;
+
+  /// A ranked mock (F050): course-service's clock minus the phone's, measured at its start; null for a mock. A ranked
+  /// mock is never graded on the phone (its answers are withheld): the hand-in goes to course-service.
+  final Duration? clockOffset;
+
+  bool get ranked => clockOffset != null;
   final String courseId;
   final ExamPaper paper;
   final DateTime startedAt;
@@ -134,6 +150,7 @@ final class ExamState {
     flags: flags ?? this.flags,
     remaining: remaining ?? this.remaining,
     demo: demo,
+    clockOffset: clockOffset,
   );
 
   ExamState _submitted(GradeResult? result, DateTime submittedAt, {required bool timeUp}) => ExamState(
@@ -146,6 +163,7 @@ final class ExamState {
     flags: flags,
     remaining: Duration.zero,
     demo: demo,
+    clockOffset: clockOffset,
     submittedAt: submittedAt,
     result: result,
     timeUp: timeUp,
@@ -213,6 +231,14 @@ class ExamController extends AsyncNotifier<ExamState?> {
         resultJson: null,
         payload: stored.demo
             ? null
+            : stored.clockOffsetMs != null
+            ? rankedPayload(
+                attemptId: stored.attemptId,
+                release: stored.release,
+                submittedAt: submittedAt.add(Duration(milliseconds: stored.clockOffsetMs!)),
+                answers: answers,
+                flags: flags,
+              )
             : attemptPayload(
                 attemptId: stored.attemptId,
                 noteCode: stored.noteCode,
@@ -237,6 +263,10 @@ class ExamController extends AsyncNotifier<ExamState?> {
       flags: Set.unmodifiable(flags),
       remaining: timer.remaining(),
       demo: stored.demo,
+      clockOffset: switch (stored.clockOffsetMs) {
+        final int ms => Duration(milliseconds: ms),
+        null => null,
+      },
     );
     _startTicking();
     if (!timer.isOver) return running;
@@ -291,6 +321,57 @@ class ExamController extends AsyncNotifier<ExamState?> {
     );
     _startTicking();
     return attemptId;
+  });
+
+  /// Starts the ranked mock [ranked] (F050, as course-service started it: its id, its clock) for [courseId] and
+  /// returns the attempt id. The timer runs from the server's start, so a mock started earlier on another phone keeps
+  /// its time; one already past its end is handed in at once. The student's uid owns it. Throws [ExamAlreadyRunning]
+  /// while another exam runs, and [RankedOnPhone] when this attempt is on the phone already (handed in here).
+  Future<String> startRanked(RankedStart ranked, {required String courseId}) => _serial(() async {
+    if (state.value case final current? when !current.submitted) throw const ExamAlreadyRunning();
+    if (await _store.exam(ranked.attemptId) != null) throw RankedOnPhone(ranked.attemptId);
+    final owner = await _owner();
+    final boot = await _clock.boot();
+    final startedAt = ranked.localStartedAt;
+    final endAt = ranked.localEndAt;
+    // Resumed from the server's start with nothing seen: the wall clock counts the time since (a start that took a
+    // few seconds to arrive, or one made on another phone), and the boot clock from here on.
+    final timer = ExamTimer.resume(_clock, startedAt: startedAt, endAt: endAt, seen: Duration.zero, boot: boot);
+    await _store.create(
+      ExamSessionsCompanion.insert(
+        attemptId: ranked.attemptId,
+        courseId: courseId,
+        noteCode: ranked.noteCode,
+        release: ranked.release,
+        mode: 'ranked',
+        demo: false,
+        ownerUid: Value(owner),
+        startedAt: startedAt,
+        endAt: endAt,
+        seenMs: timer.seen.inMilliseconds,
+        bootCount: Value(timer.lastBoot?.boot),
+        bootMs: Value(timer.lastBoot?.elapsed.inMilliseconds),
+        clockOffsetMs: Value(ranked.offset.inMilliseconds),
+        status: ExamStatus.running.name,
+        bundle: ranked.bundleText,
+      ),
+    );
+    _timer = timer;
+    final running = ExamState(
+      attemptId: ranked.attemptId,
+      courseId: courseId,
+      paper: ranked.paper,
+      startedAt: startedAt,
+      endAt: endAt,
+      answers: const {},
+      flags: const {},
+      remaining: timer.remaining(),
+      clockOffset: ranked.offset,
+    );
+    state = AsyncData(running);
+    _startTicking();
+    if (timer.isOver) state = AsyncData(await _finish(running, null, timeUp: true));
+    return ranked.attemptId;
   });
 
   /// A tap on option [choice] (A-D) of [questionId]: chosen, or cleared when it was already chosen (FR-4.2). Saved
@@ -419,7 +500,8 @@ class ExamController extends AsyncNotifier<ExamState?> {
     final timer = _timer!;
     GradeResult? result;
     try {
-      result = rules == null ? null : s.paper.grade(s.answers, rules);
+      // A ranked mock is never graded here: its answers are withheld until course-service has it (F050).
+      result = rules == null || s.ranked ? null : s.paper.grade(s.answers, rules);
     } on GradingError {
       result = null; // course-service grades it (F039)
     }
@@ -430,6 +512,14 @@ class ExamController extends AsyncNotifier<ExamState?> {
       seen: timer.seen,
       payload: s.demo
           ? null
+          : s.clockOffset != null
+          ? rankedPayload(
+              attemptId: s.attemptId,
+              release: s.paper.release,
+              submittedAt: submittedAt.add(s.clockOffset!),
+              answers: s.answers,
+              flags: s.flags,
+            )
           : attemptPayload(
               attemptId: s.attemptId,
               noteCode: s.paper.noteCode,

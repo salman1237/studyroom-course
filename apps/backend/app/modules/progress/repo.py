@@ -8,7 +8,7 @@ from decimal import Decimal
 from sqlalchemy import Select, and_, case, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.attempts.models import Attempt, AttemptAnswer
+from app.modules.attempts.models import SCORED_MODES, Attempt, AttemptAnswer
 from app.modules.content.models import Question, QuestionSet, QuestionSetRelease
 from app.modules.courses.repo import visible_sets
 
@@ -33,7 +33,7 @@ async def mocks(session: AsyncSession, uid: str, course_id: str) -> list[MockRow
     rows = await session.execute(
         select(Attempt, QuestionSetRelease.release)
         .join(QuestionSetRelease, QuestionSetRelease.id == Attempt.release_id)
-        .where(Attempt.uid == uid, Attempt.mode == "mock", Attempt.note_code.in_(_course_sets(course_id)))
+        .where(Attempt.uid == uid, Attempt.mode.in_(SCORED_MODES), Attempt.note_code.in_(_course_sets(course_id)))
         .order_by(Attempt.submitted_at, Attempt.attempt_id)
     )
     out = []
@@ -106,7 +106,7 @@ async def seconds_between(
     an untimed practice/drill counts at most `untimed_cap` seconds. A submitted_at after `until` (a phone clock set
     ahead) is not counted."""
     seconds = case(
-        (Attempt.mode == "mock", Attempt.time_taken_seconds),
+        (Attempt.mode.in_(SCORED_MODES), Attempt.time_taken_seconds),
         else_=func.least(Attempt.time_taken_seconds, untimed_cap),
     )
     total = await session.scalar(

@@ -21,6 +21,7 @@ class SyncAssetsTest(unittest.TestCase):
         self.write("content/grading/golden_cases.json", '{"g": 1}')
         self.write("content/catalog/demo_sets.json", json.dumps({"sets": [{"note_code": "DU_A_2025-26"}]}))
         self.write("content/catalog/subjects.json", '{"subjects": {}}')
+        self.write("content/ranked/ranked_sets.json", '{"grace_hours": 24, "sets": ["DU_C_2025-26"]}')
         self.write("content/bundles/DU_A_2025-26@v1-2026-12-14.json", '{"b": 1}')
         self.write("content/bundles/DU_A_2025-26_EN@v1-2026-12-14.json", '{"twin": 1}')  # not a demo set here
         self.write("content/bundles/DU_B_2025-26@v1-2026-12-14.json", '{"other": 1}')
@@ -84,6 +85,39 @@ class SyncAssetsTest(unittest.TestCase):
         code, err = self.run_main("check")
         self.assertEqual(code, 1)
         self.assertIn("apps/backend/app/domain/rules.json differs", err)
+
+    def test_sync_copies_the_ranked_list_to_the_backend(self) -> None:
+        self.assertEqual(self.run_main("sync"), (0, ""))
+        backend = self.root / "apps/backend/app/domain/ranked_sets.json"
+        self.assertIn("DU_C_2025-26", backend.read_text(encoding="utf-8"))
+        self.assertFalse((self.assets / "ranked_sets.json").exists())
+        backend.write_text('{"grace_hours": 24, "sets": []}', encoding="utf-8")
+        code, err = self.run_main("check")
+        self.assertEqual(code, 1)
+        self.assertIn("apps/backend/app/domain/ranked_sets.json differs", err)
+
+    def test_a_demo_paper_on_the_ranked_list_is_refused(self) -> None:
+        self.write("content/ranked/ranked_sets.json", '{"grace_hours": 24, "sets": ["DU_A_2025-26"]}')
+        code, err = self.run_main("sync")
+        self.assertEqual(code, 1)
+        self.assertIn("lists demo paper(s) or their twins DU_A_2025-26", err)
+
+    def test_the_twin_of_a_demo_paper_on_the_ranked_list_is_refused(self) -> None:
+        # A paper and its twin are one ranked mock (D-060): the demo ships the twin's answers in the other language.
+        demo = {"sets": [{"note_code": "DU_A_2025-26", "twin_note_code": "DU_A_2025-26_EN"}]}
+        self.write("content/catalog/demo_sets.json", json.dumps(demo))
+        self.write("content/ranked/ranked_sets.json", '{"grace_hours": 24, "sets": ["DU_A_2025-26_EN"]}')
+        code, err = self.run_main("sync")
+        self.assertEqual(code, 1)
+        self.assertIn("or their twins DU_A_2025-26_EN", err)
+
+    def test_a_malformed_ranked_list_is_refused_never_read_as_empty(self) -> None:
+        for bad in ('{"sets": []}', '{"grace_hours": 24, "sets": "DU_C"}', '{"grace_hours": 24, "sets": ["A", "A"]}',
+                    '{"grace_hours": -1, "sets": []}', '{"grace_hours": true, "sets": []}', "not json"):
+            self.write("content/ranked/ranked_sets.json", bad)
+            code, err = self.run_main("sync")
+            self.assertEqual(code, 1, bad)
+            self.assertIn("ranked_sets.json", err)
 
     def test_check_fails_on_an_edited_copy(self) -> None:
         self.run_main("sync")

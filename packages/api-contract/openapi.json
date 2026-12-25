@@ -520,7 +520,8 @@
             "enum": [
               "mock",
               "practice",
-              "drill"
+              "drill",
+              "ranked"
             ],
             "title": "Mode",
             "type": "string"
@@ -642,7 +643,8 @@
             "enum": [
               "mock",
               "practice",
-              "drill"
+              "drill",
+              "ranked"
             ],
             "title": "Mode",
             "type": "string"
@@ -758,7 +760,8 @@
             "enum": [
               "mock",
               "practice",
-              "drill"
+              "drill",
+              "ranked"
             ],
             "title": "Mode",
             "type": "string"
@@ -907,7 +910,8 @@
             "enum": [
               "mock",
               "practice",
-              "drill"
+              "drill",
+              "ranked"
             ],
             "title": "Mode",
             "type": "string"
@@ -1715,6 +1719,253 @@
         "title": "Progress",
         "type": "object"
       },
+      "RankedResult": {
+        "properties": {
+          "attempt_id": {
+            "format": "uuid",
+            "title": "Attempt Id",
+            "type": "string"
+          },
+          "bundle": {
+            "additionalProperties": true,
+            "description": "The paper with its answers and explanations, released now",
+            "title": "Bundle",
+            "type": "object"
+          },
+          "by_subject": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SubjectOut"
+            },
+            "title": "By Subject",
+            "type": "object"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/CountsOut"
+          },
+          "grade_matches_client": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null when the client sent no result, or not a mock",
+            "title": "Grade Matches Client"
+          },
+          "mark": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Decimal string; mocks only (practice and drill are accuracy only)",
+            "title": "Mark"
+          },
+          "mode": {
+            "enum": [
+              "mock",
+              "practice",
+              "drill",
+              "ranked"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "note_code": {
+            "title": "Note Code",
+            "type": "string"
+          },
+          "on_time": {
+            "description": "Handed in by ends_at and received by upload_by: it counts as ranked",
+            "title": "On Time",
+            "type": "boolean"
+          },
+          "percent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Decimal string; mocks only",
+            "title": "Percent"
+          },
+          "release": {
+            "title": "Release",
+            "type": "string"
+          },
+          "scored_total": {
+            "title": "Scored Total",
+            "type": "integer"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "submitted_at": {
+            "format": "date-time",
+            "title": "Submitted At",
+            "type": "string"
+          },
+          "time_taken_seconds": {
+            "title": "Time Taken Seconds",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "attempt_id",
+          "note_code",
+          "release",
+          "mode",
+          "started_at",
+          "submitted_at",
+          "time_taken_seconds",
+          "mark",
+          "percent",
+          "scored_total",
+          "counts",
+          "by_subject",
+          "grade_matches_client",
+          "on_time",
+          "bundle"
+        ],
+        "title": "RankedResult",
+        "type": "object"
+      },
+      "RankedStart": {
+        "properties": {
+          "attempt_id": {
+            "description": "Submit with this id",
+            "format": "uuid",
+            "title": "Attempt Id",
+            "type": "string"
+          },
+          "bundle": {
+            "additionalProperties": true,
+            "description": "The paper without answers, explanations or bonus reasons",
+            "title": "Bundle",
+            "type": "object"
+          },
+          "ends_at": {
+            "description": "started_at + the paper's duration",
+            "format": "date-time",
+            "title": "Ends At",
+            "type": "string"
+          },
+          "note_code": {
+            "title": "Note Code",
+            "type": "string"
+          },
+          "release": {
+            "title": "Release",
+            "type": "string"
+          },
+          "server_time": {
+            "description": "Now on the server, to set the phone's timer against its clock",
+            "format": "date-time",
+            "title": "Server Time",
+            "type": "string"
+          },
+          "started_at": {
+            "description": "The server's clock: the ranked mock's timer runs from here",
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "upload_by": {
+            "description": "ends_at + the grace window: a later upload is graded, not ranked",
+            "format": "date-time",
+            "title": "Upload By",
+            "type": "string"
+          }
+        },
+        "required": [
+          "attempt_id",
+          "note_code",
+          "release",
+          "started_at",
+          "ends_at",
+          "upload_by",
+          "server_time",
+          "bundle"
+        ],
+        "title": "RankedStart",
+        "type": "object"
+      },
+      "RankedSubmitIn": {
+        "additionalProperties": false,
+        "properties": {
+          "answers": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "A",
+                    "B",
+                    "C",
+                    "D"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "description": "A missing question is blank",
+            "maxProperties": 500,
+            "propertyNames": {
+              "maxLength": 64,
+              "minLength": 1
+            },
+            "title": "Answers",
+            "type": "object"
+          },
+          "attempt_id": {
+            "format": "uuid",
+            "title": "Attempt Id",
+            "type": "string"
+          },
+          "flags": {
+            "items": {
+              "maxLength": 64,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 500,
+            "title": "Flags",
+            "type": "array"
+          },
+          "release": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Release",
+            "type": "string"
+          },
+          "submitted_at": {
+            "description": "When the student handed in, on the server's clock (the app adds the offset it measured at start)",
+            "format": "date-time",
+            "title": "Submitted At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "attempt_id",
+          "release",
+          "submitted_at",
+          "answers"
+        ],
+        "title": "RankedSubmitIn",
+        "type": "object"
+      },
       "Ranking": {
         "additionalProperties": false,
         "properties": {
@@ -2041,6 +2292,11 @@
             "title": "Question Count",
             "type": "integer"
           },
+          "ranked": {
+            "description": "Ranked-only (F050): never practised; started and submitted through /api/v1/ranked, answers withheld until then",
+            "title": "Ranked",
+            "type": "boolean"
+          },
           "release": {
             "examples": [
               "v2-2026-12-13"
@@ -2087,7 +2343,8 @@
           "bonus_count",
           "duration_min",
           "negative_marking",
-          "twin_note_code"
+          "twin_note_code",
+          "ranked"
         ],
         "title": "SetSummary",
         "type": "object"
@@ -4203,6 +4460,206 @@
         ]
       }
     },
+    "/api/v1/ranked/{note_code}/start": {
+      "post": {
+        "description": "Start my one ranked mock of a ranked-only paper: 201 with the paper (no answers) and the server's times; 200\nwith the same attempt and times when it was started before and not handed in; 409 `ranked_already_taken`\n(`details.attempt_id`) once handed in; 404 `ranked_set_not_found` for a paper that isn't ranked.",
+        "operationId": "start_ranked_api_v1_ranked__note_code__start_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "note_code",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Note Code",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RankedStart"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RankedStart"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Ranked",
+        "tags": [
+          "ranked"
+        ]
+      }
+    },
+    "/api/v1/ranked/{note_code}/submit": {
+      "post": {
+        "description": "Hand in my ranked mock: graded on the server, with `on_time` and the paper's answers and explanations. The same\nbody again returns the stored result; a different one under the same id is 409 `attempt_conflict`.",
+        "operationId": "submit_ranked_api_v1_ranked__note_code__submit_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "note_code",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Note Code",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RankedSubmitIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RankedResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Submit Ranked",
+        "tags": [
+          "ranked"
+        ]
+      }
+    },
     "/api/v1/reports": {
       "post": {
         "description": "Report one question of the release I saw: 201 a new report; 200 when my open report on that question was\nreplaced by this one. 404 `question_not_found` when the release has no such question.",
@@ -4292,7 +4749,7 @@
     },
     "/api/v1/sets/{note_code}/bundle": {
       "get": {
-        "description": "The set's current bundle (or its stored `release`) with `ETag`; `If-None-Match` with that tag gives 304.\n404 `set_not_found` for a hidden or unknown set or release.",
+        "description": "The set's current bundle (or its stored `release`) with `ETag`; `If-None-Match` with that tag gives 304.\n404 `set_not_found` for a hidden or unknown set or release. A ranked-only set (F050) has its answers withheld\n(`answers_withheld: true`) until I have handed in my ranked attempt of it.",
         "operationId": "get_bundle_api_v1_sets__note_code__bundle_get",
         "parameters": [
           {

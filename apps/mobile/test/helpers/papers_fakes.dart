@@ -34,8 +34,9 @@ SetSummary testSet(
   String negative = '0.25',
   String release = 'v1-2026-12-14',
   String? twin,
+  bool ranked = false,
 }) => SetSummary.fromJson({
-  ...setJson(noteCode: noteCode, release: release),
+  ...setJson(noteCode: noteCode, release: release, ranked: ranked),
   'academic_year': year,
   'year_label': {'en': year.replaceAll('-', '–'), 'bn': _bnDigits(year.replaceAll('-', '–'))},
   'language': language,

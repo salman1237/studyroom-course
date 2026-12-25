@@ -60,6 +60,30 @@ def demo_codes(root: Path) -> list[str]:
     return codes
 
 
+def ranked_codes(root: Path) -> list[str]:
+    """The ranked-only note codes (F050), validated: a malformed file is an error, never "nothing is ranked"."""
+    path = root / "content" / "ranked" / "ranked_sets.json"
+    why = "Ranked-only papers decide whose answers course-service withholds; guessing would serve or hide answers."
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise _fail(f"cannot read {path.relative_to(root)} ({type(exc).__name__})", why,
+                    "Restore content/ranked/ranked_sets.json from git.") from None  # fmt: skip
+    sets = data.get("sets") if isinstance(data, dict) else None
+    grace = data.get("grace_hours") if isinstance(data, dict) else None
+    if (
+        not isinstance(sets, list)
+        or not all(isinstance(c, str) and c for c in sets)
+        or len(set(sets)) != len(sets)
+        or not isinstance(grace, int)
+        or isinstance(grace, bool)
+        or not 0 <= grace <= 168
+    ):
+        raise _fail(f"{path.relative_to(root)} is malformed", why,
+                    '{"grace_hours": 0-168, "sets": ["<note_code>", ...]} with each code once.')  # fmt: skip
+    return list(sets)
+
+
 def expected_copies(root: Path) -> dict[Path, Path]:
     """copy path → source path, for every file the app must ship from content/."""
     assets = root / "apps" / "mobile" / "assets"
@@ -80,6 +104,21 @@ def expected_copies(root: Path) -> dict[Path, Path]:
         )
     expected[root / "apps" / "backend" / "app" / "domain" / "rules.json"] = rules
     codes = demo_codes(root)  # validates demo_sets.json before it is shipped
+    # course-service withholds these papers' answers until a ranked attempt is submitted (F050): the image ships only
+    # app/, like rules.json. A demo paper can't be ranked: its answers ship inside the app.
+    ranked = root / "content" / "ranked" / "ranked_sets.json"
+    listed = ranked_codes(root)
+    demo = json.loads((root / "content" / "catalog" / "demo_sets.json").read_text(encoding="utf-8"))
+    twins = {s.get("twin_note_code") for s in demo.get("sets", []) if isinstance(s, dict)} - {None}
+    # A ranked paper and its language twin are one ranked mock (D-060): a demo paper's twin can't be ranked either.
+    demo_ranked = sorted(set(listed) & (set(codes) | twins))
+    if demo_ranked:
+        raise _fail(
+            f"content/ranked/ranked_sets.json lists demo paper(s) or their twins {', '.join(demo_ranked)}",
+            "A demo paper's answers ship inside the app, so a ranked mock of it would hide nothing.",
+            "Remove them from ranked_sets.json, or from content/catalog/demo_sets.json.",
+        )
+    expected[root / "apps" / "backend" / "app" / "domain" / "ranked_sets.json"] = ranked
     # demo mode lists courses and sets from it (F032): the same titles and twins the importer gives course-service
     expected[assets / "catalog" / "demo_sets.json"] = root / "content" / "catalog" / "demo_sets.json"
     # the subject names (EN and BN) the exam's subject chip and the answer sheet's filter show (F038)

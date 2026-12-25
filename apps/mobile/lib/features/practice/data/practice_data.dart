@@ -48,6 +48,7 @@ final practiceSetupProvider = FutureProvider.autoDispose<PracticeSetup>((ref) as
   final read = <ExamPaper>[];
   final texts = <String, String>{};
   for (final set in course.sets) {
+    if (set.ranked) continue; // a ranked-only paper is never practised (F050): only ever taken once, as ranked
     final stored = await papers.storedBundle(set.noteCode);
     if (stored == null) continue; // not downloaded
     var bundle = stored;
@@ -64,7 +65,9 @@ final practiceSetupProvider = FutureProvider.autoDispose<PracticeSetup>((ref) as
       }
     }
     try {
-      read.add(ExamPaper.parse(bundle.json));
+      final paper = ExamPaper.parse(bundle.json);
+      if (paper.answersWithheld) continue; // a ranked paper listed before it was ranked: no answers to practise with
+      read.add(paper);
       texts[set.noteCode] = bundle.json;
     } on ExamPaperError {
       continue; // a paper this build can't read is left out of practice, as it can't be started either

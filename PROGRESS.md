@@ -5,19 +5,21 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **P1 full app** (P0 and D complete; P1 gate opened by the human on 2026-12-24).
-- Features (2026-12-25): P0 7/7, D 37/37, P1 13/26 passing (F051-F054, F059, F060, F061, F063, F073-F077). The human answered the open questions (D-058): F050, F061, F062 ready;
+- Features (2026-12-25): P0 7/7, D 37/37, P1 14/26 passing (F050-F054, F059, F060, F061, F063, F073-F077). The human answered the open questions (D-058): F062 ready;
   F078-F080 added; F055, F056, F057, F058, F064 deferred (blocked as "deferred", not built).
 - Release APK: GitHub "latest" is rebuilt on every push to main (Admission Aid with the Campus365 icon since 92f3802).
 - Known gaps: `verify.sh e2e` can't run here (the emulator crashes; the phone's tunnel can't carry `adb forward`);
   the phone doesn't reach course-service (port 8100 not in the tunnel). See "Known issues".
 
-## Next steps
-P1 (gate open 2026-12-24). Passing: F051-F054, F059, F060, F061, F063, F073-F077. The human answered the open
-questions on 2026-12-25 (D-058). Next, in order: F050 ranked mocks (ranked-only papers listed in content/) → F062 Sentry crash reports (DSN from
+## Doing
+- Nothing active. Next: F062 Sentry crash reports (needs the DSN from the human).
+
+P1 (gate open 2026-12-24). Passing: F050-F054, F059, F060, F061, F063, F073-F077. The human answered the open
+questions on 2026-12-25 (D-058). Next, in order: F062 Sentry crash reports (DSN from
 the human) → F078 bonus-only questions (grading) → F079 withdrawn sets hidden → F080 application id → F065 load test
 and F066/F067 releases (manual). Deferred, not built: F055, F056, F057, F058, F064.
 Mobile features: check on the phone. For the human: the Sentry DSN (F062), Q-01a/Q-04 (redacted Campus365 responses),
-Q-26 to Q-29, Q-32 to Q-36, Q-38 and Q-39 (ASSUMED, to confirm). Staff read question reports at /admin/guide
+Q-26 to Q-29, Q-32 to Q-36, Q-38 to Q-41 (ASSUMED, to confirm; Q-41: a ranked hand-in is on time by the phone's word). Staff read question reports at /admin/guide
 ("Question reports") with a guide admin account.
 Earlier (phase D, done):
 0. Redesign (D-045), approved by the human on 2026-12-24 on the design canvas
@@ -641,6 +643,8 @@ Earlier (phase D, done):
 
 
 ## BN to review (Bangla drafted by an agent)
+- Ranked mocks (F050): the `papersRanked*`, `startRanked*`, `resultRanked*` and `reviewRankedWithheld` strings
+  ("র‍্যাঙ্কড মক", "আপনি এই র‍্যাঙ্কড মক আগেই দিয়েছেন বা শুরু করেছেন (বাংলা বা ইংরেজিতে)।" …).
 - Universities tab (F076): the tab "বিশ্ববিদ্যালয়", "ভর্তির রুটিন", "সব বিশ্ববিদ্যালয়", kinds ("আবেদন শুরু", "আবেদনের শেষ
   দিন", "পরীক্ষা"), "{n} দিন পর", "আগামীকাল", ownership ("সরকারি"/"বেসরকারি"), types ("বিজ্ঞান ও প্রযুক্তি",
   "বিশেষায়িত" …), admission tests ("জিএসটি গুচ্ছ পরীক্ষা", "কৃষি গুচ্ছ পরীক্ষা" …), sections ("কীভাবে যাবেন", "হল ও
@@ -739,6 +743,20 @@ Earlier (phase D, done):
   `~/.local/bin` (not on PATH) and the docker group is not active (`permission denied` on the socket).
 
 ## Log
+### 2026-12-25 — F050 (ranked mocks) passing
+- Built (D-060): ranked-only list `content/ranked/ranked_sets.json` (empty by the human's choice; a paper and its
+  language twin are one ranked mock; list a paper before its first import), `/api/v1/ranked/{nc}/start` and `/submit`,
+  migration 0008 (`ranked_attempt`, attempt mode `ranked`), answers withheld from bundles until hand-in, server-only
+  grading, on time = handed in by the end (+1 min) and uploaded within 24 h. App: ranked chip, start sheet, timer on
+  the server's clock, hand-in queued to the ranked route, result and review once marked, drift schema 7.
+- Reviewer round 1 FAIL (twins leaked answers; a result graded on a corrected release stuck on the phone), fixed;
+  round 2 PASS. Backend 1122 passed (40 ranked); flutter test all passed; `verify.sh check` OK; contract OK.
+- Phone: installed over the old app with the release arm64 APK (27 MB; the debug APK times out in the tunnel), data
+  kept: the drift upgrade 6 → 7 kept the earlier demo mock (shown as "Last time"); a demo mock started and submitted
+  to its result, no Flutter errors. The ranked flow itself can't run on the phone (list empty; port 8100 not tunnelled).
+  Phone restored.
+- New ASSUMED questions: Q-40 (deleting your data allows a retake), Q-41 (on time trusts the phone's hand-in time).
+
 ### 2026-12-25 — F075 (guide data) passing: merged into main after the human's answer to Q-37
 - Q-37 answered (D-058): ship what is sourced. Branch `f075-guide-data` merged: 170 university files, the schema with
   `short_name` and `profile.admission_test` optional, `scripts/check_universities.py` (in `verify.sh check`), the

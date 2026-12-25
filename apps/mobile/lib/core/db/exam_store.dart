@@ -21,6 +21,9 @@ class ExamNotRunning implements Exception {
 /// `submitted`: handed in, waiting for course-service (or a demo attempt). `synced`: the server's result is stored.
 enum ExamStatus { running, submitted, synced, drilling }
 
+/// The modes that get a mark: a mock and a ranked mock (F050). Both count in the mark, readiness and coverage.
+const scoredModes = ['mock', 'ranked'];
+
 /// The exams kept on this phone (drift `exam_sessions`, `exam_answers`, `attempt_results`, `correction_notices`). Private data: [clear] is
 /// part of the sign-out wipe. Every write to a running exam checks it is still running, in the same transaction.
 class ExamStore {
@@ -256,7 +259,8 @@ class ExamStore {
             ..orderBy([(e) => OrderingTerm.asc(e.submittedAt), (e) => OrderingTerm.asc(e.attemptId)]))
           .get();
 
-  /// Every submitted mock in [courseId] started in a demo session or not ([demo]), oldest first, with its result
+  /// Every submitted mock (and ranked mock) in [courseId] started in a demo session or not ([demo]), oldest first, with
+  /// its result
   /// (null while it has none: handed in ungraded and not yet graded by course-service).
   Future<List<(StoredExam, StoredResult?)>> submittedMocks(String courseId, {required bool demo}) async {
     final rows =
@@ -265,7 +269,7 @@ class ExamStore {
               ])
               ..where(
                 _db.examSessions.courseId.equals(courseId) &
-                    _db.examSessions.mode.equals('mock') &
+                    _db.examSessions.mode.isIn(scoredModes) &
                     _db.examSessions.demo.equals(demo) &
                     _db.examSessions.status.isIn([ExamStatus.submitted.name, ExamStatus.synced.name]),
               )
@@ -319,7 +323,7 @@ class ExamStore {
   }
 
   /// How many submitted attempts haven't reached course-service yet (sign-out says they would be lost).
-  Future<int> queuedCount({String mode = 'mock'}) async {
+  Future<int> queuedCount({List<String> modes = scoredModes}) async {
     final count = _db.syncQueue.id.count();
     final query =
         _db.selectOnly(_db.syncQueue).join([
@@ -330,13 +334,13 @@ class ExamStore {
             ),
           ])
           ..addColumns([count])
-          ..where(_db.examSessions.mode.equals(mode));
+          ..where(_db.examSessions.mode.isIn(modes));
     return (await query.getSingle()).read(count) ?? 0;
   }
 
   /// Practice answers a sign-out would lose: a drill attempt still queued, or a drill left open (not the demo's).
   Future<bool> unsentPractice() async {
-    if (await queuedCount(mode: 'drill') > 0) return true;
+    if (await queuedCount(modes: const ['drill']) > 0) return true;
     final open = await (_db.select(
       _db.examSessions,
     )..where((e) => e.status.equals(ExamStatus.drilling.name) & e.demo.equals(false))).get();
@@ -346,9 +350,21 @@ class ExamStore {
   /// course-service's result for [attemptId] replaces the phone's, the exam is marked synced and leaves the queue,
   /// all together: an attempt is never sent again once its result is stored (NFR-R3). False, and nothing written,
   /// when it is no longer queued (signed out, or another student signed in, while it was being sent).
-  Future<bool> storeServerResult(String attemptId, String resultJson) => _db.transaction(() async {
+  Future<bool> storeServerResult(
+    String attemptId,
+    String resultJson, {
+    String? bundleJson,
+    String? release,
+  }) => _db.transaction(() async {
     final still = await (_db.select(_db.syncQueue)..where((q) => q.attemptId.equals(attemptId))).getSingleOrNull();
     if (still == null) return false;
+    if (bundleJson != null) {
+      // A ranked mock (F050): its paper with the answers (of [release], the one course-service graded it on), released
+      // with its result, replaces the one it ran without them, so review shows them.
+      await (_db.update(_db.examSessions)..where((e) => e.attemptId.equals(attemptId))).write(
+        ExamSessionsCompanion(bundle: Value(bundleJson), release: Value.absentIfNull(release)),
+      );
+    }
     await _db
         .into(_db.attemptResults)
         .insertOnConflictUpdate(
@@ -398,7 +414,7 @@ class ExamStore {
     await (_db.update(_db.examSessions)..where((e) => e.attemptId.equals(attemptId))).write(
       ExamSessionsCompanion(release: Value(release), bundle: Value(bundleJson)),
     );
-    if (exam.mode != 'mock' || oldMark == null || newMark == null) return true;
+    if (!scoredModes.contains(exam.mode) || oldMark == null || newMark == null) return true;
     final notices = _db.correctionNotices;
     final earlier = await (_db.select(notices)..where((n) => n.attemptId.equals(attemptId))).getSingleOrNull();
     final first = earlier?.oldMark ?? oldMark;

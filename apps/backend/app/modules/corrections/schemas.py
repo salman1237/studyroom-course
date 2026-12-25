@@ -12,7 +12,7 @@ class CorrectionOut(BaseModel):
     attempt_id: uuid.UUID
     note_code: str
     course_id: str
-    mode: Literal["mock", "practice", "drill"]
+    mode: Literal["mock", "practice", "drill", "ranked"]
     from_release: str
     to_release: str
     old_mark: str | None = Field(description="Mocks only", examples=["58.00"])

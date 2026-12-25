@@ -37,6 +37,10 @@ class SetSummary(BaseModel):
     duration_min: int
     negative_marking: str = Field(description="Marks deducted per wrong answer, as a decimal string", examples=["0.25"])
     twin_note_code: str | None
+    ranked: bool = Field(
+        description="Ranked-only (F050): never practised; started and submitted through /api/v1/ranked, answers "
+        "withheld until then"
+    )
 
 
 class CourseDetail(CourseSummary):

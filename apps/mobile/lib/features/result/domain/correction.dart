@@ -45,7 +45,8 @@ class Correction {
     final mode = text('mode');
     final oldMark = mark('old_mark');
     final newMark = mark('new_mark');
-    if (mode == 'mock' && (oldMark == null || newMark == null)) throw const CorrectionShapeError('mark');
+    final scored = mode == 'mock' || mode == 'ranked';
+    if (scored && (oldMark == null || newMark == null)) throw const CorrectionShapeError('mark');
     return Correction(
       id: text('correction_id'),
       attemptId: text('attempt_id').toLowerCase(),

@@ -258,6 +258,7 @@ async def test_course_detail_lists_each_set_from_its_current_release(
             "duration_min": current.bundle["duration_min"],
             "negative_marking": "0.25",
             "twin_note_code": None,  # the twin (DU_A_2025-26 for the EN set) is not imported in these tests
+            "ranked": False,  # content/ranked/ranked_sets.json lists none (F050)
         }
     ]
     assert body["sets"][0]["question_count"] == current.total_questions

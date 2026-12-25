@@ -22,6 +22,7 @@ import 'package:studyroom_course/features/practice/data/drill_controller.dart';
 import '../../helpers/app_harness.dart';
 import '../../helpers/exam_fakes.dart';
 import '../../helpers/papers_fakes.dart';
+import '../../helpers/ranked_fakes.dart';
 import '../../helpers/sync_fakes.dart';
 
 /// Saving a drill answer fails.
@@ -143,6 +144,26 @@ void main() {
 
     testWidgets('a set not downloaded is not drawn from', (tester) async {
       final repo = downloaded()..bundles['DU_A_2024-25'] = paperText(noteCode: 'DU_A_2024-25'); // listed, not stored
+      await open(tester, repo: repo);
+      expect(find.widgetWithText(ChoiceChip, 'Physics (2)'), findsOneWidget);
+    });
+
+    testWidgets('a ranked paper (F050) is never drawn from, even downloaded with its answers', (tester) async {
+      final repo = downloaded()
+        ..sets['DU-A-bn'] = [testSet('DU_A_2025-26', '2025-26'), testSet('DU_A_2024-25', '2024-25', ranked: true)]
+        ..stored['DU_A_2024-25'] = 'v1-test'
+        ..bundles['DU_A_2024-25'] = paperText(
+          noteCode: 'DU_A_2024-25',
+          questions: [for (var i = 1; i <= 6; i++) ('r$i', 'physics', 'A', false, false)],
+        );
+      await open(tester, repo: repo);
+      expect(find.widgetWithText(ChoiceChip, 'Physics (2)'), findsOneWidget, reason: 'its 6 physics are not counted');
+    });
+
+    testWidgets('a paper served without its answers is never drawn from', (tester) async {
+      final repo = downloaded()
+        ..stored['DU_A_2024-25'] = 'v1-test'
+        ..bundles['DU_A_2024-25'] = withheldPaperOf(paperText(noteCode: 'DU_A_2024-25'));
       await open(tester, repo: repo);
       expect(find.widgetWithText(ChoiceChip, 'Physics (2)'), findsOneWidget);
     });

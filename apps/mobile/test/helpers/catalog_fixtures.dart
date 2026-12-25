@@ -17,7 +17,11 @@ Map<String, Object?> coursePage(List<Map<String, Object?>> items) => {
   'total': items.length,
 };
 
-Map<String, Object?> setJson({String noteCode = 'DU_B_2025-26', String release = 'v1-2026-12-14'}) => {
+Map<String, Object?> setJson({
+  String noteCode = 'DU_B_2025-26',
+  String release = 'v1-2026-12-14',
+  bool ranked = false,
+}) => {
   'note_code': noteCode,
   'academic_year': '2025-26',
   'year_label': {'en': '2025–26', 'bn': '২০২৫–২৬'},
@@ -30,6 +34,7 @@ Map<String, Object?> setJson({String noteCode = 'DU_B_2025-26', String release =
   'duration_min': 45,
   'negative_marking': '0.25',
   'twin_note_code': null,
+  'ranked': ranked,
 };
 
 Map<String, Object?> courseDetailJson({String release = 'v1-2026-12-14'}) => {

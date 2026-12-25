@@ -1,0 +1,5 @@
+{
+  "$note": "Ranked-only papers (F050, FR-4.8, Q-23 answered 2026-12-25, D-060). A paper listed here, and its language twin (one paper in two languages: one ranked mock, taken once in either language), is never in practice or a normal mock; its answers and explanations stay on course-service until the student hands in their ranked attempt. List a paper BEFORE it is first imported: a paper already published has been served with its answers to every signed-in student and is stored on their phones, so listing it later hides nothing from them. A demo paper or its twin can't be ranked (its answers ship inside the app). `grace_hours`: how long after a ranked mock's end an upload from an offline phone still counts as on time. Change it through git and review, like the grading rules; then `python scripts/sync_assets.py sync`.",
+  "grace_hours": 24,
+  "sets": []
+}

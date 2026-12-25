@@ -93,7 +93,9 @@ class _Result extends ConsumerWidget {
     final language = Localizations.localeOf(context).languageCode;
     final result = view.result;
     String digits(Object value) => localDigits('$value', language);
-    final canReview = view.paper != null;
+    // A ranked mock's paper has no answers until course-service has marked it (F050): nothing to review before.
+    final canReview = view.paper != null && !view.paper!.answersWithheld;
+    final ranked = view.exam.mode == 'ranked';
     var step = 0;
     Widget rise(Widget child) => Rise(delay: Rise.stagger * step++, child: child);
     return ListView(
@@ -109,10 +111,20 @@ class _Result extends ConsumerWidget {
         if (view.timeUp) ...[const SizedBox(height: AppSpacing.md), Notice(message: l10n.examTimeUpSubmitted)],
         const SizedBox(height: AppSpacing.lg),
         if (result == null) ...[
-          Notice(message: view.status == ResultStatus.demo ? l10n.resultNotMarkedDemo : l10n.resultNotMarked),
+          Notice(
+            message: view.status == ResultStatus.demo
+                ? l10n.resultNotMarkedDemo
+                : ranked
+                ? l10n.resultRankedWaiting
+                : l10n.resultNotMarked,
+          ),
           const SizedBox(height: AppSpacing.lg),
           _Status(status: view.status),
         ] else ...[
+          if (result.onTime case final onTime?) ...[
+            Notice(message: onTime ? l10n.resultRankedOnTime : l10n.resultRankedLate),
+            const SizedBox(height: AppSpacing.lg),
+          ],
           rise(
             _MarkHero(
               result: result,

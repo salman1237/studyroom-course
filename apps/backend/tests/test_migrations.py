@@ -31,6 +31,7 @@ DATA_MODEL_TABLES = {
     "guide_university",
     "guide_change",
     "question_report",
+    "ranked_attempt",
 }
 
 

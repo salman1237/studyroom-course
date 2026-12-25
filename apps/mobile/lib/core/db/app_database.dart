@@ -106,7 +106,8 @@ class ExamSessions extends Table {
   TextColumn get noteCode => text()();
   TextColumn get release => text()();
 
-  /// `mock`, or `drill` (F041: one session per set a subject drill draws from).
+  /// `mock`, `ranked` (F050: a ranked mock, started and marked on course-service), or `drill` (F041: one session per
+  /// set a subject drill draws from).
   TextColumn get mode => text()();
 
   /// Started in a demo session: never sent to course-service.
@@ -127,6 +128,10 @@ class ExamSessions extends Table {
   /// The phone's boot count and boot clock (ms) when [seenMs] was saved (D-035); null without a boot clock.
   IntColumn get bootCount => integer().nullable()();
   IntColumn get bootMs => integer().nullable()();
+
+  /// A ranked mock (F050): course-service's clock minus the phone's, in ms, measured at its start. Its start and end
+  /// are stored on the phone's clock; the hand-in is sent on the server's (+ this). Null for every other exam.
+  IntColumn get clockOffsetMs => integer().nullable()();
   DateTimeColumn get submittedAt => dateTime().nullable()();
 
   /// `running` (a mock), `drilling` (an open drill session), `submitted` or `synced` ([ExamStatus]).
@@ -214,7 +219,7 @@ class AppDatabase extends _$AppDatabase {
   /// 1: bundles, catalog_cache (F032). 2: preferences (F031). 3: exam_sessions, exam_answers, attempt_results (F037).
   /// 4: exam_sessions.boot_count, boot_ms (F037, D-035). 5: exam_sessions.owner_uid, sync_queue (F039, D-037). 6: correction_notices (F052, D-047).
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -232,6 +237,7 @@ class AppDatabase extends _$AppDatabase {
           await m.addColumn(examSessions, examSessions.bootMs);
         }
         if (from < 5) await m.addColumn(examSessions, examSessions.ownerUid);
+        if (from < 7) await m.addColumn(examSessions, examSessions.clockOffsetMs);
       }
       if (from < 5) await m.createTable(syncQueue);
       if (from < 6) await m.createTable(correctionNotices);

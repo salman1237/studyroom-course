@@ -21,7 +21,8 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.core.db import Base
 from app.core.model_types import CHOICE_SQL, CreatedAt
 
-MODES = ("mock", "practice", "drill")
+MODES = ("mock", "practice", "drill", "ranked")
+SCORED_MODES = ("mock", "ranked")  # a mark and percent (Exam_Engine_Spec §1); a ranked mock is graded like a mock
 OUTCOMES = ("right", "wrong", "blank", "held", "bonus")
 
 
@@ -39,8 +40,11 @@ class Attempt(Base):
     __tablename__ = "attempt"
     __table_args__ = (
         CheckConstraint(f"mode IN {_sql_list(MODES)}", name="mode_known"),
-        # A mark and percent exactly for mocks; practice and drill are accuracy only. P1's ranked_mock revisits this.
-        CheckConstraint("(mode = 'mock') = (mark IS NOT NULL AND percent IS NOT NULL)", name="mark_only_for_mock"),
+        # A mark and percent exactly for mocks and ranked mocks (F050); practice and drill are accuracy only.
+        CheckConstraint(
+            f"(mode IN {_sql_list(SCORED_MODES)}) = (mark IS NOT NULL AND percent IS NOT NULL)",
+            name="mark_only_for_scored",
+        ),
         ForeignKeyConstraint(
             ["release_id", "note_code"],
             ["question_set_release.id", "question_set_release.note_code"],

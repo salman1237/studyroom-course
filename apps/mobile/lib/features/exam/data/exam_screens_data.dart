@@ -57,8 +57,11 @@ final startSheetProvider = FutureProvider.autoDispose.family<StartSheet, String>
   final set = catalog.value.sets.where((s) => s.noteCode == noteCode).firstOrNull;
   if (set == null) throw const PaperNotInCourse();
   final bundle = await papers.bundle(noteCode);
-  // The same checks Start runs (exam controller): a paper the marking can't run is refused here, not drawn.
-  final paper = ExamPaper.parse(bundle.json)..checkGradable(await ref.read(gradingRulesProvider.future));
+  final paper = ExamPaper.parse(bundle.json);
+  // A ranked mock (F050) is started and marked on course-service: its paper comes without answers, and Start asks
+  // course-service for it. Any other: the same checks Start runs (exam controller), so a paper the marking can't run
+  // is refused here, not drawn.
+  if (!set.ranked) paper.checkGradable(await ref.read(gradingRulesProvider.future));
   return StartSheet(courseId: courseId, set: set, paper: paper, bundleText: bundle.json);
 }, retry: (_, _) => null);
 

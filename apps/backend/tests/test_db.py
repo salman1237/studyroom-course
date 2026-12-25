@@ -138,7 +138,7 @@ async def test_question_answer_must_be_a_choice(db_session: AsyncSession) -> Non
 @pytest.mark.parametrize("mode", MODES)
 async def test_every_model_mode_is_accepted(db_session: AsyncSession, mode: str) -> None:
     release = await seed_release(db_session)
-    scored = mode == "mock"
+    scored = mode in ("mock", "ranked")
     db_session.add(
         make_attempt(
             release, mode=mode, mark=Decimal("1") if scored else None, percent=Decimal("50") if scored else None
@@ -160,14 +160,14 @@ async def test_every_model_outcome_is_accepted(db_session: AsyncSession, outcome
 async def test_mock_needs_a_mark(db_session: AsyncSession) -> None:
     release = await seed_release(db_session)
     db_session.add(make_attempt(release, mark=None, percent=None))
-    with pytest.raises(IntegrityError, match="ck_attempt_mark_only_for_mock"):
+    with pytest.raises(IntegrityError, match="ck_attempt_mark_only_for_scored"):
         await db_session.flush()
 
 
 async def test_practice_has_no_mark(db_session: AsyncSession) -> None:
     release = await seed_release(db_session)
     db_session.add(make_attempt(release, mode="practice"))
-    with pytest.raises(IntegrityError, match="ck_attempt_mark_only_for_mock"):
+    with pytest.raises(IntegrityError, match="ck_attempt_mark_only_for_scored"):
         await db_session.flush()
 
 

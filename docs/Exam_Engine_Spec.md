@@ -10,7 +10,7 @@ Both engines (Python `app/domain/grading.py`, Dart `lib/domain/grading.dart`) mu
 | `mock` (past paper) | yes, set's `duration_min` | yes, with negative marking | after submit | D |
 | `practice` (instant explanation) | no | no mark, accuracy only | after each answer | D |
 | `drill` (subject drill) | no | accuracy only | after each answer | D |
-| `ranked_mock` | yes | server only | after submit; answers withheld | P1 |
+| `ranked` (F050) | yes, from the server's start | server only | after submit; answers withheld | P1 |
 
 ## 2. Marking (mock)
 For each question `q` with the student's choice `c` (`null` = blank):
@@ -56,6 +56,26 @@ For each question `q` with the student's choice `c` (`null` = blank):
 - `submitted_at` = `started_at` + min(elapsed, duration), so it is never before `started_at` and never after `end_at`
   (answers stop at the end time; a phone reopened days later still sends a valid attempt).
 - `time_taken_seconds = min(submitted_at, end_at) − started_at`.
+
+### 3.1 Ranked mock (F050, FR-4.8, D-060)
+- Only papers listed in `content/ranked/ranked_sets.json` (copied to the backend by `scripts/sync_assets.py`; a demo
+  paper or its twin is refused) are ranked. A paper and its language twin are one ranked mock: both are ranked, and
+  the learner takes it once, in either language. A ranked paper is never a mock, practice or drill paper. List a paper
+  before it is first imported: one already published has been served with its answers.
+- If its key is corrected while it runs, it is graded on the new release (F052), and that release's paper is the one
+  released with the result.
+- course-service starts it (`POST /ranked/{note_code}/start`): `started_at` is the server's clock, `ends_at` =
+  `started_at` + `duration_min`, `upload_by` = `ends_at` + `grace_hours` (24). Starting again before the hand-in returns
+  the same attempt and times: the timer never restarts.
+- The phone measures `offset` = server time − phone time when the answer arrives, stores the start and end on its own
+  clock (server − offset) and runs the timer of §3 on them; a mock started earlier (another phone) keeps its time, one
+  already past its end is handed in at once. The hand-in is sent with `submitted_at` = the phone's + offset.
+- The phone never grades it (its answers are not on the phone). The result says it is marked on the server; the
+  server's answer brings the mark, `on_time` and the paper with its answers, stored with the exam for review.
+- The stored `submitted_at` is the phone's, kept between the start and the earliest of its receipt and `upload_by`.
+  `on_time` = `submitted_at ≤ ends_at + 1 min` and received by `upload_by`. A late one is still graded, never ranked.
+  Within the grace window `on_time` trusts the phone's hand-in time (Q-41).
+- `mark`/`percent` are set as for a mock; it counts as a mock in progress and readiness.
 
 ## 4. Answer state
 - Tap an option → it's chosen (saved at once). Tap the chosen option again → cleared (blank).

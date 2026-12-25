@@ -53,6 +53,7 @@ class ReviewScreen extends ConsumerWidget {
             message: switch (error) {
               ResultNotFound() => l10n.resultNotFound,
               ReviewPaperUnreadable() => l10n.reviewPaperUnreadable,
+              ReviewAnswersWithheld() => l10n.reviewRankedWithheld,
               _ => l10n.reviewLoadFailed,
             },
             onRetry: error is ResultNotFound || error is ReviewPaperUnreadable

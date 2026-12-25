@@ -208,6 +208,32 @@ class CourseApi {
     return text;
   }
 
+  /// `POST /api/v1/ranked/{note_code}/start` (F050): my one ranked mock of [noteCode], as text (201 new, 200 the same
+  /// one again, with the same times). Throws [CourseApiConflict] when I have already handed it in, and
+  /// [CourseApiNotFound] for a paper that isn't ranked (any more). Parsed by `RankedStart.parse`.
+  Future<String> startRanked(String noteCode, {required String token}) async {
+    const endpoint = 'ranked_start';
+    if (!_noteCode.hasMatch(noteCode)) throw const CourseApiNotFound(endpoint);
+    final response = await _send(endpoint, '/api/v1/ranked/$noteCode/start', body: '{}', token: token);
+    _check(endpoint, response.statusCode ?? 0);
+    final text = response.data;
+    if (text == null || text.isEmpty) throw CourseApiRequestError(endpoint, response.statusCode);
+    return text;
+  }
+
+  /// `POST /api/v1/ranked/{note_code}/submit` with [payload] (the queued body, sent unchanged): course-service's graded
+  /// result with `on_time` and the full paper, as text. [CourseApiConflict]: it holds a different hand-in under this
+  /// id. [token] as in [submitAttempt].
+  Future<String> submitRanked(String noteCode, String payload, {required String token}) async {
+    const endpoint = 'ranked_submit';
+    if (!_noteCode.hasMatch(noteCode)) throw const CourseApiNotFound(endpoint);
+    final response = await _send(endpoint, '/api/v1/ranked/$noteCode/submit', body: payload, token: token);
+    _check(endpoint, response.statusCode ?? 0);
+    final text = response.data;
+    if (text == null || text.isEmpty) throw CourseApiRequestError(endpoint, response.statusCode);
+    return text;
+  }
+
   /// `GET /api/v1/attempts/{attempt_id}`: my stored attempt (its result with per-question answers), as text.
   /// [token] as in [submitAttempt].
   Future<String> attempt(String attemptId, {required String token}) async {

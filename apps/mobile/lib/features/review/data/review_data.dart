@@ -14,6 +14,12 @@ class ReviewPaperUnreadable implements Exception {
   const ReviewPaperUnreadable();
 }
 
+/// A ranked mock that course-service hasn't marked yet (F050): its paper has no answers until then. Trying again after
+/// its result arrives works.
+class ReviewAnswersWithheld implements Exception {
+  const ReviewAnswersWithheld();
+}
+
 /// One submitted attempt for review: its stored paper (the release it ran on, or the corrected release course-service
 /// re-graded it onto, F052: the same questions word for word), the stored answers and flags, graded with the shipped
 /// rules.
@@ -37,6 +43,7 @@ final reviewProvider = FutureProvider.autoDispose.family<ReviewView, String>((re
   } on ExamPaperError {
     throw const ReviewPaperUnreadable();
   }
+  if (paper.answersWithheld) throw const ReviewAnswersWithheld();
   final stored = await store.answers(attemptId);
   final answers = {for (final a in stored) a.questionId: a.choice};
   final flags = {

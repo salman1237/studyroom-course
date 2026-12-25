@@ -180,6 +180,7 @@ class _PaperCard extends StatelessWidget {
     final negative = row.negativeMarking;
     final best = row.best;
     final counts = [
+      if (set.ranked) l10n.papersRankedNote,
       l10n.homePaperFacts(set.questionCount, set.durationMin),
       if (set.heldCount > 0) l10n.papersHeld(set.heldCount),
       if (set.bonusCount > 0) l10n.papersBonus(set.bonusCount),
@@ -206,6 +207,15 @@ class _PaperCard extends StatelessWidget {
                       header: true,
                       child: Text(name, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
                     ),
+                    if (set.ranked)
+                      // The note under the name says it in full for screen readers.
+                      ExcludeSemantics(
+                        child: StatusChip(
+                          label: l10n.papersRanked,
+                          icon: Icons.military_tech_rounded,
+                          tone: ChipTone.warning,
+                        ),
+                      ),
                     if (updated)
                       // The note under the facts says it in full for screen readers.
                       ExcludeSemantics(
@@ -251,13 +261,17 @@ class _PaperCard extends StatelessWidget {
                     ? l10n.papersNotTaken
                     : l10n.papersBest(localDigits(best.halfUp(1).format(1), language)),
               ),
-              StatusChip(
-                icon: row.downloaded ? Icons.offline_pin_rounded : Icons.cloud_download_outlined,
-                tone: row.downloaded ? ChipTone.brand : ChipTone.neutral,
-                label: row.downloaded
-                    ? l10n.papersDownloaded
-                    : (showUpdated ? l10n.papersNotDownloaded : l10n.papersNeedsInternet),
-              ),
+              // A ranked mock is started on course-service (F050): a stored copy (without answers) can't start it.
+              if (set.ranked)
+                StatusChip(icon: Icons.wifi_rounded, tone: ChipTone.neutral, label: l10n.papersRankedOnline)
+              else
+                StatusChip(
+                  icon: row.downloaded ? Icons.offline_pin_rounded : Icons.cloud_download_outlined,
+                  tone: row.downloaded ? ChipTone.brand : ChipTone.neutral,
+                  label: row.downloaded
+                      ? l10n.papersDownloaded
+                      : (showUpdated ? l10n.papersNotDownloaded : l10n.papersNeedsInternet),
+                ),
             ],
           ),
           if (updated) _Fact(icon: Icons.update, text: l10n.papersUpdatedNote),

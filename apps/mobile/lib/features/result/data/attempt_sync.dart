@@ -9,6 +9,7 @@ import '../../../core/auth/token_store.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/db/exam_store.dart';
 import '../../../core/telemetry/event_log.dart';
+import '../../exam/domain/exam_paper.dart';
 import '../domain/attempt_result.dart';
 
 /// Now, for the queue's retry times (a fake in tests).
@@ -142,15 +143,21 @@ class AttemptSync {
 
   /// False when course-service refused the token (stop until the next sign-in).
   Future<bool> _send(QueuedAttempt row, StoredExam exam, String token) async {
+    final ranked = exam.mode == 'ranked';
     String text;
     try {
-      try {
-        text = await _api.submitAttempt(row.payload, token: token);
-      } on CourseApiConflict {
-        text = await _api.attempt(row.attemptId, token: token);
-        if (!sameAttempt(text, row.payload)) {
-          await _later(row, 'conflict', refused: true);
-          return true;
+      if (ranked) {
+        // F050: graded only by course-service; a 409 (another hand-in under this id) is a refusal, as below.
+        text = await _api.submitRanked(exam.noteCode, row.payload, token: token);
+      } else {
+        try {
+          text = await _api.submitAttempt(row.payload, token: token);
+        } on CourseApiConflict {
+          text = await _api.attempt(row.attemptId, token: token);
+          if (!sameAttempt(text, row.payload)) {
+            await _later(row, 'conflict', refused: true);
+            return true;
+          }
         }
       }
     } on CourseApiUnauthorized {
@@ -177,7 +184,18 @@ class AttemptSync {
       await _later(row, 'bad_response', refused: true);
       return true;
     }
-    if (!await _store.storeServerResult(row.attemptId, text)) return true; // wiped while it was being sent
+    String? paper;
+    if (ranked) {
+      // The release it was graded on: a correction imported meanwhile moves it to the new one (F052).
+      paper = releasedPaper(json, noteCode: exam.noteCode, release: '${json['release']}');
+      if (paper == null || json['mode'] != 'ranked' || json['on_time'] is! bool) {
+        await _later(row, 'bad_response', refused: true); // the same answer comes again: course-service stored it
+        return true;
+      }
+      text = jsonEncode({...json}..remove('bundle')); // the paper is stored with the exam, not with its result
+    }
+    final release = paper == null ? null : '${json['release']}';
+    if (!await _store.storeServerResult(row.attemptId, text, bundleJson: paper, release: release)) return true;
     if (json['grade_matches_client'] == false) {
       _log.event('grade_mismatch', {'attempt_id': row.attemptId, 'note_code': exam.noteCode, 'release': exam.release});
     }
@@ -239,6 +257,21 @@ void checkServerResult(Object? json) {
     return;
   }
   AttemptResult.fromJson(json);
+}
+
+/// The paper a ranked mock's result releases (F050): its `bundle`, as text, when it is [noteCode] at [release] with
+/// its answers and the exam screens can read it; otherwise null.
+String? releasedPaper(Map<Object?, Object?> result, {required String noteCode, required String release}) {
+  final bundle = result['bundle'];
+  if (bundle is! Map) return null;
+  final text = jsonEncode(bundle);
+  try {
+    final paper = ExamPaper.parse(text);
+    if (paper.answersWithheld || paper.noteCode != noteCode || paper.release != release) return null;
+  } on ExamPaperError {
+    return null;
+  }
+  return text;
 }
 
 /// Whether course-service's stored attempt [resultText] (GET /attempts/{id}, with its answers) is the one in
