@@ -22,6 +22,13 @@ export type AdminReportList = components["schemas"]["AdminReportList"];
 export type AdminReportDetail = components["schemas"]["AdminReportDetail"];
 export type ReportedField = components["schemas"]["ReportedField"];
 export type ReportStatus = "open" | "done" | "all";
+export type StudentPage = components["schemas"]["StudentPage"];
+export type StudentItem = components["schemas"]["StudentItem"];
+export type StudentDetail = components["schemas"]["StudentDetail"];
+export type StudentAttempt = components["schemas"]["StudentAttempt"];
+export type StudentCourseProgress = components["schemas"]["StudentCourseProgress"];
+export type DeletionRecord = components["schemas"]["DeletionRecord"];
+export type DeletionPage = components["schemas"]["DeletionPage"];
 
 export const API_PREFIX = "/api/v1";
 
@@ -126,4 +133,25 @@ export const api = {
     }),
   reportDone: (token: string, id: string) =>
     request<undefined>(`/admin/reports/${encodeURIComponent(id)}/done`, { method: "POST", token }),
+  students: (q: string, page: number, perPage: number) => (token: string, signal?: AbortSignal) =>
+    request<StudentPage>(
+      `/admin/students?${new URLSearchParams({ ...(q ? { q } : {}), page: String(page), per_page: String(perPage) }).toString()}`,
+      { token, ...(signal ? { signal } : {}) },
+    ),
+  student: (uid: string) => (token: string, signal?: AbortSignal) =>
+    request<StudentDetail>(`/admin/students/${encodeURIComponent(uid)}`, {
+      token,
+      ...(signal ? { signal } : {}),
+    }),
+  deleteStudentData: (token: string, uid: string, confirm: string) =>
+    request<DeletionRecord>(`/admin/students/${encodeURIComponent(uid)}/deletion`, {
+      method: "POST",
+      token,
+      body: { confirm },
+    }),
+  deletions: (page: number, perPage: number) => (token: string, signal?: AbortSignal) =>
+    request<DeletionPage>(`/admin/deletions?page=${page}&per_page=${perPage}`, {
+      token,
+      ...(signal ? { signal } : {}),
+    }),
 };

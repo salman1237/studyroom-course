@@ -73,14 +73,14 @@ The policy promises: check the account with Campus365, delete within 30 days, re
 so the request is matched by its Campus365 username, and Campus365 confirms the email belongs to that account.
 1. Reply that it is received. Ask Campus365 (their support or admin) to confirm that the sender's email is the email
    of the Campus365 account with the username given. No confirmation: delete nothing, say why.
-2. On the VPS, find the learner and count what will go (read-only), in the compose project's Postgres container:
-   `docker exec -i <postgres container> psql -U course -d course -c "SELECT uid, username FROM learner WHERE username = '<username>';"`
-   Exactly one row, or stop and ask Campus365 for the uid.
-3. Delete in one transaction, exactly what `DELETE /api/v1/me` deletes (attempts first: they don't cascade; answers,
-   corrections, ranked attempts and reports go with them or with the learner row):
+2. In the admin console (admissionaid.salmandev.io → Students), search the username. Open the student: exactly the
+   right account (Campus365 confirmed it in step 1), or stop and ask Campus365 for the uid (paste it in the search).
+3. "Delete course data…", type the username exactly, "Delete permanently". It deletes in one transaction exactly
+   what `DELETE /api/v1/me` deletes (attempts with their answers and corrections, ranked mocks, reports and the
+   learner row) and records it under "Deletions done": who, when, the counts and the uid's hash only (F085).
+   The console unavailable: the same delete by hand on the VPS, in the compose project's Postgres container:
    `BEGIN; SELECT uid FROM learner WHERE uid = '<uid>' FOR UPDATE; DELETE FROM attempt WHERE uid = '<uid>'; DELETE FROM learner WHERE uid = '<uid>'; COMMIT;`
-   (the lock, like the service's, makes an attempt arriving meanwhile wait instead of failing the delete).
-   Check: `SELECT count(*) FROM attempt WHERE uid = '<uid>';` gives 0.
-4. Reply that it is done. Keep a note of the date and the uid's hash only (no email, no username) for the record.
+   (no record is written then: note the date and the uid's hash yourself).
+4. Reply that it is done. The console keeps the record (date, counts, the uid's hash; no email, no username).
 Never paste the email, username or uid into chat, git or a commit. An agent does not do this runbook; staff do.
 

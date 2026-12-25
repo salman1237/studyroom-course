@@ -20,10 +20,16 @@ from app.modules.admin.schemas import (
     AdminCourseDetail,
     AdminCourseList,
     AdminOverview,
+    DeleteStudentData,
+    DeletionPage,
+    DeletionRecord,
     ImportRunDetail,
     ImportRunPage,
     RankedList,
+    StudentDetail,
+    StudentPage,
 )
+from app.modules.admin.students import StudentsServiceDep
 from app.modules.universities.admin import sign_in
 from app.modules.universities.admin_api import end_session
 from app.modules.universities.schemas import AdminSession, AdminSignIn
@@ -35,6 +41,7 @@ _ERRORS: dict[int | str, dict[str, object]] = {
     503: {"model": ErrorEnvelope},
 }
 _ERRORS_404: dict[int | str, dict[str, object]] = {**_ERRORS, 404: {"model": ErrorEnvelope}}
+_ERRORS_DELETE: dict[int | str, dict[str, object]] = {**_ERRORS_404, 422: {"model": ErrorEnvelope}}
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
@@ -115,3 +122,48 @@ async def import_run(run_id: uuid.UUID, _admin: AdminDep, service: ContentServic
 async def ranked(_admin: AdminDep, service: ContentServiceDep) -> RankedList:
     """The ranked-only list as course-service loaded it at start-up (content/ranked/ranked_sets.json, D-060)."""
     return await service.ranked()
+
+
+# --- F085: students. course-service knows a student by Campus365 uid and username only (Rule B2). --------------------
+
+
+@router.get("/students", response_model=StudentPage, responses=_ERRORS)
+async def students(
+    _admin: AdminDep,
+    service: StudentsServiceDep,
+    q: Annotated[str | None, Query(max_length=100, description="Part of a username, or a whole uid")] = None,
+    page: Annotated[int, Query(ge=1)] = 1,
+    per_page: Annotated[int, Query(ge=1, le=100)] = 20,
+) -> StudentPage:
+    """Students, most recently seen first, with their attempts per mode and their courses. Console admins and guide
+    editors are left out (as in the overview's count)."""
+    return await service.students(q, page, per_page)
+
+
+@router.get("/students/{uid}", response_model=StudentDetail, responses=_ERRORS_404)
+async def student(uid: str, _admin: AdminDep, service: StudentsServiceDep) -> StudentDetail:
+    """One student: each course with the progress their app shows, their latest attempts (re-graded ones marked),
+    and how many question reports and ranked mocks they have. 404 `student_not_found`."""
+    return await service.student(uid)
+
+
+@router.post("/students/{uid}/deletion", response_model=DeletionRecord, status_code=201, responses=_ERRORS_DELETE)
+async def delete_student_data(
+    uid: str, body: DeleteStudentData, admin: AdminDep, service: StudentsServiceDep
+) -> DeletionRecord:
+    """Delete this student's course data on a deletion request: the same as the app's DELETE /api/v1/me (attempts
+    with their answers and corrections, question reports, ranked mocks and the learner row), in one go. `confirm`
+    must be the username as stored (the uid if none). Recorded with who and when; the student is kept only as a uid
+    hash. Can't be undone. 404 `student_not_found`, 422 `confirmation_mismatch`: nothing is deleted."""
+    return await service.delete_data(uid, body.confirm, admin)
+
+
+@router.get("/deletions", response_model=DeletionPage, responses=_ERRORS)
+async def deletions(
+    _admin: AdminDep,
+    service: StudentsServiceDep,
+    page: Annotated[int, Query(ge=1)] = 1,
+    per_page: Annotated[int, Query(ge=1, le=100)] = 20,
+) -> DeletionPage:
+    """Every deletion of a student's course data done from the console, newest first: who, when and how much."""
+    return await service.deletions(page, per_page)

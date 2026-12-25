@@ -1,6 +1,8 @@
+import uuid
 from datetime import datetime
 
-from sqlalchemy import Text, func
+from sqlalchemy import CheckConstraint, Index, Integer, Text, func, text
+from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base
@@ -15,3 +17,28 @@ class Learner(Base):
     username: Mapped[str | None] = mapped_column(Text)
     first_seen_at: Mapped[datetime] = mapped_column(server_default=func.now())
     last_seen_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class LearnerDeletion(Base):
+    """A console admin deleted a student's course data (F085): who did it, when, and how much went.
+
+    The student is kept only as `uid_hash` (sha256 of the uid, 16 hex: the same as the logs), never the uid or
+    username, so the record answers "was this account's data deleted?" without keeping who the student was. The admin
+    is staff: their uid and username are the audit trail (like `guide_change.by_uid`, D-057)."""
+
+    __tablename__ = "learner_deletion"
+    __table_args__ = (
+        CheckConstraint("attempts >= 0 AND reports >= 0 AND ranked >= 0", name="counts_non_negative"),
+        Index("ix_learner_deletion_at", text("at DESC")),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), primary_key=True, server_default=text("gen_random_uuid()")
+    )
+    uid_hash: Mapped[str] = mapped_column(Text, index=True)
+    by_uid: Mapped[str] = mapped_column(Text)
+    by_username: Mapped[str | None] = mapped_column(Text)
+    at: Mapped[datetime] = mapped_column(server_default=func.now())
+    attempts: Mapped[int] = mapped_column(Integer)
+    reports: Mapped[int] = mapped_column(Integer)
+    ranked: Mapped[int] = mapped_column(Integer)

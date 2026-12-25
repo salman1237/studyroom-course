@@ -5,13 +5,28 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **P1 full app** (P0 and D complete; P1 gate opened by the human on 2026-12-24).
-- Features (2026-12-25): P0 7/7, D 37/37, P1 23/33 passing (F050-F054, F059-F063, F065, F073-F084); F081-F087 (admin console) added 2026-12-25. The human answered the open questions (D-058);
+- Features (2026-12-25): P0 7/7, D 37/37, P1 24/33 passing (F050-F054, F059-F063, F065, F073-F085); F081-F087 (admin console) added 2026-12-25. The human answered the open questions (D-058);
   F078-F080 added; F055, F056, F057, F058, F064 deferred (blocked as "deferred", not built).
 - Release APK: GitHub "latest" is rebuilt on every push to main (Admission Aid with the Campus365 icon since 92f3802).
 - Known gaps: `verify.sh e2e` can't run here (the emulator crashes; the phone's tunnel can't carry `adb forward`);
   the phone doesn't reach course-service (port 8100 not in the tunnel). See "Known issues".
 
 ## Doing
+- **F085 console students: passing 2026-12-25.** `GET /api/v1/admin/students` (search by part of a username, any
+  case, or a whole uid; staff left out as in the overview), `GET .../students/{uid}` (each course with exactly the
+  progress the student's app shows, from the same `ProgressService`; the latest 20 attempts with re-marked ones
+  flagged; reports and ranked mocks), `POST .../students/{uid}/deletion` and `GET /api/v1/admin/deletions`
+  (`app/modules/admin/students.py`, queries in `students_repo.py`; console admins only). The deletion reuses the
+  F060 statements under the learner row's lock, so it removes what DELETE /api/v1/me removes; `confirm` must be
+  the username exactly (the uid when there is none); each one is recorded in `learner_deletion` (migration 0010)
+  with the admin and the counts, the student kept only as a uid hash; the log has hashes and counts only. Console
+  `apps/admin/src/pages/Students.tsx` + `pages/students/StudentView.tsx`: search (in the address), list, the
+  student beside it, "Delete course data…" opening an inline confirm (typed username, no browser dialog), and
+  "Deletions done". Checked by eye in headless Chrome at desktop and phone width with sample data. Review PASS;
+  its should-fixes done: a real precondition (answers exist) in the deletion test, database-down tests on the read
+  routes, counts in the right number, the list's mocks count graded ranked mocks too. The email-deletion runbook
+  (`docs/release/play_console_checklist.md` §7) now uses the console, and the privacy policy (EN and BN) says a
+  record of a deletion (date, counts, uid hash) is kept. BN to review: that new policy line.
 - **F084 console question reports: passing 2026-12-25.** Live (Dokploy deploy of 825eeb8): `/api/v1/admin/reports/{id}`
   gives 401 without a token, and the served console has the Reports page. `GET /api/v1/admin/reports/{id}`
   (`app/modules/reports`, staff = guide admins with console admins, as the F061 routes): the report, the question
@@ -556,6 +571,8 @@ Earlier (phase D, done):
 - Q-04 (study-room leaderboard timeframes and shape) before F043.
 
 ## Noticed (out of scope for the active feature)
+- 2026-12-25 (F085 review): `mypy --strict` over the tests fails in `tests/importer/test_import_cli.py:635`
+  (attr-defined `app.importer.run.fetch_exam_page`); `verify.sh` runs mypy on `app` only, so it isn't caught.
 - 2026-12-25 (F082 review): `app/importer/run.py`: a `CancelledError`/`KeyboardInterrupt` during the re-grade, after
   `store_set` set the outcome to `imported`, rolls the set back but leaves `outcome` imported and `error` None (it
   counts in `sets_ok`); an error from `withdraw_sets` that isn't a `DBAPIError` leaves the run's row unfinished (the

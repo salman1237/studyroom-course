@@ -45,6 +45,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/deletions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Deletions
+         * @description Every deletion of a student's course data done from the console, newest first: who, when and how much.
+         */
+        get: operations["deletions_api_v1_admin_deletions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/guide/changes": {
         parameters: {
             query?: never;
@@ -319,6 +339,71 @@ export interface paths {
          * @description Sign out of Campus365 (the console also forgets the token). 401 `auth_required` without a token.
          */
         delete: operations["delete_session_api_v1_admin_session_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/students": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Students
+         * @description Students, most recently seen first, with their attempts per mode and their courses. Console admins and guide
+         *     editors are left out (as in the overview's count).
+         */
+        get: operations["students_api_v1_admin_students_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/students/{uid}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Student
+         * @description One student: each course with the progress their app shows, their latest attempts (re-graded ones marked),
+         *     and how many question reports and ranked mocks they have. 404 `student_not_found`.
+         */
+        get: operations["student_api_v1_admin_students__uid__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/students/{uid}/deletion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Delete Student Data
+         * @description Delete this student's course data on a deletion request: the same as the app's DELETE /api/v1/me (attempts
+         *     with their answers and corrections, question reports, ranked mocks and the learner row), in one go. `confirm`
+         *     must be the username as stored (the uid if none). Recorded with who and when; the student is kept only as a uid
+         *     hash. Can't be undone. 404 `student_not_found`, 422 `confirmation_mismatch`: nothing is deleted.
+         */
+        post: operations["delete_student_data_api_v1_admin_students__uid__deletion_post"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1064,6 +1149,19 @@ export interface components {
             /** Question Id */
             question_id: string;
         };
+        /** AttemptCounts */
+        AttemptCounts: {
+            /** Blank */
+            blank: number;
+            /** Bonus */
+            bonus: number;
+            /** Held */
+            held: number;
+            /** Right */
+            right: number;
+            /** Wrong */
+            wrong: number;
+        };
         /** AttemptDay */
         AttemptDay: {
             /**
@@ -1249,6 +1347,17 @@ export interface components {
              */
             timezone: string;
         };
+        /** AttemptsByMode */
+        AttemptsByMode: {
+            /** Drill */
+            drill: number;
+            /** Mock */
+            mock: number;
+            /** Practice */
+            practice: number;
+            /** Ranked */
+            ranked: number;
+        };
         /**
          * ClientResult
          * @description What the app's own grading showed (Dart engine); compared, never trusted.
@@ -1407,6 +1516,68 @@ export interface components {
             unit_code: string;
             /** University Code */
             university_code: string;
+        };
+        /** DeleteStudentData */
+        DeleteStudentData: {
+            /**
+             * Confirm
+             * @description The student's username exactly as stored (their uid if they have no username): the console asks the admin to type it
+             */
+            confirm: string;
+        };
+        /** DeletionPage */
+        DeletionPage: {
+            /**
+             * Items
+             * @description Newest first
+             */
+            items: components["schemas"]["DeletionRecord"][];
+            /** Page */
+            page: number;
+            /** Per Page */
+            per_page: number;
+            /** Total */
+            total: number;
+        };
+        /** DeletionRecord */
+        DeletionRecord: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /**
+             * Attempts
+             * @description Attempts deleted (their answers and corrections with them)
+             */
+            attempts: number;
+            /**
+             * By Uid
+             * @description The admin who deleted it
+             */
+            by_uid: string;
+            /** By Username */
+            by_username: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Ranked
+             * @description Ranked-mock records deleted
+             */
+            ranked: number;
+            /**
+             * Reports
+             * @description Question reports deleted
+             */
+            reports: number;
+            /**
+             * Uid Hash
+             * @description sha256 of the student's uid, 16 hex: the student is not kept, only this
+             */
+            uid_hash: string;
         };
         /** Departments */
         Departments: {
@@ -2242,6 +2413,54 @@ export interface components {
              */
             url: string;
         };
+        /** StudentAttempt */
+        StudentAttempt: {
+            /**
+             * Attempt Id
+             * Format: uuid
+             */
+            attempt_id: string;
+            /**
+             * Corrected
+             * @description Re-graded onto a newer release at least once (F052)
+             */
+            corrected: boolean;
+            counts: components["schemas"]["AttemptCounts"];
+            /** Course Id */
+            course_id: string;
+            /**
+             * Mark
+             * @description Mocks and ranked mocks only, decimal string
+             */
+            mark: string | null;
+            /**
+             * Mode
+             * @description mock, practice, drill or ranked
+             */
+            mode: string;
+            /** Note Code */
+            note_code: string;
+            /**
+             * Percent
+             * @description Mocks and ranked mocks only, decimal string
+             */
+            percent: string | null;
+            /**
+             * Release
+             * @description The release it is graded on now (after any re-grade)
+             */
+            release: string;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /**
+             * Submitted At
+             * Format: date-time
+             */
+            submitted_at: string;
+        };
         /** StudentCounts */
         StudentCounts: {
             /**
@@ -2253,6 +2472,102 @@ export interface components {
              * Total
              * @description Learners course-service has seen; console admins and guide editors not counted
              */
+            total: number;
+        };
+        /** StudentCourseProgress */
+        StudentCourseProgress: {
+            course: components["schemas"]["StudentCourseRef"];
+            /** @description As the student's app shows it; null for a course no longer offered */
+            progress: components["schemas"]["Progress"] | null;
+        };
+        /** StudentCourseRef */
+        StudentCourseRef: {
+            /** Id */
+            id: string;
+            /** @description Null when the course is no longer stored */
+            title: components["schemas"]["AdminLabel"] | null;
+        };
+        /** StudentDetail */
+        StudentDetail: {
+            attempts: components["schemas"]["AttemptsByMode"];
+            /** Courses */
+            courses: components["schemas"]["StudentCourseProgress"][];
+            /**
+             * First Seen At
+             * Format: date-time
+             */
+            first_seen_at: string;
+            /**
+             * Last Seen At
+             * Format: date-time
+             */
+            last_seen_at: string;
+            /**
+             * Ranked
+             * @description Ranked mocks started (F050)
+             */
+            ranked: number;
+            /**
+             * Recent Attempts
+             * @description The latest 20, newest handed in first
+             */
+            recent_attempts: components["schemas"]["StudentAttempt"][];
+            reports: components["schemas"]["StudentReports"];
+            /**
+             * Staff
+             * @description A console admin or guide editor (left out of the list and the overview's count)
+             */
+            staff: boolean;
+            /** Uid */
+            uid: string;
+            /** Username */
+            username: string | null;
+        };
+        /** StudentItem */
+        StudentItem: {
+            attempts: components["schemas"]["AttemptsByMode"];
+            /**
+             * Courses
+             * @description Courses the student has attempts in, by id
+             */
+            courses: components["schemas"]["StudentCourseRef"][];
+            /**
+             * First Seen At
+             * Format: date-time
+             */
+            first_seen_at: string;
+            /**
+             * Last Seen At
+             * Format: date-time
+             */
+            last_seen_at: string;
+            /**
+             * Uid
+             * @description Campus365 user id: course-service knows no email, name or phone
+             */
+            uid: string;
+            /** Username */
+            username: string | null;
+        };
+        /** StudentPage */
+        StudentPage: {
+            /**
+             * Items
+             * @description Most recently seen first; console admins and guide editors left out
+             */
+            items: components["schemas"]["StudentItem"][];
+            /** Page */
+            page: number;
+            /** Per Page */
+            per_page: number;
+            /** Total */
+            total: number;
+        };
+        /** StudentReports */
+        StudentReports: {
+            /** Open */
+            open: number;
+            /** Total */
             total: number;
         };
         /** SubjectOut */
@@ -2519,6 +2834,65 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    deletions_api_v1_admin_deletions_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                per_page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletionPage"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3440,6 +3814,205 @@ export interface operations {
             };
             /** @description Forbidden */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    students_api_v1_admin_students_get: {
+        parameters: {
+            query?: {
+                /** @description Part of a username, or a whole uid */
+                q?: string | null;
+                page?: number;
+                per_page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentPage"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    student_api_v1_admin_students__uid__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                uid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentDetail"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    delete_student_data_api_v1_admin_students__uid__deletion_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                uid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeleteStudentData"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletionRecord"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

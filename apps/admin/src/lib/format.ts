@@ -23,6 +23,11 @@ export function formatNumber(value: number): string {
   return number.format(value);
 }
 
+/** "1 attempt", "3 attempts": the count and the word in the right number. */
+export function counted(value: number, one: string, many = `${one}s`): string {
+  return `${number.format(value)} ${value === 1 ? one : many}`;
+}
+
 /** A calendar date "2026-12-25" (already a Dhaka day) as "25 Dec". */
 export function formatDay(isoDate: string): string {
   return dayMonth.format(new Date(`${isoDate}T00:00:00Z`));

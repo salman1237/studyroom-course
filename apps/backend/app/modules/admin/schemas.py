@@ -5,6 +5,8 @@ from datetime import date, datetime
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.modules.progress.schemas import Progress
+
 
 class _Out(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -198,3 +200,107 @@ class RankedList(_Out):
     source: str = Field(description="The file the list lives in; a change is reviewed in git (D-060)")
     grace_hours: int = Field(description="How long after a ranked mock's end an upload still counts as on time")
     items: list[RankedPaper] = Field(description="The listed papers, by note code")
+
+
+# --- F085: students ---------------------------------------------------------------------------------------------
+
+
+class AttemptsByMode(_Out):
+    mock: int
+    practice: int
+    drill: int
+    ranked: int
+
+
+class StudentCourseRef(_Out):
+    id: str
+    title: AdminLabel | None = Field(description="Null when the course is no longer stored")
+
+
+class StudentItem(_Out):
+    uid: str = Field(description="Campus365 user id: course-service knows no email, name or phone")
+    username: str | None
+    first_seen_at: datetime
+    last_seen_at: datetime
+    attempts: AttemptsByMode
+    courses: list[StudentCourseRef] = Field(description="Courses the student has attempts in, by id")
+
+
+class StudentPage(_Out):
+    items: list[StudentItem] = Field(description="Most recently seen first; console admins and guide editors left out")
+    page: int
+    per_page: int
+    total: int
+
+
+class AttemptCounts(_Out):
+    right: int
+    wrong: int
+    blank: int
+    bonus: int
+    held: int
+
+
+class StudentAttempt(_Out):
+    attempt_id: uuid.UUID
+    note_code: str
+    release: str = Field(description="The release it is graded on now (after any re-grade)")
+    course_id: str
+    mode: str = Field(description="mock, practice, drill or ranked")
+    started_at: datetime
+    submitted_at: datetime
+    mark: str | None = Field(description="Mocks and ranked mocks only, decimal string")
+    percent: str | None = Field(description="Mocks and ranked mocks only, decimal string")
+    counts: AttemptCounts
+    corrected: bool = Field(description="Re-graded onto a newer release at least once (F052)")
+
+
+class StudentCourseProgress(_Out):
+    course: StudentCourseRef
+    progress: Progress | None = Field(description="As the student's app shows it; null for a course no longer offered")
+
+
+class StudentReports(_Out):
+    open: int
+    total: int
+
+
+class StudentDetail(_Out):
+    uid: str
+    username: str | None
+    first_seen_at: datetime
+    last_seen_at: datetime
+    staff: bool = Field(description="A console admin or guide editor (left out of the list and the overview's count)")
+    attempts: AttemptsByMode
+    courses: list[StudentCourseProgress]
+    recent_attempts: list[StudentAttempt] = Field(description="The latest 20, newest handed in first")
+    reports: StudentReports
+    ranked: int = Field(description="Ranked mocks started (F050)")
+
+
+class DeleteStudentData(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    confirm: str = Field(
+        min_length=1,
+        max_length=1000,
+        description="The student's username exactly as stored (their uid if they have no username): the console "
+        "asks the admin to type it",
+    )
+
+
+class DeletionRecord(_Out):
+    id: uuid.UUID
+    uid_hash: str = Field(description="sha256 of the student's uid, 16 hex: the student is not kept, only this")
+    by_uid: str = Field(description="The admin who deleted it")
+    by_username: str | None
+    at: datetime
+    attempts: int = Field(description="Attempts deleted (their answers and corrections with them)")
+    reports: int = Field(description="Question reports deleted")
+    ranked: int = Field(description="Ranked-mock records deleted")
+
+
+class DeletionPage(_Out):
+    items: list[DeletionRecord] = Field(description="Newest first")
+    page: int
+    per_page: int
+    total: int

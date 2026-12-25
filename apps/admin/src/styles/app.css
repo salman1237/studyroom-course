@@ -1456,3 +1456,149 @@ h2 {
   color: var(--bad);
   font-size: 13px;
 }
+
+/* --- Students (F085) ------------------------------------------------------------------------------------------ */
+
+.student-search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.student-search input,
+.light-field input {
+  flex: 1 1 280px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+}
+
+.student-search input:focus-visible,
+.light-field input:focus-visible {
+  outline: 2px solid var(--indigo);
+  outline-offset: 1px;
+  border-color: transparent;
+}
+
+.light-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.students-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 1100px) {
+  .students-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.data-table tr.on td {
+  background: var(--indigo-soft);
+}
+
+.mini-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.mini-tiles div {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--ground);
+  border: 1px solid var(--line);
+}
+
+.mini-tiles dt {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.mini-tiles dd {
+  margin: 4px 0 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.uid-light {
+  display: block;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--ground);
+  border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  user-select: all;
+  font-size: 13px;
+}
+
+.danger-card {
+  border-color: #fecaca;
+  background: linear-gradient(180deg, #fff, #fff7f7);
+}
+
+.danger-card h3 {
+  color: #991b1b;
+}
+
+.btn-danger {
+  min-height: 44px;
+  color: #fff;
+  background: var(--bad);
+  box-shadow: 0 10px 24px -14px rgba(220, 38, 38, 0.9);
+}
+
+.btn-danger:disabled {
+  opacity: 0.5;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.btn-danger-light {
+  min-height: 44px;
+  color: #b91c1c;
+  background: var(--card);
+  border: 1px solid #fecaca;
+}
+
+.btn-danger-light:hover {
+  border-color: var(--bad);
+}
+
+.ok-line {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+}
+
+.block {
+  display: block;
+}
+
+.table-scroll .data-table.student-table {
+  min-width: 480px;
+}
+
+.nowrap {
+  white-space: nowrap;
+}

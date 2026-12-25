@@ -859,6 +859,40 @@
         "title": "AnswerOut",
         "type": "object"
       },
+      "AttemptCounts": {
+        "additionalProperties": false,
+        "properties": {
+          "blank": {
+            "title": "Blank",
+            "type": "integer"
+          },
+          "bonus": {
+            "title": "Bonus",
+            "type": "integer"
+          },
+          "held": {
+            "title": "Held",
+            "type": "integer"
+          },
+          "right": {
+            "title": "Right",
+            "type": "integer"
+          },
+          "wrong": {
+            "title": "Wrong",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "right",
+          "wrong",
+          "blank",
+          "bonus",
+          "held"
+        ],
+        "title": "AttemptCounts",
+        "type": "object"
+      },
       "AttemptDay": {
         "additionalProperties": false,
         "properties": {
@@ -1274,6 +1308,35 @@
         "title": "AttemptsByDay",
         "type": "object"
       },
+      "AttemptsByMode": {
+        "additionalProperties": false,
+        "properties": {
+          "drill": {
+            "title": "Drill",
+            "type": "integer"
+          },
+          "mock": {
+            "title": "Mock",
+            "type": "integer"
+          },
+          "practice": {
+            "title": "Practice",
+            "type": "integer"
+          },
+          "ranked": {
+            "title": "Ranked",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "mock",
+          "practice",
+          "drill",
+          "ranked"
+        ],
+        "title": "AttemptsByMode",
+        "type": "object"
+      },
       "ClientResult": {
         "additionalProperties": false,
         "description": "What the app's own grading showed (Dart engine); compared, never trusted.",
@@ -1623,6 +1686,119 @@
           "set_count"
         ],
         "title": "CourseSummary",
+        "type": "object"
+      },
+      "DeleteStudentData": {
+        "additionalProperties": false,
+        "properties": {
+          "confirm": {
+            "description": "The student's username exactly as stored (their uid if they have no username): the console asks the admin to type it",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Confirm",
+            "type": "string"
+          }
+        },
+        "required": [
+          "confirm"
+        ],
+        "title": "DeleteStudentData",
+        "type": "object"
+      },
+      "DeletionPage": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "description": "Newest first",
+            "items": {
+              "$ref": "#/components/schemas/DeletionRecord"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "per_page": {
+            "title": "Per Page",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "per_page",
+          "total"
+        ],
+        "title": "DeletionPage",
+        "type": "object"
+      },
+      "DeletionRecord": {
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "attempts": {
+            "description": "Attempts deleted (their answers and corrections with them)",
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "by_uid": {
+            "description": "The admin who deleted it",
+            "title": "By Uid",
+            "type": "string"
+          },
+          "by_username": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "By Username"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "ranked": {
+            "description": "Ranked-mock records deleted",
+            "title": "Ranked",
+            "type": "integer"
+          },
+          "reports": {
+            "description": "Question reports deleted",
+            "title": "Reports",
+            "type": "integer"
+          },
+          "uid_hash": {
+            "description": "sha256 of the student's uid, 16 hex: the student is not kept, only this",
+            "title": "Uid Hash",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "uid_hash",
+          "by_uid",
+          "by_username",
+          "at",
+          "attempts",
+          "reports",
+          "ranked"
+        ],
+        "title": "DeletionRecord",
         "type": "object"
       },
       "Departments": {
@@ -3526,6 +3702,91 @@
         "title": "Source",
         "type": "object"
       },
+      "StudentAttempt": {
+        "additionalProperties": false,
+        "properties": {
+          "attempt_id": {
+            "format": "uuid",
+            "title": "Attempt Id",
+            "type": "string"
+          },
+          "corrected": {
+            "description": "Re-graded onto a newer release at least once (F052)",
+            "title": "Corrected",
+            "type": "boolean"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/AttemptCounts"
+          },
+          "course_id": {
+            "title": "Course Id",
+            "type": "string"
+          },
+          "mark": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mocks and ranked mocks only, decimal string",
+            "title": "Mark"
+          },
+          "mode": {
+            "description": "mock, practice, drill or ranked",
+            "title": "Mode",
+            "type": "string"
+          },
+          "note_code": {
+            "title": "Note Code",
+            "type": "string"
+          },
+          "percent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mocks and ranked mocks only, decimal string",
+            "title": "Percent"
+          },
+          "release": {
+            "description": "The release it is graded on now (after any re-grade)",
+            "title": "Release",
+            "type": "string"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "submitted_at": {
+            "format": "date-time",
+            "title": "Submitted At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "attempt_id",
+          "note_code",
+          "release",
+          "course_id",
+          "mode",
+          "started_at",
+          "submitted_at",
+          "mark",
+          "percent",
+          "counts",
+          "corrected"
+        ],
+        "title": "StudentAttempt",
+        "type": "object"
+      },
       "StudentCounts": {
         "additionalProperties": false,
         "properties": {
@@ -3545,6 +3806,236 @@
           "active_7d"
         ],
         "title": "StudentCounts",
+        "type": "object"
+      },
+      "StudentCourseProgress": {
+        "additionalProperties": false,
+        "properties": {
+          "course": {
+            "$ref": "#/components/schemas/StudentCourseRef"
+          },
+          "progress": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Progress"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "As the student's app shows it; null for a course no longer offered"
+          }
+        },
+        "required": [
+          "course",
+          "progress"
+        ],
+        "title": "StudentCourseProgress",
+        "type": "object"
+      },
+      "StudentCourseRef": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AdminLabel"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when the course is no longer stored"
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ],
+        "title": "StudentCourseRef",
+        "type": "object"
+      },
+      "StudentDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "attempts": {
+            "$ref": "#/components/schemas/AttemptsByMode"
+          },
+          "courses": {
+            "items": {
+              "$ref": "#/components/schemas/StudentCourseProgress"
+            },
+            "title": "Courses",
+            "type": "array"
+          },
+          "first_seen_at": {
+            "format": "date-time",
+            "title": "First Seen At",
+            "type": "string"
+          },
+          "last_seen_at": {
+            "format": "date-time",
+            "title": "Last Seen At",
+            "type": "string"
+          },
+          "ranked": {
+            "description": "Ranked mocks started (F050)",
+            "title": "Ranked",
+            "type": "integer"
+          },
+          "recent_attempts": {
+            "description": "The latest 20, newest handed in first",
+            "items": {
+              "$ref": "#/components/schemas/StudentAttempt"
+            },
+            "title": "Recent Attempts",
+            "type": "array"
+          },
+          "reports": {
+            "$ref": "#/components/schemas/StudentReports"
+          },
+          "staff": {
+            "description": "A console admin or guide editor (left out of the list and the overview's count)",
+            "title": "Staff",
+            "type": "boolean"
+          },
+          "uid": {
+            "title": "Uid",
+            "type": "string"
+          },
+          "username": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Username"
+          }
+        },
+        "required": [
+          "uid",
+          "username",
+          "first_seen_at",
+          "last_seen_at",
+          "staff",
+          "attempts",
+          "courses",
+          "recent_attempts",
+          "reports",
+          "ranked"
+        ],
+        "title": "StudentDetail",
+        "type": "object"
+      },
+      "StudentItem": {
+        "additionalProperties": false,
+        "properties": {
+          "attempts": {
+            "$ref": "#/components/schemas/AttemptsByMode"
+          },
+          "courses": {
+            "description": "Courses the student has attempts in, by id",
+            "items": {
+              "$ref": "#/components/schemas/StudentCourseRef"
+            },
+            "title": "Courses",
+            "type": "array"
+          },
+          "first_seen_at": {
+            "format": "date-time",
+            "title": "First Seen At",
+            "type": "string"
+          },
+          "last_seen_at": {
+            "format": "date-time",
+            "title": "Last Seen At",
+            "type": "string"
+          },
+          "uid": {
+            "description": "Campus365 user id: course-service knows no email, name or phone",
+            "title": "Uid",
+            "type": "string"
+          },
+          "username": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Username"
+          }
+        },
+        "required": [
+          "uid",
+          "username",
+          "first_seen_at",
+          "last_seen_at",
+          "attempts",
+          "courses"
+        ],
+        "title": "StudentItem",
+        "type": "object"
+      },
+      "StudentPage": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "description": "Most recently seen first; console admins and guide editors left out",
+            "items": {
+              "$ref": "#/components/schemas/StudentItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "per_page": {
+            "title": "Per Page",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "per_page",
+          "total"
+        ],
+        "title": "StudentPage",
+        "type": "object"
+      },
+      "StudentReports": {
+        "additionalProperties": false,
+        "properties": {
+          "open": {
+            "title": "Open",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "open",
+          "total"
+        ],
+        "title": "StudentReports",
         "type": "object"
       },
       "SubjectOut": {
@@ -4271,6 +4762,98 @@
           }
         ],
         "summary": "Course",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/deletions": {
+      "get": {
+        "description": "Every deletion of a student's course data done from the console, newest first: who, when and how much.",
+        "operationId": "deletions_api_v1_admin_deletions_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "per_page",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Per Page",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletionPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Deletions",
         "tags": [
           "admin"
         ]
@@ -5479,6 +6062,303 @@
           }
         },
         "summary": "Create Session",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/students": {
+      "get": {
+        "description": "Students, most recently seen first, with their attempts per mode and their courses. Console admins and guide\neditors are left out (as in the overview's count).",
+        "operationId": "students_api_v1_admin_students_get",
+        "parameters": [
+          {
+            "description": "Part of a username, or a whole uid",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Part of a username, or a whole uid",
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "per_page",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Per Page",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Students",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/students/{uid}": {
+      "get": {
+        "description": "One student: each course with the progress their app shows, their latest attempts (re-graded ones marked),\nand how many question reports and ranked mocks they have. 404 `student_not_found`.",
+        "operationId": "student_api_v1_admin_students__uid__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "uid",
+            "required": true,
+            "schema": {
+              "title": "Uid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Student",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/students/{uid}/deletion": {
+      "post": {
+        "description": "Delete this student's course data on a deletion request: the same as the app's DELETE /api/v1/me (attempts\nwith their answers and corrections, question reports, ranked mocks and the learner row), in one go. `confirm`\nmust be the username as stored (the uid if none). Recorded with who and when; the student is kept only as a uid\nhash. Can't be undone. 404 `student_not_found`, 422 `confirmation_mismatch`: nothing is deleted.",
+        "operationId": "delete_student_data_api_v1_admin_students__uid__deletion_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "uid",
+            "required": true,
+            "schema": {
+              "title": "Uid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteStudentData"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletionRecord"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Student Data",
         "tags": [
           "admin"
         ]

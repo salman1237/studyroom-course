@@ -54,6 +54,8 @@ results and reviews from the phone (downloaded papers stay; they are public cont
   your username or answers). Our service does not log IP addresses; the hosting's web proxy may log them. Logs
   are kept for `{{LOG_DAYS}}` days.
 - While our server checks a sign-in, it keeps your user id and username in memory for up to one minute.
+- When we delete your data on an email request, we keep a record that it was done: the date, how many attempts,
+  reports and ranked mocks were deleted, and a shortened hash of your user id (never your username or email).
 - Crash reports: kept by Sentry for `{{SENTRY_DAYS}}` days.
 
 <a id="delete-your-data"></a>
@@ -117,6 +119,8 @@ If this policy changes, we update this page and its date. Questions: `{{CONTACT_
   ইউজারনেম বা উত্তর নয়)। আমাদের সেবা আইপি ঠিকানা লগ করে না; হোস্টিংয়ের ওয়েব প্রক্সি করতে পারে। লগ `{{LOG_DAYS}}` দিন
   রাখা হয়।
 - সাইন-ইন যাচাইয়ের সময় আমাদের সার্ভার আপনার ইউজার আইডি ও ইউজারনেম সর্বোচ্চ এক মিনিট মেমরিতে রাখে।
+- ইমেইলে অনুরোধ পেয়ে আপনার তথ্য মুছলে আমরা মোছার একটি রেকর্ড রাখি: তারিখ, কতগুলো পরীক্ষা, রিপোর্ট ও র‍্যাঙ্কড মক মোছা
+  হলো, আর আপনার ইউজার আইডির একটি সংক্ষিপ্ত হ্যাশ (কখনো ইউজারনেম বা ইমেইল নয়)।
 - ক্র্যাশ রিপোর্ট: Sentry `{{SENTRY_DAYS}}` দিন রাখে।
 
 ### আপনার তথ্য মুছে ফেলুন
