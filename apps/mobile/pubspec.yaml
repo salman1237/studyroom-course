@@ -78,6 +78,8 @@ flutter:
     - assets/grading/
     - assets/catalog/
     - assets/demo/
+    # The Campus365 logo, from the official brand kit (02-Vector-SVG-Outlined/Campus365_Icon_Color.svg), F073.
+    - assets/brand/campus365_icon.svg
     # Font licences, shipped with the fonts and registered for the licence page (D-045; Settings links to it in F071).
     - assets/fonts/OFL-PlusJakartaSans.txt
     - assets/fonts/OFL-HindSiliguri.txt

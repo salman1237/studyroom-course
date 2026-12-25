@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="512" height="512">
+  <defs>
+    <linearGradient id="lcArc" x1="92" y1="24" x2="92" y2="178" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00D2FF"/>
+      <stop offset="36%" stop-color="#0066FF"/>
+      <stop offset="72%" stop-color="#7C3AED"/>
+      <stop offset="100%" stop-color="#EC4899"/>
+    </linearGradient>
+    <linearGradient id="lcCoral" x1="120" y1="36" x2="168" y2="82" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF6B35"/>
+      <stop offset="100%" stop-color="#FF2E63"/>
+    </linearGradient>
+    <linearGradient id="lcGold" x1="88" y1="70" x2="138" y2="130" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFD60A"/>
+      <stop offset="100%" stop-color="#FF9500"/>
+    </linearGradient>
+    <linearGradient id="lcMint" x1="120" y1="120" x2="168" y2="166" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00E5A0"/>
+      <stop offset="100%" stop-color="#00B4D8"/>
+    </linearGradient>
+</defs>
+  <g id="Icon_Living_Constellation" transform="translate(13.33, 4.00) scale(0.9600)">
+      <path id="Constellation_C_Arc" d="M 63.83 176.74 A 84.00 84.00 0 0 1 63.83 23.26 A 20.00 20.00 0 0 1 80.10 59.80 A 44.00 44.00 0 0 0 80.10 140.20 A 20.00 20.00 0 0 1 63.83 176.74 Z" fill="url(#lcArc)"/>
+      <circle id="Orb_Connect_Coral" cx="145.56" cy="57.18" r="21" fill="url(#lcCoral)"/>
+      <circle id="Orb_Prove_Mint" cx="145.56" cy="142.82" r="21" fill="url(#lcMint)"/>
+      <path id="AI_NorthStar_Spark" d="M 112.00 69.00 Q 120.50 91.50 143.00 100.00 Q 120.50 108.50 112.00 131.00 Q 103.50 108.50 81.00 100.00 Q 103.50 91.50 112.00 69.00 Z" fill="url(#lcGold)"/>
+  </g>
+</svg>

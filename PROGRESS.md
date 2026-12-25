@@ -25,7 +25,7 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 ## Next steps
 P1 (gate open 2026-12-24). Passing: F051-F054, F059, F060, F063. Blocked on open questions: F050 (Q-23), F055 (Q-02),
 F056 (Q-08), F057 (Q-09), F058 (Q-03), F061 (Q-07), F062 (Q-31), F064 (Q-05).
-Next (human request 2026-12-25, Admission Aid): F074 guide backend (passing) → F075 data (**blocked on Q-37**, built on branch `f075-guide-data`) → F073 name and logo (**blocked on the phone check**, branch `f073-brand`) → F076 app section (**passing**; logo kit
+Next (human request 2026-12-25, Admission Aid): F074 guide backend (passing) → F075 data (**blocked on Q-37**, built on branch `f075-guide-data`) → F073 name and logo (**passing**) → F076 app section (**passing**; logo kit
 downloaded to the scratchpad; launcher icon drafted as vector drawables) → F077 admin panel. Defaults: Q-32 to Q-36.
 Mobile features: check on the phone. For the human: Q-31 (OPEN), Q-26 to Q-29 and Q-32 to Q-36 (ASSUMED, to confirm).
 Earlier (phase D, done):
@@ -473,11 +473,6 @@ Earlier (phase D, done):
 2. Phase D continues after the importer chain: `feature.py next` picks the order.
 
 ## Blocked
-- F073 (Admission Aid name and Campus365 logo) on the **phone check** (2026-12-25): code and tests passed review (3rd
-  round); the new launcher icon is in the APKs and looked right on the emulator, but the human's phone tunnel dropped
-  before it could be installed and looked at there (Testing_Standards §9). Work on branch `f073-brand`. When the
-  tunnel is back: install, look at the launcher icon, then merge, verify, push (the GitHub release APK only gets the
-  new icon and name from a pushed commit on main).
 - F075 (guide data) on **Q-37** (2026-12-25): the official admission sites for CU, JU, KU, CoU, SUST, BUET, KUET, CUET,
   the GST and agricultural clusters, the medical test and IUT can't be read automatically. Built and reviewed on branch
   `f075-guide-data` (170 files; DU, RU, JnU, RUET, BUP units from official pages); not on main until the human answers.
@@ -496,14 +491,14 @@ Earlier (phase D, done):
 - Q-04 (study-room leaderboard timeframes and shape) before F043.
 
 ## Noticed (out of scope for the active feature)
+- iOS app icons are still Flutter's default (F073 did Android first): make the AppIcon set from the brand kit's
+  1024 px app tile when iOS work starts.
 - Guide data gaps (F075, 2026-12-25): admission facts for CU, JU, KU, CoU, SUST, BUET, KUET, CUET, the GST and
   agricultural clusters, the medical (MBBS) test and IUT (Q-37: sites behind bot checks, browser-only or not answering;
   IUT also needs an ownership the schema lacks); seats for every unit; department lists; transport routes and costs;
   living costs; hall capacities; private universities' locations (no coordinates collected). Shariatpur Agricultural
   University has no source yet.
-- F059 (reviewer, 2026-12-25): the reminder's small icon is `@mipmap/ic_launcher`. Fine with today's transparent
-  Flutter logo, but a full-bleed or adaptive launcher icon (store, Q-10) turns it into a white blob in the status bar:
-  add a monochrome `drawable/ic_stat_reminder` then. Also: a tap on the switch in the few ms before the saved time
+- F059 (reviewer, 2026-12-25): a tap on the switch in the few ms before the saved time
   has loaded would show Off over a saved reminder (harmless: turning on again schedules the same).
 - F063 (reviewer, 2026-12-24): readiness (`stored_activity.dart` `_scoredIn`) counts every right answer of an older
   release when the current release's bundle isn't on the phone, including questions held in the newer release.
@@ -659,6 +654,7 @@ Earlier (phase D, done):
   থাকা-খাওয়া", "লিংক ও হেল্পলাইন"), travel modes ("লঞ্চ", "মেট্রোরেল", "স্থানীয় যানবাহন"), "সূত্র: … · যাচাই …",
   "এখনো সংগ্রহ করা হয়নি।", the offline and failure lines, "ম্যাপে খুলুন", "{n}টি সূত্র: সব দেখুন", "এই ফোনে ম্যাপ অ্যাপ খোলা গেল না। ঠিকানাটি কপি করা
   হয়েছে।".
+- F073: `brandEyebrow` "Campus365 · বিশ্ববিদ্যালয় ভর্তি প্রস্তুতি"; `settingsDisclaimer` now starts "Admission Aid তৈরি করেছে Campus365।".
 - University guide (F075): exam times ("সকাল ১১টা থেকে দুপুর ১২টা ৩০ মিনিট" …), helpline labels ("ভর্তি হেল্পলাইন",
   "ভর্তি ই-মেইল"), DU and MBSTU halls notes, RU/JnU eligibility and unit names ("ইউনিট A"), RUET group names and exam
   notes, BUP faculty names (my translations) and exam notes, address qualifiers ("(অস্থায়ী ক্যাম্পাস)"). DU unit names
@@ -784,6 +780,38 @@ Earlier (phase D, done):
   tel: → the dialer (dial only), mailto: → Gmail compose. Not seen on the phone: the routine, list and university
   page with real data (needs `-L 8100:localhost:8100` in the tunnel); they were checked in rendered images and tests.
   Phone restored (font 1.0, app language = phone, stay-awake off, captures deleted).
+### 2026-12-25 — F073 (Admission Aid name and Campus365 logo) passing
+- Name "Admission Aid" in both languages (Q-34, D-055): Android label, iOS display name, title, sign in, launch, About;
+  the line with it: "Campus365 · University admission prep" / "Campus365 · বিশ্ববিদ্যালয় ভর্তি প্রস্তুতি".
+- Logo from the official kit: adaptive launcher icon (vector foreground inside the safe zone, Cosmic tile background,
+  monochrome layer), PNG fallback in 5 densities from the kit's app tile, the badge on launch and sign in (kit SVG).
+- Tests: 12 in test/features/brand (manifest, adaptive layers, brand paths and colours, safe zone, PNG sizes, iOS name,
+  asset, sign in and launch in EN and BN, badge semantics); older auth and settings tests updated; mutations caught.
+  `verify.sh check` OK.
+- Phone (debug build): label "Admission Aid" in the APK (aapt2), adaptive icon with three layers; sign in shows the logo,
+  the name and the line; Bangla at text scale 2.0 wraps without overflow. Phone restored (font 1.0, app language =
+  phone). The launcher icon seen on the emulator's app drawer (not the human's home screen).
+- Reviewer FAIL: the launcher logo was too large for the kit's clearspace (scale 0.345, 73% of the visible circle),
+  and the PNG test only checked sizes (Flutter's default icons passed). Fixed: scale 0.27; the PNGs are now the kit's
+  rounded app tile rendered from its SVG; the tests read the safe zone and clearspace from each drawable and check
+  pixels in every PNG (transparent corner, Cosmic ground, the arc's blue). Should-fix: background colours and all ten
+  logo colours asserted, iOS bundle name, the badge's invisible border removed, launch at text scale 2.0 in EN and
+  BN, the window title. 16 tests; 8 mutations caught (old scale, shifted monochrome, moved node, red background, a
+  wrong colour, old bundle name, Flutter's default PNG, the full-bleed store icon). (Earlier "mutations caught" above
+  meant 2: the badge swapped for an icon and the launch line removed.)
+- Re-review FAIL: the reminder's small icon was the launcher mipmap (a blob with the new icon; F059's Noticed had
+  predicted it), and the launcher icon was never looked at on the phone (the human reported the old icon: the phone
+  had an earlier build, and the GitHub release APK is built only from pushed commits). Fixed: `ic_stat_reminder`
+  (one colour, 24dp, kept in release by `raw/keep.xml`); the tests now compare every shape, gradient line and stop
+  with the kit SVG, the background's line, and the small icon. 19 tests; 8 more mutations caught. Release APK
+  rebuilt: label Admission Aid, adaptive icon, `drawable/ic_stat_reminder` kept (aapt2).
+- Third review PASS on code and tests (one more test: the small icon is centred). The new launcher icon has been seen
+  only in the APKs (aapt2) and on the local emulator's app drawer, **not yet on the human's phone**: the tunnel dropped
+  during the install. F073 blocked on the phone check; the work is on branch `f073-brand` until then.
+- Phone check done (2026-12-25, TMRV07P5G): the f073 build installed, the phone's app drawer showed "Admission Aid" with
+  the new adaptive icon (Cosmic tile, the C arc, orbs and spark). Branch merged into main after F076 (DECISIONS and
+  PROGRESS conflicts only, both sides kept); all 1074 mobile tests pass; the merged build installed on the phone:
+  sign in shows the logo, "Admission Aid" and the line, no Flutter errors. Phone returned to its home screen.
 ### 2026-12-25 — F075 (guide data) built, reviewer FAIL, blocked on Q-37 (work on branch `f075-guide-data`)
 - Reviewer FAIL: 3 private Bangla names matched no source (now every private university shows its English name until
   a Bangla one is sourced); most of the main tests had no admission facts. Added from official pages and circulars:

@@ -326,10 +326,7 @@ void main() {
         await open(tester, locale: Locale(language));
         await tapText(tester, label);
         expect(find.byType(LicensePage), findsOneWidget);
-        expect(
-          find.text(language == 'bn' ? 'স্টাডিরুম ভর্তি কোর্স' : 'StudyRoom Admission Course'),
-          findsWidgets,
-        ); // the app's name
+        expect(find.text('Admission Aid'), findsWidgets); // the app's name, in Latin letters in both languages (Q-34)
       });
     }
 

@@ -1,11 +1,12 @@
 import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/tokens.dart';
 import '../l10n/l10n.dart';
 
 /// The brand's gradient header, as on the Campus365 web's sign-in (D-045): the hero gradient running up under the
-/// status bar (whose icons turn white), rounded at the bottom, with the course badge, "Campus365 · Study Room", the
+/// status bar (whose icons turn white), rounded at the bottom, with the Campus365 logo, what the app is, the
 /// title and a line under it. Every gradient stop keeps white text at 4.5:1 (NFR-A3).
 class BrandHeader extends StatelessWidget {
   const BrandHeader({required this.title, this.subtitle, super.key});
@@ -53,9 +54,12 @@ class BrandHeader extends StatelessWidget {
   }
 }
 
-/// The course's mark: an open book in a frosted rounded square. Decoration only (the title says what it is).
+/// The Campus365 logo from the official brand kit (F073) on a white rounded tile, so its colours stay true on the
+/// gradient. Decoration only (the title says what it is).
 class BrandBadge extends StatelessWidget {
   const BrandBadge({this.size = 64, super.key});
+
+  static const logoAsset = 'assets/brand/campus365_icon.svg';
 
   final double size;
 
@@ -64,12 +68,9 @@ class BrandBadge extends StatelessWidget {
     child: Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.18),
-        borderRadius: BorderRadius.circular(size * 0.3),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
-      ),
-      child: Icon(Icons.auto_stories_rounded, color: Colors.white, size: size * 0.5),
+      padding: EdgeInsets.all(size * 0.14),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(size * 0.3)),
+      child: SvgPicture.asset(logoAsset),
     ),
   );
 }

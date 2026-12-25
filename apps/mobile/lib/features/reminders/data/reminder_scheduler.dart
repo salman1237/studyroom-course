@@ -49,8 +49,8 @@ class PluginReminderScheduler implements ReminderScheduler {
     }
     await _plugin.initialize(
       settings: const InitializationSettings(
-        // the launcher icon; tapping the notification opens the app where it was
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        // the logo in one colour (res/drawable/ic_stat_reminder.xml); tapping the notification opens the app
+        android: AndroidInitializationSettings('ic_stat_reminder'),
         // asked for in Settings when the student turns the reminder on, never at launch
         iOS: DarwinInitializationSettings(
           requestAlertPermission: false,
