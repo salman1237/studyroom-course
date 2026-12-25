@@ -17,6 +17,10 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   deletion requests are taken. Can be prepared without them: Gradle release signing from a key file outside git
   (debug signing stays for the CI "latest" APK), store listing texts EN+BN, privacy policy and data-deletion pages,
   Play Console checklist. The human paused the questions on 2026-12-25 and asked for a status report.
+  Uncommitted, untested: `apps/mobile/android/app/build.gradle.kts` signs release builds with an upload key from
+  `android/key.properties` (gitignored) or the CI env vars ANDROID_KEYSTORE_PATH / _PASSWORD / ANDROID_KEY_ALIAS /
+  ANDROID_KEY_PASSWORD, else debug signing as before. Built without a key on 2026-12-25: release APK signed with the
+  debug key as before (CN=Android Debug) and installed on the phone. Not yet built with a key.
 
 P1 (gate open 2026-12-24). Passing: F050-F054, F059-F063, F065, F073-F080. The human answered the open
 questions on 2026-12-25 (D-058). Next: F066/F067 releases (manual: they need the human's Play Console and
@@ -755,6 +759,15 @@ Earlier (phase D, done):
   `~/.local/bin` (not on PATH) and the docker group is not active (`permission denied` on the socket).
 
 ## Log
+- 2026-12-25 (outside the feature list, at the human's request): course-service deployed with Dokploy on the human's
+  VPS, https://api-studyroom.salmandev.io (D-066, infra/README.md). Dokploy project `admission-aid`, compose service
+  `course-service-api` (repo `main`, `infra/deploy/docker-compose.yml`, auto-deploy on pushes touching
+  `apps/backend/`, `content/`, `infra/deploy/`). The database password is only in Dokploy's environment. The release
+  APK workflow now defaults `COURSE_API_BASE` to that URL. Checked locally first: migrations, readiness, guide (170
+  universities) and `import --all` (56 of 126 sets; the other 70 fail the importer's own checks, unchanged).
+  Phone: a release build with that `COURSE_API_BASE` installed over the app; the phone reaches the server directly
+  (no tunnel needed for course-service any more), and the signed-in student's "Choose your target" lists DU/JU and
+  DU's units with their paper counts from the server. Target left unchosen; nothing on the phone changed.
 ### 2026-12-25 — F065 (load test) passing, approved by the human
 - Approved by salman (manual verification). `apps/backend/tools/load_test.py` (D-065): 50
   concurrent learners, no think time, 20 mocks each over the 11 papers of DU-B-bn, 30 s reads + 30 s uploads, log
