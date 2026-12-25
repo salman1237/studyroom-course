@@ -52,6 +52,14 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- Crash reports (F062, D-061): the native Sentry SDK only forwards the app's own (scrubbed) reports; its own
+             crash, ANR and app-hang collectors stay off, so nothing it gathers by itself is sent. -->
+        <meta-data android:name="io.sentry.ndk.enable" android:value="false" />
+        <meta-data android:name="io.sentry.ndk.app-hang.enable" android:value="false" />
+        <meta-data android:name="io.sentry.anr.enable" android:value="false" />
+        <meta-data android:name="io.sentry.anr.report-historical" android:value="false" />
+        <meta-data android:name="io.sentry.send-default-pii" android:value="false" />
+        <meta-data android:name="io.sentry.feedback.use-shake-gesture" android:value="false" />
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and

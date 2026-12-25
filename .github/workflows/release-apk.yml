@@ -52,11 +52,14 @@ jobs:
           DEMO_MODE: ${{ vars.DEMO_MODE || 'true' }}
           C365_API_BASE: ${{ vars.C365_API_BASE || 'https://betapi.campus365.app' }}
           COURSE_API_BASE: ${{ vars.COURSE_API_BASE || 'http://localhost:8100' }}
+          # F062: crash reports go to this Sentry project; unset: none are sent and the app never asks
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
         run: |
           flutter build apk --release \
             --dart-define=DEMO_MODE="$DEMO_MODE" \
             --dart-define=C365_API_BASE="$C365_API_BASE" \
-            --dart-define=COURSE_API_BASE="$COURSE_API_BASE"
+            --dart-define=COURSE_API_BASE="$COURSE_API_BASE" \
+            --dart-define=SENTRY_DSN="$SENTRY_DSN"
           short="${GITHUB_SHA::7}"
           echo "APK_NAME=studyroom-course-${short}.apk" >> "$GITHUB_ENV"
           echo "SHORT_SHA=${short}" >> "$GITHUB_ENV"

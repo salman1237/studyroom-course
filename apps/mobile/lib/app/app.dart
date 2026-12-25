@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/analytics/crash_reporting.dart';
 import '../core/auth/session.dart';
 import '../features/reminders/presentation/reminder_settings.dart';
 import '../features/result/data/attempt_sync.dart';
@@ -28,6 +29,8 @@ class _AppState extends ConsumerState<App> {
     // Queued attempts go out when the student is signed in (launch or sign-in) and each time the app comes back
     // (FR-5.4, NFR-R3); a submit sends its own, and a failed send retries on its own timer.
     _lifecycle = AppLifecycleListener(onResume: _sync);
+    // crash reports start at launch when the student said yes before (F062)
+    ref.read(crashConsentProvider);
   }
 
   @override

@@ -1,0 +1,146 @@
+// F062 (FR-18, Q-31): "send crash reports?" on Course home from the first launch until answered, and Settings →
+// Crash reports; EN and BN, text scale 2.0 on a 360×690 phone. Sentry is faked ([FakeCrashReporter]).
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:studyroom_course/core/analytics/crash_reporting.dart';
+import 'package:studyroom_course/core/db/app_database.dart';
+
+import '../../helpers/app_harness.dart';
+import '../../helpers/crash_fakes.dart';
+
+void main() {
+  late AppDatabase db;
+  late FakeCrashReporter reporter;
+
+  setUp(() {
+    db = memoryDatabase();
+    reporter = FakeCrashReporter();
+  });
+
+  Future<void> app(WidgetTester tester, {Locale locale = const Locale('en'), double textScale = 1}) => pumpApp(
+    tester,
+    locale: locale,
+    textScale: textScale,
+    database: db,
+    overrides: [crashReporterProvider.overrideWithValue(reporter)],
+  );
+
+  Finder down() => find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).last;
+
+  Future<void> show(WidgetTester tester, Finder target) async {
+    await tester.scrollUntilVisible(target, 150, scrollable: down());
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> openSettings(WidgetTester tester, {bool bn = false}) async {
+    await tester.tap(find.byTooltip(bn ? 'সেটিংস' : 'Settings'));
+    await tester.pumpAndSettle();
+  }
+
+  group('Course home asks', () {
+    testWidgets('on the first launch, and nothing is sent until the student says yes', (tester) async {
+      await app(tester);
+      expect(find.text('Help us fix crashes?'), findsOneWidget);
+      expect(find.textContaining('Never your name, email, phone number or answers'), findsOneWidget);
+      expect(reporter.starts, 0);
+      await show(tester, find.text('Send reports'));
+      await tester.tap(find.text('Send reports'));
+      await tester.pumpAndSettle();
+      expect(reporter.running, isTrue);
+      expect(await db.preference(Preference.crashReports), 'on');
+      expect(find.text('Help us fix crashes?'), findsNothing, reason: 'answered: not asked again');
+    });
+
+    testWidgets('"No thanks" is kept and never sends', (tester) async {
+      await app(tester);
+      await show(tester, find.text('No thanks'));
+      await tester.tap(find.text('No thanks'));
+      await tester.pumpAndSettle();
+      expect(find.text('Help us fix crashes?'), findsNothing);
+      expect(reporter.starts, 0);
+      expect(await db.preference(Preference.crashReports), 'off');
+    });
+
+    testWidgets('not asked again once answered, and a yes starts reporting at launch', (tester) async {
+      await db.setPreference(Preference.crashReports, 'on');
+      await app(tester);
+      expect(find.text('Help us fix crashes?'), findsNothing);
+      expect(reporter.starts, 1);
+    });
+
+    testWidgets('never asked in a build that can\'t send reports (no DSN)', (tester) async {
+      reporter = FakeCrashReporter(configured: false);
+      await app(tester);
+      expect(find.text('Help us fix crashes?'), findsNothing);
+      await openSettings(tester);
+      expect(find.text('Crash reports'), findsNothing);
+    });
+
+    testWidgets('in Bangla', (tester) async {
+      await app(tester, locale: const Locale('bn'));
+      expect(find.text('অ্যাপের ক্র্যাশ ঠিক করতে সাহায্য করবেন?'), findsOneWidget);
+      await show(tester, find.text('রিপোর্ট পাঠান'));
+      expect(find.text('না, ধন্যবাদ'), findsOneWidget);
+    });
+
+    for (final locale in const [Locale('en'), Locale('bn')]) {
+      testWidgets('text scale 2.0 on a 360×690 phone (${locale.languageCode}): fits, both answers reachable', (
+        tester,
+      ) async {
+        tester.view.physicalSize = const Size(360, 690);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await app(tester, locale: locale, textScale: 2);
+        expect(tester.takeException(), isNull);
+        final bn = locale.languageCode == 'bn';
+        final no = find.text(bn ? 'না, ধন্যবাদ' : 'No thanks');
+        await show(tester, no);
+        expect(tester.takeException(), isNull);
+        expect(
+          tester.getSize(find.ancestor(of: no, matching: find.byType(OutlinedButton))).height,
+          greaterThanOrEqualTo(48),
+        );
+        final yes = find.text(bn ? 'রিপোর্ট পাঠান' : 'Send reports');
+        expect(
+          tester.getSize(find.ancestor(of: yes, matching: find.byType(FilledButton))).height,
+          greaterThanOrEqualTo(48),
+        );
+        await tester.tap(no);
+        await tester.pumpAndSettle();
+        expect(await db.preference(Preference.crashReports), 'off');
+      });
+    }
+  });
+
+  group('Settings → Crash reports', () {
+    testWidgets('shows the answer and changes it both ways', (tester) async {
+      await app(tester);
+      await openSettings(tester);
+      final row = find.text('Send crash reports');
+      await show(tester, row);
+      expect(find.text('Crash reports'), findsOneWidget);
+      final toggle = find.ancestor(of: row, matching: find.byType(SwitchListTile));
+      expect(tester.widget<SwitchListTile>(toggle).value, isFalse, reason: 'not asked yet: off');
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect(tester.widget<SwitchListTile>(toggle).value, isTrue);
+      expect(reporter.running, isTrue);
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
+      expect(reporter.running, isFalse);
+      expect(await db.preference(Preference.crashReports), 'off');
+    });
+
+    testWidgets('in Bangla at text scale 2.0', (tester) async {
+      tester.view.physicalSize = const Size(360, 690);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await app(tester, locale: const Locale('bn'), textScale: 2);
+      await openSettings(tester, bn: true);
+      await show(tester, find.text('ক্র্যাশ রিপোর্ট পাঠান'));
+      expect(tester.takeException(), isNull);
+      expect(find.text('ক্র্যাশ রিপোর্ট'), findsOneWidget);
+    });
+  });
+}

@@ -9,6 +9,8 @@ import '../../../app/app_info.dart';
 import '../../../app/locale.dart';
 import '../../../app/routes.dart';
 import '../../../app/theme/tokens.dart';
+import '../../../core/analytics/crash_consent_widgets.dart';
+import '../../../core/analytics/crash_reporting.dart';
 import '../../../core/l10n/digits.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/app_card.dart';
@@ -73,6 +75,8 @@ class SettingsScreen extends ConsumerWidget {
             ),
             _Group(title: l10n.settingsTarget, child: const _Target()),
             _Group(title: l10n.settingsReminder, child: const ReminderSettings()),
+            if (ref.watch(crashReporterProvider).configured)
+              _Group(title: l10n.settingsCrashReports, child: const CrashReportsSetting()),
             _Group(title: l10n.settingsStorage, child: const _Downloads()),
             _Group(
               title: l10n.settingsAccount,

@@ -1229,3 +1229,45 @@ the files, with every save recorded (F077, Q-32).**
     - Round 2 PASS. Left as it is: two identical first hand-ins at the same moment, each claiming a time after its
       receipt, are clamped to two receipts, so the second gets 409; the phone sends one at a time and its retry then
       matches the stored one (after the long wait).
+
+**D-061 (2026-12-25) Crash reports (F062, FR-18, NFR-S3, Q-31): Sentry, crash reports only, consent first.**
+- Package `sentry_flutter` 10.10.0. Your answer to Q-31 ("Sentry, crashes only") was taken as the dependency approval (Rule G6).
+- The DSN is the build define `SENTRY_DSN`; the release workflow reads the repository secret `SENTRY_DSN`. Without
+  one, nothing is sent and the student is never asked.
+- Consent: a card on Course home, "Help us fix crashes?" (Send reports / No thanks), shown from the first launch until
+  answered; Settings → Crash reports changes it. The answer is the drift preference `crashReports` (`on`/`off`), a
+  setting of this phone kept at sign-out. Sentry starts only after a yes (at that launch and every later one) and is
+  closed on a no. A card, not a pop-up over the first screen: it never blocks signing in or an exam (Q-42).
+- What is sent: every event is rebuilt by `core/analytics/crash_scrub.dart` from a short list: the error's type and
+  scrubbed message, stack frames (code locations only, no source lines or variables), how it was caught, release,
+  environment, OS name and version, app name, version and build, runtimes. Never: the user, breadcrumbs, tags, extra,
+  the request, the device's name or id, route names, culture or timezone. Messages lose emails, tokens and JWTs,
+  `Bearer`/`token=` values, URL queries, ids of 24+ characters with a digit, and numbers of 7+ digits (Latin or
+  Bangla), and are cut to 500 characters.
+- Off in the SDK: sendDefaultPii, breadcrumbs (max 0, beforeBreadcrumb drops all), sessions, performance traces
+  (beforeSendTransaction drops all), logs, metrics and feedback (their before-send hooks drop all), screenshots, view
+  hierarchy, threads, client reports, the packages list, scope sync to native.
+- The native Android SDK is started: on a phone it is what delivers the reports. The Dart SDK writes each report,
+  already scrubbed, and hands it to the native SDK, which only forwards it. Its own collectors are off: the Java
+  crash handler and ANR (options), and the NDK, app-hang and historical-ANR collectors plus send-default-pii
+  (AndroidManifest.xml meta-data). A crash inside Android code (a plugin) is therefore not reported. That trade is
+  deliberate (NFR-S3 "never").
+  - The SDK itself turns on native logs and metrics (`sentry_native_java_init.dart`). Nothing in the app calls them.
+    Adding a native logging integration (logcat, Timber) or the shake-to-feedback form (off in the manifest) needs a
+    review first, since those would skip the Dart scrubber.
+  - The first build had the native SDK off. The reviewer found this sent nothing on a phone: with no native SDK
+    running, the report was handed to it and dropped.
+- Start and stop run one after the other and end at the latest wish. A no while Sentry is starting closes it once
+  started; a yes taken back before it ran never starts it.
+- Scrubbed from messages: emails (also with a Bangla local part); JWTs; values after `Bearer`, `token`, `password`,
+  `secret`, `api_key`, `session`, `cookie`, `otp` and the like (with `:` or `=`); URL queries; ids of 24+ characters
+  with a digit; numbers of 7+ digits (spaces, dots or dashes between). Kept: short numbers with no key word before
+  them (a 6-digit code, a small id), since they can't be told apart from a line number.
+- Device check: `apps/mobile/tool/crash_probe.dart` runs the real reporter on Android and sends to
+  `scripts/crash_probe_listener.py` on the build machine. The emulator is used because the phone's tunnel can't reach
+  this computer. The check: nothing before a yes or after a no; reports arrive, scrubbed, as `event` items only.
+- Backend: no crash service. F062's feature entry says mobile+backend, but Q-31 asked what the app should use;
+  course-service's logs already carry no personal data (Rule B2).
+- Tests: `test/core/analytics`. The real SDK runs with a capturing transport and a planted user, tag, breadcrumb,
+  log, feedback, transaction and an email/token message: only the scrubbed `event` leaves. With the scrubber removed
+  the test fails. Reporter race tests use an injected init/close.

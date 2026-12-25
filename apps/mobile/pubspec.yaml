@@ -45,6 +45,7 @@ dependencies:
   html: ^0.15.8
   intl: ^0.20.3
   material_ui: ^1.1.0
+  sentry_flutter: ^10.10.0
   timezone: ^0.11.2
 dev_dependencies:
   flutter_test:

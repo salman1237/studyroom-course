@@ -2696,5 +2696,21 @@
   "reviewRankedWithheld": "The answers appear once the server has marked this ranked mock.",
   "@reviewRankedWithheld": {
     "description": "Review opened before a ranked mock is marked"
-  }
+  },
+  "crashConsentTitle": "Help us fix crashes?",
+  "@crashConsentTitle": {"description": "Course home card asking for crash-report consent (F062)"},
+  "crashConsentBody": "If the app crashes, it can send us a report of what went wrong, with the app and Android versions. Never your name, email, phone number or answers. You can change this in Settings.",
+  "@crashConsentBody": {"description": "What a crash report holds and never holds"},
+  "crashConsentYes": "Send reports",
+  "@crashConsentYes": {"description": "Consent card: yes"},
+  "crashConsentNo": "No thanks",
+  "@crashConsentNo": {"description": "Consent card: no"},
+  "crashConsentFailed": "Couldn't save this choice. Try again.",
+  "@crashConsentFailed": {"description": "Snack bar when the answer can't be saved"},
+  "settingsCrashReports": "Crash reports",
+  "@settingsCrashReports": {"description": "Settings group heading"},
+  "settingsCrashReportsSwitch": "Send crash reports",
+  "@settingsCrashReportsSwitch": {"description": "Settings switch"},
+  "settingsCrashReportsHelp": "What went wrong and the app and Android versions. Never your name, email, phone number or answers.",
+  "@settingsCrashReportsHelp": {"description": "Under the switch"}
 }

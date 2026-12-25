@@ -5,21 +5,20 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **P1 full app** (P0 and D complete; P1 gate opened by the human on 2026-12-24).
-- Features (2026-12-25): P0 7/7, D 37/37, P1 14/26 passing (F050-F054, F059, F060, F061, F063, F073-F077). The human answered the open questions (D-058): F062 ready;
+- Features (2026-12-25): P0 7/7, D 37/37, P1 15/26 passing (F050-F054, F059-F063, F073-F077). The human answered the open questions (D-058);
   F078-F080 added; F055, F056, F057, F058, F064 deferred (blocked as "deferred", not built).
 - Release APK: GitHub "latest" is rebuilt on every push to main (Admission Aid with the Campus365 icon since 92f3802).
 - Known gaps: `verify.sh e2e` can't run here (the emulator crashes; the phone's tunnel can't carry `adb forward`);
   the phone doesn't reach course-service (port 8100 not in the tunnel). See "Known issues".
 
 ## Doing
-- Nothing active. Next: F062 Sentry crash reports (needs the DSN from the human).
+- Nothing active. Next: F078 bonus-only questions (grading).
 
-P1 (gate open 2026-12-24). Passing: F050-F054, F059, F060, F061, F063, F073-F077. The human answered the open
-questions on 2026-12-25 (D-058). Next, in order: F062 Sentry crash reports (DSN from
-the human) → F078 bonus-only questions (grading) → F079 withdrawn sets hidden → F080 application id → F065 load test
+P1 (gate open 2026-12-24). Passing: F050-F054, F059-F063, F073-F077. The human answered the open
+questions on 2026-12-25 (D-058). Next, in order: F078 bonus-only questions (grading) → F079 withdrawn sets hidden → F080 application id → F065 load test
 and F066/F067 releases (manual). Deferred, not built: F055, F056, F057, F058, F064.
 Mobile features: check on the phone. For the human: the Sentry DSN (F062), Q-01a/Q-04 (redacted Campus365 responses),
-Q-26 to Q-29, Q-32 to Q-36, Q-38 to Q-41 (ASSUMED, to confirm; Q-41: a ranked hand-in is on time by the phone's word). Staff read question reports at /admin/guide
+Q-26 to Q-29, Q-32 to Q-36, Q-38 to Q-42 (ASSUMED, to confirm; Q-41: a ranked hand-in is on time by the phone's word). Staff read question reports at /admin/guide
 ("Question reports") with a guide admin account.
 Earlier (phase D, done):
 0. Redesign (D-045), approved by the human on 2026-12-24 on the design canvas
@@ -643,6 +642,8 @@ Earlier (phase D, done):
 
 
 ## BN to review (Bangla drafted by an agent)
+- Crash reports (F062): "অ্যাপের ক্র্যাশ ঠিক করতে সাহায্য করবেন?", the card's body, "রিপোর্ট পাঠান", "না, ধন্যবাদ",
+  "ক্র্যাশ রিপোর্ট", "ক্র্যাশ রিপোর্ট পাঠান" and its help line, "পছন্দটি সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।".
 - Ranked mocks (F050): the `papersRanked*`, `startRanked*`, `resultRanked*` and `reviewRankedWithheld` strings
   ("র‍্যাঙ্কড মক", "আপনি এই র‍্যাঙ্কড মক আগেই দিয়েছেন বা শুরু করেছেন (বাংলা বা ইংরেজিতে)।" …).
 - Universities tab (F076): the tab "বিশ্ববিদ্যালয়", "ভর্তির রুটিন", "সব বিশ্ববিদ্যালয়", kinds ("আবেদন শুরু", "আবেদনের শেষ
@@ -743,6 +744,25 @@ Earlier (phase D, done):
   `~/.local/bin` (not on PATH) and the docker group is not active (`permission denied` on the socket).
 
 ## Log
+### 2026-12-25 — F062 (crash reports) passing
+- Built (D-061): `sentry_flutter` 10.10.0, crash reports only, no analytics. A consent card on Course home from the
+  first launch until answered; Settings → Crash reports. Every report rebuilt by `core/analytics/crash_scrub.dart`
+  (no user, breadcrumbs, tags, device, request; emails, tokens, passwords, cookies, URL queries, long ids and phone
+  numbers scrubbed from messages). The native Android SDK forwards only; its own collectors are off in options and
+  AndroidManifest.xml. DSN = build define `SENTRY_DSN`; the release workflow reads the repository secret `SENTRY_DSN`.
+- Reviewer round 1 FAIL: with the native SDK off, a phone delivered nothing. Fixed, together with a start/stop race and
+  scrub gaps. Round 2 PASS; its small leftovers (quoted values, `sid`, the shake-feedback key, a D-061 note) done.
+- Delivery check on the local emulator (the phone's tunnel can't reach this machine): `tool/crash_probe.dart` sending
+  to `scripts/crash_probe_listener.py`. PASS: 3 scrubbed `event` envelopes after a yes, none before it or after a no,
+  none of the planted email, name, uid, tag, token, phone or breadcrumb.
+- Phone (release arm64, never-resolving placeholder DSN, command line only): card, yes, Settings switch both ways,
+  Bangla at text size 2.0 (first build). Reinstalled after the fix: on → native SDK started, relaunch with consent on,
+  off. No Flutter errors, crash buffer empty. The reinstalled build lacked only the shake-feedback manifest key, which
+  states the SDK default (off). Phone restored.
+- Tests: 42 in `test/core/analytics`, 1163+ mobile in all; `verify.sh check` OK.
+- For the human: a Sentry project with "Prevent storing of IP addresses" on, and its DSN as the secret `SENTRY_DSN`;
+  Q-42 (card rather than pop-up; Android-code crashes not reported).
+
 ### 2026-12-25 — F050 (ranked mocks) passing
 - Built (D-060): ranked-only list `content/ranked/ranked_sets.json` (empty by the human's choice; a paper and its
   language twin are one ranked mock; list a paper before its first import), `/api/v1/ranked/{nc}/start` and `/submit`,

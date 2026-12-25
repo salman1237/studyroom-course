@@ -44,6 +44,7 @@ a SKIP line when `flutter` isn't on PATH. The build VM must have Flutter, the An
 | HTML subset (bold, sub/sup, line breaks, tables) | our own renderer `core/widgets/rich_question.dart` on `html` (dart-lang's HTML5 parser) (D-032) |
 | SVG diagrams | `flutter_svg` |
 | Daily study reminder (local notification, F059) | `flutter_local_notifications` 23.2.0, `timezone` 0.11.2, `flutter_timezone` 5.1.1 (approved by the human 2026-12-25, Q-30). Android: compileSdk 37, library desugaring (`desugar_jdk_libs` 2.1.4), `RECEIVE_BOOT_COMPLETED` and the plugin's two receivers; no exact-alarm permission |
+| Crash reports (F062, Q-31) | `sentry_flutter` 10.10.0: crash reports only, off until the student says yes, every report rebuilt by `lib/core/analytics/crash_scrub.dart`; the native Android SDK only forwards them (its own collectors off in options and AndroidManifest.xml) (D-061) |
 | l10n | `flutter_localizations`, `intl`, ARB files with `flutter gen-l10n` |
 | Tests | `flutter_test`, `integration_test`, `mocktail` |
 
@@ -62,7 +63,9 @@ Names only; values live in `.env` (not committed). Defaults in `.env.example` ar
 | `LOG_LEVEL` | `INFO` | |
 | `GUIDE_ADMIN_UIDS` | `` | Campus365 user ids allowed to edit the university guide in `/admin/guide` (F077, Q-32), comma-separated; empty: nobody |
 
-Mobile build-time config uses `--dart-define`: `COURSE_API_BASE`, `C365_API_BASE`, `DEMO_MODE` (true/false).
+Mobile build-time config uses `--dart-define`: `COURSE_API_BASE`, `C365_API_BASE`, `DEMO_MODE` (true/false),
+`SENTRY_DSN` (F062: the Sentry project's DSN; empty, the default: no crash reports and the student is never asked;
+the release workflow reads it from the repository secret `SENTRY_DSN`).
 Never commit a `.env` or a `--dart-define` file with real values.
 
 ## 5. Checks

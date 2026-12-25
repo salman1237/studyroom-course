@@ -8,6 +8,7 @@ import '../../reminders/data/streak_data.dart';
 import '../../reminders/presentation/streak_card.dart';
 import '../../../app/routes.dart';
 import '../../../app/theme/tokens.dart';
+import '../../../core/analytics/crash_consent_widgets.dart';
 import '../../../core/api/course_api.dart';
 import '../../../core/auth/session.dart';
 import '../../../core/db/exam_store.dart';
@@ -122,6 +123,7 @@ class _Home extends ConsumerWidget {
         if (home.offline) ...[Notice(message: l10n.homeOffline), const SizedBox(height: AppSpacing.md)],
         const _HandInNotice(),
         _CorrectionNotices(home.course),
+        const CrashConsentCard(),
         Rise(child: _TargetHero(home)),
         const SizedBox(height: AppSpacing.lg),
         Rise(delay: Rise.stagger, child: _NextStepCard(home.next, clock)),

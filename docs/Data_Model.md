@@ -52,7 +52,7 @@ rolled-back transaction, fixture `db_session`) and `course_test_migrations` (emp
 | `study_minutes` | `date` (local), `minutes` | counted only while an exam/practice screen is in the foreground |
 
 Secure storage (not drift): `c365_access_token`, `c365_user_uid` (written at sign-in and at each launch check; F039 uses it to send only the signed-in student's attempts). Plain preferences: language, theme, chosen target, demo flag. Language (`language`: `en`/`bn`) and theme (`theme`:
-`light`/`dark`) are drift `preferences` rows (F044, D-042), absent = follow the phone, kept at sign-out (not private). The daily reminder's time (`reminderTime`: `HH:MM`, F059, D-052) too: absent = off, kept at sign-out (a setting of this phone; the notification names nobody).
+`light`/`dark`) are drift `preferences` rows (F044, D-042), absent = follow the phone, kept at sign-out (not private). The daily reminder's time (`reminderTime`: `HH:MM`, F059, D-052) too: absent = off, kept at sign-out (a setting of this phone; the notification names nobody). The answer to "send crash reports?" (`crashReports`: `on`/`off`, F062, D-061) too: absent = not asked yet and nothing sent, kept at sign-out.
 Sign-out wipes secure storage and every table except `bundles` and `catalog_cache` (Rule B6). The drift database is
 `lib/core/db/app_database.dart` (schema version 1 at F032, 2 at F031 with `preferences`, 3 at F037 with the exam tables and
 `PRAGMA foreign_keys = ON`, 4 with the boot clock columns, 5 at F039 with `owner_uid` and `sync_queue`, 6 at F052 with `correction_notices`, 7 at F050 with `exam_sessions.clock_offset_ms`; later features add their tables with a migration step,
