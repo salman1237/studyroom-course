@@ -25,7 +25,7 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 ## Next steps
 P1 (gate open 2026-12-24). Passing: F051-F054, F059, F060, F063. Blocked on open questions: F050 (Q-23), F055 (Q-02),
 F056 (Q-08), F057 (Q-09), F058 (Q-03), F061 (Q-07), F062 (Q-31), F064 (Q-05).
-Next (human request 2026-12-25, Admission Aid): F074 guide backend (passing) → F075 data (**blocked on Q-37**, built on branch `f075-guide-data`) → F073 name and logo (next) → F076 app section (logo kit
+Next (human request 2026-12-25, Admission Aid): F074 guide backend (passing) → F075 data (**blocked on Q-37**, built on branch `f075-guide-data`) → F073 name and logo (**blocked on the phone check**, branch `f073-brand`) → F076 app section (logo kit
 downloaded to the scratchpad; launcher icon drafted as vector drawables) → F077 admin panel. Defaults: Q-32 to Q-36.
 Mobile features: check on the phone. For the human: Q-31 (OPEN), Q-26 to Q-29 and Q-32 to Q-36 (ASSUMED, to confirm).
 Earlier (phase D, done):
@@ -473,6 +473,11 @@ Earlier (phase D, done):
 2. Phase D continues after the importer chain: `feature.py next` picks the order.
 
 ## Blocked
+- F073 (Admission Aid name and Campus365 logo) on the **phone check** (2026-12-25): code and tests passed review (3rd
+  round); the new launcher icon is in the APKs and looked right on the emulator, but the human's phone tunnel dropped
+  before it could be installed and looked at there (Testing_Standards §9). Work on branch `f073-brand`. When the
+  tunnel is back: install, look at the launcher icon, then merge, verify, push (the GitHub release APK only gets the
+  new icon and name from a pushed commit on main).
 - F075 (guide data) on **Q-37** (2026-12-25): the official admission sites for CU, JU, KU, CoU, SUST, BUET, KUET, CUET,
   the GST and agricultural clusters, the medical test and IUT can't be read automatically. Built and reviewed on branch
   `f075-guide-data` (170 files; DU, RU, JnU, RUET, BUP units from official pages); not on main until the human answers.

@@ -1261,7 +1261,9 @@
       "depends_on": [
         "F072"
       ],
-      "state": "not_started"
+      "state": "blocked",
+      "started_at": "2026-12-25T02:52:04",
+      "blocked_reason": "phone check pending: tunnel down (2026-12-25); work on branch f073-brand"
     },
     {
       "id": "F074",
