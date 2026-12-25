@@ -12,7 +12,8 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   the phone doesn't reach course-service (port 8100 not in the tunnel). See "Known issues".
 
 ## Doing
-- **F085 console students: passing 2026-12-25.** `GET /api/v1/admin/students` (search by part of a username, any
+- **F085 console students: passing 2026-12-25.** Live (Dokploy deploy of 404fd44, migration 0010 ran: course-service healthy): the four
+  routes give 401 without a token, and the served console has the Students page. `GET /api/v1/admin/students` (search by part of a username, any
   case, or a whole uid; staff left out as in the overview), `GET .../students/{uid}` (each course with exactly the
   progress the student's app shows, from the same `ProgressService`; the latest 20 attempts with re-marked ones
   flagged; reports and ranked mocks), `POST .../students/{uid}/deletion` and `GET /api/v1/admin/deletions`
