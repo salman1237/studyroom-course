@@ -1054,3 +1054,25 @@ nothing (F074, FR-21, Q-32 to Q-36).**
     stored, so `/guide`, the list and a page always agree; a schema change means a reload.
   - API: `GET /guide` (all of it, ETag/304, for the app's offline copy), `GET /universities` (filters, pages),
     `GET /universities/{id}`. Public: no token, so the demo and signed-out students can read it; no student data.
+
+**D-056 (2026-12-25) The Universities tab reads the public guide defensively, keeps it offline, and opens links
+through the app's own channel (F076, FR-21, Q-33, Q-35, Q-36).**
+  - A fifth tab, "Universities" / "বিশ্ববিদ্যালয়" (Q-33), with two views: the admission routine (every unit's
+    application opening, last day and exam date from today on, by date; an opening already passed is left out) and
+    every university with search (English or Bangla name, short name, code) and filters (public/private, type,
+    division). A university's page is a route inside the tab.
+  - `GET /api/v1/guide` is public: the app sends it without the bearer token, so it works signed out and in the
+    demo. The body is stored exactly as served in `catalog_cache` (`guide`, `guide:etag`) and revalidated with
+    `If-None-Match`; offline or a portal's page → the stored copy, with the date it was downloaded.
+  - Parsing follows "ignore what you don't know": an optional section that doesn't parse (a pin outside Bangladesh,
+    a window that ends before it opens, no source) is left out and the page says "Not yet collected"; a university
+    without a name, profile or source is skipped. `short_name` and `admission_test` may be absent (F075's schema).
+    Only http(s) links are opened.
+  - Links (website, Wikipedia, circular, sources, helplines, "Open in Maps") go through a small `studyroom/links`
+    method channel in MainActivity.kt and AppDelegate.swift instead of a package (Rule G6): `ACTION_VIEW` for web and
+    `geo:`, `ACTION_DIAL` for `tel:` (never a call by itself), `ACTION_SENDTO` for `mailto:`; iOS opens Apple Maps.
+    When nothing can open it, the screen says so and copies the link (for "Open in Maps": the address and the pin).
+  - Failures: "no internet" only when course-service can't be reached and nothing is stored; a 404 or a body that
+    isn't the guide says "can't load it right now" instead. The guide's `district` is English only, so the Bangla
+    page shows the division alone (a data limitation until the guide has a Bangla district).
+

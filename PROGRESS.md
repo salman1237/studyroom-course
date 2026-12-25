@@ -25,7 +25,7 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 ## Next steps
 P1 (gate open 2026-12-24). Passing: F051-F054, F059, F060, F063. Blocked on open questions: F050 (Q-23), F055 (Q-02),
 F056 (Q-08), F057 (Q-09), F058 (Q-03), F061 (Q-07), F062 (Q-31), F064 (Q-05).
-Next (human request 2026-12-25, Admission Aid): F074 guide backend (passing) → F075 data (**blocked on Q-37**, built on branch `f075-guide-data`) → F073 name and logo (**blocked on the phone check**, branch `f073-brand`) → F076 app section (logo kit
+Next (human request 2026-12-25, Admission Aid): F074 guide backend (passing) → F075 data (**blocked on Q-37**, built on branch `f075-guide-data`) → F073 name and logo (**blocked on the phone check**, branch `f073-brand`) → F076 app section (**passing**; logo kit
 downloaded to the scratchpad; launcher icon drafted as vector drawables) → F077 admin panel. Defaults: Q-32 to Q-36.
 Mobile features: check on the phone. For the human: Q-31 (OPEN), Q-26 to Q-29 and Q-32 to Q-36 (ASSUMED, to confirm).
 Earlier (phase D, done):
@@ -653,6 +653,12 @@ Earlier (phase D, done):
 
 
 ## BN to review (Bangla drafted by an agent)
+- Universities tab (F076): the tab "বিশ্ববিদ্যালয়", "ভর্তির রুটিন", "সব বিশ্ববিদ্যালয়", kinds ("আবেদন শুরু", "আবেদনের শেষ
+  দিন", "পরীক্ষা"), "{n} দিন পর", "আগামীকাল", ownership ("সরকারি"/"বেসরকারি"), types ("বিজ্ঞান ও প্রযুক্তি",
+  "বিশেষায়িত" …), admission tests ("জিএসটি গুচ্ছ পরীক্ষা", "কৃষি গুচ্ছ পরীক্ষা" …), sections ("কীভাবে যাবেন", "হল ও
+  থাকা-খাওয়া", "লিংক ও হেল্পলাইন"), travel modes ("লঞ্চ", "মেট্রোরেল", "স্থানীয় যানবাহন"), "সূত্র: … · যাচাই …",
+  "এখনো সংগ্রহ করা হয়নি।", the offline and failure lines, "ম্যাপে খুলুন", "{n}টি সূত্র: সব দেখুন", "এই ফোনে ম্যাপ অ্যাপ খোলা গেল না। ঠিকানাটি কপি করা
+  হয়েছে।".
 - University guide (F075): exam times ("সকাল ১১টা থেকে দুপুর ১২টা ৩০ মিনিট" …), helpline labels ("ভর্তি হেল্পলাইন",
   "ভর্তি ই-মেইল"), DU and MBSTU halls notes, RU/JnU eligibility and unit names ("ইউনিট A"), RUET group names and exam
   notes, BUP faculty names (my translations) and exam notes, address qualifiers ("(অস্থায়ী ক্যাম্পাস)"). DU unit names
@@ -741,6 +747,43 @@ Earlier (phase D, done):
   `~/.local/bin` (not on PATH) and the docker group is not active (`permission denied` on the socket).
 
 ## Log
+### 2026-12-25 — F076 (Universities section in the app) passing
+- A fifth tab "Universities" (Q-33): the admission routine (application openings, last days and exam dates from today
+  on, by date, grouped by month, with days to go) and every university with search (EN/BN name, short name, code) and
+  filters (public/private, type, division). A university's page: overview, units (session, seats, fee, window with
+  "open now"/"closed", exam date and note, eligibility, circular), location with "Open in Maps" (geo:, Q-35), how to get
+  there with approximate costs, halls and living, departments (8, then all), rankings, links and helplines; every
+  section with its sources and checked dates (more than two collapse), "Not yet collected" where nothing is sourced.
+- `GET /api/v1/guide` without the token (public), stored in `catalog_cache` (`guide`, `guide:etag`), revalidated with
+  If-None-Match; offline or a portal's page → the stored copy with its download date (D-056). Defensive parsing:
+  unknown fields ignored, a broken section left out, `short_name`/`admission_test` optional (F075's schema).
+- Links through an own `studyroom/links` channel (MainActivity.kt, AppDelegate.swift), no package (Rule G6);
+  nothing can open it → a message and the link copied.
+- Tests: 52 in test/features/universities (parsing, filters, routine, repository with a fake HTTP adapter, the
+  channel, both screens in EN and BN, offline/empty/error, text scale 2.0 on 360x690); smoke tests now expect five
+  tabs; 17 mutations caught. `verify.sh check` OK. Screens rendered with the bundled fonts and the 170 documents from
+  branch `f075-guide-data` and looked at (routine, list, DU page in EN and BN).
+- Not yet on a device: the emulator crashed on launching the debug app (exit 132, then 139 with software graphics),
+  and the phone tunnel is down. The phone also needs course-service's port carried (`-L 8100`) to download the guide.
+- Reviewer FAIL: the tests didn't pin each section's own source, living, eligibility, the exam note, the circular and
+  Wikipedia links (all sections cited one source); no phone check. Fixed: each section has its own source in the
+  fixture and its line is checked once; living, eligibility, exam note, circular and Wikipedia tested; the guards
+  (empty halls, reversed ranges, 0 seats, years out of range, blank text, unsafe ETags, the 304's date) tested.
+  Should-fix: the channel catches any exception (false, never a crash); TalkBack hears the helpline's number and
+  address; "Open in Maps" with no maps app copies the address and pin; a non-network failure isn't blamed on the
+  internet; the date badge grows for a long Bangla month; the large-text test scrolls in small steps; Bangla shows the
+  division without the English district. 58 tests; 21 more mutations caught.
+- Not built: the iOS side of the link channel (AppDelegate.swift; no Xcode here). The guide reloads on pull to
+  refresh or the next launch, not by itself, so an offline note stays until then.
+- Reviewer second round: PASS (code and tests). Should-fix done: "Open in Maps" with no maps app now says the address
+  was copied (`uniAddressCopied`), not the link.
+- Phone check (TMRV07P5G, debug build, demo mode): the fifth tab "Universities, Tab 5 of 5" for TalkBack; without
+  course-service on the phone (port 8100 not carried) the tab shows "can't load the guide without internet" and Try
+  again, as designed. Bangla at text size 2.0: the five-tab bar fits ("বিশ্ববিদ্যালয়" scaled down, readable), the
+  message wraps, no overflow. The channel's intents resolve on the phone: https → Chrome, geo: → Google Maps,
+  tel: → the dialer (dial only), mailto: → Gmail compose. Not seen on the phone: the routine, list and university
+  page with real data (needs `-L 8100:localhost:8100` in the tunnel); they were checked in rendered images and tests.
+  Phone restored (font 1.0, app language = phone, stay-awake off, captures deleted).
 ### 2026-12-25 — F075 (guide data) built, reviewer FAIL, blocked on Q-37 (work on branch `f075-guide-data`)
 - Reviewer FAIL: 3 private Bangla names matched no source (now every private university shows its English name until
   a Bangla one is sourced); most of the main tests had no admission facts. Added from official pages and circulars:

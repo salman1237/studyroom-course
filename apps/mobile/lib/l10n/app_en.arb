@@ -1793,7 +1793,7 @@
   },
   "settingsDeleteData": "Delete my course data",
   "@settingsDeleteData": {
-    "description": "Settings \u2192 Account: deletes the student's course data"
+    "description": "Settings → Account: deletes the student's course data"
   },
   "deleteDataTitle": "Delete your course data?",
   "@deleteDataTitle": {
@@ -2029,5 +2029,539 @@
   "streakNone": "No streak yet",
   "@streakNone": {
     "description": "Course home: the streak card's heading with no streak"
+  },
+  "navUniversities": "Universities",
+  "@navUniversities": {
+    "description": "Bottom bar: the Universities tab (Q-33)."
+  },
+  "uniTitle": "Universities",
+  "@uniTitle": {
+    "description": "Universities tab: screen title."
+  },
+  "uniTabRoutine": "Admission routine",
+  "@uniTabRoutine": {
+    "description": "Universities tab: the view with upcoming dates."
+  },
+  "uniTabList": "All universities",
+  "@uniTabList": {
+    "description": "Universities tab: the list view."
+  },
+  "uniOffline": "You're offline. This is the guide saved on this phone, downloaded {date}.",
+  "@uniOffline": {
+    "description": "Shown when the stored guide is used.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "uniLoadFailed": "Can't load the university guide without internet. Connect and try again.",
+  "@uniLoadFailed": {
+    "description": "No guide stored and no network."
+  },
+  "uniEmpty": "The guide has no universities yet.",
+  "@uniEmpty": {
+    "description": "The guide is empty."
+  },
+  "uniRoutineIntro": "Upcoming application windows and exam dates, by date. Always confirm in the official circular.",
+  "@uniRoutineIntro": {
+    "description": "Routine: the line above the dates."
+  },
+  "uniRoutineEmpty": "No upcoming application or exam dates in the guide yet.",
+  "@uniRoutineEmpty": {
+    "description": "Routine: nothing upcoming."
+  },
+  "uniKindExam": "Exam",
+  "@uniKindExam": {
+    "description": "Routine: an exam date."
+  },
+  "uniKindOpens": "Applications open",
+  "@uniKindOpens": {
+    "description": "Routine: the first day to apply."
+  },
+  "uniKindCloses": "Last day to apply",
+  "@uniKindCloses": {
+    "description": "Routine: the last day to apply."
+  },
+  "uniToday": "Today",
+  "@uniToday": {
+    "description": "Routine: the date is today."
+  },
+  "uniTomorrow": "Tomorrow",
+  "@uniTomorrow": {
+    "description": "Routine: the date is tomorrow."
+  },
+  "uniDaysLeft": "{count, plural, one{{count} day to go} other{{count} days to go}}",
+  "@uniDaysLeft": {
+    "description": "Routine: days until the date.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "uniSearchHint": "Search by name or short name",
+  "@uniSearchHint": {
+    "description": "List: the search field."
+  },
+  "uniFilterAll": "All",
+  "@uniFilterAll": {
+    "description": "List: no ownership filter."
+  },
+  "uniPublic": "Public",
+  "@uniPublic": {
+    "description": "Ownership: public."
+  },
+  "uniPrivate": "Private",
+  "@uniPrivate": {
+    "description": "Ownership: private."
+  },
+  "uniFilterCategory": "Type",
+  "@uniFilterCategory": {
+    "description": "List: the category filter's button."
+  },
+  "uniFilterDivision": "Division",
+  "@uniFilterDivision": {
+    "description": "List: the division filter's button."
+  },
+  "uniFilterAnyCategory": "Any type",
+  "@uniFilterAnyCategory": {
+    "description": "Category filter: no filter."
+  },
+  "uniFilterAnyDivision": "Any division",
+  "@uniFilterAnyDivision": {
+    "description": "Division filter: no filter."
+  },
+  "uniCount": "{count, plural, one{{count} university} other{{count} universities}}",
+  "@uniCount": {
+    "description": "List: how many match.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "uniNoMatch": "No university matches.",
+  "@uniNoMatch": {
+    "description": "List: nothing matches the search and filters."
+  },
+  "uniClearFilters": "Clear search and filters",
+  "@uniClearFilters": {
+    "description": "List: button that clears them."
+  },
+  "uniUnitCount": "{count, plural, one{{count} unit} other{{count} units}}",
+  "@uniUnitCount": {
+    "description": "List: units with admission facts (one or more).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "uniNoUnits": "No units listed yet",
+  "@uniNoUnits": {
+    "description": "List: no units with admission facts."
+  },
+  "uniCatGeneral": "General",
+  "@uniCatGeneral": {
+    "description": "Category."
+  },
+  "uniCatScienceTechnology": "Science & technology",
+  "@uniCatScienceTechnology": {
+    "description": "Category."
+  },
+  "uniCatEngineering": "Engineering",
+  "@uniCatEngineering": {
+    "description": "Category."
+  },
+  "uniCatAgricultural": "Agricultural",
+  "@uniCatAgricultural": {
+    "description": "Category."
+  },
+  "uniCatMedical": "Medical",
+  "@uniCatMedical": {
+    "description": "Category."
+  },
+  "uniCatSpecialized": "Specialised",
+  "@uniCatSpecialized": {
+    "description": "Category."
+  },
+  "uniDivBarishal": "Barishal",
+  "@uniDivBarishal": {
+    "description": "Division."
+  },
+  "uniDivChattogram": "Chattogram",
+  "@uniDivChattogram": {
+    "description": "Division."
+  },
+  "uniDivDhaka": "Dhaka",
+  "@uniDivDhaka": {
+    "description": "Division."
+  },
+  "uniDivKhulna": "Khulna",
+  "@uniDivKhulna": {
+    "description": "Division."
+  },
+  "uniDivMymensingh": "Mymensingh",
+  "@uniDivMymensingh": {
+    "description": "Division."
+  },
+  "uniDivRajshahi": "Rajshahi",
+  "@uniDivRajshahi": {
+    "description": "Division."
+  },
+  "uniDivRangpur": "Rangpur",
+  "@uniDivRangpur": {
+    "description": "Division."
+  },
+  "uniDivSylhet": "Sylhet",
+  "@uniDivSylhet": {
+    "description": "Division."
+  },
+  "uniTestOwn": "Own admission test",
+  "@uniTestOwn": {
+    "description": "Admission test kind."
+  },
+  "uniTestGst": "GST cluster test",
+  "@uniTestGst": {
+    "description": "Admission test kind."
+  },
+  "uniTestAgricultural": "Agricultural cluster test",
+  "@uniTestAgricultural": {
+    "description": "Admission test kind."
+  },
+  "uniTestEngineering": "Engineering cluster test",
+  "@uniTestEngineering": {
+    "description": "Admission test kind."
+  },
+  "uniTestMedical": "Medical admission test",
+  "@uniTestMedical": {
+    "description": "Admission test kind."
+  },
+  "uniTestNone": "No admission test",
+  "@uniTestNone": {
+    "description": "Admission test kind."
+  },
+  "uniEstablished": "Established {year}",
+  "@uniEstablished": {
+    "description": "University page: year founded.",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "uniNotFound": "This university isn't in the guide.",
+  "@uniNotFound": {
+    "description": "University page: unknown id."
+  },
+  "uniNotCollected": "Not yet collected.",
+  "@uniNotCollected": {
+    "description": "A section with no sourced facts (Q-36)."
+  },
+  "uniSectionAdmission": "Admission",
+  "@uniSectionAdmission": {
+    "description": "University page section."
+  },
+  "uniSectionLocation": "Location",
+  "@uniSectionLocation": {
+    "description": "University page section."
+  },
+  "uniSectionTravel": "How to get there",
+  "@uniSectionTravel": {
+    "description": "University page section."
+  },
+  "uniSectionLiving": "Halls and living",
+  "@uniSectionLiving": {
+    "description": "University page section."
+  },
+  "uniSectionDepartments": "Departments",
+  "@uniSectionDepartments": {
+    "description": "University page section."
+  },
+  "uniSectionRankings": "Rankings",
+  "@uniSectionRankings": {
+    "description": "University page section."
+  },
+  "uniSectionLinks": "Links and helpline",
+  "@uniSectionLinks": {
+    "description": "University page section."
+  },
+  "uniSession": "Session {session}",
+  "@uniSession": {
+    "description": "Unit: the admission session.",
+    "placeholders": {
+      "session": {
+        "type": "String"
+      }
+    }
+  },
+  "uniSeats": "{count, plural, one{{count} seat} other{{count} seats}}",
+  "@uniSeats": {
+    "description": "Unit: seats.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "uniFee": "Application fee ৳{amount}",
+  "@uniFee": {
+    "description": "Unit: application fee in taka.",
+    "placeholders": {
+      "amount": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "uniApplyWindow": "Apply {opens} – {closes}",
+  "@uniApplyWindow": {
+    "description": "Unit: the application window.",
+    "placeholders": {
+      "opens": {
+        "type": "String"
+      },
+      "closes": {
+        "type": "String"
+      }
+    }
+  },
+  "uniApplyCloses": "Apply by {closes}",
+  "@uniApplyCloses": {
+    "description": "Unit: only the last day is known.",
+    "placeholders": {
+      "closes": {
+        "type": "String"
+      }
+    }
+  },
+  "uniApplyOpens": "Applications open {opens}",
+  "@uniApplyOpens": {
+    "description": "Unit: only the first day is known.",
+    "placeholders": {
+      "opens": {
+        "type": "String"
+      }
+    }
+  },
+  "uniApplyNow": "Applications open now",
+  "@uniApplyNow": {
+    "description": "Unit: the window is open today."
+  },
+  "uniApplyClosed": "Applications closed",
+  "@uniApplyClosed": {
+    "description": "Unit: the window has passed."
+  },
+  "uniExamOn": "Exam {date}",
+  "@uniExamOn": {
+    "description": "Unit: exam date.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "uniCircular": "Official circular",
+  "@uniCircular": {
+    "description": "Unit: link to the circular."
+  },
+  "uniOpenInMaps": "Open in Maps",
+  "@uniOpenInMaps": {
+    "description": "Location: opens the phone's maps app."
+  },
+  "uniHalls": "{count, plural, one{{count} residential hall} other{{count} residential halls}}",
+  "@uniHalls": {
+    "description": "Halls: how many.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "uniHallCapacity": "Room for about {count} students",
+  "@uniHallCapacity": {
+    "description": "Halls: capacity.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "uniLivingMonthly": "About ৳{min} – ৳{max} a month",
+  "@uniLivingMonthly": {
+    "description": "Living: monthly cost range.",
+    "placeholders": {
+      "min": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "max": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "uniCostRange": "About ৳{min} – ৳{max}",
+  "@uniCostRange": {
+    "description": "Travel: cost range.",
+    "placeholders": {
+      "min": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "max": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "uniCostFrom": "From about ৳{min}",
+  "@uniCostFrom": {
+    "description": "Travel: only the lowest cost.",
+    "placeholders": {
+      "min": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "uniCostUpTo": "Up to about ৳{max}",
+  "@uniCostUpTo": {
+    "description": "Travel: only the highest cost.",
+    "placeholders": {
+      "max": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "uniApproximate": "Costs are approximate and change; they were checked on the dates shown.",
+  "@uniApproximate": {
+    "description": "Travel and living: the cost note (Q-36)."
+  },
+  "uniModeBus": "Bus",
+  "@uniModeBus": {
+    "description": "Travel mode."
+  },
+  "uniModeTrain": "Train",
+  "@uniModeTrain": {
+    "description": "Travel mode."
+  },
+  "uniModeLaunch": "Launch",
+  "@uniModeLaunch": {
+    "description": "Travel mode (river boat)."
+  },
+  "uniModeAir": "Air",
+  "@uniModeAir": {
+    "description": "Travel mode."
+  },
+  "uniModeMetro": "Metro rail",
+  "@uniModeMetro": {
+    "description": "Travel mode."
+  },
+  "uniModeLocal": "Local transport",
+  "@uniModeLocal": {
+    "description": "Travel mode (rickshaw, CNG, van)."
+  },
+  "uniFrom": "From {origin}",
+  "@uniFrom": {
+    "description": "Travel: where the trip starts.",
+    "placeholders": {
+      "origin": {
+        "type": "String"
+      }
+    }
+  },
+  "uniRanking": "{name} {year}: {rank}",
+  "@uniRanking": {
+    "description": "Ranking line.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      },
+      "rank": {
+        "type": "String"
+      }
+    }
+  },
+  "uniWebsite": "Website",
+  "@uniWebsite": {
+    "description": "Links: the university's website."
+  },
+  "uniWikipedia": "Wikipedia",
+  "@uniWikipedia": {
+    "description": "Links: the Wikipedia article."
+  },
+  "uniCall": "Call {label}",
+  "@uniCall": {
+    "description": "Helpline: opens the dialer (semantic label).",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "uniEmail": "Email {label}",
+  "@uniEmail": {
+    "description": "Helpline: opens an email draft (semantic label).",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "uniSource": "Source: {title} · checked {date}",
+  "@uniSource": {
+    "description": "Under each section: where its facts come from (Q-36).",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "uniAddressCopied": "Couldn't open a maps app on this phone. The address was copied.",
+  "@uniAddressCopied": {
+    "description": "Snack bar when no maps app opens the university's pin; the address and coordinates were copied."
+  },
+  "uniLinkFailed": "Couldn't open it on this phone. The link was copied.",
+  "@uniLinkFailed": {
+    "description": "Snack bar when no app opens a link."
+  },
+  "uniShowAllDepartments": "Show all {count}",
+  "@uniShowAllDepartments": {
+    "description": "Departments: expands the list.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "uniShowAllSources": "{count, plural, one{{count} source: show it} other{{count} sources: show all}}",
+  "@uniShowAllSources": {
+    "description": "Under a section: shows its remaining sources.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "uniLoadFailedOther": "Couldn't load the university guide right now. Try again later.",
+  "@uniLoadFailedOther": {
+    "description": "course-service answered, but not with the guide (not an internet problem)."
   }
 }

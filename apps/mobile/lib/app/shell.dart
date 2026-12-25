@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/l10n/l10n.dart';
 import 'nav_bar.dart';
 
-/// Bottom navigation (the floating [AppNavBar], D-045): Home · Papers · Practice · Progress. Each tab keeps its own navigation stack.
+/// Bottom navigation (the floating [AppNavBar], D-045): Home · Papers · Practice · Progress · Universities (F076, Q-33). Each tab keeps its own navigation stack.
 /// System back on another tab's root returns to Home first; back on Home leaves the app (Android convention).
 class AppShell extends StatelessWidget {
   const AppShell({required this.navigationShell, super.key});
@@ -38,6 +38,11 @@ class AppShell extends StatelessWidget {
               icon: Icons.insights_outlined,
               selectedIcon: Icons.insights_rounded,
               label: l10n.navProgress,
+            ),
+            AppNavDestination(
+              icon: Icons.account_balance_outlined,
+              selectedIcon: Icons.account_balance_rounded,
+              label: l10n.navUniversities,
             ),
           ],
         ),

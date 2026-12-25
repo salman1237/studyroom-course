@@ -22,8 +22,10 @@ import 'package:studyroom_course/features/exam/data/exam_controller.dart';
 import 'package:studyroom_course/features/papers/data/papers_repository.dart';
 import 'package:studyroom_course/features/reminders/data/reminder_scheduler.dart';
 import 'package:studyroom_course/features/result/data/attempt_sync.dart';
+import 'package:studyroom_course/features/universities/data/guide_repository.dart';
 
 import 'auth_fakes.dart';
+import 'guide_fakes.dart';
 import 'papers_fakes.dart';
 import 'reminder_fakes.dart';
 
@@ -73,6 +75,7 @@ Future<void> pumpApp(
   CourseApi? courseApi,
   DateTime Function()? syncClock,
   FakeReminderScheduler? reminders,
+  GuideRepository? guide,
   List<Override> overrides = const [],
   bool settle = true,
 }) async {
@@ -98,6 +101,7 @@ Future<void> pumpApp(
         if (courseApi != null) courseApiProvider.overrideWithValue(courseApi),
         if (syncClock != null) syncClockProvider.overrideWithValue(syncClock),
         reminderSchedulerProvider.overrideWithValue(reminders ?? FakeReminderScheduler()),
+        guideRepositoryProvider.overrideWithValue(guide ?? FakeGuideRepository()),
         ...overrides,
       ],
       child: const App(),
@@ -124,6 +128,7 @@ Future<void> pumpAppNoSettle(
         targetStoreProvider.overrideWithValue(MemoryTargetStore('DU-A-bn')),
         papersRepositoryProvider.overrideWithValue(FakePapersRepository()),
         reminderSchedulerProvider.overrideWithValue(FakeReminderScheduler()),
+        guideRepositoryProvider.overrideWithValue(FakeGuideRepository()),
       ],
       child: const App(),
     ),

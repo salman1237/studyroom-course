@@ -63,6 +63,25 @@ final class BundleBody extends BundleResponse {
   final String? etag;
 }
 
+/// What `GET /api/v1/guide` answered: [GuideNotModified] (the stored copy is current) or [GuideBody].
+sealed class GuideResponse {
+  const GuideResponse();
+}
+
+final class GuideNotModified extends GuideResponse {
+  const GuideNotModified();
+}
+
+final class GuideBody extends GuideResponse {
+  const GuideBody(this.text, this.etag);
+
+  /// The response body exactly as served.
+  final String text;
+
+  /// The `ETag` header, or null when course-service sent none (or one unsafe to send back).
+  final String? etag;
+}
+
 final _headerSafe = RegExp(r'^[\x21-\x7E]+$');
 final _noteCode = RegExp(r'^[A-Za-z0-9_\-]+$');
 final _release = RegExp(r'^[A-Za-z0-9._\-]{1,64}$');
@@ -157,6 +176,25 @@ class CourseApi {
     }
   }
 
+  /// `GET /api/v1/guide` (F074): the university admission guide, as the exact text served, revalidating a stored copy
+  /// with `If-None-Match: <etag>`. Public facts: sent without the bearer token, so it works signed out and in the demo.
+  /// The body is parsed by the guide repository, not here.
+  Future<GuideResponse> guide({String? ifNoneMatch}) async {
+    const endpoint = 'guide';
+    final sendTag = ifNoneMatch != null && _headerSafe.hasMatch(ifNoneMatch) ? ifNoneMatch : null;
+    final response = await _send(endpoint, '/api/v1/guide', ifNoneMatch: sendTag, public: true);
+    final status = response.statusCode ?? 0;
+    if (status == 304) {
+      if (sendTag == null) throw const CourseApiRequestError(endpoint, 304);
+      return const GuideNotModified();
+    }
+    _check(endpoint, status);
+    final text = response.data;
+    if (text is! String) throw CourseApiRequestError(endpoint, status);
+    final etag = response.headers.value('etag');
+    return GuideBody(text, etag != null && _headerSafe.hasMatch(etag) ? etag : null);
+  }
+
   /// `POST /api/v1/attempts` with [payload] (the queued body, sent unchanged): course-service's graded result, as
   /// text. Throws [CourseApiConflict] on 409: course-service holds a different body under this id (or another
   /// learner's). [token] is the one the caller checked the attempt's owner against: sent as it is, never re-read, so
@@ -224,7 +262,20 @@ class CourseApi {
     String? body,
     String? token,
     bool delete = false,
+    bool public = false,
   }) async {
+    if (public) {
+      try {
+        final headers = {'If-None-Match': ?ifNoneMatch};
+        return await _dio.get<String>(
+          path,
+          queryParameters: query,
+          options: Options(headers: headers),
+        );
+      } on DioException {
+        throw CourseApiUnavailable(endpoint);
+      }
+    }
     if (token == null) {
       try {
         token = await _tokens.read();

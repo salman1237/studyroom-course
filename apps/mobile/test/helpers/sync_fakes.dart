@@ -76,6 +76,9 @@ class FakeCourseApi implements CourseApi {
   @override
   Future<CourseDetail> course(String courseId) => throw UnimplementedError();
 
+  @override
+  Future<GuideResponse> guide({String? ifNoneMatch}) => throw UnimplementedError();
+
   /// `GET /sets/{note_code}/bundle?release=` (F052): [onBundle] answers it; each (note code, release) asked is recorded.
   Future<BundleResponse> Function(String noteCode, String? release) onBundle = (noteCode, release) async =>
       throw const CourseApiNotFound('bundle', 404);

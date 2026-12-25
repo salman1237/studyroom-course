@@ -1,5 +1,8 @@
 package app.campus365.studyroom.course
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
 import android.os.SystemClock
 import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
@@ -22,6 +25,34 @@ class MainActivity : FlutterActivity() {
                 -1
             }
             result.success(mapOf("boot" to boot, "ms" to SystemClock.elapsedRealtime()))
+        }
+        // The university guide's links (F076): a web page, the maps app at a place (geo:), the dialer (tel:, never a
+        // call by itself) or an email draft (mailto:). Answers false when nothing on the phone can open it.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "studyroom/links").setMethodCallHandler { call, result ->
+            val url = call.argument<String>("url")
+            if (call.method != "open" || url == null) {
+                result.notImplemented()
+                return@setMethodCallHandler
+            }
+            val uri = Uri.parse(url)
+            val action = when (uri.scheme) {
+                "https", "http", "geo" -> Intent.ACTION_VIEW
+                "tel" -> Intent.ACTION_DIAL
+                "mailto" -> Intent.ACTION_SENDTO
+                else -> null
+            }
+            if (action == null) {
+                result.success(false)
+                return@setMethodCallHandler
+            }
+            try {
+                startActivity(Intent(action, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                result.success(true)
+            } catch (e: ActivityNotFoundException) {
+                result.success(false)
+            } catch (e: Exception) {
+                result.success(false) // e.g. a SecurityException from an activity that needs a permission
+            }
         }
     }
 }

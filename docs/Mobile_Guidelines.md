@@ -44,6 +44,8 @@ lib/
 | `/practice/drill` | Subject drill, one question at a time (FR-4.7) | full screen; back asks "End this practice?" and keeps what was answered |
 | `/practice/flashcards` | Flash cards, one card at a time (FR-6.3) | full screen; back asks "End flash cards?" (nothing is saved) |
 | `/progress` | Progress | |
+| `/universities` | Universities: the admission routine and every university (F076) | the fifth tab (Q-33); from course-service's public guide, or the copy stored on this phone |
+| `/universities/:universityId` | A university's page in the guide (F076) | inside the Universities tab; every section with its sources and checked dates |
 | `/leaderboard` | Campus365 Study Room leaderboard | full screen, opened from Progress and the Leaderboard tile on Course home (D-045); hidden in demo mode |
 | `/settings` | Settings | full screen, opened from the avatar on Course home (D-042, D-045) |
 | `/settings/downloads` | Downloads | full screen, from Settings → Storage: stored papers, their size, delete (F063, D-051) |

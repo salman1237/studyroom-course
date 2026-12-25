@@ -15,6 +15,8 @@ import '../features/result/presentation/result_screen.dart';
 import '../features/onboarding/data/target_controller.dart';
 import '../features/onboarding/presentation/target_screen.dart';
 import '../features/papers/presentation/papers_screen.dart';
+import '../features/universities/presentation/universities_screen.dart';
+import '../features/universities/presentation/university_screen.dart';
 import '../features/leaderboard/presentation/leaderboard_screen.dart';
 import '../features/flashcards/presentation/flashcards_screen.dart';
 import '../features/practice/presentation/drill_screen.dart';
@@ -108,6 +110,20 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           StatefulShellBranch(
             routes: [GoRoute(path: Routes.progress, builder: (context, state) => const ProgressScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.universities,
+                builder: (context, state) => const UniversitiesScreen(),
+                routes: [
+                  GoRoute(
+                    path: ':universityId',
+                    builder: (context, state) => UniversityScreen(universityId: state.pathParameters['universityId']!),
+                  ),
+                ],
+              ),
+            ],
           ),
         ],
       ),

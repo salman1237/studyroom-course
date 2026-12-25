@@ -54,7 +54,8 @@ class Bundles extends Table {
 }
 
 /// The last course list and course details course-service returned, so the papers list opens offline. Public content
-/// (the same for every student): survives sign-out. Keys: `courses`, `course:<course_id>`.
+/// (the same for every student): survives sign-out. Keys: `courses`, `course:<course_id>`; the university guide's
+/// body and tag (F076): `guide`, `guide:etag`.
 @DataClassName('CachedCatalog')
 class CatalogCache extends Table {
   TextColumn get key => text()();

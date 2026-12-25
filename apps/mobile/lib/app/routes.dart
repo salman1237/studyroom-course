@@ -20,6 +20,12 @@ abstract final class Routes {
   static const String flashcards = '/practice/flashcards';
   static const String progress = '/progress';
 
+  /// The university admission guide (F076, FR-21): the fifth tab (Q-33), the admission routine and every university.
+  static const String universities = '/universities';
+
+  /// A university's page in the guide (F076).
+  static String university(String id) => '/universities/${Uri.encodeComponent(id)}';
+
   /// The Campus365 Study Room leaderboard (FR-8.1): signed in only, opened from Progress and Course home's tile.
   static const String leaderboard = '/leaderboard';
 

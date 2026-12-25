@@ -9,8 +9,8 @@ import 'package:studyroom_course/app/theme/tokens.dart';
 
 import 'helpers/app_harness.dart';
 
-const _en = ['Home', 'Papers', 'Practice', 'Progress'];
-const _bn = ['হোম', 'প্রশ্নপত্র', 'অনুশীলন', 'অগ্রগতি'];
+const _en = ['Home', 'Papers', 'Practice', 'Progress', 'Universities'];
+const _bn = ['হোম', 'প্রশ্নপত্র', 'অনুশীলন', 'অগ্রগতি', 'বিশ্ববিদ্যালয়'];
 
 /// The app follows the device language when no language is chosen in Settings.
 Future<void> pumpWithDeviceLocales(WidgetTester tester, List<Locale> deviceLocales) async {
@@ -22,7 +22,7 @@ Future<void> pumpWithDeviceLocales(WidgetTester tester, List<Locale> deviceLocal
 Finder navLabel(String label) => find.descendant(of: find.byType(AppNavBar), matching: find.text(label));
 
 void main() {
-  testWidgets('starts on course home with the four tabs in English', (tester) async {
+  testWidgets('starts on course home with the five tabs in English', (tester) async {
     await pumpApp(tester);
     for (final label in _en) {
       expect(navLabel(label), findsOneWidget);
@@ -32,7 +32,13 @@ void main() {
 
   testWidgets('each tab opens its screen', (tester) async {
     await pumpApp(tester);
-    const titles = {'Papers': 'Past papers', 'Practice': 'Practice', 'Progress': 'Progress', 'Home': 'Course home'};
+    const titles = {
+      'Papers': 'Past papers',
+      'Practice': 'Practice',
+      'Progress': 'Progress',
+      'Universities': 'Universities',
+      'Home': 'Course home',
+    };
     for (final entry in titles.entries) {
       await tester.tap(navLabel(entry.key));
       await tester.pumpAndSettle();
@@ -112,7 +118,7 @@ void main() {
   testWidgets('tab targets are at least 48 dp', (tester) async {
     await pumpApp(tester);
     final tabs = find.descendant(of: find.byType(AppNavBar), matching: find.byType(InkWell));
-    expect(tabs, findsNWidgets(4));
+    expect(tabs, findsNWidgets(5));
     for (final element in tabs.evaluate()) {
       final size = tester.getSize(find.byWidget(element.widget));
       expect(size.height, greaterThanOrEqualTo(AppSizes.minTapTarget));
