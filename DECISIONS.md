@@ -1329,3 +1329,35 @@ done before any store upload (the id can never change after it).
 - To Android this is a new app: a phone with the old `app.campus365.studyroom.course` build keeps it next to the new
   one, with its own data (attempts not yet synced stay in the old app). Nobody outside the demo has the old id.
 - The release workflow now names the APK `admission-aid-<sha>.apk`.
+
+**D-065 (2026-12-25) course-service runs 4 uvicorn workers; NFR-P1 is measured with `tools/load_test.py` (F065).**
+- The tool: `apps/backend/tools/load_test.py` (httpx, already a dependency: no locust, no downloaded `hey`). It
+  starts a local stand-in for Campus365 `GET /auth/me` (synthetic UUID learners, no real account or token) and
+  course-service (log level INFO, as compose runs it) against a throwaway `*_load` database copy; erases each of
+  the 50 learners (DELETE /me), seeds 20 mocks each over the 11 papers of the course with the most papers, ANALYZEs,
+  then runs 30 s of reads and 30 s of attempt uploads with no pause between requests (the strictest reading of "50
+  concurrent users"). The reads are every list/detail read the app makes (not the
+  sign-in handshake `GET /me`): course list and detail, my progress, my attempts and
+  one attempt, my corrections, a bundle, the university list, one university and the whole guide. The client runs
+  in 5 processes, because one process saturated before the server did. Each endpoint must meet its p95 (nearest
+  rank), not only the pooled number.
+- Not measured: ranked submit, because no paper is ranked-only yet (Q-23: the list starts empty); its marking is
+  the attempt upload's code. Campus365 latency is not in the numbers either: the local stand-in answers at once,
+  and a real `/auth/me` adds its time to each cache miss (once per token per worker per 60 s).
+- Result: one worker (the image until now) is CPU-bound and misses both targets on every endpoint (reads p95
+  444-480 ms, submit 1,571 ms). Four workers meet both (worst read p95 257 ms, `/me/progress`; submit 429 ms;
+  0 failures). So the
+  Dockerfile sets `WEB_CONCURRENCY=4`. Each worker has its own DB pool (up to 15 connections, 60 in all, plus the
+  catalog-sync container's; Postgres allows 97 for users), so a second app instance or an overlapping deploy needs
+  smaller pools or a bigger `max_connections`. Each worker also has its own Campus365 identity cache: a learner's
+  token can cost up to 4 `/auth/me` calls and learner upserts per 60 s instead of 1, and Campus365 throttling (429)
+  reaches learners as 503 `identity_unavailable`, so watch that once deployed.
+- Because the cache is per worker, an admin sign-out that evicts the token in one worker would leave it cached in
+  the others for up to 60 s. The admin panel's routes therefore check the token with Campus365 on every request
+  (`current_learner_checked_now`); learner routes keep the 60 s cache as before. The admin check still stores the
+  identity it got (learner routes may use it). Trade-off: the admin panel answers 503 whenever Campus365 is slow or
+  down, even for a token another request has just checked.
+- Found on the way: without fresh planner statistics (a table that just grew from almost nothing), the coverage
+  query of `/me/progress` plans from the questions to every learner's answers (p95 above 1 s); with statistics it
+  starts from the learner's attempts. Autovacuum keeps them in a running service, so the test ANALYZEs after
+  seeding; a freshly restored or bulk-loaded database should be ANALYZEd too.

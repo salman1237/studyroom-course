@@ -6,7 +6,7 @@ Each line is measurable. "Evidence, not vibes": report numbers, not impressions.
 ## Performance
 | Id | Requirement | How it's checked |
 |---|---|---|
-| NFR-P1 | course-service p95 under 300 ms for list/detail endpoints and under 800 ms for attempt submit (local, 50 concurrent users) | locust or `hey` run, numbers in PROGRESS.md (P1) |
+| NFR-P1 | course-service p95 under 300 ms for list/detail endpoints and under 800 ms for attempt submit (local, 50 concurrent users) | `apps/backend/tools/load_test.py` (F065, D-065: 4 workers, every list/detail read the app makes, 20 mocks per learner, each endpoint judged), numbers in PROGRESS.md |
 | NFR-P2 | Bundle endpoint returns `304` on a matching ETag | backend test |
 | NFR-P3 | App cold start to Course home under 3 s on a 3 GB Android phone (release build) | manual, measured, D demo gate |
 | NFR-P4 | Scrolling the OMR grid and the review list at 60 fps on a mid-range phone; no web view in lists | Flutter DevTools, demo gate |

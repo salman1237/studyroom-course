@@ -82,10 +82,12 @@ class AuthService:
         self._cache = cache
         self._session = session
 
-    async def authenticate(self, authorization: str | None) -> CurrentLearner:
+    async def authenticate(self, authorization: str | None, *, use_cache: bool = True) -> CurrentLearner:
+        """[use_cache] False asks Campus365 every time (the admin panel, F065/D-065): the identity cache lives in each
+        worker process, so a sign-out that evicts it in one worker would leave the token cached in the others."""
         token = bearer_token(authorization)
         key = token_key(token)
-        cached = self._cache.get(key)
+        cached = self._cache.get(key) if use_cache else None
         if cached is not None:
             return CurrentLearner(uid=cached.uid, username=cached.username)
 

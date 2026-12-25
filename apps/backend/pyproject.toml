@@ -40,6 +40,8 @@ known-third-party = ["alembic"]  # the local alembic/ folder holds migrations, n
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "S106"]
+# The load test (F065): prints its report, picks random answers, starts uvicorn, uses a synthetic token prefix.
+"tools/load_test.py" = ["T201", "S311", "S603", "S105"]
 
 [tool.mypy]
 strict = true

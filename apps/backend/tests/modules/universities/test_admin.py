@@ -557,11 +557,26 @@ async def test_after_sign_out_the_token_is_checked_with_campus365_again(
     me = c365.routes[0]
     assert (await http.get("/api/v1/admin/guide/universities", headers=AS_ADMIN)).status_code == 200
     assert (await http.get("/api/v1/admin/guide/universities", headers=AS_ADMIN)).status_code == 200
-    assert me.call_count == 1  # cached
+    assert me.call_count == 2  # never from the identity cache (D-065)
     assert (await http.delete("/api/v1/admin/guide/session", headers=AS_ADMIN)).status_code == 204
     me.mock(return_value=httpx.Response(401, json={"message": "Unauthenticated"}))  # Campus365 ended it
     r = await http.get("/api/v1/admin/guide/universities", headers=AS_ADMIN)
     assert r.status_code == 401 and r.json()["error"]["code"] == "token_invalid"
+
+
+async def test_a_sign_out_in_another_worker_ends_admin_access_here_at_once(
+    http: httpx.AsyncClient, c365: respx.MockRouter, loaded: None
+) -> None:
+    # This worker has the token in its identity cache (a learner route used it); the sign-out ran in another worker
+    # process, so nothing evicted it here. The admin routes ask Campus365 every time, so they stop at once (D-065).
+    me = c365.routes[0]
+    assert (await http.get("/api/v1/me", headers=AS_ADMIN)).status_code == 200
+    me.mock(return_value=httpx.Response(401, json={"message": "Unauthenticated"}))
+
+    r = await http.get("/api/v1/admin/guide/universities", headers=AS_ADMIN)
+
+    assert r.status_code == 401 and r.json()["error"]["code"] == "token_invalid"
+    assert (await http.get("/api/v1/me", headers=AS_ADMIN)).status_code == 200  # learner routes: cached, as before
 
 
 async def test_two_admins_adding_the_same_university_at_once_one_gets_a_conflict(
@@ -657,6 +672,8 @@ async def test_no_store_on_every_admin_answer_errors_included(
     assert answers[-1].status_code == 503
     for answer in answers:
         assert answer.headers.get("cache-control") == "no-store", answer.status_code
+
+    c365.get(ME).mock(side_effect=_me)  # Campus365 back: admin requests are checked with it every time (D-065)
 
     async def broken(*_args: object) -> None:
         raise RuntimeError("bug")

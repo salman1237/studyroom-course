@@ -293,6 +293,20 @@ async def admin_list(http: httpx.AsyncClient, query: str = "") -> httpx.Response
     return await http.get(f"/api/v1/admin/reports{query}", headers=AS_STAFF)
 
 
+async def test_staff_access_ends_at_once_when_campus365_ends_the_session(
+    http: httpx.AsyncClient, c365: respx.MockRouter, imported: None
+) -> None:
+    # The staff token is cached in this worker (a learner route used it); the sign-out happened elsewhere. The admin
+    # routes ask Campus365 every time (D-065), so the list stops at once while learner routes stay cached.
+    assert (await http.get("/api/v1/me", headers=AS_STAFF)).status_code == 200
+    c365.get(ME).mock(return_value=httpx.Response(401, json={"message": "Unauthenticated"}))
+
+    r = await admin_list(http)
+
+    assert r.status_code == 401 and r.json()["error"]["code"] == "token_invalid"
+    assert (await http.get("/api/v1/me", headers=AS_STAFF)).status_code == 200
+
+
 async def test_staff_see_open_reports_newest_first_without_who_reported(
     http: httpx.AsyncClient, imported: None, db_session: AsyncSession
 ) -> None:

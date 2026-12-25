@@ -55,7 +55,8 @@ Names only; values live in `.env` (not committed). Defaults in `.env.example` ar
 | `APP_ENV` | `local` | local / ci / staging / production |
 | `DATABASE_URL` | `postgresql+asyncpg://course:course@localhost:5433/course` | async DSN |
 | `C365_API_BASE` | `https://betapi.campus365.app` | Campus365 API base URL (beta for the demo) |
-| `C365_ME_CACHE_SECONDS` | `60` | TTL for token validation cache |
+| `C365_ME_CACHE_SECONDS` | `60` | TTL for token validation cache (per worker process; the admin panel never uses it, D-065) |
+| `WEB_CONCURRENCY` | `4` (Dockerfile) | uvicorn worker processes; one misses NFR-P1 at 50 concurrent users (F065, D-065) |
 | `C365_TIMEOUT_SECONDS` | `10` | outbound HTTP timeout |
 | `PUBLICATIONS_BASE` | `https://publications.campus365.pro` | question bank base URL (importer only) |
 | `CATALOG_SYNC_AT` | `21:00` | UTC time of day (HH:MM) of the importer's daily `sync` (`import --all`); 21:00 UTC = 03:00 in Dhaka |

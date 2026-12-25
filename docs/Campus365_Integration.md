@@ -83,6 +83,9 @@ Implemented in F017 (`app/modules/auth/`, `current_learner`, `GET /api/v1/me`):
   `OSError`s), 503 `db_unavailable`, not cached.
 - The learner is upserted on each cache miss (`username` kept current, `last_seen_at` moved), then cached. The cache
   is in-process, keyed by `sha256(token)`, bounded (10,000 entries), TTL `C365_ME_CACHE_SECONDS` (0 disables it).
+  With several uvicorn workers (`WEB_CONCURRENCY=4`) each has its own; the admin panel's routes never answer from it
+  (they ask Campus365 on every request, then store the result like any check), so a sign-out ends admin access at
+  once in every worker (D-065).
 
 ## 4. Guest demo mode (phase D only)
 - The app runs without any Campus365 call. Content comes from the demo bundles shipped in

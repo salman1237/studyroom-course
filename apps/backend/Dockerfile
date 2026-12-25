@@ -9,6 +9,9 @@ ENV UV_COMPILE_BYTECODE=1 \
     UV_PROJECT_ENVIRONMENT=/opt/venv \
     PATH=/opt/venv/bin:$PATH \
     PYTHONUNBUFFERED=1
+# uvicorn worker processes (uvicorn reads WEB_CONCURRENCY): one is CPU-bound below the NFR-P1 targets at 50 concurrent
+# users, four meet them (F065, D-065). Each worker has its own DB pool (up to 15 connections) and identity cache.
+ENV WEB_CONCURRENCY=4
 WORKDIR /srv
 COPY pyproject.toml uv.lock .python-version ./
 RUN uv sync --locked --no-dev --no-install-project

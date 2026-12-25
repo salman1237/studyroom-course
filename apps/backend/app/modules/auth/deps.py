@@ -30,3 +30,16 @@ async def current_learner(
 
 
 CurrentLearnerDep = Annotated[CurrentLearner, Depends(current_learner)]
+
+
+async def current_learner_checked_now(
+    request: Request,
+    service: Annotated[AuthService, Depends(get_auth_service)],
+    _documented: Annotated[HTTPAuthorizationCredentials | None, Security(_bearer)],
+) -> CurrentLearner:
+    """Like `current_learner`, but always asks Campus365 (never the per-process identity cache): for the admin panel,
+    whose sign-out must take effect at once in every worker (D-065)."""
+    return await service.authenticate(request.headers.get("authorization"), use_cache=False)
+
+
+CheckedNowLearnerDep = Annotated[CurrentLearner, Depends(current_learner_checked_now)]
