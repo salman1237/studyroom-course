@@ -1032,3 +1032,196 @@ h2 {
   font-weight: 700;
   line-height: 18px;
 }
+
+/* --- Courses & papers (F083) --------------------------------------------------------------------------------- */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 12px;
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color 160ms var(--ease),
+    color 160ms var(--ease);
+}
+
+.tab:hover {
+  background-color: var(--indigo-soft);
+}
+
+.tab.on {
+  background-color: var(--ink);
+  color: #fff;
+}
+
+.tab-count {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background-color: var(--indigo-soft);
+  color: #4338ca;
+  font-size: 12px;
+}
+
+.search input {
+  min-height: 40px;
+  width: min(320px, 100%);
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font: inherit;
+  font-size: 14px;
+  background-color: var(--ground);
+}
+
+.search input:focus-visible {
+  outline: 2px solid var(--indigo);
+  outline-offset: 1px;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+/* On a phone a wide table scrolls sideways rather than squeezing its columns into one-word lines. */
+.table-scroll .data-table.roomy {
+  min-width: 720px;
+}
+
+.data-table.roomy th,
+.data-table.roomy td {
+  padding: 12px 14px;
+  vertical-align: top;
+}
+
+.data-table.roomy th {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.data-table.roomy tbody tr:hover {
+  background-color: #f8fafc;
+}
+
+.data-table .sub {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.data-table .why {
+  max-width: 520px;
+  color: var(--ink-2);
+  white-space: pre-line;
+}
+
+.mono {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-size: 12.5px;
+}
+
+.strong {
+  font-weight: 700;
+}
+
+.row-link {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.row-link:hover,
+.row-link:focus-visible {
+  color: var(--indigo);
+  text-decoration: underline;
+}
+
+.badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.badge-ok {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.badge-warn {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.badge-bad {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+.badge-muted {
+  background-color: #f1f5f9;
+  color: #475569;
+}
+
+.badge-indigo {
+  background-color: var(--indigo-soft);
+  color: #4338ca;
+}
+
+.earlier {
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+.earlier summary {
+  cursor: pointer;
+  color: var(--indigo);
+  font-weight: 600;
+}
+
+.earlier ul {
+  margin: 6px 0 0;
+  padding-left: 16px;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.note-small {
+  font-size: 12px;
+}
+
+.refreshing-block {
+  opacity: 0.6;
+  transition: opacity 160ms var(--ease);
+}

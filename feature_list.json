@@ -1497,7 +1497,15 @@
       "depends_on": [
         "F082"
       ],
-      "state": "not_started"
+      "state": "passing",
+      "started_at": "2026-12-25T19:24:51",
+      "evidence": {
+        "verified_at": "2026-12-25T19:58:21",
+        "command": "cd apps/backend && uv run pytest tests/modules/admin/test_content.py -q && cd ../admin && npm test -- content",
+        "commit": "036cfdd",
+        "dirty": true,
+        "full_check": true
+      }
     },
     {
       "id": "F084",

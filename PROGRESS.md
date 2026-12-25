@@ -5,13 +5,27 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **P1 full app** (P0 and D complete; P1 gate opened by the human on 2026-12-24).
-- Features (2026-12-25): P0 7/7, D 37/37, P1 21/33 passing (F050-F054, F059-F063, F065, F073-F082); F081-F087 (admin console) added 2026-12-25. The human answered the open questions (D-058);
+- Features (2026-12-25): P0 7/7, D 37/37, P1 22/33 passing (F050-F054, F059-F063, F065, F073-F083); F081-F087 (admin console) added 2026-12-25. The human answered the open questions (D-058);
   F078-F080 added; F055, F056, F057, F058, F064 deferred (blocked as "deferred", not built).
 - Release APK: GitHub "latest" is rebuilt on every push to main (Admission Aid with the Campus365 icon since 92f3802).
 - Known gaps: `verify.sh e2e` can't run here (the emulator crashes; the phone's tunnel can't carry `adb forward`);
   the phone doesn't reach course-service (port 8100 not in the tunnel). See "Known issues".
 
 ## Doing
+- **F083 console courses & papers: passing 2026-12-25** (deploy check below). Read-only routes `GET /api/v1/admin/courses`,
+  `/courses/{id}`, `/import-runs`, `/import-runs/{id}`, `/ranked` (`app/modules/admin/content.py`, queries in
+  `repo.py`; a release's bundle is never loaded, so no question, option or answer reaches the console) and the
+  console's Courses & papers section (`apps/admin/src/pages/Content.tsx` + `pages/content/`): courses with live and
+  withdrawn papers and held questions, a course's papers with the current release, held question numbers and
+  earlier releases, import runs a page at a time with each set's outcome and why, and the ranked list (it changes
+  only in git, D-060). Tests check every write method on those paths gets 405. Screenshots with sample data checked
+  at desktop and phone width.
+  Review FAIL fixed: the importer's `withdrawn` is `[{note_code, status}]` (the console had read strings, so it
+  always showed 0); tested with a run where the real importer withdraws a paper. Also: a listed ranked paper
+  imported only in its other language shows as taken through its twin; ERROR/WHY/FIX lines stay lines; the runs
+  page is in the URL (`?page=`), so a run links back to it; Refresh reloads the open course, run or page; the
+  course page counts only its own course. Second review: one flaky test (two runs in one test transaction share
+  `now()`), fixed by dating the first run; 25 runs in a row pass. Next: F084.
 - **F082 console overview: passing 2026-12-25.** Live (Dokploy deploy of a2d5c74, containers healthy, so migration
   `0009` ran before uvicorn): `/api/v1/admin/overview` gives 401 `auth_required` without a token on both domains,
   `/overview` serves the console. `GET /api/v1/admin/overview` (`app/modules/admin/{repo,

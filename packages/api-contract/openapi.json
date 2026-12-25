@@ -68,6 +68,108 @@
         "title": "AdminChange",
         "type": "object"
       },
+      "AdminCourse": {
+        "additionalProperties": false,
+        "properties": {
+          "held_questions": {
+            "description": "Held (never scored) questions in the current releases of its papers",
+            "title": "Held Questions",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "is_active": {
+            "description": "An inactive course is hidden from students with all its papers",
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "is_demo": {
+            "title": "Is Demo",
+            "type": "boolean"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "papers_hidden": {
+            "description": "Stored papers the question bank no longer publishes (withdrawn)",
+            "title": "Papers Hidden",
+            "type": "integer"
+          },
+          "papers_live": {
+            "description": "Papers a student can open (PUBLISHED, current release stored, course active)",
+            "title": "Papers Live",
+            "type": "integer"
+          },
+          "title": {
+            "$ref": "#/components/schemas/AdminLabel"
+          },
+          "unit_code": {
+            "title": "Unit Code",
+            "type": "string"
+          },
+          "university_code": {
+            "title": "University Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "university_code",
+          "unit_code",
+          "language",
+          "is_demo",
+          "is_active",
+          "papers_live",
+          "papers_hidden",
+          "held_questions"
+        ],
+        "title": "AdminCourse",
+        "type": "object"
+      },
+      "AdminCourseDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "course": {
+            "$ref": "#/components/schemas/AdminCourse"
+          },
+          "papers": {
+            "description": "Its papers, newest academic year first",
+            "items": {
+              "$ref": "#/components/schemas/AdminPaper"
+            },
+            "title": "Papers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "course",
+          "papers"
+        ],
+        "title": "AdminCourseDetail",
+        "type": "object"
+      },
+      "AdminCourseList": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "description": "Every stored course, by id",
+            "items": {
+              "$ref": "#/components/schemas/AdminCourse"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "AdminCourseList",
+        "type": "object"
+      },
       "AdminDocument": {
         "properties": {
           "doc": {
@@ -111,6 +213,25 @@
           "edited_at"
         ],
         "title": "AdminDocument",
+        "type": "object"
+      },
+      "AdminLabel": {
+        "additionalProperties": false,
+        "properties": {
+          "bn": {
+            "title": "Bn",
+            "type": "string"
+          },
+          "en": {
+            "title": "En",
+            "type": "string"
+          }
+        },
+        "required": [
+          "en",
+          "bn"
+        ],
+        "title": "AdminLabel",
         "type": "object"
       },
       "AdminMe": {
@@ -176,6 +297,140 @@
           "imports"
         ],
         "title": "AdminOverview",
+        "type": "object"
+      },
+      "AdminPaper": {
+        "additionalProperties": false,
+        "properties": {
+          "academic_year": {
+            "title": "Academic Year",
+            "type": "string"
+          },
+          "note_code": {
+            "title": "Note Code",
+            "type": "string"
+          },
+          "ranked": {
+            "description": "Ranked-only (it or its twin is in content/ranked/ranked_sets.json)",
+            "title": "Ranked",
+            "type": "boolean"
+          },
+          "releases": {
+            "description": "Every stored release, newest first; never edited (Rule A1)",
+            "items": {
+              "$ref": "#/components/schemas/AdminRelease"
+            },
+            "title": "Releases",
+            "type": "array"
+          },
+          "set_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Set Label"
+          },
+          "status": {
+            "description": "The question bank's status: `PUBLISHED`, or anything else = withdrawn",
+            "title": "Status",
+            "type": "string"
+          },
+          "twin_note_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The same paper in the other language (Q-24)",
+            "title": "Twin Note Code"
+          },
+          "visible": {
+            "description": "A student can open it now",
+            "title": "Visible",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "note_code",
+          "academic_year",
+          "set_label",
+          "twin_note_code",
+          "status",
+          "visible",
+          "ranked",
+          "releases"
+        ],
+        "title": "AdminPaper",
+        "type": "object"
+      },
+      "AdminRelease": {
+        "additionalProperties": false,
+        "properties": {
+          "bonus": {
+            "description": "Bonus questions: +1 for everyone",
+            "title": "Bonus",
+            "type": "integer"
+          },
+          "current": {
+            "description": "The release students get now",
+            "title": "Current",
+            "type": "boolean"
+          },
+          "duration_min": {
+            "title": "Duration Min",
+            "type": "integer"
+          },
+          "held": {
+            "description": "Held questions: shown as under review, never scored",
+            "title": "Held",
+            "type": "integer"
+          },
+          "held_nums": {
+            "description": "Question numbers of the held questions, in order",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Held Nums",
+            "type": "array"
+          },
+          "imported_at": {
+            "format": "date-time",
+            "title": "Imported At",
+            "type": "string"
+          },
+          "negative_marking": {
+            "description": "Marks deducted per wrong answer, as a decimal string",
+            "title": "Negative Marking",
+            "type": "string"
+          },
+          "release": {
+            "title": "Release",
+            "type": "string"
+          },
+          "total_questions": {
+            "title": "Total Questions",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "release",
+          "current",
+          "imported_at",
+          "total_questions",
+          "duration_min",
+          "negative_marking",
+          "held",
+          "bonus",
+          "held_nums"
+        ],
+        "title": "AdminRelease",
         "type": "object"
       },
       "AdminReport": {
@@ -1511,6 +1766,173 @@
         "title": "Helpline",
         "type": "object"
       },
+      "ImportRunDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "run": {
+            "$ref": "#/components/schemas/ImportRunItem"
+          },
+          "sets": {
+            "description": "In the order the importer tried them",
+            "items": {
+              "$ref": "#/components/schemas/ImportSetResult"
+            },
+            "title": "Sets",
+            "type": "array"
+          },
+          "withdrawn": {
+            "description": "The sets this run hid as withdrawn",
+            "items": {
+              "$ref": "#/components/schemas/WithdrawnSet"
+            },
+            "title": "Withdrawn",
+            "type": "array"
+          }
+        },
+        "required": [
+          "run",
+          "sets",
+          "withdrawn"
+        ],
+        "title": "ImportRunDetail",
+        "type": "object"
+      },
+      "ImportRunItem": {
+        "additionalProperties": false,
+        "properties": {
+          "aborted": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The error type that stopped the run early: later sets were not tried, so the counts are partial",
+            "title": "Aborted"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null while the run is still going",
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "mode": {
+            "description": "`all` (the daily sync), `demo` or `sets`",
+            "title": "Mode",
+            "type": "string"
+          },
+          "sets_errored": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Of `sets_failed`, failed: a fetch, storage or bundle-file failure, or a bug (retried next run). A bundle-file failure (only with --write-bundles, which the daily sync doesn't use) leaves the set stored",
+            "title": "Sets Errored"
+          },
+          "sets_failed": {
+            "description": "Sets tried but not imported, for any reason",
+            "title": "Sets Failed",
+            "type": "integer"
+          },
+          "sets_ok": {
+            "title": "Sets Ok",
+            "type": "integer"
+          },
+          "sets_refused": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Of `sets_failed`, refused by the importer's checks (or changing a stored release); null for a run still going or one recorded before the importer kept the reason",
+            "title": "Sets Refused"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "withdrawal_refused": {
+            "description": "The run would have hidden too many sets as withdrawn and hid none: needs a human",
+            "title": "Withdrawal Refused",
+            "type": "boolean"
+          },
+          "withdrawn": {
+            "description": "How many sets this run hid because the question bank stopped publishing them",
+            "title": "Withdrawn",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "mode",
+          "started_at",
+          "finished_at",
+          "sets_ok",
+          "sets_failed",
+          "sets_refused",
+          "sets_errored",
+          "aborted",
+          "withdrawal_refused",
+          "id",
+          "withdrawn"
+        ],
+        "title": "ImportRunItem",
+        "type": "object"
+      },
+      "ImportRunPage": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "description": "Newest first",
+            "items": {
+              "$ref": "#/components/schemas/ImportRunItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "per_page": {
+            "title": "Per Page",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "per_page",
+          "total"
+        ],
+        "title": "ImportRunPage",
+        "type": "object"
+      },
       "ImportRunSummary": {
         "additionalProperties": false,
         "properties": {
@@ -1600,6 +2022,91 @@
           "withdrawal_refused"
         ],
         "title": "ImportRunSummary",
+        "type": "object"
+      },
+      "ImportSetResult": {
+        "additionalProperties": false,
+        "properties": {
+          "bonus": {
+            "title": "Bonus",
+            "type": "integer"
+          },
+          "course_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Id"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it wasn't imported, as the importer printed it",
+            "title": "Error"
+          },
+          "error_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`content` (refused by the checks), `fetch`, `store`, `file` or `bug`; null when not recorded",
+            "title": "Error Kind"
+          },
+          "held": {
+            "title": "Held",
+            "type": "integer"
+          },
+          "note_code": {
+            "title": "Note Code",
+            "type": "string"
+          },
+          "outcome": {
+            "description": "`imported`, `new_release`, `unchanged`, `made_current`, `checked` (a dry run), `failed` (not imported), or `unknown` when the stored report has no outcome",
+            "title": "Outcome",
+            "type": "string"
+          },
+          "questions": {
+            "title": "Questions",
+            "type": "integer"
+          },
+          "release": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release"
+          }
+        },
+        "required": [
+          "note_code",
+          "outcome",
+          "release",
+          "questions",
+          "held",
+          "bonus",
+          "course_id",
+          "error",
+          "error_kind"
+        ],
+        "title": "ImportSetResult",
         "type": "object"
       },
       "ImportStatus": {
@@ -2013,6 +2520,111 @@
           "sets"
         ],
         "title": "Progress",
+        "type": "object"
+      },
+      "RankedList": {
+        "additionalProperties": false,
+        "properties": {
+          "grace_hours": {
+            "description": "How long after a ranked mock's end an upload still counts as on time",
+            "title": "Grace Hours",
+            "type": "integer"
+          },
+          "items": {
+            "description": "The listed papers, by note code",
+            "items": {
+              "$ref": "#/components/schemas/RankedPaper"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "source": {
+            "description": "The file the list lives in; a change is reviewed in git (D-060)",
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "grace_hours",
+          "items"
+        ],
+        "title": "RankedList",
+        "type": "object"
+      },
+      "RankedPaper": {
+        "additionalProperties": false,
+        "properties": {
+          "course_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Id"
+          },
+          "note_code": {
+            "title": "Note Code",
+            "type": "string"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "stored": {
+            "description": "False: listed but not imported in this language",
+            "title": "Stored",
+            "type": "boolean"
+          },
+          "twin_note_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its language twin, ranked with it (one paper, Q-24), whichever side stores the link",
+            "title": "Twin Note Code"
+          },
+          "twin_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Twin Status"
+          },
+          "twin_stored": {
+            "description": "The twin is imported: students can take the paper in that language",
+            "title": "Twin Stored",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "note_code",
+          "stored",
+          "course_id",
+          "status",
+          "twin_note_code",
+          "twin_stored",
+          "twin_status"
+        ],
+        "title": "RankedPaper",
         "type": "object"
       },
       "RankedResult": {
@@ -3263,6 +3875,33 @@
         ],
         "title": "ValidationError",
         "type": "object"
+      },
+      "WithdrawnSet": {
+        "additionalProperties": false,
+        "properties": {
+          "note_code": {
+            "title": "Note Code",
+            "type": "string"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The status it took: `WITHDRAWN` (gone from the catalogue) or the bank's own; null if not recorded",
+            "title": "Status"
+          }
+        },
+        "required": [
+          "note_code",
+          "status"
+        ],
+        "title": "WithdrawnSet",
+        "type": "object"
       }
     },
     "securitySchemes": {
@@ -3280,6 +3919,151 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/admin/courses": {
+      "get": {
+        "description": "Every stored course with its live and hidden papers and the held questions in their current releases.",
+        "operationId": "courses_api_v1_admin_courses_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCourseList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Courses",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/courses/{course_id}": {
+      "get": {
+        "description": "One course's papers, each with every stored release and its held question numbers: never the questions,\noptions or answer keys. 404 `course_not_found`.",
+        "operationId": "course_api_v1_admin_courses__course_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "title": "Course Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCourseDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Course",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/api/v1/admin/guide/changes": {
       "get": {
         "description": "Saves made in the panel, newest first: who (uid and Campus365 username) and when.",
@@ -3749,6 +4533,187 @@
         ]
       }
     },
+    "/api/v1/admin/import-runs": {
+      "get": {
+        "description": "Importer runs, newest first, with their counts (as in the overview).",
+        "operationId": "import_runs_api_v1_admin_import_runs_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "per_page",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Per Page",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportRunPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Import Runs",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/import-runs/{run_id}": {
+      "get": {
+        "description": "One run: each set it tried with the outcome, and for a set not imported the importer's reason and its kind.\n404 `import_run_not_found`.",
+        "operationId": "import_run_api_v1_admin_import_runs__run_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportRunDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Import Run",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/api/v1/admin/me": {
       "get": {
         "description": "The signed-in admin, checked with Campus365 now: the console calls it when it opens with a saved session.",
@@ -3858,6 +4823,63 @@
           }
         ],
         "summary": "Overview",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/ranked": {
+      "get": {
+        "description": "The ranked-only list as course-service loaded it at start-up (content/ranked/ranked_sets.json, D-060).",
+        "operationId": "ranked_api_v1_admin_ranked_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RankedList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ranked",
         "tags": [
           "admin"
         ]

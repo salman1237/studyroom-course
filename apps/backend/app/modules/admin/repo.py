@@ -1,15 +1,19 @@
 """Read-only counts for the admin console (F082). Every figure is a count of stored rows; nothing is estimated."""
 
+import uuid
+from collections.abc import Collection
 from dataclasses import dataclass
 from datetime import date, datetime
+from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.importer.models import ImportRun
 from app.modules.attempts.models import Attempt
-from app.modules.content.models import QuestionSet
+from app.modules.content.models import Question, QuestionSet, QuestionSetRelease
+from app.modules.courses.models import Course
 from app.modules.courses.repo import PUBLISHED, visible_sets
 from app.modules.learners.models import Learner
 from app.modules.reports.models import QuestionReport
@@ -78,9 +82,7 @@ async def attempts_per_day(session: AsyncSession, since: datetime, until: dateti
     return {(d, mode): int(n) for d, mode, n in rows.all()}
 
 
-def _run_row(run: ImportRun | None) -> RunRow | None:
-    if run is None:
-        return None
+def run_row(run: ImportRun) -> RunRow:
     report: dict[str, Any] = run.report if isinstance(run.report, dict) else {}
     aborted = report.get("aborted")
     sets = [s for s in report.get("sets") or [] if isinstance(s, dict)]
@@ -103,7 +105,7 @@ def _run_row(run: ImportRun | None) -> RunRow | None:
 async def last_run(session: AsyncSession) -> RunRow | None:
     """The newest importer run, finished or not."""
     run = await session.scalar(select(ImportRun).order_by(ImportRun.started_at.desc()).limit(1))
-    return _run_row(run)
+    return None if run is None else run_row(run)
 
 
 async def last_full_run(session: AsyncSession) -> RunRow | None:
@@ -114,4 +116,147 @@ async def last_full_run(session: AsyncSession) -> RunRow | None:
         .order_by(ImportRun.started_at.desc())
         .limit(1)
     )
-    return _run_row(run)
+    return None if run is None else run_row(run)
+
+
+# --- F083: courses & papers, import runs (read-only; a release's bundle is never loaded here) ----------------------
+
+
+async def all_courses(session: AsyncSession) -> list[Course]:
+    return list((await session.scalars(select(Course).order_by(Course.id))).all())
+
+
+async def course(session: AsyncSession, course_id: str) -> Course | None:
+    return await session.get(Course, course_id)
+
+
+async def papers_by_course(
+    session: AsyncSession, course_id: str | None = None
+) -> tuple[dict[str, int], dict[str, int]]:
+    """course_id → papers a student can open, and → stored papers the question bank withdrew (one course only
+    when [course_id] is given)."""
+    visible = visible_sets().subquery()
+    live_q = select(visible.c.course_id, func.count()).group_by(visible.c.course_id)
+    hidden_q = (
+        select(QuestionSet.course_id, func.count())
+        .where(QuestionSet.status != PUBLISHED)
+        .group_by(QuestionSet.course_id)
+    )
+    if course_id is not None:
+        live_q = live_q.where(visible.c.course_id == course_id)
+        hidden_q = hidden_q.where(QuestionSet.course_id == course_id)
+    live = await session.execute(live_q)
+    hidden = await session.execute(hidden_q)
+    return {c: int(n) for c, n in live.all()}, {c: int(n) for c, n in hidden.all()}
+
+
+async def held_by_course(session: AsyncSession, course_id: str | None = None) -> dict[str, int]:
+    """course_id → held questions in the current releases of its stored papers (one course with [course_id])."""
+    statement = (
+        select(QuestionSet.course_id, func.count())
+        .select_from(Question)
+        .join(QuestionSetRelease, QuestionSetRelease.id == Question.release_id)
+        .join(
+            QuestionSet,
+            and_(
+                QuestionSet.note_code == QuestionSetRelease.note_code,
+                QuestionSet.current_release == QuestionSetRelease.release,
+            ),
+        )
+        .where(Question.held)
+        .group_by(QuestionSet.course_id)
+    )
+    if course_id is not None:
+        statement = statement.where(QuestionSet.course_id == course_id)
+    rows = await session.execute(statement)
+    return {c: int(n) for c, n in rows.all()}
+
+
+async def course_papers(session: AsyncSession, course_id: str) -> list[QuestionSet]:
+    rows = await session.scalars(
+        select(QuestionSet)
+        .where(QuestionSet.course_id == course_id)
+        .order_by(QuestionSet.academic_year.desc(), QuestionSet.note_code)
+    )
+    return list(rows.all())
+
+
+async def visible_codes(session: AsyncSession, course_id: str) -> set[str]:
+    visible = visible_sets().subquery()
+    rows = await session.scalars(select(visible.c.note_code).where(visible.c.course_id == course_id))
+    return set(rows.all())
+
+
+@dataclass(frozen=True)
+class ReleaseRow:
+    id: uuid.UUID
+    note_code: str
+    release: str
+    imported_at: datetime
+    total_questions: int
+    duration_min: int
+    negative_marking: Decimal
+
+
+async def releases(session: AsyncSession, note_codes: Collection[str]) -> list[ReleaseRow]:
+    """Every stored release of [note_codes], newest first: its columns only, never the bundle."""
+    if not note_codes:
+        return []
+    r = QuestionSetRelease
+    rows = await session.execute(
+        select(r.id, r.note_code, r.release, r.imported_at, r.total_questions, r.duration_min, r.negative_marking)
+        .where(r.note_code.in_(note_codes))
+        .order_by(r.imported_at.desc(), r.release.desc())
+    )
+    return [ReleaseRow(*row) for row in rows.all()]
+
+
+async def held_and_bonus(
+    session: AsyncSession, release_ids: Collection[uuid.UUID]
+) -> dict[uuid.UUID, tuple[list[int], int]]:
+    """release id → (held question numbers in order, bonus count)."""
+    out: dict[uuid.UUID, tuple[list[int], int]] = {}
+    if not release_ids:
+        return out
+    rows = await session.execute(
+        select(Question.release_id, Question.num, Question.held, Question.bonus)
+        .where(Question.release_id.in_(release_ids), or_(Question.held, Question.bonus))
+        .order_by(Question.release_id, Question.num)
+    )
+    for release_id, num, held, bonus in rows.all():
+        nums, n_bonus = out.get(release_id, ([], 0))
+        out[release_id] = ([*nums, num] if held else nums, n_bonus + (1 if bonus else 0))
+    return out
+
+
+async def import_runs(session: AsyncSession, *, offset: int, limit: int) -> tuple[list[ImportRun], int]:
+    total = await _count(session, select(func.count()).select_from(ImportRun))
+    rows = await session.scalars(
+        select(ImportRun).order_by(ImportRun.started_at.desc(), ImportRun.id).offset(offset).limit(limit)
+    )
+    return list(rows.all()), total
+
+
+async def import_run(session: AsyncSession, run_id: uuid.UUID) -> ImportRun | None:
+    return await session.get(ImportRun, run_id)
+
+
+async def sets_named(session: AsyncSession, note_codes: Collection[str]) -> dict[str, QuestionSet]:
+    if not note_codes:
+        return {}
+    rows = await session.scalars(select(QuestionSet).where(QuestionSet.note_code.in_(note_codes)))
+    return {s.note_code: s for s in rows.all()}
+
+
+async def sets_twinned_to(session: AsyncSession, note_codes: Collection[str]) -> dict[str, QuestionSet]:
+    """note code → a stored set that names it as its language twin (the twin link may be stored on one side only)."""
+    if not note_codes:
+        return {}
+    rows = await session.scalars(
+        select(QuestionSet).where(QuestionSet.twin_note_code.in_(note_codes)).order_by(QuestionSet.note_code)
+    )
+    out: dict[str, QuestionSet] = {}
+    for s in rows.all():
+        if s.twin_note_code is not None:
+            out.setdefault(s.twin_note_code, s)
+    return out

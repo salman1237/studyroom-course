@@ -7,6 +7,16 @@ export type ReadyStatus = components["schemas"]["ReadyStatus"];
 export type AdminOverview = components["schemas"]["AdminOverview"];
 export type AttemptDay = components["schemas"]["AttemptDay"];
 export type ImportRunSummary = components["schemas"]["ImportRunSummary"];
+export type AdminCourse = components["schemas"]["AdminCourse"];
+export type AdminCourseList = components["schemas"]["AdminCourseList"];
+export type AdminCourseDetail = components["schemas"]["AdminCourseDetail"];
+export type AdminPaper = components["schemas"]["AdminPaper"];
+export type AdminRelease = components["schemas"]["AdminRelease"];
+export type ImportRunItem = components["schemas"]["ImportRunItem"];
+export type ImportRunPage = components["schemas"]["ImportRunPage"];
+export type ImportRunDetail = components["schemas"]["ImportRunDetail"];
+export type ImportSetResult = components["schemas"]["ImportSetResult"];
+export type RankedList = components["schemas"]["RankedList"];
 
 export const API_PREFIX = "/api/v1";
 
@@ -83,4 +93,23 @@ export const api = {
   ready: (signal?: AbortSignal) => request<ReadyStatus>("/health/ready", signal ? { signal } : {}),
   overview: (token: string, signal?: AbortSignal) =>
     request<AdminOverview>("/admin/overview", { token, ...(signal ? { signal } : {}) }),
+  courses: (token: string, signal?: AbortSignal) =>
+    request<AdminCourseList>("/admin/courses", { token, ...(signal ? { signal } : {}) }),
+  course: (id: string) => (token: string, signal?: AbortSignal) =>
+    request<AdminCourseDetail>(`/admin/courses/${encodeURIComponent(id)}`, {
+      token,
+      ...(signal ? { signal } : {}),
+    }),
+  importRuns: (page: number, perPage: number) => (token: string, signal?: AbortSignal) =>
+    request<ImportRunPage>(`/admin/import-runs?page=${page}&per_page=${perPage}`, {
+      token,
+      ...(signal ? { signal } : {}),
+    }),
+  importRun: (id: string) => (token: string, signal?: AbortSignal) =>
+    request<ImportRunDetail>(`/admin/import-runs/${encodeURIComponent(id)}`, {
+      token,
+      ...(signal ? { signal } : {}),
+    }),
+  ranked: (token: string, signal?: AbortSignal) =>
+    request<RankedList>("/admin/ranked", { token, ...(signal ? { signal } : {}) }),
 };

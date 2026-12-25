@@ -10,8 +10,9 @@ export type Loaded<T> =
 
 /** Loads an admin route with the signed-in admin's token. A 401 or 403 ends the session and the sign-in page says
  * which (session ended, or no longer an admin); any other failure keeps the last data and offers a retry. A reload
- * keeps the last data on screen. */
-export function useAdminApi<T>(load: (token: string, signal: AbortSignal) => Promise<T>) {
+ * keeps the last data on screen. A change of `refreshKey` (a parent's Refresh) fetches again too, keeping the data
+ * on screen meanwhile. */
+export function useAdminApi<T>(load: (token: string, signal: AbortSignal) => Promise<T>, refreshKey = 0) {
   const { state, expire } = useAuth();
   const token = state.status === "signedIn" ? state.token : null;
   const [result, setResult] = useState<Loaded<T>>({ status: "loading", data: null });
@@ -42,7 +43,7 @@ export function useAdminApi<T>(load: (token: string, signal: AbortSignal) => Pro
         }));
       });
     return () => controller.abort();
-  }, [token, round, expire]);
+  }, [token, round, expire, refreshKey]);
 
   const reload = useCallback(() => {
     setResult((previous) => ({ status: "loading", data: previous.data }));

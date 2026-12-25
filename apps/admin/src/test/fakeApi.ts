@@ -2,6 +2,7 @@
 export interface Call {
   method: string;
   path: string;
+  search: string;
   headers: Record<string, string>;
   body: unknown;
 }
@@ -24,7 +25,7 @@ export function fakeApi(routes: Record<string, Handler>) {
     const method = init?.method ?? "GET";
     const headers = Object.fromEntries(new Headers(init?.headers).entries());
     const body = typeof init?.body === "string" ? (JSON.parse(init.body) as unknown) : null;
-    const call: Call = { method, path: url.pathname, headers, body };
+    const call: Call = { method, path: url.pathname, search: url.search, headers, body };
     calls.push(call);
     const handler = routes[`${method} ${url.pathname}`];
     const reply =

@@ -4,6 +4,47 @@
  */
 
 export interface paths {
+    "/api/v1/admin/courses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Courses
+         * @description Every stored course with its live and hidden papers and the held questions in their current releases.
+         */
+        get: operations["courses_api_v1_admin_courses_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/courses/{course_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Course
+         * @description One course's papers, each with every stored release and its held question numbers: never the questions,
+         *     options or answer keys. 404 `course_not_found`.
+         */
+        get: operations["course_api_v1_admin_courses__course_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/guide/changes": {
         parameters: {
             query?: never;
@@ -94,6 +135,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/import-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Import Runs
+         * @description Importer runs, newest first, with their counts (as in the overview).
+         */
+        get: operations["import_runs_api_v1_admin_import_runs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/import-runs/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Import Run
+         * @description One run: each set it tried with the outcome, and for a set not imported the importer's reason and its kind.
+         *     404 `import_run_not_found`.
+         */
+        get: operations["import_run_api_v1_admin_import_runs__run_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/me": {
         parameters: {
             query?: never;
@@ -128,6 +210,26 @@ export interface paths {
          *     the next daily sync. Counted from stored rows.
          */
         get: operations["overview_api_v1_admin_overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ranked": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ranked
+         * @description The ranked-only list as course-service loaded it at start-up (content/ranked/ranked_sets.json, D-060).
+         */
+        get: operations["ranked_api_v1_admin_ranked_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -589,6 +691,57 @@ export interface components {
             /** University Id */
             university_id: string;
         };
+        /** AdminCourse */
+        AdminCourse: {
+            /**
+             * Held Questions
+             * @description Held (never scored) questions in the current releases of its papers
+             */
+            held_questions: number;
+            /** Id */
+            id: string;
+            /**
+             * Is Active
+             * @description An inactive course is hidden from students with all its papers
+             */
+            is_active: boolean;
+            /** Is Demo */
+            is_demo: boolean;
+            /** Language */
+            language: string;
+            /**
+             * Papers Hidden
+             * @description Stored papers the question bank no longer publishes (withdrawn)
+             */
+            papers_hidden: number;
+            /**
+             * Papers Live
+             * @description Papers a student can open (PUBLISHED, current release stored, course active)
+             */
+            papers_live: number;
+            title: components["schemas"]["AdminLabel"];
+            /** Unit Code */
+            unit_code: string;
+            /** University Code */
+            university_code: string;
+        };
+        /** AdminCourseDetail */
+        AdminCourseDetail: {
+            course: components["schemas"]["AdminCourse"];
+            /**
+             * Papers
+             * @description Its papers, newest academic year first
+             */
+            papers: components["schemas"]["AdminPaper"][];
+        };
+        /** AdminCourseList */
+        AdminCourseList: {
+            /**
+             * Items
+             * @description Every stored course, by id
+             */
+            items: components["schemas"]["AdminCourse"][];
+        };
         /** AdminDocument */
         AdminDocument: {
             /**
@@ -604,6 +757,13 @@ export interface components {
             edited_by: string | null;
             /** Version */
             version: string;
+        };
+        /** AdminLabel */
+        AdminLabel: {
+            /** Bn */
+            bn: string;
+            /** En */
+            en: string;
         };
         /** AdminMe */
         AdminMe: {
@@ -625,6 +785,79 @@ export interface components {
             papers: components["schemas"]["PaperCounts"];
             reports: components["schemas"]["ReportCounts"];
             students: components["schemas"]["StudentCounts"];
+        };
+        /** AdminPaper */
+        AdminPaper: {
+            /** Academic Year */
+            academic_year: string;
+            /** Note Code */
+            note_code: string;
+            /**
+             * Ranked
+             * @description Ranked-only (it or its twin is in content/ranked/ranked_sets.json)
+             */
+            ranked: boolean;
+            /**
+             * Releases
+             * @description Every stored release, newest first; never edited (Rule A1)
+             */
+            releases: components["schemas"]["AdminRelease"][];
+            /** Set Label */
+            set_label: string | null;
+            /**
+             * Status
+             * @description The question bank's status: `PUBLISHED`, or anything else = withdrawn
+             */
+            status: string;
+            /**
+             * Twin Note Code
+             * @description The same paper in the other language (Q-24)
+             */
+            twin_note_code: string | null;
+            /**
+             * Visible
+             * @description A student can open it now
+             */
+            visible: boolean;
+        };
+        /** AdminRelease */
+        AdminRelease: {
+            /**
+             * Bonus
+             * @description Bonus questions: +1 for everyone
+             */
+            bonus: number;
+            /**
+             * Current
+             * @description The release students get now
+             */
+            current: boolean;
+            /** Duration Min */
+            duration_min: number;
+            /**
+             * Held
+             * @description Held questions: shown as under review, never scored
+             */
+            held: number;
+            /**
+             * Held Nums
+             * @description Question numbers of the held questions, in order
+             */
+            held_nums: number[];
+            /**
+             * Imported At
+             * Format: date-time
+             */
+            imported_at: string;
+            /**
+             * Negative Marking
+             * @description Marks deducted per wrong answer, as a decimal string
+             */
+            negative_marking: string;
+            /** Release */
+            release: string;
+            /** Total Questions */
+            total_questions: number;
         };
         /**
          * AdminReport
@@ -1197,6 +1430,89 @@ export interface components {
             /** Phone */
             phone?: string | null;
         };
+        /** ImportRunDetail */
+        ImportRunDetail: {
+            run: components["schemas"]["ImportRunItem"];
+            /**
+             * Sets
+             * @description In the order the importer tried them
+             */
+            sets: components["schemas"]["ImportSetResult"][];
+            /**
+             * Withdrawn
+             * @description The sets this run hid as withdrawn
+             */
+            withdrawn: components["schemas"]["WithdrawnSet"][];
+        };
+        /** ImportRunItem */
+        ImportRunItem: {
+            /**
+             * Aborted
+             * @description The error type that stopped the run early: later sets were not tried, so the counts are partial
+             */
+            aborted: string | null;
+            /**
+             * Finished At
+             * @description null while the run is still going
+             */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Mode
+             * @description `all` (the daily sync), `demo` or `sets`
+             */
+            mode: string;
+            /**
+             * Sets Errored
+             * @description Of `sets_failed`, failed: a fetch, storage or bundle-file failure, or a bug (retried next run). A bundle-file failure (only with --write-bundles, which the daily sync doesn't use) leaves the set stored
+             */
+            sets_errored: number | null;
+            /**
+             * Sets Failed
+             * @description Sets tried but not imported, for any reason
+             */
+            sets_failed: number;
+            /** Sets Ok */
+            sets_ok: number;
+            /**
+             * Sets Refused
+             * @description Of `sets_failed`, refused by the importer's checks (or changing a stored release); null for a run still going or one recorded before the importer kept the reason
+             */
+            sets_refused: number | null;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /**
+             * Withdrawal Refused
+             * @description The run would have hidden too many sets as withdrawn and hid none: needs a human
+             */
+            withdrawal_refused: boolean;
+            /**
+             * Withdrawn
+             * @description How many sets this run hid because the question bank stopped publishing them
+             */
+            withdrawn: number;
+        };
+        /** ImportRunPage */
+        ImportRunPage: {
+            /**
+             * Items
+             * @description Newest first
+             */
+            items: components["schemas"]["ImportRunItem"][];
+            /** Page */
+            page: number;
+            /** Per Page */
+            per_page: number;
+            /** Total */
+            total: number;
+        };
         /** ImportRunSummary */
         ImportRunSummary: {
             /**
@@ -1241,6 +1557,36 @@ export interface components {
              * @description The run would have hidden too many sets as withdrawn and hid none: needs a human
              */
             withdrawal_refused: boolean;
+        };
+        /** ImportSetResult */
+        ImportSetResult: {
+            /** Bonus */
+            bonus: number;
+            /** Course Id */
+            course_id: string | null;
+            /**
+             * Error
+             * @description Why it wasn't imported, as the importer printed it
+             */
+            error: string | null;
+            /**
+             * Error Kind
+             * @description `content` (refused by the checks), `fetch`, `store`, `file` or `bug`; null when not recorded
+             */
+            error_kind: string | null;
+            /** Held */
+            held: number;
+            /** Note Code */
+            note_code: string;
+            /**
+             * Outcome
+             * @description `imported`, `new_release`, `unchanged`, `made_current`, `checked` (a dry run), `failed` (not imported), or `unknown` when the stored report has no outcome
+             */
+            outcome: string;
+            /** Questions */
+            questions: number;
+            /** Release */
+            release: string | null;
         };
         /** ImportStatus */
         ImportStatus: {
@@ -1397,6 +1743,50 @@ export interface components {
              * @description Sets with at least one mock, latest mock first
              */
             sets: components["schemas"]["SetProgress"][];
+        };
+        /** RankedList */
+        RankedList: {
+            /**
+             * Grace Hours
+             * @description How long after a ranked mock's end an upload still counts as on time
+             */
+            grace_hours: number;
+            /**
+             * Items
+             * @description The listed papers, by note code
+             */
+            items: components["schemas"]["RankedPaper"][];
+            /**
+             * Source
+             * @description The file the list lives in; a change is reviewed in git (D-060)
+             */
+            source: string;
+        };
+        /** RankedPaper */
+        RankedPaper: {
+            /** Course Id */
+            course_id: string | null;
+            /** Note Code */
+            note_code: string;
+            /** Status */
+            status: string | null;
+            /**
+             * Stored
+             * @description False: listed but not imported in this language
+             */
+            stored: boolean;
+            /**
+             * Twin Note Code
+             * @description Its language twin, ranked with it (one paper, Q-24), whichever side stores the link
+             */
+            twin_note_code: string | null;
+            /** Twin Status */
+            twin_status: string | null;
+            /**
+             * Twin Stored
+             * @description The twin is imported: students can take the paper in that language
+             */
+            twin_stored: boolean;
         };
         /** RankedResult */
         RankedResult: {
@@ -1907,6 +2297,16 @@ export interface components {
             /** Error Type */
             type: string;
         };
+        /** WithdrawnSet */
+        WithdrawnSet: {
+            /** Note Code */
+            note_code: string;
+            /**
+             * Status
+             * @description The status it took: `WITHDRAWN` (gone from the catalogue) or the bank's own; null if not recorded
+             */
+            status: string | null;
+        };
     };
     responses: never;
     parameters: never;
@@ -1916,6 +2316,120 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    courses_api_v1_admin_courses_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCourseList"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    course_api_v1_admin_courses__course_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCourseDetail"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     admin_changes_api_v1_admin_guide_changes_get: {
         parameters: {
             query?: {
@@ -2265,6 +2779,132 @@ export interface operations {
             };
         };
     };
+    import_runs_api_v1_admin_import_runs_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                per_page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportRunPage"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    import_run_api_v1_admin_import_runs__run_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportRunDetail"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     me_api_v1_admin_me_get: {
         parameters: {
             query?: never;
@@ -2328,6 +2968,53 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminOverview"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    ranked_api_v1_admin_ranked_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RankedList"];
                 };
             };
             /** @description Unauthorized */
