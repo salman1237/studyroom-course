@@ -32,6 +32,47 @@ String read(String path) => File(path).readAsStringSync();
 }
 
 void main() {
+  group('application id (F080, Q-10)', () {
+    const id = 'app.campus365.admissionaid';
+
+    test('Gradle ships app.campus365.admissionaid as the application id and namespace', () {
+      final gradle = read('android/app/build.gradle.kts');
+      expect(gradle, contains('applicationId = "$id"'));
+      expect(gradle, contains('namespace = "$id"'));
+      expect(gradle, isNot(contains('studyroom')));
+    });
+
+    test('MainActivity lives in that package, so the manifest\'s .MainActivity resolves', () {
+      const path = 'android/app/src/main/kotlin/app/campus365/admissionaid/MainActivity.kt';
+      expect(read(path), startsWith('package $id\n'));
+      expect(Directory('android/app/src/main/kotlin/app/campus365/studyroom').existsSync(), isFalse);
+      expect(read('android/app/src/main/AndroidManifest.xml'), contains('android:name=".MainActivity"'));
+    });
+
+    test('the iOS bundle id is the same', () {
+      final project = read('ios/Runner.xcodeproj/project.pbxproj');
+      expect(project, contains('PRODUCT_BUNDLE_IDENTIFIER = $id;'));
+      expect(project, isNot(contains('studyroom')));
+    });
+
+    test('the Dart, Kotlin and Swift sides name the same method channels', () {
+      final kotlin = read('android/app/src/main/kotlin/app/campus365/admissionaid/MainActivity.kt');
+      final kotlinChannels = RegExp(r'binaryMessenger, "([^"]+)"').allMatches(kotlin).map((m) => m[1]).toSet();
+      final dartChannels = {
+        for (final file in ['lib/core/platform/exam_clock.dart', 'lib/core/platform/links.dart'])
+          ...RegExp(r"MethodChannel\('([^']+)'\)").allMatches(read(file)).map((m) => m[1]),
+      };
+      expect(kotlinChannels, {'admissionaid/boot_clock', 'admissionaid/links'});
+      expect(dartChannels, kotlinChannels);
+      // iOS has the links channel only (no boot clock there yet: exam_clock.dart falls back).
+      final swift = read('ios/Runner/AppDelegate.swift');
+      final swiftChannels = RegExp(r'FlutterMethodChannel\(name: "([^"]+)"').allMatches(swift).map((m) => m[1]).toSet();
+      expect(swiftChannels, {'admissionaid/links'});
+      expect(swiftChannels.difference(dartChannels), isEmpty);
+      expect(swift, isNot(contains('studyroom')));
+    });
+  });
+
   group('Android launcher', () {
     test('the label is Admission Aid and the icon is the launcher mipmap', () {
       final manifest = read('android/app/src/main/AndroidManifest.xml');

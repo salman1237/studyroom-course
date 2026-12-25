@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "app.campus365.studyroom.course"
+    namespace = "app.campus365.admissionaid"
     // flutter_local_notifications 23 (the daily reminder, F059) needs compileSdk 37 or later; Flutter's default is 36.
     compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
@@ -18,8 +18,8 @@ android {
     }
 
     defaultConfig {
-        // App id per Mobile_Guidelines §1; confirm with the human before the first store upload (Q-10).
-        applicationId = "app.campus365.studyroom.course"
+        // App id per Q-10 / D-064 (Mobile_Guidelines §1); never change it after the first store upload.
+        applicationId = "app.campus365.admissionaid"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

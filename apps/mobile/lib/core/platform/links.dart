@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Opens a link outside the app (F076): a web page in the browser, a place in the phone's maps app, a number in the
-/// dialer (never a call by itself) or an email draft. Through the app's own `studyroom/links` channel
+/// dialer (never a call by itself) or an email draft. Through the app's own `admissionaid/links` channel
 /// (MainActivity.kt, AppDelegate.swift): no package (Rule G6, Q-35).
 abstract interface class LinkOpener {
   /// true when the phone opened it; false when nothing could (the caller says so and copies the link).
@@ -13,7 +13,7 @@ abstract interface class LinkOpener {
 class PlatformLinkOpener implements LinkOpener {
   const PlatformLinkOpener();
 
-  static const _channel = MethodChannel('studyroom/links');
+  static const _channel = MethodChannel('admissionaid/links');
   static const _schemes = {'https', 'http', 'geo', 'tel', 'mailto'};
 
   @override

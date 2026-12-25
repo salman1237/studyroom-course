@@ -5,17 +5,17 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **P1 full app** (P0 and D complete; P1 gate opened by the human on 2026-12-24).
-- Features (2026-12-25): P0 7/7, D 37/37, P1 17/26 passing (F050-F054, F059-F063, F073-F079). The human answered the open questions (D-058);
+- Features (2026-12-25): P0 7/7, D 37/37, P1 18/26 passing (F050-F054, F059-F063, F073-F080). The human answered the open questions (D-058);
   F078-F080 added; F055, F056, F057, F058, F064 deferred (blocked as "deferred", not built).
 - Release APK: GitHub "latest" is rebuilt on every push to main (Admission Aid with the Campus365 icon since 92f3802).
 - Known gaps: `verify.sh e2e` can't run here (the emulator crashes; the phone's tunnel can't carry `adb forward`);
   the phone doesn't reach course-service (port 8100 not in the tunnel). See "Known issues".
 
 ## Doing
-- Nothing active. Next: F080 (application id).
+- Nothing active. Everything left in P1 is manual (F065 load test, F066/F067 releases) or deferred.
 
-P1 (gate open 2026-12-24). Passing: F050-F054, F059-F063, F073-F079. The human answered the open
-questions on 2026-12-25 (D-058). Next, in order: F080 application id → F065 load test
+P1 (gate open 2026-12-24). Passing: F050-F054, F059-F063, F073-F080. The human answered the open
+questions on 2026-12-25 (D-058). Next: F065 load test
 and F066/F067 releases (manual). Deferred, not built: F055, F056, F057, F058, F064.
 Mobile features: check on the phone. For the human: the Sentry DSN (F062), Q-01a/Q-04 (redacted Campus365 responses),
 Q-26 to Q-29, Q-32 to Q-36, Q-38 to Q-42 (ASSUMED, to confirm; Q-41: a ranked hand-in is on time by the phone's word). Staff read question reports at /admin/guide
@@ -742,6 +742,8 @@ Earlier (phase D, done):
   and twice more later (exit 132, also with `-gpu guest -memory 4096`). It boots, survives `adb uninstall` and runs
   the normal debug app, but dies within seconds of any `flutter test integration_test` file starting (even one with
   no stack). Same emulator 37.3.10 and boot as the 04:08 pass (F045); cause unknown, logs and crash store empty.
+  2026-12-25 (F080): the emulator died twice more right after launching the app (normal debug build), and the APK
+  it had installed was left damaged ("Invalid kernel binary") until reinstalled.
   Port 8100 (course-service) is not carried (2026-12-24: `adb reverse` + phone `curl` → empty reply, nothing reaches
   the build machine), so a signed-in student stops at "Choose your target" on the phone. Needs `-L 8100:localhost:8100`
   in the human's tunnel (and nothing else on 8100 on their computer).
@@ -749,6 +751,15 @@ Earlier (phase D, done):
   `~/.local/bin` (not on PATH) and the docker group is not active (`permission denied` on the socket).
 
 ## Log
+### 2026-12-25 — F080 (application id) passing
+- Built (D-064, Q-10): `app.campus365.admissionaid` for the Android applicationId and namespace, the Kotlin package
+  (MainActivity moved), the iOS bundle ids, and the channels `admissionaid/boot_clock` / `admissionaid/links` in
+  Kotlin, Swift and Dart; the release APK is `admission-aid-<sha>.apk`. Brand tests check all sides agree.
+- Reviewer round 1 FAIL (iOS still registered `studyroom/links`; the test skipped Swift), fixed; round 2 PASS.
+- Phone: the release build installs as `app.campus365.admissionaid` ("Admission Aid"); a demo mock's timer runs on the
+  renamed boot-clock channel; no errors; phone restored. The old `app.campus365.studyroom.course` is still installed
+  (its data is separate): for the human to remove. The links channel is checked by tests only (the guide needs port
+  8100 in the tunnel; the emulator crashed on app launch twice).
 ### 2026-12-25 — F079 (withdrawn sets hidden) passing
 - Built (D-063, Q-25): `import --all` and so the daily sync end by giving each stored PUBLISHED set that the catalogue
   no longer publishes its catalogue status, or `WITHDRAWN` when gone (`app/importer/withdraw.py`). Reads already

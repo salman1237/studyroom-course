@@ -1317,3 +1317,15 @@ Q-25: hide a set the question bank withdraws, keep old results and reviews.
   A database error while withdrawing is reported like a refusal (exit 1); the imported sets stay committed.
 - Known edge: `import --all --catalog-file OLD.json` withdraws the sets published after that file; the mass guard
   limits it and the next sync from the live catalogue publishes them again.
+
+**D-064 (2026-12-25) The application id is `app.campus365.admissionaid` (F080, Q-10).** The human's answer to Q-10,
+done before any store upload (the id can never change after it).
+- Android `applicationId` and `namespace`, the Kotlin package of `MainActivity` (moved to
+  `kotlin/app/campus365/admissionaid/`), and the iOS bundle id (`…admissionaid`, tests `…admissionaid.RunnerTests`).
+  The method channels follow the new name: `admissionaid/boot_clock` (Android) and `admissionaid/links` (Android and
+  iOS, `AppDelegate.swift`), matched with Dart by the brand test.
+- Unchanged, not user-visible: the Dart package `studyroom_course`, the bundle and rules schema names
+  (`studyroom.bundle/1`, `studyroom.grading/1`) and the importer's User-Agent.
+- To Android this is a new app: a phone with the old `app.campus365.studyroom.course` build keeps it next to the new
+  one, with its own data (attempts not yet synced stay in the old app). Nobody outside the demo has the old id.
+- The release workflow now names the APK `admission-aid-<sha>.apk`.

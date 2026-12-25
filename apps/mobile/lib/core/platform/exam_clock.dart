@@ -3,12 +3,12 @@ import 'package:flutter/services.dart';
 import '../../domain/timer.dart';
 
 /// The phone's clocks for the exam timer: the wall clock, a stopwatch for this run, and Android's boot clock
-/// (`MainActivity.kt`, channel `studyroom/boot_clock`). Where there is no boot clock (iOS for now, tests) [boot] is
+/// (`MainActivity.kt`, channel `admissionaid/boot_clock`). Where there is no boot clock (iOS for now, tests) [boot] is
 /// null and the timer falls back to the saved value and the wall clock (D-035).
 class SystemExamClock implements ExamClock {
   SystemExamClock() : _watch = Stopwatch()..start();
 
-  static const _channel = MethodChannel('studyroom/boot_clock');
+  static const _channel = MethodChannel('admissionaid/boot_clock');
   final Stopwatch _watch;
 
   @override

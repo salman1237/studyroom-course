@@ -6,7 +6,7 @@ import 'package:studyroom_course/core/platform/links.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const channel = MethodChannel('studyroom/links');
+  const channel = MethodChannel('admissionaid/links');
   final calls = <MethodCall>[];
   Object? Function(MethodCall) answer = (_) => true;
 

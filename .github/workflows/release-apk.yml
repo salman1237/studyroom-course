@@ -61,9 +61,9 @@ jobs:
             --dart-define=COURSE_API_BASE="$COURSE_API_BASE" \
             --dart-define=SENTRY_DSN="$SENTRY_DSN"
           short="${GITHUB_SHA::7}"
-          echo "APK_NAME=studyroom-course-${short}.apk" >> "$GITHUB_ENV"
+          echo "APK_NAME=admission-aid-${short}.apk" >> "$GITHUB_ENV"
           echo "SHORT_SHA=${short}" >> "$GITHUB_ENV"
-          cp build/app/outputs/flutter-apk/app-release.apk "studyroom-course-${short}.apk"
+          cp build/app/outputs/flutter-apk/app-release.apk "admission-aid-${short}.apk"
 
       # Other branches only (the default branch's APK is in the release). Best effort: a full Actions storage quota
       # must not stop the build or the release.

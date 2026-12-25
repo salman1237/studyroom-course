@@ -9,7 +9,8 @@
   in `pubspec.lock`.
 - Android first (minSdk from the Flutter default of the pinned version; targetSdk = what Google Play currently requires,
   checked at release). iOS builds need a Mac (P1).
-- App id: `app.campus365.studyroom.course`. **Confirm with the human before the first store upload** (it can't change later, Q-10).
+- App id: `app.campus365.admissionaid` (Android application id and namespace, Kotlin package, iOS bundle id; Q-10, F080,
+  D-064). It can never change after the first store upload. Method channels: `admissionaid/boot_clock`, `admissionaid/links`.
 
 ## 2. Structure
 ```
@@ -125,7 +126,7 @@ The Campus365 web's look (D-045; design canvas https://claude.ai/artifact/R9qZKu
 - Demo APK: `flutter build apk --release --dart-define=DEMO_MODE=true ...` (debug signing for the demo only; real
   signing keys are P1 and never committed).
 - CI (`.github/workflows/release-apk.yml`, D-043): every push builds that APK; a push to the default branch replaces
-  the repo's `latest` release with it (`studyroom-course-<sha>.apk`), other branches keep it as a run artifact when the
+  the repo's `latest` release with it (`admission-aid-<sha>.apk`), other branches keep it as a run artifact when the
   account's Actions storage allows (best effort). The
   defines come from repository variables `DEMO_MODE`, `C365_API_BASE`, `COURSE_API_BASE` (defaults: demo, beta,
   `http://localhost:8100`).

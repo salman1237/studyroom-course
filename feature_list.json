@@ -1426,7 +1426,15 @@
       "depends_on": [
         "F073"
       ],
-      "state": "not_started"
+      "state": "passing",
+      "started_at": "2026-12-25T11:25:39",
+      "evidence": {
+        "verified_at": "2026-12-25T12:06:24",
+        "command": "cd apps/mobile && flutter test test/features/brand",
+        "commit": "eff3da9",
+        "dirty": true,
+        "full_check": true
+      }
     }
   ]
 }

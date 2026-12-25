@@ -1,4 +1,4 @@
-package app.campus365.studyroom.course
+package app.campus365.admissionaid
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -14,7 +14,7 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         // The exam timer's boot clock (D-035): time since boot, counting deep sleep, which no wall-clock change moves,
         // and the boot count, so a reading is compared only with one from the same boot.
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "studyroom/boot_clock").setMethodCallHandler { call, result ->
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "admissionaid/boot_clock").setMethodCallHandler { call, result ->
             if (call.method != "read") {
                 result.notImplemented()
                 return@setMethodCallHandler
@@ -28,7 +28,7 @@ class MainActivity : FlutterActivity() {
         }
         // The university guide's links (F076): a web page, the maps app at a place (geo:), the dialer (tel:, never a
         // call by itself) or an email draft (mailto:). Answers false when nothing on the phone can open it.
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "studyroom/links").setMethodCallHandler { call, result ->
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "admissionaid/links").setMethodCallHandler { call, result ->
             val url = call.argument<String>("url")
             if (call.method != "open" || url == null) {
                 result.notImplemented()
