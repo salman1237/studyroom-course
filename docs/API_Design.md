@@ -231,6 +231,12 @@ The admin console (F081-F087, D-068) is a separate static app (`apps/admin`) at 
 its nginx forwards `/api/` to course-service, so it calls the routes above from its own origin (no CORS, no
 cookies). Console admins are `ADMIN_UIDS` only; they may also use the guide routes, but a guide editor
 (`GUIDE_ADMIN_UIDS`) doesn't get the console; it edits the guide on the `/admin/guide` page. The token is kept in the tab's sessionStorage only.
+The API docs (F087) are the console's `/docs` page, public (no sign-in), built from the committed
+`packages/api-contract/openapi.json` at build time: every operation grouped by tag with its auth, parameters, body
+fields and status codes, a curl line for `https://api-studyroom.salmandev.io`, and the file to download. Its try-it
+sends reads (GET) only: public ones without a token, admin and staff ones with the signed-in admin's session; never a
+write, and never a student route with the admin's token (D-070, Q-44). A test fails if an operation of the contract
+is missing from the page, so a new route is documented by `verify.sh contract` alone.
 
 ## 4. Versioning
 Breaking changes need `/api/v2`. Additive fields are allowed in v1; the app must ignore unknown fields.

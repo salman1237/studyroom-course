@@ -5,13 +5,26 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **P1 full app** (P0 and D complete; P1 gate opened by the human on 2026-12-24).
-- Features (2026-12-25): P0 7/7, D 37/37, P1 25/33 passing (F050-F054, F059-F063, F065, F073-F086); F081-F087 (admin console) added 2026-12-25. The human answered the open questions (D-058);
+- Features (2026-12-25): P0 7/7, D 37/37, P1 26/33 passing (F050-F054, F059-F063, F065, F073-F087); F081-F087 (admin console) added 2026-12-25. The human answered the open questions (D-058);
   F078-F080 added; F055, F056, F057, F058, F064 deferred (blocked as "deferred", not built).
 - Release APK: GitHub "latest" is rebuilt on every push to main (Admission Aid with the Campus365 icon since 92f3802).
 - Known gaps: `verify.sh e2e` can't run here (the emulator crashes; the phone's tunnel can't carry `adb forward`);
   the phone doesn't reach course-service (port 8100 not in the tunnel). See "Known issues".
 
 ## Doing
+- **F087 API docs: passing 2026-12-25.** The console's `/docs` page (`apps/admin/src/pages/ApiDocs.tsx` +
+  `pages/docs/`), public, built from the committed contract (bundled at build time, loaded lazily): every operation
+  grouped by tag, with its auth (public, student, staff, admin from the security and path), parameters with types
+  and limits, the body's fields (nested objects open in place, self-references once), every status with its body,
+  the description as text; search and the chosen operation kept in the address; Download openapi.json; a curl line
+  for `https://api-studyroom.salmandev.io`. Try-it: GET only, public ones without a token, admin/staff ones with the
+  session, never a write or a student route (D-070, Q-44 ASSUMED); answers shown as they came, cut at 20,000
+  characters. `docs.test.tsx` fails if an operation of the contract is missing (read from the file directly). The
+  `Placeholder` page went: every section is built. Review PASS; its points done: the sign-out routes say they accept
+  any Campus365 bearer and the sign-in routes say they take the account in the body, `.`/`..` path values are refused
+  and `'` is encoded (a copied curl line stays whole), a picked operation takes focus, the answer is announced (a
+  status region always present), a 401 on an admin read says the session ended, `/docs/<anything>` opens the docs
+  signed in too.
 - **F086 console university guide: passing 2026-12-25.** The console's University guide section
   (`apps/admin/src/pages/Guide.tsx` + `pages/guide/`) on the F077 routes: the list with search (code or name, EN or
   BN) and filters (public/private, type, division, sources not checked in 6 months or a year) kept in the address;
@@ -592,6 +605,9 @@ Earlier (phase D, done):
 - Q-04 (study-room leaderboard timeframes and shape) before F043.
 
 ## Noticed (out of scope for the active feature)
+- 2026-12-25 (F087 review): `apps/admin/src/pages/students.test.tsx` "needs the username typed exactly…" is flaky
+  (about 1 in 6 full `npm run verify` runs, 0 in 10 alone, at HEAD too): it checks with a plain `getByText` right
+  after an async navigation (lines ~325-327). Could turn `verify.sh check` or CI red at random; a `findBy` fixes it.
 - 2026-12-25 (F085 review): `mypy --strict` over the tests fails in `tests/importer/test_import_cli.py:635`
   (attr-defined `app.importer.run.fetch_exam_page`); `verify.sh` runs mypy on `app` only, so it isn't caught.
 - 2026-12-25 (F082 review): `app/importer/run.py`: a `CancelledError`/`KeyboardInterrupt` during the re-grade, after

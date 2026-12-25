@@ -1,17 +1,35 @@
-import { Route, Routes, useLocation } from "react-router";
+import { Suspense, lazy } from "react";
+import { Link, Route, Routes, useLocation } from "react-router";
 
 import { useAuth } from "./auth/AuthContext";
 import { SECTIONS } from "./layout/sections";
 import { Shell } from "./layout/Shell";
+import { Brand } from "./layout/Brand";
 import { Content } from "./pages/Content";
 import { NotFound } from "./pages/NotFound";
 import { Overview } from "./pages/Overview";
-import { Placeholder } from "./pages/Placeholder";
 import { Guide } from "./pages/Guide";
 import { Reports } from "./pages/Reports";
 import { SignIn } from "./pages/SignIn";
 import { Students } from "./pages/Students";
 import { Unavailable } from "./pages/Unavailable";
+
+// The API docs carry the whole contract (about 200 kB), so they load only when opened.
+const ApiDocs = lazy(() => import("./pages/ApiDocs").then((module) => ({ default: module.ApiDocs })));
+
+function Docs() {
+  return (
+    <Suspense
+      fallback={
+        <div className="splash" role="status">
+          Loading the API docs…
+        </div>
+      }
+    >
+      <ApiDocs />
+    </Suspense>
+  );
+}
 
 export function App() {
   const { state } = useAuth();
@@ -25,7 +43,13 @@ export function App() {
   ) {
     return (
       <main className="public">
-        <Placeholder section={docs} />
+        <header className="public-head">
+          <Brand />
+          <Link className="btn btn-light small" to="/">
+            Console sign-in
+          </Link>
+        </header>
+        <Docs />
       </main>
     );
   }
@@ -52,12 +76,10 @@ export function App() {
             <Route key={section.id} path="guide/*" element={<Guide />} />
           ) : section.id === "students" ? (
             <Route key={section.id} path="students/:uid?" element={<Students />} />
+          ) : section.id === "docs" ? (
+            <Route key={section.id} path="docs/*" element={<Docs />} />
           ) : (
-            <Route
-              key={section.id}
-              path={section.path.slice(1)}
-              element={<Placeholder section={section} />}
-            />
+            <Route key={section.id} path={section.path.slice(1)} element={<NotFound />} />
           ),
         )}
         <Route path="*" element={<NotFound />} />

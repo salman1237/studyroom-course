@@ -1411,3 +1411,17 @@ section isn't sent, a required choice starts on "(choose)", and a conflicting sa
 reloading. The old page is not removed: that would delete its tests, which Rule G2 leaves to the human, and it is the
 only page for an account that is only in `GUIDE_ADMIN_UIDS` (the console signs in `ADMIN_UIDS` only, D-068). Q-43 asks
 the human whether to remove it.
+
+**D-070 (2026-12-25) The API docs are the console's public `/docs` page, built from the committed contract, with a
+reads-only try-it (F087).** The page bundles `packages/api-contract/openapi.json` at build time (the admin image
+already copies it), so the docs match the code that `verify.sh contract` generated them from, and a Vitest test
+fails if any operation of the file is missing from the page. It loads lazily (its own ~230 kB chunk), so the rest of
+the console doesn't download the contract. Descriptions are shown as text (backticks as code), never as HTML. The
+try-it sends GET only: a docs page must not be able to change or delete data (`DELETE /api/v1/me` with an admin's
+token would delete the admin's own course data). Public reads go without a token; admin and staff reads go with the
+signed-in admin's session (the token is never shown); student routes aren't sent, because the session is the admin's
+own Campus365 token and would act as the admin's own student account. Every operation shows a curl line with
+`$TOKEN` instead. Who may call each operation comes from its security and path: no security is public (the two
+`POST .../session` routes are labelled as sign-ins, with the Campus365 account in the body); `DELETE .../session`
+accepts any Campus365 bearer and ends it; under `/api/v1/admin/` the `admin` tag is console admins and the others are
+guide/report staff; everything else is a student's bearer. ASSUMED as Q-44.
