@@ -1,0 +1,74 @@
+# Deployed course-service on the Dokploy VPS (D-066): https://api-studyroom.salmandev.io
+# Dokploy clones the repo, runs this file from infra/deploy/ and routes the domain to course-service:8100 (its
+# Traefik adds HTTPS). No port is published on the host. Secrets come from the Dokploy environment, never from git:
+#   POSTGRES_PASSWORD   required, a long random value
+#   GUIDE_ADMIN_UIDS    optional, Campus365 uids allowed to edit the university guide (F077)
+# Local development keeps using infra/docker-compose.yml.
+services:
+  postgres:
+    image: postgres:16.16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: course
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in the Dokploy environment}
+      POSTGRES_DB: course
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U course -d course"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+
+  course-service:
+    build:
+      context: ../..
+      dockerfile: infra/deploy/Dockerfile
+    restart: unless-stopped
+    environment: &service-env
+      APP_ENV: production
+      DATABASE_URL: postgresql+asyncpg://course:${POSTGRES_PASSWORD}@postgres:5432/course
+      LOG_LEVEL: INFO
+      C365_API_BASE: https://betapi.campus365.app
+      PUBLICATIONS_BASE: https://publications.campus365.pro
+      GUIDE_ADMIN_UIDS: ${GUIDE_ADMIN_UIDS:-}
+    expose:
+      - "8100"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8100/api/v1/health/ready', timeout=3).status == 200 else 1)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+      start_interval: 2s
+
+  # The question bank and the university guide (F051, F075). On every start: load the guide from content/universities
+  # (never overwrites admin-panel edits), import every published set once, then run the daily sync at
+  # CATALOG_SYNC_AT (UTC). Writes to the database only. Waits until course-service has run the migrations.
+  catalog-sync:
+    build:
+      context: ../..
+      dockerfile: infra/deploy/Dockerfile
+    restart: unless-stopped
+    init: true
+    command:
+      - sh
+      - -c
+      - "python -m app.importer guide && python -m app.importer import --all; exec python -m app.importer sync"
+    environment:
+      <<: *service-env
+      CATALOG_SYNC_AT: "21:00"
+    depends_on:
+      course-service:
+        condition: service_healthy
+
+volumes:
+  pgdata:

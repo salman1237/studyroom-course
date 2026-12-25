@@ -7,7 +7,8 @@ name: Release APK
 # Signing: the release build type uses the debug key (android/app/build.gradle.kts, Mobile_Guidelines §8): a demo build
 # that installs on a phone, never a Play Store build. Real signing keys are P1 and are never committed.
 # Build-time config comes from repository variables (Settings → Secrets and variables → Actions → Variables), with the
-# demo defaults below: DEMO_MODE, C365_API_BASE, COURSE_API_BASE. No secret is needed or used.
+# defaults below: DEMO_MODE, C365_API_BASE, COURSE_API_BASE (the deployed course-service, D-066). No secret is needed
+# for those.
 
 on:
   push:
@@ -51,7 +52,7 @@ jobs:
         env:
           DEMO_MODE: ${{ vars.DEMO_MODE || 'true' }}
           C365_API_BASE: ${{ vars.C365_API_BASE || 'https://betapi.campus365.app' }}
-          COURSE_API_BASE: ${{ vars.COURSE_API_BASE || 'http://localhost:8100' }}
+          COURSE_API_BASE: ${{ vars.COURSE_API_BASE || 'https://api-studyroom.salmandev.io' }}
           # F062: crash reports go to this Sentry project; unset: none are sent and the app never asks
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
         run: |

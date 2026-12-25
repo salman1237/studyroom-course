@@ -129,4 +129,4 @@ The Campus365 web's look (D-045; design canvas https://claude.ai/artifact/R9qZKu
   the repo's `latest` release with it (`admission-aid-<sha>.apk`), other branches keep it as a run artifact when the
   account's Actions storage allows (best effort). The
   defines come from repository variables `DEMO_MODE`, `C365_API_BASE`, `COURSE_API_BASE` (defaults: demo, beta,
-  `http://localhost:8100`).
+  `https://api-studyroom.salmandev.io`, the deployed course-service, D-066).

@@ -1361,3 +1361,12 @@ done before any store upload (the id can never change after it).
   query of `/me/progress` plans from the questions to every learner's answers (p95 above 1 s); with statistics it
   starts from the learner's attempts. Autovacuum keeps them in a running service, so the test ANALYZEs after
   seeding; a freshly restored or bulk-loaded database should be ANALYZEd too.
+
+**D-066 (2026-12-25) course-service is deployed with Dokploy at https://api-studyroom.salmandev.io.** At the human's
+request, course-service runs on their Dokploy VPS as one compose service (`infra/deploy/docker-compose.yml`): its own
+Postgres 16, course-service (runs `alembic upgrade head` before uvicorn, so a deploy always migrates first) and the
+importer (guide, `import --all`, then the daily sync, F051). It is a compose stack rather than a Dokploy application
+plus a Dokploy database so the whole service, migrations and importer included, is described in git and runs the same
+locally. A separate Dockerfile (`infra/deploy/Dockerfile`, repo-root context) carries `alembic/` and `content/`; the dev
+image stays app-only (D-026). The release APK now points at it by default (`COURSE_API_BASE`, release-apk.yml); debug
+runs keep `http://localhost:8100`. Secrets (the database password) are set only in Dokploy, never in git.
