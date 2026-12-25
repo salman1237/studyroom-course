@@ -11,6 +11,7 @@ from typing import Any
 from sqlalchemy import Integer, and_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.attempts.models import Attempt
 from app.modules.content.models import Question, QuestionSet, QuestionSetRelease
 from app.modules.courses.models import Course
 
@@ -157,6 +158,14 @@ async def stored_release_bundle(session: AsyncSession, note_code: str, release: 
     )
     found = row.first()
     return BundleRow(release=found[0], source_hash=found[1], bundle=found[2]) if found else None
+
+
+async def attempted(session: AsyncSession, uid: str, note_code: str) -> bool:
+    """Learner [uid] has a stored attempt on the set (any mode or release)."""
+    found = await session.scalar(
+        select(Attempt.attempt_id).where(Attempt.uid == uid, Attempt.note_code == note_code).limit(1)
+    )
+    return found is not None
 
 
 async def current_bundle(session: AsyncSession, note_code: str) -> BundleRow | None:

@@ -125,7 +125,17 @@ stored releases, so it may print a twin that the real run replaces with the stor
 a failed run is reported and the schedule goes on (the next run retries every set). Locally it runs as the compose
 service `catalog-sync` (profile `sync`, off by default):
 `docker compose -f infra/docker-compose.yml --profile sync up -d --build catalog-sync`.
-A withdrawn set (no longer PUBLISHED) is left as stored (Q-25). Re-grading attempts after a new release is F052 (FR-16).
+**Withdrawn sets (F079, Q-25, D-063).** After the sets are imported, `--all` hides every stored PUBLISHED set that the
+catalogue no longer publishes: it takes the catalogue's status, or `WITHDRAWN` when it is gone from the catalogue
+(`app/importer/withdraw.py`). Every course-service read shows only PUBLISHED sets, so it leaves the course lists and
+practice; nothing is deleted, attempts and results stay, and the bundle route still serves a stored `?release=` of it
+to a learner with an attempt on that set. A set published again is imported as usual and is PUBLISHED again. Left
+alone: a set whose catalogue entry is invalid (unknown status), every set when an invalid entry has no readable note
+code, and a set whose page fails this run (still PUBLISHED in the catalogue). `--catalog-file OLD.json` withdraws the
+sets published after that file (the next sync from the live catalogue brings them back). Refused (exit 1, nothing hidden): more than half of the stored PUBLISHED sets and more than 5 in one
+run, likely a truncated catalogue; `import --all --allow-mass-withdrawal` does it anyway. Each run's report lists
+`withdrawn` and `withdrawal_refused` (also set, exit 1, when the database refuses the change); a dry run reads no
+database and lists none. The daily sync never passes `--allow-mass-withdrawal`. Re-grading attempts after a new release is F052 (FR-16).
 
 Per set it prints the outcome (`imported`, `new_release`, `unchanged`, `made_current`; `checked` in a dry run; `FAILED`
 with ERROR/WHY/FIX on stderr), the release, counts, and every maths fallback and HTML removal. Exit code 0 when every

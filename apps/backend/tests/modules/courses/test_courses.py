@@ -6,6 +6,7 @@ respx; the app runs over ASGI on the per-test rolled-back `db_session`."""
 
 import json
 from collections.abc import AsyncIterator, Iterator, Sequence
+from datetime import timedelta
 from decimal import Decimal
 from typing import Any
 
@@ -18,13 +19,16 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
 from app.core.db import get_session
+from app.domain.ranked import RankedSets
 from app.importer.catalog import Catalog
 from app.importer.paths import bundles_dir
 from app.main import create_app
 from app.modules.content.models import Question, QuestionSet, QuestionSetRelease
 from app.modules.courses.models import Course
 from app.modules.courses.service import etag_for, matches
+from app.modules.learners.models import Learner
 from tests.importer.test_import_cli import CATALOG_FILE, page, run
+from tests.test_db import make_attempt
 
 C365 = "https://c365.test"
 ME = "/api/v1/auth/me"
@@ -222,6 +226,66 @@ async def test_a_set_without_a_release_or_not_published_is_not_counted_or_served
     assert (await http.get("/api/v1/courses/DU-B-bn", headers=AUTH)).json()["sets"] == []
     bundle = await http.get(f"/api/v1/sets/{BN}/bundle", headers=AUTH)
     assert bundle.status_code == 404 and error(bundle)["code"] == "set_not_found"
+
+
+async def _withdraw_with_attempt(session: AsyncSession, uid: str) -> tuple[str, str]:
+    """Hide set BN as the sync does for a withdrawn set (F079) after [uid] took a mock on it: (release, attempt id)."""
+    rel = await release(session, BN)
+    session.add(Learner(uid=uid, username="test_student"))
+    await session.flush()
+    attempt = make_attempt(rel, uid=uid, note_code=BN)
+    session.add(attempt)
+    await session.execute(update(QuestionSet).where(QuestionSet.note_code == BN).values(status="WITHDRAWN"))
+    await session.commit()
+    return rel.release, str(attempt.attempt_id)
+
+
+async def test_a_withdrawn_sets_paper_still_opens_for_a_learner_who_took_it(
+    http: httpx.AsyncClient, c365: respx.MockRouter, db_session: AsyncSession, imported: None
+) -> None:
+    name, attempt_id = await _withdraw_with_attempt(db_session, USER["uid"])
+
+    # Hidden from lists, details and the current-bundle route (Q-25) ...
+    listed = (await http.get("/api/v1/courses", headers=AUTH)).json()
+    assert {c["id"]: c["set_count"] for c in listed["items"]}["DU-B-bn"] == 0
+    assert (await http.get(f"/api/v1/sets/{BN}/bundle", headers=AUTH)).status_code == 404
+    # ... but the release my attempt ran on is still served, so my result and review keep opening.
+    served = await http.get(f"/api/v1/sets/{BN}/bundle?release={name}", headers=AUTH)
+    assert served.status_code == 200
+    assert served.json()["note_code"] == BN and served.json()["release"] == name
+    # My result still opens: the attempt is listed and its detail is served.
+    mine = (await http.get("/api/v1/attempts", headers=AUTH)).json()
+    assert [a["attempt_id"] for a in mine["items"]] == [attempt_id]
+    detail = await http.get(f"/api/v1/attempts/{attempt_id}", headers=AUTH)
+    assert detail.status_code == 200 and detail.json()["note_code"] == BN
+    unknown = await http.get(f"/api/v1/sets/{BN}/bundle?release=v9-2030-01-01", headers=AUTH)
+    assert unknown.status_code == 404 and error(unknown)["code"] == "set_not_found"
+
+
+async def test_a_withdrawn_sets_paper_is_not_served_to_a_learner_who_never_took_it(
+    http: httpx.AsyncClient, c365: respx.MockRouter, db_session: AsyncSession, imported: None
+) -> None:
+    other = "00000000-0000-4000-8000-000000000002"
+    name, _ = await _withdraw_with_attempt(db_session, other)  # someone else's attempt
+
+    response = await http.get(f"/api/v1/sets/{BN}/bundle?release={name}", headers=AUTH)
+
+    assert response.status_code == 404 and error(response)["code"] == "set_not_found"
+
+
+async def test_a_withdrawn_ranked_sets_paper_still_has_its_answers_withheld(
+    app: FastAPI, http: httpx.AsyncClient, c365: respx.MockRouter, db_session: AsyncSession, imported: None
+) -> None:
+    # A mock taken before the set became ranked-only; no ranked hand-in yet; then the bank withdraws it.
+    app.state.ranked_sets = RankedSets(frozenset({BN}), timedelta(hours=24))
+    name, _ = await _withdraw_with_attempt(db_session, USER["uid"])
+
+    served = await http.get(f"/api/v1/sets/{BN}/bundle?release={name}", headers=AUTH)
+
+    assert served.status_code == 200
+    assert served.json()["answers_withheld"] is True
+    assert all(q["answer"] is None for q in served.json()["questions"])
+    assert served.headers["ETag"].startswith('"W-')
 
 
 # --- GET /courses/{course_id} ----------------------------------------------------------------------------------------

@@ -41,6 +41,7 @@ from app.importer.models import ImportRun
 from app.importer.plan import PlannedSet
 from app.importer.store import StoreError, lock_set, store_set, stored_twin
 from app.importer.subjects import SubjectMap, UnknownSubjectError
+from app.importer.withdraw import withdraw_sets
 from app.modules.corrections.service import regrade_set
 
 SET_ERRORS = (CatalogError, FetchError, ExamParseError, BundleError, UnknownSubjectError, StoreError)
@@ -81,6 +82,8 @@ class RunResult:
     write_bundles: bool
     sets: list[SetResult]
     aborted: str | None = None  # the error type that stopped the run, if any
+    withdrawn: list[dict[str, str]] = field(default_factory=list)  # import --all: sets hidden after this run (F079)
+    withdrawal_refused: str | None = None  # import --all: ERROR/WHY/FIX when it would hide too many sets
 
     @property
     def sets_ok(self) -> int:
@@ -96,6 +99,8 @@ class RunResult:
             "write_bundles": self.write_bundles,
             "aborted": self.aborted,
             "sets": [dataclasses.asdict(s) for s in self.sets],
+            "withdrawn": self.withdrawn,
+            "withdrawal_refused": self.withdrawal_refused,
         }
 
 
@@ -282,8 +287,10 @@ async def run_import(
     session: AsyncSession | None,
     bundles_dir: Path | None,
     rules: GradingRules | None = None,
+    allow_mass_withdrawal: bool = False,
 ) -> RunResult:
-    """Import `sets`. `session=None` is a dry run (writes nothing); `bundles_dir` set means --write-bundles."""
+    """Import `sets`. `session=None` is a dry run (writes nothing); `bundles_dir` set means --write-bundles.
+    Mode `all` then hides the stored sets the catalogue no longer publishes (withdraw.py, F079; not in a dry run)."""
     result = RunResult(mode=mode, dry_run=session is None, write_bundles=bundles_dir is not None, sets=[])
     if session is None:
         for planned in sets:
@@ -317,5 +324,15 @@ async def run_import(
         with contextlib.suppress(Exception):  # the original error matters more; it is re-raised below
             await _finish(session, run_row, result)
         raise
+    if mode == "all":
+        try:
+            withdrawal = await withdraw_sets(session, catalog, allow_mass=allow_mass_withdrawal)
+            result.withdrawn, result.withdrawal_refused = withdrawal.withdrawn, withdrawal.refused
+        except DBAPIError as exc:  # the sets above are committed; report them, and that nothing was hidden
+            result.withdrawal_refused = (
+                f"ERROR  withdrawing sets failed: {type(exc).__name__}\n"
+                "WHY    The database refused the status changes; they were rolled back, so nothing was hidden.\n"
+                "FIX    Check the database, then run import --all again (it is idempotent)."
+            )
     await _finish(session, run_row, result)
     return result

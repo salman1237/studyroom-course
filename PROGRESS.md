@@ -5,17 +5,17 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **P1 full app** (P0 and D complete; P1 gate opened by the human on 2026-12-24).
-- Features (2026-12-25): P0 7/7, D 37/37, P1 16/26 passing (F050-F054, F059-F063, F073-F078). The human answered the open questions (D-058);
+- Features (2026-12-25): P0 7/7, D 37/37, P1 17/26 passing (F050-F054, F059-F063, F073-F079). The human answered the open questions (D-058);
   F078-F080 added; F055, F056, F057, F058, F064 deferred (blocked as "deferred", not built).
 - Release APK: GitHub "latest" is rebuilt on every push to main (Admission Aid with the Campus365 icon since 92f3802).
 - Known gaps: `verify.sh e2e` can't run here (the emulator crashes; the phone's tunnel can't carry `adb forward`);
   the phone doesn't reach course-service (port 8100 not in the tunnel). See "Known issues".
 
 ## Doing
-- Nothing active. Next: F079.
+- Nothing active. Next: F080 (application id).
 
-P1 (gate open 2026-12-24). Passing: F050-F054, F059-F063, F073-F078. The human answered the open
-questions on 2026-12-25 (D-058). Next, in order: F079 withdrawn sets hidden → F080 application id → F065 load test
+P1 (gate open 2026-12-24). Passing: F050-F054, F059-F063, F073-F079. The human answered the open
+questions on 2026-12-25 (D-058). Next, in order: F080 application id → F065 load test
 and F066/F067 releases (manual). Deferred, not built: F055, F056, F057, F058, F064.
 Mobile features: check on the phone. For the human: the Sentry DSN (F062), Q-01a/Q-04 (redacted Campus365 responses),
 Q-26 to Q-29, Q-32 to Q-36, Q-38 to Q-42 (ASSUMED, to confirm; Q-41: a ranked hand-in is on time by the phone's word). Staff read question reports at /admin/guide
@@ -476,6 +476,11 @@ Earlier (phase D, done):
 - Q-04 (study-room leaderboard timeframes and shape) before F043.
 
 ## Noticed (out of scope for the active feature)
+- F079 review (2026-12-25): POST /attempts accepts any stored release, visible or not (attempts/service.py), so a
+  learner who knows a withdrawn set's note code and release name could post a junk attempt and then fetch its full
+  bundle through the F079 fallback. Ranked-only sets stay protected (409 `ranked_only`) and the content was public
+  before. A fix would refuse uploads on a hidden set unless started before it was hidden (needs a decision: an
+  offline attempt on a set withdrawn meanwhile should still count, D-026).
 - F061 review (2026-12-25), left as is: the report's retry on a learner row lost to DELETE /me is tested with a mocked
   failure, not a real one (a real foreign-key failure would roll back the test's own transaction); the note's
   code-point limit drops a keyboard's composing region at exactly the limit (only a Bangla phonetic keyboard typing
@@ -744,6 +749,16 @@ Earlier (phase D, done):
   `~/.local/bin` (not on PATH) and the docker group is not active (`permission denied` on the socket).
 
 ## Log
+### 2026-12-25 — F079 (withdrawn sets hidden) passing
+- Built (D-063, Q-25): `import --all` and so the daily sync end by giving each stored PUBLISHED set that the catalogue
+  no longer publishes its catalogue status, or `WITHDRAWN` when gone (`app/importer/withdraw.py`). Reads already
+  show only PUBLISHED sets, so it leaves lists, details, the current bundle and practice; nothing is deleted, and a
+  republished set is visible again. The bundle route still serves `?release=` of it to a learner with an attempt on
+  it (ranked answers still withheld until the hand-in).
+- Guards: invalid entries (and any unkeyed one) and failed pages withdraw nothing; more than half and more than 5 in
+  one run is refused, exit 1, unless `--allow-mass-withdrawal` (never from the sync); a DB error is reported, the run
+  completes. Reviewer round 1 PASS; its should-fixes done, each guard now has a test that fails without it.
+- Checks: importer + courses tests, `verify.sh check` OK. Backend only (the phone reviews from its stored copy).
 ### 2026-12-25 — F078 (bonus-only questions) passing
 - Built (D-062, Q-14): rules `bonus_without_key: bonus_only`; Python, Dart and the reference give a bonus question with
   no key the outcome `bonus` (+1 for everyone, never right/wrong/blank); golden G13-G15. Coverage, practice and drill

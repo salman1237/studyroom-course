@@ -58,8 +58,9 @@ async def get_bundle(
     ] = None,
 ) -> Response:
     """The set's current bundle (or its stored `release`) with `ETag`; `If-None-Match` with that tag gives 304.
-    404 `set_not_found` for a hidden or unknown set or release. A ranked-only set (F050) has its answers withheld
-    (`answers_withheld: true`) until I have handed in my ranked attempt of it."""
+    404 `set_not_found` for a hidden or unknown set or release; a stored `release` of a set the question bank
+    withdrew is still served to me if I have an attempt on that set (F079). A ranked-only set (F050) has its answers
+    withheld (`answers_withheld: true`) until I have handed in my ranked attempt of it."""
     result = await service.bundle(learner.uid, note_code, if_none_match, release)
     headers = {"ETag": result.etag, "Cache-Control": CACHE_CONTROL}
     if result.bundle is None:

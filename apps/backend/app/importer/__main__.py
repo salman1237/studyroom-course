@@ -2,7 +2,7 @@
 
     uv run python -m app.importer catalog [--file PATH]
     uv run python -m app.importer import (--demo | NOTE_CODE ...) [--dry-run | --write-bundles] [--catalog-file PATH]
-    uv run python -m app.importer import --all [--dry-run] [--catalog-file PATH]
+    uv run python -m app.importer import --all [--dry-run] [--catalog-file PATH] [--allow-mass-withdrawal]
     uv run python -m app.importer sync [--at HH:MM]    # import --all every day (CATALOG_SYNC_AT, UTC)
     uv run python -m app.importer guide [--check] [--dir PATH] [--replace-panel-edits]   # the admission guide (F074)
 
@@ -99,6 +99,10 @@ def _print_run(result: RunResult, stdout: TextIO, stderr: TextIO) -> None:
             stdout.write(f"    not re-graded   {reason}\n")
         if item.error:
             stderr.write(item.error + "\n")
+    for gone in result.withdrawn:
+        stdout.write(f"withdrawn  {gone['note_code']}  (catalogue status {gone['status']}; hidden, attempts kept)\n")
+    if result.withdrawal_refused:
+        stderr.write(result.withdrawal_refused + "\n")
     what = "checked (dry run, nothing written)" if result.dry_run else "imported"
     stdout.write(f"\n{result.sets_ok} of {len(result.sets)} set(s) {what}; {result.sets_failed} failed\n")
 
@@ -165,6 +169,7 @@ async def _import(args: argparse.Namespace, fetcher: Fetcher, settings: Settings
             mode=mode,
             session=session,
             bundles_dir=out,
+            allow_mass_withdrawal=args.allow_mass_withdrawal,
         )
 
     if args.dry_run:
@@ -197,6 +202,13 @@ def _import_command(
             "FIX    uv run python -m app.importer import --demo --dry-run\n"
         )
         return 2
+    if args.allow_mass_withdrawal and not args.all:
+        stderr.write(
+            "ERROR  --allow-mass-withdrawal works only with --all\n"
+            "WHY    Only import --all reads the whole catalogue, so only it can tell a set was withdrawn.\n"
+            "FIX    uv run python -m app.importer import --all --allow-mass-withdrawal\n"
+        )
+        return 2
     if args.all and args.write_bundles:
         stderr.write(
             "ERROR  --all does not write content/bundles/\n"
@@ -226,7 +238,7 @@ def _import_command(
         )
         return 2
     _print_run(result, stdout, stderr)
-    return 0 if result.sets_failed == 0 else 1
+    return 0 if result.sets_failed == 0 and result.withdrawal_refused is None else 1
 
 
 def _sync_time(value: str) -> time:
@@ -245,7 +257,7 @@ def _sync_command(
     stdout.write(f"daily catalogue sync at {at.strftime('%H:%M')} UTC (import --all)\n")
     job_args = argparse.Namespace(
         all=True, demo=False, note_codes=[], dry_run=False, write_bundles=False,
-        catalog_file=args.catalog_file, demo_file=args.demo_file,
+        catalog_file=args.catalog_file, demo_file=args.demo_file, allow_mass_withdrawal=False,
     )  # fmt: skip
 
     def job() -> int:
@@ -339,6 +351,11 @@ def main(
     writes.add_argument("--write-bundles", action="store_true", help="also write content/bundles/")
     imp.add_argument("--catalog-file", help="read a saved dashboard_data.json instead of fetching it")
     imp.add_argument("--demo-file", help=argparse.SUPPRESS)  # tests: another demo_sets.json
+    imp.add_argument(
+        "--allow-mass-withdrawal",
+        action="store_true",
+        help="with --all: hide the withdrawn sets even when they are most of the stored ones",
+    )
     sync = commands.add_parser("sync", help="run import --all every day at CATALOG_SYNC_AT (UTC)")
     sync.add_argument("--at", type=_sync_time, help="HH:MM in UTC (default: CATALOG_SYNC_AT, 21:00)")
     sync.add_argument("--catalog-file", help=argparse.SUPPRESS)

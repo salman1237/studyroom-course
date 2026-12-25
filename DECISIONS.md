@@ -1298,3 +1298,22 @@ the files, with every save recorded (F077, Q-32).**
   - The coverage doc comment now says non-held, non-bonus-only.
 - Left as it is (cosmetic): a subject made only of bonus-only questions shows its mark with 0 right, 0 wrong and 0
   not answered on the result's by-subject row; the Bonus tile above counts it.
+
+**D-063 (2026-12-25) Withdrawn sets are hidden by the daily sync, not deleted (F079, Q-25).** The human's answer to
+Q-25: hide a set the question bank withdraws, keep old results and reviews.
+- `import --all` (and so the daily sync) ends by giving every stored PUBLISHED set that the catalogue no longer
+  publishes the catalogue's status, or `WITHDRAWN` when it is gone from it. The reads already show only PUBLISHED
+  sets (D-024), so this one status change hides it from course lists, set details, the current bundle and so
+  practice and drill pools. Nothing is deleted; a set published again becomes PUBLISHED again on its next import.
+- Results and reviews: attempts, their stored marks and the phone's stored copy of the paper are untouched. The
+  bundle route still serves a stored `?release=` of a withdrawn set to a learner who has an attempt on it (the
+  phone's correction fetch; its review reads the phone's own stored copy), and to nobody else. A ranked-only set
+  keeps its answers withheld on that path until the ranked hand-in.
+- Not withdrawn: a set whose catalogue entry the parser rejects (its status is unknown) and one whose page fails
+  this run. Refused: more than half of the stored PUBLISHED sets and more than 5 in one run (a truncated catalogue
+  would otherwise empty the app overnight); the run exits 1 and the report says so; `--allow-mass-withdrawal` is
+  the explicit override (never set by the daily sync). A dry run reads no database, so it can't list withdrawals.
+- Also left alone: every set, when an invalid catalogue entry has no readable note code (it could be any of them).
+  A database error while withdrawing is reported like a refusal (exit 1); the imported sets stay committed.
+- Known edge: `import --all --catalog-file OLD.json` withdraws the sets published after that file; the mass guard
+  limits it and the next sync from the live catalogue publishes them again.

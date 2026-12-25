@@ -4755,7 +4755,7 @@
     },
     "/api/v1/sets/{note_code}/bundle": {
       "get": {
-        "description": "The set's current bundle (or its stored `release`) with `ETag`; `If-None-Match` with that tag gives 304.\n404 `set_not_found` for a hidden or unknown set or release. A ranked-only set (F050) has its answers withheld\n(`answers_withheld: true`) until I have handed in my ranked attempt of it.",
+        "description": "The set's current bundle (or its stored `release`) with `ETag`; `If-None-Match` with that tag gives 304.\n404 `set_not_found` for a hidden or unknown set or release; a stored `release` of a set the question bank\nwithdrew is still served to me if I have an attempt on that set (F079). A ranked-only set (F050) has its answers\nwithheld (`answers_withheld: true`) until I have handed in my ranked attempt of it.",
         "operationId": "get_bundle_api_v1_sets__note_code__bundle_get",
         "parameters": [
           {

@@ -99,7 +99,9 @@ class CourseService:
     async def bundle(
         self, uid: str, note_code: str, if_none_match: str | None, release: str | None = None
     ) -> BundleResult:
-        """The current release's bundle, or the stored [release] of the set (F052). Hidden or unknown: 404.
+        """The current release's bundle, or the stored [release] of the set (F052). Hidden or unknown: 404, except that
+        a stored [release] of a hidden set (one the question bank withdrew, Q-25, F079) is still served to a learner
+        with an attempt on that set, so their results and reviews keep opening.
 
         A ranked-only set (F050), or its twin, comes without answers, explanations and bonus reasons until learner
         [uid] has handed in their ranked attempt of it (in either language); its ETag starts `W-` then, so a withheld
@@ -109,6 +111,8 @@ class CourseService:
             if release is None
             else repo.release_bundle(self._session, note_code, release)
         )
+        if found is None and release is not None and await repo.attempted(self._session, uid, note_code):
+            found = await repo.stored_release_bundle(self._session, note_code, release)
         if found is None:
             raise SetNotFoundError(f"No question set {note_code}.")
         bundle = found.bundle
