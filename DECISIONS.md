@@ -1123,3 +1123,22 @@ the files, with every save recorded (F077, Q-32).**
     a Campus365 session is logged out again when `me` fails after login; sign-out evicts the token from the identity
     cache at once; every 500 is `no-store` too. No sign-in throttle of our own (Q-38). A guide admin's uid stays in
     the history after `DELETE /me` (F060): the audit trail of a public document, recorded in Data_Model.
+
+**D-058 (2026-12-25) The human's answers to the open questions: what P1 still builds.**
+  - Asked one at a time with options on 2026-12-25; recorded in docs/Open_Questions.md (ANSWERED).
+  - Q-37 → F075 ships with what is sourced; the tests whose sites couldn't be read show "not yet collected" and are
+    filled through the admin panel (F077).
+  - Q-23 → F050 ranked mocks use **ranked-only papers**, listed in a file in `content/` (reviewed in git like the
+    grading rules): never in practice, answers on the server until the student submits. A late upload (offline phone)
+    is graded, and ranked if the phone shows it was handed in on time, within an upload grace window (24 h default).
+  - Q-07 → F061 question reports are stored by course-service and listed on an admin page; a key fix still goes
+    through the importer (Rule A1).
+  - Q-31 → F062 is Sentry, crash reports only, no analytics, off until the student says yes on first launch; the DSN
+    comes from the human outside git (empty: nothing sent).
+  - Q-14 → a bonus question with no key counts as bonus only (new F078); Q-25 → a withdrawn set is hidden, old
+    reviews still open (new F079); Q-10 → application id `app.campus365.admissionaid` (new F080).
+  - Deferred (blocked as "deferred", not built in P1): F055 XP sync (Q-02), F064 social sign-in (Q-05), F058 pricing
+    (Q-03: free for now), F056 doubts (Q-08), F057 CampusMate (Q-09). F066's dependencies no longer include F055 and
+    F058 (the human's approval), so the Android release waits only on F052, F060 and F062.
+  - `feature.py` has no add command: F078-F080 and the F066 dependency change were made in `feature_list.json` by hand
+    with the human's approval (no state set to passing).

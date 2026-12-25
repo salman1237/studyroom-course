@@ -23,11 +23,13 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 - Harness: written and self-checked on 2026-12-23 (see Log). No app code yet. CI action versions fixed (D-012).
 
 ## Next steps
-P1 (gate open 2026-12-24). Passing: F051-F054, F059, F060, F063. Blocked on open questions: F050 (Q-23), F055 (Q-02),
-F056 (Q-08), F057 (Q-09), F058 (Q-03), F061 (Q-07), F062 (Q-31), F064 (Q-05).
-Next (human request 2026-12-25, Admission Aid): F074 guide backend (passing) → F075 data (**blocked on Q-37**, built on branch `f075-guide-data`) → F073 name and logo (**passing**) → F076 app section (**passing**) → F077 admin panel (**passing**,
-backend, `/admin/guide`). Defaults: Q-32 to Q-36.
-Mobile features: check on the phone. For the human: Q-31 (OPEN), Q-26 to Q-29 and Q-32 to Q-36 (ASSUMED, to confirm).
+P1 (gate open 2026-12-24). Passing: F051-F054, F059, F060, F063, F073, F074, F076, F077. The human answered the open
+questions on 2026-12-25 (D-058). Next, in order: F075 guide data (ship what is sourced, Q-37) → F061 question reports
+(stored, admin page) → F050 ranked mocks (ranked-only papers listed in content/) → F062 Sentry crash reports (DSN from
+the human) → F078 bonus-only questions (grading) → F079 withdrawn sets hidden → F080 application id → F065 load test
+and F066/F067 releases (manual). Deferred, not built: F055, F056, F057, F058, F064.
+Mobile features: check on the phone. For the human: the Sentry DSN (F062), Q-01a/Q-04 (redacted Campus365 responses),
+Q-26 to Q-29 and Q-32 to Q-36, Q-38 (ASSUMED, to confirm).
 Earlier (phase D, done):
 0. Redesign (D-045), approved by the human on 2026-12-24 on the design canvas
    https://claude.ai/artifact/R9qZKu2BQcJdPoZx3ZKoFL (no side drawer; a floating bottom bar; Hind Siliguri for Bangla).
@@ -473,16 +475,9 @@ Earlier (phase D, done):
 2. Phase D continues after the importer chain: `feature.py next` picks the order.
 
 ## Blocked
-- F075 (guide data) on **Q-37** (2026-12-25): the official admission sites for CU, JU, KU, CoU, SUST, BUET, KUET, CUET,
-  the GST and agricultural clusters, the medical test and IUT can't be read automatically. Built and reviewed on branch
-  `f075-guide-data` (170 files; DU, RU, JnU, RUET, BUP units from official pages); not on main until the human answers.
-- P1 features waiting on an OPEN question (blocked 2026-12-24, nothing built): F055 XP sync (**Q-02**: no endpoint lets
-  an external service award Campus365 XP), F056 doubts (**Q-08**), F057 CampusMate (**Q-09**), F058 access and pricing
-  (**Q-03**), F061 question reports (**Q-07**), F064 social sign-in (**Q-05**). Each needs the human's / client's answer.
-- F062 crash reporting/analytics on **Q-31** (provider, key, events, consent). Blocked 2026-12-24, nothing built.
-- F050 (ranked mock) on **Q-23** (2026-12-24): which papers are ranked, and how their key is kept from students
-  who can already download every full bundle (and the demo APK ships four). Nothing built; F065 (load test) waits on F050.
-  (F030 was unblocked on 2026-12-23 after a real sign-in on the phone.)
+- Deferred by the human on 2026-12-25 (D-058), blocked as "deferred", nothing built: F055 XP sync (Q-02), F064 social
+  sign-in (Q-05), F058 pricing (Q-03, free for now), F056 doubts (Q-08), F057 CampusMate (Q-09).
+- (F075, F050, F061, F062 were unblocked on 2026-12-25 after the human's answers; F030 on 2026-12-23.)
 
 ## Open questions that will matter soon
 - Q-01a (Campus365 login response shape): a real sign-in works with the client's default token chain (2026-12-23,

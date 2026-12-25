@@ -958,9 +958,8 @@
       "depends_on": [
         "F046"
       ],
-      "state": "blocked",
-      "started_at": "2026-12-24T17:31:35",
-      "blocked_reason": "Q-23"
+      "state": "not_started",
+      "started_at": "2026-12-24T17:31:35"
     },
     {
       "id": "F051",
@@ -1058,7 +1057,7 @@
         "F046"
       ],
       "state": "blocked",
-      "blocked_reason": "Q-02"
+      "blocked_reason": "deferred: dropped from P1 by the human (Q-02, 2026-12-25)"
     },
     {
       "id": "F056",
@@ -1072,7 +1071,7 @@
         "F046"
       ],
       "state": "blocked",
-      "blocked_reason": "Q-08"
+      "blocked_reason": "deferred: not in P1 (Q-08, 2026-12-25)"
     },
     {
       "id": "F057",
@@ -1086,7 +1085,7 @@
         "F046"
       ],
       "state": "blocked",
-      "blocked_reason": "Q-09"
+      "blocked_reason": "deferred: not in P1 (Q-09, 2026-12-25)"
     },
     {
       "id": "F058",
@@ -1100,7 +1099,7 @@
         "F046"
       ],
       "state": "blocked",
-      "blocked_reason": "Q-03"
+      "blocked_reason": "deferred: free for now, pricing later (Q-03, 2026-12-25)"
     },
     {
       "id": "F059",
@@ -1155,8 +1154,7 @@
       "depends_on": [
         "F046"
       ],
-      "state": "blocked",
-      "blocked_reason": "Q-07"
+      "state": "not_started"
     },
     {
       "id": "F062",
@@ -1169,8 +1167,7 @@
       "depends_on": [
         "F046"
       ],
-      "state": "blocked",
-      "blocked_reason": "Q-31"
+      "state": "not_started"
     },
     {
       "id": "F063",
@@ -1205,7 +1202,7 @@
         "F046"
       ],
       "state": "blocked",
-      "blocked_reason": "Q-05"
+      "blocked_reason": "deferred: dropped from P1 by the human (Q-05, 2026-12-25)"
     },
     {
       "id": "F065",
@@ -1230,8 +1227,6 @@
       "verification": "manual: release build installed from the Play internal testing track",
       "depends_on": [
         "F052",
-        "F055",
-        "F058",
         "F060",
         "F062"
       ],
@@ -1303,9 +1298,8 @@
       "depends_on": [
         "F074"
       ],
-      "state": "blocked",
-      "started_at": "2026-12-25T02:16:59",
-      "blocked_reason": "Q-37"
+      "state": "not_started",
+      "started_at": "2026-12-25T02:16:59"
     },
     {
       "id": "F076",
@@ -1348,6 +1342,45 @@
         "dirty": true,
         "full_check": true
       }
+    },
+    {
+      "id": "F078",
+      "phase": "P1",
+      "module": "grading",
+      "app": "both",
+      "behavior": "A bonus question with no answer key counts as bonus only: +1 for everyone, shown as Bonus in the result and review, never right, wrong or blank; left out of practice and drill pools and of coverage (Q-14); Python and Dart against the same golden cases",
+      "fr": "Q-14 (answered 2026-12-25)",
+      "verification": "cd apps/backend && uv run pytest tests/domain -q",
+      "depends_on": [
+        "F046"
+      ],
+      "state": "not_started"
+    },
+    {
+      "id": "F079",
+      "phase": "P1",
+      "module": "content",
+      "app": "backend",
+      "behavior": "A set the question bank withdraws (no longer PUBLISHED, or gone from the catalogue) is hidden from course lists and practice after the daily sync, while results and reviews of attempts on it still open (Q-25)",
+      "fr": "Q-25 (answered 2026-12-25)",
+      "verification": "cd apps/backend && uv run pytest tests/importer tests/modules/courses -q",
+      "depends_on": [
+        "F051"
+      ],
+      "state": "not_started"
+    },
+    {
+      "id": "F080",
+      "phase": "P1",
+      "module": "release",
+      "app": "mobile",
+      "behavior": "The Android application id is app.campus365.admissionaid (Q-10), before any store upload: Gradle, the Kotlin package, the method channels, tests and docs",
+      "fr": "Q-10 (answered 2026-12-25)",
+      "verification": "cd apps/mobile && flutter test test/features/brand",
+      "depends_on": [
+        "F073"
+      ],
+      "state": "not_started"
     }
   ]
 }
