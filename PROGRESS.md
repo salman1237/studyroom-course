@@ -17,10 +17,14 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   deletion requests are taken. Can be prepared without them: Gradle release signing from a key file outside git
   (debug signing stays for the CI "latest" APK), store listing texts EN+BN, privacy policy and data-deletion pages,
   Play Console checklist. The human paused the questions on 2026-12-25 and asked for a status report.
-  Uncommitted, untested: `apps/mobile/android/app/build.gradle.kts` signs release builds with an upload key from
+  Done 2026-12-25 (D-067): `apps/mobile/android/app/build.gradle.kts` signs release builds with an upload key from
   `android/key.properties` (gitignored) or the CI env vars ANDROID_KEYSTORE_PATH / _PASSWORD / ANDROID_KEY_ALIAS /
-  ANDROID_KEY_PASSWORD, else debug signing as before. Built without a key on 2026-12-25: release APK signed with the
-  debug key as before (CN=Android Debug) and installed on the phone. Not yet built with a key.
+  ANDROID_KEY_PASSWORD (one source; empty = unset), else debug signing as before; configured but incomplete fails
+  the build. Checked: no key gives the debug certificate (that APK is on the phone); a throwaway test key (outside the
+  repo, deleted after) signed the release APK with its own certificate; a missing value or store file fails with
+  the missing names.
+  Next for F066: store listing texts EN+BN, privacy policy and data-deletion pages, Play Console checklist; the upload
+  to the internal testing track waits for the human's Play account.
 
 P1 (gate open 2026-12-24). Passing: F050-F054, F059-F063, F065, F073-F080. The human answered the open
 questions on 2026-12-25 (D-058). Next: F066/F067 releases (manual: they need the human's Play Console and
@@ -800,7 +804,7 @@ Earlier (phase D, done):
 - Reviewer round 1 FAIL (iOS still registered `studyroom/links`; the test skipped Swift), fixed; round 2 PASS.
 - Phone: the release build installs as `app.campus365.admissionaid` ("Admission Aid"); a demo mock's timer runs on the
   renamed boot-clock channel; no errors; phone restored. The old `app.campus365.studyroom.course` is still installed
-  (its data is separate): for the human to remove. The links channel is checked by tests only (the guide needs port
+  (its data is separate); uninstalled with adb at the human's request on 2026-12-25. The links channel is checked by tests only (the guide needs port
   8100 in the tunnel; the emulator crashed on app launch twice).
 ### 2026-12-25 — F079 (withdrawn sets hidden) passing
 - Built (D-063, Q-25): `import --all` and so the daily sync end by giving each stored PUBLISHED set that the catalogue

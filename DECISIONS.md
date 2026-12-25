@@ -1370,3 +1370,14 @@ plus a Dokploy database so the whole service, migrations and importer included, 
 locally. A separate Dockerfile (`infra/deploy/Dockerfile`, repo-root context) carries `alembic/` and `content/`; the dev
 image stays app-only (D-026). The release APK now points at it by default (`COURSE_API_BASE`, release-apk.yml); debug
 runs keep `http://localhost:8100`. Secrets (the database password) are set only in Dokploy, never in git.
+
+**D-067 (2026-12-25) Release builds sign with an upload key from outside git, else with the debug key (F066).**
+`android/app/build.gradle.kts` reads the upload key from `android/key.properties` (gitignored) or from four
+environment variables (CI), one source only (the file when it exists). With nothing configured (no file, the
+variables unset or empty, as GitHub gives an unset secret), a release build is signed with the debug key as before,
+so the GitHub "latest" demo APK keeps building with no secret and keeps installing over earlier builds. Configured
+but incomplete, or a missing store file, fails the build naming what is missing (never a value): a half-set key must
+never produce a debug-signed "release". Checked on 2026-12-25 with `signingReport` and two release builds: nothing set
+and all-empty give `CN=Android Debug`; a missing password or store file fails with the names; a throwaway test key
+(deleted afterwards) gives that key's certificate. Google Play App Signing is assumed: the key here is the upload key, which Google can reset; the
+app signing key stays with Google. CI does not sign with the upload key yet (it would need repository secrets).

@@ -4,8 +4,9 @@ name: Release APK
 # that APK (one rolling release, tag `latest`, marked Latest); a push to any other branch keeps its APK as a workflow
 # artifact only, so a work-in-progress branch never replaces what is shared.
 #
-# Signing: the release build type uses the debug key (android/app/build.gradle.kts, Mobile_Guidelines §8): a demo build
-# that installs on a phone, never a Play Store build. Real signing keys are P1 and are never committed.
+# Signing: release builds use the upload key when one is configured (android/app/build.gradle.kts, D-067). This
+# workflow sets none, so its APK is debug-signed: a demo build that installs on a phone, never a Play Store build.
+# Signing keys are never committed.
 # Build-time config comes from repository variables (Settings → Secrets and variables → Actions → Variables), with the
 # defaults below: DEMO_MODE, C365_API_BASE, COURSE_API_BASE (the deployed course-service, D-066). No secret is needed
 # for those.

@@ -123,8 +123,17 @@ The Campus365 web's look (D-045; design canvas https://claude.ai/artifact/R9qZKu
 - `--dart-define=COURSE_API_BASE=http://localhost:8100` on a **physical phone**, after `adb -s <id> reverse tcp:8100 tcp:8100`
   (`docs/Testing_Standards.md` §9).
 - `--dart-define=C365_API_BASE=https://betapi.campus365.app`.
-- Demo APK: `flutter build apk --release --dart-define=DEMO_MODE=true ...` (debug signing for the demo only; real
-  signing keys are P1 and never committed).
+- `--dart-define=COURSE_API_BASE=https://api-studyroom.salmandev.io`: the deployed course-service (D-066); a phone
+  reaches it directly, no tunnel needed.
+- Demo APK: `flutter build apk --release --dart-define=DEMO_MODE=true ...`. Release signing (F066, D-067): with an
+  upload key configured the release build is signed with it, otherwise with the debug key (the demo APK; Google Play
+  refuses it). Configure the key in one place: `android/key.properties` (gitignored, like every `*.jks`; when it
+  exists it is the only source): `storeFile=<absolute path outside the repo>` (a relative path is resolved against
+  `android/`), `storePassword=`, `keyAlias=`, `keyPassword=`; otherwise, in CI, the environment variables
+  `ANDROID_KEYSTORE_PATH`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` (empty counts
+  as unset). A key that is configured but incomplete, or a store file that doesn't exist, fails the build with the
+  missing names. Check the signer with `apksigner verify --print-certs <apk>`. The key and its passwords never enter
+  git, logs or the transcript.
 - CI (`.github/workflows/release-apk.yml`, D-043): every push builds that APK; a push to the default branch replaces
   the repo's `latest` release with it (`admission-aid-<sha>.apk`), other branches keep it as a run artifact when the
   account's Actions storage allows (best effort). The
