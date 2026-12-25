@@ -5,22 +5,30 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **P1 full app** (P0 and D complete; P1 gate opened by the human on 2026-12-24).
-- Features (2026-12-25): P0 7/7, D 37/37, P1 19/33 passing (F050-F054, F059-F063, F065, F073-F080); F081-F087 (admin console) added 2026-12-25. The human answered the open questions (D-058);
+- Features (2026-12-25): P0 7/7, D 37/37, P1 20/33 passing (F050-F054, F059-F063, F065, F073-F081); F081-F087 (admin console) added 2026-12-25. The human answered the open questions (D-058);
   F078-F080 added; F055, F056, F057, F058, F064 deferred (blocked as "deferred", not built).
 - Release APK: GitHub "latest" is rebuilt on every push to main (Admission Aid with the Campus365 icon since 92f3802).
 - Known gaps: `verify.sh e2e` can't run here (the emulator crashes; the phone's tunnel can't carry `adb forward`);
   the phone doesn't reach course-service (port 8100 not in the tunnel). See "Known issues".
 
 ## Doing
-- **F081 admin console foundation (active, started 2026-12-25).** The human asked on 2026-12-25 for a full admin
+- **F081 admin console foundation: passing 2026-12-25.** The human asked on 2026-12-25 for a full admin
   panel and API docs at https://admissionaid.salmandev.io, approved the design canvas
   https://claude.ai/artifact/8kVJYkETPMRQJxdkeNUjZu and chose React + Vite + TypeScript; F081-F087 added to
   feature_list.json with their approval (D-068). Built: `POST/DELETE /api/v1/admin/session`, `GET /api/v1/admin/me`
   (`app/modules/admin`, `ADMIN_UIDS`), `apps/admin` (sign-in, refused accounts see their uid, sidebar layout,
   health line, placeholder sections), `infra/deploy/admin.Dockerfile` + nginx config + an `admin` compose service,
   console steps in `verify.sh`, `init.sh` and CI. Checked locally: the deploy stack with the console (SPA, deep
-  links, cached assets, `/api/` proxy, headers). Needs from the human after deploy: sign in at the console once
-  and send the user id it shows, to go into `ADMIN_UIDS` (the agent never types their real password).
+  links, cached assets, `/api/` proxy, headers) and `scripts/smoke_admin.py` (21 checks against a stub
+  course-service). After review: console admins are `ADMIN_UIDS` only (a guide editor doesn't get it), a saved
+  session that can't be checked offers Try again / Sign out, nginx error log at `crit`, gzip.
+  Live 2026-12-25 (Dokploy deploy of ebd8b37, all four containers healthy; watch paths now include `apps/admin/**`
+  and `packages/api-contract/**`): https://admissionaid.salmandev.io has a Let's Encrypt certificate; `/healthz`,
+  `/` and the deep link `/students` give 200 with the CSP, HSTS and X-Frame-Options headers; `/assets/nope.js` 404;
+  `/api/v1/health/ready` gives `{"status":"ok","database":"ok"}` through the proxy; `/api/v1/admin/me` without a
+  token gives 401 `auth_required`; Chrome renders the sign-in page with no console errors.
+  Needs from the human: sign in at the console once and send the user id it shows, to go into `ADMIN_UIDS` in the
+  Dokploy environment (the agent never types their real password). Until then nobody is a console admin.
 - **F066 Android release (blocked 2026-12-25: waits for the human), nothing more to build without them.** Needs from the human: the Play developer
   account (publisher), the upload signing key (kept outside git), who signs off the privacy policy, and how
   deletion requests are taken. Can be prepared without them: Gradle release signing from a key file outside git

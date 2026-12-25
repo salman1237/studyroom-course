@@ -1455,8 +1455,15 @@
       "depends_on": [
         "F077"
       ],
-      "state": "active",
-      "started_at": "2026-12-25T17:48:41"
+      "state": "passing",
+      "started_at": "2026-12-25T17:48:41",
+      "evidence": {
+        "verified_at": "2026-12-25T18:33:22",
+        "command": "cd apps/admin && npm run verify && cd ../backend && uv run pytest tests/modules/admin -q",
+        "commit": "ebd8b37",
+        "dirty": true,
+        "full_check": true
+      }
     },
     {
       "id": "F082",
