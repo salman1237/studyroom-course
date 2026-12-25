@@ -5,13 +5,26 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **P1 full app** (P0 and D complete; P1 gate opened by the human on 2026-12-24).
-- Features (2026-12-25): P0 7/7, D 37/37, P1 22/33 passing (F050-F054, F059-F063, F065, F073-F083); F081-F087 (admin console) added 2026-12-25. The human answered the open questions (D-058);
+- Features (2026-12-25): P0 7/7, D 37/37, P1 23/33 passing (F050-F054, F059-F063, F065, F073-F084); F081-F087 (admin console) added 2026-12-25. The human answered the open questions (D-058);
   F078-F080 added; F055, F056, F057, F058, F064 deferred (blocked as "deferred", not built).
 - Release APK: GitHub "latest" is rebuilt on every push to main (Admission Aid with the Campus365 icon since 92f3802).
 - Known gaps: `verify.sh e2e` can't run here (the emulator crashes; the phone's tunnel can't carry `adb forward`);
   the phone doesn't reach course-service (port 8100 not in the tunnel). See "Known issues".
 
 ## Doing
+- **F084 console question reports: passing 2026-12-25** (deploy check below). `GET /api/v1/admin/reports/{id}`
+  (`app/modules/reports`, staff = guide admins with console admins, as the F061 routes): the report, the question
+  exactly as imported in the release the student saw (the bundle's HTML fields and the key), the set's live release,
+  and how that release's attempts answered it (picked A-D, blank, right, wrong); never who reported. Console
+  `apps/admin/src/pages/Reports.tsx`: Open / Done / All queue (in the address), the report beside it with the stored
+  HTML rendered (the importer's allow-list, and the console CSP blocks any inline script), maths as its LaTeX
+  source, the key marked, a picks table, "Mark done" (POST .../done). Checked by eye in headless Chrome with a real
+  imported question (DU_A_2025-26 Q1) at desktop and phone width (screenshots not kept in the repo).
+  Review PASS; its should-fixes done: the stored question is checked against the bundle schema (a mismatch is a 500
+  `reported_question_invalid`, never a guessed value), held wins over a bonus reason (shown as never scored), no
+  grading number in the console, "How the attempts answered it", a new filter starts at its first report, a picked
+  report scrolls into view on one-column screens; tests for every bundle field, a missing question, the database
+  down, a 401 on mark done, a diagram, MathML and bonus.
 - **F083 console courses & papers: passing 2026-12-25.** Live (Dokploy deploy of 7e4c41b): the five routes give 401
   without a token (an unknown admin path 404), and the served console has the new section. Read-only routes `GET /api/v1/admin/courses`,
   `/courses/{id}`, `/import-runs`, `/import-runs/{id}`, `/ranked` (`app/modules/admin/content.py`, queries in

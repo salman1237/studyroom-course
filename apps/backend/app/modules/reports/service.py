@@ -4,19 +4,32 @@ comes only from the importer (Rule A1, docs/Content_Pipeline.md §8). Logged wit
 
 import uuid
 from datetime import UTC, datetime
-from typing import Annotated
+from typing import Annotated, Any, Literal
 
 import structlog
 from fastapi import Depends
+from pydantic import ValidationError
 from sqlalchemy.exc import IntegrityError, InterfaceError, OperationalError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import SessionDep
 from app.core.errors import AppError, DatabaseUnavailableError
+from app.importer.bundle import BundleQuestion, Rich
 from app.modules.attempts import repo as attempts_repo
 from app.modules.auth.service import CurrentLearner
 from app.modules.reports import repo
-from app.modules.reports.schemas import AdminReport, AdminReportList, ReportIn, ReportOut, Status
+from app.modules.reports.schemas import (
+    AdminReport,
+    AdminReportDetail,
+    AdminReportList,
+    AnswerCounts,
+    ReportedField,
+    ReportedOption,
+    ReportedQuestion,
+    ReportIn,
+    ReportOut,
+    Status,
+)
 
 log = structlog.get_logger()
 _DB_DOWN = (OperationalError, InterfaceError, OSError, TimeoutError)
@@ -31,6 +44,85 @@ class QuestionNotFoundError(AppError):
 class ReportNotFoundError(AppError):
     status_code = 404
     code = "report_not_found"
+
+
+CHOICES: tuple[Literal["A", "B", "C", "D"], ...] = ("A", "B", "C", "D")
+
+
+class ReportedQuestionMissingError(AppError):
+    """The report's question isn't in its release's bundle: the stored content is inconsistent (never expected)."""
+
+    status_code = 500
+    code = "reported_question_missing"
+
+
+class ReportedQuestionInvalidError(AppError):
+    """The stored question doesn't match the bundle schema: shown as an error, never filled in with guesses."""
+
+    status_code = 500
+    code = "reported_question_invalid"
+
+
+def _field(rich: Rich) -> ReportedField:
+    return ReportedField(html=rich.html, latex_ok=rich.latex_ok)
+
+
+def _question(entry: dict[str, Any]) -> ReportedQuestion:
+    """The stored question as the importer wrote it, checked against the bundle schema (app/importer/bundle.py) so
+    nothing is ever made up: a question that doesn't match is an error. Held wins over bonus (Exam_Engine_Spec §2):
+    a held question with a bonus reason is never scored, so it isn't shown as a bonus."""
+    try:
+        q = BundleQuestion.model_validate(entry)
+    except ValidationError:
+        raise ReportedQuestionInvalidError("The reported question doesn't match the bundle schema.") from None
+    options = {"A": q.options.A, "B": q.options.B, "C": q.options.C, "D": q.options.D}
+    return ReportedQuestion(
+        id=q.id,
+        num=q.num,
+        subject=q.subject,
+        stem=_field(q.stem),
+        svg=q.svg,
+        options=[ReportedOption(letter=letter, field=_field(options[letter])) for letter in CHOICES],
+        answer=q.answer,
+        explanation=_field(q.explanation) if q.explanation is not None else None,
+        held=q.held,
+        bonus=q.bonus_reason is not None and not q.held,
+        bonus_reason=q.bonus_reason,
+    )
+
+
+def _counts(rows: list[tuple[str | None, str, int]]) -> AnswerCounts:
+    picked = dict.fromkeys(CHOICES, 0)
+    blank = right = wrong = total = 0
+    for choice, outcome, n in rows:
+        total += n
+        if choice in picked:
+            picked[choice] += n
+        else:
+            blank += n
+        right += n if outcome == "right" else 0
+        wrong += n if outcome == "wrong" else 0
+    return AnswerCounts(attempts=total, picked=picked, blank=blank, right=right, wrong=wrong)
+
+
+def _admin_report(row: repo.ReportRow) -> AdminReport:
+    r, release, num, subject, reporters, done_by = row
+    return AdminReport(
+        report_id=r.id,
+        note_code=r.note_code,
+        release=release,
+        question_id=r.question_id,
+        num=num,
+        subject_id=subject,
+        reason=r.reason,  # CHECK reason_known; pydantic validates
+        note=r.note,
+        status=r.status,  # CHECK status_known
+        created_at=r.created_at,
+        updated_at=r.updated_at,
+        reporters=reporters,
+        done_by_username=done_by,
+        done_at=r.done_at,
+    )
 
 
 class ReportService:
@@ -85,26 +177,29 @@ class ReportService:
             found = await repo.listed(self._session, status, limit)
         except _DB_DOWN:
             raise DatabaseUnavailableError("The database is unavailable; try again shortly.") from None
-        return AdminReportList(
-            items=[
-                AdminReport(
-                    report_id=r.id,
-                    note_code=r.note_code,
-                    release=release,
-                    question_id=r.question_id,
-                    num=num,
-                    subject_id=subject,
-                    reason=r.reason,  # CHECK reason_known; pydantic validates
-                    note=r.note,
-                    status=r.status,  # CHECK status_known
-                    created_at=r.created_at,
-                    updated_at=r.updated_at,
-                    reporters=reporters,
-                    done_by_username=done_by,
-                    done_at=r.done_at,
-                )
-                for r, release, num, subject, reporters, done_by in found
-            ]
+        return AdminReportList(items=[_admin_report(row) for row in found])
+
+    async def detail(self, report_id: uuid.UUID) -> AdminReportDetail:
+        """One report with the question exactly as imported in the release the student saw (key included) and how
+        the attempts of that release answered it. Never who reported."""
+        try:
+            row = await repo.one(self._session, report_id)
+            if row is None:
+                raise ReportNotFoundError(f"No report {report_id}.")
+            report = row[0]
+            bundle = await repo.release_bundle(self._session, report.release_id)
+            current = await repo.current_release(self._session, report.note_code)
+            counts = await repo.answer_counts(self._session, report.release_id, report.question_id)
+        except _DB_DOWN:
+            raise DatabaseUnavailableError("The database is unavailable; try again shortly.") from None
+        questions = bundle.get("questions") if isinstance(bundle, dict) else None
+        entry = next(
+            (q for q in questions or [] if isinstance(q, dict) and str(q.get("id")) == report.question_id), None
+        )
+        if entry is None:
+            raise ReportedQuestionMissingError("The reported question is missing from its release.")
+        return AdminReportDetail(
+            report=_admin_report(row), current_release=current, question=_question(entry), answers=_counts(counts)
         )
 
     async def done(self, staff: CurrentLearner, report_id: uuid.UUID) -> None:

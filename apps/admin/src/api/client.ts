@@ -17,6 +17,11 @@ export type ImportRunPage = components["schemas"]["ImportRunPage"];
 export type ImportRunDetail = components["schemas"]["ImportRunDetail"];
 export type ImportSetResult = components["schemas"]["ImportSetResult"];
 export type RankedList = components["schemas"]["RankedList"];
+export type AdminReport = components["schemas"]["AdminReport"];
+export type AdminReportList = components["schemas"]["AdminReportList"];
+export type AdminReportDetail = components["schemas"]["AdminReportDetail"];
+export type ReportedField = components["schemas"]["ReportedField"];
+export type ReportStatus = "open" | "done" | "all";
 
 export const API_PREFIX = "/api/v1";
 
@@ -112,4 +117,13 @@ export const api = {
     }),
   ranked: (token: string, signal?: AbortSignal) =>
     request<RankedList>("/admin/ranked", { token, ...(signal ? { signal } : {}) }),
+  reports: (status: ReportStatus) => (token: string, signal?: AbortSignal) =>
+    request<AdminReportList>(`/admin/reports?status=${status}`, { token, ...(signal ? { signal } : {}) }),
+  report: (id: string) => (token: string, signal?: AbortSignal) =>
+    request<AdminReportDetail>(`/admin/reports/${encodeURIComponent(id)}`, {
+      token,
+      ...(signal ? { signal } : {}),
+    }),
+  reportDone: (token: string, id: string) =>
+    request<undefined>(`/admin/reports/${encodeURIComponent(id)}/done`, { method: "POST", token }),
 };

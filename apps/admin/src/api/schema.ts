@@ -258,6 +258,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/reports/{report_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Admin Report
+         * @description One report (F084): the question exactly as imported in the release the student saw, with its key, and how the
+         *     attempts of that release answered it; never who reported. 404 `report_not_found`.
+         */
+        get: operations["admin_report_api_v1_admin_reports__report_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/reports/{report_id}/done": {
         parameters: {
             query?: never;
@@ -912,6 +933,17 @@ export interface components {
              */
             updated_at: string;
         };
+        /** AdminReportDetail */
+        AdminReportDetail: {
+            answers: components["schemas"]["AnswerCounts"];
+            /**
+             * Current Release
+             * @description The set's release students get now; differs from `report.release` after a correction
+             */
+            current_release: string | null;
+            question: components["schemas"]["ReportedQuestion"];
+            report: components["schemas"]["AdminReport"];
+        };
         /** AdminReportList */
         AdminReportList: {
             /** Items */
@@ -991,6 +1023,30 @@ export interface components {
              * @description The document's content hash: send it back when saving
              */
             version: string;
+        };
+        /**
+         * AnswerCounts
+         * @description How the stored attempts of that release answered the question (every mode).
+         */
+        AnswerCounts: {
+            /**
+             * Attempts
+             * @description Attempts of this release that hold the question
+             */
+            attempts: number;
+            /** Blank */
+            blank: number;
+            /**
+             * Picked
+             * @description How many picked each option, A-D (0 when none)
+             */
+            picked: {
+                [key: string]: number;
+            };
+            /** Right */
+            right: number;
+            /** Wrong */
+            wrong: number;
         };
         /** AnswerOut */
         AnswerOut: {
@@ -2016,6 +2072,66 @@ export interface components {
              * @enum {string}
              */
             status: "open" | "done";
+        };
+        /**
+         * ReportedField
+         * @description One field of the question as imported: the bundle's HTML subset (Content_Pipeline §3), maths as <tex>.
+         */
+        ReportedField: {
+            /** Html */
+            html: string;
+            /**
+             * Latex Ok
+             * @description False: a formula couldn't be converted and is shown as imported MathML
+             */
+            latex_ok: boolean;
+        };
+        /** ReportedOption */
+        ReportedOption: {
+            field: components["schemas"]["ReportedField"];
+            /**
+             * Letter
+             * @enum {string}
+             */
+            letter: "A" | "B" | "C" | "D";
+        };
+        /**
+         * ReportedQuestion
+         * @description The question exactly as imported in the release the student saw, with its key. Read-only (Rule A1).
+         */
+        ReportedQuestion: {
+            /**
+             * Answer
+             * @description The key: A-D; null only for a held or bonus question (D-018)
+             */
+            answer: string | null;
+            /**
+             * Bonus
+             * @description Full mark to everyone: a bonus reason and not held (held wins, never scored)
+             */
+            bonus: boolean;
+            /**
+             * Bonus Reason
+             * @description As imported; kept on a held question too, where held wins
+             */
+            bonus_reason: string | null;
+            explanation: components["schemas"]["ReportedField"] | null;
+            /** Held */
+            held: boolean;
+            /** Id */
+            id: string;
+            /** Num */
+            num: number;
+            /** Options */
+            options: components["schemas"]["ReportedOption"][];
+            stem: components["schemas"]["ReportedField"];
+            /** Subject */
+            subject: string;
+            /**
+             * Svg
+             * @description A diagram of the whole question, when the source has one
+             */
+            svg: string | null;
         };
         /** Route */
         Route: {
@@ -3078,6 +3194,73 @@ export interface operations {
             };
             /** @description Forbidden */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    admin_report_api_v1_admin_reports__report_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminReportDetail"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

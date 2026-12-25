@@ -550,6 +550,39 @@
         "title": "AdminReport",
         "type": "object"
       },
+      "AdminReportDetail": {
+        "properties": {
+          "answers": {
+            "$ref": "#/components/schemas/AnswerCounts"
+          },
+          "current_release": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The set's release students get now; differs from `report.release` after a correction",
+            "title": "Current Release"
+          },
+          "question": {
+            "$ref": "#/components/schemas/ReportedQuestion"
+          },
+          "report": {
+            "$ref": "#/components/schemas/AdminReport"
+          }
+        },
+        "required": [
+          "report",
+          "current_release",
+          "question",
+          "answers"
+        ],
+        "title": "AdminReportDetail",
+        "type": "object"
+      },
       "AdminReportList": {
         "properties": {
           "items": {
@@ -732,6 +765,45 @@
           "edited_at"
         ],
         "title": "AdminUniversityRow",
+        "type": "object"
+      },
+      "AnswerCounts": {
+        "description": "How the stored attempts of that release answered the question (every mode).",
+        "properties": {
+          "attempts": {
+            "description": "Attempts of this release that hold the question",
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "blank": {
+            "title": "Blank",
+            "type": "integer"
+          },
+          "picked": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "How many picked each option, A-D (0 when none)",
+            "title": "Picked",
+            "type": "object"
+          },
+          "right": {
+            "title": "Right",
+            "type": "integer"
+          },
+          "wrong": {
+            "title": "Wrong",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "attempts",
+          "picked",
+          "blank",
+          "right",
+          "wrong"
+        ],
+        "title": "AnswerCounts",
         "type": "object"
       },
       "AnswerOut": {
@@ -3071,6 +3143,146 @@
         "title": "ReportOut",
         "type": "object"
       },
+      "ReportedField": {
+        "description": "One field of the question as imported: the bundle's HTML subset (Content_Pipeline §3), maths as <tex>.",
+        "properties": {
+          "html": {
+            "title": "Html",
+            "type": "string"
+          },
+          "latex_ok": {
+            "description": "False: a formula couldn't be converted and is shown as imported MathML",
+            "title": "Latex Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "html",
+          "latex_ok"
+        ],
+        "title": "ReportedField",
+        "type": "object"
+      },
+      "ReportedOption": {
+        "properties": {
+          "field": {
+            "$ref": "#/components/schemas/ReportedField"
+          },
+          "letter": {
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "title": "Letter",
+            "type": "string"
+          }
+        },
+        "required": [
+          "letter",
+          "field"
+        ],
+        "title": "ReportedOption",
+        "type": "object"
+      },
+      "ReportedQuestion": {
+        "description": "The question exactly as imported in the release the student saw, with its key. Read-only (Rule A1).",
+        "properties": {
+          "answer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The key: A-D; null only for a held or bonus question (D-018)",
+            "title": "Answer"
+          },
+          "bonus": {
+            "description": "Full mark to everyone: a bonus reason and not held (held wins, never scored)",
+            "title": "Bonus",
+            "type": "boolean"
+          },
+          "bonus_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "As imported; kept on a held question too, where held wins",
+            "title": "Bonus Reason"
+          },
+          "explanation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReportedField"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "held": {
+            "title": "Held",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "num": {
+            "title": "Num",
+            "type": "integer"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/ReportedOption"
+            },
+            "title": "Options",
+            "type": "array"
+          },
+          "stem": {
+            "$ref": "#/components/schemas/ReportedField"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          },
+          "svg": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A diagram of the whole question, when the source has one",
+            "title": "Svg"
+          }
+        },
+        "required": [
+          "id",
+          "num",
+          "subject",
+          "stem",
+          "svg",
+          "options",
+          "answer",
+          "explanation",
+          "held",
+          "bonus",
+          "bonus_reason"
+        ],
+        "title": "ReportedQuestion",
+        "type": "object"
+      },
       "Route": {
         "additionalProperties": false,
         "properties": {
@@ -4976,6 +5188,95 @@
           }
         ],
         "summary": "Admin Reports",
+        "tags": [
+          "reports admin"
+        ]
+      }
+    },
+    "/api/v1/admin/reports/{report_id}": {
+      "get": {
+        "description": "One report (F084): the question exactly as imported in the release the student saw, with its key, and how the\nattempts of that release answered it; never who reported. 404 `report_not_found`.",
+        "operationId": "admin_report_api_v1_admin_reports__report_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Report Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminReportDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Report",
         "tags": [
           "reports admin"
         ]

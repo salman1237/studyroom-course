@@ -7,6 +7,7 @@ import { Content } from "./pages/Content";
 import { NotFound } from "./pages/NotFound";
 import { Overview } from "./pages/Overview";
 import { Placeholder } from "./pages/Placeholder";
+import { Reports } from "./pages/Reports";
 import { SignIn } from "./pages/SignIn";
 import { Unavailable } from "./pages/Unavailable";
 
@@ -43,6 +44,8 @@ export function App() {
             <Route key={section.id} index element={<Overview />} />
           ) : section.id === "content" ? (
             <Route key={section.id} path="content/*" element={<Content />} />
+          ) : section.id === "reports" ? (
+            <Route key={section.id} path="reports/:reportId?" element={<Reports />} />
           ) : (
             <Route
               key={section.id}

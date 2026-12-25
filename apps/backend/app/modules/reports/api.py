@@ -8,7 +8,7 @@ from fastapi import APIRouter, Query, Response
 
 from app.core.errors import ErrorEnvelope
 from app.modules.auth.deps import CurrentLearnerDep
-from app.modules.reports.schemas import AdminReportList, ReportIn, ReportOut
+from app.modules.reports.schemas import AdminReportDetail, AdminReportList, ReportIn, ReportOut
 from app.modules.reports.service import ReportServiceDep
 from app.modules.universities.deps import GuideAdminDep
 
@@ -45,6 +45,13 @@ async def admin_reports(
 ) -> AdminReportList:
     """Reports newest first, open ones by default (`?status=done`, `?status=all`); never who reported."""
     return await service.listed(None if status == "all" else status, limit)
+
+
+@admin_router.get("/{report_id}", response_model=AdminReportDetail, responses={**_STAFF, 404: {"model": ErrorEnvelope}})
+async def admin_report(report_id: uuid.UUID, _staff: GuideAdminDep, service: ReportServiceDep) -> AdminReportDetail:
+    """One report (F084): the question exactly as imported in the release the student saw, with its key, and how the
+    attempts of that release answered it; never who reported. 404 `report_not_found`."""
+    return await service.detail(report_id)
 
 
 @admin_router.post("/{report_id}/done", status_code=204, responses={**_STAFF, 404: {"model": ErrorEnvelope}})

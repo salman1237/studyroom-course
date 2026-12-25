@@ -57,3 +57,50 @@ class AdminReport(BaseModel):
 
 class AdminReportList(BaseModel):
     items: list[AdminReport]
+
+
+class ReportedField(BaseModel):
+    """One field of the question as imported: the bundle's HTML subset (Content_Pipeline §3), maths as <tex>."""
+
+    html: str
+    latex_ok: bool = Field(description="False: a formula couldn't be converted and is shown as imported MathML")
+
+
+class ReportedOption(BaseModel):
+    letter: Literal["A", "B", "C", "D"]
+    field: ReportedField
+
+
+class ReportedQuestion(BaseModel):
+    """The question exactly as imported in the release the student saw, with its key. Read-only (Rule A1)."""
+
+    id: str
+    num: int
+    subject: str
+    stem: ReportedField
+    svg: str | None = Field(description="A diagram of the whole question, when the source has one")
+    options: list[ReportedOption]
+    answer: str | None = Field(description="The key: A-D; null only for a held or bonus question (D-018)")
+    explanation: ReportedField | None
+    held: bool
+    bonus: bool = Field(description="Full mark to everyone: a bonus reason and not held (held wins, never scored)")
+    bonus_reason: str | None = Field(description="As imported; kept on a held question too, where held wins")
+
+
+class AnswerCounts(BaseModel):
+    """How the stored attempts of that release answered the question (every mode)."""
+
+    attempts: int = Field(description="Attempts of this release that hold the question")
+    picked: dict[str, int] = Field(description="How many picked each option, A-D (0 when none)")
+    blank: int
+    right: int
+    wrong: int
+
+
+class AdminReportDetail(BaseModel):
+    report: AdminReport
+    current_release: str | None = Field(
+        description="The set's release students get now; differs from `report.release` after a correction"
+    )
+    question: ReportedQuestion
+    answers: AnswerCounts
