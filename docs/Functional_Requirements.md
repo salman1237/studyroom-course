@@ -50,7 +50,7 @@ Full rules: `docs/Exam_Engine_Spec.md`.
 | FR-5.2 | D | Review every question: the student's answer, the correct answer, and the explanation. Correct/wrong uses colour, icon and words (Rule E5). Held questions show "Under review, not scored"; bonus questions show the reason. |
 | FR-5.3 | D | Filter the review: all / wrong / blank / flagged / by subject. |
 | FR-5.4 | D | Attempts sync to course-service; the server mark is the source of truth (Architecture §4). |
-| FR-5.5 | P1 | "Report this question" sends the set code, question id and reason to course-service, which forwards it to the publications corrections queue (Q-07). |
+| FR-5.5 | P1 | "Report this question" sends the set code, release, question id, a reason and an optional note to course-service, which stores it; staff read the reports on the admin page and mark them done (Q-07, answered 2026-12-25). A fix to the question itself still comes only from the importer. |
 
 ## FR-6 Practice
 | Id | Phase | Requirement |

@@ -1166,3 +1166,28 @@ the files, with every save recorded (F077, Q-32).**
     F058 (the human's approval), so the Android release waits only on F052, F060 and F062.
   - `feature.py` has no add command: F078-F080 and the F066 dependency change were made in `feature_list.json` by hand
     with the human's approval (no state set to passing).
+
+**D-059 (2026-12-25) Question reports (F061, FR-5.5, Q-07): stored by course-service, closed by staff.**
+  - `POST /api/v1/reports {note_code, release, question_id, reason, note?}` stores one report in `question_report`
+    against the release the student reviewed (404 `question_not_found` when that release has no such question). One
+    open report per learner and question (partial unique index, one `INSERT … ON CONFLICT` statement): a repeat
+    replaces its reason and note and answers 200; a new one 201. No client id: the request is safe to repeat as it is.
+  - Reasons: `wrong_answer`, `wrong_question`, `typo`, `image`, `other`; the note is optional, trimmed, ≤ 500
+    characters. The note, uid, username and token are never logged.
+  - Staff = the guide admin list (`GUIDE_ADMIN_UIDS`, Q-39 ASSUMED), on the same page `/admin/guide` ("Question
+    reports"): newest first, open by default, with how many open reports the question has; never who reported. "Mark
+    done" records who and when (a second time changes nothing); a student can then report it again. Closing a report
+    changes no question: a fix still comes only from the importer (Rule A1). The page heading is now "Admission Aid
+    admin".
+  - Deleting my course data (F060) deletes my reports (FK cascade on `learner`).
+  - The app: "Report this question" under every reviewed question; signed in only (the demo says to sign in); a sheet
+    with the five reasons (one required) and an optional note, Send pinned above the keyboard; sent at once, never
+    queued: offline or refused is said in the sheet, which keeps what was written. A refused token is refreshed once
+    (Rule I4). After a report the button reads "Reported. Report again" for the rest of the app run.
+  - Review round 1: the note limit is 500 **code points** on both sides (the app's field counts them, with its own
+    counter, and cuts a paste at a whole character), because Flutter's `maxLength` counts characters and a Bangla
+    conjunct is one character but several code points: a long Bangla note would otherwise be refused every time.
+    A learner row deleted by `DELETE /api/v1/me` between `ensure_learner` and the insert is tried once more, then
+    503 (never 500). The release must be of the report's set (composite FK). A replaced report gets a new
+    `updated_at` and comes back to the top of the staff list. "Reported" is forgotten when the session changes
+    (Rule B6). The staff view is driven in a test (`tests/modules/reports/reports_view.js`).

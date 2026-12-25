@@ -2563,5 +2563,78 @@
   "uniLoadFailedOther": "Couldn't load the university guide right now. Try again later.",
   "@uniLoadFailedOther": {
     "description": "course-service answered, but not with the guide (not an internet problem)."
+  },
+  "reportQuestion": "Report this question",
+  "@reportQuestion": {
+    "description": "Review: under a question, opens the report sheet (F061)"
+  },
+  "reportReported": "Reported. Report again",
+  "@reportReported": {
+    "description": "Review: the report button after this question was reported from this phone"
+  },
+  "reportTitle": "What's wrong with question {num}?",
+  "@reportTitle": {
+    "description": "Report sheet heading; num is the paper's question number",
+    "placeholders": {
+      "num": {
+        "type": "String"
+      }
+    }
+  },
+  "reportHint": "The Campus365 team checks every report. If the answer is corrected, your result is updated with the next version of the paper.",
+  "@reportHint": {
+    "description": "Report sheet: what happens to a report"
+  },
+  "reportReasonWrongAnswer": "The answer key is wrong",
+  "@reportReasonWrongAnswer": {
+    "description": "Report reason"
+  },
+  "reportReasonWrongQuestion": "The question itself is wrong",
+  "@reportReasonWrongQuestion": {
+    "description": "Report reason"
+  },
+  "reportReasonTypo": "A typo or spelling mistake",
+  "@reportReasonTypo": {
+    "description": "Report reason"
+  },
+  "reportReasonImage": "A figure or formula doesn't show properly",
+  "@reportReasonImage": {
+    "description": "Report reason"
+  },
+  "reportReasonOther": "Something else",
+  "@reportReasonOther": {
+    "description": "Report reason"
+  },
+  "reportNoteLabel": "Tell us more (optional)",
+  "@reportNoteLabel": {
+    "description": "Report sheet: the note field"
+  },
+  "reportSend": "Send report",
+  "@reportSend": {
+    "description": "Report sheet: the send button"
+  },
+  "reportSending": "Sending the report",
+  "@reportSending": {
+    "description": "Report sheet: screen reader label while sending"
+  },
+  "reportSent": "Thanks. Your report was sent to the Campus365 team.",
+  "@reportSent": {
+    "description": "Snackbar after a report was stored"
+  },
+  "reportOffline": "Couldn't send the report. Check your internet connection and try again.",
+  "@reportOffline": {
+    "description": "Report sheet: course-service unreachable"
+  },
+  "reportNotFound": "This version of the paper isn't on the server, so the report can't be sent.",
+  "@reportNotFound": {
+    "description": "Report sheet: 404, the question isn't in that release on course-service"
+  },
+  "reportRefused": "The report couldn't be sent. Try again later.",
+  "@reportRefused": {
+    "description": "Report sheet: course-service refused for another reason"
+  },
+  "reportSignIn": "Sign in with your Campus365 account to report a question.",
+  "@reportSignIn": {
+    "description": "Review in the demo: reports need an account"
   }
 }

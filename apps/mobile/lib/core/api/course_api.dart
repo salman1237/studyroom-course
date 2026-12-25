@@ -239,6 +239,29 @@ class CourseApi {
     _check(endpoint, response.statusCode ?? 0);
   }
 
+  /// `POST /api/v1/reports` (F061, FR-5.5): reports question [questionId] of release [release] of [noteCode]. 201 a
+  /// new report, 200 when it replaced the student's open report on that question: both are done. 404
+  /// ([CourseApiNotFound]): course-service has no such question in that release. [token] as in [submitAttempt].
+  Future<void> reportQuestion({
+    required String noteCode,
+    required String release,
+    required String questionId,
+    required String reason,
+    required String? note,
+    required String token,
+  }) async {
+    const endpoint = 'reports';
+    final body = jsonEncode({
+      'note_code': noteCode,
+      'release': release,
+      'question_id': questionId,
+      'reason': reason,
+      'note': note,
+    });
+    final response = await _send(endpoint, '/api/v1/reports', body: body, token: token);
+    _check(endpoint, response.statusCode ?? 0);
+  }
+
   /// `DELETE /api/v1/me` (204, F060): deletes the student's course data on course-service (attempts with their answers
   /// and corrections, and the learner row). Repeating it is fine.
   Future<void> deleteMyData({required String token}) async {

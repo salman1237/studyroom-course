@@ -5,21 +5,20 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **P1 full app** (P0 and D complete; P1 gate opened by the human on 2026-12-24).
-- Features (2026-12-25): P0 7/7, D 37/37, P1 11/26 passing (F051-F054, F059, F060, F063, F073, F074, F076, F077);
-  F075 active (guide data, merged, reviewed). The human answered the open questions (D-058): F050, F061, F062 ready;
+- Features (2026-12-25): P0 7/7, D 37/37, P1 13/26 passing (F051-F054, F059, F060, F061, F063, F073-F077). The human answered the open questions (D-058): F050, F061, F062 ready;
   F078-F080 added; F055, F056, F057, F058, F064 deferred (blocked as "deferred", not built).
 - Release APK: GitHub "latest" is rebuilt on every push to main (Admission Aid with the Campus365 icon since 92f3802).
 - Known gaps: `verify.sh e2e` can't run here (the emulator crashes; the phone's tunnel can't carry `adb forward`);
   the phone doesn't reach course-service (port 8100 not in the tunnel). See "Known issues".
 
 ## Next steps
-P1 (gate open 2026-12-24). Passing: F051-F054, F059, F060, F063, F073, F074, F076, F077. The human answered the open
-questions on 2026-12-25 (D-058). Next, in order: F075 guide data (ship what is sourced, Q-37) → F061 question reports
-(stored, admin page) → F050 ranked mocks (ranked-only papers listed in content/) → F062 Sentry crash reports (DSN from
+P1 (gate open 2026-12-24). Passing: F051-F054, F059, F060, F061, F063, F073-F077. The human answered the open
+questions on 2026-12-25 (D-058). Next, in order: F050 ranked mocks (ranked-only papers listed in content/) → F062 Sentry crash reports (DSN from
 the human) → F078 bonus-only questions (grading) → F079 withdrawn sets hidden → F080 application id → F065 load test
 and F066/F067 releases (manual). Deferred, not built: F055, F056, F057, F058, F064.
 Mobile features: check on the phone. For the human: the Sentry DSN (F062), Q-01a/Q-04 (redacted Campus365 responses),
-Q-26 to Q-29 and Q-32 to Q-36, Q-38 (ASSUMED, to confirm).
+Q-26 to Q-29, Q-32 to Q-36, Q-38 and Q-39 (ASSUMED, to confirm). Staff read question reports at /admin/guide
+("Question reports") with a guide admin account.
 Earlier (phase D, done):
 0. Redesign (D-045), approved by the human on 2026-12-24 on the design canvas
    https://claude.ai/artifact/R9qZKu2BQcJdPoZx3ZKoFL (no side drawer; a floating bottom bar; Hind Siliguri for Bangla).
@@ -476,6 +475,10 @@ Earlier (phase D, done):
 - Q-04 (study-room leaderboard timeframes and shape) before F043.
 
 ## Noticed (out of scope for the active feature)
+- F061 review (2026-12-25), left as is: the report's retry on a learner row lost to DELETE /me is tested with a mocked
+  failure, not a real one (a real foreign-key failure would roll back the test's own transaction); the note's
+  code-point limit drops a keyboard's composing region at exactly the limit (only a Bangla phonetic keyboard typing
+  past 500 could notice). The phone couldn't send a real report: course-service isn't reachable from it (port 8100).
 - For the human: the local check's database `course_admin_check` on the compose Postgres can be dropped (test data only).
 - Guide data (F075 review, 2026-12-25): BUP's circular says one application fee (1200 taka) covers all three faculties
   (FST, FET, FMS), but the guide shows 1200 on each unit, which reads as 3600. `Unit` has no fee note; an admin
@@ -644,6 +647,9 @@ Earlier (phase D, done):
   থাকা-খাওয়া", "লিংক ও হেল্পলাইন"), travel modes ("লঞ্চ", "মেট্রোরেল", "স্থানীয় যানবাহন"), "সূত্র: … · যাচাই …",
   "এখনো সংগ্রহ করা হয়নি।", the offline and failure lines, "ম্যাপে খুলুন", "{n}টি সূত্র: সব দেখুন", "এই ফোনে ম্যাপ অ্যাপ খোলা গেল না। ঠিকানাটি কপি করা
   হয়েছে।".
+- Question reports (F061): "প্রশ্নটি রিপোর্ট করুন", "{num} নম্বর প্রশ্নে কী সমস্যা?", the reasons ("উত্তর ভুল দেওয়া আছে",
+  "প্রশ্নটিই ভুল", "টাইপ বা বানান ভুল", "ছবি বা সূত্র ঠিকমতো দেখা যাচ্ছে না", "অন্য কিছু"), "আরও জানান (ঐচ্ছিক)", the hint, the thanks and
+  the failure lines.
 - F073: `brandEyebrow` "Campus365 · বিশ্ববিদ্যালয় ভর্তি প্রস্তুতি"; `settingsDisclaimer` now starts "Admission Aid তৈরি করেছে Campus365।".
 - University guide (F075): exam times ("সকাল ১১টা থেকে দুপুর ১২টা ৩০ মিনিট" …), helpline labels ("ভর্তি হেল্পলাইন",
   "ভর্তি ই-মেইল"), DU and MBSTU halls notes, RU/JnU eligibility and unit names ("ইউনিট A"), RUET group names and exam
@@ -845,6 +851,24 @@ Earlier (phase D, done):
   the new adaptive icon (Cosmic tile, the C arc, orbs and spark). Branch merged into main after F076 (DECISIONS and
   PROGRESS conflicts only, both sides kept); all 1074 mobile tests pass; the merged build installed on the phone:
   sign in shows the logo, "Admission Aid" and the line, no Flutter errors. Phone returned to its home screen.
+### 2026-12-25 — F061 question reports: passing
+- course-service: `question_report` (migration 0007), POST /api/v1/reports (one open report per learner and question;
+  201 new, 200 replaced), staff list and "Mark done" under /api/v1/admin/reports for the guide admins (Q-39), on the
+  admin page as "Question reports" (heading now "Admission Aid admin"). App: "Report this question" under each
+  reviewed question, a sheet with five reasons and an optional note (≤ 500 code points), signed in only. D-059.
+- Reviewer round 1 FAIL (the note limit counted differently by Flutter and the server: Bangla notes refused), fixed
+  with the should-fixes (retry on a lost learner row, composite FK to the set's release, `updated_at`, "Reported"
+  reset per session, the staff view driven in a node test); round 2 PASS, one more fix (retry only on the learner FK).
+  Backend 43 report tests; mobile 15 report tests + 2 client tests. Local headless-Chrome check of the staff view
+  (a note with HTML shown as text, Mark done, Done tab), throwaway service stopped.
+- Phone check (TMRV07P5G, debug demo build, sha256 matched): review shows "Report this question" under the question;
+  in the demo it says "Sign in with your Campus365 account to report a question."; Bangla at text size 2.0 fits
+  ("প্রশ্নটি রিপোর্ট করুন"); no Flutter errors. The sheet itself needs a signed-in student and course-service, which the
+  phone can't reach (port 8100): covered by widget tests at text size 2.0 in EN and BN. Phone restored (font 1.0,
+  app language = phone, stay-awake off, screenshots deleted).
+- The human asked why the icon hadn't changed: the phone's "Admission Aid" has the new icon (installed APK = local
+  build); the two "campus365" icons with the Flutter logo are another app (`com.example.campus365`, installed
+  2026-12-21), not this project's.
 ### 2026-12-25 — F075 (guide data) built, reviewer FAIL, blocked on Q-37 (work on branch `f075-guide-data`)
 - Reviewer FAIL: 3 private Bangla names matched no source (now every private university shows its English name until
   a Bangla one is sourced); most of the main tests had no admission facts. Added from official pages and circulars:

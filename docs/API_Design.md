@@ -18,7 +18,7 @@
   |---|---|
   | 400 | `bad_request` |
   | 401 | `auth_required`, `token_invalid` |
-  | 404 | `course_not_found`, `set_not_found`, `release_not_found`, `attempt_not_found`, `university_not_found` |
+  | 404 | `course_not_found`, `set_not_found`, `release_not_found`, `attempt_not_found`, `university_not_found`, `question_not_found`, `report_not_found` |
   | 409 | `attempt_conflict` (same `attempt_id`, different payload) |
   | 422 | `validation_error` (Pydantic details in `details`) |
   | 503 | `identity_unavailable`, `db_unavailable` |
@@ -43,7 +43,7 @@
 | GET | `/api/v1/me/progress?course_id=` | bearer | D | F021 | accuracy by subject, mocks, best/last per set, readiness inputs |
 | GET | `/api/v1/me/corrections?course_id=` | bearer | P1 | F052 | my re-graded attempts the app has not stored yet |
 | POST | `/api/v1/me/corrections/{correction_id}/seen` | bearer | P1 | F052 | the app stored the re-graded result (204) |
-| POST | `/api/v1/reports` | bearer | P1 | — | report a question |
+| POST | `/api/v1/reports` | bearer | P1 | F061 | report a question of the release I saw `{note_code, release, question_id, reason, note?}`; `reason` one of `wrong_answer`, `wrong_question`, `typo`, `image`, `other`; `note` ≤ 500 code points (as Postgres `char_length` counts; the app limits the same unit), blank = none → `{report_id, status, created_at}`: 201 new, 200 when it replaced my open report on that question (one open report per learner and question); 404 `question_not_found`; 422 |
 | DELETE | `/api/v1/me` | bearer | P1 | F060 | delete my course data: attempts (with answers and corrections) and my learner row; 204, also when there was nothing; 401, 503 |
 | POST | `/api/v1/ranked/{note_code}/start` · `/submit` | bearer | P1 | — | ranked mock without answers in the bundle |
 | GET | `/api/v1/guide` | none | P1 | F074 | the whole university admission guide `{universities: [document…], updated_at}` for the app's offline copy; `ETag` (sha256 over ids and content hashes), `If-None-Match` → 304; `Cache-Control: public, max-age=0, must-revalidate` |
@@ -54,6 +54,8 @@
 | GET | `/api/v1/admin/guide/universities` | guide admin | P1 | F077 | every university `{id, name, ownership, version, updated_at, edited_by, edited_at}`; 403 `not_guide_admin` |
 | GET | `/api/v1/admin/guide/universities/{university_id}` | guide admin | P1 | F077 | `{doc, version, edited_by, edited_at}`; `version` = the content hash; 404 |
 | PUT | `/api/v1/admin/guide/universities/{university_id}` | guide admin | P1 | F077 | add (`version` null) or edit with the whole document `{doc, version}`, validated like a content file; recorded in `guide_change`; 422 `document_invalid` (`details.problems`), 409 `edit_conflict` (`details.version`: the current one) → `{version, changed}` |
+| GET | `/api/v1/admin/reports` | guide admin (Q-39) | P1 | F061 | question reports, the last made or replaced first `{items: [{report_id, note_code, release, question_id, num, subject_id, reason, note, status, created_at, updated_at, reporters, done_by_username, done_at}]}`; never who reported; `status` `open` (default), `done` or `all`; `limit` 1-500 (200); `Cache-Control: no-store` |
+| POST | `/api/v1/admin/reports/{report_id}/done` | guide admin (Q-39) | P1 | F061 | mark a report done (who and when kept; again changes nothing); 204; 404 `report_not_found` |
 | GET | `/api/v1/admin/guide/changes` | guide admin | P1 | F077 | panel saves, newest first `{id, university_id, action, by_uid, by_username, at, before_hash, after_hash}`; `university_id`, `limit` (1-200, 50) |
 
 ## 3. Key schemas

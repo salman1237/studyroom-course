@@ -30,6 +30,7 @@ DATA_MODEL_TABLES = {
     "import_run",
     "guide_university",
     "guide_change",
+    "question_report",
 }
 
 

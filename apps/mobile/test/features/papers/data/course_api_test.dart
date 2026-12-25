@@ -1,4 +1,6 @@
 // F032: the app's course-service client. Every response is faked by a dio adapter; nothing calls a real server.
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studyroom_course/core/api/course_api.dart';
@@ -422,5 +424,47 @@ void main() {
         await expectLater(api.deleteMyData(token: 't'), throwsA_<CourseApiUnavailable>());
       },
     );
+  });
+
+  group('report a question (F061)', () {
+    Future<void> send({String? note = 'B is right', String token = 'checked-token'}) => api.reportQuestion(
+      noteCode: 'DU_B_2025-26',
+      release: 'v1-2026-12-14',
+      questionId: 'dub202526_1_01',
+      reason: 'wrong_answer',
+      note: note,
+      token: token,
+    );
+
+    test('POST /api/v1/reports with the caller\'s token and the report as JSON; 201 and 200 are both done', () async {
+      adapter.reply = json(201, {'report_id': 'x', 'status': 'open', 'created_at': '2026-12-25T07:00:00Z'});
+      await send();
+      final request = adapter.requests.single;
+      expect((request.method, request.path), ('POST', '/api/v1/reports'));
+      expect(request.headers['Authorization'], 'Bearer checked-token');
+      expect(jsonDecode(request.data as String), {
+        'note_code': 'DU_B_2025-26',
+        'release': 'v1-2026-12-14',
+        'question_id': 'dub202526_1_01',
+        'reason': 'wrong_answer',
+        'note': 'B is right',
+      });
+      adapter.reply = json(200, {'report_id': 'x', 'status': 'open', 'created_at': '2026-12-25T07:00:00Z'});
+      await send(note: null);
+      expect(jsonDecode(adapter.requests.last.data as String)['note'], isNull);
+    });
+
+    test('404 → not found; 401 → unauthorized; 5xx or offline → unavailable; 422 → request error', () async {
+      adapter.reply = json(404, {'detail': 'x'});
+      await expectLater(send(), throwsA_<CourseApiNotFound>(404));
+      adapter.reply = json(401, {'detail': 'x'});
+      await expectLater(send(), throwsA_<CourseApiUnauthorized>(401));
+      adapter.reply = json(503, {'detail': 'x'});
+      await expectLater(send(), throwsA_<CourseApiUnavailable>(503));
+      adapter.reply = dioFails(DioExceptionType.connectionError);
+      await expectLater(send(), throwsA_<CourseApiUnavailable>());
+      adapter.reply = json(422, {'detail': 'x'});
+      await expectLater(send(), throwsA_<CourseApiRequestError>(422));
+    });
   });
 }

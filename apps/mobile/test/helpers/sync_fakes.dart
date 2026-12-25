@@ -44,6 +44,30 @@ class FakeCourseApi implements CourseApi {
     return onDeleteMe();
   }
 
+  /// `POST /reports` (F061): every report is recorded in [reports] with its token; [onReport] answers (throw to fail).
+  final reports = <Map<String, Object?>>[];
+  Future<void> Function() onReport = () async {};
+
+  @override
+  Future<void> reportQuestion({
+    required String noteCode,
+    required String release,
+    required String questionId,
+    required String reason,
+    required String? note,
+    required String token,
+  }) {
+    reports.add({
+      'note_code': noteCode,
+      'release': release,
+      'question_id': questionId,
+      'reason': reason,
+      'note': note,
+      'token': token,
+    });
+    return onReport();
+  }
+
   /// `GET /me/corrections` (F052): [onCorrections] answers it; every correction marked seen is recorded.
   Future<List<Correction>> Function() onCorrections = () async => const [];
   final seen = <String>[];

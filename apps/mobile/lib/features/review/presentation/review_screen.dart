@@ -24,6 +24,7 @@ import '../../papers/data/catalog.dart' show Label;
 import '../../result/data/result_data.dart' show ResultNotFound;
 import '../data/review_data.dart';
 import '../domain/review.dart';
+import 'report_question.dart';
 
 /// Every question of a submitted attempt with the student's answer, the correct answer and the explanation (FR-5.2),
 /// filtered by all / wrong / not answered / flagged and by subject (FR-5.3). Outcomes are shown with colour, icon and
@@ -196,7 +197,13 @@ class _ReviewState extends ConsumerState<_Review> {
             ),
           );
         }
-        final card = _Question(item: shown[index - 1], letters: letters, names: names);
+        final card = _Question(
+          item: shown[index - 1],
+          letters: letters,
+          names: names,
+          noteCode: paper.noteCode,
+          release: paper.release,
+        );
         // Only the first few rise in: a Rise keeps its card alive, and a paper has up to a hundred.
         return index <= 3 ? Rise(delay: Rise.stagger * index, child: card) : card;
       },
@@ -204,13 +211,22 @@ class _ReviewState extends ConsumerState<_Review> {
   }
 }
 
-/// One question: heading, outcome, stem, the options with "Your answer" / "Correct answer", the explanation.
+/// One question: heading, outcome, stem, the options with "Your answer" / "Correct answer", the explanation, and
+/// "Report this question" (F061) for the release this attempt was reviewed on.
 class _Question extends StatelessWidget {
-  const _Question({required this.item, required this.letters, required this.names});
+  const _Question({
+    required this.item,
+    required this.letters,
+    required this.names,
+    required this.noteCode,
+    required this.release,
+  });
 
   final ReviewItem item;
   final List<String> letters;
   final Map<String, Label>? names;
+  final String noteCode;
+  final String release;
 
   @override
   Widget build(BuildContext context) {
@@ -283,6 +299,8 @@ class _Question extends StatelessWidget {
                       style: theme.textTheme.bodyMedium?.copyWith(color: brand.muted),
                     ),
             ),
+            const SizedBox(height: AppSpacing.xs),
+            ReportQuestionButton(noteCode: noteCode, release: release, questionId: q.id, number: '${q.num}'),
           ],
         ),
       ),

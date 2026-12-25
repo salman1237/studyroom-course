@@ -23,6 +23,8 @@ from app.modules.courses.api import router as courses_router
 from app.modules.health.api import router as health_router
 from app.modules.privacy.api import router as privacy_router
 from app.modules.progress.api import router as progress_router
+from app.modules.reports.api import admin_router as reports_admin_router
+from app.modules.reports.api import router as reports_router
 from app.modules.universities.admin_api import install_no_store
 from app.modules.universities.admin_api import page_router as guide_admin_page_router
 from app.modules.universities.admin_api import router as guide_admin_router
@@ -86,5 +88,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(privacy_router, prefix=API_PREFIX)
     app.include_router(guide_router, prefix=API_PREFIX)
     app.include_router(guide_admin_router, prefix=API_PREFIX)
+    app.include_router(reports_router, prefix=API_PREFIX)
+    app.include_router(reports_admin_router, prefix=API_PREFIX)
     app.include_router(guide_admin_page_router)
     return app

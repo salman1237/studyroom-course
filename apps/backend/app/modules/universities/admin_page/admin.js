@@ -65,7 +65,7 @@ async function api(method, path, body) {
   if (body !== undefined) headers["Content-Type"] = "application/json";
   let response;
   try {
-    response = await fetch(API + path, {
+    response = await fetch(path.startsWith("/api/") ? path : API + path, {
       method, headers, body: body === undefined ? undefined : JSON.stringify(body), cache: "no-store",
       credentials: "omit",
     });
@@ -361,6 +361,7 @@ async function listView(message) {
     message ? notice("ok", message) : null,
     h("div", { class: "card" },
       h("div", { class: "row" }, h("h2", { class: "grow" }, `Universities (${rows.length})`),
+        h("button", { type: "button", class: "ghost", on: { click: () => reportsView("open") } }, "Question reports"),
         h("button", { type: "button", class: "ghost", on: { click: () => historyView() } }, "Recent changes"),
         h("button", { type: "button", on: { click: () => editView(null) } }, "Add university")),
       h("p", {}, search),
@@ -467,6 +468,69 @@ async function historyView() {
   } catch (error) {
     if (error.status !== 401) show(notice("error", error.message));
   }
+}
+
+// Question reports (F061, Q-07): what students reported about a question. Closing one only records that staff dealt
+// with it; a fix to the question itself comes from the importer (docs/Content_Pipeline.md §8), never from this page.
+
+const REPORTS = "/api/v1/admin/reports";
+const REASON_LABEL = {
+  wrong_answer: "Wrong answer key", wrong_question: "Question is wrong", typo: "Typo or spelling",
+  image: "Image or formula broken", other: "Something else",
+};
+const STATUS_TABS = [["open", "Open"], ["done", "Done"], ["all", "All"]];
+
+async function reportsView(status, message) {
+  show(h("p", { class: "muted" }, "Loading…"));
+  let items;
+  try {
+    items = (await api("GET", `${REPORTS}?status=${encodeURIComponent(status)}&limit=500`)).items;
+  } catch (error) {
+    if (error.status === 401) return;
+    show(notice("error", error.message),
+      h("button", { type: "button", on: { click: () => reportsView(status) } }, "Try again"));
+    return;
+  }
+  const close = async (button, item) => {
+    button.disabled = true;
+    try {
+      await api("POST", `${REPORTS}/${encodeURIComponent(item.report_id)}/done`);
+      await reportsView(status, `Report on ${item.note_code} question ${item.num} marked done.`);
+    } catch (error) {
+      button.disabled = false;
+      if (error.status !== 401) show(notice("error", error.message),
+        h("button", { type: "button", on: { click: () => reportsView(status) } }, "Back to reports"));
+    }
+  };
+  const rows = items.map((item) => {
+    const action = item.status === "open"
+      ? h("button", { type: "button", class: "ghost", on: { click: (event) => close(event.currentTarget, item) } },
+        "Mark done")
+      : h("span", { class: "muted" }, `done ${when(item.done_at)}${item.done_by_username ? ` by ${item.done_by_username}` : ""}`);
+    return h("tr", {},
+      h("td", {}, when(item.updated_at || item.created_at)),
+      h("td", {}, h("strong", {}, item.note_code), h("div", { class: "muted" }, item.release)),
+      h("td", {}, `Q${item.num}`, h("div", { class: "muted" }, `${item.subject_id} · ${item.question_id}`)),
+      h("td", {}, REASON_LABEL[item.reason] || item.reason),
+      h("td", { class: "note" }, item.note === null ? h("span", { class: "muted" }, "no note") : item.note),
+      h("td", {}, item.status === "open" ? String(item.reporters) : ""),
+      h("td", {}, action));
+  });
+  show(
+    message ? notice("ok", message) : null,
+    h("p", {}, h("button", { type: "button", class: "ghost", on: { click: () => listView() } }, "← All universities")),
+    h("div", { class: "card" },
+      h("div", { class: "row" }, h("h2", { class: "grow" }, `Question reports (${items.length})`),
+        STATUS_TABS.map(([value, label]) => h("button", {
+          type: "button", class: value === status ? "" : "ghost", "aria-pressed": value === status ? "true" : "false",
+          on: { click: () => reportsView(value) },
+        }, label))),
+      h("p", { class: "muted" }, "What students reported. Marking one done only records that it was dealt with: "
+        + "a fix to the question comes from the question bank and the importer, never from this page."),
+      items.length === 0 ? h("p", { class: "muted" }, status === "open" ? "No open reports." : "No reports.")
+        : h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "Last reported"), h("th", {}, "Paper"),
+          h("th", {}, "Question"), h("th", {}, "Reason"), h("th", {}, "Note"), h("th", {}, "Open reports"),
+          h("th", {}, ""))), h("tbody", {}, rows))));
 }
 
 document.getElementById("sign-out").addEventListener("click", async () => {
