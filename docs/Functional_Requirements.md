@@ -114,3 +114,9 @@ Catalogue: `docs/API_Design.md`.
 | FR-17 | Push or local reminders, streaks |
 | FR-18 | Crash reporting and analytics with consent, no PII |
 | FR-19 | Play Store release: signing, store listing, privacy policy, account/data deletion |
+
+## FR-20..21 Admission Aid (P1, human request 2026-12-25)
+| Id | Requirement |
+|---|---|
+| FR-20 | The app is called **Admission Aid** and carries the Campus365 logo from the official brand kit: launcher icon and brand header (F073, Q-34) |
+| FR-21 | **University admission guide:** every university's facts for admission (category, public/private, established, location and map, website, Wikipedia, helpline, rankings, units, seats, fees, application window, exam date, circular, halls, departments, how to get there with costs, living costs), each fact with its source and the date it was checked; an admission routine by date; readable offline; managed from content files and an admin panel (F074-F077, Q-32, Q-33, Q-35, Q-36) |

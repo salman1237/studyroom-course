@@ -37,6 +37,9 @@ Build **only** what the current phase lists. Ideas go to "Future" below and are 
 6. Access and pricing (Q-03).
 7. Reminders, analytics with consent, crash reporting.
 8. Release: signing, store listing, privacy policy, iOS build.
+9. Admission Aid (human request 2026-12-25): the new name and the Campus365 logo (F073); the university admission
+   guide: course-service data and API (F074), the collected data (F075), the app's Universities section (F076), the
+   admin panel (F077).
 
 ## Future (not planned; each needs a decision)
 - Topic tagging and topic drills (needs teacher review)
