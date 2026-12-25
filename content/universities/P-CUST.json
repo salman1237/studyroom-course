@@ -1,0 +1,25 @@
+{
+  "id": "P-CUST",
+  "name": {
+    "en": "Central University of Science and Technology",
+    "bn": "Central University of Science and Technology"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "science_technology",
+    "established": 2016,
+    "website": "http://cust.edu.bd/",
+    "wikipedia": "https://en.wikipedia.org/wiki/Central_University_of_Science_and_Technology",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

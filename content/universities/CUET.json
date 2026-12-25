@@ -1,0 +1,63 @@
+{
+  "id": "CUET",
+  "name": {
+    "en": "Chittagong University of Engineering & Technology",
+    "bn": "চট্টগ্রাম প্রকৌশল ও প্রযুক্তি বিশ্ববিদ্যালয়"
+  },
+  "short_name": {
+    "en": "CUET",
+    "bn": "CUET"
+  },
+  "profile": {
+    "ownership": "public",
+    "category": "engineering",
+    "admission_test": "own",
+    "established": 2003,
+    "website": "http://www.cuet.ac.bd",
+    "wikipedia": "https://en.wikipedia.org/wiki/Chittagong_University_of_Engineering_%26_Technology",
+    "sources": [
+      "wikipedia",
+      "uni-list",
+      "admission-tests"
+    ]
+  },
+  "location": {
+    "division": "Chattogram",
+    "district": "Chattogram",
+    "address": {
+      "en": "Raozan, Chattogram",
+      "bn": "চট্টগ্রাম"
+    },
+    "lat": 22.46208,
+    "lng": 91.97294,
+    "sources": [
+      "wikipedia"
+    ]
+  },
+  "halls": {
+    "count": 9,
+    "sources": [
+      "wikipedia"
+    ]
+  },
+  "sources": [
+    {
+      "id": "wikipedia",
+      "title": "Chittagong University of Engineering & Technology - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Chittagong_University_of_Engineering_%26_Technology",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "admission-tests",
+      "title": "List of admission tests to colleges and universities - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_admission_tests_to_colleges_and_universities",
+      "checked": "2026-12-25"
+    }
+  ]
+}

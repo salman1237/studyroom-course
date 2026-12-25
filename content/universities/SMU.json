@@ -1,0 +1,49 @@
+{
+  "id": "SMU",
+  "name": {
+    "en": "Sylhet Medical University",
+    "bn": "সিলেট মেডিকেল বিশ্ববিদ্যালয়"
+  },
+  "short_name": {
+    "en": "SMU",
+    "bn": "SMU"
+  },
+  "profile": {
+    "ownership": "public",
+    "category": "medical",
+    "established": 2018,
+    "website": "https://smu.edu.bd/",
+    "wikipedia": "https://en.wikipedia.org/wiki/Sylhet_Medical_University",
+    "sources": [
+      "wikipedia",
+      "uni-list"
+    ]
+  },
+  "location": {
+    "division": "Sylhet",
+    "district": "Sylhet",
+    "address": {
+      "en": "Dakshin Surma, Sylhet",
+      "bn": "সিলেট"
+    },
+    "lat": 24.90111,
+    "lng": 91.86917,
+    "sources": [
+      "wikipedia"
+    ]
+  },
+  "sources": [
+    {
+      "id": "wikipedia",
+      "title": "Sylhet Medical University - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Sylhet_Medical_University",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

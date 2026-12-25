@@ -488,6 +488,11 @@ Earlier (phase D, done):
 - Q-04 (study-room leaderboard timeframes and shape) before F043.
 
 ## Noticed (out of scope for the active feature)
+- Guide data gaps (F075, 2026-12-25): admission facts for CU, JU, KU, CoU, SUST, BUET, KUET, CUET, the GST and
+  agricultural clusters, the medical (MBBS) test and IUT (Q-37: sites behind bot checks, browser-only or not answering;
+  IUT also needs an ownership the schema lacks); seats for every unit; department lists; transport routes and costs;
+  living costs; hall capacities; private universities' locations (no coordinates collected). Shariatpur Agricultural
+  University has no source yet.
 - F059 (reviewer, 2026-12-25): the reminder's small icon is `@mipmap/ic_launcher`. Fine with today's transparent
   Flutter logo, but a full-bleed or adaptive launcher icon (store, Q-10) turns it into a white blob in the status bar:
   add a monochrome `drawable/ic_stat_reminder` then. Also: a tap on the switch in the few ms before the saved time
@@ -640,6 +645,11 @@ Earlier (phase D, done):
 
 
 ## BN to review (Bangla drafted by an agent)
+- University guide (F075): exam times ("সকাল ১১টা থেকে দুপুর ১২টা ৩০ মিনিট" …), helpline labels ("ভর্তি হেল্পলাইন",
+  "ভর্তি ই-মেইল"), DU and MBSTU halls notes, RU/JnU eligibility and unit names ("ইউনিট A"), RUET group names and exam
+  notes, BUP faculty names (my translations) and exam notes, address qualifiers ("(অস্থায়ী ক্যাম্পাস)"). DU unit names
+  are the portal's own. 109 universities (all private, and RMU) show the English name in Bangla, 50 short names are
+  English in Bangla, 41 Bangla addresses give only the district: `check_universities.py` counts them.
 - `apps/mobile/lib/l10n/app_bn.arb` (F059): `settingsReminder` "রিমাইন্ডার", `reminderDaily`, `reminderOff` "বন্ধ",
   `reminderEvery`, `reminderTime` "সময়", `reminderSet`, `reminderDenied`, `reminderFailed`, `reminderTitle`
   "পড়ার সময় হয়েছে", `reminderBody`, `reminderChannel`, `reminderChannelDescription`, `streakDays`
@@ -723,6 +733,24 @@ Earlier (phase D, done):
   `~/.local/bin` (not on PATH) and the docker group is not active (`permission denied` on the socket).
 
 ## Log
+### 2026-12-25 — F075 (guide data) built, reviewer FAIL, blocked on Q-37 (work on branch `f075-guide-data`)
+- Reviewer FAIL: 3 private Bangla names matched no source (now every private university shows its English name until
+  a Bangla one is sourced); most of the main tests had no admission facts. Added from official pages and circulars:
+  RU, JnU, RUET (window, fees, exam), BUP (window, fees, exam per faculty, helplines), HSTU helplines; DU units renamed
+  as on the portal, exam times for every unit. Should-fix done: untranslated short names and less-detailed Bangla
+  addresses counted, ঢাবি dropped (no source), the schema check runs by default, review_diff accepts only role
+  addresses on an "email" line, a test for an unreadable file, D-054 wording (GST list unconfirmed, CKRUET).
+  The remaining tests' sites can't be read automatically: **Q-37** (OPEN) asks the human; F075 blocked.
+- content/universities/: 62 public universities (every one on the UGC list except Shariatpur Agricultural University,
+  which no source describes) and 108 private ones, 170 files, all valid. Sources (D-054): each university's Wikipedia
+  article, the Wikipedia list of universities, the Bangla Wikipedia GST (23 members, 2026-27) and agricultural cluster
+  (9 members) pages, the list of admission tests (14 with their own test), the DU admission portal (2026-27 units,
+  window, exam dates, helplines). Coordinates for 51 public universities; hall counts only where the article states them
+  without contradiction; DU, BUET rankings.
+- `short_name` and `admission_test` are now optional (absent when unsourced); contract regenerated.
+- `scripts/check_universities.py` (coverage, admission tests, no portal sources, stale and untranslated warnings) +
+  10 tests, every rule mutation-caught; a `verify.sh check` step. review_diff allows institutional helpline emails in
+  content/universities/ only (3 tests).
 ### 2026-12-25 — F074 passing (guide backend): reviewer FAIL fixed, re-review PASS
 - University admission guide in course-service (FR-21, D-053): `guide_university` (migration 0005), one validated
   document per university (`app/modules/universities/document.py`: profile, location, units, halls, departments, rankings,

@@ -1054,3 +1054,27 @@ nothing (F074, FR-21, Q-32 to Q-36).**
     stored, so `/guide`, the list and a page always agree; a schema change means a reload.
   - API: `GET /guide` (all of it, ETag/304, for the app's offline copy), `GET /universities` (filters, pages),
     `GET /universities/{id}`. Public: no token, so the demo and signed-out students can read it; no student data.
+
+**D-054 (2026-12-25) The guide's first data comes from Wikipedia and the official DU portal, and unsourced facts stay
+out (F075, Q-36).**
+  - Coverage: 62 public universities (every one on the UGC list as Wikipedia gives it, except Shariatpur Agricultural
+    University, which no source describes yet) and 108 private ones (name, year, website, category only).
+  - Sources: each university's English Wikipedia article (name, Bangla name, year, website, coordinates, hall count
+    where the article states it; counts the article itself contradicts are left out), the Wikipedia list of
+    universities (category, private universities), the Bangla Wikipedia GST page (23 members, 2026-27) and
+    agricultural cluster page (9 members), the list of admission tests (14 universities with their own test from
+    2024-25), and official pages and circulars for 2026-27: DU (portal: units, window, exam dates and times,
+    helplines), RU (portal: window, exam dates, eligibility), JnU (portal: exam dates, eligibility), RUET (circular:
+    window, fees, exam), BUP (circular: window, fees, exam per faculty, helplines), HSTU (portal: helplines). The other
+    official sites refused automated reading (bot checks), need a browser, or didn't answer: Q-37 asks the human.
+  - The GST 2026-27 member list (23) is Bangla Wikipedia's; its reference is an older gstadmission.ac.bd page, so it is
+    unconfirmed until the official list is read. KUET, CUET and RUET are labelled `own` because the cited list says
+    they hold their own tests from 2024-25; F075's wording still names the combined CKRUET test.
+  - PSTU is in both the GST and the agricultural cluster lists; it is labelled GST (its general units), one value only.
+  - `short_name` and `profile.admission_test` became optional (absent when unsourced), as F074's rule for every other
+    fact; the list returns them as null. A Bangla name not read verbatim from a cited source is the English name for
+    now (all private universities: their only source is the English list); the check counts untranslated names, short
+    names and Bangla addresses with less detail than the English.
+  - Private ids are `P-` + initials, so they can never collide with a public university's code.
+  - review_diff allows an institution's role address (helpline@, admission@, info@ …) on a university, education or
+    government domain, on an "email" line in content/universities/ only.

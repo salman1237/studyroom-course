@@ -1,0 +1,49 @@
+{
+  "id": "BOU",
+  "name": {
+    "en": "Bangladesh Open University",
+    "bn": "বাংলাদেশ উন্মুক্ত বিশ্ববিদ্যালয়"
+  },
+  "short_name": {
+    "en": "BOU",
+    "bn": "BOU"
+  },
+  "profile": {
+    "ownership": "public",
+    "category": "general",
+    "established": 1992,
+    "website": "https://bou.ac.bd/",
+    "wikipedia": "https://en.wikipedia.org/wiki/Bangladesh_Open_University",
+    "sources": [
+      "wikipedia",
+      "uni-list"
+    ]
+  },
+  "location": {
+    "division": "Dhaka",
+    "district": "Gazipur",
+    "address": {
+      "en": "Board Bazar, Gazipur",
+      "bn": "গাজীপুর"
+    },
+    "lat": 23.95167,
+    "lng": 90.37972,
+    "sources": [
+      "wikipedia"
+    ]
+  },
+  "sources": [
+    {
+      "id": "wikipedia",
+      "title": "Bangladesh Open University - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Bangladesh_Open_University",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

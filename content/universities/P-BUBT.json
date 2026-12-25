@@ -1,0 +1,25 @@
+{
+  "id": "P-BUBT",
+  "name": {
+    "en": "Bangladesh University of Business and Technology",
+    "bn": "Bangladesh University of Business and Technology"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "science_technology",
+    "established": 2003,
+    "website": "http://www.bubt.edu.bd/",
+    "wikipedia": "https://en.wikipedia.org/wiki/Bangladesh_University_of_Business_and_Technology",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

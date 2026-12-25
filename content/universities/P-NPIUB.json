@@ -1,0 +1,25 @@
+{
+  "id": "P-NPIUB",
+  "name": {
+    "en": "NPI University of Bangladesh",
+    "bn": "NPI University of Bangladesh"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "general",
+    "established": 2015,
+    "website": "https://www.npiub.edu.bd",
+    "wikipedia": "https://en.wikipedia.org/wiki/NPI_University_of_Bangladesh",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

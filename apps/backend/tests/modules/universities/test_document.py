@@ -40,6 +40,14 @@ def test_a_full_and_a_minimal_university_are_valid() -> None:
     assert minimal.location is None and minimal.units == [] and minimal.halls is None
 
 
+def test_short_name_and_admission_test_may_be_unknown() -> None:
+    d = doc("QZ")
+    del d["short_name"], d["profile"]["admission_test"]
+    u = University.model_validate(d)
+    assert u.short_name is None and u.profile.admission_test is None
+    assert "short_name" not in entry(u).doc and "admission_test" not in entry(u).doc["profile"], "absent, never null"
+
+
 def test_every_cited_source_exists_and_every_source_is_cited() -> None:
     assert "unknown source ids: nope" in invalid(lambda d: d["halls"].update(sources=["nope"]))
     assert "sources nobody cites: rank" in invalid(lambda d: d.update(rankings=[]))

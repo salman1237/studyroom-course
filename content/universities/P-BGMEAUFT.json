@@ -1,0 +1,25 @@
+{
+  "id": "P-BGMEAUFT",
+  "name": {
+    "en": "BGMEA University of Fashion & Technology",
+    "bn": "BGMEA University of Fashion & Technology"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "general",
+    "established": 2012,
+    "website": "https://buft.edu.bd/",
+    "wikipedia": "https://en.wikipedia.org/wiki/BGMEA_University_of_Fashion_%26_Technology",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

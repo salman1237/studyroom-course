@@ -1,0 +1,25 @@
+{
+  "id": "P-BAUET",
+  "name": {
+    "en": "Bangladesh Army University of Engineering & Technology",
+    "bn": "Bangladesh Army University of Engineering & Technology"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "specialized",
+    "established": 2015,
+    "website": "http://bauet.ac.bd/",
+    "wikipedia": "https://en.wikipedia.org/wiki/Bangladesh_Army_University_of_Engineering_%26_Technology",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

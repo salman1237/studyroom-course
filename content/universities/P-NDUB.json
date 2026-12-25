@@ -1,0 +1,25 @@
+{
+  "id": "P-NDUB",
+  "name": {
+    "en": "Notre Dame University Bangladesh",
+    "bn": "Notre Dame University Bangladesh"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "general",
+    "established": 2013,
+    "website": "http://ndub.edu.bd/",
+    "wikipedia": "https://en.wikipedia.org/wiki/Notre_Dame_University_Bangladesh",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

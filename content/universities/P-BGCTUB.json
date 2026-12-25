@@ -1,0 +1,25 @@
+{
+  "id": "P-BGCTUB",
+  "name": {
+    "en": "BGC Trust University Bangladesh",
+    "bn": "BGC Trust University Bangladesh"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "general",
+    "established": 2001,
+    "website": "http://bgctub.ac.bd/",
+    "wikipedia": "https://en.wikipedia.org/wiki/BGC_Trust_University_Bangladesh",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

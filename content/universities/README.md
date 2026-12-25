@@ -12,3 +12,11 @@ Rules (Q-36):
 - Third-party admission portals are only a pointer to where to look: their text is never copied.
 - Text a student reads is `{"en": …, "bn": …}`. Costs are whole taka and approximate, dated by their source.
 - Dates are ISO (`2027-01-20`); a unit's `session` is `2026-27`.
+- `short_name` and `profile.admission_test` are left out when no source gives them. `name.bn` repeats the English
+  name until a Bangla name is sourced (`check_universities.py` counts these).
+- Ids: public universities use their usual code (`DU`, `BUET`; course ids use the same code); private universities
+  `P-` and their initials (`P-NSU`), a digit added when two collide.
+- An institution's published role address (`helpline@`, `admission@`, `info@` … on `.ac.bd`, `.edu.bd`, `.gov.bd`,
+  `.edu`) is allowed in an `"email"` field here and only here; never a person's address.
+- `python scripts/check_universities.py` checks coverage (every public university, the main tests' admission test,
+  no third-party portal as a source), then runs the schema validator; `--no-schema` skips the latter.

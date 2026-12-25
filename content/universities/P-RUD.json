@@ -1,0 +1,25 @@
+{
+  "id": "P-RUD",
+  "name": {
+    "en": "Royal University of Dhaka",
+    "bn": "Royal University of Dhaka"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "general",
+    "established": 2003,
+    "website": "http://www.royal.edu.bd",
+    "wikipedia": "https://en.wikipedia.org/wiki/Royal_University_of_Dhaka",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

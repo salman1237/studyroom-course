@@ -1,0 +1,25 @@
+{
+  "id": "P-ADUST",
+  "name": {
+    "en": "Atish Dipankar University of Science and Technology",
+    "bn": "Atish Dipankar University of Science and Technology"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "science_technology",
+    "established": 2004,
+    "website": "http://www.adust.edu.bd/",
+    "wikipedia": "https://en.wikipedia.org/wiki/Atish_Dipankar_University_of_Science_and_Technology",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

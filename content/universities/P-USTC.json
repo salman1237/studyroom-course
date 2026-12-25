@@ -1,0 +1,25 @@
+{
+  "id": "P-USTC",
+  "name": {
+    "en": "University of Science & Technology Chittagong",
+    "bn": "University of Science & Technology Chittagong"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "science_technology",
+    "established": 1992,
+    "website": "http://ustc.ac.bd/",
+    "wikipedia": "https://en.wikipedia.org/wiki/University_of_Science_%26_Technology_Chittagong",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

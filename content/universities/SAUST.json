@@ -1,0 +1,35 @@
+{
+  "id": "SAUST",
+  "name": {
+    "en": "Satkhira University of Science and Technology",
+    "bn": "সাতক্ষীরা বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়"
+  },
+  "short_name": {
+    "en": "SSTU",
+    "bn": "SSTU"
+  },
+  "profile": {
+    "ownership": "public",
+    "category": "science_technology",
+    "established": 2023,
+    "wikipedia": "https://en.wikipedia.org/wiki/Satkhira_University_of_Science_and_Technology",
+    "sources": [
+      "wikipedia",
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "wikipedia",
+      "title": "Satkhira University of Science and Technology - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Satkhira_University_of_Science_and_Technology",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

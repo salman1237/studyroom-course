@@ -29,6 +29,12 @@ TEST_PATH = re.compile(r"(^|/)(tests?|integration_test)/|_test\.(py|dart)$|(^|/)
 SAFE_EMAIL = re.compile(r"@(example\.(com|org)|test\.local|campus365\.test)\b", re.I)
 # Image scale suffixes in asset file names (Icon-App-20x20@2x.png) are not e-mail addresses.
 ASSET_SCALE = re.compile(r"@\d+(\.\d+)?x\.(png|jpe?g|webp|gif|pdf)$", re.I)
+# An institution's published helpline in the university guide (FR-21) is not personal data: a role address (helpline@,
+# admission@, info@ ...) on a university, government or education domain, on an "email" line in content/universities/.
+INSTITUTION_EMAIL = re.compile(
+    r"^(helpline|admissions?|info|registrar|office|contact|support)([._-][a-z]+)*@([a-z0-9-]+\.)+(ac\.bd|edu\.bd|gov\.bd|edu)$",
+    re.I,
+)
 BUNDLE_NAME = re.compile(r"@v\d[\w.-]*\.json$", re.I)  # <note_code>@<release>.json (Content_Pipeline §3), not e-mail
 
 
@@ -183,6 +189,8 @@ def review(files: dict[str, dict[str, list[tuple[int, str]]]], deleted: list[str
                 if is_font_licence:
                     break
                 if ASSET_SCALE.search(m.group(0)) or BUNDLE_NAME.search(m.group(0)):
+                    continue
+                if path.startswith("content/universities/") and '"email"' in s and INSTITUTION_EMAIL.search(m.group(0)):
                     continue
                 if not SAFE_EMAIL.search(m.group(0)) and "noreply@anthropic.com" not in m.group(0):
                     add(Finding("ERROR", path, ln, f"real-looking email address ({m.group(0)[:3]}…)",

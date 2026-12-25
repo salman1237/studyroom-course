@@ -1,0 +1,25 @@
+{
+  "id": "P-TUB",
+  "name": {
+    "en": "Times University Bangladesh",
+    "bn": "Times University Bangladesh"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "general",
+    "established": 2013,
+    "website": "http://timesuniversitybd.com/",
+    "wikipedia": "https://en.wikipedia.org/wiki/Times_University_Bangladesh",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

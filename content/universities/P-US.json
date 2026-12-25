@@ -1,0 +1,25 @@
+{
+  "id": "P-US",
+  "name": {
+    "en": "University of Scholars",
+    "bn": "University of Scholars"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "general",
+    "established": 2015,
+    "website": "https://ius.edu.bd/",
+    "wikipedia": "https://en.wikipedia.org/wiki/The_International_University_of_Scholars",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "P-BAUSTS",
+  "name": {
+    "en": "Bangladesh Army University of Science and Technology, Saidpur",
+    "bn": "Bangladesh Army University of Science and Technology, Saidpur"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "science_technology",
+    "established": 2015,
+    "website": "http://baust.edu.bd/",
+    "wikipedia": "https://en.wikipedia.org/wiki/Bangladesh_Army_University_of_Science_and_Technology,_Saidpur",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

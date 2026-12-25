@@ -1,0 +1,25 @@
+{
+  "id": "P-UDA",
+  "name": {
+    "en": "University of Development Alternative",
+    "bn": "University of Development Alternative"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "general",
+    "established": 2002,
+    "website": "http://uoda.edu.bd/",
+    "wikipedia": "https://en.wikipedia.org/wiki/University_of_Development_Alternative",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

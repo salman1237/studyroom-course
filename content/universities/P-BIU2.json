@@ -1,0 +1,25 @@
+{
+  "id": "P-BIU2",
+  "name": {
+    "en": "Brahmaputra International University",
+    "bn": "Brahmaputra International University"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "general",
+    "established": 2013,
+    "website": "http://www.sfmuniversity.org",
+    "wikipedia": "https://en.wikipedia.org/wiki/Brahmaputra_International_University",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

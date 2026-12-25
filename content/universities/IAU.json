@@ -1,0 +1,49 @@
+{
+  "id": "IAU",
+  "name": {
+    "en": "Islamic Arabic University",
+    "bn": "ইসলামি আরবি বিশ্ববিদ্যালয়"
+  },
+  "short_name": {
+    "en": "IAU",
+    "bn": "IAU"
+  },
+  "profile": {
+    "ownership": "public",
+    "category": "specialized",
+    "established": 2013,
+    "website": "http://iau.edu.bd",
+    "wikipedia": "https://en.wikipedia.org/wiki/Islamic_Arabic_University",
+    "sources": [
+      "wikipedia",
+      "uni-list"
+    ]
+  },
+  "location": {
+    "division": "Dhaka",
+    "district": "Dhaka",
+    "address": {
+      "en": "Mohammadpur, Dhaka",
+      "bn": "ঢাকা"
+    },
+    "lat": 23.74417,
+    "lng": 90.34917,
+    "sources": [
+      "wikipedia"
+    ]
+  },
+  "sources": [
+    {
+      "id": "wikipedia",
+      "title": "Islamic Arabic University - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Islamic_Arabic_University",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

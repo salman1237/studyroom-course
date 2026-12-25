@@ -1,0 +1,25 @@
+{
+  "id": "P-IUBAT",
+  "name": {
+    "en": "International University of Business Agriculture and Technology",
+    "bn": "International University of Business Agriculture and Technology"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "general",
+    "established": 1992,
+    "website": "http://www.iubat.edu/",
+    "wikipedia": "https://en.wikipedia.org/wiki/International_University_of_Business_Agriculture_and_Technology",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

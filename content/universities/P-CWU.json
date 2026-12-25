@@ -1,0 +1,25 @@
+{
+  "id": "P-CWU",
+  "name": {
+    "en": "Central Women's University",
+    "bn": "Central Women's University"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "specialized",
+    "established": 1993,
+    "website": "http://www.cwu.edu.bd/",
+    "wikipedia": "https://en.wikipedia.org/wiki/Central_Women%27s_University",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

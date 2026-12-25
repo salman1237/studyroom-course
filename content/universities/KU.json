@@ -1,0 +1,57 @@
+{
+  "id": "KU",
+  "name": {
+    "en": "Khulna University",
+    "bn": "খুলনা বিশ্ববিদ্যালয়"
+  },
+  "short_name": {
+    "en": "KU",
+    "bn": "KU"
+  },
+  "profile": {
+    "ownership": "public",
+    "category": "general",
+    "admission_test": "own",
+    "established": 1991,
+    "website": "http://www.ku.ac.bd",
+    "wikipedia": "https://en.wikipedia.org/wiki/Khulna_University",
+    "sources": [
+      "wikipedia",
+      "uni-list",
+      "admission-tests"
+    ]
+  },
+  "location": {
+    "division": "Khulna",
+    "district": "Khulna",
+    "address": {
+      "en": "Gollamari, Khulna",
+      "bn": "খুলনা"
+    },
+    "lat": 22.80194,
+    "lng": 89.53306,
+    "sources": [
+      "wikipedia"
+    ]
+  },
+  "sources": [
+    {
+      "id": "wikipedia",
+      "title": "Khulna University - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Khulna_University",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "admission-tests",
+      "title": "List of admission tests to colleges and universities - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_admission_tests_to_colleges_and_universities",
+      "checked": "2026-12-25"
+    }
+  ]
+}

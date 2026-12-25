@@ -1,0 +1,25 @@
+{
+  "id": "P-MU2",
+  "name": {
+    "en": "Millennium University",
+    "bn": "Millennium University"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "general",
+    "established": 2003,
+    "website": "http://www.themillenniumuniversity.edu.bd/",
+    "wikipedia": "https://en.wikipedia.org/wiki/Millennium_University",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

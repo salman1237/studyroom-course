@@ -1,0 +1,25 @@
+{
+  "id": "P-ISU",
+  "name": {
+    "en": "International Standard University",
+    "bn": "International Standard University"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "general",
+    "established": 2018,
+    "website": "http://www.isu.ac.bd",
+    "wikipedia": "https://en.wikipedia.org/wiki/International_Standard_University",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

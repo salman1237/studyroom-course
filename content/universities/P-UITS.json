@@ -1,0 +1,25 @@
+{
+  "id": "P-UITS",
+  "name": {
+    "en": "University of Information Technology and Sciences",
+    "bn": "University of Information Technology and Sciences"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "general",
+    "established": 2003,
+    "website": "http://uits.edu.bd/",
+    "wikipedia": "https://en.wikipedia.org/wiki/University_of_Information_Technology_and_Sciences",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

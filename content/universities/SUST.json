@@ -1,0 +1,57 @@
+{
+  "id": "SUST",
+  "name": {
+    "en": "Shahjalal University of Science and Technology",
+    "bn": "শাহজালাল বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়"
+  },
+  "short_name": {
+    "en": "SUST",
+    "bn": "SUST"
+  },
+  "profile": {
+    "ownership": "public",
+    "category": "science_technology",
+    "admission_test": "own",
+    "established": 1986,
+    "website": "http://www.sust.edu",
+    "wikipedia": "https://en.wikipedia.org/wiki/Shahjalal_University_of_Science_and_Technology",
+    "sources": [
+      "wikipedia",
+      "uni-list",
+      "admission-tests"
+    ]
+  },
+  "location": {
+    "division": "Sylhet",
+    "district": "Sylhet",
+    "address": {
+      "en": "Kumargaon, Sylhet",
+      "bn": "সিলেট"
+    },
+    "lat": 24.91194,
+    "lng": 91.83222,
+    "sources": [
+      "wikipedia"
+    ]
+  },
+  "sources": [
+    {
+      "id": "wikipedia",
+      "title": "Shahjalal University of Science and Technology - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Shahjalal_University_of_Science_and_Technology",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "admission-tests",
+      "title": "List of admission tests to colleges and universities - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_admission_tests_to_colleges_and_universities",
+      "checked": "2026-12-25"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "BMU",
+  "name": {
+    "en": "Bangladesh Medical University",
+    "bn": "বাংলাদেশ মেডিক্যাল বিশ্ববিদ্যালয়"
+  },
+  "short_name": {
+    "en": "BMU",
+    "bn": "BMU"
+  },
+  "profile": {
+    "ownership": "public",
+    "category": "medical",
+    "established": 1998,
+    "website": "https://bmu.ac.bd",
+    "wikipedia": "https://en.wikipedia.org/wiki/Bangladesh_Medical_University",
+    "sources": [
+      "wikipedia",
+      "uni-list"
+    ]
+  },
+  "location": {
+    "division": "Dhaka",
+    "district": "Dhaka",
+    "address": {
+      "en": "Shahbag, Dhaka",
+      "bn": "ঢাকা"
+    },
+    "lat": 23.73889,
+    "lng": 90.39472,
+    "sources": [
+      "wikipedia"
+    ]
+  },
+  "sources": [
+    {
+      "id": "wikipedia",
+      "title": "Bangladesh Medical University - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Bangladesh_Medical_University",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

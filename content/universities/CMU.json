@@ -1,0 +1,49 @@
+{
+  "id": "CMU",
+  "name": {
+    "en": "Chittagong Medical University",
+    "bn": "চট্টগ্রাম মেডিকেল বিশ্ববিদ্যালয়"
+  },
+  "short_name": {
+    "en": "CMU",
+    "bn": "CMU"
+  },
+  "profile": {
+    "ownership": "public",
+    "category": "medical",
+    "established": 2016,
+    "website": "http://cmu.edu.bd",
+    "wikipedia": "https://en.wikipedia.org/wiki/Chittagong_Medical_University",
+    "sources": [
+      "wikipedia",
+      "uni-list"
+    ]
+  },
+  "location": {
+    "division": "Chattogram",
+    "district": "Chattogram",
+    "address": {
+      "en": "Fauzdarhat, Chattogram",
+      "bn": "চট্টগ্রাম"
+    },
+    "lat": 22.3925,
+    "lng": 91.75833,
+    "sources": [
+      "wikipedia"
+    ]
+  },
+  "sources": [
+    {
+      "id": "wikipedia",
+      "title": "Chittagong Medical University - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Chittagong_Medical_University",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

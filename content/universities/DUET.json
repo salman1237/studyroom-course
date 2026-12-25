@@ -1,0 +1,49 @@
+{
+  "id": "DUET",
+  "name": {
+    "en": "Dhaka University of Engineering & Technology, Gazipur",
+    "bn": "ঢাকা প্রকৌশল ও প্রযুক্তি বিশ্ববিদ্যালয়, গাজীপুর"
+  },
+  "short_name": {
+    "en": "DUET",
+    "bn": "DUET"
+  },
+  "profile": {
+    "ownership": "public",
+    "category": "engineering",
+    "established": 2003,
+    "website": "http://duet.ac.bd",
+    "wikipedia": "https://en.wikipedia.org/wiki/Dhaka_University_of_Engineering_%26_Technology,_Gazipur",
+    "sources": [
+      "wikipedia",
+      "uni-list"
+    ]
+  },
+  "location": {
+    "division": "Dhaka",
+    "district": "Gazipur",
+    "address": {
+      "en": "Gazipur",
+      "bn": "গাজীপুর"
+    },
+    "lat": 24.01917,
+    "lng": 90.41778,
+    "sources": [
+      "wikipedia"
+    ]
+  },
+  "sources": [
+    {
+      "id": "wikipedia",
+      "title": "Dhaka University of Engineering & Technology, Gazipur - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Dhaka_University_of_Engineering_%26_Technology,_Gazipur",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

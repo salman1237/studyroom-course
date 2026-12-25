@@ -63,7 +63,7 @@ class Helpline(_Strict):
 class Profile(_Sourced):
     ownership: Ownership
     category: Category
-    admission_test: AdmissionTest
+    admission_test: AdmissionTest | None = Field(default=None, description="Absent when no source says which test")
     established: int | None = Field(default=None, ge=1800, le=2100)
     website: HttpUrl | None = None
     wikipedia: HttpUrl | None = None
@@ -154,7 +154,7 @@ class Living(_Sourced):
 class University(_Strict):
     id: str = Field(pattern=r"^[A-Z][A-Z0-9-]{1,15}$", examples=["DU"], description="Its code, as in course ids")
     name: Text
-    short_name: Text
+    short_name: Text | None = Field(default=None, description="Absent when no source gives an abbreviation")
     profile: Profile
     location: Location | None = None
     units: list[Unit] = Field(default_factory=list)

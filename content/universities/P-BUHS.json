@@ -1,0 +1,25 @@
+{
+  "id": "P-BUHS",
+  "name": {
+    "en": "Bangladesh University of Health Sciences",
+    "bn": "Bangladesh University of Health Sciences"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "specialized",
+    "established": 2012,
+    "website": "http://buhs.ac.bd/",
+    "wikipedia": "https://en.wikipedia.org/wiki/Bangladesh_University_of_Health_Sciences",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

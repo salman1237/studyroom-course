@@ -1,0 +1,25 @@
+{
+  "id": "P-NUBTK",
+  "name": {
+    "en": "Northern University of Business and Technology Khulna",
+    "bn": "Northern University of Business and Technology Khulna"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "general",
+    "established": 2010,
+    "website": "https://nubtkhulna.ac.bd/",
+    "wikipedia": "https://en.wikipedia.org/wiki/Northern_University_of_Business_and_Technology_Khulna",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "NGSTU",
+  "name": {
+    "en": "Narayanganj University of Science and Technology",
+    "bn": "নারায়ণগঞ্জ বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়"
+  },
+  "short_name": {
+    "en": "NGSTU",
+    "bn": "NGSTU"
+  },
+  "profile": {
+    "ownership": "public",
+    "category": "science_technology",
+    "established": 2023,
+    "wikipedia": "https://en.wikipedia.org/wiki/Narayanganj_Science_and_Technology_University",
+    "sources": [
+      "wikipedia",
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "wikipedia",
+      "title": "Narayanganj University of Science and Technology - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Narayanganj_Science_and_Technology_University",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

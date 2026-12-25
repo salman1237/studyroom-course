@@ -1,0 +1,45 @@
+{
+  "id": "RMU",
+  "name": {
+    "en": "Rajshahi Medical University",
+    "bn": "Rajshahi Medical University"
+  },
+  "profile": {
+    "ownership": "public",
+    "category": "medical",
+    "established": 2017,
+    "website": "http://www.rmu.edu.bd",
+    "wikipedia": "https://en.wikipedia.org/wiki/Rajshahi_Medical_University",
+    "sources": [
+      "wikipedia",
+      "uni-list"
+    ]
+  },
+  "location": {
+    "division": "Rajshahi",
+    "district": "Rajshahi",
+    "address": {
+      "en": "Rajshahi",
+      "bn": "রাজশাহী"
+    },
+    "lat": 24.37583,
+    "lng": 88.585,
+    "sources": [
+      "wikipedia"
+    ]
+  },
+  "sources": [
+    {
+      "id": "wikipedia",
+      "title": "Rajshahi Medical University - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Rajshahi_Medical_University",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

@@ -237,3 +237,8 @@ Not question content: facts about universities for the guide (FR-21). One file p
 or nothing if any file is invalid (a load of no files is refused unless `--allow-empty`; explicit nulls are refused:
 leave an unknown fact out). Every section cites its sources with the date checked (Q-36); third-party
 portals are never copied. The admin panel (F077) will edit the same documents.
+`python scripts/check_universities.py` (also runs the validator; `verify.sh check` runs it with `--no-schema`) checks what the
+schema can't: every public university is there, the main tests have the expected admission test (own, GST cluster,
+agricultural cluster), no source is a third-party admission portal, and it warns on sources older than 400 days and
+on untranslated Bangla names, short names and addresses. F075 data: 62 public and 108 private universities, 2026-27
+admission units for DU, RU, JnU, RUET and BUP (2026-12-25; the other tests: Q-37).

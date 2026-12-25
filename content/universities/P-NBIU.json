@@ -1,0 +1,25 @@
+{
+  "id": "P-NBIU",
+  "name": {
+    "en": "North Bengal International University",
+    "bn": "North Bengal International University"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "general",
+    "established": 2013,
+    "website": "https://www.nbiu.edu.bd/",
+    "wikipedia": "https://en.wikipedia.org/wiki/North_Bengal_International_University",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}

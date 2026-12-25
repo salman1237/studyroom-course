@@ -1,0 +1,25 @@
+{
+  "id": "P-SUB",
+  "name": {
+    "en": "Southern University, Bangladesh",
+    "bn": "Southern University, Bangladesh"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "general",
+    "established": 2001,
+    "website": "http://www.southern.edu.bd/",
+    "wikipedia": "https://en.wikipedia.org/wiki/Southern_University,_Bangladesh",
+    "sources": [
+      "uni-list"
+    ]
+  },
+  "sources": [
+    {
+      "id": "uni-list",
+      "title": "List of universities in Bangladesh - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
+      "checked": "2026-12-25"
+    }
+  ]
+}
