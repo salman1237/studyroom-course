@@ -296,6 +296,11 @@ async def test_the_list_shows_every_university_with_its_version(http: httpx.Asyn
     assert rows[1]["version"] == tu.content_hash
     assert rows[1]["name"] == fixture_doc("TU")["name"]
     assert rows[1]["edited_by"] is None and rows[1]["edited_at"] is None
+    doc = fixture_doc("TU")
+    assert rows[1]["category"] == doc["profile"]["category"]
+    assert rows[1]["division"] == (doc["location"]["division"] if "location" in doc else None)
+    assert rows[1]["unit_count"] == len(doc.get("units", []))
+    assert rows[1]["oldest_check"] == min(s["checked"] for s in doc["sources"])
 
 
 async def test_one_university_as_stored(http: httpx.AsyncClient, loaded: None) -> None:

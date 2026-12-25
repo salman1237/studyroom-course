@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
@@ -52,6 +52,12 @@ class AdminUniversityRow(BaseModel):
     id: str
     name: Text
     ownership: Ownership
+    category: Category
+    division: Division | None = Field(description="Null when the document has no location")
+    unit_count: int = Field(description="Admission units in the document")
+    oldest_check: date | None = Field(
+        description="The earliest `checked` date of the document's sources: when its stalest fact was last checked"
+    )
     version: str = Field(description="The document's content hash: send it back when saving")
     updated_at: datetime
     edited_by: str | None = Field(description="Campus365 uid of the last panel save; null: as loaded from the files")

@@ -21,12 +21,12 @@ describe("console layout", () => {
     const user = userEvent.setup();
     await screen.findByRole("heading", { name: "Overview" });
 
-    // a section not built yet (University guide, F086) says so instead of showing made-up figures
-    await user.click(screen.getByRole("link", { name: "University guide" }));
-    expect(screen.getByRole("heading", { name: "University guide" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "University guide" })).toHaveAttribute("aria-current", "page");
+    // a section not built yet (API docs, F087) says so instead of showing made-up figures
+    await user.click(screen.getByRole("link", { name: "API docs" }));
+    expect(screen.getByRole("heading", { name: "API docs" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "API docs" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("link", { name: "Overview" })).not.toHaveAttribute("aria-current");
-    expect(screen.getByText("Coming in F086")).toBeInTheDocument();
+    expect(screen.getByText("Coming in F087")).toBeInTheDocument();
   });
 
   it("shows course-service as healthy when it is ready", async () => {

@@ -1400,3 +1400,14 @@ only. Nobody is an admin until an id is added in the Dokploy environment: the ag
 Campus365 password, so the human signs in once and hands over the uid shown. The console is English-only: it is a
 staff tool (the app's EN+BN rule covers the student app); Bangla content shows in Hind Siliguri. The old
 `/admin/guide` page stays until F086 replaces it.
+
+**D-069 (2026-12-25) The console's University guide section edits the guide (F086); the `/admin/guide` page stays
+for now.** The console edits the guide with the F077 routes (`/api/v1/admin/guide/...`), unchanged except that the
+list rows gain `category`, `division`, `unit_count` and `oldest_check` for filters. The form is built from a
+description of `document.py` like the old page's, with the same promises, now tested in Vitest: every one of the 170
+committed documents (and the backend's TU and QZ fixtures) comes out of the save unchanged, keys the form doesn't know
+are kept, an empty fact is left out (never null or ""), a number or date it can't read refuses the save, an unticked
+section isn't sent, a required choice starts on "(choose)", and a conflicting save shows the edits as JSON before
+reloading. The old page is not removed: that would delete its tests, which Rule G2 leaves to the human, and it is the
+only page for an account that is only in `GUIDE_ADMIN_UIDS` (the console signs in `ADMIN_UIDS` only, D-068). Q-43 asks
+the human whether to remove it.

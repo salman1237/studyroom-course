@@ -5,13 +5,31 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **P1 full app** (P0 and D complete; P1 gate opened by the human on 2026-12-24).
-- Features (2026-12-25): P0 7/7, D 37/37, P1 24/33 passing (F050-F054, F059-F063, F065, F073-F085); F081-F087 (admin console) added 2026-12-25. The human answered the open questions (D-058);
+- Features (2026-12-25): P0 7/7, D 37/37, P1 25/33 passing (F050-F054, F059-F063, F065, F073-F086); F081-F087 (admin console) added 2026-12-25. The human answered the open questions (D-058);
   F078-F080 added; F055, F056, F057, F058, F064 deferred (blocked as "deferred", not built).
 - Release APK: GitHub "latest" is rebuilt on every push to main (Admission Aid with the Campus365 icon since 92f3802).
 - Known gaps: `verify.sh e2e` can't run here (the emulator crashes; the phone's tunnel can't carry `adb forward`);
   the phone doesn't reach course-service (port 8100 not in the tunnel). See "Known issues".
 
 ## Doing
+- **F086 console university guide: passing 2026-12-25.** The console's University guide section
+  (`apps/admin/src/pages/Guide.tsx` + `pages/guide/`) on the F077 routes: the list with search (code or name, EN or
+  BN) and filters (public/private, type, division, sources not checked in 6 months or a year) kept in the address;
+  the editor built from a description of `document.py` (`pages/guide/spec.ts`): EN/BN pairs, every section's
+  sources with a hint of the document's source ids, sources with their check dates, units, helplines, rankings,
+  routes, optional sections ticked on or off; save with the version (422 problems listed, 409 shows the edits as
+  JSON and reloads), add a university, its history and recent changes. Vitest checks all 170 committed documents
+  come out of the save unchanged. The list rows gained `category`, `division`, `unit_count`, `oldest_check`. The
+  old `/admin/guide` page is kept with its tests (D-069): removing it would delete tests, so that is the human's call
+  (Q-43). Review 1 FAIL fixed: the list is fetched again after a save (an added code appears), adding a code that exists
+  says so and opens it, a half-typed date (the browser's `badInput`) refuses the save like a bad number, a problem
+  scrolls into view and takes focus, no Refresh on an editor (it could replace what is typed), `new`/`changes`
+  routes case-sensitive, the round-trip also runs the backend's TU and QZ fixtures (TU has the sections no content
+  file has yet), `*.tsbuildinfo` ignored. Review 2 PASS; its wording note done ("isn't a number or a date").
+  **For human review (Q-43):** should the old `/admin/guide` page go? Saying yes deletes `admin_page/`, its route and
+  the tests that check it (`form_roundtrip.js`, the page-serving tests in `test_admin.py`, `reports_view.js`); the
+  console tests (`apps/admin/src/pages/guide/spec.guide.test.ts`, `guide.test.tsx`, `reports.test.tsx`) already check
+  the same promises.
 - **F085 console students: passing 2026-12-25.** Live (Dokploy deploy of 404fd44, migration 0010 ran: course-service healthy): the four
   routes give 401 without a token, and the served console has the Students page. `GET /api/v1/admin/students` (search by part of a username, any
   case, or a whole uid; staff left out as in the overview), `GET .../students/{uid}` (each course with exactly the

@@ -29,6 +29,10 @@ export type StudentAttempt = components["schemas"]["StudentAttempt"];
 export type StudentCourseProgress = components["schemas"]["StudentCourseProgress"];
 export type DeletionRecord = components["schemas"]["DeletionRecord"];
 export type DeletionPage = components["schemas"]["DeletionPage"];
+export type GuideRow = components["schemas"]["AdminUniversityRow"];
+export type GuideDocument = components["schemas"]["AdminDocument"];
+export type GuideSaved = components["schemas"]["AdminSaved"];
+export type GuideChange = components["schemas"]["AdminChange"];
 
 export const API_PREFIX = "/api/v1";
 
@@ -149,6 +153,24 @@ export const api = {
       token,
       body: { confirm },
     }),
+  guideUniversities: (token: string, signal?: AbortSignal) =>
+    request<GuideRow[]>("/admin/guide/universities", { token, ...(signal ? { signal } : {}) }),
+  guideUniversity: (id: string) => (token: string, signal?: AbortSignal) =>
+    request<GuideDocument>(`/admin/guide/universities/${encodeURIComponent(id)}`, {
+      token,
+      ...(signal ? { signal } : {}),
+    }),
+  saveGuideUniversity: (token: string, id: string, doc: Record<string, unknown>, version: string | null) =>
+    request<GuideSaved>(`/admin/guide/universities/${encodeURIComponent(id)}`, {
+      method: "PUT",
+      token,
+      body: { doc, version },
+    }),
+  guideChanges: (universityId: string | null, limit: number) => (token: string, signal?: AbortSignal) =>
+    request<GuideChange[]>(
+      `/admin/guide/changes?${new URLSearchParams({ ...(universityId ? { university_id: universityId } : {}), limit: String(limit) }).toString()}`,
+      { token, ...(signal ? { signal } : {}) },
+    ),
   deletions: (page: number, perPage: number) => (token: string, signal?: AbortSignal) =>
     request<DeletionPage>(`/admin/deletions?page=${page}&per_page=${perPage}`, {
       token,

@@ -6,6 +6,7 @@ errors included, carries `Cache-Control: no-store` (`install_no_store`)."""
 
 import contextlib
 from collections.abc import Awaitable, Callable
+from datetime import date
 from functools import cache
 from pathlib import Path
 from typing import Annotated
@@ -115,6 +116,10 @@ async def admin_universities(_admin: GuideAdminDep, service: GuideAdminServiceDe
             id=u.id,
             name=u.doc["name"],
             ownership=u.ownership,  # checked by the table's constraint
+            category=u.category,  # stored from the validated document
+            division=u.division,
+            unit_count=len(u.doc.get("units") or []),
+            oldest_check=_oldest_check(u.doc),
             version=u.content_hash,
             updated_at=u.updated_at,
             edited_by=u.edited_by,
@@ -122,6 +127,18 @@ async def admin_universities(_admin: GuideAdminDep, service: GuideAdminServiceDe
         )
         for u in await service.universities()
     ]
+
+
+def _oldest_check(doc: dict[str, object]) -> date | None:
+    """The earliest source `checked` date of a stored (validated) document; None if it has none readable."""
+    sources = doc.get("sources")
+    found: list[date] = []
+    for source in sources if isinstance(sources, list) else []:
+        checked = source.get("checked") if isinstance(source, dict) else None
+        if isinstance(checked, str):
+            with contextlib.suppress(ValueError):
+                found.append(date.fromisoformat(checked))
+    return min(found) if found else None
 
 
 @router.get(

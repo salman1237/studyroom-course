@@ -705,6 +705,40 @@
       },
       "AdminUniversityRow": {
         "properties": {
+          "category": {
+            "enum": [
+              "general",
+              "science_technology",
+              "engineering",
+              "agricultural",
+              "medical",
+              "specialized"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "division": {
+            "anyOf": [
+              {
+                "enum": [
+                  "Barishal",
+                  "Chattogram",
+                  "Dhaka",
+                  "Khulna",
+                  "Mymensingh",
+                  "Rajshahi",
+                  "Rangpur",
+                  "Sylhet"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when the document has no location",
+            "title": "Division"
+          },
           "edited_at": {
             "anyOf": [
               {
@@ -736,6 +770,19 @@
           "name": {
             "$ref": "#/components/schemas/Text"
           },
+          "oldest_check": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The earliest `checked` date of the document's sources: when its stalest fact was last checked",
+            "title": "Oldest Check"
+          },
           "ownership": {
             "enum": [
               "public",
@@ -743,6 +790,11 @@
             ],
             "title": "Ownership",
             "type": "string"
+          },
+          "unit_count": {
+            "description": "Admission units in the document",
+            "title": "Unit Count",
+            "type": "integer"
           },
           "updated_at": {
             "format": "date-time",
@@ -759,6 +811,10 @@
           "id",
           "name",
           "ownership",
+          "category",
+          "division",
+          "unit_count",
+          "oldest_check",
           "version",
           "updated_at",
           "edited_by",

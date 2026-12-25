@@ -61,7 +61,7 @@
 | GET | `/api/v1/admin/ranked` | console admin | P1 | F083 | the ranked-only list as loaded at start-up `{source, grace_hours, items: [{note_code, stored, course_id, status, twin_note_code, twin_stored, twin_status}]}` (the twin found from either side's link, so a listed paper imported only in its other language shows as taken through its twin); it changes only in git (D-060), so there is no write route |
 | POST | `/api/v1/admin/guide/session` | none (body: Campus365 email and password) | P1 | F077 | guide admin sign-in: Campus365 login, then `me`; the uid must be in `GUIDE_ADMIN_UIDS` → `{token, uid, username}` (the Campus365 token); 401 `credentials_invalid`; 403 `not_guide_admin` (signed out again); 503 `identity_unavailable`. Nothing stored |
 | DELETE | `/api/v1/admin/guide/session` | bearer | P1 | F077 | Campus365 logout for the panel's token; 204 |
-| GET | `/api/v1/admin/guide/universities` | guide admin | P1 | F077 | every university `{id, name, ownership, version, updated_at, edited_by, edited_at}`; 403 `not_guide_admin` |
+| GET | `/api/v1/admin/guide/universities` | guide admin | P1 | F077, F086 | every university `{id, name, ownership, category, division, unit_count, oldest_check, version, updated_at, edited_by, edited_at}`; 403 `not_guide_admin` |
 | GET | `/api/v1/admin/guide/universities/{university_id}` | guide admin | P1 | F077 | `{doc, version, edited_by, edited_at}`; `version` = the content hash; 404 |
 | PUT | `/api/v1/admin/guide/universities/{university_id}` | guide admin | P1 | F077 | add (`version` null) or edit with the whole document `{doc, version}`, validated like a content file; recorded in `guide_change`; 422 `document_invalid` (`details.problems`), 409 `edit_conflict` (`details.version`: the current one) → `{version, changed}` |
 | GET | `/api/v1/admin/reports` | guide admin (Q-39) | P1 | F061 | question reports, the last made or replaced first `{items: [{report_id, note_code, release, question_id, num, subject_id, reason, note, status, created_at, updated_at, reporters, done_by_username, done_at}]}`; never who reported; `status` `open` (default), `done` or `all`; `limit` 1-500 (200); `Cache-Control: no-store` |
@@ -222,12 +222,15 @@ website, Wikipedia, helplines), `location` (division, district, address, lat/lng
 application window, exam date, circular), `halls`, `departments`, `rankings`, `transport` (mode, origin, description,
 cost range in taka), `living` (monthly cost range), and `sources` (title, URL, date checked). Every section names its
 sources; absent facts are absent keys, never nulls. Loaded from `content/universities/` (`python -m app.importer guide`).
-The admin panel (F077) is a page at `/admin/guide` (outside `/api/v1` and the contract: three static files under a
-strict Content-Security-Policy) that calls the `admin/guide` routes; every admin answer is `Cache-Control: no-store`.
+The admin console's University guide section (F086) edits the guide with the `admin/guide` routes. The F077 page at
+`/admin/guide` (outside `/api/v1` and the contract: three static files under a strict Content-Security-Policy) still
+calls the same routes and is kept until the human decides to remove it (D-069, Q-43). Every admin answer is
+`Cache-Control: no-store`. `GET /api/v1/admin/guide/universities` rows also carry `category`, `division`, `unit_count`
+and `oldest_check` (the earliest source `checked` date) for the console's filters.
 The admin console (F081-F087, D-068) is a separate static app (`apps/admin`) at https://admissionaid.salmandev.io;
 its nginx forwards `/api/` to course-service, so it calls the routes above from its own origin (no CORS, no
 cookies). Console admins are `ADMIN_UIDS` only; they may also use the guide routes, but a guide editor
-(`GUIDE_ADMIN_UIDS`) doesn't get the console. The token is kept in the tab's sessionStorage only.
+(`GUIDE_ADMIN_UIDS`) doesn't get the console; it edits the guide on the `/admin/guide` page. The token is kept in the tab's sessionStorage only.
 
 ## 4. Versioning
 Breaking changes need `/api/v2`. Additive fields are allowed in v1; the app must ignore unknown fields.

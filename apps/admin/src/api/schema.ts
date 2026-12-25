@@ -1083,6 +1083,16 @@ export interface components {
         };
         /** AdminUniversityRow */
         AdminUniversityRow: {
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "general" | "science_technology" | "engineering" | "agricultural" | "medical" | "specialized";
+            /**
+             * Division
+             * @description Null when the document has no location
+             */
+            division: ("Barishal" | "Chattogram" | "Dhaka" | "Khulna" | "Mymensingh" | "Rajshahi" | "Rangpur" | "Sylhet") | null;
             /** Edited At */
             edited_at: string | null;
             /**
@@ -1094,10 +1104,20 @@ export interface components {
             id: string;
             name: components["schemas"]["Text"];
             /**
+             * Oldest Check
+             * @description The earliest `checked` date of the document's sources: when its stalest fact was last checked
+             */
+            oldest_check: string | null;
+            /**
              * Ownership
              * @enum {string}
              */
             ownership: "public" | "private";
+            /**
+             * Unit Count
+             * @description Admission units in the document
+             */
+            unit_count: number;
             /**
              * Updated At
              * Format: date-time

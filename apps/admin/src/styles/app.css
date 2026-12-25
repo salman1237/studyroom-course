@@ -1602,3 +1602,187 @@ h2 {
 .nowrap {
   white-space: nowrap;
 }
+
+/* --- University guide (F086) ---------------------------------------------------------------------------------- */
+
+.g-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+}
+
+.g-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.g-filter-grow {
+  flex: 1 1 260px;
+}
+
+.g-filter select,
+.g-filter input,
+.g-field input,
+.g-field select,
+.g-problem textarea {
+  min-height: 42px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.g-field input[readonly] {
+  background: var(--ground);
+  color: var(--muted);
+}
+
+.g-filter select:focus-visible,
+.g-filter input:focus-visible,
+.g-field input:focus-visible,
+.g-field select:focus-visible {
+  outline: 2px solid var(--indigo);
+  outline-offset: 1px;
+  border-color: transparent;
+}
+
+.g-count {
+  justify-content: space-between;
+}
+
+.g-editor {
+  max-width: 1080px;
+}
+
+.g-section {
+  margin: 0;
+  padding: 16px 18px 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.g-section > legend {
+  padding: 0 6px;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.g-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.g-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--indigo);
+}
+
+.g-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px 14px;
+}
+
+.g-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.g-field > label,
+.g-label {
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.g-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px 14px;
+}
+
+.g-pair .g-field > label {
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.g-hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--muted);
+}
+
+.g-item {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--ground);
+  border: 1px solid var(--line);
+}
+
+.g-item-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.g-problem {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+}
+
+.g-problem ul {
+  margin: 6px 0 0;
+  padding-left: 20px;
+}
+
+.g-problem textarea {
+  width: 100%;
+  min-height: 160px;
+  padding: 10px 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  color: var(--ink);
+}
+
+.g-actions {
+  position: sticky;
+  bottom: 0;
+  padding: 12px 0 4px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0), var(--card) 40%);
+}
+
+.g-pair .g-field > label {
+  line-height: 18px;
+  min-height: 18px;
+}
+
+.g-problem-wrap:focus {
+  outline: none;
+}
