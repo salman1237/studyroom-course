@@ -12,7 +12,8 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   the phone doesn't reach course-service (port 8100 not in the tunnel). See "Known issues".
 
 ## Doing
-- **F083 console courses & papers: passing 2026-12-25** (deploy check below). Read-only routes `GET /api/v1/admin/courses`,
+- **F083 console courses & papers: passing 2026-12-25.** Live (Dokploy deploy of 7e4c41b): the five routes give 401
+  without a token (an unknown admin path 404), and the served console has the new section. Read-only routes `GET /api/v1/admin/courses`,
   `/courses/{id}`, `/import-runs`, `/import-runs/{id}`, `/ranked` (`app/modules/admin/content.py`, queries in
   `repo.py`; a release's bundle is never loaded, so no question, option or answer reaches the console) and the
   console's Courses & papers section (`apps/admin/src/pages/Content.tsx` + `pages/content/`): courses with live and
