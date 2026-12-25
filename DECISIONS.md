@@ -1381,3 +1381,22 @@ never produce a debug-signed "release". Checked on 2026-12-25 with `signingRepor
 and all-empty give `CN=Android Debug`; a missing password or store file fails with the names; a throwaway test key
 (deleted afterwards) gives that key's certificate. Google Play App Signing is assumed: the key here is the upload key, which Google can reset; the
 app signing key stays with Google. CI does not sign with the upload key yet (it would need repository secrets).
+
+**D-068 (2026-12-25) The admin console is a React app in `apps/admin`, served by nginx at
+https://admissionaid.salmandev.io.** At the human's request (a full admin panel and API docs, F081-F087) and their
+choice of stack: React 19.3.1, react-router 8.5.5, Vite 8.4.6, TypeScript 5.9.3, Vitest 5.1.2 with Testing Library and
+jsdom, ESLint 10 + typescript-eslint 8.77, Prettier 3.10, openapi-typescript 7.13.0 (the API types are generated from
+`packages/api-contract/openapi.json` and `verify.sh` fails when they drift), fonts self-hosted with @fontsource
+(Plus Jakarta Sans, Hind Siliguri). Exact versions, lockfile committed. TypeScript stays on 5.9 because
+typescript-eslint and openapi-typescript don't support 6/7 yet. The image (`infra/deploy/admin.Dockerfile`, node
+24.24.0-alpine3.25 to build, nginx 1.30.9-alpine to serve) is a fourth service in the deployed compose; nginx forwards
+`/api/` to course-service, so the console has one origin, needs no CORS and sends no cookies; strict CSP
+(`'self'` only, no inline code). Sign-in reuses the guide panel's Campus365 flow (`POST /api/v1/admin/session`):
+console admins are the new `ADMIN_UIDS` only (least privilege: they may also edit the guide, but a guide editor
+in `GUIDE_ADMIN_UIDS` doesn't get the console, which will hold student data from F085); a refused account is
+signed out again and
+shown its own uid (403 `not_admin`, `details.uid`) so it can be added; the token lives in the tab's sessionStorage
+only. Nobody is an admin until an id is added in the Dokploy environment: the agent never types the human's real
+Campus365 password, so the human signs in once and hands over the uid shown. The console is English-only: it is a
+staff tool (the app's EN+BN rule covers the student app); Bangla content shows in Hind Siliguri. The old
+`/admin/guide` page stays until F086 replaces it.

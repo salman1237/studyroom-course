@@ -15,6 +15,7 @@ from app.core.logging import configure_logging, reapply_logging
 from app.domain.grading import GradingError, GradingRules, load_rules
 from app.domain.ranked import load_ranked
 from app.domain.readiness import ReadinessRules
+from app.modules.admin.api import router as admin_router
 from app.modules.attempts.api import router as attempts_router
 from app.modules.attempts.models import Attempt
 from app.modules.auth.api import router as auth_router
@@ -79,6 +80,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.c365_client = Campus365Client.from_settings(settings)
     app.state.identity_cache = IdentityCache(settings.c365_me_cache_seconds)
     app.state.guide_admin_uids = settings.guide_admin_uid_set  # F077, Q-32
+    app.state.admin_uids = settings.admin_uid_set  # F081, D-068
     app.state.grading_rules = check_storable(load_rules(GRADING_RULES))  # bad rules stop start-up, never grade wrongly
     app.state.ranked_sets = load_ranked(RANKED_SETS)  # malformed: start-up fails, never "nothing is ranked"
     app.state.readiness_rules = ReadinessRules.from_mapping(json.loads(GRADING_RULES.read_text(encoding="utf-8")))
@@ -96,5 +98,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(ranked_router, prefix=API_PREFIX)
     app.include_router(reports_router, prefix=API_PREFIX)
     app.include_router(reports_admin_router, prefix=API_PREFIX)
+    app.include_router(admin_router, prefix=API_PREFIX)
     app.include_router(guide_admin_page_router)
     return app

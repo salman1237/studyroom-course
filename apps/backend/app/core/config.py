@@ -15,6 +15,10 @@ _REPO_ROOT = _BACKEND_DIR.parent.parent
 LOCAL_DATABASE_URL = "postgresql+asyncpg://course:course@localhost:5433/course"
 
 
+def _uid_set(listed: str) -> frozenset[str]:
+    return frozenset(uid.strip() for uid in listed.split(",") if uid.strip())
+
+
 class Settings(BaseSettings):
     """course-service configuration. Defaults are the local-dev values from `.env.example`."""
 
@@ -35,7 +39,9 @@ class Settings(BaseSettings):
     # Listed in Technical_Requirements §4; empty for the mobile-only demo. No CORS middleware until a feature needs it.
     cors_origins: str = ""
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
-    # The university guide's admins (F077, Q-32): Campus365 user ids, comma-separated. Empty: nobody can edit.
+    # The admin console's admins (F081): Campus365 user ids, comma-separated. GUIDE_ADMIN_UIDS (F077, Q-32), the
+    # guide panel's older list, counts too: an admin is on either. Both empty: nobody can sign in to the console.
+    admin_uids: str = ""
     guide_admin_uids: str = ""
 
     @field_validator("catalog_sync_at")
@@ -54,8 +60,14 @@ class Settings(BaseSettings):
         return self
 
     @property
+    def admin_uid_set(self) -> frozenset[str]:
+        """Console admins (F081): ADMIN_UIDS only. A guide editor doesn't get the console (least privilege, D-068)."""
+        return _uid_set(self.admin_uids)
+
+    @property
     def guide_admin_uid_set(self) -> frozenset[str]:
-        return frozenset(uid.strip() for uid in self.guide_admin_uids.split(",") if uid.strip())
+        """Who may edit the guide and read question reports (F077, Q-39): GUIDE_ADMIN_UIDS, and every console admin."""
+        return _uid_set(self.guide_admin_uids) | self.admin_uid_set
 
     @property
     def cors_origin_list(self) -> list[str]:

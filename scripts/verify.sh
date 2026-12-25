@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # Three-layer verification. See docs/Testing_Standards.md.
 #
-#   bash scripts/verify.sh static     L1: harness checks, backend lint/types/format, flutter analyze/format, asset drift
-#   bash scripts/verify.sh unit       L2: backend pytest, flutter test
+#   bash scripts/verify.sh static     L1: harness checks, backend lint/types/format, flutter analyze/format, asset drift,
+#                                     admin console API types/lint/format/types
+#   bash scripts/verify.sh unit       L2: backend pytest, flutter test, admin console tests + build
 #   bash scripts/verify.sh check      static + unit           (clock-in / clock-out)
-#   bash scripts/verify.sh smoke      L2: compose stack up + /api/v1/health/ready
+#   bash scripts/verify.sh smoke      L2: compose stack up + /api/v1/health/ready, admin console image
+#                                     (scripts/smoke_admin.py)
 #   bash scripts/verify.sh contract   course-service openapi.json export + drift check
 #   bash scripts/verify.sh e2e        L3: Flutter integration_test on an emulator/device (E2E_DEVICE), local stack +
 #                                     a fake Campus365
@@ -12,7 +14,8 @@
 #   bash scripts/verify.sh sync       copy grading files + demo bundles into apps/mobile/assets
 #
 # App sections are SKIPPED (not failed) until the app is scaffolded (F002 / F005), and mobile sections are
-# skipped on a machine without Flutter (the build VM runs them).
+# skipped on a machine without Flutter (the build VM runs them). Admin console sections (apps/admin, F081) are skipped
+# on a machine without Node; CI runs them.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -20,7 +23,7 @@ cd "$ROOT"
 PY="${PYTHON:-python}"
 command -v "$PY" >/dev/null 2>&1 || PY=python3
 
-BACKEND="apps/backend"; MOBILE="apps/mobile"
+BACKEND="apps/backend"; MOBILE="apps/mobile"; ADMIN="apps/admin"
 COMPOSE="infra/docker-compose.yml"
 E2E_COMPOSE="infra/docker-compose.e2e.yml"
 HEALTH_URL="${HEALTH_URL:-http://localhost:8100/api/v1/health/ready}"
@@ -67,6 +70,27 @@ mobile_static() {
 }
 
 # ----------------------------------------------------------------------------- L2 unit
+admin_ready() {  # 0 = run the admin steps; installs node_modules when they're missing or older than the lockfile
+  [ -f "$ADMIN/package.json" ] || { skip "$1" "not scaffolded, F081"; return 1; }
+  has npm || { skip "$1" "node/npm not on PATH on this machine; CI runs them"; return 1; }
+  if [ ! -d "$ADMIN/node_modules" ] || [ "$ADMIN/package-lock.json" -nt "$ADMIN/node_modules" ]; then
+    step "admin: npm ci" in_dir "$ADMIN" npm ci --no-audit --no-fund --loglevel=error
+  fi
+  return 0
+}
+admin_static() {
+  admin_ready "admin static" || return 0
+  step "admin: API types == contract" in_dir "$ADMIN" npm run --silent api:check
+  step "admin: eslint"                in_dir "$ADMIN" npm run --silent lint
+  step "admin: prettier"              in_dir "$ADMIN" npm run --silent format:check
+  step "admin: tsc"                   in_dir "$ADMIN" npm run --silent typecheck
+}
+admin_unit() {
+  admin_ready "admin tests" || return 0
+  step "admin: vitest" in_dir "$ADMIN" npm run --silent test
+  step "admin: build"  in_dir "$ADMIN" npm run --silent build
+}
+
 backend_unit() {
   [ -f "$BACKEND/pyproject.toml" ] || { skip "backend tests" "not scaffolded, F002"; return; }
   has uv || { FAILED+=("backend tests: uv missing"); return; }
@@ -84,6 +108,9 @@ smoke() {
   has docker || { FAILED+=("smoke: docker missing"); return; }
   step "smoke: compose up --wait" docker compose -f "$COMPOSE" up -d --build --wait
   step "smoke: /api/v1/health/ready" "$PY" -c "import urllib.request,sys; r=urllib.request.urlopen('$HEALTH_URL',timeout=10); sys.exit(0 if r.status==200 else 1)"
+  if [ -f "$ADMIN/package.json" ]; then
+    step "smoke: admin console image (nginx)" "$PY" scripts/smoke_admin.py
+  fi
 }
 
 contract() {
@@ -101,6 +128,16 @@ contract() {
     FAILED+=("contract: export failed (apps/backend/app/export_openapi.py)")
   fi
   rm -f "$tmp"
+  # The admin console's types are generated from the contract (F081): regenerate them with it.
+  if [ -f "$ADMIN/package.json" ] && has npm && [ -d "$ADMIN/node_modules" ]; then
+    if in_dir "$ADMIN" npm run --silent api:check >/dev/null 2>&1; then
+      PASSED+=("contract: admin console API types up to date")
+    elif in_dir "$ADMIN" npm run --silent api:types >/dev/null 2>&1; then
+      FAILED+=("contract: admin console API types changed. Regenerated apps/admin/src/api/schema.ts; commit it")
+    else
+      FAILED+=("contract: admin console API types failed to generate (cd apps/admin && npm run api:types)")
+    fi
+  fi
 }
 
 # L3 (F045, D-044). The device: E2E_DEVICE, else the first emulator adb lists. A physical phone must be named:
@@ -168,13 +205,14 @@ summary() {
 
 MODE="${1:-check}"
 case "$MODE" in
-  static)   harness_static; backend_static; mobile_static ;;
-  unit)     backend_unit; mobile_unit ;;
-  check)    harness_static; backend_static; mobile_static; backend_unit; mobile_unit ;;
+  static)   harness_static; backend_static; mobile_static; admin_static ;;
+  unit)     backend_unit; mobile_unit; admin_unit ;;
+  check)    harness_static; backend_static; mobile_static; admin_static; backend_unit; mobile_unit; admin_unit ;;
   smoke)    smoke ;;
   contract) contract ;;
   e2e)      e2e ;;
-  all)      harness_static; backend_static; mobile_static; contract; backend_unit; mobile_unit; smoke; e2e ;;
+  all)      harness_static; backend_static; mobile_static; admin_static; contract; backend_unit; mobile_unit; admin_unit
+            smoke; e2e ;;
   sync)     sync_assets; exit $? ;;
   *) echo "usage: verify.sh [static|unit|check|smoke|contract|e2e|all|sync]"; exit 2 ;;
 esac

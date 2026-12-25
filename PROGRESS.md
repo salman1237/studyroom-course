@@ -5,14 +5,23 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **P1 full app** (P0 and D complete; P1 gate opened by the human on 2026-12-24).
-- Features (2026-12-25): P0 7/7, D 37/37, P1 19/26 passing (F050-F054, F059-F063, F065, F073-F080). The human answered the open questions (D-058);
+- Features (2026-12-25): P0 7/7, D 37/37, P1 19/33 passing (F050-F054, F059-F063, F065, F073-F080); F081-F087 (admin console) added 2026-12-25. The human answered the open questions (D-058);
   F078-F080 added; F055, F056, F057, F058, F064 deferred (blocked as "deferred", not built).
 - Release APK: GitHub "latest" is rebuilt on every push to main (Admission Aid with the Campus365 icon since 92f3802).
 - Known gaps: `verify.sh e2e` can't run here (the emulator crashes; the phone's tunnel can't carry `adb forward`);
   the phone doesn't reach course-service (port 8100 not in the tunnel). See "Known issues".
 
 ## Doing
-- **F066 Android release (active, started 2026-12-25), nothing built yet.** Needs from the human: the Play developer
+- **F081 admin console foundation (active, started 2026-12-25).** The human asked on 2026-12-25 for a full admin
+  panel and API docs at https://admissionaid.salmandev.io, approved the design canvas
+  https://claude.ai/artifact/8kVJYkETPMRQJxdkeNUjZu and chose React + Vite + TypeScript; F081-F087 added to
+  feature_list.json with their approval (D-068). Built: `POST/DELETE /api/v1/admin/session`, `GET /api/v1/admin/me`
+  (`app/modules/admin`, `ADMIN_UIDS`), `apps/admin` (sign-in, refused accounts see their uid, sidebar layout,
+  health line, placeholder sections), `infra/deploy/admin.Dockerfile` + nginx config + an `admin` compose service,
+  console steps in `verify.sh`, `init.sh` and CI. Checked locally: the deploy stack with the console (SPA, deep
+  links, cached assets, `/api/` proxy, headers). Needs from the human after deploy: sign in at the console once
+  and send the user id it shows, to go into `ADMIN_UIDS` (the agent never types their real password).
+- **F066 Android release (blocked 2026-12-25: waits for the human), nothing more to build without them.** Needs from the human: the Play developer
   account (publisher), the upload signing key (kept outside git), who signs off the privacy policy, and how
   deletion requests are taken. Can be prepared without them: Gradle release signing from a key file outside git
   (debug signing stays for the CI "latest" APK), store listing texts EN+BN, privacy policy and data-deletion pages,
@@ -480,6 +489,9 @@ Earlier (phase D, done):
 2. Phase D continues after the importer chain: `feature.py next` picks the order.
 
 ## Blocked
+- F066 Android release (2026-12-25): waits for the human: the Play developer account, the privacy contact and policy
+  URL, the upload key on their machine, the reviewers' test account, then the internal-track install
+  (`docs/release/play_console_checklist.md`).
 - Deferred by the human on 2026-12-25 (D-058), blocked as "deferred", nothing built: F055 XP sync (Q-02), F064 social
   sign-in (Q-05), F058 pricing (Q-03, free for now), F056 doubts (Q-08), F057 CampusMate (Q-09).
 - (F075, F050, F061, F062 were unblocked on 2026-12-25 after the human's answers; F030 on 2026-12-23.)
@@ -759,6 +771,9 @@ Earlier (phase D, done):
   "মক পরীক্ষা শুরু", "পরে দেখার জন্য চিহ্নিত করুন", "উত্তরপত্র" and "প্রশ্ন {number}/{total}".
 
 ## Known issues
+- Dev machine (2026-12-25): Node is in `~/development/node/bin`, not on the default PATH. Without it
+  `verify.sh check` skips the admin console steps and can still say OK. Run it with
+  `PATH=$HOME/development/node/bin:$PATH` (CI installs Node and never skips them).
 - Physical phone (2026-12-23): TMRV07P5G, Android 16 (API 36), arm64, id `BS88823AA14C0601334`. It is plugged into the
   human's computer and reached through an SSH tunnel to its adb server: `export ANDROID_ADB_SERVER_PORT=5038`
   before `adb`/`flutter`. Tunnel closed → port 5038 doesn't answer → ask the human to reopen it.

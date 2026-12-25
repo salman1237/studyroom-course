@@ -1,0 +1,19 @@
+# Build context for infra/deploy images (the repo root). Each Dockerfile copies only the paths it needs; this keeps
+# the context small and keeps local secrets and build output out of it.
+.git
+**/node_modules
+**/dist
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+apps/mobile/build
+apps/mobile/.dart_tool
+apps/mobile/android/.gradle
+**/.env
+**/.env.*
+**/*.jks
+**/*.keystore
+**/key.properties
+**/local.properties

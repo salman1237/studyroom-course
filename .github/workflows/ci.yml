@@ -44,6 +44,19 @@ jobs:
           flutter-version-file: apps/mobile/pubspec.yaml
           channel: stable
 
+      - name: Set up Node (admin console, F081)
+        if: hashFiles('apps/admin/package.json') != ''
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/admin/package-lock.json
+
+      - name: Install admin console deps
+        if: hashFiles('apps/admin/package.json') != ''
+        run: npm ci --no-audit --no-fund
+        working-directory: apps/admin
+
       - name: Install backend deps
         if: hashFiles('apps/backend/pyproject.toml') != ''
         run: uv sync

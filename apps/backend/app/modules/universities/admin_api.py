@@ -93,12 +93,18 @@ async def delete_session(
     request: Request, _documented: Annotated[HTTPAuthorizationCredentials | None, Security(_bearer)]
 ) -> Response:
     """Sign out of Campus365 (the page also forgets the token). 401 `auth_required` without a token."""
+    await end_session(request)
+    return Response(status_code=204)
+
+
+async def end_session(request: Request) -> None:
+    """Forget the bearer token here and sign it out of Campus365 (the guide panel and the console, F081). 401
+    `auth_required` without a token."""
     token = bearer_token(request.headers.get("authorization"))
     cache: IdentityCache = request.app.state.identity_cache
     cache.evict(token_key(token))  # stops working here at once, not when the cached identity expires
     with contextlib.suppress(Campus365Error):  # the page forgets the token either way; it expires on its own
         await _client(request).logout(AccessToken.of(token))
-    return Response(status_code=204)
 
 
 @router.get("/universities", response_model=list[AdminUniversityRow], responses=_ERRORS)

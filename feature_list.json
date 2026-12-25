@@ -1259,8 +1259,9 @@
         "F060",
         "F062"
       ],
-      "state": "active",
-      "started_at": "2026-12-25T14:08:11"
+      "state": "blocked",
+      "started_at": "2026-12-25T14:08:11",
+      "blocked_reason": "waits for the human: Play developer account, privacy contact and policy URL, upload key, reviewers' test account, then the manual internal-track install (docs/release/play_console_checklist.md)"
     },
     {
       "id": "F067",
@@ -1442,6 +1443,98 @@
         "dirty": true,
         "full_check": true
       }
+    },
+    {
+      "id": "F081",
+      "phase": "P1",
+      "module": "admin",
+      "app": "admin+backend",
+      "behavior": "Admin console foundation at admissionaid.salmandev.io: a React + Vite + TypeScript app (apps/admin) in the approved design's look, Campus365 sign-in for accounts on the admin allowlist (a signed-in non-admin sees their own user id to hand to an admin), the sidebar layout, served by nginx in the deployed compose with auto-deploy on push; admin checks run in verify.sh",
+      "fr": "Human request 2026-12-25 (admin panel and API docs)",
+      "verification": "cd apps/admin && npm run verify && cd ../backend && uv run pytest tests/modules/admin -q",
+      "depends_on": [
+        "F077"
+      ],
+      "state": "active",
+      "started_at": "2026-12-25T17:48:41"
+    },
+    {
+      "id": "F082",
+      "phase": "P1",
+      "module": "admin",
+      "app": "admin+backend",
+      "behavior": "Console overview: courses live, papers imported and refused, students (total and active in 7 days), open question reports, attempts handed in per day for 14 days by kind, last import run and next daily sync, from GET /api/v1/admin/overview",
+      "fr": "Human request 2026-12-25 (admin panel and API docs)",
+      "verification": "cd apps/backend && uv run pytest tests/modules/admin/test_overview.py -q && cd ../admin && npm test -- overview",
+      "depends_on": [
+        "F081"
+      ],
+      "state": "not_started"
+    },
+    {
+      "id": "F083",
+      "phase": "P1",
+      "module": "admin",
+      "app": "admin+backend",
+      "behavior": "Console courses & papers, read-only: every course with its papers, releases and held questions, every import run with each refused set and why, and the ranked-only list; questions, options and answer keys are never editable",
+      "fr": "Human request 2026-12-25 (admin panel and API docs)",
+      "verification": "cd apps/backend && uv run pytest tests/modules/admin/test_content.py -q && cd ../admin && npm test -- content",
+      "depends_on": [
+        "F082"
+      ],
+      "state": "not_started"
+    },
+    {
+      "id": "F084",
+      "phase": "P1",
+      "module": "admin",
+      "app": "admin+backend",
+      "behavior": "Console question reports: open/done/all queue, the reported question shown exactly as imported with its key, how many attempts answered it and picked each option, mark done",
+      "fr": "Human request 2026-12-25 (admin panel and API docs)",
+      "verification": "cd apps/backend && uv run pytest tests/modules/admin/test_reports.py -q && cd ../admin && npm test -- reports",
+      "depends_on": [
+        "F083"
+      ],
+      "state": "not_started"
+    },
+    {
+      "id": "F085",
+      "phase": "P1",
+      "module": "admin",
+      "app": "admin+backend",
+      "behavior": "Console students: search by username, each student's courses, attempts and progress, and an admin deletion of a student's course data (the same data as DELETE /api/v1/me, confirmed by typing the username, recorded with who and when)",
+      "fr": "Human request 2026-12-25 (admin panel and API docs)",
+      "verification": "cd apps/backend && uv run pytest tests/modules/admin/test_learners.py -q && cd ../admin && npm test -- students",
+      "depends_on": [
+        "F084"
+      ],
+      "state": "not_started"
+    },
+    {
+      "id": "F086",
+      "phase": "P1",
+      "module": "admin",
+      "app": "admin",
+      "behavior": "Console university guide editor on the existing admin guide routes: list with filters, the EN/BN form with sources and check dates, units, history; replaces the old /admin/guide page",
+      "fr": "Human request 2026-12-25 (admin panel and API docs)",
+      "verification": "cd apps/admin && npm test -- guide",
+      "depends_on": [
+        "F085"
+      ],
+      "state": "not_started"
+    },
+    {
+      "id": "F087",
+      "phase": "P1",
+      "module": "admin",
+      "app": "admin",
+      "behavior": "API docs at admissionaid.salmandev.io/docs, built from the committed OpenAPI contract: every endpoint grouped with its auth, parameters, bodies and status codes, and a try-it that uses the admin session; a test fails if a contract path is missing from the page",
+      "fr": "Human request 2026-12-25 (admin panel and API docs)",
+      "verification": "cd apps/admin && npm test -- docs",
+      "depends_on": [
+        "F081"
+      ],
+      "state": "not_started"
     }
   ]
 }

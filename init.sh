@@ -23,6 +23,8 @@ elif [ $need_backend -eq 1 ]; then bad "uv missing (https://docs.astral.sh/uv/)"
 if command -v docker >/dev/null; then ok "docker $(docker --version | awk '{print $3}' | tr -d ,)"; else warn "docker missing (needed from F003)"; fi
 if command -v flutter >/dev/null; then ok "flutter $(flutter --version 2>/dev/null | head -1 | awk '{print $2}')"
 else warn "flutter not on PATH: mobile steps will be skipped (build them on the VM)"; fi
+if command -v npm >/dev/null; then ok "node $(node --version) (admin console, F081)"
+else warn "node/npm not on PATH: admin console steps will be skipped (Node 22.12+, docs/Technical_Requirements.md)"; fi
 command -v make >/dev/null && ok "make" || warn "make not installed (optional; use bash scripts/verify.sh)"
 
 echo "2) Repo"
@@ -33,6 +35,9 @@ echo "3) Dependencies (scaffolded apps only)"
 if [ $need_backend -eq 1 ] && command -v uv >/dev/null; then
   (cd apps/backend && uv sync) && ok "backend deps" || bad "backend uv sync failed"
 else warn "backend not scaffolded (F002) or uv missing"; fi
+if [ -f apps/admin/package.json ] && command -v npm >/dev/null; then
+  (cd apps/admin && npm ci --no-audit --no-fund) && ok "admin console deps" || bad "admin npm ci failed"
+fi
 if [ -f apps/mobile/pubspec.yaml ] && command -v flutter >/dev/null; then
   (cd apps/mobile && flutter pub get && flutter gen-l10n) && ok "mobile deps + l10n" || bad "flutter pub get failed"
   bash scripts/verify.sh sync >/dev/null && ok "mobile assets synced (grading + demo bundles)"

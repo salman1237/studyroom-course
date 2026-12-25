@@ -1,0 +1,81 @@
+/** The one place the console calls course-service (same origin: nginx forwards /api/ to it). */
+import type { components } from "./schema";
+
+export type AdminSession = components["schemas"]["AdminSession"];
+export type AdminMe = components["schemas"]["AdminMe"];
+export type ReadyStatus = components["schemas"]["ReadyStatus"];
+
+export const API_PREFIX = "/api/v1";
+
+/** A course-service error envelope (or a network failure, as status 0 / code "network"). */
+export class ApiError extends Error {
+  readonly status: number;
+  readonly code: string;
+  readonly details: Record<string, unknown>;
+
+  constructor(status: number, code: string, message: string, details: Record<string, unknown> = {}) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.code = code;
+    this.details = details;
+  }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+async function toApiError(response: Response): Promise<ApiError> {
+  let body: unknown = null;
+  try {
+    body = await response.json();
+  } catch {
+    // Not JSON (a proxy page, say): fall through to a generic error.
+  }
+  const error = isRecord(body) ? body["error"] : null;
+  if (isRecord(error) && typeof error["code"] === "string" && typeof error["message"] === "string") {
+    const details = isRecord(error["details"]) ? error["details"] : {};
+    return new ApiError(response.status, error["code"], error["message"], details);
+  }
+  return new ApiError(response.status, "http_error", `course-service answered ${response.status}.`);
+}
+
+export interface RequestOptions {
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+  token?: string | null;
+  body?: unknown;
+  signal?: AbortSignal;
+}
+
+export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const headers: Record<string, string> = { Accept: "application/json" };
+  if (options.body !== undefined) headers["Content-Type"] = "application/json";
+  if (options.token) headers["Authorization"] = `Bearer ${options.token}`;
+  let response: Response;
+  try {
+    response = await fetch(`${API_PREFIX}${path}`, {
+      method: options.method ?? "GET",
+      headers,
+      body: options.body === undefined ? null : JSON.stringify(options.body),
+      credentials: "omit",
+      cache: "no-store",
+      ...(options.signal ? { signal: options.signal } : {}),
+    });
+  } catch (cause) {
+    if (cause instanceof DOMException && cause.name === "AbortError") throw cause;
+    throw new ApiError(0, "network", "Can't reach course-service. Check your connection and try again.");
+  }
+  if (!response.ok) throw await toApiError(response);
+  if (response.status === 204) return undefined as T;
+  return (await response.json()) as T;
+}
+
+export const api = {
+  signIn: (email: string, password: string) =>
+    request<AdminSession>("/admin/session", { method: "POST", body: { email, password } }),
+  me: (token: string, signal?: AbortSignal) =>
+    request<AdminMe>("/admin/me", { token, ...(signal ? { signal } : {}) }),
+  signOut: (token: string) => request<undefined>("/admin/session", { method: "DELETE", token }),
+  ready: (signal?: AbortSignal) => request<ReadyStatus>("/health/ready", signal ? { signal } : {}),
+};

@@ -113,6 +113,32 @@
         "title": "AdminDocument",
         "type": "object"
       },
+      "AdminMe": {
+        "additionalProperties": false,
+        "properties": {
+          "uid": {
+            "title": "Uid",
+            "type": "string"
+          },
+          "username": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Username"
+          }
+        },
+        "required": [
+          "uid",
+          "username"
+        ],
+        "title": "AdminMe",
+        "type": "object"
+      },
       "AdminReport": {
         "description": "One report as staff see it: the question and what was said about it, never who said it.",
         "properties": {
@@ -2936,7 +2962,7 @@
     },
     "securitySchemes": {
       "HTTPBearer": {
-        "description": "A Campus365 access token",
+        "description": "A Campus365 access token of an admin",
         "scheme": "bearer",
         "type": "http"
       }
@@ -3418,6 +3444,63 @@
         ]
       }
     },
+    "/api/v1/admin/me": {
+      "get": {
+        "description": "The signed-in admin, checked with Campus365 now: the console calls it when it opens with a saved session.",
+        "operationId": "me_api_v1_admin_me_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminMe"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Me",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/api/v1/admin/reports": {
       "get": {
         "description": "Reports newest first, open ones by default (`?status=done`, `?status=all`); never who reported.",
@@ -3593,6 +3676,126 @@
         "summary": "Close Report",
         "tags": [
           "reports admin"
+        ]
+      }
+    },
+    "/api/v1/admin/session": {
+      "delete": {
+        "description": "Sign out of Campus365 (the console also forgets the token). 401 `auth_required` without a token.",
+        "operationId": "delete_session_api_v1_admin_session_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Session",
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "description": "Sign in with a Campus365 account in `ADMIN_UIDS`. 401 `credentials_invalid`; 403 `not_admin` with\n`details.uid` (the account is signed out again); 503 `identity_unavailable`.",
+        "operationId": "create_session_api_v1_admin_session_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminSignIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminSession"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Create Session",
+        "tags": [
+          "admin"
         ]
       }
     },

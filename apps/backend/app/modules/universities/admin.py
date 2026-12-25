@@ -11,6 +11,7 @@ it), and the university is marked as edited in the panel, which the file importe
 sees a save on its next refresh: `/guide`'s ETag is built from the content hashes."""
 
 import contextlib
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from types import MappingProxyType
@@ -79,9 +80,20 @@ class Saved:
     changed: bool
 
 
-async def sign_in(client: Campus365Client, admins: frozenset[str], email: str, password: SecretStr) -> SignedIn:
-    """Campus365 login, then `me`. A valid account that isn't an admin is signed out again and refused, so the page
-    never holds a token it can't use."""
+def refuse_guide_admin(_uid: str) -> AppError:
+    return NotGuideAdminError("This Campus365 account can't edit the university guide.")
+
+
+async def sign_in(
+    client: Campus365Client,
+    admins: frozenset[str],
+    email: str,
+    password: SecretStr,
+    refuse: Callable[[str], AppError] = refuse_guide_admin,
+    refused_event: str = "guide_admin_refused",
+) -> SignedIn:
+    """Campus365 login, then `me`. A valid account that isn't an admin is signed out again, logged as
+    `refused_event` (uid hash only) and refused with `refuse(uid)`, so the page never holds a token it can't use."""
     try:
         token = await client.login(email, password)
     except Campus365InvalidCredentials:
@@ -101,8 +113,8 @@ async def sign_in(client: Campus365Client, admins: frozenset[str], email: str, p
                 return SignedIn(token=token.value.get_secret_value(), uid=user.uid, username=user.username)
             with contextlib.suppress(Campus365Error):
                 await client.logout(token)
-            log.info("guide_admin_refused", uid_hash=uid_hash(user.uid))
-            failure = NotGuideAdminError("This Campus365 account can't edit the university guide.")
+            log.info(refused_event, uid_hash=uid_hash(user.uid))
+            failure = refuse(user.uid)
     raise failure  # outside the except blocks: no chain to the client error
 
 

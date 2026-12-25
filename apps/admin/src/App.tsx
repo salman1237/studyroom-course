@@ -1,0 +1,54 @@
+import { Route, Routes, useLocation } from "react-router";
+
+import { useAuth } from "./auth/AuthContext";
+import { SECTIONS } from "./layout/sections";
+import { Shell } from "./layout/Shell";
+import { NotFound } from "./pages/NotFound";
+import { Placeholder } from "./pages/Placeholder";
+import { SignIn } from "./pages/SignIn";
+import { Unavailable } from "./pages/Unavailable";
+
+export function App() {
+  const { state } = useAuth();
+  const { pathname } = useLocation();
+  const docs = SECTIONS.find((section) => section.id === "docs");
+  // The API docs are public (F087): they open without signing in.
+  if (
+    state.status !== "signedIn" &&
+    docs &&
+    (pathname === docs.path || pathname.startsWith(`${docs.path}/`))
+  ) {
+    return (
+      <main className="public">
+        <Placeholder section={docs} />
+      </main>
+    );
+  }
+  if (state.status === "checking") {
+    return (
+      <div className="splash" role="status">
+        Checking your session…
+      </div>
+    );
+  }
+  if (state.status === "unavailable") return <Unavailable message={state.message} />;
+  if (state.status === "signedOut") return <SignIn />;
+  return (
+    <Routes>
+      <Route element={<Shell />}>
+        {SECTIONS.map((section) =>
+          section.path === "/" ? (
+            <Route key={section.id} index element={<Placeholder section={section} />} />
+          ) : (
+            <Route
+              key={section.id}
+              path={section.path.slice(1)}
+              element={<Placeholder section={section} />}
+            />
+          ),
+        )}
+        <Route path="*" element={<NotFound />} />
+      </Route>
+    </Routes>
+  );
+}

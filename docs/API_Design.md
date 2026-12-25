@@ -50,6 +50,9 @@
 | GET | `/api/v1/guide` | none | P1 | F074 | the whole university admission guide `{universities: [document…], updated_at}` for the app's offline copy; `ETag` (sha256 over ids and content hashes), `If-None-Match` → 304; `Cache-Control: public, max-age=0, must-revalidate` |
 | GET | `/api/v1/universities` | none | P1 | F074 | a page of university summaries sorted by English name; filters `ownership`, `category`, `division`, `q` (name, short name or code, EN or BN); 422 for an unknown value |
 | GET | `/api/v1/universities/{university_id}` | none | P1 | F074 | one university's guide document; 404 `university_not_found` |
+| POST | `/api/v1/admin/session` | none (body: Campus365 email and password) | P1 | F081 | admin console sign-in: Campus365 login, then `me`; the uid must be in `ADMIN_UIDS` (D-068; `GUIDE_ADMIN_UIDS` alone isn't enough) → `{token, uid, username}`; 401 `credentials_invalid`; 403 `not_admin` with `details.uid` (the account is signed out again, so the person can hand their uid to an admin); 503 `identity_unavailable` |
+| GET | `/api/v1/admin/me` | console admin | P1 | F081 | the signed-in admin `{uid, username}`, checked with Campus365 now; 401; 403 `not_admin`; 503 `identity_unavailable` |
+| DELETE | `/api/v1/admin/session` | bearer | P1 | F081 | Campus365 logout for the console's token; 204 |
 | POST | `/api/v1/admin/guide/session` | none (body: Campus365 email and password) | P1 | F077 | guide admin sign-in: Campus365 login, then `me`; the uid must be in `GUIDE_ADMIN_UIDS` → `{token, uid, username}` (the Campus365 token); 401 `credentials_invalid`; 403 `not_guide_admin` (signed out again); 503 `identity_unavailable`. Nothing stored |
 | DELETE | `/api/v1/admin/guide/session` | bearer | P1 | F077 | Campus365 logout for the panel's token; 204 |
 | GET | `/api/v1/admin/guide/universities` | guide admin | P1 | F077 | every university `{id, name, ownership, version, updated_at, edited_by, edited_at}`; 403 `not_guide_admin` |
@@ -210,6 +213,10 @@ cost range in taka), `living` (monthly cost range), and `sources` (title, URL, d
 sources; absent facts are absent keys, never nulls. Loaded from `content/universities/` (`python -m app.importer guide`).
 The admin panel (F077) is a page at `/admin/guide` (outside `/api/v1` and the contract: three static files under a
 strict Content-Security-Policy) that calls the `admin/guide` routes; every admin answer is `Cache-Control: no-store`.
+The admin console (F081-F087, D-068) is a separate static app (`apps/admin`) at https://admissionaid.salmandev.io;
+its nginx forwards `/api/` to course-service, so it calls the routes above from its own origin (no CORS, no
+cookies). Console admins are `ADMIN_UIDS` only; they may also use the guide routes, but a guide editor
+(`GUIDE_ADMIN_UIDS`) doesn't get the console. The token is kept in the tab's sessionStorage only.
 
 ## 4. Versioning
 Breaking changes need `/api/v2`. Additive fields are allowed in v1; the app must ignore unknown fields.

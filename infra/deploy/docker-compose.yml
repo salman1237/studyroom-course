@@ -1,8 +1,11 @@
 # Deployed course-service on the Dokploy VPS (D-066): https://api-studyroom.salmandev.io
-# Dokploy clones the repo, runs this file from infra/deploy/ and routes the domain to course-service:8100 (its
-# Traefik adds HTTPS). No port is published on the host. Secrets come from the Dokploy environment, never from git:
+# and the admin console (F081, D-068): https://admissionaid.salmandev.io
+# Dokploy clones the repo, runs this file from infra/deploy/ and routes the domains to course-service:8100 and
+# admin:80 (its Traefik adds HTTPS). No port is published on the host. Secrets come from the Dokploy environment,
+# never from git:
 #   POSTGRES_PASSWORD   required, a long random value
-#   GUIDE_ADMIN_UIDS    optional, Campus365 uids allowed to edit the university guide (F077)
+#   ADMIN_UIDS          optional, Campus365 uids allowed into the admin console (F081); they may edit the guide too
+#   GUIDE_ADMIN_UIDS    optional, Campus365 uids allowed to edit the university guide (F077); not the console
 # Local development keeps using infra/docker-compose.yml.
 services:
   postgres:
@@ -32,6 +35,7 @@ services:
       LOG_LEVEL: INFO
       C365_API_BASE: https://betapi.campus365.app
       PUBLICATIONS_BASE: https://publications.campus365.pro
+      ADMIN_UIDS: ${ADMIN_UIDS:-}
       GUIDE_ADMIN_UIDS: ${GUIDE_ADMIN_UIDS:-}
     expose:
       - "8100"
@@ -69,6 +73,21 @@ services:
     depends_on:
       course-service:
         condition: service_healthy
+
+  # The admin console (F081): static files plus a same-origin /api/ proxy to course-service. Stateless.
+  admin:
+    build:
+      context: ../..
+      dockerfile: infra/deploy/admin.Dockerfile
+    restart: unless-stopped
+    expose:
+      - "80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
 
 volumes:
   pgdata:

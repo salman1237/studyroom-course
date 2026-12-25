@@ -25,7 +25,8 @@ if hasattr(sys.stdout, "reconfigure"):
 
 BENGALI = re.compile(r"[ঀ-৿]")
 PII_WORDS = r"(phone|email|e_mail|password|passwd|token|secret|authorization|bearer|answers?\b|first_name|last_name|dob\b)"
-TEST_PATH = re.compile(r"(^|/)(tests?|integration_test)/|_test\.(py|dart)$|(^|/)test_[^/]*\.py$")
+TEST_PATH = re.compile(r"(^|/)(tests?|integration_test)/|_test\.(py|dart)$|(^|/)test_[^/]*\.py$|\.test\.tsx?$")
+TEST_CASE = re.compile(r"\s*(async\s+)?def test_|\s*(test|testWidgets|it)\(")
 SAFE_EMAIL = re.compile(r"@(example\.(com|org)|test\.local|campus365\.test)\b", re.I)
 # Image scale suffixes in asset file names (Icon-App-20x20@2x.png) are not e-mail addresses.
 ASSET_SCALE = re.compile(r"@\d+(\.\d+)?x\.(png|jpe?g|webp|gif|pdf)$", re.I)
@@ -156,8 +157,8 @@ def review(files: dict[str, dict[str, list[tuple[int, str]]]], deleted: list[str
         is_c365_client = path.startswith("apps/backend/app/clients/campus365/") or path.endswith("campus365_api.dart")
         is_config = bool(re.search(r"(config|settings|env)[^/]*\.(py|dart)$|\.env\.example$|README|docs/", path))
 
-        removed_tests = sum(1 for _, t in d["removed"] if re.match(r"\s*(async\s+)?def test_|\s*(test|testWidgets)\(", t))
-        added_tests = sum(1 for _, t in d["added"] if re.match(r"\s*(async\s+)?def test_|\s*(test|testWidgets)\(", t))
+        removed_tests = sum(1 for _, t in d["removed"] if TEST_CASE.match(t))
+        added_tests = sum(1 for _, t in d["added"] if TEST_CASE.match(t))
         if is_test and removed_tests > added_tests:
             add(Finding("ERROR", path, 0, f"{removed_tests - added_tests} test case(s) removed",
                         "Rule G2: tests must not be weakened or deleted.", "Restore them, or justify in PROGRESS.md for human review."))
@@ -169,7 +170,7 @@ def review(files: dict[str, dict[str, list[tuple[int, str]]]], deleted: list[str
 
         for ln, t in d["added"]:
             s = t.strip()
-            if is_test and re.search(r"@pytest\.mark\.(skip|xfail)|\bskip:\s*true|\bsolo:\s*true", s):
+            if is_test and re.search(r"@pytest\.mark\.(skip|xfail)|\bskip:\s*true|\bsolo:\s*true|\b(it|test|describe)\.(skip|only|todo)\b|\b[xf](it|describe)\(", s):
                 add(Finding("ERROR", path, ln, "skipped/focused test added", "Rule G2.", "Remove skip/solo; fix the code."))
             if is_py and re.match(r"print\(", s):
                 add(Finding("ERROR", path, ln, "print() in backend code", "Rules G4/D8: use structlog.",
