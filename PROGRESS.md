@@ -12,7 +12,8 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   the phone doesn't reach course-service (port 8100 not in the tunnel). See "Known issues".
 
 ## Doing
-- **F084 console question reports: passing 2026-12-25** (deploy check below). `GET /api/v1/admin/reports/{id}`
+- **F084 console question reports: passing 2026-12-25.** Live (Dokploy deploy of 825eeb8): `/api/v1/admin/reports/{id}`
+  gives 401 without a token, and the served console has the Reports page. `GET /api/v1/admin/reports/{id}`
   (`app/modules/reports`, staff = guide admins with console admins, as the F061 routes): the report, the question
   exactly as imported in the release the student saw (the bundle's HTML fields and the key), the set's live release,
   and how that release's attempts answered it (picked A-D, blank, right, wrong); never who reported. Console
