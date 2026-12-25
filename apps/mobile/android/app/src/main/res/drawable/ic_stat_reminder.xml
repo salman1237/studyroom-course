@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The reminder notification's small icon: the brand kit logo in one colour on a 24dp grid (Android draws small icons
+     from their alpha only, so the full-colour launcher icon would show as a blob). Same paths as the monochrome
+     launcher layer. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <group android:translateX="1.258" android:translateY="0.1" android:scaleX="0.119" android:scaleY="0.119">
+        <path android:fillColor="#FFFFFFFF" android:pathData="M 63.83 176.74 A 84.00 84.00 0 0 1 63.83 23.26 A 20.00 20.00 0 0 1 80.10 59.80 A 44.00 44.00 0 0 0 80.10 140.20 A 20.00 20.00 0 0 1 63.83 176.74 Z"/>
+        <path android:fillColor="#FFFFFFFF" android:pathData="M 124.56,57.18 a 21,21 0 1,0 42,0 a 21,21 0 1,0 -42,0 Z"/>
+        <path android:fillColor="#FFFFFFFF" android:pathData="M 124.56,142.82 a 21,21 0 1,0 42,0 a 21,21 0 1,0 -42,0 Z"/>
+        <path android:fillColor="#FFFFFFFF" android:pathData="M 112.00 69.00 Q 120.50 91.50 143.00 100.00 Q 120.50 108.50 112.00 131.00 Q 103.50 108.50 81.00 100.00 Q 103.50 91.50 112.00 69.00 Z"/>
+    </group>
+</vector>

@@ -1054,3 +1054,22 @@ nothing (F074, FR-21, Q-32 to Q-36).**
     stored, so `/guide`, the list and a page always agree; a schema change means a reload.
   - API: `GET /guide` (all of it, ETag/304, for the app's offline copy), `GET /universities` (filters, pages),
     `GET /universities/{id}`. Public: no token, so the demo and signed-out students can read it; no student data.
+
+**D-055 (2026-12-25) Admission Aid: the name in Latin letters, the Campus365 logo from the brand kit (F073, FR-20,
+Q-34).**
+  - The app's name is "Admission Aid" in both languages (Android label, iOS display and bundle name, title, sign in, launch,
+    About, the licences page). The line with it says what it is and by whom: "Campus365 · University admission prep" /
+    "Campus365 · বিশ্ববিদ্যালয় ভর্তি প্রস্তুতি" (it replaces "Campus365 · Study Room"). The leaderboard keeps "Campus365
+    Study Room": that is the Campus365 product it shares. The notification shows the app's label, so the reminder
+    channel ("Study reminder") keeps its name. Its small icon was the launcher mipmap: with the new full-colour icon it
+    would be a blob (Android draws small icons from alpha only), so it is now `drawable/ic_stat_reminder`, the same
+    logo paths in one colour on a 24dp grid, kept in release builds by `raw/keep.xml` (it is named only from Dart).
+  - Launcher icon (Android): an adaptive icon whose layers are vector drawables redrawn from the kit's
+    `Campus365_Icon_Color.svg` (foreground), the "Cosmic" tile gradient (background) and a one-colour copy
+    (monochrome, for Android 13+ themed icons). The logo is drawn at scale 0.27 (about 57% of the 72dp visible
+    circle, as the kit's app-store icon): it stays inside the 66dp safe zone and keeps the kit's clearspace (one C-arc
+    stroke) to the edge of the launcher's mask. Android 7 gets the kit's rounded app tile
+    (`Campus365_Icon_AppTile_Cosmic.svg`), rendered with flutter_svg into each density as a PNG with transparent
+    corners. The applicationId stays `app.campus365.studyroom.course` (renaming it would make a new app on phones).
+  - In the app the badge is the kit's SVG on a white rounded tile (flutter_svg, already a dependency), so its colours
+    stay true on the gradient. iOS app icons are not changed yet (Android first; Noticed).

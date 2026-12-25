@@ -111,11 +111,15 @@ Future<void> pumpAppNoSettle(
   WidgetTester tester, {
   required FakeCampus365Api api,
   required MemoryTokenStore tokens,
+  Locale locale = const Locale('en'),
+  double textScale = 1,
 }) async {
+  tester.platformDispatcher.textScaleFactorTestValue = textScale;
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        appLocaleProvider.overrideWith(() => FixedLocale(const Locale('en'))),
+        appLocaleProvider.overrideWith(() => FixedLocale(locale)),
         campus365ApiProvider.overrideWithValue(api),
         tokenStoreProvider.overrideWithValue(tokens),
         uidStoreProvider.overrideWithValue(MemoryTokenStore()),

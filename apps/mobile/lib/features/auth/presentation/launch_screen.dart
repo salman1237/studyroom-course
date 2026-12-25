@@ -30,6 +30,12 @@ class LaunchScreen extends StatelessWidget {
                     const BrandBadge(size: 88),
                     const SizedBox(height: AppSpacing.xl),
                     Text(l10n.appTitle, style: title, textAlign: TextAlign.center),
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      l10n.brandEyebrow,
+                      style: Theme.of(context).textTheme.bodyLarge!.copyWith(color: Colors.white),
+                      textAlign: TextAlign.center,
+                    ),
                     const SizedBox(height: AppSpacing.xl),
                     Semantics(
                       label: l10n.launchChecking,

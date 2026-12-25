@@ -1,8 +1,8 @@
 {
   "@@locale": "en",
-  "appTitle": "StudyRoom Admission Course",
+  "appTitle": "Admission Aid",
   "@appTitle": {
-    "description": "App name shown in the task switcher and title bar."
+    "description": "App name shown in the task switcher and title bar. Kept in Latin letters in both languages (Q-34)."
   },
   "navHome": "Home",
   "@navHome": {
@@ -1611,7 +1611,7 @@
     }
   },
   "settingsDisclaimerTitle": "Disclaimer",
-  "settingsDisclaimer": "StudyRoom Admission Course is made by Campus365. Campus365 is not affiliated with the University of Dhaka or any other university. Readiness is an estimate from your practice on this phone, not a prediction of your admission test result.",
+  "settingsDisclaimer": "Admission Aid is made by Campus365. Campus365 is not affiliated with the University of Dhaka or any other university. Readiness is an estimate from your practice on this phone, not a prediction of your admission test result.",
   "settingsSourcesTitle": "Sources",
   "settingsSources": "The questions are real past admission test papers from the Campus365 question bank (publications.campus365.pro). Each paper's own source line is shown with its questions. Answer keys are checked by Campus365; questions under review are not scored.",
   "settingsLicences": "Open-source licences",
@@ -1619,9 +1619,9 @@
     "description": "Settings, About: opens the licences of the fonts and packages the app uses."
   },
   "settingsSaveFailed": "Couldn't save this setting on the phone. It applies until the app closes.",
-  "brandEyebrow": "Campus365 · Study Room",
+  "brandEyebrow": "Campus365 · University admission prep",
   "@brandEyebrow": {
-    "description": "Small line above the title in the brand header (launch, sign in)."
+    "description": "Small line with the app name in the brand header and on launch: what Admission Aid is, by whom (Q-34)."
   },
   "signInTagline": "Real past papers, timed like the exam.",
   "@signInTagline": {

@@ -60,8 +60,18 @@ void main() {
 
   group('sign in', () {
     for (final (locale, eyebrow, tagline, title) in const [
-      (Locale('en'), 'Campus365 · Study Room', 'Real past papers, timed like the exam.', 'StudyRoom Admission Course'),
-      (Locale('bn'), 'Campus365 · স্টাডি রুম', 'আসল বিগত প্রশ্ন, পরীক্ষার মতোই সময় ধরে।', 'স্টাডিরুম ভর্তি কোর্স'),
+      (
+        Locale('en'),
+        'Campus365 · University admission prep',
+        'Real past papers, timed like the exam.',
+        'Admission Aid',
+      ),
+      (
+        Locale('bn'),
+        'Campus365 · বিশ্ববিদ্যালয় ভর্তি প্রস্তুতি',
+        'আসল বিগত প্রশ্ন, পরীক্ষার মতোই সময় ধরে।',
+        'Admission Aid',
+      ),
     ]) {
       testWidgets('the brand header (${locale.languageCode}): eyebrow, the title as a heading, the tagline', (
         tester,
@@ -209,7 +219,7 @@ void main() {
       await pumpAppNoSettle(tester, api: api, tokens: tokens);
       expect(find.bySemanticsLabel('Checking your sign-in'), findsOneWidget);
       expect(find.byType(BrandBadge), findsOneWidget);
-      expect(_gradientAround(find.text('StudyRoom Admission Course')), findsOneWidget);
+      expect(_gradientAround(find.text('Admission Aid')), findsOneWidget);
       final spinner = tester.widget<CircularProgressIndicator>(find.byType(CircularProgressIndicator));
       expect(spinner.color, Colors.white);
       me.complete(testUser);
