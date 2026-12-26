@@ -97,7 +97,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(
             path: 'omr',
-            builder: (context, state) => AnswerSheetScreen(attemptId: state.pathParameters['attemptId']!),
+            builder: (context, state) => AnswerSheetScreen(
+              attemptId: state.pathParameters['attemptId']!,
+              current: int.tryParse(state.uri.queryParameters['at'] ?? ''),
+            ),
           ),
         ],
       ),

@@ -589,5 +589,12 @@
   "paperLoading": "প্রশ্নপত্র লোড হচ্ছে",
   "paperPractiseOpening": "অনুশীলন খোলা হচ্ছে…",
   "paperOpensResult": "এর ফল খুলবে",
-  "drillBackToPaper": "প্রশ্নপত্রে ফিরে যান"
+  "drillBackToPaper": "প্রশ্নপত্রে ফিরে যান",
+  "examClearAnswer": "আমার উত্তর মুছুন",
+  "omrBack": "প্রশ্নে ফিরে যান",
+  "omrLegendCurrent": "এই প্রশ্ন",
+  "omrCount": "{what}: {count}",
+  "omrBlankNote": "{count, plural, other{{count}টি প্রশ্নের উত্তর এখনও দেওয়া হয়নি। উত্তর না দিলে কোনো নম্বর কাটা যায় না।}}",
+  "omrSubmit": "পরীক্ষা জমা দিন",
+  "examAnsweredShort": "{answered} / {total}"
 }

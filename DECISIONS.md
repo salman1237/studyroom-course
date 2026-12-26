@@ -1512,3 +1512,31 @@ showed no "All" chip and began on a decade; the app begins on All so a search ne
 Search, filter and sort are kept while the screen is open (also while the list is read again: a paper downloaded, a
 mock started or handed in, pull to refresh), not stored.
 
+**D-077 (2026-12-26) Redesign 2.0 exam and answer sheet (F094).** The exam drops its app bar for a header: Leave (a
+square button), the time-left pill and a gradient Submit (48 dp, shorter than a pill button so the question keeps its
+room), over the answered bar with "n / m" beside it (TalkBack hears "n of m answered"; at text scale 1.5 and above the
+bar is left out and the words go under the question's number, as before). The subject chip, the number and the flag
+pill share a line and wrap when they don't fit (the Bangla flag label is long). The chosen option card lifts to 1.015 on
+a spring (at once under Reduce Motion). "Clear my answer" appears under the options once a question is answered: it
+calls a new `ExamController.clear`, which leaves the question blank and never chooses it again (a tap on the chosen
+option still clears too; the grading and the saved row are the same as before). The answer sheet moves from the app
+bar to the bottom row, between Previous and Next. The Demo badge (FR-1.2), which the app bar used to carry, sits
+beside the answered bar (in the header at large text) and in the sheet's header. The design's blinking colon in the
+timer is left out: a mark that flickers every second during a timed exam pulls the eye from the question.
+The answer sheet shows the time left, three count tiles (answered, flagged, not answered: all from the running exam;
+they stack when a label's longest word wouldn't fit a third of the width), subject tabs on a grey track, a grid of cells (answered filled, blank outlined, flagged with an amber dot, the
+exam's question ringed and selected for TalkBack, each still showing the chosen letter as printed on the paper), a
+legend, a note on the blanks ("A blank answer loses no marks": blank_mark is 0 in the grading rules) and Submit exam,
+which returns to the exam and asks there, as its Submit does. The canvas showed four tabs and no All; the sheet keeps
+All subjects first. Review 1 (contrast): the canvas's white on indigo becomes the theme's onPrimary (white in light,
+dark ink in dark, where white on the lighter indigo is 2.98:1), and the header's Submit uses the hero gradient (white
+on the accent gradient falls under 4.5:1 towards its fuchsia end). The grid's columns are as wide as the paper's
+highest number needs at the student's text size ("120" at 2.0 stays on one line). The sentence on blanks is tied to
+the grading rules by a test. Phone check (2026-12-26): on a 392 dp phone at text 1.0 "Previous" broke mid-word
+in a full-width pill, so the bottom row's pills use a smaller side padding and Previous turns into a round arrow (with
+its tooltip) whenever the word, measured at the student's text size, wouldn't fit its half, and always above text 1.5;
+at text 2.0 in Bangla the subject tabs wrapped onto three rows with the words stuck to the top, so the tabs are one row
+that scrolls sideways, each word centred in a 48 dp tab, and a tapped tab cut off at either edge scrolls fully into
+view within the row (the page doesn't move). Tests measure in the test font, not the phone's, so they pin which way
+Previous goes at chosen widths rather than copy the phone's.
+

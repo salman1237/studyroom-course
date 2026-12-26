@@ -47,8 +47,9 @@ abstract final class Routes {
   /// The running exam (FR-4.2): full screen, no bottom bar.
   static String exam(String attemptId) => '/exam/$attemptId';
 
-  /// The running exam's answer sheet (FR-4.3).
-  static String answerSheet(String attemptId) => '/exam/$attemptId/omr';
+  /// The running exam's answer sheet (FR-4.3); [at] is the index of the question the exam shows, ringed there as the
+  /// current one (F094).
+  static String answerSheet(String attemptId, {int? at}) => '/exam/$attemptId/omr${at == null ? '' : '?at=$at'}';
 
   /// A submitted attempt's result (FR-5.1): full screen, no bottom bar.
   static String result(String attemptId) => '/result/$attemptId';

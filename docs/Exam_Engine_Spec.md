@@ -83,7 +83,8 @@ For each question `q` with the student's choice `c` (`null` = blank):
 - `mark`/`percent` are set as for a mock; it counts as a mock in progress and readiness.
 
 ## 4. Answer state
-- Tap an option → it's chosen (saved at once). Tap the chosen option again → cleared (blank).
+- Tap an option → it's chosen (saved at once). Tap the chosen option again → cleared (blank). "Clear my answer" (F094,
+  shown once the question is answered) clears it too; a second clear leaves it blank, never chosen again.
 - Flag is independent of the answer.
 - An answer to a `held` question can be given (the student doesn't know it's held during a mock) but is never scored. The
   "Under review" badge is shown only in review.

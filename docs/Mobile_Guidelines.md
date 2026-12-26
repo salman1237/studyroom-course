@@ -40,7 +40,7 @@ lib/
 | `/papers/:noteCode` | Paper details: facts, subjects, best and last mock, bookmark, Start, Practise (F093) | no bottom bar; from a Past papers row |
 | `/papers/:noteCode/start` | Start sheet (rules) | from the details' Start, or Course home's next step |
 | `/exam/:attemptId` | Exam | full screen; back asks "Leave exam? The timer keeps running." |
-| `/exam/:attemptId/omr` | OMR sheet | |
+| `/exam/:attemptId/omr` | OMR sheet (answer sheet) | `?at=<index>` rings the question the exam shows (F094); pops with a question's index, or -1 for Submit exam (the exam asks first) |
 | `/result/:attemptId` | Result | |
 | `/review/:attemptId` | Review | `?filter=wrong&subject=physics` |
 | `/practice` | Subject drill setup | `?subject=physics` (FR-7.3's Practise button) |

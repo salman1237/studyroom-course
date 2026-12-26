@@ -12,6 +12,16 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   the phone doesn't reach course-service (port 8100 not in the tunnel). See "Known issues".
 
 ## Doing
+- **F094 Redesign 2.0 exam and answer sheet: passing 2026-12-26.** Built: the header (Leave, time pill, gradient
+  Submit, the answered bar with "n / m"), subject chip + number + flag pill, option cards that lift when chosen, "Clear
+  my answer" (new `ExamController.clear`), Previous / answer sheet / Next along the bottom; the sheet's time, three
+  counts, subject tabs, grid with the current question ringed, legend, blank note and Submit exam (D-077). Review 1
+  FAIL (white on indigo in dark at 2.98:1; white on the accent gradient; 3-digit numbers wrapped): onPrimary, the hero
+  gradient, grid columns as wide as the widest number (mutation-checked); re-review PASS. Exam content review PASS
+  (counts over the paper). Phone (a demo copy under a separate app id, so the real account was never touched; removed
+  after): EN 1.0 header, flag pill, lifted card, Clear my answer, sheet counts 1/1/88 with the ring and dot; it found
+  "Previo/us" split on 392 dp and tabs wrapping into three rows in BN 2.0, both fixed (dense pills + measured word,
+  one scrolling row of tabs), tests added and mutation-checked, rebuilt and seen whole in BN 2.0. Phone restored.
 - **F093 Redesign 2.0 Past papers and paper details: passing 2026-12-26.** Built: search (year, set, version, either
   language and digits), All / decade / Bookmarks chips, newest / oldest sort, "Showing n of m", In progress / Done
   badges, the year block; a row opens the new details (`/papers/:noteCode`): facts from the bundle, subjects with
@@ -919,6 +929,8 @@ Earlier (phase D, done):
 
 
 ## BN to review (Bangla drafted by an agent)
+- Exam and answer sheet (F094): "আমার উত্তর মুছুন", "প্রশ্নে ফিরে যান", "এই প্রশ্ন", "{what}: {count}",
+  "{count}টি প্রশ্নের উত্তর এখনও দেওয়া হয়নি। উত্তর না দিলে কোনো নম্বর কাটা যায় না।", "পরীক্ষা জমা দিন".
 - Past papers and details (F093): "প্রশ্নপত্র খুঁজুন", "খোঁজা মুছুন", "সব", "{decade}-এর দশক", "বুকমার্ক", "নতুন আগে" /
   "পুরোনো আগে", "প্রশ্নপত্র সাজান", "{total}টির মধ্যে {shown}টি দেখানো হচ্ছে", "কোনো প্রশ্নপত্র মেলেনি। অন্যভাবে খুঁজুন বা
   অন্য ফিল্টার বেছে নিন।", "এখনো কোনো বুকমার্ক নেই। …", "সব প্রশ্নপত্র দেখুন", "চলছে", "দেওয়া হয়েছে", "প্রশ্নপত্রের

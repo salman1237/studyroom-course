@@ -208,7 +208,7 @@ void main() {
       expect(find.text('45:00'), findsOneWidget);
       expect(find.bySemanticsLabel('Time left: 45:00'), findsOneWidget);
       await toTop(tester);
-      expect(find.text('0 of 5 answered'), findsOneWidget);
+      expect(find.bySemanticsLabel('0 of 5 answered'), findsOneWidget);
       expect(find.text('Physics'), findsOneWidget); // the subject chip, by name
       expect(find.text('Question q1'), findsOneWidget);
       final source = find.text('Test University admission test DU_A_2025-26');
@@ -424,12 +424,12 @@ void main() {
       expect(option('খ'), findsOneWidget);
       expect(chosen('খ'), findsOneWidget);
       await toTop(tester);
-      expect(find.text('1 of 5 answered'), findsOneWidget);
+      expect(find.bySemanticsLabel('1 of 5 answered'), findsOneWidget);
       expect((await saved(tester, id))['q1'], ('B', false));
       await tapOption(tester, 'খ');
       expect(unchosen('খ'), findsOneWidget);
       await toTop(tester);
-      expect(find.text('0 of 5 answered'), findsOneWidget);
+      expect(find.bySemanticsLabel('0 of 5 answered'), findsOneWidget);
       expect((await saved(tester, id))['q1'], (null, false));
       await tapOption(tester, 'ক');
       await tapOption(tester, 'ঘ');
@@ -609,7 +609,7 @@ void main() {
       expect(find.text("That answer couldn't be saved. Please tap again."), findsOneWidget);
       expect(chosen('ক'), findsNothing);
       await toTop(tester);
-      expect(find.text('0 of 5 answered'), findsOneWidget);
+      expect(find.bySemanticsLabel('0 of 5 answered'), findsOneWidget);
       store.failAnswer = false;
       await tapOption(tester, 'ক');
       expect(chosen('ক'), findsOneWidget);
@@ -693,23 +693,31 @@ void main() {
       await tester.tap(find.byTooltip('Answer sheet'));
       await tester.pumpAndSettle();
       expect(find.byType(AnswerSheetScreen), findsOneWidget);
-      expect(find.text('2 of 5 answered'), findsOneWidget);
+      // The three counts, as TalkBack reads them: 2 answered (q1, q3), 2 flagged (q2, q3), 3 blank.
+      expect(find.bySemanticsLabel('2 Answered'), findsOneWidget);
+      expect(find.bySemanticsLabel('2 Flagged'), findsOneWidget);
+      expect(find.bySemanticsLabel('3 Not answered'), findsOneWidget);
       expect(find.bySemanticsLabel('Question 1, answered'), findsOneWidget);
       expect(find.bySemanticsLabel('Question 2, not answered, flagged'), findsOneWidget);
       expect(find.bySemanticsLabel('Question 3, answered, flagged'), findsOneWidget);
       expect(find.bySemanticsLabel('Question 4, not answered'), findsOneWidget);
       expect(find.bySemanticsLabel('Question 5, not answered'), findsOneWidget);
       expect(find.text('খ'), findsOneWidget); // q1's letter as printed on the paper
-      for (final legend in ['Answered', 'Flagged', 'Not answered']) {
-        expect(find.text(legend), findsOneWidget);
+      for (final legend in ['Answered', 'Flagged', 'Not answered', 'This question']) {
+        expect(
+          find.descendant(of: find.byKey(const Key('omr-legend')), matching: find.text(legend)),
+          findsOneWidget,
+          reason: legend,
+        );
       }
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Chemistry'));
+      await tester.tap(find.text('Chemistry'));
       await tester.pumpAndSettle();
       expect(find.bySemanticsLabel(RegExp(r'^Question [125],')), findsNothing);
       expect(find.bySemanticsLabel(RegExp(r'^Question [34],')), findsNWidgets(2));
-      await tester.tap(find.widgetWithText(ChoiceChip, 'All subjects'));
+      await tester.tap(find.text('All subjects'));
       await tester.pumpAndSettle();
       expect(find.bySemanticsLabel(RegExp(r'^Question \d,')), findsNWidgets(5));
+      await reveal(tester, find.bySemanticsLabel('Question 5, not answered'));
       await tester.tap(find.bySemanticsLabel('Question 5, not answered'));
       await tester.pumpAndSettle();
       expect(find.byType(ExamScreen), findsOneWidget);
@@ -722,9 +730,10 @@ void main() {
       await start(tester);
       await tester.tap(find.byTooltip('উত্তরপত্র'));
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(ChoiceChip, 'সব বিষয়'), findsOneWidget);
-      expect(find.widgetWithText(ChoiceChip, 'পদার্থবিজ্ঞান'), findsOneWidget);
+      expect(find.text('সব বিষয়'), findsOneWidget);
+      expect(find.text('পদার্থবিজ্ঞান'), findsOneWidget);
       expect(find.text('১'), findsOneWidget);
+      expect(find.text('পরীক্ষা জমা দিন'), findsOneWidget);
     });
   });
 
@@ -868,6 +877,7 @@ void main() {
       await tester.tap(find.byTooltip('Answer sheet'));
       await tester.pumpAndSettle();
       expect(find.bySemanticsLabel(RegExp(r'^Question 3,')), findsNothing);
+      await reveal(tester, find.bySemanticsLabel('Question 6, not answered'));
       await tester.tap(find.bySemanticsLabel('Question 6, not answered'));
       await tester.pumpAndSettle();
       expect(find.text('Question 6 of 6'), findsOneWidget);

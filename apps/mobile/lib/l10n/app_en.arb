@@ -2856,5 +2856,19 @@
   "paperOpensResult": "Opens its result",
   "@paperOpensResult": {"description": "Paper details (F093): screen reader hint on the Last attempt tile."},
   "drillBackToPaper": "Back to the paper",
-  "@drillBackToPaper": {"description": "Drill summary (F093): the button after practising one paper without a timer; returns to its details."}
+  "@drillBackToPaper": {"description": "Drill summary (F093): the button after practising one paper without a timer; returns to its details."},
+  "examClearAnswer": "Clear my answer",
+  "@examClearAnswer": {"description": "Exam: under the options of an answered question; leaves it blank."},
+  "omrBack": "Back to the question",
+  "@omrBack": {"description": "Answer sheet: the back button's name (tooltip and TalkBack)."},
+  "omrLegendCurrent": "This question",
+  "@omrLegendCurrent": {"description": "Answer sheet legend: the ring around the question the exam is showing."},
+  "omrCount": "{count} {what}",
+  "@omrCount": {"description": "Answer sheet: what TalkBack reads for one of the three count tiles, e.g. '5 Flagged'.", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}, "what": {"type": "String"}}},
+  "omrBlankNote": "{count, plural, one{{count} question is still blank. A blank answer loses no marks.} other{{count} questions are still blank. A blank answer loses no marks.}}",
+  "@omrBlankNote": {"description": "Answer sheet: above Submit exam, while some questions are blank (blank_mark is 0 in the grading rules).", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
+  "omrSubmit": "Submit exam",
+  "@omrSubmit": {"description": "Answer sheet: the bottom button; asks first, as Submit on the exam does."},
+  "examAnsweredShort": "{answered} / {total}",
+  "@examAnsweredShort": {"description": "Exam header, beside the answered bar: answered out of all; TalkBack reads examAnswered instead.", "placeholders": {"answered": {"type": "int", "format": "decimalPattern"}, "total": {"type": "int", "format": "decimalPattern"}}}
 }

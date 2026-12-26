@@ -390,6 +390,13 @@ class ExamController extends AsyncNotifier<ExamState?> {
     });
   }
 
+  /// "Clear my answer" (F094): leaves [questionId] blank, as tapping its chosen option again does. Unlike that tap, a
+  /// second clear (a double tap) never chooses it again: a blank question stays blank.
+  Future<bool> clear(String questionId) => _change(questionId, (s) {
+    if (!s.answers.containsKey(questionId)) return s;
+    return s._copy(answers: Map.unmodifiable(Map.of(s.answers)..remove(questionId)));
+  });
+
   /// Flags or unflags [questionId]; the answer is unchanged (Exam_Engine_Spec §4).
   Future<bool> toggleFlag(String questionId) => _change(questionId, (s) {
     final flags = Set.of(s.flags);

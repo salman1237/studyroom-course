@@ -185,6 +185,38 @@ void main() {
         }
       });
 
+      test('$name: the exam and answer sheet colours (F094)', () {
+        final amber = answers.held;
+        final pairs = {
+          'answered cell and tile ink on primary': (s.onPrimary, s.primary),
+          'flagged tile and flag pill: amber on its 12% tint': (
+            amber,
+            Color.alphaBlend(amber.withValues(alpha: .12), brand.card),
+          ),
+          'subject chip: primary on its 10% tint': (
+            s.primary,
+            Color.alphaBlend(s.primary.withValues(alpha: .10), brand.card),
+          ),
+          'timer: primary on its 10% tint': (s.primary, Color.alphaBlend(s.primary.withValues(alpha: .10), brand.card)),
+          'timer, last 5 minutes: error on its 14% tint': (
+            s.error,
+            Color.alphaBlend(s.error.withValues(alpha: .14), brand.card),
+          ),
+          'blank cell letter and legend: muted on a card': (brand.muted, brand.card),
+          'subject tabs: muted on the track': (
+            brand.muted,
+            theme.brightness == Brightness.dark ? brand.border : AppPalette.trackLight,
+          ),
+        };
+        for (final MapEntry(key: what, value: (fg, bg)) in pairs.entries) {
+          expect(contrast(fg, bg), greaterThanOrEqualTo(4.5), reason: '$name $what');
+        }
+        // The header's Submit: white words on the hero gradient (every stop), never the accent one.
+        for (final stop in (brand.heroGradient as LinearGradient).colors) {
+          expect(contrast(Colors.white, stop), greaterThanOrEqualTo(4.5), reason: '$name Submit on $stop');
+        }
+      });
+
       test('$name: answer words on a 10% tint of themselves (review and drill tags), on a card or the ground', () {
         for (final fg in [answers.correct, answers.wrong, answers.held, answers.blank]) {
           for (final MapEntry(key: surface, value: bg) in surfaces.entries) {

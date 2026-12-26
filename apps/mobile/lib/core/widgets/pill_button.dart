@@ -25,6 +25,7 @@ class PillButton extends StatefulWidget {
     this.loading = false,
     this.loadingLabel,
     this.expand = true,
+    this.dense = false,
     super.key,
   });
 
@@ -39,6 +40,12 @@ class PillButton extends StatefulWidget {
 
   /// Fill the available width (the default) or hug the label.
   final bool expand;
+
+  /// Less padding at the sides, for a row of buttons that share a narrow width (the exam's bottom row).
+  final bool dense;
+
+  /// The padding at each side ([dense] or not), so a caller can tell whether a label fits on one line.
+  static double sidePadding({bool dense = false}) => dense ? AppSpacing.md : AppSpacing.xl;
 
   @override
   State<PillButton> createState() => _PillButtonState();
@@ -106,7 +113,10 @@ class _PillButtonState extends State<PillButton> {
     final textStyle = Theme.of(context).textTheme.labelLarge!.copyWith(fontSize: 15);
     // The theme's outlined-button border (a little stronger than a card's hairline).
     final outline = Theme.of(context).outlinedButtonTheme.style?.side?.resolve(const {})?.color ?? brand.border;
-    const padding = EdgeInsets.symmetric(horizontal: AppSpacing.xl, vertical: AppSpacing.md);
+    final padding = EdgeInsets.symmetric(
+      horizontal: PillButton.sidePadding(dense: widget.dense),
+      vertical: AppSpacing.md,
+    );
     const minimumSize = Size(AppSizes.minTapTarget, AppSizes.buttonHeight);
     final Widget button = primary
         ? FilledButton(

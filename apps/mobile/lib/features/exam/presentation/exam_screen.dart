@@ -9,20 +9,24 @@ import '../../../app/theme/motion.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/content/rich_field.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/auth/session.dart';
 import '../../../core/widgets/app_top_bar.dart';
+import '../../../core/widgets/demo_badge.dart';
 import '../../../core/widgets/notice.dart';
 import '../../../core/widgets/pill_button.dart';
 import '../../../core/widgets/rich_question.dart';
 import '../data/exam_controller.dart';
 import '../data/exam_screens_data.dart';
 import '../domain/exam_paper.dart';
+import 'answer_sheet_screen.dart';
 import 'exam_text.dart';
 
-/// The running exam (FR-4.2, FR-4.6): one question at a time with its subject, the time left and the answered count;
-/// options with the Bangla or English letters of the paper's language (tap to choose, tap again to clear); flag; Previous/Next; the answer
-/// sheet (FR-4.3); Submit with the count of blank questions. Every tap is saved by the exam controller before it
-/// shows. Back asks before leaving; the timer keeps running. When the exam is handed in (Submit or time up) the
-/// screen returns to Course home and says so.
+/// The running exam (FR-4.2, FR-4.6), Redesign 2.0 (F094): a header with Leave, the time-left pill and Submit over the
+/// answered bar; one question at a time with its subject and a flag pill; option cards with the Bangla or English
+/// letters of the paper's language (tap to choose, tap again or "Clear my answer" to clear); Previous, the answer
+/// sheet (FR-4.3) and Next along the bottom. Submit asks first, with the count of blank questions. Every tap is saved
+/// by the exam controller before it shows. Back asks before leaving; the timer keeps running. When the exam is handed
+/// in (Submit or time up) the screen opens its result.
 class ExamScreen extends ConsumerStatefulWidget {
   const ExamScreen({required this.attemptId, super.key});
 
@@ -128,9 +132,19 @@ class _ExamScreenState extends ConsumerState<ExamScreen> {
     }
   }
 
+  /// The answer sheet, with this question ringed. It returns the question tapped there, or
+  /// [AnswerSheetScreen.submitPicked] for its Submit exam, which asks here first as Submit does.
   Future<void> _openSheet() async {
-    final picked = await context.push<int>(Routes.answerSheet(widget.attemptId));
-    if (picked != null && mounted) setState(() => _index = picked);
+    final s = _mine(ref.read(examControllerProvider));
+    final at = s == null ? null : _index.clamp(0, s.paper.questions.length - 1); // as the exam shows it
+    final picked = await context.push<int>(Routes.answerSheet(widget.attemptId, at: at));
+    if (picked == null || !mounted) return;
+    if (picked == AnswerSheetScreen.submitPicked) {
+      final now = _mine(ref.read(examControllerProvider));
+      if (now != null && !now.submitted) await _submit(now);
+      return;
+    }
+    setState(() => _index = picked);
   }
 
   @override
@@ -155,6 +169,7 @@ class _ExamScreenState extends ConsumerState<ExamScreen> {
           onIndex: (i) => setState(() => _index = i),
           onChoose: (q, choice) => _change(() => ref.read(examControllerProvider.notifier).choose(q, choice)),
           onFlag: (q) => _change(() => ref.read(examControllerProvider.notifier).toggleFlag(q)),
+          onClear: (q) => _change(() => ref.read(examControllerProvider.notifier).clear(q)),
           onLeave: _leave,
           onSheet: _openSheet,
           onSubmit: () => _submit(s),
@@ -195,6 +210,7 @@ class _Running extends ConsumerWidget {
     required this.onIndex,
     required this.onChoose,
     required this.onFlag,
+    required this.onClear,
     required this.onLeave,
     required this.onSheet,
     required this.onSubmit,
@@ -205,6 +221,7 @@ class _Running extends ConsumerWidget {
   final ValueChanged<int> onIndex;
   final void Function(String questionId, String choice) onChoose;
   final ValueChanged<String> onFlag;
+  final ValueChanged<String> onClear;
   final VoidCallback onLeave;
   final VoidCallback onSheet;
   final VoidCallback onSubmit;
@@ -225,44 +242,22 @@ class _Running extends ConsumerWidget {
     final flagged = exam.flags.contains(q.id);
     // The paper's own numbers (they can skip one, e.g. a question dropped by the university), out of its last one.
     final lastNum = paper.questions.map((x) => x.num).reduce((a, b) => a > b ? a : b);
-    final answers = theme.extension<AnswerColors>() ?? AnswerColors.light;
     final largeText = MediaQuery.textScalerOf(context).scale(1) > 1.5;
-    final flagButton = Semantics(
-      toggled: flagged,
-      child: flagged
-          ? FilledButton.tonalIcon(
-              onPressed: () => onFlag(q.id),
-              style: FilledButton.styleFrom(
-                shape: const StadiumBorder(),
-                backgroundColor: Color.alphaBlend(answers.held.withValues(alpha: 0.14), brand.card),
-                foregroundColor: answers.held,
-              ),
-              icon: const Icon(Icons.flag_rounded),
-              label: Text(l10n.examFlagged),
-            )
-          : OutlinedButton.icon(
-              onPressed: () => onFlag(q.id),
-              style: OutlinedButton.styleFrom(shape: const StadiumBorder()),
-              icon: const Icon(Icons.outlined_flag_rounded),
-              label: Text(l10n.examFlag),
-            ),
+    final flagButton = _FlagPill(flagged: flagged, onPressed: () => onFlag(q.id));
+    final answeredLine = Text(
+      l10n.examAnswered(exam.answeredCount, total),
+      style: theme.textTheme.bodyMedium?.copyWith(color: brand.muted, fontWeight: FontWeight.w600),
     );
+    final chosenNow = exam.answers[q.id];
+    final guest = ref.watch(sessionProvider).value is GuestSession;
     return Scaffold(
-      appBar: AppTopBar(
-        title: l10n.examTitle,
-        leading: IconButton(icon: const Icon(Icons.close), tooltip: l10n.examLeave, onPressed: onLeave),
-        actions: [
-          IconButton(icon: const Icon(Icons.grid_view_rounded), tooltip: l10n.examAnswerSheet, onPressed: onSheet),
-        ],
-      ),
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // The timer has a row of its own, never squeezed next to the app bar's buttons (code review: it shrank to
-            // a few pixels at large text and in demo mode). It wraps instead of shrinking. Only this band (timer,
-            // Submit, the answered bar) and the Previous/Next row stay fixed; the question's number, count, subject and
-            // flag scroll with it, so large text leaves room to read it.
+            // Only this band (Leave, the timer, Submit, the answered bar) and the bottom row stay fixed; the question's
+            // number, subject and flag scroll with it, so large text leaves room to read it. The band wraps instead
+            // of shrinking the timer (code review: it shrank to a few pixels at large text and in demo mode).
             DecoratedBox(
               key: const Key('exam-header'),
               decoration: BoxDecoration(
@@ -281,31 +276,49 @@ class _Running extends ConsumerWidget {
                     Wrap(
                       alignment: WrapAlignment.spaceBetween,
                       crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: AppSpacing.md,
+                      spacing: AppSpacing.sm,
                       runSpacing: AppSpacing.xs,
                       children: [
+                        _SquareButton(icon: Icons.close, tooltip: l10n.examLeave, onPressed: onLeave),
+                        // Demo mode says so on every screen (FR-1.2): here at large text, else beside the bar.
+                        if (guest && largeText) const DemoBadge(),
                         _TimerPill(
                           time: time,
                           label: l10n.examTimeLeftLabel(time),
                           remaining: exam.remaining,
                           low: low,
                         ),
-                        FilledButton.tonal(
-                          key: const ValueKey('exam-submit'),
-                          onPressed: onSubmit,
-                          style: FilledButton.styleFrom(
-                            shape: const StadiumBorder(),
-                            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                          ),
-                          child: Text(l10n.examSubmit),
-                        ),
+                        _HeaderSubmit(label: l10n.examSubmit, onPressed: onSubmit),
                       ],
                     ),
-                    // How much is answered (the words are under the question); decoration only, so left out at
-                    // large text to leave the question its room.
+                    // The answered share as a bar with its words beside it; at large text the words move under the
+                    // question's number and the bar (decoration only) is left out, to leave the question its room.
                     if (!largeText) ...[
                       const SizedBox(height: AppSpacing.sm),
-                      ExcludeSemantics(child: _ProgressBar(fraction: total == 0 ? 0 : exam.answeredCount / total)),
+                      Row(
+                        children: [
+                          if (guest) ...[const DemoBadge(), const SizedBox(width: AppSpacing.md)],
+                          Expanded(
+                            child: ExcludeSemantics(
+                              child: _ProgressBar(fraction: total == 0 ? 0 : exam.answeredCount / total),
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.md),
+                          // "5 / 120" here; TalkBack hears the words ("5 of 120 answered").
+                          Semantics(
+                            label: l10n.examAnswered(exam.answeredCount, total),
+                            excludeSemantics: true,
+                            child: Text(
+                              l10n.examAnsweredShort(exam.answeredCount, total),
+                              style: theme.textTheme.labelLarge?.copyWith(
+                                color: brand.muted,
+                                fontWeight: FontWeight.w700,
+                                fontFeatures: const [FontFeature.tabularFigures()],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ],
                   ],
                 ),
@@ -316,40 +329,43 @@ class _Running extends ConsumerWidget {
                 key: ValueKey('question-${q.id}'), // a new question starts at its top
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 children: [
-                  // At large text the number and the subject share a line and the flag goes under the options, so the
-                  // question opens in view (code review: in Bangla at 2.0 the stem opened below the fold).
+                  // The subject, the number and the flag on one line (wrapping when they don't fit). At large text the
+                  // flag goes under the options, so the question opens in view (code review: in Bangla at 2.0 the
+                  // stem opened below the fold).
                   Wrap(
-                    spacing: AppSpacing.md,
-                    runSpacing: AppSpacing.xs,
+                    alignment: WrapAlignment.spaceBetween,
                     crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.sm,
                     children: [
-                      Semantics(
-                        header: true,
-                        child: Text(
-                          l10n.examQuestionOf(q.num, lastNum),
-                          style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-                        ),
+                      Wrap(
+                        spacing: AppSpacing.sm,
+                        runSpacing: AppSpacing.xs,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          _SubjectChip(subjectName(names, q.subject, language)),
+                          Semantics(
+                            header: true,
+                            child: Text(
+                              l10n.examQuestionOf(q.num, lastNum),
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: brand.muted,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                      if (largeText) _SubjectChip(subjectName(names, q.subject, language)),
+                      if (!largeText) flagButton,
                     ],
                   ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    l10n.examAnswered(exam.answeredCount, total),
-                    style: theme.textTheme.bodyMedium?.copyWith(color: brand.muted),
-                  ),
-                  if (!largeText) ...[
-                    const SizedBox(height: AppSpacing.md),
-                    Wrap(
-                      alignment: WrapAlignment.spaceBetween,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: AppSpacing.md,
-                      runSpacing: AppSpacing.sm,
-                      children: [_SubjectChip(subjectName(names, q.subject, language)), flagButton],
-                    ),
-                  ],
+                  if (largeText) ...[const SizedBox(height: AppSpacing.xs), answeredLine],
                   SizedBox(height: largeText ? AppSpacing.sm : AppSpacing.lg),
-                  _Field(q, 'stem', style: theme.textTheme.bodyLarge?.copyWith(height: 1.6)),
+                  _Field(
+                    q,
+                    'stem',
+                    style: theme.textTheme.bodyLarge?.copyWith(height: 1.6, fontWeight: FontWeight.w600),
+                  ),
                   // The question-level `svg` field isn't drawn yet (never set in the demo sets): say a figure is missing.
                   if (q.json['svg'] != null) ...[
                     const SizedBox(height: AppSpacing.sm),
@@ -361,8 +377,23 @@ class _Running extends ConsumerWidget {
                       question: q,
                       choice: choice,
                       letter: letters[i],
-                      chosen: exam.answers[q.id] == choice,
+                      chosen: chosenNow == choice,
                       onTap: () => onChoose(q.id, choice),
+                    ),
+                  // Blank again in one tap, without finding the chosen option (F094); only once there is an answer.
+                  if (chosenNow != null)
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: TextButton.icon(
+                        key: const ValueKey('exam-clear'),
+                        onPressed: () => onClear(q.id),
+                        style: TextButton.styleFrom(
+                          foregroundColor: brand.muted,
+                          minimumSize: const Size(AppSizes.minTapTarget, AppSizes.minTapTarget),
+                        ),
+                        icon: const Icon(Icons.backspace_outlined, size: 18),
+                        label: Text(l10n.examClearAnswer),
+                      ),
                     ),
                   if (largeText) ...[
                     const SizedBox(height: AppSpacing.sm),
@@ -385,39 +416,69 @@ class _Running extends ConsumerWidget {
                   horizontal: AppSpacing.lg,
                   vertical: largeText ? AppSpacing.xs : AppSpacing.sm,
                 ),
-                child: Row(
-                  children: [
-                    // At large text "Previous" can't share the row without wrapping onto lines of its own: it is a
-                    // round arrow then, with its name for TalkBack and as a tooltip, and Next keeps its words.
-                    if (largeText)
-                      IconButton.outlined(
-                        key: const ValueKey('exam-previous'),
-                        tooltip: l10n.examPrevious,
-                        iconSize: 28,
-                        constraints: const BoxConstraints.tightFor(
-                          width: AppSizes.buttonHeight,
-                          height: AppSizes.buttonHeight,
-                        ),
-                        onPressed: index > 0 ? () => onIndex(index - 1) : null,
-                        icon: const Icon(Icons.chevron_left_rounded),
-                      )
-                    else
-                      Expanded(
-                        child: PillButton(
-                          key: const ValueKey('exam-previous'),
-                          label: l10n.examPrevious,
-                          tone: PillTone.secondary,
-                          icon: Icons.chevron_left_rounded,
-                          onPressed: index > 0 ? () => onIndex(index - 1) : null,
-                        ),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    // "Previous" keeps its word only when the word fits its half of the row on one line (the phone
+                    // check: on a 392 dp phone at text 1.0 it broke as "Previo/us"). Otherwise, and always at large
+                    // text, it is a round arrow, with its name for TalkBack and as a tooltip; Next keeps its words.
+                    final half = (constraints.maxWidth - AppSizes.buttonHeight - 2 * AppSpacing.sm) / 2;
+                    final painter = TextPainter(
+                      text: TextSpan(
+                        text: l10n.examPrevious,
+                        style: theme.textTheme.labelLarge?.copyWith(fontSize: 15),
                       ),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: index < total - 1
-                          ? PillButton(label: l10n.examNext, onPressed: () => onIndex(index + 1))
-                          : PillButton(label: l10n.examSubmit, onPressed: onSubmit),
-                    ),
-                  ],
+                      textDirection: Directionality.of(context),
+                      textScaler: MediaQuery.textScalerOf(context),
+                      locale: Localizations.localeOf(context),
+                      maxLines: 1,
+                    )..layout();
+                    final word = painter.width;
+                    painter.dispose();
+                    // The arrow (20) and its gap (8), the padding at both sides and the border.
+                    final wordFits = word + 20 + AppSpacing.sm + 2 * PillButton.sidePadding(dense: true) + 4 <= half;
+                    return Row(
+                      children: [
+                        if (largeText || !wordFits)
+                          IconButton.outlined(
+                            key: const ValueKey('exam-previous'),
+                            tooltip: l10n.examPrevious,
+                            iconSize: 28,
+                            constraints: const BoxConstraints.tightFor(
+                              width: AppSizes.buttonHeight,
+                              height: AppSizes.buttonHeight,
+                            ),
+                            onPressed: index > 0 ? () => onIndex(index - 1) : null,
+                            icon: const Icon(Icons.chevron_left_rounded),
+                          )
+                        else
+                          Expanded(
+                            child: PillButton(
+                              key: const ValueKey('exam-previous'),
+                              label: l10n.examPrevious,
+                              tone: PillTone.secondary,
+                              icon: Icons.chevron_left_rounded,
+                              dense: true,
+                              onPressed: index > 0 ? () => onIndex(index - 1) : null,
+                            ),
+                          ),
+                        const SizedBox(width: AppSpacing.sm),
+                        _SquareButton(
+                          key: const ValueKey('exam-sheet'),
+                          icon: Icons.grid_view_rounded,
+                          tooltip: l10n.examAnswerSheet,
+                          onPressed: onSheet,
+                          size: AppSizes.buttonHeight,
+                          tinted: true,
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: index < total - 1
+                              ? PillButton(label: l10n.examNext, dense: true, onPressed: () => onIndex(index + 1))
+                              : PillButton(label: l10n.examSubmit, dense: true, onPressed: onSubmit),
+                        ),
+                      ],
+                    );
+                  },
                 ),
               ),
             ),
@@ -428,7 +489,110 @@ class _Running extends ConsumerWidget {
   }
 }
 
-/// The time left in a pill: brand-tinted, red in the last 5 minutes (with its icon and words, never colour alone).
+/// Submit in the header: the hero gradient (white words reach 4.5:1 on every stop, unlike the accent one), 48 dp tall
+/// (shorter than a [PillButton], so the header leaves the question its room). The same submit as the last question's.
+class _HeaderSubmit extends StatelessWidget {
+  const _HeaderSubmit({required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final brand = BrandColors.of(context);
+    final radius = BorderRadius.circular(AppRadius.sm + 2);
+    return DecoratedBox(
+      decoration: BoxDecoration(gradient: brand.heroGradient, borderRadius: radius),
+      child: FilledButton(
+        key: const ValueKey('exam-submit'),
+        onPressed: onPressed,
+        style: FilledButton.styleFrom(
+          backgroundColor: Colors.transparent,
+          foregroundColor: Colors.white,
+          shadowColor: Colors.transparent,
+          minimumSize: const Size(AppSizes.minTapTarget, AppSizes.minTapTarget),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          shape: RoundedRectangleBorder(borderRadius: radius),
+        ),
+        child: Text(label, style: const TextStyle(fontWeight: FontWeight.w800)),
+      ),
+    );
+  }
+}
+
+/// A square icon button with rounded corners (Redesign 2.0): Leave in the header, the answer sheet in the bottom row
+/// (brand-tinted). Named for TalkBack and as a tooltip; at least 48 dp.
+class _SquareButton extends StatelessWidget {
+  const _SquareButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+    this.size = AppSizes.minTapTarget,
+    this.tinted = false,
+    super.key,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onPressed;
+  final double size;
+  final bool tinted;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final brand = BrandColors.of(context);
+    return IconButton(
+      tooltip: tooltip,
+      onPressed: onPressed,
+      icon: Icon(icon),
+      color: tinted ? scheme.primary : brand.ink,
+      constraints: BoxConstraints.tightFor(width: size, height: size),
+      style: IconButton.styleFrom(
+        backgroundColor: tinted
+            ? Color.alphaBlend(scheme.primary.withValues(alpha: 0.12), brand.card)
+            : Color.alphaBlend(brand.muted.withValues(alpha: 0.10), brand.card),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.sm + 2)),
+      ),
+    );
+  }
+}
+
+/// Flag for later, as a pill (Redesign 2.0): plain when off; amber with a filled flag and "Flagged" when on, so the
+/// state is in the icon and the words too, never colour alone. TalkBack hears it as a toggle.
+class _FlagPill extends StatelessWidget {
+  const _FlagPill({required this.flagged, required this.onPressed});
+
+  final bool flagged;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final brand = BrandColors.of(context);
+    final amber = (Theme.of(context).extension<AnswerColors>() ?? AnswerColors.light).held;
+    return Semantics(
+      toggled: flagged,
+      child: OutlinedButton.icon(
+        key: const ValueKey('exam-flag'),
+        onPressed: onPressed,
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(AppSizes.minTapTarget, AppSizes.minTapTarget),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.sm)),
+          foregroundColor: flagged ? amber : brand.muted,
+          backgroundColor: flagged ? Color.alphaBlend(amber.withValues(alpha: 0.12), brand.card) : brand.card,
+          side: BorderSide(color: flagged ? amber.withValues(alpha: 0.6) : brand.border),
+        ),
+        icon: Icon(flagged ? Icons.flag_rounded : Icons.outlined_flag_rounded, size: 20),
+        label: Text(flagged ? l10n.examFlagged : l10n.examFlag),
+      ),
+    );
+  }
+}
+
+/// The time left in a pill: brand-tinted, red in the last 5 minutes (with its icon and words, never colour alone). The
+/// design's blinking colon is left out (D-077): a mark that flickers every second pulls the eye from the question.
 /// In the last 5 minutes it pulses once as it turns red and once at each whole minute after that: never endlessly,
 /// and not at all under Reduce Motion.
 class _TimerPill extends StatefulWidget {
@@ -481,9 +645,8 @@ class _TimerPillState extends State<_TimerPill> with SingleTickerProviderStateMi
           duration: AppMotion.of(context, AppDurations.medium),
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs + 2),
           decoration: BoxDecoration(
-            color: Color.alphaBlend(color.withValues(alpha: 0.10), brand.card),
+            color: Color.alphaBlend(color.withValues(alpha: widget.low ? 0.14 : 0.10), brand.card),
             borderRadius: BorderRadius.circular(AppRadius.pill),
-            border: Border.all(color: color.withValues(alpha: 0.35)),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -548,16 +711,17 @@ class _SubjectChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final brand = BrandColors.of(context);
+    final primary = Theme.of(context).colorScheme.primary;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: Color.alphaBlend(brand.muted.withValues(alpha: 0.10), brand.card),
+        color: Color.alphaBlend(primary.withValues(alpha: 0.10), brand.card),
         borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs + 2),
         child: Text(
           name,
-          style: Theme.of(context).textTheme.labelLarge?.copyWith(color: brand.muted, fontWeight: FontWeight.w700),
+          style: Theme.of(context).textTheme.labelLarge?.copyWith(color: primary, fontWeight: FontWeight.w800),
         ),
       ),
     );
@@ -617,43 +781,50 @@ class _OptionTile extends StatelessWidget {
         button: true,
         selected: chosen,
         label: chosen ? l10n.examOptionChosen(letter) : l10n.examOption(letter),
-        child: AnimatedContainer(
-          duration: AppMotion.of(context, AppDurations.tap),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadius.card - 4),
-            boxShadow: chosen ? brand.glow : brand.cardShadow,
-          ),
-          child: Material(
-            color: chosen ? Color.alphaBlend(scheme.primary.withValues(alpha: 0.08), brand.card) : brand.card,
-            shape: RoundedRectangleBorder(
+        // The chosen card lifts a little on a spring (Redesign 2.0); at once under Reduce Motion.
+        child: AnimatedScale(
+          key: ValueKey('option-scale-$choice'),
+          scale: chosen ? 1.015 : 1,
+          duration: AppMotion.of(context, AppDurations.lift),
+          curve: AppCurves.spring,
+          child: AnimatedContainer(
+            duration: AppMotion.of(context, AppDurations.tap),
+            decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppRadius.card - 4),
-              side: BorderSide(color: chosen ? scheme.primary : brand.border, width: chosen ? 2 : 1),
+              boxShadow: chosen ? brand.glow : brand.cardShadow,
             ),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: onTap,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: AppSizes.minTapTarget),
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.md + 2),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      ExcludeSemantics(
-                        child: _Bubble(letter: letter, chosen: chosen),
-                      ),
-                      const SizedBox(width: AppSpacing.md),
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.only(top: AppSpacing.xs),
-                          child: _Field(question, 'options', choice: choice, style: theme.textTheme.bodyLarge),
+            child: Material(
+              color: chosen ? Color.alphaBlend(scheme.primary.withValues(alpha: 0.08), brand.card) : brand.card,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.card - 4),
+                side: BorderSide(color: chosen ? scheme.primary : brand.border, width: chosen ? 2 : 1),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: onTap,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: AppSizes.minTapTarget),
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.md + 2),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ExcludeSemantics(
+                          child: _Bubble(letter: letter, chosen: chosen),
                         ),
-                      ),
-                      if (chosen) ...[
-                        const SizedBox(width: AppSpacing.sm),
-                        ExcludeSemantics(child: Icon(Icons.check_circle_rounded, color: scheme.primary)),
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.only(top: AppSpacing.xs),
+                            child: _Field(question, 'options', choice: choice, style: theme.textTheme.bodyLarge),
+                          ),
+                        ),
+                        if (chosen) ...[
+                          const SizedBox(width: AppSpacing.sm),
+                          ExcludeSemantics(child: Icon(Icons.check_circle_rounded, color: scheme.primary)),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
               ),

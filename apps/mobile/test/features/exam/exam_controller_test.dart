@@ -204,6 +204,24 @@ void main() {
       expect((await exam(c))!.answers, isEmpty);
     });
 
+    test('F094 clear: saved blank; the flag kept; a second clear (two quick taps) leaves it blank', () async {
+      final (c, db) = await launch();
+      final id = await startPaper(c);
+      await controller(c).choose('q1', 'B');
+      await controller(c).toggleFlag('q1');
+      expect(await controller(c).clear('q1'), isTrue);
+      var row = (await ExamStore(db).answers(id)).single;
+      expect((row.choice, row.flagged), (null, true));
+      expect((await exam(c))!.answers, isEmpty);
+      expect((await exam(c))!.flags, {'q1'});
+      await controller(c).choose('q2', 'C');
+      await Future.wait([controller(c).clear('q2'), controller(c).clear('q2')]); // never chosen again
+      row = (await ExamStore(db).answers(id)).firstWhere((a) => a.questionId == 'q2');
+      expect(row.choice, isNull);
+      expect((await exam(c))!.answers, isEmpty);
+      await expectLater(controller(c).clear('nope'), throwsArgumentError);
+    });
+
     test('an unknown question or a choice outside A-D is refused', () async {
       final (c, _) = await launch();
       await startPaper(c);
