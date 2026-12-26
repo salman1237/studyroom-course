@@ -50,7 +50,7 @@ lib/
 | `/leaderboard` | Campus365 Study Room leaderboard | full screen, opened from Progress and the Leaderboard tile on Course home (D-045); hidden in demo mode |
 | `/settings` | Settings | full screen, opened from the avatar on Course home (D-042, D-045) |
 | `/settings/downloads` | Downloads | full screen, from Settings → Storage: stored papers, their size, delete (F063, D-051) |
-Bottom navigation: **Home · Papers · Practice · Progress**. Exam, result and review hide the bottom bar.
+Bottom navigation: **Home · Papers · Practice · Progress · Universities** (the fifth shown as "Unis" in English, F090). Exam, result and review hide the bottom bar.
 
 - Every screen shown while signed in or in demo mode uses `core/widgets/app_top_bar.dart` (`AppTopBar`), which carries
   the Demo badge (FR-1.2). Exam/result/review screens too.
@@ -64,20 +64,26 @@ Bottom navigation: **Home · Papers · Practice · Progress**. Exam, result and 
 - No global mutable singletons.
 
 ## 5. Design system
-The Campus365 web's look (D-045; design canvas https://claude.ai/artifact/R9qZKu2BQcJdPoZx3ZKoFL).
+The Campus365 web's look (D-045; design canvas https://claude.ai/artifact/R9qZKu2BQcJdPoZx3ZKoFL), refreshed by
+Redesign 2.0 (D-073, F090-F100; canvas https://claude.ai/artifact/JuqegH6P7uhPcXeuykmSSx).
 - Tokens in `app/theme/tokens.dart`: colours light/dark (`AppPalette`, `BrandColors`, `AnswerColors`), spacing
   4/8/12/16/24/32, radius 12/16/20 (cards)/24/26 (bar)/pill, durations 150 (taps) / 200 / 280 (enter) / 300 /
-  360 (icon lift) / 420 (bar bubble) / 600 ms (fill and count-up), curves `AppCurves.standard|spring|enter`.
+  360 (icon lift) / 420 (bar pill) / 600 (fill and count-up) / 640 (flashcard flip) / 1000 ms (a ring filling),
+  curves `AppCurves.standard|spring|enter`.
 - Brand: indigo #4F46E5 -> violet #7C3AED -> fuchsia. Behind white text use `heroGradient` (ends on #C026D3,
-  every stop 4.5:1 with white); `accentGradient` (ends on #D946EF) only behind icons. Cool grey ground #F5F7FB,
+  every stop 4.5:1 with white); `accentGradient` (ends on #D946EF) only behind icons;
+  `BrandColors.navPill` (indigo to violet) behind the bar's white labels. Cool grey ground #F5F7FB,
   white cards with a #E5E7EB hairline; dark: ground #080C16, cards #0C1322.
 - Fonts: Plus Jakarta Sans (Latin, 800 headlines with negative letter-spacing) with Hind Siliguri as the fallback
   family for Bangla, both bundled in `assets/fonts/` with their OFL licences (registered for Flutter's licence page
   in `main.dart`; Settings gets a link to that page in F071); never fetched at run time. Body text has line height 1.5.
 - Shared widgets in `core/widgets`: `GradientHero`, `AppCard`, `PillButton` (52 dp, presses in, spinner while
-  loading), `StatusChip` (icon + words on an opaque 6% tint, so it reads the same on a card or the ground).
-  The bottom bar is `app/nav_bar.dart` (`AppNavBar`): equal-height tabs laid out from the top, so the selected
-  icon stays in the bubble at any text size; TalkBack hears "Tab n of 4".
+  loading), `StatusChip` (icon + words on an opaque 6% tint, so it reads the same on a card or the ground);
+  from F090 `StatTile` (value + label, one TalkBack line, each on one line shrinking to fit), `SegmentedChoice`
+  (2-4 options, a radio group to TalkBack, labels shrink to fit) and `SwitchRow` (one toggled TalkBack node).
+  The bottom bar is `app/nav_bar.dart` (`AppNavBar`): five equal-height tabs; a pill as tall as the tab holds the
+  selected icon and label in white, which turn white only once the pill has nearly arrived; TalkBack hears
+  "Tab n of 5" and the full name for a short label ("Unis" → "Universities").
 - Motion: every movement takes its duration from `AppMotion.of(context, …)`, which is zero under Reduce Motion
   (the tap ripple is feedback, not movement, and stays).
   No animation repeats forever (a battery cost, and it would keep tests from settling).

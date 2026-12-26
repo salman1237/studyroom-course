@@ -5,13 +5,34 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **P1 full app** (P0 and D complete; P1 gate opened by the human on 2026-12-24).
-- Features (2026-12-26): P0 7/7, D 37/37, P1 28/35 passing (F050-F054, F059-F063, F065, F073-F089); F081-F087 (admin console) added 2026-12-25, F088-F089 (Import now, import log) 2026-12-26. The human answered the open questions (D-058);
+- Features (2026-12-26): P0 7/7, D 37/37, P1 29/46 passing; F090-F100 (Redesign 2.0, D-073) added 2026-12-26. Before: P1 28/35 passing (F050-F054, F059-F063, F065, F073-F089); F081-F087 (admin console) added 2026-12-25, F088-F089 (Import now, import log) 2026-12-26. The human answered the open questions (D-058);
   F078-F080 added; F055, F056, F057, F058, F064 deferred (blocked as "deferred", not built).
 - Release APK: GitHub "latest" is rebuilt on every push to main (Admission Aid with the Campus365 icon since 92f3802).
 - Known gaps: `verify.sh e2e` can't run here (the emulator crashes; the phone's tunnel can't carry `adb forward`);
   the phone doesn't reach course-service (port 8100 not in the tunnel). See "Known issues".
 
 ## Doing
+- **F090 Redesign 2.0 base: passing 2026-12-26.** The human approved the Redesign 2.0 canvas
+  (https://claude.ai/artifact/JuqegH6P7uhPcXeuykmSSx, from `Campus365_Admission_Aid_UIUX.pdf`, D-073) and asked to
+  add the features and start: F090-F100, one per screen group, F100 the whole app on the phone. F090: the bottom
+  bar's bubble is a pill as tall as the tab holding the white bold icon and label (`BrandColors.navPill`, indigo to
+  violet only, so white 11 sp keeps 4.5:1); they turn white only once the pill has settled (Threshold 0.8 of the
+  spring) and grey as soon as it leaves. The fifth tab shows "Unis" in English as on the canvas
+  (`navUniversitiesShort`; Bangla keeps বিশ্ববিদ্যালয়) and TalkBack reads "Universities"
+  (`AppNavDestination.semanticLabel`). New shared `StatTile`, `SegmentedChoice` (a radio group to TalkBack),
+  `SwitchRow` (one toggled node), each line whole and shrinking to fit; motion tokens `AppDurations.flip` / `ring`;
+  `AppPalette.trackLight`; unused `BrandColors.navActiveLabel` removed. The client PDF is git-ignored.
+  Tests changed by design: `nav_bar_test.dart`'s icon-in-bubble test checks the icon and label are whole inside the
+  pill (it's no longer an icon-sized bubble); a five-tab group (EN/BN, 1.0/2.0, pill geometry, TalkBack "Tab 5 of 5",
+  colour timing); `theme_test.dart` checks white on the pill and muted on the track instead of the removed
+  colour; `app_smoke_test` and `universities_screen_test` tap the tab by "Unis". Review FAIL, then PASS: the first
+  text-scale tests could never fail (now `expectOneLineWhole` / `expectWordsWhole`, mutation-checked), no five-tab
+  coverage, no contrast tests for the new pairs, and I had edited the approved D-073 in place (restored).
+  Full mobile suite 1205 passed, analyze clean. Phone (TMRV07P5G): the pill holds হোম and বিশ্ববিদ্যালয় whole in
+  Bangla at font scale 2.0, "Unis" in English, no crash or overflow in the log; font scale and app language restored.
+  The installed build had the earlier 0.45 colour threshold (timing only; 0.8 is covered by the widget test).
+  `feature.py verify F090` failed once on `verify.sh check` (the output wasn't kept) and passed on the rerun with no
+  change. Next: F091.
 - **F089 import log: passing 2026-12-26.** A run's page has an **Importer log**: every set as the
   command line prints it (outcome, release, counts, course and twin, re-grades), its maths fallbacks, HTML removed,
   attempts not re-graded and ERROR/WHY/FIX, the withdrawals and a refused withdrawal's text, the summary line; a
@@ -655,6 +676,9 @@ Earlier (phase D, done):
 - Q-04 (study-room leaderboard timeframes and shape) before F043.
 
 ## Noticed (out of scope for the active feature)
+- 2026-12-26 (F090 review): `StatTile` and `SegmentedChoice` shrink their words to fit; at text scale 2.0 in a
+  narrow slot that can draw them smaller than at 1.0. The screens using them (home and result tiles F092/F095, the
+  university tabs F098) must give them more room at a large text scale (stack, wrap or scroll), checked in BN at 2.0.
 - 2026-12-26 (F088 review): a run doesn't check its lock connection while it goes. If that one connection drops
   mid-run, Postgres frees the lock and a second import could start, close the live run as Interrupted and overlap
   it. Unlikely (same host); a guard would be a `SELECT 1` on the lock connection in `run._progress`.

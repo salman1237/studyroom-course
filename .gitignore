@@ -38,3 +38,6 @@ apps/mobile/ios/Pods/
 .DS_Store
 Thumbs.db
 .vscode/
+
+# The client's UI/UX concept PDF (D-073): kept out of git; the design canvas is the reference.
+/Campus365_Admission_Aid_UIUX.pdf

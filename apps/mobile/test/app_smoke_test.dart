@@ -9,7 +9,8 @@ import 'package:studyroom_course/app/theme/tokens.dart';
 
 import 'helpers/app_harness.dart';
 
-const _en = ['Home', 'Papers', 'Practice', 'Progress', 'Universities'];
+// The fifth tab shows "Unis" (Redesign 2.0, F090); TalkBack reads it as "Universities".
+const _en = ['Home', 'Papers', 'Practice', 'Progress', 'Unis'];
 const _bn = ['হোম', 'প্রশ্নপত্র', 'অনুশীলন', 'অগ্রগতি', 'বিশ্ববিদ্যালয়'];
 
 /// The app follows the device language when no language is chosen in Settings.
@@ -36,7 +37,7 @@ void main() {
       'Papers': 'Past papers',
       'Practice': 'Practice',
       'Progress': 'Progress',
-      'Universities': 'Universities',
+      'Unis': 'Universities',
       'Home': 'Course home',
     };
     for (final entry in titles.entries) {

@@ -1,6 +1,7 @@
 // F047: the floating bottom bar (D-045). The bubble springs to the tapped tab, Reduce Motion moves it without
 // animating, the selected tab says so to TalkBack, every tab is at least 48 dp, and Bangla at text scale 2.0 on a
 // 360 dp phone shows every label whole without overflow.
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyroom_course/app/nav_bar.dart';
@@ -11,11 +12,18 @@ import 'package:studyroom_course/l10n/generated/app_localizations.dart';
 const _en = ['Home', 'Papers', 'Practice', 'Progress'];
 const _bn = ['হোম', 'প্রশ্নপত্র', 'অনুশীলন', 'অগ্রগতি'];
 
+// F090: the app's five tabs as the shell shows them ("Unis" is read as "Universities").
+const _en5 = [..._en, 'Unis'];
+const _bn5 = [..._bn, 'বিশ্ববিদ্যালয়'];
+
 class _Host extends StatefulWidget {
-  const _Host({required this.labels, this.onSelected});
+  const _Host({required this.labels, this.onSelected, this.spoken = const {}});
 
   final List<String> labels;
   final ValueChanged<int>? onSelected;
+
+  /// TalkBack's words for a shortened label.
+  final Map<String, String> spoken;
 
   @override
   State<_Host> createState() => _HostState();
@@ -34,7 +42,12 @@ class _HostState extends State<_Host> {
       },
       destinations: [
         for (final label in widget.labels)
-          AppNavDestination(icon: Icons.circle_outlined, selectedIcon: Icons.circle, label: label),
+          AppNavDestination(
+            icon: Icons.circle_outlined,
+            selectedIcon: Icons.circle,
+            label: label,
+            semanticLabel: widget.spoken[label],
+          ),
       ],
     ),
   );
@@ -48,6 +61,7 @@ Future<void> pumpBar(
   double textScale = 1,
   bool reduceMotion = false,
   ValueChanged<int>? onSelected,
+  Map<String, String> spoken = const {},
 }) async {
   await tester.pumpWidget(
     MaterialApp(
@@ -60,7 +74,7 @@ Future<void> pumpBar(
             .copyWith(textScaler: TextScaler.linear(textScale), disableAnimations: reduceMotion),
         child: child!,
       ),
-      home: _Host(labels: labels, onSelected: onSelected),
+      home: _Host(labels: labels, onSelected: onSelected, spoken: spoken),
     ),
   );
 }
@@ -174,19 +188,37 @@ void main() {
           final icon = find.descendant(of: _tabs.at(i), matching: find.byIcon(Icons.circle));
           expect(icon, findsOneWidget);
           final iconRect = tester.getRect(icon);
+          final labelRect = tester.getRect(find.text(labels[i]));
           final bubble = tester.getRect(_bubble);
-          expect(iconRect.center.dy, moreOrLessEquals(bubble.center.dy, epsilon: 1), reason: labels[i]);
+          // F090: the pill is as tall as the tab and centred on it, and holds the icon and the label whole.
           expect(iconRect.center.dx, moreOrLessEquals(bubble.center.dx, epsilon: 1), reason: labels[i]);
-          // The whole icon is inside the bubble.
-          expect(
-            bubble.inflate(0.5).contains(iconRect.topLeft) && bubble.inflate(0.5).contains(iconRect.bottomRight),
-            isTrue,
-            reason: labels[i],
-          );
+          for (final rect in [iconRect, labelRect]) {
+            expect(
+              bubble.inflate(0.5).contains(rect.topLeft) && bubble.inflate(0.5).contains(rect.bottomRight),
+              isTrue,
+              reason: labels[i],
+            );
+          }
         }
       });
     }
   }
+
+  testWidgets('the selected tab\'s label is white and bold on the pill; the others are not', (tester) async {
+    await pumpBar(tester);
+    await tester.tap(find.text('Practice'));
+    await tester.pumpAndSettle();
+    TextStyle styleOf(String label) => tester
+        .widget<AnimatedDefaultTextStyle>(
+          find.ancestor(of: find.text(label), matching: find.byType(AnimatedDefaultTextStyle)).first,
+        )
+        .style;
+    expect(styleOf('Practice').color, Colors.white);
+    expect(styleOf('Practice').fontWeight, FontWeight.w800);
+    expect(styleOf('Papers').color, BrandColors.light.navInactive);
+    final pill = tester.widget<DecoratedBox>(find.descendant(of: _bubble, matching: find.byType(DecoratedBox)));
+    expect((pill.decoration as BoxDecoration).gradient, BrandColors.navPill);
+  });
 
   testWidgets('every tab is at least 48 dp both ways', (tester) async {
     await pumpBar(tester);
@@ -231,5 +263,68 @@ void main() {
         )
         .style;
     expect(style.color, BrandColors.dark.navInactive);
+  });
+
+  group('five tabs, as the app shows them (F090)', () {
+    for (final (locale, labels) in const [(Locale('en'), _en5), (Locale('bn'), _bn5)]) {
+      for (final scale in const [1.0, 2.0]) {
+        testWidgets('the pill fills each tab and holds its icon and label (${locale.languageCode}, text x$scale)', (
+          tester,
+        ) async {
+          tester.view.physicalSize = const Size(360, 690);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          await pumpBar(tester, labels: labels, locale: locale, textScale: scale);
+          expect(_tabs, findsNWidgets(5));
+          for (var i = 0; i < 5; i++) {
+            await tester.tap(find.text(labels[i]));
+            await tester.pumpAndSettle();
+            expect(tester.takeException(), isNull);
+            final tab = tester.getRect(_tabs.at(i));
+            final pill = tester.getRect(_bubble);
+            expect(tab.width, greaterThanOrEqualTo(AppSizes.minTapTarget), reason: labels[i]);
+            expect(pill.height, moreOrLessEquals(tab.height - 12, epsilon: 1), reason: labels[i]);
+            expect(pill.center.dy, moreOrLessEquals(tab.center.dy, epsilon: 1), reason: labels[i]);
+            expect(pill.center.dx, moreOrLessEquals(tab.center.dx, epsilon: 1), reason: labels[i]);
+            final icon = tester.getRect(find.descendant(of: _tabs.at(i), matching: find.byIcon(Icons.circle)));
+            final label = tester.getRect(find.text(labels[i]));
+            for (final rect in [icon, label]) {
+              expect(pill.inflate(0.5).contains(rect.topLeft), isTrue, reason: labels[i]);
+              expect(pill.inflate(0.5).contains(rect.bottomRight), isTrue, reason: labels[i]);
+            }
+          }
+        });
+      }
+    }
+
+    testWidgets('TalkBack hears "Universities" for the short label, as tab 5 of 5', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpBar(tester, labels: _en5, spoken: const {'Unis': 'Universities'});
+      expect(
+        tester.getSemantics(find.text('Unis')),
+        isSemantics(label: 'Universities', hint: 'Tab 5 of 5', isButton: true, isSelected: false),
+      );
+      handle.dispose();
+    });
+
+    testWidgets('a label turns white only when the pill is under it, and grey as soon as it leaves', (tester) async {
+      await pumpBar(tester, labels: _en5);
+      Color? colourOf(String label) => tester
+          .widget<AnimatedDefaultTextStyle>(
+            find.ancestor(of: find.text(label), matching: find.byType(AnimatedDefaultTextStyle)).first,
+          )
+          .style
+          .color;
+      await tester.tap(find.text('Unis'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 60));
+      final home = tester.renderObject<RenderParagraph>(find.text('Home')).text.style!.color;
+      final unis = tester.renderObject<RenderParagraph>(find.text('Unis')).text.style!.color;
+      expect(home, BrandColors.light.navInactive, reason: 'Home goes grey as the pill leaves');
+      expect(unis, BrandColors.light.navInactive, reason: 'Unis stays grey until the pill arrives');
+      await tester.pumpAndSettle();
+      expect(colourOf('Unis'), Colors.white);
+      expect(tester.renderObject<RenderParagraph>(find.text('Unis')).text.style!.color, Colors.white);
+    });
   });
 }

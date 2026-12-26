@@ -174,7 +174,7 @@ Future<FakeLinkOpener> openTab(
     guide: guide ?? FakeGuideRepository.of(sample()),
     overrides: [guideClockProvider.overrideWithValue(() => today), linkOpenerProvider.overrideWithValue(links)],
   );
-  await tester.tap(navLabel(locale.languageCode == 'bn' ? 'বিশ্ববিদ্যালয়' : 'Universities'));
+  await tester.tap(navLabel(locale.languageCode == 'bn' ? 'বিশ্ববিদ্যালয়' : 'Unis'));
   await tester.pumpAndSettle();
   return links;
 }

@@ -2032,7 +2032,11 @@
   },
   "navUniversities": "Universities",
   "@navUniversities": {
-    "description": "Bottom bar: the Universities tab (Q-33)."
+    "description": "Bottom bar: the Universities tab (Q-33). What TalkBack reads for the tab."
+  },
+  "navUniversitiesShort": "Unis",
+  "@navUniversitiesShort": {
+    "description": "Bottom bar: the Universities tab's shown label, short to fit the pill (Redesign 2.0, D-073)."
   },
   "uniTitle": "Universities",
   "@uniTitle": {

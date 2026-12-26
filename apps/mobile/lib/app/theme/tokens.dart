@@ -41,6 +41,12 @@ abstract final class AppDurations {
 
   /// A mark counting up, a bar or ring filling in.
   static const Duration fill = Duration(milliseconds: 600);
+
+  /// A flashcard turning over (Redesign 2.0).
+  static const Duration flip = Duration(milliseconds: 640);
+
+  /// A score or readiness ring filling from zero when its screen opens (Redesign 2.0).
+  static const Duration ring = Duration(milliseconds: 1000);
 }
 
 /// Easing curves, from the web's CSS.
@@ -96,6 +102,9 @@ abstract final class AppPalette {
   static const Color mutedLight = Color(0xFF475569);
   static const Color borderLight = Color(0xFFE5E7EB);
   static const Color outlineLight = Color(0xFF64748B);
+
+  /// A segmented control's track in light mode (F090).
+  static const Color trackLight = Color(0xFFE9EDF5);
 
   // Dark, from the web's dark theme.
   static const Color groundDark = Color(0xFF080C16);
@@ -176,7 +185,6 @@ class BrandColors extends ThemeExtension<BrandColors> {
     required this.glow,
     required this.cardShadow,
     required this.navSurface,
-    required this.navActiveLabel,
     required this.navInactive,
     required this.navShadow,
   });
@@ -189,6 +197,14 @@ class BrandColors extends ThemeExtension<BrandColors> {
 
   static const _accent = LinearGradient(colors: [AppPalette.indigo, AppPalette.violet, AppPalette.fuchsia]);
 
+  /// The bottom bar's selected pill (F090). Indigo to violet only: white 11 sp labels keep 4.5:1 on every stop,
+  /// which the fuchsia end of the accent gradient does not.
+  static const navPill = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [AppPalette.indigo, AppPalette.violet],
+  );
+
   static const light = BrandColors(
     ground: AppPalette.groundLight,
     card: AppPalette.cardLight,
@@ -200,7 +216,6 @@ class BrandColors extends ThemeExtension<BrandColors> {
     glow: [BoxShadow(color: Color(0x594F46E5), blurRadius: 28, offset: Offset(0, 14), spreadRadius: -10)],
     cardShadow: [BoxShadow(color: Color(0x0F0F172A), blurRadius: 16, offset: Offset(0, 6), spreadRadius: -6)],
     navSurface: Color(0xF2FFFFFF),
-    navActiveLabel: AppPalette.indigoDeep,
     navInactive: AppPalette.outlineLight,
     navShadow: [
       BoxShadow(color: Color(0x804F46E5), blurRadius: 40, offset: Offset(0, 22), spreadRadius: -20),
@@ -219,7 +234,6 @@ class BrandColors extends ThemeExtension<BrandColors> {
     glow: [BoxShadow(color: Color(0x667C3AED), blurRadius: 28, offset: Offset(0, 14), spreadRadius: -10)],
     cardShadow: [],
     navSurface: Color(0xF20E1629),
-    navActiveLabel: Color(0xFFC7D2FE),
     navInactive: AppPalette.mutedDark,
     navShadow: [BoxShadow(color: Color(0x998B5CF6), blurRadius: 40, offset: Offset(0, 22), spreadRadius: -20)],
   );
@@ -240,7 +254,6 @@ class BrandColors extends ThemeExtension<BrandColors> {
   final List<BoxShadow> glow;
   final List<BoxShadow> cardShadow;
   final Color navSurface;
-  final Color navActiveLabel;
   final Color navInactive;
   final List<BoxShadow> navShadow;
 
@@ -256,7 +269,6 @@ class BrandColors extends ThemeExtension<BrandColors> {
     List<BoxShadow>? glow,
     List<BoxShadow>? cardShadow,
     Color? navSurface,
-    Color? navActiveLabel,
     Color? navInactive,
     List<BoxShadow>? navShadow,
   }) => BrandColors(
@@ -270,7 +282,6 @@ class BrandColors extends ThemeExtension<BrandColors> {
     glow: glow ?? this.glow,
     cardShadow: cardShadow ?? this.cardShadow,
     navSurface: navSurface ?? this.navSurface,
-    navActiveLabel: navActiveLabel ?? this.navActiveLabel,
     navInactive: navInactive ?? this.navInactive,
     navShadow: navShadow ?? this.navShadow,
   );
@@ -290,7 +301,6 @@ class BrandColors extends ThemeExtension<BrandColors> {
       glow: BoxShadow.lerpList(glow, other.glow, t)!,
       cardShadow: BoxShadow.lerpList(cardShadow, other.cardShadow, t)!,
       navSurface: Color.lerp(navSurface, other.navSurface, t)!,
-      navActiveLabel: Color.lerp(navActiveLabel, other.navActiveLabel, t)!,
       navInactive: Color.lerp(navInactive, other.navInactive, t)!,
       navShadow: BoxShadow.lerpList(navShadow, other.navShadow, t)!,
     );

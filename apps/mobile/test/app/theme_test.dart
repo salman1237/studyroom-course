@@ -147,9 +147,22 @@ void main() {
       });
 
       test('$name: the bottom bar labels', () {
-        for (final fg in [brand.navActiveLabel, brand.navInactive]) {
-          expect(contrast(fg, brand.navSurface, under: brand.ground), greaterThanOrEqualTo(4.5), reason: '$fg');
+        // Unselected labels on the bar; the selected one is white on the pill (F090: the next test).
+        expect(contrast(brand.navInactive, brand.navSurface, under: brand.ground), greaterThanOrEqualTo(4.5));
+      });
+
+      test('$name: white labels on every stop of the bottom bar\'s pill (F090)', () {
+        final pill = BrandColors.navPill;
+        for (final t in [0.0, 0.25, 0.5, 0.75, 1.0]) {
+          final stop = Color.lerp(pill.colors.first, pill.colors.last, t)!;
+          expect(contrast(Colors.white, stop), greaterThanOrEqualTo(4.5), reason: '$stop');
         }
+      });
+
+      test('$name: muted words on the segmented control\'s track (F090)', () {
+        final track = theme.brightness == Brightness.dark ? brand.border : AppPalette.trackLight;
+        expect(contrast(brand.muted, track), greaterThanOrEqualTo(4.5));
+        expect(contrast(theme.colorScheme.primary, brand.card), greaterThanOrEqualTo(4.5));
       });
 
       testWidgets('$name: chip words on their own background, on a card or on the ground', (tester) async {

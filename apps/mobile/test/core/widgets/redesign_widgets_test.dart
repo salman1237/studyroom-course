@@ -1,0 +1,317 @@
+// F090: the shared widgets of Redesign 2.0: stat tile, segmented choice, switch row. Each reads as one thing to
+// TalkBack, is at least 48 dp where it can be tapped, and keeps its words whole at text scale 2.0 on a 360 dp phone,
+// in English and Bangla, light and dark.
+import 'package:flutter/rendering.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:studyroom_course/app/theme/theme.dart';
+import 'package:studyroom_course/app/theme/tokens.dart';
+import 'package:studyroom_course/core/widgets/segmented_choice.dart';
+import 'package:studyroom_course/core/widgets/stat_tile.dart';
+import 'package:studyroom_course/core/widgets/switch_row.dart';
+
+Future<void> pump(
+  WidgetTester tester,
+  Widget child, {
+  ThemeData? theme,
+  double textScale = 1,
+  bool reduceMotion = false,
+  Size size = const Size(400, 800),
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: theme ?? lightTheme,
+      builder: (context, app) => MediaQuery(
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: TextScaler.linear(textScale), disableAnimations: reduceMotion),
+        child: app!,
+      ),
+      home: Scaffold(
+        body: Padding(padding: const EdgeInsets.all(16), child: child),
+      ),
+    ),
+  );
+}
+
+/// [text] is drawn whole on one line inside [box]: not wrapped, not cut short (its laid-out width is its full
+/// natural width; a scaled-down text is still whole), and its painted rect, after any shrinking, is within [box].
+void expectOneLineWhole(WidgetTester tester, String text, Finder box) {
+  final paragraph = tester.renderObject<RenderParagraph>(find.text(text));
+  expect(paragraph.maxLines, 1, reason: text);
+  expect(paragraph.didExceedMaxLines, isFalse, reason: text);
+  expect(
+    paragraph.size.width,
+    greaterThanOrEqualTo(paragraph.getMaxIntrinsicWidth(double.infinity) - 0.5),
+    reason: '$text is cut short',
+  );
+  final shown = tester.getRect(find.text(text));
+  expect(tester.getRect(box).inflate(0.5).contains(shown.topLeft), isTrue, reason: text);
+  expect(tester.getRect(box).inflate(0.5).contains(shown.bottomRight), isTrue, reason: text);
+}
+
+/// Every word of [text] fits on a line of its paragraph, so wrapping never splits a word.
+void expectWordsWhole(WidgetTester tester, String text) {
+  final paragraph = tester.renderObject<RenderParagraph>(find.text(text));
+  for (final word in text.split(RegExp(r'\s+'))) {
+    final painter = TextPainter(
+      text: TextSpan(text: word, style: paragraph.text.style),
+      textDirection: TextDirection.ltr,
+      textScaler: paragraph.textScaler,
+    )..layout();
+    expect(painter.width, lessThanOrEqualTo(paragraph.size.width + 0.5), reason: '"$word" in "$text"');
+    painter.dispose();
+  }
+}
+
+/// The three home tiles in a row, as the home screen lays them out.
+Widget _tiles(List<(String, String)> items) => Row(
+  crossAxisAlignment: CrossAxisAlignment.start,
+  children: [
+    for (final (i, (value, label)) in items.indexed) ...[
+      if (i > 0) const SizedBox(width: 10),
+      Expanded(
+        child: StatTile(icon: Icons.bolt_rounded, value: value, label: label),
+      ),
+    ],
+  ],
+);
+
+class _ChoiceHost extends StatefulWidget {
+  const _ChoiceHost({required this.labels});
+
+  final List<String> labels;
+
+  @override
+  State<_ChoiceHost> createState() => _ChoiceHostState();
+}
+
+class _ChoiceHostState extends State<_ChoiceHost> {
+  int picked = 0;
+
+  @override
+  Widget build(BuildContext context) => SegmentedChoice<int>(
+    options: [for (final (i, l) in widget.labels.indexed) SegmentOption(value: i, label: l)],
+    selected: picked,
+    onChanged: (v) => setState(() => picked = v),
+  );
+}
+
+void main() {
+  group('StatTile', () {
+    testWidgets('shows the value and the label, and TalkBack reads them as one line', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pump(tester, _tiles(const [('6 days', 'Streak'), ('1,284', 'Answered'), ('48', 'Saved')]));
+      expect(find.text('6 days'), findsOneWidget);
+      expect(find.text('Streak'), findsOneWidget);
+      expect(find.bySemanticsLabel('6 days, Streak'), findsOneWidget);
+      expect(find.bySemanticsLabel('1,284, Answered'), findsOneWidget);
+      handle.dispose();
+    });
+
+    testWidgets('a tappable tile is a button and calls back', (tester) async {
+      final handle = tester.ensureSemantics();
+      var taps = 0;
+      await pump(tester, StatTile(icon: Icons.bookmark, value: '48', label: 'Saved', onTap: () => taps++));
+      await tester.tap(find.byType(StatTile));
+      expect(taps, 1);
+      expect(
+        tester.getSemantics(find.byType(StatTile)),
+        matchesSemantics(label: '48, Saved', isButton: true, hasTapAction: true),
+      );
+      handle.dispose();
+    });
+
+    for (final (lang, items) in const [
+      ('en', [('6 days', 'Streak'), ('1,284', 'Answered'), ('48', 'Saved')]),
+      ('bn', [('৬ দিন', 'ধারাবাহিকতা'), ('১,২৮৪', 'উত্তর দিয়েছ'), ('৪৮', 'সংরক্ষিত')]),
+    ]) {
+      testWidgets('text scale 2.0 on 360 dp ($lang): three tiles in a row, each value and label whole on one line', (
+        tester,
+      ) async {
+        await pump(tester, _tiles(items), textScale: 2, size: const Size(360, 690));
+        expect(tester.takeException(), isNull);
+        for (final (i, (value, label)) in items.indexed) {
+          for (final text in [value, label]) {
+            expectOneLineWhole(tester, text, find.byType(StatTile).at(i));
+          }
+        }
+      });
+    }
+
+    testWidgets('dark theme: the dark card and border', (tester) async {
+      await pump(
+        tester,
+        const StatTile(icon: Icons.bolt, value: '6', label: 'Streak'),
+        theme: darkTheme,
+      );
+      final material = tester.widget<Material>(
+        find.descendant(of: find.byType(StatTile), matching: find.byType(Material)).first,
+      );
+      expect(material.color, BrandColors.dark.card);
+      expect((material.shape! as RoundedRectangleBorder).side.color, BrandColors.dark.border);
+    });
+  });
+
+  group('SegmentedChoice', () {
+    testWidgets('tapping a segment selects it; TalkBack hears one checked option in a group', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pump(tester, const _ChoiceHost(labels: ['English', 'বাংলা']));
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('English')),
+        matchesSemantics(
+          label: 'English',
+          isButton: true,
+          hasCheckedState: true,
+          isChecked: true,
+          isInMutuallyExclusiveGroup: true,
+          hasTapAction: true,
+        ),
+      );
+      await tester.tap(find.text('বাংলা'));
+      await tester.pumpAndSettle();
+      expect(tester.getSemantics(find.bySemanticsLabel('বাংলা')), isSemantics(isChecked: true));
+      expect(tester.getSemantics(find.bySemanticsLabel('English')), isSemantics(isChecked: false));
+      handle.dispose();
+    });
+
+    testWidgets('tapping the chosen segment again does not call back', (tester) async {
+      var calls = 0;
+      await pump(
+        tester,
+        SegmentedChoice<String>(
+          options: const [
+            SegmentOption(value: 'a', label: 'Week'),
+            SegmentOption(value: 'b', label: 'Month'),
+          ],
+          selected: 'a',
+          onChanged: (_) => calls++,
+        ),
+      );
+      await tester.tap(find.text('Week'));
+      expect(calls, 0);
+      await tester.tap(find.text('Month'));
+      expect(calls, 1);
+    });
+
+    testWidgets('every segment is at least 48 dp tall', (tester) async {
+      await pump(tester, const _ChoiceHost(labels: ['Overview', 'Admission', 'Travel', 'Living']));
+      for (final label in ['Overview', 'Admission', 'Travel', 'Living']) {
+        final segment = find.ancestor(of: find.text(label), matching: find.byType(InkWell)).first;
+        expect(tester.getSize(segment).height, greaterThanOrEqualTo(AppSizes.minTapTarget), reason: label);
+      }
+    });
+
+    for (final (lang, labels) in const [
+      ('en', ['Overview', 'Admission', 'Travel', 'Living']),
+      ('bn', ['সংক্ষেপে', 'ভর্তি', 'যাতায়াত', 'থাকা-খাওয়া']),
+    ]) {
+      testWidgets('text scale 2.0 on 360 dp ($lang): four labels each whole on one line inside its segment', (
+        tester,
+      ) async {
+        await pump(tester, _ChoiceHost(labels: labels), textScale: 2, size: const Size(360, 690));
+        expect(tester.takeException(), isNull);
+        for (final label in labels) {
+          final segment = find.ancestor(of: find.text(label), matching: find.byType(InkWell)).first;
+          expectOneLineWhole(tester, label, segment);
+        }
+      });
+    }
+
+    testWidgets('dark theme: the dark track, the chosen segment on the card colour', (tester) async {
+      await pump(tester, const _ChoiceHost(labels: ['Week', 'Month']), theme: darkTheme);
+      final track = tester.widget<Container>(
+        find.descendant(of: find.byType(SegmentedChoice<int>), matching: find.byType(Container)).first,
+      );
+      expect((track.decoration! as BoxDecoration).color, BrandColors.dark.border);
+      final chosen = tester.widget<AnimatedContainer>(
+        find.ancestor(of: find.text('Week'), matching: find.byType(AnimatedContainer)),
+      );
+      expect((chosen.decoration! as BoxDecoration).color, BrandColors.dark.card);
+    });
+
+    testWidgets('Reduce Motion: the chosen segment is white on the next frame', (tester) async {
+      await pump(tester, const _ChoiceHost(labels: ['Week', 'Month']), reduceMotion: true);
+      await tester.tap(find.text('Month'));
+      await tester.pump();
+      final box = tester.widget<AnimatedContainer>(
+        find.ancestor(of: find.text('Month'), matching: find.byType(AnimatedContainer)),
+      );
+      expect(box.duration, Duration.zero);
+      expect((box.decoration! as BoxDecoration).color, BrandColors.light.card);
+    });
+  });
+
+  group('SwitchRow', () {
+    testWidgets('a tap anywhere on the row flips it; TalkBack reads one switch with its hint', (tester) async {
+      final handle = tester.ensureSemantics();
+      var value = false;
+      await pump(
+        tester,
+        StatefulBuilder(
+          builder: (context, setState) => SwitchRow(
+            title: 'Daily reminder',
+            hint: 'A nudge at 8 pm',
+            value: value,
+            onChanged: (v) => setState(() => value = v),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Daily reminder'));
+      await tester.pumpAndSettle();
+      expect(value, isTrue);
+      expect(
+        tester.getSemantics(find.byType(SwitchRow)),
+        matchesSemantics(
+          label: 'Daily reminder',
+          hint: 'A nudge at 8 pm',
+          hasToggledState: true,
+          isToggled: true,
+          hasEnabledState: true,
+          isEnabled: true,
+          hasTapAction: true,
+        ),
+      );
+      expect(tester.getSize(find.byType(SwitchRow)).height, greaterThanOrEqualTo(AppSizes.minTapTarget));
+      handle.dispose();
+    });
+
+    testWidgets('with no callback it is greyed out and a tap changes nothing', (tester) async {
+      await pump(tester, const SwitchRow(title: 'Exam sounds', value: true, onChanged: null));
+      await tester.tap(find.text('Exam sounds'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<Switch>(find.byType(Switch)).onChanged, isNull);
+    });
+
+    for (final (lang, title, hint) in const [
+      ('en', 'Send crash reports', 'Only what crashed. Never your answers or name'),
+      ('bn', 'ক্র্যাশ রিপোর্ট পাঠাও', 'শুধু কী ক্র্যাশ করেছে। তোমার উত্তর বা নাম কখনো নয়'),
+    ]) {
+      testWidgets('text scale 2.0 on 360 dp ($lang): the title and hint wrap without splitting a word', (tester) async {
+        await pump(
+          tester,
+          SwitchRow(title: title, hint: hint, value: false, onChanged: (_) {}),
+          textScale: 2,
+          size: const Size(360, 690),
+        );
+        expect(tester.takeException(), isNull);
+        expectWordsWhole(tester, title);
+        expectWordsWhole(tester, hint);
+        final row = tester.getRect(find.byType(SwitchRow));
+        expect(row.contains(tester.getRect(find.byType(Switch)).center), isTrue);
+      });
+    }
+
+    testWidgets('dark theme: the hint in the dark muted colour', (tester) async {
+      await pump(
+        tester,
+        SwitchRow(title: 'Dark mode', hint: 'Easier on the eyes', value: true, onChanged: (_) {}),
+        theme: darkTheme,
+      );
+      final hint = tester.renderObject<RenderParagraph>(find.text('Easier on the eyes'));
+      expect(hint.text.style!.color, BrandColors.dark.muted);
+    });
+  });
+}

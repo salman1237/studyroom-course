@@ -42,7 +42,8 @@ class AppShell extends StatelessWidget {
             AppNavDestination(
               icon: Icons.account_balance_outlined,
               selectedIcon: Icons.account_balance_rounded,
-              label: l10n.navUniversities,
+              label: l10n.navUniversitiesShort,
+              semanticLabel: l10n.navUniversities,
             ),
           ],
         ),
