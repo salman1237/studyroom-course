@@ -37,6 +37,9 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   hides the run's own error. The F083 console test "tells a run that is still going from one that died unfinished"
   now gives the lock flag (it decided by age before); same expectations, plus a new test for no lock.
   F089 (import log) was added to feature_list.json in the same change (asked together with F088), not started.
+  Live 2026-12-26 (9b01290): migration 0011 applied; `POST /api/v1/admin/import-runs` answers 401 without a token;
+  the console bundle has Import now; the deploy's catalog-sync `import --all` took the lock and finished its run with
+  `planned` 126. Not yet pressed in the console: that needs the admin's own sign-in.
 - **F087 API docs: passing 2026-12-25.** The console's `/docs` page (`apps/admin/src/pages/ApiDocs.tsx` +
   `pages/docs/`), public, built from the committed contract (bundled at build time, loaded lazily): every operation
   grouped by tag, with its auth (public, student, staff, admin from the security and path), parameters with types
