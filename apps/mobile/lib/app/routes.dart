@@ -4,6 +4,9 @@ abstract final class Routes {
   static const String launch = '/launch';
   static const String signIn = '/signin';
 
+  /// The three-step introduction (F091): once per phone, before the target (and before sign-in on a fresh install).
+  static const String onboarding = '/welcome';
+
   /// Choose university → unit → language (FR-2.1): first run, and from Settings.
   static const String target = '/target';
   static const String home = '/';

@@ -29,6 +29,7 @@ import 'package:studyroom_course/core/db/app_database.dart';
 import 'package:studyroom_course/core/db/exam_store.dart';
 import 'package:studyroom_course/features/exam/presentation/exam_screen.dart';
 import 'package:studyroom_course/features/papers/data/papers_repository.dart';
+import 'package:studyroom_course/features/onboarding/data/onboarding_controller.dart';
 import 'package:studyroom_course/features/result/presentation/result_screen.dart';
 import 'package:studyroom_course/features/review/presentation/review_screen.dart';
 
@@ -87,6 +88,7 @@ void main() {
           campus365ApiProvider.overrideWithValue(c365),
           tokenStoreProvider.overrideWithValue(tokens),
           uidStoreProvider.overrideWithValue(uids),
+          onboardingProvider.overrideWith(_SeenOnboarding.new),
         ],
         child: const App(),
       ),
@@ -327,4 +329,10 @@ Future<void> openPaper(WidgetTester tester, String name) async {
   await tapText(tester, 'Papers');
   await tapText(tester, name);
   await tapText(tester, 'Start');
+}
+
+/// This flow starts past the introduction (F091), as on a phone that has seen it.
+class _SeenOnboarding extends OnboardingController {
+  @override
+  bool build() => true;
 }

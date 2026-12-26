@@ -12,7 +12,9 @@ import '../features/exam/presentation/exam_screen.dart';
 import '../features/exam/presentation/start_sheet_screen.dart';
 import '../features/review/presentation/review_screen.dart';
 import '../features/result/presentation/result_screen.dart';
+import '../features/onboarding/data/onboarding_controller.dart';
 import '../features/onboarding/data/target_controller.dart';
+import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/onboarding/presentation/target_screen.dart';
 import '../features/papers/presentation/papers_screen.dart';
 import '../features/universities/presentation/universities_screen.dart';
@@ -26,17 +28,28 @@ import '../features/settings/presentation/settings_screen.dart';
 import 'routes.dart';
 import 'shell.dart';
 
-/// Where the session and the chosen target allow this location to be, or null to stay (FR-1.1–FR-1.3, FR-2.1).
-String? appRedirect(AsyncValue<Session> session, AsyncValue<String?> target, String location) {
+/// Where the session, the chosen target and the introduction allow this location to be, or null to stay (FR-1.1–FR-1.3,
+/// FR-2.1, F091). The introduction ([onboarded] false) comes once, before the target: before sign-in, or before the
+/// picker for a student signed in without a target.
+String? appRedirect(
+  AsyncValue<Session> session,
+  AsyncValue<String?> target,
+  String location, {
+  AsyncValue<bool> onboarded = const AsyncData(true),
+}) {
+  String? go(String to) => location == to ? null : to;
   final current = session.value;
-  if (current == null && !session.hasError) {
-    return location == Routes.launch ? null : Routes.launch; // the launch check is running
-  }
+  if (current == null && !session.hasError) return go(Routes.launch); // the launch check is running
+  if (onboarded.isLoading) return go(Routes.launch); // reading whether the introduction was seen
+  final introduce = !(onboarded.value ?? true);
   // signed out, or a launch check that failed without a session (it shouldn't: D-028): sign in
-  if (current == null || current is SignedOut) return location == Routes.signIn ? null : Routes.signIn;
-  if (target.isLoading) return location == Routes.signIn ? Routes.launch : null; // reading the chosen target
-  if (target.value == null) return location == Routes.target ? null : Routes.target; // first run: choose one
-  if (location == Routes.signIn || location == Routes.launch) return Routes.home;
+  if (current == null || current is SignedOut) return go(introduce ? Routes.onboarding : Routes.signIn);
+  if (target.isLoading) {
+    // reading the chosen target
+    return location == Routes.signIn || location == Routes.onboarding ? Routes.launch : null;
+  }
+  if (target.value == null) return go(introduce ? Routes.onboarding : Routes.target); // first run: choose one
+  if (location == Routes.signIn || location == Routes.launch || location == Routes.onboarding) return Routes.home;
   return null;
 }
 
@@ -50,13 +63,21 @@ final routerProvider = Provider<GoRouter>((ref) {
       sessionChanged.value++;
     }
   });
+  ref.listen(onboardingProvider, (previous, next) {
+    if (previous?.value != next.value || previous?.isLoading != next.isLoading) sessionChanged.value++;
+  });
   final router = GoRouter(
     initialLocation: Routes.home,
     refreshListenable: sessionChanged,
-    redirect: (context, state) =>
-        appRedirect(ref.read(sessionProvider), ref.read(targetProvider), state.matchedLocation),
+    redirect: (context, state) => appRedirect(
+      ref.read(sessionProvider),
+      ref.read(targetProvider),
+      state.matchedLocation,
+      onboarded: ref.read(onboardingProvider),
+    ),
     routes: [
       GoRoute(path: Routes.launch, builder: (context, state) => const LaunchScreen()),
+      GoRoute(path: Routes.onboarding, builder: (context, state) => const OnboardingScreen()),
       GoRoute(path: Routes.signIn, builder: (context, state) => const SignInScreen()),
       GoRoute(path: Routes.target, builder: (context, state) => const TargetScreen()),
       // Above the tabs (no bottom bar): the start sheet, the running exam, its answer sheet and the result.

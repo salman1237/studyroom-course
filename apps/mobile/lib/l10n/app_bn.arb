@@ -519,5 +519,17 @@
   "crashConsentFailed": "পছন্দটি সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।",
   "settingsCrashReports": "ক্র্যাশ রিপোর্ট",
   "settingsCrashReportsSwitch": "ক্র্যাশ রিপোর্ট পাঠান",
-  "settingsCrashReportsHelp": "কী সমস্যা হয়েছে, আর অ্যাপ ও অ্যান্ড্রয়েডের সংস্করণ। আপনার নাম, ইমেইল, ফোন নম্বর বা উত্তর কখনো নয়।"
+  "settingsCrashReportsHelp": "কী সমস্যা হয়েছে, আর অ্যাপ ও অ্যান্ড্রয়েডের সংস্করণ। আপনার নাম, ইমেইল, ফোন নম্বর বা উত্তর কখনো নয়।",
+  "onboardingSkip": "এড়িয়ে যান",
+  "onboardingNext": "পরবর্তী",
+  "onboardingStart": "শুরু করুন",
+  "onboardingPapersTitle": "আসল বিগত প্রশ্ন, ঠিক যেভাবে পরীক্ষায় এসেছিল",
+  "onboardingPapersBody": "প্রতিটি প্রশ্ন, অপশন আর উত্তর সরাসরি Campus365 প্রশ্নব্যাংক থেকে। কিছুই নতুন করে টাইপ করা নয়।",
+  "onboardingMocksTitle": "পরীক্ষার হলের মতো সময় ধরে মক টেস্ট",
+  "onboardingMocksBody": "আসল সময়সীমা, নেগেটিভ মার্কিং আর OMR-এর মতো উত্তরপত্র। অফলাইনেও চলে, পরে সিঙ্ক হয়।",
+  "onboardingProgressTitle": "কোথায় আছেন আর কোন দিকে যাবেন, দেখুন",
+  "onboardingProgressBody": "প্রতিটি বিষয়ের অগ্রগতি দেখুন, দুর্বল জায়গাগুলো ঠিক করুন, আর সব বিশ্ববিদ্যালয়ের ভর্তি গাইড এক জায়গায় পড়ুন।",
+  "signInPrivacy": "আপনার পাসওয়ার্ড শুধু Campus365-এ যায়। Admission Aid এটি কখনো সংরক্ষণ করে না।",
+  "targetChangeLater": "সেটিংস থেকে যেকোনো সময় বদলাতে পারবেন।",
+  "onboardingStep": "ধাপ {step} / {total}"
 }

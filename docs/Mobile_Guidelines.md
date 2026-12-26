@@ -32,6 +32,7 @@ lib/
 ## 3. Routes (go_router)
 | Path | Screen | Notes |
 |---|---|---|
+| `/welcome` | Three-step introduction (F091) | once per phone, before the target: before sign-in on a fresh install |
 | `/signin` | Sign in + "Try the demo" | |
 | `/target` | Choose university → unit → language | first run, and from Settings |
 | `/` | Course home | requires session or demo |
@@ -57,6 +58,8 @@ Bottom navigation: **Home · Papers · Practice · Progress · Universities** (t
 - Session and redirects: `core/auth/session.dart`, `app/router.dart` (D-028). The sign-in form commits autofill only on
   success. A session without a chosen target is sent to `/target` (`features/onboarding`, D-031); the router refreshes
   only when a target appears, disappears or is being read, never when one replaces another.
+  A phone that hasn't seen the introduction (the `onboardingSeen` preference) goes to `/welcome` first, signed out
+  or signed in without a target (F091); Skip and Get started both mark it seen.
 
 ## 4. State
 - Riverpod v3: `Notifier` / `AsyncNotifier`; repositories exposed as providers; override them in tests.

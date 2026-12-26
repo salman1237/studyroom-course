@@ -19,6 +19,7 @@ import 'package:studyroom_course/core/db/target_store.dart';
 import 'package:studyroom_course/domain/timer.dart';
 import 'package:studyroom_course/features/course_home/data/course_home_data.dart';
 import 'package:studyroom_course/features/exam/data/exam_controller.dart';
+import 'package:studyroom_course/features/onboarding/data/onboarding_controller.dart';
 import 'package:studyroom_course/features/papers/data/papers_repository.dart';
 import 'package:studyroom_course/features/reminders/data/reminder_scheduler.dart';
 import 'package:studyroom_course/features/result/data/attempt_sync.dart';
@@ -37,6 +38,12 @@ class FixedLocale extends AppLocale {
   Locale? build() => _locale;
 }
 
+/// The introduction already seen on this phone (F091), known at once: most app tests start past it.
+class SeenOnboarding extends OnboardingController {
+  @override
+  bool build() => true;
+}
+
 /// An empty on-device database in memory, closed when the test ends (the real one needs the phone's file system).
 AppDatabase memoryDatabase() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -53,7 +60,7 @@ const testConfig = AppConfig(courseApiBase: 'http://course.test', c365ApiBase: '
 /// [activity] what the student has done (default: what [database] holds); [database] the on-device database (default: a
 /// fresh one in memory); [examClock] the exam timer's clocks, [examStore] its storage, [examTick] how often it ticks;
 /// [uids] the saved Campus365 uid (default: none, so nothing is sent); [courseApi] course-service for the attempts
-/// queue, [syncClock] its clock.
+/// queue, [syncClock] its clock. [onboarded] false shows the introduction as on a fresh install (read from [database]).
 Future<void> pumpApp(
   WidgetTester tester, {
   Locale? locale = const Locale('en'),
@@ -78,6 +85,7 @@ Future<void> pumpApp(
   GuideRepository? guide,
   List<Override> overrides = const [],
   bool settle = true,
+  bool onboarded = true,
 }) async {
   tester.platformDispatcher.textScaleFactorTestValue = textScale;
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
@@ -102,6 +110,7 @@ Future<void> pumpApp(
         if (syncClock != null) syncClockProvider.overrideWithValue(syncClock),
         reminderSchedulerProvider.overrideWithValue(reminders ?? FakeReminderScheduler()),
         guideRepositoryProvider.overrideWithValue(guide ?? FakeGuideRepository()),
+        if (onboarded) onboardingProvider.overrideWith(SeenOnboarding.new),
         ...overrides,
       ],
       child: const App(),
@@ -133,6 +142,7 @@ Future<void> pumpAppNoSettle(
         papersRepositoryProvider.overrideWithValue(FakePapersRepository()),
         reminderSchedulerProvider.overrideWithValue(FakeReminderScheduler()),
         guideRepositoryProvider.overrideWithValue(FakeGuideRepository()),
+        onboardingProvider.overrideWith(SeenOnboarding.new),
       ],
       child: const App(),
     ),

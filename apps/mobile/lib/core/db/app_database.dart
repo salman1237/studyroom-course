@@ -95,6 +95,10 @@ enum Preference {
   /// The student's answer to "send crash reports?" (`on` / `off`, F062); none: not asked yet, nothing sent. A setting
   /// of this phone, kept at sign-out (not private).
   crashReports,
+
+  /// `yes` once the three-step introduction was finished or skipped (F091); none: show it before the target. A
+  /// setting of this phone, kept at sign-out (not private).
+  onboardingSeen,
 }
 
 /// A mock as started on this phone (Exam_Engine_Spec §3, FR-4.4/4.5). Private: wiped at sign-out (Rule B6). At most

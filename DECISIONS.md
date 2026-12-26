@@ -1460,3 +1460,16 @@ unless the human changes them: the greeting uses the Campus365 username (no name
 in the English version and ক খ গ ঘ in the Bangla one; universities show initials, not crests (crests need each
 university's permission); the fifth tab is labelled "Unis". Every number on a screen comes from data the app already
 has; a tile with no data source is left out rather than invented. Behaviour, marks and answer keys don't change.
+
+**D-074 (2026-12-26) Redesign 2.0's first screens keep their behaviour; the introduction is once per phone (F091).**
+The introduction (three steps, Skip, Next / Get started) shows once per phone, before the target: before sign-in on a
+fresh install, or before the picker for a student signed in without one. A phone that already has a target (set up
+before F091) counts as seen and saves it, so an update never shows it at the next sign-out; an unreadable store counts
+as seen, so it can't trap anyone. The `onboardingSeen` preference holds only `yes` and survives sign-out (a setting of
+the phone, not the student's). Departures from the approved canvas, by "behaviour unchanged" and D-073: the target
+picker keeps its three steps (university, unit, version) instead of the canvas's one page with a language toggle and
+Continue; its "change it any time in Settings" hint shows on first run only. Sign in keeps the D-045 form and adds the
+canvas's privacy line; "Welcome back" (wrong for a first sign-in), "Forgot password?" and "Create an account" are left
+out until the Campus365 web page URLs are known (FR-1.6, Q-47), and "your progress follows you to every phone" is
+left out because progress is kept on this phone (`settingsDisclaimer`). The introduction's pictures are icons, not
+the canvas's sample paper and timer numbers.

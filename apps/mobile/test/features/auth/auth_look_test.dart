@@ -14,6 +14,7 @@ import 'package:studyroom_course/app/theme/tokens.dart';
 import 'package:studyroom_course/core/api/campus365_api.dart';
 import 'package:studyroom_course/core/widgets/app_card.dart';
 import 'package:studyroom_course/core/widgets/brand_header.dart';
+import 'package:studyroom_course/core/widgets/pill_button.dart';
 import 'package:studyroom_course/core/widgets/rise.dart';
 
 import '../../helpers/app_harness.dart';
@@ -309,6 +310,83 @@ void main() {
         expect(button.style?.backgroundColor?.resolve({}), scheme.error);
         expect(button.style?.foregroundColor?.resolve({}), scheme.onError);
       });
+    }
+  });
+
+  group('Redesign 2.0 (F091)', () {
+    double logoScale(WidgetTester tester) => tester
+        .widget<Transform>(
+          find.descendant(of: find.byKey(const ValueKey('launch-logo')), matching: find.byType(Transform)).first,
+        )
+        .transform
+        .storage[0]; // the x scale (z stays 1)
+
+    testWidgets('launch: the logo pops in with the spring and settles at full size', (tester) async {
+      final me = Completer<Campus365User>();
+      api.meByToken = {'test-token': () => me.future};
+      tokens.token = 'test-token';
+      await pumpAppNoSettle(tester, api: api, tokens: tokens);
+      expect(logoScale(tester), lessThan(1));
+      await tester.pump(AppDurations.lift);
+      expect(logoScale(tester), closeTo(1, 0.001));
+      me.complete(testUser);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('launch, Reduce Motion: the logo is at full size on the first frame', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue = _ReducedMotion();
+      addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      final me = Completer<Campus365User>();
+      api.meByToken = {'test-token': () => me.future};
+      tokens.token = 'test-token';
+      await pumpAppNoSettle(tester, api: api, tokens: tokens);
+      expect(logoScale(tester), closeTo(1, 0.001));
+      me.complete(testUser);
+      await tester.pumpAndSettle();
+    });
+
+    for (final (locale, note) in const [
+      (Locale('en'), 'Your password goes only to Campus365. Admission Aid never stores it.'),
+      (Locale('bn'), 'আপনার পাসওয়ার্ড শুধু Campus365-এ যায়। Admission Aid এটি কখনো সংরক্ষণ করে না।'),
+    ]) {
+      testWidgets('sign in (${locale.languageCode}): where the password goes, under the button', (tester) async {
+        await pumpSignedOut(tester, locale: locale);
+        expect(find.text(note), findsOneWidget);
+        final button = tester.getRect(find.byType(PillButton).first);
+        expect(tester.getRect(find.text(note)).top, greaterThan(button.bottom));
+      });
+    }
+
+    for (final (locale, hint) in const [
+      (Locale('en'), 'You can change it any time in Settings.'),
+      (Locale('bn'), 'সেটিংস থেকে যেকোনো সময় বদলাতে পারবেন।'),
+    ]) {
+      testWidgets(
+        'target (${locale.languageCode}): the hint on first run only; the current card has a gradient badge',
+        (tester) async {
+          final target = MemoryTargetStore();
+          await pumpApp(tester, locale: locale, target: target, papers: FakePapersRepository());
+          expect(find.text(hint), findsOneWidget); // first run
+          await tester.tap(find.text('DU'));
+          await tester.pumpAndSettle();
+          expect(find.text(hint), findsOneWidget); // every step of it
+          target.courseId = 'DU-A-bn';
+          await tester.pumpWidget(const SizedBox());
+          await pumpApp(tester, locale: locale, target: target, papers: FakePapersRepository());
+          final container = ProviderScope.containerOf(tester.element(find.byType(Scaffold).first));
+          unawaited(container.read(routerProvider).push(Routes.target));
+          await tester.pumpAndSettle();
+          expect(find.text(hint), findsNothing); // opened again from Course home, as Settings does
+          final badge = find.descendant(
+            of: find.ancestor(of: find.text('DU'), matching: find.byType(AppCard)),
+            matching: find.byWidgetPredicate(
+              (w) => w is AnimatedContainer && (w.decoration as BoxDecoration?)?.gradient != null,
+            ),
+          );
+          expect(badge, findsOneWidget);
+          expect(tester.getSize(badge), const Size(48, 48));
+        },
+      );
     }
   });
 }

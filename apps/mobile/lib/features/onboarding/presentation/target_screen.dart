@@ -188,20 +188,40 @@ class _TargetScreenState extends ConsumerState<TargetScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(
-          child: ListView(
+          // Built whole (a short list): every choice can be scrolled to, at any text size.
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(AppSpacing.lg),
-            children: [
-              if (catalog.offline) ...[Notice(message: l10n.targetOffline), const SizedBox(height: AppSpacing.md)],
-              _StepBar(step: university == null ? 0 : (unit == null ? 1 : 2)),
-              const SizedBox(height: AppSpacing.lg),
-              Rise(
-                key: ValueKey(heading),
-                child: Semantics(header: true, child: Text(heading, style: Theme.of(context).textTheme.headlineSmall)),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              for (final (i, tile) in tiles.indexed)
-                Rise(key: ValueKey('$heading-$i'), delay: Rise.stagger * (i + 1), child: tile),
-            ],
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (catalog.offline) ...[Notice(message: l10n.targetOffline), const SizedBox(height: AppSpacing.md)],
+                _StepBar(step: university == null ? 0 : (unit == null ? 1 : 2)),
+                const SizedBox(height: AppSpacing.lg),
+                Rise(
+                  key: ValueKey(heading),
+                  child: Semantics(
+                    header: true,
+                    child: Text(heading, style: Theme.of(context).textTheme.headlineSmall),
+                  ),
+                ),
+                // Only on first run: opened from Settings, the student is already there.
+                if (!GoRouter.of(context).canPop()) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Rise(
+                    key: ValueKey('$heading-hint'),
+                    delay: Rise.stagger,
+                    child: Text(
+                      l10n.targetChangeLater,
+                      style: Theme.of(context).textTheme.bodyMedium!
+                          .copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: AppSpacing.lg),
+                for (final (i, tile) in tiles.indexed)
+                  Rise(key: ValueKey('$heading-$i'), delay: Rise.stagger * (i + 1), child: tile),
+              ],
+            ),
           ),
         ),
         if (_saving) const LinearProgressIndicator(),
@@ -229,17 +249,23 @@ class _TargetScreenState extends ConsumerState<TargetScreen> {
           minTileHeight: AppSizes.minTapTarget + AppSpacing.xl,
           contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
           leading: ExcludeSemantics(
-            child: Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(color: scheme.primaryContainer, borderRadius: BorderRadius.circular(14)),
-              child: Icon(icon, color: scheme.onPrimaryContainer),
+            child: AnimatedContainer(
+              duration: AppMotion.of(context, AppDurations.short),
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: current ? null : scheme.primaryContainer,
+                gradient: current ? BrandColors.of(context).accentGradient : null,
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+              ),
+              child: Icon(icon, color: current ? Colors.white : scheme.onPrimaryContainer),
             ),
           ),
-          title: Text(title),
+          title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
           subtitle: subtitle == null ? null : Text(subtitle),
+          // Redesign 2.0 (F091): the current choice wears a filled tick, the others say where they lead.
           trailing: current
-              ? Icon(Icons.check_circle, color: scheme.primary, semanticLabel: context.l10n.targetCurrent)
+              ? Icon(Icons.check_circle, size: 28, color: scheme.primary, semanticLabel: context.l10n.targetCurrent)
               : const Icon(Icons.chevron_right_rounded),
           enabled: !_saving,
           onTap: onTap,

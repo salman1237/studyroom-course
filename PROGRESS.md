@@ -5,13 +5,35 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **P1 full app** (P0 and D complete; P1 gate opened by the human on 2026-12-24).
-- Features (2026-12-26): P0 7/7, D 37/37, P1 29/46 passing; F090-F100 (Redesign 2.0, D-073) added 2026-12-26. Before: P1 28/35 passing (F050-F054, F059-F063, F065, F073-F089); F081-F087 (admin console) added 2026-12-25, F088-F089 (Import now, import log) 2026-12-26. The human answered the open questions (D-058);
+- Features (2026-12-26): P0 7/7, D 37/37, P1 30/46 passing (with F090, F091 of Redesign 2.0); F090-F100 (Redesign 2.0, D-073) added 2026-12-26. Before: P1 28/35 passing (F050-F054, F059-F063, F065, F073-F089); F081-F087 (admin console) added 2026-12-25, F088-F089 (Import now, import log) 2026-12-26. The human answered the open questions (D-058);
   F078-F080 added; F055, F056, F057, F058, F064 deferred (blocked as "deferred", not built).
 - Release APK: GitHub "latest" is rebuilt on every push to main (Admission Aid with the Campus365 icon since 92f3802).
 - Known gaps: `verify.sh e2e` can't run here (the emulator crashes; the phone's tunnel can't carry `adb forward`);
   the phone doesn't reach course-service (port 8100 not in the tunnel). See "Known issues".
 
 ## Doing
+- **F091 Redesign 2.0 first screens: passing 2026-12-26.** A three-step introduction (`/welcome`: real past papers,
+  timed mocks, progress and the guide; Skip, Next / Get started, dots TalkBack reads as "Step 2 of 3") shows once per
+  phone, before the target: before sign-in on a fresh install, or before the picker when signed in without one. The
+  `onboardingSeen` preference (`yes`, kept at sign-out) is saved by Skip and Get started, and also when a phone that
+  already has a target opens this version, so an update never shows it at the next sign-out; an unreadable store counts
+  as seen. Launch: the logo pops in with the spring, the words rise. Sign in: the canvas's privacy line under the
+  button. Target: same three steps (D-074), 48 dp badges with a gradient on the current choice and a filled tick,
+  a "change it any time in Settings" hint on first run only, the list built whole so every card scrolls into view at
+  text 2.0. Left out (D-074): "Welcome back", "your progress follows you to every phone" (not true: progress is on
+  this phone), and the "Forgot password?" / "Create an account" links until the Campus365 web URLs are known (Q-47,
+  FR-1.6). The test harness and `integration_test/exam_flow_test.dart` start past the introduction.
+  Review PASS; its suggestions applied: real-controller tests with a database that can't read or can't save, the
+  stored answer checked after sign-out and a relaunch, more redirect cases, the hint on first run only, D-074 and
+  Q-47 (mutation-checked: dropping the "has a target" save or the first-run guard fails the tests).
+  Auth + onboarding 167 passed, full mobile suite 1230 passed (before the review fixes), analyze clean, `verify.sh
+  check` OK. Phone (TMRV07P5G): a profile build (45 MB; the 190-232 MB debug APK timed out over the tunnel at 15 min)
+  installed over the debug one. The phone already had a target, so it opened Course home without the introduction (as
+  designed); the picker from Settings shows the gradient badge, the filled tick and no hint, whole in Bangla at font
+  scale 2.0 on both steps; no Flutter error or overflow in the log; nothing changed (backed out), the human's real
+  sign-in kept. Not seen on the phone: the introduction itself and the sign-in screen (it would need clearing the
+  app's data or signing out of the human's account); both are covered by widget tests. Font scale and app language
+  restored.
 - **F090 Redesign 2.0 base: passing 2026-12-26.** The human approved the Redesign 2.0 canvas
   (https://claude.ai/artifact/JuqegH6P7uhPcXeuykmSSx, from `Campus365_Admission_Aid_UIUX.pdf`, D-073) and asked to
   add the features and start: F090-F100, one per screen group, F100 the whole app on the phone. F090: the bottom
@@ -32,7 +54,7 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   Bangla at font scale 2.0, "Unis" in English, no crash or overflow in the log; font scale and app language restored.
   The installed build had the earlier 0.45 colour threshold (timing only; 0.8 is covered by the widget test).
   `feature.py verify F090` failed once on `verify.sh check` (the output wasn't kept) and passed on the rerun with no
-  change. Next: F091.
+  change.
 - **F089 import log: passing 2026-12-26.** A run's page has an **Importer log**: every set as the
   command line prints it (outcome, release, counts, course and twin, re-grades), its maths fallbacks, HTML removed,
   attempts not re-graded and ERROR/WHY/FIX, the withdrawals and a refused withdrawal's text, the summary line; a
@@ -875,6 +897,10 @@ Earlier (phase D, done):
 
 
 ## BN to review (Bangla drafted by an agent)
+- Introduction, sign in, target (F091): "এড়িয়ে যান", "পরবর্তী", "শুরু করুন", the three steps ("আসল বিগত প্রশ্ন, ঠিক
+  যেভাবে পরীক্ষায় এসেছিল", "পরীক্ষার হলের মতো সময় ধরে মক টেস্ট", "কোথায় আছেন আর কোন দিকে যাবেন, দেখুন" and their
+  sentences), "ধাপ ১ / ৩", "আপনার পাসওয়ার্ড শুধু Campus365-এ যায়। Admission Aid এটি কখনো সংরক্ষণ করে না।",
+  "সেটিংস থেকে যেকোনো সময় বদলাতে পারবেন।".
 - Release texts (F066): the Bangla halves of `docs/release/privacy_policy.md` and `docs/release/store_listing.md`
   (formal আপনি, like the app).
 - Crash reports (F062): "অ্যাপের ক্র্যাশ ঠিক করতে সাহায্য করবেন?", the card's body, "রিপোর্ট পাঠান", "না, ধন্যবাদ",

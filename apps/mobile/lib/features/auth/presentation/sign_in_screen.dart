@@ -197,6 +197,31 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                                   onPressed: _submit,
                                 ),
                               ),
+                              const SizedBox(height: AppSpacing.md),
+                              // Redesign 2.0 (F091): where the password goes, under the button that sends it.
+                              Rise(
+                                delay: Rise.stagger * 3,
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Icon(
+                                      Icons.verified_user_outlined,
+                                      size: 18,
+                                      color: theme.colorScheme.onSurfaceVariant,
+                                    ),
+                                    const SizedBox(width: AppSpacing.sm),
+                                    Expanded(
+                                      child: Text(
+                                        l10n.signInPrivacy,
+                                        style: theme.textTheme.bodySmall!.copyWith(
+                                          fontSize: 13,
+                                          color: theme.colorScheme.onSurfaceVariant,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
                               if (demoMode) ...[
                                 const SizedBox(height: AppSpacing.xl),
                                 Rise(

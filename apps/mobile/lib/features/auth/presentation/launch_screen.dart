@@ -1,12 +1,15 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/theme/motion.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/brand_header.dart';
+import '../../../core/widgets/rise.dart';
 
-/// Shown for the moment the stored token is checked (FR-1.3): the brand gradient with the course badge and title
-/// (D-045). No animation beyond the spinner: it is on screen for a moment only.
+/// Shown for the moment the stored token is checked (FR-1.3): the brand gradient with the Campus365 logo and the title
+/// (D-045). Redesign 2.0 (F091): the logo pops in with the spring and the words rise; under Reduce Motion everything is
+/// in place on the first frame.
 class LaunchScreen extends StatelessWidget {
   const LaunchScreen({super.key});
 
@@ -27,14 +30,26 @@ class LaunchScreen extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const BrandBadge(size: 88),
+                    TweenAnimationBuilder<double>(
+                      key: const ValueKey('launch-logo'),
+                      tween: Tween(begin: 0.6, end: 1),
+                      duration: AppMotion.of(context, AppDurations.lift),
+                      curve: AppCurves.spring,
+                      builder: (context, scale, child) => Transform.scale(scale: scale, child: child),
+                      child: const BrandBadge(size: 96),
+                    ),
                     const SizedBox(height: AppSpacing.xl),
-                    Text(l10n.appTitle, style: title, textAlign: TextAlign.center),
+                    Rise(
+                      child: Text(l10n.appTitle, style: title, textAlign: TextAlign.center),
+                    ),
                     const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      l10n.brandEyebrow,
-                      style: Theme.of(context).textTheme.bodyLarge!.copyWith(color: Colors.white),
-                      textAlign: TextAlign.center,
+                    Rise(
+                      delay: Rise.stagger,
+                      child: Text(
+                        l10n.brandEyebrow,
+                        style: Theme.of(context).textTheme.bodyLarge!.copyWith(color: Colors.white),
+                        textAlign: TextAlign.center,
+                      ),
                     ),
                     const SizedBox(height: AppSpacing.xl),
                     Semantics(
