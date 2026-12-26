@@ -238,6 +238,21 @@ async def import_runs(session: AsyncSession, *, offset: int, limit: int) -> tupl
     return list(rows.all()), total
 
 
+async def runs_with_set(
+    session: AsyncSession, note_code: str, *, offset: int, limit: int
+) -> tuple[list[ImportRun], int]:
+    """Runs whose report lists this set (tried, or hidden as withdrawn), newest first (F089)."""
+    where = or_(
+        ImportRun.report["sets"].contains([{"note_code": note_code}]),
+        ImportRun.report["withdrawn"].contains([{"note_code": note_code}]),
+    )
+    total = await _count(session, select(func.count()).select_from(ImportRun).where(where))
+    rows = await session.scalars(
+        select(ImportRun).where(where).order_by(ImportRun.started_at.desc(), ImportRun.id).offset(offset).limit(limit)
+    )
+    return list(rows.all()), total
+
+
 async def import_running(session: AsyncSession) -> bool:
     return await import_lock_held(session)
 

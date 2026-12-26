@@ -16,6 +16,9 @@ export type ImportRunItem = components["schemas"]["ImportRunItem"];
 export type ImportRunPage = components["schemas"]["ImportRunPage"];
 export type ImportRunDetail = components["schemas"]["ImportRunDetail"];
 export type ImportSetResult = components["schemas"]["ImportSetResult"];
+export type FieldIssue = components["schemas"]["FieldIssue"];
+export type PaperImport = components["schemas"]["PaperImport"];
+export type PaperImportPage = components["schemas"]["PaperImportPage"];
 export type RankedList = components["schemas"]["RankedList"];
 export type AdminReport = components["schemas"]["AdminReport"];
 export type AdminReportList = components["schemas"]["AdminReportList"];
@@ -127,6 +130,11 @@ export const api = {
       token,
       ...(signal ? { signal } : {}),
     }),
+  paperImports: (noteCode: string, page: number, perPage: number) => (token: string, signal?: AbortSignal) =>
+    request<PaperImportPage>(
+      `/admin/papers/${encodeURIComponent(noteCode)}/imports?page=${page}&per_page=${perPage}`,
+      { token, ...(signal ? { signal } : {}) },
+    ),
   ranked: (token: string, signal?: AbortSignal) =>
     request<RankedList>("/admin/ranked", { token, ...(signal ? { signal } : {}) }),
   reports: (status: ReportStatus) => (token: string, signal?: AbortSignal) =>

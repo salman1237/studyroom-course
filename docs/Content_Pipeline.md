@@ -125,6 +125,7 @@ stored releases, so it may print a twin that the real run replaces with the stor
 a failed run is reported and the schedule goes on (the next run retries every set). Locally it runs as the compose
 service `catalog-sync` (profile `sync`, off by default):
 `docker compose -f infra/docker-compose.yml --profile sync up -d --build catalog-sync`.
+
 **Import now (F088, D-071).** A console admin can start the same `--all` run from the console (Content → Import
 runs → Import now, `POST /api/v1/admin/import-runs`). It runs inside course-service, in a thread of its own with its
 own database connections, and is recorded as an ordinary `import_run` with who started it (`started_by`,
@@ -142,6 +143,14 @@ times out, exactly one side wins: the request cancels the hand-over only if the 
 job starts nothing); otherwise the request answers with the run. The console's button is off, and a run shows
 "Running" and is followed, only while the server says `import_running` (the lock is held in this database, read
 from `pg_locks`); an unfinished run otherwise shows "Didn't finish" until the next import marks it Interrupted.
+
+**Import log (F089, D-072).** Each run's `report.sets` keeps, per set, everything the command line prints for it: the
+outcome, release, counts, course and twin, every maths fallback and HTML removal (question id, field, detail), the
+re-grade counts and reasons, and the ERROR/WHY/FIX of a set it didn't import; `report.withdrawn` and
+`report.withdrawal_refused` keep the withdrawals. The console shows that as the run's **Importer log** (filter by note
+code, problems only), and `GET /api/v1/admin/papers/{note_code}/imports` reads one paper's lines across all runs. The
+report holds question content and release names only, never a student's data.
+
 **Withdrawn sets (F079, Q-25, D-063).** After the sets are imported, `--all` hides every stored PUBLISHED set that the
 catalogue no longer publishes: it takes the catalogue's status, or `WITHDRAWN` when it is gone from the catalogue
 (`app/importer/withdraw.py`). Every course-service read shows only PUBLISHED sets, so it leaves the course lists and

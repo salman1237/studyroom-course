@@ -7,7 +7,7 @@ calls these routes from the same origin. Every answer under `/api/v1/admin/` is 
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Query, Request, Response, Security
+from fastapi import APIRouter, Path, Query, Request, Response, Security
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict
 
@@ -27,6 +27,7 @@ from app.modules.admin.schemas import (
     ImportRunDetail,
     ImportRunItem,
     ImportRunPage,
+    PaperImportPage,
     RankedList,
     StudentDetail,
     StudentPage,
@@ -134,6 +135,25 @@ async def import_run(run_id: uuid.UUID, _admin: AdminDep, service: ContentServic
     """One run: each set it tried with the outcome, and for a set not imported the importer's reason and its kind.
     404 `import_run_not_found`."""
     return await service.import_run(run_id)
+
+
+# Looser than a valid note code (app/importer/bundle.py): a report also lists the catalogue entries it rejected. At
+# least one letter, digit or `_`: a code of dots only (`..`) would be folded away by the browser.
+NOTE_CODE_PATTERN = r"^[A-Za-z0-9_.\-]*[A-Za-z0-9_][A-Za-z0-9_.\-]*$"
+
+
+@router.get("/papers/{note_code}/imports", response_model=PaperImportPage, responses=_ERRORS)
+async def paper_imports(
+    note_code: Annotated[str, Path(pattern=NOTE_CODE_PATTERN, max_length=64)],
+    _admin: AdminDep,
+    service: ContentServiceDep,
+    page: Annotated[int, Query(ge=1)] = 1,
+    per_page: Annotated[int, Query(ge=1, le=100)] = 20,
+) -> PaperImportPage:
+    """A paper's import history (F089): every run that tried it or hid it as withdrawn, newest first, with what the
+    importer did and printed for it. A note code no run ever named has an empty history (not 404): it may be a set
+    the catalogue lists that no run has reached yet."""
+    return await service.paper_imports(note_code, page, per_page)
 
 
 @router.get("/ranked", response_model=RankedList, responses=_ERRORS)

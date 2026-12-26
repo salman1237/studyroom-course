@@ -22,10 +22,13 @@ from app.modules.admin.schemas import (
     AdminLabel,
     AdminPaper,
     AdminRelease,
+    FieldIssue,
     ImportRunDetail,
     ImportRunItem,
     ImportRunPage,
     ImportSetResult,
+    PaperImport,
+    PaperImportPage,
     RankedList,
     RankedPaper,
     WithdrawnSet,
@@ -98,7 +101,41 @@ def _set_result(entry: dict[str, Any]) -> ImportSetResult | None:
         course_id=_str(entry.get("course_id")),
         error=error,
         error_kind=_str(entry.get("error_kind")),
+        twin_note_code=_str(entry.get("twin_note_code")),
+        latex_fallbacks=_issues(entry.get("latex_fallbacks")),
+        html_removed=_issues(entry.get("html_removed")),
+        regraded=_int(entry.get("regraded")),
+        regrade_not_comparable=_int(entry.get("regrade_not_comparable")),
+        regrade_failed=_int(entry.get("regrade_failed")),
+        regrade_reasons=_strings(entry.get("regrade_reasons")),
     )
+
+
+def _issues(value: object) -> list[FieldIssue]:
+    """`[{question_id, field, detail}]` as the importer writes it; entries of any other shape are left out."""
+    out = []
+    for entry in value if isinstance(value, list) else []:
+        if isinstance(entry, dict):
+            qid, where, detail = (_str(entry.get(k)) for k in ("question_id", "field", "detail"))
+            if qid is not None and where is not None:
+                out.append(FieldIssue(question_id=qid, field=where, detail=detail or ""))
+    return out
+
+
+def _strings(value: object) -> list[str]:
+    return [v for v in value if isinstance(v, str)] if isinstance(value, list) else []
+
+
+def _paper_import(run: ImportRun, note_code: str) -> PaperImport:
+    """This paper's entry in one run's report (the last one, if a report lists it twice)."""
+    report = _report(run)
+    entries = report.get("sets")
+    found = None
+    for entry in entries if isinstance(entries, list) else []:
+        if isinstance(entry, dict) and entry.get("note_code") == note_code:
+            found = _set_result(entry)
+    gone = next((w for w in _withdrawn(report) if w.note_code == note_code), None)
+    return PaperImport(run=_run_item(run), set=found, withdrawn=gone)
 
 
 def _course(course: Course, live: dict[str, int], hidden: dict[str, int], held: dict[str, int]) -> AdminCourse:
@@ -200,6 +237,17 @@ class ContentService:
             withdrawn=_withdrawn(report),
             error=_str(report.get("error")),
             import_running=await repo.import_running(self._session),
+            withdrawal_error=_str(report.get("withdrawal_refused")),
+        )
+
+    async def paper_imports(self, note_code: str, page: int, per_page: int) -> PaperImportPage:
+        runs, total = await repo.runs_with_set(self._session, note_code, offset=(page - 1) * per_page, limit=per_page)
+        return PaperImportPage(
+            note_code=note_code,
+            items=[_paper_import(r, note_code) for r in runs],
+            page=page,
+            per_page=per_page,
+            total=total,
         )
 
     async def ranked(self) -> RankedList:

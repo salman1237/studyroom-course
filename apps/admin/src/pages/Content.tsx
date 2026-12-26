@@ -8,6 +8,7 @@ import { useAdminApi } from "../api/useApi";
 import { formatNumber } from "../lib/format";
 import { CourseDetail } from "./content/CourseDetail";
 import { Courses } from "./content/Courses";
+import { PaperHistory } from "./content/ImportLog";
 import { ImportRuns, PER_PAGE, RunDetail } from "./content/Imports";
 import { Ranked } from "./content/Ranked";
 import { NotFound } from "./NotFound";
@@ -18,7 +19,9 @@ function Tab({ to, label, count }: { to: string; label: string; count: number | 
   const active =
     to === "/content"
       ? pathname === "/content" || pathname.startsWith("/content/courses/")
-      : pathname === to || pathname.startsWith(`${to}/`);
+      : to === "/content/imports"
+        ? pathname === to || pathname.startsWith(`${to}/`) || pathname.startsWith("/content/papers/")
+        : pathname === to || pathname.startsWith(`${to}/`);
   return (
     <Link to={to} aria-current={active ? "page" : undefined} className={`tab${active ? " on" : ""}`}>
       {label}
@@ -69,6 +72,7 @@ export function Content() {
         <Route path="courses/:courseId" element={<CourseDetail round={round} />} />
         <Route path="imports" element={<ImportRuns first={runs} round={round} />} />
         <Route path="imports/:runId" element={<RunDetail round={round} onFinished={runs.reload} />} />
+        <Route path="papers/:noteCode" element={<PaperHistory round={round} />} />
         <Route path="ranked" element={<Ranked loaded={ranked} />} />
         <Route path="*" element={<NotFound />} />
       </Routes>

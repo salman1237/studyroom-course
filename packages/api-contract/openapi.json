@@ -1920,6 +1920,33 @@
         "title": "ErrorEnvelope",
         "type": "object"
       },
+      "FieldIssue": {
+        "additionalProperties": false,
+        "description": "A field the importer had to change or couldn't convert, as it printed it (F089). Question content, never a\nstudent's data.",
+        "properties": {
+          "detail": {
+            "description": "What it removed (HTML tags) or why the maths stayed MathML",
+            "title": "Detail",
+            "type": "string"
+          },
+          "field": {
+            "description": "Where in the question: `text`, `option_a`, `explanation`, …",
+            "title": "Field",
+            "type": "string"
+          },
+          "question_id": {
+            "title": "Question Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question_id",
+          "field",
+          "detail"
+        ],
+        "title": "FieldIssue",
+        "type": "object"
+      },
       "Guide": {
         "description": "The whole guide, for the app to keep offline (one download, revalidated with `If-None-Match`).",
         "properties": {
@@ -2101,6 +2128,18 @@
             "title": "Sets",
             "type": "array"
           },
+          "withdrawal_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "With `run.withdrawal_refused`: the importer's ERROR/WHY/FIX for the withdrawals it refused (F089)",
+            "title": "Withdrawal Error"
+          },
           "withdrawn": {
             "description": "The sets this run hid as withdrawn",
             "items": {
@@ -2115,7 +2154,8 @@
           "sets",
           "withdrawn",
           "error",
-          "import_running"
+          "import_running",
+          "withdrawal_error"
         ],
         "title": "ImportRunDetail",
         "type": "object"
@@ -2431,6 +2471,22 @@
             "title": "Held",
             "type": "integer"
           },
+          "html_removed": {
+            "description": "Fields the importer removed HTML from, F089",
+            "items": {
+              "$ref": "#/components/schemas/FieldIssue"
+            },
+            "title": "Html Removed",
+            "type": "array"
+          },
+          "latex_fallbacks": {
+            "description": "Maths the importer couldn't turn into LaTeX (shown as MathML), F089",
+            "items": {
+              "$ref": "#/components/schemas/FieldIssue"
+            },
+            "title": "Latex Fallbacks",
+            "type": "array"
+          },
           "note_code": {
             "title": "Note Code",
             "type": "string"
@@ -2444,6 +2500,29 @@
             "title": "Questions",
             "type": "integer"
           },
+          "regrade_failed": {
+            "description": "Attempts whose re-grade failed",
+            "title": "Regrade Failed",
+            "type": "integer"
+          },
+          "regrade_not_comparable": {
+            "description": "Attempts left on their release: not comparable",
+            "title": "Regrade Not Comparable",
+            "type": "integer"
+          },
+          "regrade_reasons": {
+            "description": "Why attempts weren't comparable, one line per pair of releases",
+            "items": {
+              "type": "string"
+            },
+            "title": "Regrade Reasons",
+            "type": "array"
+          },
+          "regraded": {
+            "description": "Attempts re-graded onto this release (F052)",
+            "title": "Regraded",
+            "type": "integer"
+          },
           "release": {
             "anyOf": [
               {
@@ -2454,6 +2533,18 @@
               }
             ],
             "title": "Release"
+          },
+          "twin_note_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The other-language version it was linked to, if any",
+            "title": "Twin Note Code"
           }
         },
         "required": [
@@ -2465,7 +2556,14 @@
           "bonus",
           "course_id",
           "error",
-          "error_kind"
+          "error_kind",
+          "twin_note_code",
+          "latex_fallbacks",
+          "html_removed",
+          "regraded",
+          "regrade_not_comparable",
+          "regrade_failed",
+          "regrade_reasons"
         ],
         "title": "ImportSetResult",
         "type": "object"
@@ -2719,6 +2817,82 @@
           "hidden"
         ],
         "title": "PaperCounts",
+        "type": "object"
+      },
+      "PaperImport": {
+        "additionalProperties": false,
+        "description": "What one run did with one paper (F089): its set result, and/or that it hid the paper as withdrawn.",
+        "properties": {
+          "run": {
+            "$ref": "#/components/schemas/ImportRunItem"
+          },
+          "set": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ImportSetResult"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when the run only hid it as withdrawn"
+          },
+          "withdrawn": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WithdrawnSet"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set when this run hid the paper as withdrawn"
+          }
+        },
+        "required": [
+          "run",
+          "set",
+          "withdrawn"
+        ],
+        "title": "PaperImport",
+        "type": "object"
+      },
+      "PaperImportPage": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "description": "Runs that tried or withdrew this paper, newest first",
+            "items": {
+              "$ref": "#/components/schemas/PaperImport"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "note_code": {
+            "title": "Note Code",
+            "type": "string"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "per_page": {
+            "title": "Per Page",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "note_code",
+          "items",
+          "page",
+          "per_page",
+          "total"
+        ],
+        "title": "PaperImportPage",
         "type": "object"
       },
       "Profile": {
@@ -5796,6 +5970,109 @@
           }
         ],
         "summary": "Overview",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/papers/{note_code}/imports": {
+      "get": {
+        "description": "A paper's import history (F089): every run that tried it or hid it as withdrawn, newest first, with what the\nimporter did and printed for it. A note code no run ever named has an empty history (not 404): it may be a set\nthe catalogue lists that no run has reached yet.",
+        "operationId": "paper_imports_api_v1_admin_papers__note_code__imports_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "note_code",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9_.\\-]*[A-Za-z0-9_][A-Za-z0-9_.\\-]*$",
+              "title": "Note Code",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "per_page",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Per Page",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaperImportPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Paper Imports",
         "tags": [
           "admin"
         ]

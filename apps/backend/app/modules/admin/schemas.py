@@ -167,6 +167,15 @@ class ImportRunPage(_Out):
     )
 
 
+class FieldIssue(_Out):
+    """A field the importer had to change or couldn't convert, as it printed it (F089). Question content, never a
+    student's data."""
+
+    question_id: str
+    field: str = Field(description="Where in the question: `text`, `option_a`, `explanation`, …")
+    detail: str = Field(description="What it removed (HTML tags) or why the maths stayed MathML")
+
+
 class ImportSetResult(_Out):
     note_code: str
     outcome: str = Field(
@@ -182,6 +191,15 @@ class ImportSetResult(_Out):
     error_kind: str | None = Field(
         description="`content` (refused by the checks), `fetch`, `store`, `file` or `bug`; null when not recorded"
     )
+    twin_note_code: str | None = Field(description="The other-language version it was linked to, if any")
+    latex_fallbacks: list[FieldIssue] = Field(
+        description="Maths the importer couldn't turn into LaTeX (shown as MathML), F089"
+    )
+    html_removed: list[FieldIssue] = Field(description="Fields the importer removed HTML from, F089")
+    regraded: int = Field(description="Attempts re-graded onto this release (F052)")
+    regrade_not_comparable: int = Field(description="Attempts left on their release: not comparable")
+    regrade_failed: int = Field(description="Attempts whose re-grade failed")
+    regrade_reasons: list[str] = Field(description="Why attempts weren't comparable, one line per pair of releases")
 
 
 class WithdrawnSet(_Out):
@@ -203,6 +221,25 @@ class ImportRunDetail(_Out):
         description="An import holds the import lock now, as in the list: an unfinished run is going only then (the "
         "one that takes the lock closes every dead run as Interrupted first)"
     )
+    withdrawal_error: str | None = Field(
+        description="With `run.withdrawal_refused`: the importer's ERROR/WHY/FIX for the withdrawals it refused (F089)"
+    )
+
+
+class PaperImport(_Out):
+    """What one run did with one paper (F089): its set result, and/or that it hid the paper as withdrawn."""
+
+    run: ImportRunItem
+    set: ImportSetResult | None = Field(description="Null when the run only hid it as withdrawn")
+    withdrawn: WithdrawnSet | None = Field(description="Set when this run hid the paper as withdrawn")
+
+
+class PaperImportPage(_Out):
+    note_code: str
+    items: list[PaperImport] = Field(description="Runs that tried or withdrew this paper, newest first")
+    page: int
+    per_page: int
+    total: int
 
 
 class RankedPaper(_Out):

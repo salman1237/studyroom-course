@@ -4,6 +4,7 @@ import { api, type AdminPaper, type AdminRelease } from "../../api/client";
 import { useAdminApi } from "../../api/useApi";
 import { formatDateTime, formatNumber } from "../../lib/format";
 import { Badge, LoadView } from "./common";
+import { paperPath } from "./ImportLog";
 import { courseStatus } from "./Courses";
 
 function paperStatus(paper: AdminPaper) {
@@ -40,6 +41,14 @@ function Paper({ paper }: { paper: AdminPaper }) {
           {paper.academic_year}
           {paper.set_label ? ` · ${paper.set_label}` : ""}
           {paper.twin_note_code ? ` · twin ${paper.twin_note_code}` : ""}
+          {" · "}
+          <Link
+            to={paperPath(paper.note_code)}
+            className="text-link"
+            aria-label={`Import history of ${paper.note_code}`}
+          >
+            Import history
+          </Link>
         </span>
       </td>
       <td>

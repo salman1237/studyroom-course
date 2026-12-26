@@ -67,6 +67,17 @@ function runItem(changes: Partial<ImportRunItem> = {}): ImportRunItem {
   };
 }
 
+/** F089: a set's importer detail lines, none here. */
+const NO_DETAIL = {
+  twin_note_code: null,
+  latex_fallbacks: [],
+  html_removed: [],
+  regraded: 0,
+  regrade_not_comparable: 0,
+  regrade_failed: 0,
+  regrade_reasons: [],
+};
+
 const RUNS: ImportRunPage = {
   items: [runItem()],
   page: 1,
@@ -138,6 +149,7 @@ const RUN: ImportRunDetail = {
       course_id: "DU-B-bn",
       error: null,
       error_kind: null,
+      ...NO_DETAIL,
     },
     {
       note_code: "JU_H_2018-19_S1",
@@ -149,6 +161,7 @@ const RUN: ImportRunDetail = {
       course_id: null,
       error: "Question numbers are not 1…n in order",
       error_kind: "content",
+      ...NO_DETAIL,
     },
     {
       note_code: "JU_H_2016-17_S1",
@@ -160,10 +173,12 @@ const RUN: ImportRunDetail = {
       course_id: null,
       error: "ERROR  JU_H_2016-17_S1: HTTP 503\nWHY    the question bank didn't answer\nFIX    nothing to do",
       error_kind: "fetch",
+      ...NO_DETAIL,
     },
   ],
   error: null,
   import_running: false,
+  withdrawal_error: null,
   withdrawn: [
     { note_code: "OLD_1", status: "WITHDRAWN" },
     { note_code: "OLD_2", status: "UNPUBLISHED" },
@@ -351,8 +366,10 @@ describe("courses & papers", () => {
     rows = within(screen.getByRole("table")).getAllByRole("row").slice(1);
     expect(rows).toHaveLength(3);
     expect(within(rows[0] as HTMLElement).getByText("Same release as last sync")).toBeInTheDocument();
-    expect(screen.getByText("OLD_1")).toBeInTheDocument();
-    expect(screen.getByText(/OLD_2/).parentElement).toHaveTextContent("OLD_2 (UNPUBLISHED)");
+    // within the "hidden as withdrawn" line: the importer log below names them too (F089)
+    const hidden = within(screen.getByText(/Hidden as withdrawn by the question bank/));
+    expect(hidden.getByText("OLD_1")).toBeInTheDocument();
+    expect(hidden.getByText(/OLD_2/).parentElement).toHaveTextContent("OLD_2 (UNPUBLISHED)");
   });
 
   it("warns about a run that stopped early or refused a mass withdrawal", async () => {

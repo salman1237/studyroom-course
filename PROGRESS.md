@@ -5,13 +5,29 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **P1 full app** (P0 and D complete; P1 gate opened by the human on 2026-12-24).
-- Features (2026-12-26): P0 7/7, D 37/37, P1 27/35 passing (F050-F054, F059-F063, F065, F073-F088); F081-F087 (admin console) added 2026-12-25, F088-F089 (Import now, import log) 2026-12-26. The human answered the open questions (D-058);
+- Features (2026-12-26): P0 7/7, D 37/37, P1 28/35 passing (F050-F054, F059-F063, F065, F073-F089); F081-F087 (admin console) added 2026-12-25, F088-F089 (Import now, import log) 2026-12-26. The human answered the open questions (D-058);
   F078-F080 added; F055, F056, F057, F058, F064 deferred (blocked as "deferred", not built).
 - Release APK: GitHub "latest" is rebuilt on every push to main (Admission Aid with the Campus365 icon since 92f3802).
 - Known gaps: `verify.sh e2e` can't run here (the emulator crashes; the phone's tunnel can't carry `adb forward`);
   the phone doesn't reach course-service (port 8100 not in the tunnel). See "Known issues".
 
 ## Doing
+- **F089 import log: passing 2026-12-26.** A run's page has an **Importer log**: every set as the
+  command line prints it (outcome, release, counts, course and twin, re-grades), its maths fallbacks, HTML removed,
+  attempts not re-graded and ERROR/WHY/FIX, the withdrawals and a refused withdrawal's text, the summary line; a
+  note-code search and Problems only. Each note code links to the paper's import history
+  (`/content/papers/:noteCode`, `GET /api/v1/admin/papers/{note_code}/imports`), also linked from a course's papers.
+  All of it from `import_run.report` (D-072, Q-46 ASSUMED); no migration. Existing tests changed by design:
+  `test_content.py`'s two exact set dicts gained the new fields (`NO_DETAIL`, empty); `content.test.tsx`'s run test
+  looks for OLD_1/OLD_2 within the "Hidden as withdrawn" line, because the log now names them too. Shared run words
+  moved to `apps/admin/src/pages/content/runText.ts`. Not seen in a browser: the console sign-in needs the admin's
+  own account.
+  Review FAIL, fixed: Problems only (and an empty run) hid a refused withdrawal's ERROR/WHY/FIX, the run's only
+  error; it now always shows and counts as a problem, and withdrawals no longer show under Problems only. Also: the
+  "stored, file not written" line as the CLI prints it, `-` as the CLI, links only for codes the history route takes
+  (a code of dots only is 422 now), the history pager keeps its place while a page loads and a page past the end
+  says so, no live-region count re-announced on every poll, each course paper's link names its code, a privacy test
+  that stores extra keys (an email, a student's uid) in a report and checks they never go out.
 - **F088 Import now: passing 2026-12-26.** `POST /api/v1/admin/import-runs` (console admins) starts
   the daily sync's `import --all` in a thread of course-service (`app/modules/admin/import_now.py`,
   `app/importer/now.py`) and answers 201 with the stored run; 409 `import_running` while another import runs, 503

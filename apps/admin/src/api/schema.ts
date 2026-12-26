@@ -245,6 +245,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/papers/{note_code}/imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Paper Imports
+         * @description A paper's import history (F089): every run that tried it or hid it as withdrawn, newest first, with what the
+         *     importer did and printed for it. A note code no run ever named has an empty history (not 404): it may be a set
+         *     the catalogue lists that no run has reached yet.
+         */
+        get: operations["paper_imports_api_v1_admin_papers__note_code__imports_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/ranked": {
         parameters: {
             query?: never;
@@ -1632,6 +1654,25 @@ export interface components {
             error: components["schemas"]["ErrorBody"];
         };
         /**
+         * FieldIssue
+         * @description A field the importer had to change or couldn't convert, as it printed it (F089). Question content, never a
+         *     student's data.
+         */
+        FieldIssue: {
+            /**
+             * Detail
+             * @description What it removed (HTML tags) or why the maths stayed MathML
+             */
+            detail: string;
+            /**
+             * Field
+             * @description Where in the question: `text`, `option_a`, `explanation`, …
+             */
+            field: string;
+            /** Question Id */
+            question_id: string;
+        };
+        /**
          * Guide
          * @description The whole guide, for the app to keep offline (one download, revalidated with `If-None-Match`).
          */
@@ -1702,6 +1743,11 @@ export interface components {
              * @description In the order the importer tried them
              */
             sets: components["schemas"]["ImportSetResult"][];
+            /**
+             * Withdrawal Error
+             * @description With `run.withdrawal_refused`: the importer's ERROR/WHY/FIX for the withdrawals it refused (F089)
+             */
+            withdrawal_error: string | null;
             /**
              * Withdrawn
              * @description The sets this run hid as withdrawn
@@ -1860,6 +1906,16 @@ export interface components {
             error_kind: string | null;
             /** Held */
             held: number;
+            /**
+             * Html Removed
+             * @description Fields the importer removed HTML from, F089
+             */
+            html_removed: components["schemas"]["FieldIssue"][];
+            /**
+             * Latex Fallbacks
+             * @description Maths the importer couldn't turn into LaTeX (shown as MathML), F089
+             */
+            latex_fallbacks: components["schemas"]["FieldIssue"][];
             /** Note Code */
             note_code: string;
             /**
@@ -1869,8 +1925,33 @@ export interface components {
             outcome: string;
             /** Questions */
             questions: number;
+            /**
+             * Regrade Failed
+             * @description Attempts whose re-grade failed
+             */
+            regrade_failed: number;
+            /**
+             * Regrade Not Comparable
+             * @description Attempts left on their release: not comparable
+             */
+            regrade_not_comparable: number;
+            /**
+             * Regrade Reasons
+             * @description Why attempts weren't comparable, one line per pair of releases
+             */
+            regrade_reasons: string[];
+            /**
+             * Regraded
+             * @description Attempts re-graded onto this release (F052)
+             */
+            regraded: number;
             /** Release */
             release: string | null;
+            /**
+             * Twin Note Code
+             * @description The other-language version it was linked to, if any
+             */
+            twin_note_code: string | null;
         };
         /** ImportStatus */
         ImportStatus: {
@@ -1973,6 +2054,33 @@ export interface components {
              * @description Papers a student can open (PUBLISHED, current release stored, active course)
              */
             live: number;
+        };
+        /**
+         * PaperImport
+         * @description What one run did with one paper (F089): its set result, and/or that it hid the paper as withdrawn.
+         */
+        PaperImport: {
+            run: components["schemas"]["ImportRunItem"];
+            /** @description Null when the run only hid it as withdrawn */
+            set: components["schemas"]["ImportSetResult"] | null;
+            /** @description Set when this run hid the paper as withdrawn */
+            withdrawn: components["schemas"]["WithdrawnSet"] | null;
+        };
+        /** PaperImportPage */
+        PaperImportPage: {
+            /**
+             * Items
+             * @description Runs that tried or withdrew this paper, newest first
+             */
+            items: components["schemas"]["PaperImport"][];
+            /** Note Code */
+            note_code: string;
+            /** Page */
+            page: number;
+            /** Per Page */
+            per_page: number;
+            /** Total */
+            total: number;
         };
         /** Profile */
         Profile: {
@@ -3589,6 +3697,67 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    paper_imports_api_v1_admin_papers__note_code__imports_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                per_page?: number;
+            };
+            header?: never;
+            path: {
+                note_code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaperImportPage"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
             /** @description Service Unavailable */

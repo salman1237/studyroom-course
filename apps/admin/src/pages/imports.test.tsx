@@ -34,7 +34,15 @@ function page(...items: ImportRunItem[]): ImportRunPage {
 }
 
 function detail(item: ImportRunItem, changes: Partial<ImportRunDetail> = {}): ImportRunDetail {
-  return { run: item, sets: [], withdrawn: [], error: null, import_running: false, ...changes };
+  return {
+    run: item,
+    sets: [],
+    withdrawn: [],
+    error: null,
+    import_running: false,
+    withdrawal_error: null,
+    ...changes,
+  };
 }
 
 const NOW_ISO = () => new Date(Date.now() - 60 * 1000).toISOString();

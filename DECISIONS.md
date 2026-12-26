@@ -1439,3 +1439,16 @@ it as `Interrupted`. Who started a run is stored as the Campus365 uid and userna
 not students'); runs from the CLI or the sync have none. Not built: cancelling a run, Import now for single sets or
 demo sets only, a confirmation dialog (Q-45 ASSUMED). The existing `test_content.py` expectation that
 `/admin/import-runs` has GET only was changed to GET and POST: the route is new by design.
+
+**D-072 (2026-12-26) The import log is the run's stored report, shown as the importer prints it (F089).** The human
+asked for a detailed log of every import in the console. The run's `report` already stores, per set, every line the
+command line prints (`_print_run`): outcome, counts, maths fallbacks, HTML removed, re-grade notes, ERROR/WHY/FIX.
+So the console rebuilds the log from it rather than storing a second copy of stdout: one source, no new column, the
+runs before F089 get a log too, and the filters (a set, problems only) work on structured data. Not kept: the
+command line's own header lines (catalogue counts, the dry-run banner), which say nothing about a set, and the
+bundle file path (`-> content/bundles/...`, only for `import --demo --write-bundles` from a checkout). A paper's
+history is a containment query on `report->'sets'` and `report->'withdrawn'` (jsonb `@>`), newest first; with a
+few hundred runs a year it needs no index yet. "Problems" are: not imported, maths left as MathML, HTML removed,
+attempts not re-graded or failed, and a refused withdrawal (shown whatever the filter); a paper the bank withdrew is
+not one. A code the history route can't take (a rejected catalogue entry's odd key) is shown without a link. The report holds question ids and content and release names, never a student's
+data; the console admin who pressed Import now is shown by username only. ASSUMED as Q-46.

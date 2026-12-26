@@ -267,6 +267,11 @@ async def test_an_empty_ranked_list(http: httpx.AsyncClient) -> None:
 # --- import runs ---------------------------------------------------------------------------------------------------
 
 
+# F089: the importer's detail lines for a set, empty when the stored report has none
+NO_DETAIL = {"twin_note_code": None, "latex_fallbacks": [], "html_removed": [], "regraded": 0,
+             "regrade_not_comparable": 0, "regrade_failed": 0, "regrade_reasons": []}  # fmt: skip
+
+
 def _run(started: datetime, report: object, *, ok: int = 0, failed: int = 0, done: bool = True) -> ImportRun:
     return ImportRun(
         mode="all", started_at=started, finished_at=started + timedelta(minutes=40) if done else None,
@@ -324,9 +329,9 @@ async def test_a_run_shows_each_set_and_why_it_was_not_imported(
     assert data["withdrawn"] == [{"note_code": "OLD_1", "status": "UNPUBLISHED"}]
     assert data["sets"] == [
         {"note_code": "JU_H_2018-19_S1", "outcome": "failed", "release": None, "questions": 0, "held": 0,
-         "bonus": 0, "course_id": None, "error": reason, "error_kind": "content"},
+         "bonus": 0, "course_id": None, "error": reason, "error_kind": "content", **NO_DETAIL},
         {"note_code": "DU_B_2023-24", "outcome": "unchanged", "release": "abc", "questions": 90, "held": 1,
-         "bonus": 2, "course_id": "DU-B-bn", "error": None, "error_kind": None},
+         "bonus": 2, "course_id": "DU-B-bn", "error": None, "error_kind": None, **NO_DETAIL},
     ]  # fmt: skip
 
 
@@ -350,7 +355,7 @@ async def test_a_report_of_an_unexpected_shape_is_read_defensively(
     assert data["run"]["finished_at"] is None and data["withdrawn"] == []
     for s in data["sets"]:  # only entries with a note code; numbers that aren't numbers count as 0
         assert s == {"note_code": "A", "outcome": "failed", "release": None, "questions": 0, "held": 0, "bonus": 0,
-                     "course_id": None, "error": "x", "error_kind": None}  # fmt: skip
+                     "course_id": None, "error": "x", "error_kind": None, **NO_DETAIL}  # fmt: skip
 
 
 async def test_a_run_of_the_real_importer_names_the_papers_it_withdrew(

@@ -1,29 +1,18 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 
-import {
-  ApiError,
-  api,
-  type ImportRunItem,
-  type ImportRunPage,
-  type ImportSetResult,
-} from "../../api/client";
+import { ApiError, api, type ImportRunItem, type ImportRunPage } from "../../api/client";
 import { useAuth } from "../../auth/AuthContext";
 import { useAdminApi } from "../../api/useApi";
 import { formatDateTime, formatNumber } from "../../lib/format";
-import { Badge, type LoadedApi, LoadView, type Tone } from "./common";
+import { Badge, type LoadedApi, LoadView } from "./common";
+import { hasHistoryPage, paperPath, RunLog } from "./ImportLog";
+import { outcome, runName, why } from "./runText";
 
 export const PER_PAGE = 20;
 
-const MODE_NAME: Record<string, string> = { all: "Daily sync", demo: "Demo papers", sets: "Chosen papers" };
-
 /** How often a run's page asks again while the run is going (F088). */
 export const POLL_MS = 4000;
-
-/** "Import now" for a run started from the console (F088), else what kind of run it was. */
-function runName(run: ImportRunItem): string {
-  return run.started_from_console ? "Import now" : (MODE_NAME[run.mode] ?? run.mode);
-}
 
 /** An unfinished run is going only while an import holds the server's lock (`importRunning`): the import that takes
  * it closes every run a dead process left unfinished first, so then the unfinished one is the live one. */
@@ -39,33 +28,6 @@ function runState(run: ImportRunItem, importRunning: boolean) {
   if (run.aborted) return <Badge tone="bad">Stopped early</Badge>;
   if (run.withdrawal_refused) return <Badge tone="warn">Check</Badge>;
   return <Badge tone="ok">Finished</Badge>;
-}
-
-const OUTCOME: Record<string, [string, Tone]> = {
-  imported: ["Imported", "ok"],
-  new_release: ["New release", "ok"],
-  made_current: ["Made current", "ok"],
-  unchanged: ["Unchanged", "muted"],
-  checked: ["Checked", "muted"],
-};
-
-export function outcome(set: ImportSetResult): [string, Tone] {
-  if (set.outcome === "failed" || set.error !== null) {
-    return set.error_kind === "content" ? ["Refused", "warn"] : ["Failed", "bad"];
-  }
-  return OUTCOME[set.outcome] ?? [set.outcome, "muted"];
-}
-
-function why(set: ImportSetResult): string {
-  if (set.error !== null) {
-    // the importer's ERROR / WHY / FIX lines, kept as lines (.why is pre-line)
-    return set.error_kind === null || set.error_kind === "content"
-      ? set.error
-      : `${set.error}\nKind: ${set.error_kind}. The next sync tries it again.`;
-  }
-  if (set.outcome === "unchanged") return "Same release as last sync";
-  const counts = `${formatNumber(set.questions)} questions, ${formatNumber(set.held)} held, ${formatNumber(set.bonus)} bonus`;
-  return set.release ? `Release ${set.release}: ${counts}` : counts;
 }
 
 /** The page of the runs list in the address (?page=2), so a run's "← All import runs" goes back to it. */
@@ -285,7 +247,8 @@ function Run({ runId, round, onFinished }: { runId: string; round: number; onFin
   }, [live, run, onFinished]);
   return (
     <LoadView loaded={loaded} what="the run">
-      {({ run, sets, withdrawn, error, import_running }) => {
+      {(detail) => {
+        const { run, sets, withdrawn, error, import_running } = detail;
         const notImported = sets.filter((s) => s.error !== null || s.outcome === "failed");
         const shown = all || notImported.length === 0 ? sets : notImported;
         return (
@@ -396,7 +359,15 @@ function Run({ runId, round, onFinished }: { runId: string; round: number; onFin
                       const [label, tone] = outcome(set);
                       return (
                         <tr key={`${set.note_code}-${i}`}>
-                          <td className="mono strong">{set.note_code}</td>
+                          <td className="mono strong">
+                            {hasHistoryPage(set.note_code) ? (
+                              <Link to={paperPath(set.note_code)} className="row-link">
+                                {set.note_code}
+                              </Link>
+                            ) : (
+                              set.note_code
+                            )}
+                          </td>
                           <td>
                             <Badge tone={tone}>{label}</Badge>
                           </td>
@@ -420,6 +391,7 @@ function Run({ runId, round, onFinished }: { runId: string; round: number; onFin
                 ))}
               </p>
             ) : null}
+            <RunLog detail={detail} />
           </section>
         );
       }}
