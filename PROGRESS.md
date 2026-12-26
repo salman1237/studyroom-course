@@ -123,8 +123,8 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   `/` and the deep link `/students` give 200 with the CSP, HSTS and X-Frame-Options headers; `/assets/nope.js` 404;
   `/api/v1/health/ready` gives `{"status":"ok","database":"ok"}` through the proxy; `/api/v1/admin/me` without a
   token gives 401 `auth_required`; Chrome renders the sign-in page with no console errors.
-  Needs from the human: sign in at the console once and send the user id it shows, to go into `ADMIN_UIDS` in the
-  Dokploy environment (the agent never types their real password). Until then nobody is a console admin.
+  2026-12-26: the human sent their Campus365 user id; it is in `ADMIN_UIDS` in the Dokploy environment (one admin;
+  the id is kept out of git) and the stack was redeployed (course-service healthy). The human's own sign-in confirms it.
 - **F066 Android release (blocked 2026-12-25: waits for the human), nothing more to build without them.** Needs from the human: the Play developer
   account (publisher), the upload signing key (kept outside git), who signs off the privacy policy, and how
   deletion requests are taken. Can be prepared without them: Gradle release signing from a key file outside git
