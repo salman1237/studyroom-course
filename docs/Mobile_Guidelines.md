@@ -36,8 +36,9 @@ lib/
 | `/signin` | Sign in + "Try the demo" | |
 | `/target` | Choose university → unit → language | first run, and from Settings |
 | `/` | Course home | requires session or demo |
-| `/papers` | Past papers list | |
-| `/papers/:noteCode/start` | Start sheet (rules) | |
+| `/papers` | Past papers list: search, decade / Bookmarks chips, sort (F093) | |
+| `/papers/:noteCode` | Paper details: facts, subjects, best and last mock, bookmark, Start, Practise (F093) | no bottom bar; from a Past papers row |
+| `/papers/:noteCode/start` | Start sheet (rules) | from the details' Start, or Course home's next step |
 | `/exam/:attemptId` | Exam | full screen; back asks "Leave exam? The timer keeps running." |
 | `/exam/:attemptId/omr` | OMR sheet | |
 | `/result/:attemptId` | Result | |

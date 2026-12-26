@@ -644,22 +644,8 @@ class _StatTiles extends ConsumerWidget {
         onTap: () => context.go(Routes.progress),
       ),
     ];
-    // As many side by side as show every word whole (StatTile shrinks words only as a last resort): three on a wide
-    // screen, two or one on a 360 dp phone with large text or the longer Bangla labels.
-    final needed = [for (final t in tiles) StatTile.widthFor(context, t.value, t.label)]
-        .reduce((a, b) => a > b ? a : b);
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        const gap = AppSpacing.sm;
-        final columns = ((constraints.maxWidth + gap) / (needed + gap)).floor().clamp(1, tiles.length);
-        final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
-        return Wrap(
-          spacing: gap,
-          runSpacing: gap,
-          children: [for (final tile in tiles) SizedBox(width: width, child: tile)],
-        );
-      },
-    );
+    // Three on a wide screen, two or one on a 360 dp phone with large text or the longer Bangla labels.
+    return StatTileWrap(tiles: tiles);
   }
 }
 

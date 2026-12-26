@@ -328,6 +328,7 @@ Future<void> chooseTarget(WidgetTester tester, {required String unit, required S
 Future<void> openPaper(WidgetTester tester, String name) async {
   await tapText(tester, 'Papers');
   await tapText(tester, name);
+  await tapText(tester, 'Start timed exam'); // the paper's details (F093), then its start sheet
   await tapText(tester, 'Start');
 }
 

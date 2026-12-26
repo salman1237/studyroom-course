@@ -1488,3 +1488,27 @@ mission is Q-48 (ASSUMED). The quick links are the weakest subject (FR-7.3's rul
 next admission date in the guide, the target's university first. Continue stays right under the hero, above the
 tiles (the canvas puts it lower): the next thing to do is never scrolled away; the streak card (F059) stays as it was
 below it.
+
+**D-076 (2026-12-26) Redesign 2.0 Past papers and paper details (F093).** A Past papers row now opens the paper's
+details (`/papers/:noteCode`), whose "Start timed exam" opens the start sheet as before (its rules, then the timer), so
+the rules are still read before every mock; Course home's next step still opens the start sheet directly. The details
+read the paper from the bundle the exam will run, as the start sheet does (downloaded now if needed): questions,
+minutes, the questions scored (all but those held for review), the mark per wrong answer, and the subjects with their
+counts. Best and last are the stored percents of this paper's mocks on this phone (the last opens its result), with
+how many were handed in; before the first, it says so. Nothing invented: the canvas's "Marks" tile became "Scored"
+(the scored count, from the bundle). The canvas's "Saved" is called **Bookmark** in the app: "Saved on this phone"
+already means downloaded (FR-3.5, BN "এই ফোনে সংরক্ষিত"), and two meanings of "saved" on one card would mislead.
+Bookmarks are a drift preference, private, wiped at sign-out. "Practise without a timer" runs the paper's drillable
+questions (not held, not a bonus question, with an answer: Exam_Engine_Spec §7) in the paper's order as a drill (one at a time,
+answer and explanation after each; answers stored and sent as drill answers, so they count for coverage, the streak
+and today's mission); a ranked paper has no Practise (its answers stay on course-service, F050), nor does a paper whose
+timed mock is running (its answers could be looked up mid-exam); the summary's button goes back to the paper. The list keeps every
+fact it showed (FR-3.1/3.2) and adds search (year, set label, version, in either language and either digits), an All
+chip, one chip per decade that has papers, a Bookmarks chip, the sort (newest / oldest first, course-service's order
+or its reverse), a "Showing n of m" live region, In progress (this paper's mock is running) / Done (handed in at least
+once) badges, and the year block (decoration, hidden from screen readers, drawn at a fixed size so the card's words
+get the room as text grows, and left out at text scale 1.6 and above). The canvas
+showed no "All" chip and began on a decade; the app begins on All so a search never hides a paper behind a chip.
+Search, filter and sort are kept while the screen is open (also while the list is read again: a paper downloaded, a
+mock started or handed in, pull to refresh), not stored.
+

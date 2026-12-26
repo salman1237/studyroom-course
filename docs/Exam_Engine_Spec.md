@@ -115,6 +115,10 @@ Per target (course), from the student's own attempts:
 - Fix my mistakes (FR-6.2, F053, Q-28): the questions whose latest showing in any mode was wrong or blank (a mock
   shows its whole paper, a drill the questions it asked), held/bonus/keyless never; a session of up to 20, oldest
   first, runs as a drill, so a question answered right leaves the list.
+- One paper practised without a timer (F093, from its details, D-076): the same pool from that paper only (non-held,
+  non-bonus, with a key), every one of them in the paper's order, run as a drill (answer and explanation after each,
+  stored and sent as drill answers). Not offered for a ranked paper (no answers on the phone) nor while that paper's
+  timed mock is running.
 - Flash cards (FR-6.3, F054, Q-29): self-rated, never graded, saved or counted; drawn in the drill order from the chosen
   subject; rated only after the answer shows; "Again" returns a card to the back of the deck.
 

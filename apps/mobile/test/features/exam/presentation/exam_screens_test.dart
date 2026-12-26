@@ -142,13 +142,16 @@ void main() {
   }
 
   group('start sheet', () {
-    testWidgets('a Past papers row opens it: duration, negative marking, count, held, the rules and Start', (
-      tester,
-    ) async {
+    testWidgets('a Past papers row opens it (through the paper\'s details): duration, negative marking, count, held, '
+        'the rules and Start', (tester) async {
       await pump(tester);
       await tester.tap(find.text('Papers'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('2025–26 admission test'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Start timed exam')); // F093: the row opens the details first
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Start timed exam'));
       await tester.pumpAndSettle();
       expect(find.byType(StartSheetScreen), findsOneWidget);
       expect(find.widgetWithText(AppBar, 'Start a mock'), findsOneWidget);

@@ -24,6 +24,7 @@ import 'package:studyroom_course/features/settings/data/delete_my_data.dart';
 
 import '../../helpers/auth_fakes.dart';
 import '../../helpers/exam_fakes.dart';
+import '../../helpers/papers_fakes.dart';
 import '../../helpers/sync_fakes.dart';
 
 void main() {
@@ -475,7 +476,7 @@ void main() {
       final mine = await takeMock(c);
       final demo = await takeMock(c, demo: true);
       final store = ExamStore(db);
-      final data = PrivateData(MemoryTokenStore(), MemoryTargetStore(), store, uids);
+      final data = PrivateData(MemoryTokenStore(), MemoryTargetStore(), store, uids, MemorySavedPapersStore());
       await data.signedInAs(testUid);
       expect(await store.exam(mine), isNotNull);
       await data.signedInAs('00000000-0000-4000-8000-000000000002');
@@ -498,7 +499,13 @@ void main() {
         final id = await takeMock(c); // started before the uid was known: no owner
         expect((await ExamStore(db).exam(id))!.ownerUid, isNull);
         uids.token = saved;
-        await PrivateData(MemoryTokenStore(), MemoryTargetStore(), ExamStore(db), uids).signedInAs(signer);
+        await PrivateData(
+          MemoryTokenStore(),
+          MemoryTargetStore(),
+          ExamStore(db),
+          uids,
+          MemorySavedPapersStore(),
+        ).signedInAs(signer);
         final exam = await ExamStore(db).exam(id);
         expect(exam != null, kept, reason: '$saved');
         if (kept) expect(exam!.ownerUid, signer);
@@ -512,7 +519,13 @@ void main() {
       api.onSubmit = (_) async => throw const CourseApiUnavailable('attempts');
       final id = await takeMock(c);
       expect((await ExamStore(db).exam(id))!.ownerUid, isNull);
-      await PrivateData(MemoryTokenStore(), MemoryTargetStore(), ExamStore(db), uids).confirmedAs(testUid);
+      await PrivateData(
+        MemoryTokenStore(),
+        MemoryTargetStore(),
+        ExamStore(db),
+        uids,
+        MemorySavedPapersStore(),
+      ).confirmedAs(testUid);
       expect((await ExamStore(db).exam(id))!.ownerUid, testUid);
       clock.advance(const Duration(hours: 1));
       api.onSubmit = (payload) async => serverResult(payload);
@@ -525,7 +538,7 @@ void main() {
       api.onSubmit = (_) async => throw const CourseApiUnavailable('attempts');
       await takeMock(c);
       expect(await ExamStore(db).queuedCount(), 1);
-      await PrivateData(MemoryTokenStore(), MemoryTargetStore(), ExamStore(db), uids).wipe();
+      await PrivateData(MemoryTokenStore(), MemoryTargetStore(), ExamStore(db), uids, MemorySavedPapersStore()).wipe();
       expect(await ExamStore(db).queuedCount(), 0);
       expect(uids.token, isNull);
     });

@@ -13,6 +13,7 @@ import '../../../domain/grading.dart';
 import '../../exam/data/exam_controller.dart' show newAttemptId;
 import '../../exam/domain/exam_paper.dart';
 import '../../mistakes/domain/mistakes.dart';
+import '../../papers/data/catalog.dart';
 import '../../result/data/attempt_sync.dart';
 import '../../result/domain/attempt_payload.dart';
 import '../domain/drill.dart';
@@ -37,12 +38,17 @@ final class DrillState {
     required this.answers,
     required this.outcomes,
     required this.finished,
+    this.paper,
   });
 
   final String courseId;
 
-  /// The subject drilled; null for a "Fix my mistakes" session (F053), which mixes subjects.
+  /// The subject drilled; null for a "Fix my mistakes" session (F053) or one paper practised (F093), which mix
+  /// subjects.
   final String? subject;
+
+  /// The paper practised without a timer from its details (F093); null for a subject drill or "Fix my mistakes".
+  final SetSummary? paper;
 
   /// The count asked for (a smaller pool gives fewer [questions]).
   final int count;
@@ -83,6 +89,7 @@ final class DrillState {
         answers: answers ?? this.answers,
         outcomes: outcomes ?? this.outcomes,
         finished: finished ?? this.finished,
+        paper: paper,
       );
 }
 
@@ -151,6 +158,29 @@ class DrillController extends Notifier<DrillState?> {
     await _open(courseId: courseId, subject: null, count: mistakesPerSession, demo: demo, drawn: drawn, texts: texts);
   });
 
+  /// Opens one paper's practice without a timer (F093, from its details): every question of [paper] a drill can ask
+  /// ([drillable]), in the paper's order, one at a time with the answer and explanation after each, as a subject
+  /// drill. [set] is the paper as the course lists it (its name on the summary); [text] the bundle text [paper] was
+  /// read from. Throws [DrillEmpty] when it has none (a ranked paper, whose answers stay on course-service).
+  Future<void> startPaper({
+    required String courseId,
+    required SetSummary set,
+    required ExamPaper paper,
+    required String text,
+  }) => _serial(() async {
+    await _closeOpen();
+    final drawn = paperDrill(paper);
+    await _open(
+      courseId: courseId,
+      subject: null,
+      count: drawn.length,
+      demo: _demo,
+      drawn: drawn,
+      texts: {paper.noteCode: text},
+      paper: set,
+    );
+  });
+
   Future<void> _open({
     required String courseId,
     required String? subject,
@@ -158,6 +188,7 @@ class DrillController extends Notifier<DrillState?> {
     required bool demo,
     required List<DrillQuestion> drawn,
     required Map<String, String> texts,
+    SetSummary? paper,
   }) async {
     if (drawn.isEmpty) throw const DrillEmpty();
     final owner = demo ? null : await _owner();
@@ -197,6 +228,7 @@ class DrillController extends Notifier<DrillState?> {
       answers: const {},
       outcomes: const {},
       finished: false,
+      paper: paper,
     );
   }
 

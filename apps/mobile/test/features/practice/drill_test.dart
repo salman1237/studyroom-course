@@ -171,4 +171,29 @@ void main() {
     expect(drillOutcome(q1, 'C', rules), Outcome.wrong);
     expect(drillOutcome(q1, null, rules), isNull);
   });
+
+  group('one paper practised without a timer (F093)', () {
+    test('every question a drill can ask, in the paper\'s order: never a held one or a bonus without a key', () {
+      expect(paperDrill(paper).map((q) => q.question.id), ['q1', 'q2', 'q3']);
+      expect(paperDrill(paper).every((q) => q.noteCode == paper.noteCode), isTrue);
+    });
+
+    test('a paper with nothing to ask: none (a ranked paper comes without answers)', () {
+      final held = ExamPaper.parse(paperText(questions: [('q1', 'physics', 'A', true, false)]));
+      expect(paperDrill(held), isEmpty);
+    });
+
+    test('the order is the paper\'s, not the subjects\'', () {
+      final mixed = ExamPaper.parse(
+        paperText(
+          questions: [
+            ('q1', 'math', 'A', false, false),
+            ('q2', 'physics', 'B', false, false),
+            ('q3', 'math', 'C', false, false),
+          ],
+        ),
+      );
+      expect(paperDrill(mixed).map((q) => q.question.id), ['q1', 'q2', 'q3']);
+    });
+  });
 }

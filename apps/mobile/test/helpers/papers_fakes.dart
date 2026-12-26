@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:studyroom_course/core/api/course_api.dart';
+import 'package:studyroom_course/core/db/saved_papers_store.dart';
 import 'package:studyroom_course/features/papers/data/catalog.dart';
 import 'package:studyroom_course/features/papers/data/papers_repository.dart';
 
@@ -129,4 +130,32 @@ class FakePapersRepository implements PapersRepository {
     final text = storedTexts[noteCode] ?? bundles[noteCode];
     return stored.containsKey(noteCode) && text != null ? Bundle.parse(noteCode, text) : null;
   }
+}
+
+/// Bookmarked papers in memory (F093). [failRead] / [failWrite] make the next reads / writes throw.
+class MemorySavedPapersStore implements SavedPapersStore {
+  MemorySavedPapersStore([Set<String>? saved]) : saved = {...?saved};
+
+  Set<String> saved;
+  bool failRead = false;
+  bool failWrite = false;
+  int reads = 0;
+  int writes = 0;
+
+  @override
+  Future<Set<String>> read() async {
+    reads++;
+    if (failRead) throw StateError('read failed');
+    return {...saved};
+  }
+
+  @override
+  Future<void> write(Set<String> noteCodes) async {
+    writes++;
+    if (failWrite) throw StateError('write failed');
+    saved = {...noteCodes};
+  }
+
+  @override
+  Future<void> clear() async => saved = {};
 }

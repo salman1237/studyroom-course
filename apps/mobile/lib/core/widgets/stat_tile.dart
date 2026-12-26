@@ -16,6 +16,7 @@ class StatTile extends StatelessWidget {
     this.tint,
     this.iconColor,
     this.onTap,
+    this.hint,
     super.key,
   });
 
@@ -29,6 +30,9 @@ class StatTile extends StatelessWidget {
   /// The icon's colour; the primary colour by default.
   final Color? iconColor;
   final VoidCallback? onTap;
+
+  /// What a tap does, for screen readers ("Opens its result"); only with [onTap].
+  final String? hint;
 
   static TextStyle _valueStyle(ThemeData theme) => theme.textTheme.titleLarge!.copyWith(fontWeight: FontWeight.w800);
 
@@ -92,6 +96,7 @@ class StatTile extends StatelessWidget {
       container: true,
       button: onTap != null,
       label: '$value, $label',
+      hint: onTap == null ? null : hint,
       onTap: onTap,
       excludeSemantics: true,
       child: Material(
@@ -103,6 +108,39 @@ class StatTile extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: onTap == null ? body : InkWell(onTap: onTap, child: body),
       ),
+    );
+  }
+}
+
+/// [tiles] side by side, as many as show every word whole at this text size (StatTile shrinks words only as a last
+/// resort): all across on a wide screen, fewer per row, or one, on a 360 dp phone with large text or longer Bangla
+/// labels. Every tile is as wide as the others. [balanced]: only a column count that fills every row (four tiles: 4,
+/// 2 or 1 across, never 3 and 1).
+class StatTileWrap extends StatelessWidget {
+  const StatTileWrap({required this.tiles, this.balanced = false, super.key});
+
+  final List<StatTile> tiles;
+  final bool balanced;
+
+  @override
+  Widget build(BuildContext context) {
+    if (tiles.isEmpty) return const SizedBox.shrink();
+    final needed = [for (final t in tiles) StatTile.widthFor(context, t.value, t.label)]
+        .reduce((a, b) => a > b ? a : b);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const gap = AppSpacing.sm;
+        var columns = ((constraints.maxWidth + gap) / (needed + gap)).floor().clamp(1, tiles.length);
+        while (balanced && columns > 1 && tiles.length % columns != 0) {
+          columns--;
+        }
+        final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
+          children: [for (final tile in tiles) SizedBox(width: width, child: tile)],
+        );
+      },
     );
   }
 }

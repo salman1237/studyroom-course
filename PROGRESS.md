@@ -12,6 +12,17 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   the phone doesn't reach course-service (port 8100 not in the tunnel). See "Known issues".
 
 ## Doing
+- **F093 Redesign 2.0 Past papers and paper details: passing 2026-12-26.** Built: search (year, set, version, either
+  language and digits), All / decade / Bookmarks chips, newest / oldest sort, "Showing n of m", In progress / Done
+  badges, the year block; a row opens the new details (`/papers/:noteCode`): facts from the bundle, subjects with
+  counts, best and last mock (last opens its result), a bookmark (drift preference, wiped at sign-out), Start timed
+  exam (the start sheet) and Practise without a timer (the paper's drillable questions as a drill) (D-076). "Saved"
+  is called Bookmark (D-076). Review 1 FAIL (search, chip and sort were lost when the list reloaded; a practice test
+  checked the wrong button): fixed, mutation-checked against the old switch; re-review PASS. Phone (profile build, live
+  server): EN list with search, chips, "Showing 3 of 3", sort and the year block; details of 2019-20 Set-E: 80
+  questions, 60 min, 75 scored, -0.25, subjects 5 + 15 + 40 + 20 = 80; bookmark, SnackBar and the Bookmarks filter work
+  (then removed). BN at text 2.0: list and details whole, no overflow. Practise and Start not tapped (real account).
+  Phone restored. For the human: "Bookmarks" instead of "Saved", and "All" as the default chip (D-076): keep them?
 - **F092 Redesign 2.0 Course home: passing 2026-12-26.** Built: the named greeting, "See why", the stat tiles
   (streak, answers, mocks handed in; laid out by the width their words need), today's mission (Q-48 ASSUMED), quick
   links (weakest subject, next admission date) (D-075). Review 1 FAIL (tests only passed on a UTC machine; tiles
@@ -908,6 +919,12 @@ Earlier (phase D, done):
 
 
 ## BN to review (Bangla drafted by an agent)
+- Past papers and details (F093): "প্রশ্নপত্র খুঁজুন", "খোঁজা মুছুন", "সব", "{decade}-এর দশক", "বুকমার্ক", "নতুন আগে" /
+  "পুরোনো আগে", "প্রশ্নপত্র সাজান", "{total}টির মধ্যে {shown}টি দেখানো হচ্ছে", "কোনো প্রশ্নপত্র মেলেনি। অন্যভাবে খুঁজুন বা
+  অন্য ফিল্টার বেছে নিন।", "এখনো কোনো বুকমার্ক নেই। …", "সব প্রশ্নপত্র দেখুন", "চলছে", "দেওয়া হয়েছে", "প্রশ্নপত্রের
+  বিবরণ", "প্রশ্নপত্রটি বুকমার্ক করুন" / "বুকমার্ক সরান", "বুকমার্ক করা হয়েছে। …", "প্রশ্ন", "মিনিট", "নম্বরে গণ্য",
+  "প্রতি ভুলে", "এই প্রশ্নপত্রের বিষয়", "আপনার সেরা", "শেষবার", "{count}টি মক জমা", "ফল দেখুন", "সময় ধরে পরীক্ষা শুরু
+  করুন", "সময় ছাড়া অনুশীলন করুন".
 - Course home (F092): "শুভ সকাল/শুভ অপরাহ্ন/শুভ সন্ধ্যা, {name}", "কেন, দেখুন", "টানা দিন" (the streak tile; short so it fits whole at text 2.0), "উত্তর দেওয়া",
   "দেওয়া মক", "আজকের মিশন", "{total}টির মধ্যে {done}টি শেষ", "একটি প্রশ্নের উত্তর দিন", "সময় ধরে একটি মক দিন",
   "একটি বিষয়ে ড্রিল করুন", "{item}: শেষ" / "{item}: এখনো বাকি", "আজকের সব শেষ। দারুণ!", "দুর্বল জায়গা ঠিক করুন",

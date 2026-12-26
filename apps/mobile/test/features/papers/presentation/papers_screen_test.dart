@@ -260,6 +260,7 @@ void main() {
     await pumpPapers(tester);
     expect(iconSize(Icons.remove), 16);
     await pumpPapers(tester, textScale: 2);
+    await scrollTo(tester, find.byIcon(Icons.remove)); // under the search and filters at this text size
     expect(iconSize(Icons.remove), 32);
     expect(iconSize(Icons.cloud_download_outlined), 32);
   });

@@ -69,6 +69,12 @@ Map<String, int> drillSubjects(Iterable<ExamPaper> papers) {
   return counts;
 }
 
+/// One paper practised without a timer (F093): every question of [paper] a drill can ask, in the paper's order.
+List<DrillQuestion> paperDrill(ExamPaper paper) => [
+  for (final q in paper.questions)
+    if (drillable(q)) DrillQuestion(paper: paper, question: q),
+];
+
 /// A drill of at most [count] questions in [subject] from [papers] (Exam_Engine_Spec §7): never answered first, then
 /// last answered wrong, then last answered right ([history]); [random] shuffles within each group.
 List<DrillQuestion> drawDrill({

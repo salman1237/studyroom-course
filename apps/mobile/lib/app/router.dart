@@ -16,6 +16,7 @@ import '../features/onboarding/data/onboarding_controller.dart';
 import '../features/onboarding/data/target_controller.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/onboarding/presentation/target_screen.dart';
+import '../features/papers/presentation/paper_details_screen.dart';
 import '../features/papers/presentation/papers_screen.dart';
 import '../features/universities/presentation/universities_screen.dart';
 import '../features/universities/presentation/university_screen.dart';
@@ -80,7 +81,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.onboarding, builder: (context, state) => const OnboardingScreen()),
       GoRoute(path: Routes.signIn, builder: (context, state) => const SignInScreen()),
       GoRoute(path: Routes.target, builder: (context, state) => const TargetScreen()),
-      // Above the tabs (no bottom bar): the start sheet, the running exam, its answer sheet and the result.
+      // Above the tabs (no bottom bar): a paper's details, the start sheet, the running exam, its answer sheet and the
+      // result.
+      GoRoute(
+        path: '/papers/:noteCode', // F093
+        builder: (context, state) => PaperDetailsScreen(noteCode: state.pathParameters['noteCode']!),
+      ),
       GoRoute(
         path: '/papers/:noteCode/start', // Mobile_Guidelines §3; above the tabs, so it has no bottom bar
         builder: (context, state) => StartSheetScreen(noteCode: state.pathParameters['noteCode']!),

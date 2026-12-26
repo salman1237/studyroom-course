@@ -20,6 +20,7 @@ import '../../../domain/grading.dart' show Outcome;
 import '../../exam/data/exam_screens_data.dart';
 import '../../exam/domain/exam_paper.dart';
 import '../../exam/presentation/exam_text.dart';
+import '../../papers/presentation/paper_text.dart';
 import '../data/drill_controller.dart';
 
 /// A subject drill in instant explanation mode (FR-4.7): one question at a time; after an answer, right or wrong in
@@ -396,9 +397,10 @@ class _Summary extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xs),
-                  Text(switch (drill.subject) {
-                    final subject? => subjectName(names, subject, language),
-                    null => l10n.mistakesTitle,
+                  Text(switch ((drill.subject, drill.paper)) {
+                    (final subject?, _) => subjectName(names, subject, language),
+                    (null, final paper?) => paperName(context, paper),
+                    (null, null) => l10n.mistakesTitle,
                   }, style: onHero.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                   const SizedBox(height: AppSpacing.sm),
                   Text(
@@ -419,7 +421,8 @@ class _Summary extends ConsumerWidget {
           text: l10n.drillSummarySkipped(n(drill.skipped)),
         ),
         const SizedBox(height: AppSpacing.lg),
-        PillButton(label: l10n.drillBackToPractice, onPressed: onBack),
+        // One paper practised from its details (F093) goes back to that paper.
+        PillButton(label: drill.paper == null ? l10n.drillBackToPractice : l10n.drillBackToPaper, onPressed: onBack),
       ],
     );
   }
