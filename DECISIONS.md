@@ -1452,3 +1452,11 @@ few hundred runs a year it needs no index yet. "Problems" are: not imported, mat
 attempts not re-graded or failed, and a refused withdrawal (shown whatever the filter); a paper the bank withdrew is
 not one. A code the history route can't take (a rejected catalogue entry's odd key) is shown without a link. The report holds question ids and content and release names, never a student's
 data; the console admin who pressed Import now is shown by username only. ASSUMED as Q-46.
+
+**D-073 (2026-12-26) Redesign 2.0 from the Admission Aid UI/UX concept (F090-F100).** The human approved the design canvas
+https://claude.ai/artifact/JuqegH6P7uhPcXeuykmSSx, drawn from `Campus365_Admission_Aid_UIUX.pdf` in the Campus365 look
+(indigo to violet, Plus Jakarta Sans + Hind Siliguri, the five-tab pill bar). Assumptions shown on the canvas and kept
+unless the human changes them: the greeting uses the Campus365 username (no names stored, Rule B2); options are A/B/C/D
+in the English version and ক খ গ ঘ in the Bangla one; universities show initials, not crests (crests need each
+university's permission); the fifth tab is labelled "Unis". Every number on a screen comes from data the app already
+has; a tile with no data source is left out rather than invented. Behaviour, marks and answer keys don't change.

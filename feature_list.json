@@ -1632,6 +1632,157 @@
         "dirty": true,
         "full_check": true
       }
+    },
+    {
+      "id": "F090",
+      "phase": "P1",
+      "module": "design",
+      "app": "mobile",
+      "behavior": "Redesign 2.0 base: Campus365 logo in the brand header, five-tab pill bottom bar (Home, Papers, Practice, Progress, Universities) with a sliding highlight, shared stat tile, segmented control and switch row, motion tokens; EN and BN, light and dark, text scale 2.0; every number from data the app already has (none invented); Reduce Motion shows the end state",
+      "fr": "Redesign 2.0 (human-approved 2026-12-26, design canvas https://claude.ai/artifact/JuqegH6P7uhPcXeuykmSSx)",
+      "verification": "cd apps/mobile && flutter test test/core/widgets test/app",
+      "depends_on": [
+        "F072"
+      ],
+      "state": "not_started"
+    },
+    {
+      "id": "F091",
+      "phase": "P1",
+      "module": "design",
+      "app": "mobile",
+      "behavior": "Redesign 2.0: launch screen with the logo, a 3-step onboarding shown once before the target, the target picker (cards plus question language) and sign in in the new look; sign-in and target behaviour unchanged; EN and BN, light and dark, text scale 2.0; every number from data the app already has (none invented); Reduce Motion shows the end state",
+      "fr": "Redesign 2.0 (human-approved 2026-12-26, design canvas https://claude.ai/artifact/JuqegH6P7uhPcXeuykmSSx)",
+      "verification": "cd apps/mobile && flutter test test/features/auth test/features/onboarding",
+      "depends_on": [
+        "F090"
+      ],
+      "state": "not_started"
+    },
+    {
+      "id": "F092",
+      "phase": "P1",
+      "module": "design",
+      "app": "mobile",
+      "behavior": "Redesign 2.0: home with the username greeting, readiness hero, streak / answered / saved tiles, today's mission, the continue card and quick links; EN and BN, light and dark, text scale 2.0; every number from data the app already has (none invented); Reduce Motion shows the end state",
+      "fr": "Redesign 2.0 (human-approved 2026-12-26, design canvas https://claude.ai/artifact/JuqegH6P7uhPcXeuykmSSx)",
+      "verification": "cd apps/mobile && flutter test test/features/course_home",
+      "depends_on": [
+        "F090"
+      ],
+      "state": "not_started"
+    },
+    {
+      "id": "F093",
+      "phase": "P1",
+      "module": "design",
+      "app": "mobile",
+      "behavior": "Redesign 2.0: past papers (search, decade chips, sort, status badges) and paper details (facts, subjects, best and last mark, save, start and practise); paper data unchanged; EN and BN, light and dark, text scale 2.0; every number from data the app already has (none invented); Reduce Motion shows the end state",
+      "fr": "Redesign 2.0 (human-approved 2026-12-26, design canvas https://claude.ai/artifact/JuqegH6P7uhPcXeuykmSSx)",
+      "verification": "cd apps/mobile && flutter test test/features/papers",
+      "depends_on": [
+        "F090"
+      ],
+      "state": "not_started"
+    },
+    {
+      "id": "F094",
+      "phase": "P1",
+      "module": "design",
+      "app": "mobile",
+      "behavior": "Redesign 2.0: exam (timer pill, flag pill, option cards, prev / sheet / next) and answer sheet (answered / flagged / blank counts, subject tabs, grid); exam behaviour and grading unchanged; EN and BN, light and dark, text scale 2.0; every number from data the app already has (none invented); Reduce Motion shows the end state",
+      "fr": "Redesign 2.0 (human-approved 2026-12-26, design canvas https://claude.ai/artifact/JuqegH6P7uhPcXeuykmSSx)",
+      "verification": "cd apps/mobile && flutter test test/features/exam",
+      "depends_on": [
+        "F090"
+      ],
+      "state": "not_started"
+    },
+    {
+      "id": "F095",
+      "phase": "P1",
+      "module": "design",
+      "app": "mobile",
+      "behavior": "Redesign 2.0: result (score ring, right / wrong / blank / time tiles, by-subject bars, confetti only for a new personal best) and review (filter chips, correct and your-answer marks with icon and words, explanation, report); marks and keys unchanged; EN and BN, light and dark, text scale 2.0; every number from data the app already has (none invented); Reduce Motion shows the end state",
+      "fr": "Redesign 2.0 (human-approved 2026-12-26, design canvas https://claude.ai/artifact/JuqegH6P7uhPcXeuykmSSx)",
+      "verification": "cd apps/mobile && flutter test test/features/result test/features/review",
+      "depends_on": [
+        "F094"
+      ],
+      "state": "not_started"
+    },
+    {
+      "id": "F096",
+      "phase": "P1",
+      "module": "design",
+      "app": "mobile",
+      "behavior": "Redesign 2.0: practice hub (recommended weak topics, quick quiz, flashcards, mock, review mistakes, subject drill) and flashcards with a 3D flip and Again / Know it; EN and BN, light and dark, text scale 2.0; every number from data the app already has (none invented); Reduce Motion shows the end state",
+      "fr": "Redesign 2.0 (human-approved 2026-12-26, design canvas https://claude.ai/artifact/JuqegH6P7uhPcXeuykmSSx)",
+      "verification": "cd apps/mobile && flutter test test/features/practice test/features/flashcards test/features/mistakes",
+      "depends_on": [
+        "F090"
+      ],
+      "state": "not_started"
+    },
+    {
+      "id": "F097",
+      "phase": "P1",
+      "module": "design",
+      "app": "mobile",
+      "behavior": "Redesign 2.0: progress (readiness card, questions answered per day or week chart, subject mastery bars) and the leaderboard in the new look; EN and BN, light and dark, text scale 2.0; every number from data the app already has (none invented); Reduce Motion shows the end state",
+      "fr": "Redesign 2.0 (human-approved 2026-12-26, design canvas https://claude.ai/artifact/JuqegH6P7uhPcXeuykmSSx)",
+      "verification": "cd apps/mobile && flutter test test/features/progress test/features/leaderboard",
+      "depends_on": [
+        "F090"
+      ],
+      "state": "not_started"
+    },
+    {
+      "id": "F098",
+      "phase": "P1",
+      "module": "design",
+      "app": "mobile",
+      "behavior": "Redesign 2.0: universities (Admission now / All tabs, search, type filters) and university details (Overview, Admission, Travel, Living tabs; website and circular links; missing facts say not yet collected); guide data unchanged; EN and BN, light and dark, text scale 2.0; every number from data the app already has (none invented); Reduce Motion shows the end state",
+      "fr": "Redesign 2.0 (human-approved 2026-12-26, design canvas https://claude.ai/artifact/JuqegH6P7uhPcXeuykmSSx)",
+      "verification": "cd apps/mobile && flutter test test/features/universities",
+      "depends_on": [
+        "F090"
+      ],
+      "state": "not_started"
+    },
+    {
+      "id": "F099",
+      "phase": "P1",
+      "module": "design",
+      "app": "mobile",
+      "behavior": "Redesign 2.0: downloads (storage bar, per-paper state), a profile screen (username, target, sync state, links, sign out), settings (language segments, switches) and a new About screen; EN and BN, light and dark, text scale 2.0; every number from data the app already has (none invented); Reduce Motion shows the end state",
+      "fr": "Redesign 2.0 (human-approved 2026-12-26, design canvas https://claude.ai/artifact/JuqegH6P7uhPcXeuykmSSx)",
+      "verification": "cd apps/mobile && flutter test test/features/downloads test/features/settings test/features/reminders",
+      "depends_on": [
+        "F090"
+      ],
+      "state": "not_started"
+    },
+    {
+      "id": "F100",
+      "phase": "P1",
+      "module": "design",
+      "app": "mobile",
+      "behavior": "Redesign 2.0 done: every screen in the new look checked on the physical phone (EN/BN, light/dark), the whole mobile suite and the demo walk-through still pass",
+      "fr": "Redesign 2.0 (human-approved 2026-12-26, design canvas https://claude.ai/artifact/JuqegH6P7uhPcXeuykmSSx)",
+      "verification": "cd apps/mobile && flutter test",
+      "depends_on": [
+        "F091",
+        "F092",
+        "F093",
+        "F094",
+        "F095",
+        "F096",
+        "F097",
+        "F098",
+        "F099"
+      ],
+      "state": "not_started"
     }
   ]
 }
