@@ -1540,3 +1540,30 @@ that scrolls sideways, each word centred in a 48 dp tab, and a tapped tab cut of
 view within the row (the page doesn't move). Tests measure in the test font, not the phone's, so they pin which way
 Previous goes at chosen widths rather than copy the phone's.
 
+**D-078 (2026-12-26) Redesign 2.0 result and review (F095).** The result's mark sits in a ring on a full-width gradient
+(rounded at its foot, with the close button, the title and the Demo badge on it); the ring fills to the reported percent
+once, and grows with the student's text size so the mark always fits inside it (on a screen too narrow for that, the
+mark goes under the ring). The percent is read as a number only to draw the ring; every shown mark is the reported text.
+Under the ring: the paper, the questions counted, the change since last time and the sync status, as before. One card
+over the hero's foot holds right, wrong, not answered, under review (kept, even at 0: FR-5.1 names it), bonus (when any)
+and the time taken (worded "Time taken" on the tile too: straight after the countdown, "Time" read as time left), as
+many to a row as their longest word allows, the rows kept even. Each subject shows its name and
+mark, the bar of its right answers and its counts in words (TalkBack hears the old line). Review answers and Back home
+sit side by side when every word fits its half. "New personal best" and the confetti show only when this mark beats
+every earlier attempt of the same paper (any release, as the comparison uses), and only once each of those has a mark
+(a ranked attempt still waiting could turn out higher, and the pill must never show and then vanish): never on a first
+attempt or a tie, and a later attempt never takes it away. The confetti is decoration (no taps, nothing for TalkBack) and under
+Reduce Motion is shown where it lands. The review keeps its list with the filters (the canvas showed one question at a
+time with Previous wrong / Next wrong, which hides how many are left on a 100-question paper); each card has the subject
+chip and number at the start and the outcome at the end of one line, its options marked as before with the tags now on
+their own tint (icon and words), the explanation on a violet-to-indigo tint with an edge (shared with the drill), and
+Report centred. The canvas's per-question "−0.25" was left out: the grading engine doesn't report a mark per question,
+and working it out in the screen would be a second place that grades (CLAUDE.md). The stem stays normal weight (bold
+maths can read as a vector). "Mark" over the old hero's number is gone (the unused `resultMark` key with it). Not
+changed, for the human (as in D-045): the ring fills in 1 s and the confetti falls in 1.4 s, longer than Rules E6's
+300 ms; both run once when the result opens, never on an answer, and not at all under Reduce Motion. Say if they should
+be shorter. Review 1: the confetti's colours moved to the palette, the white status bar icons are set only while the
+hero is under them, and the hero keeps clear of side cut-outs. The phone check found two more, fixed: once the hero
+scrolled away the status icons stayed white on the light page, and the cards slid under the clock. The page now sets
+the bar icons for the theme, the hero's own region sets them white, and a strip the height of the status bar paints the
+hero's gradient (the part still under it) or the page colour, so nothing scrolls under the clock.

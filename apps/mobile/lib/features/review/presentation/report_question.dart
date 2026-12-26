@@ -46,9 +46,12 @@ class ReportQuestionButton extends ConsumerWidget {
     required this.release,
     required this.questionId,
     required this.number,
+    this.alignment = AlignmentDirectional.centerStart,
     super.key,
   });
 
+  /// Where the button sits in its line (the review centres it, F095).
+  final AlignmentGeometry alignment;
   final String noteCode;
   final String release;
   final String questionId;
@@ -59,7 +62,7 @@ class ReportQuestionButton extends ConsumerWidget {
     final l10n = context.l10n;
     final reported = ref.watch(reportedQuestionsProvider).contains(_key(noteCode, questionId));
     return Align(
-      alignment: AlignmentDirectional.centerStart,
+      alignment: alignment,
       child: TextButton.icon(
         style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
         icon: Icon(reported ? Icons.check_circle_outline_rounded : Icons.feedback_outlined),

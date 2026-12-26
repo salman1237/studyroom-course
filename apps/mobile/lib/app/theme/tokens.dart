@@ -95,6 +95,19 @@ abstract final class AppPalette {
   static const Color violetBright = Color(0xFF8B5CF6);
   static const Color sky = Color(0xFF0EA5E9);
 
+  /// The result's "New personal best" pill (F095): dark brown on yellow, in either theme (it sits on the gradient).
+  static const Color bestFill = Color(0xFFFFD60A);
+  static const Color bestInk = Color(0xFF422006);
+
+  /// The result's confetti for a new personal best (F095): decoration only, never words.
+  static const List<Color> confetti = [
+    Color(0xFFFFD60A),
+    Color(0xFF00E5A0),
+    Color(0xFFFF6B35),
+    Color(0xFF00D2FF),
+    Color(0xFFEC4899),
+  ];
+
   // Light.
   static const Color groundLight = Color(0xFFF5F7FB);
   static const Color cardLight = Color(0xFFFFFFFF);

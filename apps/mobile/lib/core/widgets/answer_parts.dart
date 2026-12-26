@@ -51,6 +51,10 @@ Color inkOn(Color fill) {
 class ExplanationBox extends StatelessWidget {
   const ExplanationBox({required this.child, super.key});
 
+  /// [color] at 8% over the card: the gradient's two ends.
+  static Color tintOf(BuildContext context, Color color) =>
+      Color.alphaBlend(color.withValues(alpha: 0.08), BrandColors.of(context).card);
+
   final Widget child;
 
   @override
@@ -60,9 +64,15 @@ class ExplanationBox extends StatelessWidget {
     final brand = BrandColors.of(context);
     return DecoratedBox(
       key: const ValueKey('explanation-box'),
+      // Redesign 2.0: a soft violet-to-indigo tint with its edge (the words are checked on its darker end).
       decoration: BoxDecoration(
-        color: Color.alphaBlend(scheme.primary.withValues(alpha: 0.08), brand.card),
-        borderRadius: BorderRadius.circular(AppRadius.md),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [ExplanationBox.tintOf(context, AppPalette.violet), ExplanationBox.tintOf(context, scheme.primary)],
+        ),
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        border: Border.all(color: Color.alphaBlend(AppPalette.violet.withValues(alpha: 0.25), brand.card)),
       ),
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.md),

@@ -12,6 +12,14 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   the phone doesn't reach course-service (port 8100 not in the tunnel). See "Known issues".
 
 ## Doing
+- **F095 Redesign 2.0 result and review: passing 2026-12-26.** Built: the score ring on a full-width gradient, the
+  counts and time on one card over its foot, subject rows with mark, bar and counts, Back home / Review answers side by
+  side when they fit, "New personal best" and confetti only when the mark beats every earlier attempt of the paper; the
+  review's cards with the subject, number and outcome on one line, tinted tags, the tinted explanation, Report centred
+  (D-078). Reviews: exam content PASS, code PASS after fixes. Phone (demo copy under its own id, DU Unit-A English
+  2025-26): a first attempt, then a higher one showing the pill, confetti and "+1.50"; the status bar white over the
+  hero and dark over the page once scrolled (fixed on the phone: it stayed white and cards ran under the clock); the
+  review's tags and explanation; Bangla at text size 2.0 whole on both screens, buttons stacked. Phone restored.
 - **F094 Redesign 2.0 exam and answer sheet: passing 2026-12-26.** Built: the header (Leave, time pill, gradient
   Submit, the answered bar with "n / m"), subject chip + number + flag pill, option cards that lift when chosen, "Clear
   my answer" (new `ExamController.clear`), Previous / answer sheet / Next along the bottom; the sheet's time, three
@@ -929,6 +937,7 @@ Earlier (phase D, done):
 
 
 ## BN to review (Bangla drafted by an agent)
+- Result (F095): "নতুন ব্যক্তিগত সেরা", "সময় লেগেছে" (the time tile), "{right}টি সঠিক, {wrong}টি ভুল, {blank}টির উত্তর দেওয়া হয়নি".
 - Exam and answer sheet (F094): "আমার উত্তর মুছুন", "প্রশ্নে ফিরে যান", "এই প্রশ্ন", "{what}: {count}",
   "{count}টি প্রশ্নের উত্তর এখনও দেওয়া হয়নি। উত্তর না দিলে কোনো নম্বর কাটা যায় না।", "পরীক্ষা জমা দিন".
 - Past papers and details (F093): "প্রশ্নপত্র খুঁজুন", "খোঁজা মুছুন", "সব", "{decade}-এর দশক", "বুকমার্ক", "নতুন আগে" /

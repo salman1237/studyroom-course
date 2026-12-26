@@ -159,7 +159,6 @@
   "resultLoading": "আপনার ফলাফল লোড হচ্ছে",
   "resultLoadFailed": "আপনার ফলাফল খোলা যায়নি। আবার চেষ্টা করুন।",
   "resultNotFound": "এই ফলাফলটি এই ফোনে নেই।",
-  "resultMark": "নম্বর",
   "resultMarkValue": "নম্বর {mark}",
   "resultPercentValue": "{percent}%",
   "resultCounted": "{count, plural, other{{count}টি প্রশ্ন গণনা করা হয়েছে}}",
@@ -596,5 +595,8 @@
   "omrCount": "{what}: {count}",
   "omrBlankNote": "{count, plural, other{{count}টি প্রশ্নের উত্তর এখনও দেওয়া হয়নি। উত্তর না দিলে কোনো নম্বর কাটা যায় না।}}",
   "omrSubmit": "পরীক্ষা জমা দিন",
-  "examAnsweredShort": "{answered} / {total}"
+  "examAnsweredShort": "{answered} / {total}",
+  "resultPersonalBest": "নতুন ব্যক্তিগত সেরা",
+  "resultTimeTile": "সময় লেগেছে",
+  "resultSubjectCounts": "{right}টি সঠিক, {wrong}টি ভুল, {blank}টির উত্তর দেওয়া হয়নি"
 }

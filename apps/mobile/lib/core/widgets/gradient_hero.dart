@@ -6,10 +6,18 @@ import '../../app/theme/tokens.dart';
 /// Campus365 web. Text and icons inside are white; every gradient stop keeps white text at 4.5:1 or more (NFR-A3),
 /// also under a circle: each lightens the gradient by at most [circleAlphas] white (3% still gives 4.5:1 on `AppPalette.fuchsiaDeep`).
 class GradientHero extends StatelessWidget {
-  const GradientHero({required this.child, this.padding = const EdgeInsets.all(AppSpacing.xl - 4), super.key});
+  const GradientHero({
+    required this.child,
+    this.padding = const EdgeInsets.all(AppSpacing.xl - 4),
+    this.borderRadius = const BorderRadius.all(Radius.circular(AppRadius.lg)),
+    super.key,
+  });
 
   final Widget child;
   final EdgeInsetsGeometry padding;
+
+  /// Rounded all round as a card; the result's full-width hero rounds only its foot.
+  final BorderRadius borderRadius;
 
   /// The two decorative circles' white, kept faint so text over them still meets 4.5:1.
   static const circleAlphas = (0.03, 0.02);
@@ -23,13 +31,9 @@ class GradientHero extends StatelessWidget {
       iconTheme: theme.iconTheme.copyWith(color: Colors.white),
     );
     return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: brand.heroGradient,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        boxShadow: brand.glow,
-      ),
+      decoration: BoxDecoration(gradient: brand.heroGradient, borderRadius: borderRadius, boxShadow: brand.glow),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppRadius.lg),
+        borderRadius: borderRadius,
         child: Stack(
           children: [
             Positioned(top: -40, right: -30, child: _Circle(size: 150, alpha: circleAlphas.$1)),

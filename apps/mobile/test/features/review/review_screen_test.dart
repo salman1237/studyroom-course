@@ -476,7 +476,7 @@ void main() {
       expect(circle.width, 68);
       expect(tester.getSize(letter).height, greaterThan(circle.height / 3)); // not a speck in a big ring
       final tick = find.descendant(of: card('Question 2'), matching: find.byIcon(Icons.check));
-      expect(tester.getSize(tick).height, 36);
+      expect(tester.getSize(tick).height, 32); // the tag's 16 dp icon (F095), doubled
     });
 
     testWidgets('dark mode at text scale 2.0: nothing overflows', (tester) async {

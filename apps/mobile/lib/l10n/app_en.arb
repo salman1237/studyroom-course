@@ -783,10 +783,6 @@
   "@resultNotFound": {
     "description": "Result screen: no submitted exam with this id on the phone"
   },
-  "resultMark": "Mark",
-  "@resultMark": {
-    "description": "Result screen: label above the mark"
-  },
   "resultMarkValue": "Mark {mark}",
   "@resultMarkValue": {
     "description": "Result screen: screen-reader label of the mark",
@@ -2870,5 +2866,11 @@
   "omrSubmit": "Submit exam",
   "@omrSubmit": {"description": "Answer sheet: the bottom button; asks first, as Submit on the exam does."},
   "examAnsweredShort": "{answered} / {total}",
-  "@examAnsweredShort": {"description": "Exam header, beside the answered bar: answered out of all; TalkBack reads examAnswered instead.", "placeholders": {"answered": {"type": "int", "format": "decimalPattern"}, "total": {"type": "int", "format": "decimalPattern"}}}
+  "@examAnsweredShort": {"description": "Exam header, beside the answered bar: answered out of all; TalkBack reads examAnswered instead.", "placeholders": {"answered": {"type": "int", "format": "decimalPattern"}, "total": {"type": "int", "format": "decimalPattern"}}},
+  "resultPersonalBest": "New personal best",
+  "@resultPersonalBest": {"description": "Result screen: pill when this mark beats every earlier attempt of the same paper"},
+  "resultTimeTile": "Time taken",
+  "@resultTimeTile": {"description": "Result screen: the time-taken tile's words, under the time"},
+  "resultSubjectCounts": "{right} right, {wrong} wrong, {blank} not answered",
+  "@resultSubjectCounts": {"description": "Result screen: a subject's counts under its bar", "placeholders": {"right": {"type": "String"}, "wrong": {"type": "String"}, "blank": {"type": "String"}}}
 }

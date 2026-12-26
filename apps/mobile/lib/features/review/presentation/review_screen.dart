@@ -28,7 +28,8 @@ import 'report_question.dart';
 
 /// Every question of a submitted attempt with the student's answer, the correct answer and the explanation (FR-5.2),
 /// filtered by all / wrong / not answered / flagged and by subject (FR-5.3). Outcomes are shown with colour, icon and
-/// words (Rule E5). `/review/:attemptId?filter=wrong&subject=physics`.
+/// words (Rule E5). `/review/:attemptId?filter=wrong&subject=physics`. Redesign 2.0 (D-078): the subject chip, number
+/// and outcome on one line, options marked in green and red with an icon and their words, the explanation on its tint.
 class ReviewScreen extends ConsumerWidget {
   const ReviewScreen({required this.attemptId, this.filter = ReviewFilter.all, this.subject, super.key});
 
@@ -233,7 +234,6 @@ class _Question extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final brand = BrandColors.of(context);
     final language = Localizations.localeOf(context).languageCode;
     final q = item.question;
@@ -247,20 +247,29 @@ class _Question extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // The subject and the number at the start, the outcome at the end; they wrap when they don't fit.
             Wrap(
-              spacing: AppSpacing.md,
+              alignment: WrapAlignment.spaceBetween,
+              spacing: AppSpacing.sm,
               runSpacing: AppSpacing.xs,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Semantics(
-                  header: true,
-                  child: Text(
-                    l10n.reviewQuestion(localDigits('${q.num}', language)),
-                    style: theme.textTheme.titleMedium?.copyWith(color: scheme.primary, fontWeight: FontWeight.w800),
-                  ),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.xs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    _SubjectChip(subjectName(names, q.subject, language)),
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        l10n.reviewQuestion(localDigits('${q.num}', language)),
+                        style: theme.textTheme.titleSmall?.copyWith(color: brand.muted, fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ],
                 ),
                 _Outcome(item: item),
-                SubjectPill(subjectName(names, q.subject, language)),
               ],
             ),
             if (q.bonus && !q.held && bonusReason is String && bonusReason.trim().isNotEmpty) ...[
@@ -301,8 +310,40 @@ class _Question extends StatelessWidget {
                     ),
             ),
             const SizedBox(height: AppSpacing.xs),
-            ReportQuestionButton(noteCode: noteCode, release: release, questionId: q.id, number: '${q.num}'),
+            ReportQuestionButton(
+              noteCode: noteCode,
+              release: release,
+              questionId: q.id,
+              number: '${q.num}',
+              alignment: Alignment.center,
+            ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The question's subject on its indigo tint, as in the exam.
+class _SubjectChip extends StatelessWidget {
+  const _SubjectChip(this.name);
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: Color.alphaBlend(scheme.primary.withValues(alpha: 0.10), BrandColors.of(context).card),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: AppSpacing.xs),
+        child: Text(
+          name,
+          style: theme.textTheme.labelMedium?.copyWith(color: scheme.primary, fontWeight: FontWeight.w800),
         ),
       ),
     );
@@ -405,9 +446,9 @@ class _Option extends StatelessWidget {
         label: l10n.reviewOptionLabel(letter, [for (final t in tags) ', $t'].join()),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: filled ? Color.alphaBlend(edge.withValues(alpha: 0.08), brand.card) : brand.card,
+            color: filled ? Color.alphaBlend(edge.withValues(alpha: 0.10), brand.card) : brand.card,
             borderRadius: BorderRadius.circular(AppRadius.md),
-            border: Border.all(color: edge, width: correct || mine ? 2 : 1),
+            border: Border.all(color: edge, width: correct || mine ? 2 : 1.5),
           ),
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.md),
@@ -463,16 +504,29 @@ class _Tag extends StatelessWidget {
   final Color color;
   final String text;
 
+  /// The tag's tint over the card: its words keep 4.5:1 on it (theme_test).
+  static Color tintOf(BuildContext context, Color color) =>
+      Color.alphaBlend(color.withValues(alpha: 0.12), BrandColors.of(context).card);
+
   @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Icon(icon, color: color, size: MediaQuery.textScalerOf(context).scale(18)),
-      const SizedBox(width: AppSpacing.xs),
-      Flexible(
-        child: Text(text, style: Theme.of(context).textTheme.labelLarge?.copyWith(color: color)),
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(color: tintOf(context, color), borderRadius: BorderRadius.circular(AppRadius.pill)),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: AppSpacing.xs),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, color: color, size: MediaQuery.textScalerOf(context).scale(16)),
+          const SizedBox(width: AppSpacing.xs),
+          Flexible(
+            child: Text(
+              text,
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(color: color, fontWeight: FontWeight.w800),
+            ),
+          ),
+        ],
       ),
-    ],
+    ),
   );
 }
 

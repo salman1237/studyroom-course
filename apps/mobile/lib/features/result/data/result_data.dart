@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/db/app_database.dart';
 import '../../../core/db/exam_store.dart';
+import '../../../domain/exact.dart';
 import '../../exam/domain/exam_paper.dart';
 import '../domain/attempt_result.dart';
 import 'attempt_sync.dart';
@@ -42,6 +43,7 @@ class ResultView {
     required this.timeUp,
     required this.previous,
     required this.previousOtherRelease,
+    this.personalBest = false,
   });
 
   final StoredExam exam;
@@ -61,6 +63,10 @@ class ResultView {
 
   /// [previous] was on another release: the paper was corrected in between ("Updated paper").
   final bool previousOtherRelease;
+
+  /// This mark beats every earlier attempt of the same paper (any release), and every one of them has a mark: never on
+  /// the first attempt, nor on a tie (D-078). Only then the result shows "New personal best" and the confetti.
+  final bool personalBest;
 }
 
 /// One submitted attempt's result, read again when course-service's result arrives ([syncRevisionProvider]).
@@ -76,15 +82,26 @@ final resultProvider = FutureProvider.autoDispose.family<ResultView, String>((re
   // The last earlier attempt of this paper, by submit time then id, as course-service orders them.
   StoredExam? before;
   AttemptResult? previous;
+  Exact? best;
+  // An earlier attempt of this paper still without a mark (a ranked one waiting for course-service) could turn out
+  // higher: no "personal best" until it has one, so the pill never shows and then disappears.
+  var unmarkedBefore = false;
   for (final (other, otherResult) in await store.submittedMocks(exam.courseId, demo: exam.demo)) {
     if (other.attemptId == attemptId) break;
+    if (other.noteCode != exam.noteCode) continue;
     final read = _read(otherResult);
-    if (other.noteCode == exam.noteCode && read != null) (before, previous) = (other, read);
+    if (read == null) {
+      unmarkedBefore = true;
+      continue;
+    }
+    (before, previous) = (other, read);
+    if (best == null || read.markValue > best) best = read.markValue;
   }
+  final result = _read(stored);
   return ResultView(
     exam: exam,
     paper: _paper(exam.bundle),
-    result: _read(stored),
+    result: result,
     status: exam.demo
         ? ResultStatus.demo
         : stored?.source == 'server'
@@ -97,6 +114,7 @@ final resultProvider = FutureProvider.autoDispose.family<ResultView, String>((re
     timeUp: !exam.submittedAt!.isBefore(exam.endAt),
     previous: previous,
     previousOtherRelease: before != null && before.release != exam.release,
+    personalBest: result != null && best != null && !unmarkedBefore && result.markValue > best,
   );
 }, retry: (_, _) => null);
 

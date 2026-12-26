@@ -110,13 +110,16 @@ void main() {
       expect(find.byIcon(Icons.check_circle), findsOneWidget);
       expect(find.byIcon(Icons.cancel), findsOneWidget);
       expect(find.text('Bonus'), findsNothing); // only when a paper has bonus questions
-      expect(find.text('Time taken: 43:00'), findsOneWidget);
+      expect(find.bySemanticsLabel('Time taken: 43:00'), findsOneWidget); // the time tile (F095)
+      expect(find.text('43:00'), findsOneWidget);
       expect(find.text('Your first attempt at this paper.'), findsOneWidget);
       // The status is on the hero, with the mark.
       expect(find.text("Not sent yet. It will be sent when you're online."), findsOneWidget);
       await reveal(tester, find.text('Chemistry'));
       expect(find.text('Physics'), findsOneWidget);
-      expect(find.text('Mark 11.50 · 12 right, 2 wrong, 1 not answered'), findsOneWidget);
+      // A subject's row is heard as one line (F095): its name, mark and counts; the counts are written under its bar.
+      expect(find.bySemanticsLabel('Physics, Mark 11.50 · 12 right, 2 wrong, 1 not answered'), findsOneWidget);
+      expect(find.text('12 right, 2 wrong, 1 not answered'), findsOneWidget);
       expect(find.text("Time's up. Your answers were submitted."), findsNothing);
     });
 
@@ -126,11 +129,15 @@ void main() {
       expect(find.text('৯০টি প্রশ্ন গণনা করা হয়েছে'), findsOneWidget); // the count too, not "90টি"
       expect(find.text('৬১.৭৫'), findsOneWidget);
       expect(find.text('৬৮.৬%'), findsOneWidget);
-      expect(find.text('সময় লেগেছে: ৪৩:০০'), findsOneWidget);
+      expect(find.bySemanticsLabel('সময় লেগেছে: ৪৩:০০'), findsOneWidget);
       expect(find.bySemanticsLabel('সঠিক: ৬৬'), findsOneWidget);
       await reveal(tester, find.text('রসায়ন'));
       expect(find.text('পদার্থবিজ্ঞান'), findsOneWidget);
-      expect(find.text('নম্বর ১১.৫০ · ১২টি সঠিক, ২টি ভুল, ১টির উত্তর দেওয়া হয়নি'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('পদার্থবিজ্ঞান, নম্বর ১১.৫০ · ১২টি সঠিক, ২টি ভুল, ১টির উত্তর দেওয়া হয়নি'),
+        findsOneWidget,
+      );
+      expect(find.text('১২টি সঠিক, ২টি ভুল, ১টির উত্তর দেওয়া হয়নি'), findsOneWidget);
     });
 
     for (final (locale, mark) in const [(Locale('en'), '\u22120.75'), (Locale('bn'), '\u2212০.৭৫')]) {
@@ -500,11 +507,16 @@ void main() {
       });
     }
 
-    testWidgets('the counts are tiles, two to a row; one to a row at text scale 2.0', (tester) async {
+    testWidgets('the counts are tiles on one card, the rows kept even (F095); one to a row at text scale 2.0', (
+      tester,
+    ) async {
       await open(tester, () => one());
       Rect tile(String label) => tester.getRect(find.bySemanticsLabel(label));
+      // Five tiles fit four to a row on this 800 dp screen: two even rows of three and two, not four and one.
       expect(tile('Right: 66').top, tile('Wrong: 17').top);
-      expect(tile('Not answered: 7').top, greaterThan(tile('Right: 66').bottom));
+      expect(tile('Not answered: 7').top, tile('Right: 66').top);
+      expect(tile('Under review, not scored: 0').top, greaterThan(tile('Right: 66').bottom));
+      expect(tile('Time taken: 43:00').top, tile('Under review, not scored: 0').top);
       await tester.pumpWidget(const SizedBox());
       tester.view.physicalSize = const Size(360, 690);
       tester.view.devicePixelRatio = 1;

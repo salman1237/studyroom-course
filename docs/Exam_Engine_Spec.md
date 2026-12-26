@@ -92,6 +92,9 @@ For each question `q` with the student's choice `c` (`null` = blank):
 ## 5. Results and comparison
 - Result screen data = the grading output + time taken + the previous attempt of the same `note_code` (any release).
 - If the release changed since the previous attempt, show "Updated paper" next to the comparison.
+- "New personal best" (F095, D-078): the mark is greater than every earlier attempt of the same `note_code` (any
+  release), compared exactly, and every one of them has a mark (none still waiting). Not on a first attempt or a tie;
+  a later attempt doesn't change it.
 - The server result replaces the local one when it arrives; if `mark` differs, show the server value without alarm and
   log `grade_mismatch` (non-PII).
 

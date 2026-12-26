@@ -217,6 +217,44 @@ void main() {
         }
       });
 
+      test('$name: the result and review colours (F095)', () {
+        final pairs = {
+          'review tags: correct on its 12% tint': (
+            answers.correct,
+            Color.alphaBlend(answers.correct.withValues(alpha: .12), brand.card),
+          ),
+          'review tags: wrong on its 12% tint': (
+            answers.wrong,
+            Color.alphaBlend(answers.wrong.withValues(alpha: .12), brand.card),
+          ),
+          'review tags: primary (held or bonus) on its 12% tint': (
+            s.primary,
+            Color.alphaBlend(s.primary.withValues(alpha: .12), brand.card),
+          ),
+          'explanation: primary on the violet end': (
+            s.primary,
+            Color.alphaBlend(AppPalette.violet.withValues(alpha: .08), brand.card),
+          ),
+          'explanation: primary on the indigo end': (
+            s.primary,
+            Color.alphaBlend(s.primary.withValues(alpha: .08), brand.card),
+          ),
+          'result tiles: right on a card': (answers.correct, brand.card),
+          'result tiles: wrong on a card': (answers.wrong, brand.card),
+          'result tiles: not answered on a card': (answers.blank, brand.card),
+          'result tiles: held on a card': (answers.held, brand.card),
+          'result tiles: time on a card': (s.primary, brand.card),
+          'personal best pill': (AppPalette.bestInk, AppPalette.bestFill),
+        };
+        for (final MapEntry(key: what, value: (fg, bg)) in pairs.entries) {
+          expect(contrast(fg, bg), greaterThanOrEqualTo(4.5), reason: '$name $what');
+        }
+        // The result hero's words: white on every stop of the gradient.
+        for (final stop in (brand.heroGradient as LinearGradient).colors) {
+          expect(contrast(Colors.white, stop), greaterThanOrEqualTo(4.5), reason: '$name hero on $stop');
+        }
+      });
+
       test('$name: answer words on a 10% tint of themselves (review and drill tags), on a card or the ground', () {
         for (final fg in [answers.correct, answers.wrong, answers.held, answers.blank]) {
           for (final MapEntry(key: surface, value: bg) in surfaces.entries) {
