@@ -128,6 +128,60 @@ void main() {
     );
   });
 
+  test('answered by attempt (F097): each mock and drill with its answers and when it was handed in; together they '
+      'are the subjects\' answers', () async {
+    // a1: q1 right, q2 wrong, q3 right (q4 held, q5 bonus only: no answers) = 3; a2: q1 wrong (the rest blank) = 1
+    await mock(
+      'a1',
+      startedAt: now.subtract(const Duration(days: 2)),
+      answers: const {'q1': 'A', 'q2': 'C', 'q3': 'C', 'q4': 'D', 'q5': 'A'},
+    );
+    await mock('a2', startedAt: now.subtract(const Duration(days: 1)), answers: const {'q1': 'B'});
+    // handed in, no result stored yet: its answers still count (q3 right) = 1
+    await mock('u1', startedAt: now.subtract(const Duration(hours: 5)), percent: null, answers: const {'q3': 'C'});
+    // a drill: q2 right, q3 skipped (no answer)
+    final store = ExamStore(db);
+    final drillStart = now.subtract(const Duration(hours: 2));
+    await store.createDrill([
+      ExamSessionsCompanion.insert(
+        attemptId: 'd1',
+        courseId: 'DU-A-bn',
+        noteCode: 'TEST_2025-26',
+        release: 'v1-test',
+        mode: 'drill',
+        demo: false,
+        startedAt: drillStart,
+        endAt: drillStart.add(const Duration(hours: 3)),
+        seenMs: 0,
+        status: ExamStatus.drilling.name,
+        bundle: paperText(noteCode: 'TEST_2025-26'),
+      ),
+    ]);
+    await store.saveDrillAnswer(
+      attemptId: 'd1',
+      questionId: 'q2',
+      choice: 'B',
+      at: drillStart.add(const Duration(minutes: 1)),
+    );
+    await store.saveDrillAnswer(
+      attemptId: 'd1',
+      questionId: 'q3',
+      choice: null,
+      at: drillStart.add(const Duration(minutes: 2)),
+    );
+    await store.closeDrill(['d1'], payload: null);
+    final read = await activity().read('DU-A-bn', [set('TEST_2025-26')]);
+    final byAt = {for (final b in read.answeredBy) b.at.toUtc(): b.count};
+    expect(read.answeredBy, hasLength(4));
+    expect(byAt[now.subtract(const Duration(hours: 5)).add(const Duration(minutes: 20))], 1);
+    expect(byAt[now.subtract(const Duration(days: 2)).add(const Duration(minutes: 20))], 3);
+    expect(byAt[now.subtract(const Duration(days: 1)).add(const Duration(minutes: 20))], 1);
+    expect(read.drillsSubmittedAt, hasLength(1));
+    expect(byAt[read.drillsSubmittedAt.single.toUtc()], 1);
+    expect(read.answeredBy.fold(0, (sum, b) => sum + b.count), read.answered); // 6: the chart agrees with the tile
+    expect(read.answered, 6);
+  });
+
   test('handed-in times (F092): every submitted mock, a result stored or not; drills too', () async {
     await mock('a1', startedAt: now.subtract(const Duration(days: 2)), percent: '40.0');
     await mock('a2', startedAt: now.subtract(const Duration(days: 1)), percent: null); // handed in, no result yet

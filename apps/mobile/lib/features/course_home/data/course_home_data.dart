@@ -91,6 +91,7 @@ final courseHomeProvider = FutureProvider.autoDispose<CourseHome>((ref) async {
     subjects: stored.subjects,
     drillsSubmittedAt: stored.drillsSubmittedAt,
     mocksSubmittedAt: stored.mocksSubmittedAt,
+    answeredBy: stored.answeredBy,
   );
   return CourseHome(
     course: catalog.value,

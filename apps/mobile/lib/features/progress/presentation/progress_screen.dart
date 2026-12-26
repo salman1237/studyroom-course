@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/routes.dart';
+import '../../../app/theme/motion.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/api/course_api.dart';
 import '../../../core/auth/session.dart';
@@ -11,23 +13,26 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_top_bar.dart';
 import '../../../core/widgets/fill_bar.dart';
-import '../../../core/widgets/gradient_hero.dart';
 import '../../../core/widgets/notice.dart';
 import '../../../core/widgets/pill_button.dart';
 import '../../../core/widgets/readiness_ring.dart';
 import '../../../core/widgets/rise.dart';
+import '../../../core/widgets/segmented_choice.dart';
 import '../../../core/widgets/status_chip.dart';
 import '../../../domain/exact.dart';
+import '../../course_home/data/course_home_data.dart';
 import '../../course_home/domain/home.dart';
 import '../../exam/data/exam_screens_data.dart';
 import '../../papers/presentation/paper_text.dart';
+import '../../reminders/data/streak_data.dart';
 import '../../result/presentation/result_screen.dart' show markText;
 import '../data/progress_data.dart';
 import '../domain/progress.dart';
 
-/// Progress (FR-7.1–FR-7.4): readiness (an estimate) with its inputs, the weakest subject with a Practise button
-/// (only after 10 answers in it), accuracy by subject, and each paper's mocks with the best and last mark. Every
-/// number comes from the attempts stored on this phone; a new student sees the first step instead.
+/// Progress (FR-7.1–FR-7.4; Redesign 2.0, F097): the course and the streak, readiness (an estimate) on a card with
+/// its inputs, the questions answered a day or a week, the weakest subject with a Practise button (only after 10
+/// answers in it), accuracy by subject, and each paper's mocks with the best and last mark. Every number comes from
+/// the attempts stored on this phone; a new student sees the first step instead.
 class ProgressScreen extends ConsumerWidget {
   const ProgressScreen({super.key});
 
@@ -107,12 +112,22 @@ class _Progress extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.xl),
       children: [
         if (view.offline) ...[Notice(message: l10n.homeOffline), const SizedBox(height: AppSpacing.md)],
-        Semantics(
-          header: true,
-          child: Text(
-            view.course.course.title.of(language),
-            style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
-          ),
+        Wrap(
+          key: const Key('progress-header'),
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: AppSpacing.md,
+          runSpacing: AppSpacing.sm,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(
+                view.course.course.title.of(language),
+                style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+              ),
+            ),
+            const _StreakPill(),
+          ],
         ),
         const SizedBox(height: AppSpacing.lg),
         if (progress.isEmpty) ...[
@@ -121,9 +136,11 @@ class _Progress extends StatelessWidget {
         ] else ...[
           Rise(child: _Readiness(progress)),
           const SizedBox(height: AppSpacing.lg),
-          Rise(delay: Rise.stagger, child: _Weakest(progress.weakest)),
+          Rise(delay: Rise.stagger, child: _AnsweredChart(progress.activity.answeredBy)),
           const SizedBox(height: AppSpacing.lg),
-          Rise(delay: Rise.stagger * 2, child: _Subjects(progress.activity.subjects)),
+          Rise(delay: Rise.stagger * 2, child: _Weakest(progress.weakest)),
+          const SizedBox(height: AppSpacing.lg),
+          Rise(delay: Rise.stagger * 3, child: _Subjects(progress.activity.subjects)),
           const SizedBox(height: AppSpacing.xl),
           _Mocks(progress),
           const _LeaderboardLink(),
@@ -243,8 +260,25 @@ class _FirstStep extends StatelessWidget {
   }
 }
 
+/// The study streak (F059) as a pill beside the course, once there is one; nothing while it is 0 or can't be read.
+class _StreakPill extends ConsumerWidget {
+  const _StreakPill();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final days = ref.watch(streakProvider).value?.days ?? 0;
+    if (days <= 0) return const SizedBox.shrink();
+    return StatusChip(
+      key: const Key('progress-streak'),
+      label: context.l10n.streakDays(days),
+      icon: Icons.local_fire_department_rounded,
+      tone: ChipTone.warning,
+    );
+  }
+}
+
 /// The estimate out of 100 on the ring ("—" before the first mock), always called an estimate, with what it is
-/// made of, on the brand gradient.
+/// made of, on a card (F097).
 class _Readiness extends StatelessWidget {
   const _Readiness(this.progress);
 
@@ -252,73 +286,69 @@ class _Readiness extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final brand = BrandColors.of(context);
+    final language = Localizations.localeOf(context).languageCode;
     final value = progress.readiness;
-    // Built inside the hero, so the words take its white text theme.
-    return GradientHero(
-      key: const Key('readiness-hero'),
-      child: Builder(
-        builder: (context) {
-          final l10n = context.l10n;
-          final theme = Theme.of(context);
-          final language = Localizations.localeOf(context).languageCode;
-          final average = progress.recentAverage;
-          final activity = progress.activity;
-          final words = ExcludeSemantics(
-            // The ring's own label says it in full.
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    final average = progress.recentAverage;
+    final activity = progress.activity;
+    final words = ExcludeSemantics(
+      // The ring's own label says it in full.
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.homeReadinessLabel, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+          Text(
+            value == null ? l10n.homeReadinessEmpty : l10n.homeReadinessOutOf,
+            style: theme.textTheme.bodyMedium?.copyWith(color: brand.muted),
+          ),
+        ],
+      ),
+    );
+    final ring = ReadinessRing(value, onCard: true);
+    return AppCard(
+      key: const Key('readiness-card'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (_large(context)) ...[
+            words,
+            const SizedBox(height: AppSpacing.lg),
+            Align(alignment: AlignmentDirectional.centerStart, child: ring),
+          ] else
+            Row(
               children: [
-                Text(
-                  l10n.homeReadinessLabel,
-                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-                ),
-                Text(value == null ? l10n.homeReadinessEmpty : l10n.homeReadinessOutOf),
+                ring,
+                const SizedBox(width: AppSpacing.lg),
+                Expanded(child: words),
               ],
             ),
-          );
-          final shown = ReadinessRing(value);
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (_large(context)) ...[
-                words,
-                const SizedBox(height: AppSpacing.lg),
-                Align(alignment: AlignmentDirectional.centerStart, child: shown),
-              ] else
-                Row(
-                  children: [
-                    Expanded(child: words),
-                    const SizedBox(width: AppSpacing.lg),
-                    shown,
-                  ],
-                ),
-              const SizedBox(height: AppSpacing.lg),
-              if (average != null)
-                _HeroLine(
-                  Icons.insights_rounded,
-                  l10n.progressRecentAverage(
-                    localDigits('${progress.averagedMocks}', language),
-                    _percent(average, language),
-                  ),
-                ),
-              _HeroLine(Icons.menu_book_rounded, l10n.progressCoverage(_percent(activity.coveragePercent, language))),
-              _HeroLine(
-                Icons.schedule_rounded,
-                l10n.progressMinutes(localDigits('${activity.minutesLast7Days}', language)),
+          const SizedBox(height: AppSpacing.lg),
+          if (average != null)
+            _InputLine(
+              Icons.insights_rounded,
+              l10n.progressRecentAverage(
+                localDigits('${progress.averagedMocks}', language),
+                _percent(average, language),
               ),
-              const SizedBox(height: AppSpacing.sm),
-              Text(l10n.progressReadinessNote, style: theme.textTheme.bodySmall),
-            ],
-          );
-        },
+            ),
+          _InputLine(Icons.menu_book_rounded, l10n.progressCoverage(_percent(activity.coveragePercent, language))),
+          _InputLine(
+            Icons.schedule_rounded,
+            l10n.progressMinutes(localDigits('${activity.minutesLast7Days}', language)),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(l10n.progressReadinessNote, style: theme.textTheme.bodySmall?.copyWith(color: brand.muted)),
+        ],
       ),
     );
   }
 }
 
-/// One of the readiness inputs on the hero: an icon (decoration) and the words.
-class _HeroLine extends StatelessWidget {
-  const _HeroLine(this.icon, this.text);
+/// One of the readiness inputs: an icon (decoration) in the brand colour and the words.
+class _InputLine extends StatelessWidget {
+  const _InputLine(this.icon, this.text);
 
   final IconData icon;
   final String text;
@@ -329,12 +359,419 @@ class _HeroLine extends StatelessWidget {
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: MediaQuery.textScalerOf(context).scale(18)),
+        Icon(icon, size: MediaQuery.textScalerOf(context).scale(18), color: Theme.of(context).colorScheme.primary),
         const SizedBox(width: AppSpacing.sm),
-        Expanded(child: Text(text)),
+        Expanded(child: Text(text, style: Theme.of(context).textTheme.bodyMedium)),
       ],
     ),
   );
+}
+
+/// F097: the questions answered in the last 7 days or 7 weeks, one bar each, from the attempts handed in on this
+/// phone ([answeredChart]); the total beside the period. The chosen bar's count shows above it (the newest at first).
+/// Side by side the seven bars are too narrow for 48 dp targets each, so the chart is one target: a tap chooses the
+/// bar under the finger, and TalkBack reads the chosen bar with its days and count and moves with a swipe up or down.
+/// When a label wouldn't fit under its bar at its own size (Bangla day and month names, a large text scale), the bars
+/// lie in rows instead, each a button, the count at the end. A bar changes height over [AppDurations.medium] (at once
+/// under Reduce Motion); a day with answers is never drawn as empty.
+class _AnsweredChart extends ConsumerStatefulWidget {
+  const _AnsweredChart(this.answered);
+
+  final List<AnsweredBatch> answered;
+
+  @override
+  ConsumerState<_AnsweredChart> createState() => _AnsweredChartState();
+}
+
+class _AnsweredChartState extends ConsumerState<_AnsweredChart> {
+  var _period = ChartPeriod.days;
+  var _chosen = chartBars - 1;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final brand = BrandColors.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final number = NumberFormat.decimalPattern(locale);
+    final bars = answeredChart(widget.answered, ref.watch(homeClockProvider)(), _period);
+    final total = bars.fold(0, (sum, b) => sum + b.count);
+    final most = bars.fold(0, (m, b) => b.count > m ? b.count : m);
+    final days = _period == ChartPeriod.days;
+    String spoken(AnsweredBar b) => days
+        ? l10n.progressBarDay(DateFormat.MMMMEEEEd(locale).format(b.first), b.count)
+        : l10n.progressBarWeek(
+            DateFormat.MMMd(locale).format(b.first),
+            DateFormat.MMMd(locale).format(b.last),
+            b.count,
+          );
+    // Under a bar: the day's short name, else its narrow one when the seven stay told apart; a week's first day and
+    // month on two lines. In a row: the short name, or the day and month on one line.
+    List<String> labels(String Function(DateTime d) format) => [for (final b in bars) format(b.first)];
+    final short = days
+        ? labels(DateFormat.E(locale).format)
+        : labels((d) => '${DateFormat.d(locale).format(d)}\n${DateFormat.MMM(locale).format(d)}');
+    final narrow = days ? labels(DateFormat('EEEEE', locale).format) : const <String>[];
+    final under = [short, if (narrow.toSet().length == chartBars) narrow];
+    final inRow = days ? short : labels((d) => '${DateFormat.d(locale).format(d)} ${DateFormat.MMM(locale).format(d)}');
+    final entries = [
+      for (var i = 0; i < bars.length; i++)
+        _BarEntry(
+          index: i,
+          inRow: inRow[i],
+          spoken: spoken(bars[i]),
+          count: number.format(bars[i].count),
+          share: most == 0 ? 0 : bars[i].count / most,
+          answered: bars[i].count > 0,
+          chosen: i == _chosen,
+          onTap: () => setState(() => _chosen = i),
+        ),
+    ];
+    return AppCard(
+      key: const Key('answered-card'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(
+              l10n.progressAnsweredTitle,
+              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Semantics(
+            label: l10n.progressChartPeriod,
+            container: true,
+            child: SegmentedChoice<ChartPeriod>(
+              key: const Key('answered-period'),
+              options: [
+                SegmentOption(value: ChartPeriod.days, label: l10n.progressPeriodDays),
+                SegmentOption(value: ChartPeriod.weeks, label: l10n.progressPeriodWeeks),
+              ],
+              selected: _period,
+              onChanged: (p) => setState(() {
+                _period = p;
+                _chosen = chartBars - 1;
+              }),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          MergeSemantics(
+            child: Wrap(
+              key: const Key('answered-total'),
+              spacing: AppSpacing.sm,
+              crossAxisAlignment: WrapCrossAlignment.end,
+              children: [
+                Text(
+                  number.format(total),
+                  style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                  child: Text(
+                    days ? l10n.progressAnsweredInDays : l10n.progressAnsweredInWeeks,
+                    style: theme.textTheme.bodyMedium?.copyWith(color: brand.muted),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final fitting = _large(context)
+                  ? null
+                  : under.where((set) => _BarColumns.fit(context, set, constraints.maxWidth)).firstOrNull;
+              return fitting == null
+                  ? _BarRows(entries)
+                  : _BarColumns(
+                      entries,
+                      labels: fitting,
+                      chartLabel: l10n.progressAnsweredTitle,
+                      onChoose: (i) => setState(() => _chosen = i),
+                    );
+            },
+          ),
+          if (total == 0) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(l10n.progressAnsweredNone, key: const Key('answered-none'), style: theme.textTheme.bodyMedium),
+          ],
+          const SizedBox(height: AppSpacing.sm),
+          Text(l10n.progressAnsweredNote, style: theme.textTheme.bodySmall?.copyWith(color: brand.muted)),
+        ],
+      ),
+    );
+  }
+}
+
+/// One bar as drawn and read out: [share] of the tallest (0..1), [inRow] beside it in rows, [spoken] for TalkBack.
+class _BarEntry {
+  const _BarEntry({
+    required this.index,
+    required this.inRow,
+    required this.spoken,
+    required this.count,
+    required this.share,
+    required this.answered,
+    required this.chosen,
+    required this.onTap,
+  });
+
+  final int index;
+  final String inRow;
+  final String spoken;
+  final String count;
+  final double share;
+
+  /// At least one answer: drawn at least [_BarColumns.minBar] / [_BarRows.minShare], never as empty.
+  final bool answered;
+  final bool chosen;
+  final VoidCallback onTap;
+}
+
+/// A bar's fill: violet to indigo when chosen (their soft tints in dark mode), else the brand colour at
+/// [otherBarAlpha]. Every bar keeps 3:1 on the card (a graphic that carries the count, NFR-A3).
+BoxDecoration _barFill(BuildContext context, {required bool chosen, required bool vertical}) {
+  final dark = Theme.of(context).brightness == Brightness.dark;
+  return BoxDecoration(
+    gradient: chosen
+        ? LinearGradient(
+            begin: vertical ? Alignment.topCenter : AlignmentDirectional.centerEnd,
+            end: vertical ? Alignment.bottomCenter : AlignmentDirectional.centerStart,
+            colors: chosenBarColors(dark: dark),
+          )
+        : null,
+    color: chosen ? null : Theme.of(context).colorScheme.primary.withValues(alpha: otherBarAlpha),
+    borderRadius: vertical
+        ? const BorderRadius.vertical(top: Radius.circular(AppRadius.sm / 1.5), bottom: Radius.circular(4))
+        : BorderRadius.circular(AppRadius.pill),
+  );
+}
+
+/// The chosen bar's gradient, top (or end) first.
+List<Color> chosenBarColors({required bool dark}) =>
+    dark ? const [AppPalette.violetSoft, AppPalette.indigoSoft] : const [AppPalette.violet, AppPalette.indigo];
+
+/// The other bars: the brand colour at this opacity over the card.
+const otherBarAlpha = 0.7;
+
+/// The bars side by side, the newest on the right, each [chartHeight] tall at most, as one tap target (see
+/// [_AnsweredChart]).
+class _BarColumns extends StatelessWidget {
+  const _BarColumns(this.entries, {required this.labels, required this.chartLabel, required this.onChoose});
+
+  final List<_BarEntry> entries;
+  final List<String> labels;
+  final String chartLabel;
+  final ValueChanged<int> onChoose;
+
+  static const double chartHeight = 120;
+
+  /// The least height of a bar with answers.
+  static const double minBar = 4;
+
+  static const double _side = AppSpacing.xs;
+
+  static TextStyle _labelStyle(BuildContext context) =>
+      Theme.of(context).textTheme.labelSmall!.copyWith(fontWeight: FontWeight.w700);
+
+  /// Every line of [labels] fits under its bar in [width] at its own size.
+  static bool fit(BuildContext context, List<String> labels, double width) {
+    final room = width / chartBars - 2 * _side;
+    final style = _labelStyle(context);
+    for (final line in labels.expand((l) => l.split('\n'))) {
+      final painter = TextPainter(
+        text: TextSpan(text: line, style: style, locale: Localizations.localeOf(context)),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+      )..layout();
+      final wide = painter.width;
+      painter.dispose();
+      if (wide > room) return false;
+    }
+    return true;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final brand = BrandColors.of(context);
+    final grow = AppMotion.of(context, AppDurations.medium);
+    final chosen = entries.indexWhere((e) => e.chosen);
+    void choose(int i) {
+      if (i >= 0 && i < entries.length && i != chosen) onChoose(i);
+    }
+
+    return Semantics(
+      key: const Key('answered-chart'),
+      container: true,
+      label: chartLabel,
+      value: entries[chosen].spoken,
+      increasedValue: chosen + 1 < entries.length ? entries[chosen + 1].spoken : null,
+      decreasedValue: chosen > 0 ? entries[chosen - 1].spoken : null,
+      onIncrease: chosen + 1 < entries.length ? () => choose(chosen + 1) : null,
+      onDecrease: chosen > 0 ? () => choose(chosen - 1) : null,
+      excludeSemantics: true,
+      child: LayoutBuilder(
+        builder: (context, constraints) => GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapUp: (details) => choose((details.localPosition.dx / constraints.maxWidth * entries.length).floor()),
+          child: Row(
+            key: const Key('answered-columns'),
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              for (final e in entries)
+                Expanded(
+                  key: Key('answered-bar-${e.index}'),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: _side),
+                    child: Column(
+                      children: [
+                        Visibility.maintain(
+                          visible: e.chosen,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 2),
+                            decoration: BoxDecoration(color: brand.ink, borderRadius: BorderRadius.circular(6)),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                e.count,
+                                key: e.chosen ? const Key('answered-bubble') : null,
+                                maxLines: 1,
+                                style: _labelStyle(context).copyWith(color: brand.ground),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        SizedBox(
+                          height: chartHeight,
+                          child: Align(
+                            alignment: Alignment.bottomCenter,
+                            child: TweenAnimationBuilder<double>(
+                              tween: Tween(
+                                begin: 0,
+                                end: e.answered ? (e.share < minBar / chartHeight ? minBar / chartHeight : e.share) : 0,
+                              ),
+                              duration: grow,
+                              curve: AppCurves.enter,
+                              builder: (context, share, _) => FractionallySizedBox(
+                                key: Key('answered-fill-${e.index}'),
+                                heightFactor: share,
+                                widthFactor: 1,
+                                child: DecoratedBox(decoration: _barFill(context, chosen: e.chosen, vertical: true)),
+                              ),
+                            ),
+                          ),
+                        ),
+                        Divider(height: 1, thickness: 1, color: brand.border),
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          labels[e.index],
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          softWrap: false, // a line breaks only where the label has one (a week's day, then month)
+                          style: _labelStyle(context)
+                              .copyWith(color: e.chosen ? theme.colorScheme.primary : brand.muted),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The bars one under the other, each a button at least 48 dp tall: the days, then the count, over a bar of its
+/// share.
+class _BarRows extends StatelessWidget {
+  const _BarRows(this.entries);
+
+  final List<_BarEntry> entries;
+
+  /// The least share drawn for a bar with answers.
+  static const double minShare = 0.02;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final brand = BrandColors.of(context);
+    final grow = AppMotion.of(context, AppDurations.medium);
+    return Column(
+      key: const Key('answered-rows'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final e in entries)
+          Semantics(
+            button: true,
+            selected: e.chosen,
+            label: e.spoken,
+            onTap: e.onTap,
+            excludeSemantics: true,
+            child: InkWell(
+              key: Key('answered-bar-${e.index}'),
+              onTap: e.onTap,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: AppSizes.minTapTarget),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        spacing: AppSpacing.sm,
+                        children: [
+                          Text(
+                            e.inRow,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: e.chosen ? theme.colorScheme.primary : null,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          Text(e.count, style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w800)),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(AppRadius.pill),
+                        child: SizedBox(
+                          height: 10,
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              ColoredBox(color: brand.border),
+                              TweenAnimationBuilder<double>(
+                                tween: Tween(begin: 0, end: e.answered ? (e.share < minShare ? minShare : e.share) : 0),
+                                duration: grow,
+                                curve: AppCurves.enter,
+                                builder: (context, share, _) => FractionallySizedBox(
+                                  key: Key('answered-fill-${e.index}'),
+                                  alignment: AlignmentDirectional.centerStart,
+                                  widthFactor: share,
+                                  child: DecoratedBox(decoration: _barFill(context, chosen: e.chosen, vertical: false)),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
 }
 
 /// FR-7.3: the weakest subject, named only after [weakestMinAnswers] answers in it, with a way to practise it.
@@ -427,20 +864,30 @@ class _Subjects extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
-                      subjectName(names, s.subject, language),
-                      style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-                    ),
-                    Text(
-                      l10n.progressSubjectLine(
-                        _percent(s.percent!, language),
-                        localDigits('${s.right}', language),
-                        localDigits('${s.answered}', language),
-                      ),
-                      style: theme.textTheme.bodyMedium?.copyWith(color: brand.muted),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            subjectName(names, s.subject, language),
+                            style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Text(
+                          l10n.practicePercent(_percent(s.percent!, language)),
+                          key: Key('progress-percent-${s.subject}'),
+                          style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     FillBar(key: Key('progress-bar-${s.subject}'), value: s.right / s.answered),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      l10n.progressSubjectCounts(s.right, s.answered),
+                      style: theme.textTheme.bodyMedium?.copyWith(color: brand.muted),
+                    ),
                   ],
                 ),
               ),

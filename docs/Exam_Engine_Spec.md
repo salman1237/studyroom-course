@@ -111,6 +111,14 @@ Per target (course), from the student's own attempts:
 - Show "—" (not 0) until the first mock is submitted. Always labelled "estimate".
 - Weights live in `content/grading/rules.json` (`readiness`), with golden cases.
 
+## 6a. Questions answered a day or a week (Progress's chart, F097, D-080)
+Not a readiness input. Each submitted mock or drill in the course adds its answers (right or wrong; blank, held and
+bonus-only never, as the subject tally counts them) to the **local date it was handed in** (a mock that runs past
+midnight counts on the day it ended; a time after today counts today).
+- Seven bars: the last 7 days (the local dates of today and the 6 days before, not the 7 × 24 hours of the minutes in
+  §6), or the last 7 weeks of 7 days each, the newest ending today (no week start is assumed).
+- The bars over all time add up to Course home's "Questions answered". Nothing is estimated: an empty day is 0.
+
 ## 7. Practice / drill selection
 - Pool: non-held, non-bonus questions with an answer key from the target's downloaded sets matching the subject
   (bonus-only questions can never be answered right, Q-14).

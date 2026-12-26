@@ -220,6 +220,35 @@ void main() {
       });
     }
 
+    testWidgets('labels that would shrink below their size at 1.0 side by side stand one under the other (F097)', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      const labels = ['Weekly', 'Monthly', 'All time'];
+      await pump(tester, const _ChoiceHost(labels: labels), textScale: 2, size: const Size(360, 690));
+      expect(find.byKey(const Key('segments-stacked')), findsOneWidget);
+      double? left;
+      for (final label in labels) {
+        final paragraph = tester.renderObject<RenderParagraph>(find.text(label));
+        final shown = tester.getRect(find.text(label));
+        expect(shown.height / paragraph.size.height, greaterThanOrEqualTo(0.5), reason: '$label shrunk below 1.0');
+        final segment = find.ancestor(of: find.text(label), matching: find.byType(InkWell)).first;
+        expectOneLineWhole(tester, label, segment);
+        expect(tester.getSize(segment).height, greaterThanOrEqualTo(AppSizes.minTapTarget));
+        left ??= tester.getTopLeft(segment).dx;
+        expect(tester.getTopLeft(segment).dx, left); // one under the other
+      }
+      expect(tester.getSemantics(find.bySemanticsLabel('Weekly')), isSemantics(isChecked: true));
+      await tester.tap(find.text('All time'));
+      await tester.pumpAndSettle();
+      expect(tester.getSemantics(find.bySemanticsLabel('All time')), isSemantics(isChecked: true));
+      // with the room they need (the test font's glyphs are 1 em wide), the same labels stand side by side
+      await pump(tester, const _ChoiceHost(labels: labels), size: const Size(600, 690));
+      expect(find.byKey(const Key('segments-stacked')), findsNothing);
+      expect(tester.getTopLeft(find.text('Weekly')).dy, tester.getTopLeft(find.text('Monthly')).dy);
+      handle.dispose();
+    });
+
     testWidgets('dark theme: the dark track, the chosen segment on the card colour', (tester) async {
       await pump(tester, const _ChoiceHost(labels: ['Week', 'Month']), theme: darkTheme);
       final track = tester.widget<Container>(

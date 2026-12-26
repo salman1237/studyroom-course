@@ -15,9 +15,11 @@ class SegmentOption<T> {
 /// Two to four choices on a grey track, the chosen one on a white raised segment (Redesign 2.0, F090): the app
 /// language, the question language, a chart's period, a university's tabs. It works as a radio group: TalkBack
 /// hears each option as checked or not, in a group where only one can be. Every segment is at least 48 dp tall,
-/// and a label too long for its segment shrinks just enough to fit on one line, never split or clipped. The segment's colour change takes no time under
-/// Reduce Motion. As with [StatTile], a caller with four long options gives them more room at a large text scale,
-/// so shrinking never makes a label smaller than at 1.0.
+/// and a label too long for its segment shrinks just enough to fit on one line, never split or clipped. When side by
+/// side a label would have to shrink below its size at text scale 1.0 (long labels at a large text scale, F097), the
+/// segments stand one under the other instead, each the full width. The segment's colour change takes no time under
+/// Reduce Motion. It measures its width with a [LayoutBuilder], so it can't sit inside a parent that asks for
+/// intrinsic sizes (an [IntrinsicWidth], an [AlertDialog]'s content): give it a fixed or full width there.
 class SegmentedChoice<T> extends StatelessWidget {
   const SegmentedChoice({required this.options, required this.selected, required this.onChanged, super.key})
     : assert(options.length >= 2 && options.length <= 4, 'two to four options');
@@ -33,28 +35,59 @@ class SegmentedChoice<T> extends StatelessWidget {
     final dark = theme.brightness == Brightness.dark;
     final track = dark ? brand.border : AppPalette.trackLight;
     final duration = AppMotion.of(context, AppDurations.short);
+    final scaler = MediaQuery.textScalerOf(context);
+    final style = _Segment.labelStyle(theme);
+    final direction = Directionality.of(context);
+    final locale = Localizations.maybeLocaleOf(context);
+    List<_Segment> segments() => [
+      for (final option in options)
+        _Segment(
+          label: option.label,
+          selected: option.value == selected,
+          duration: duration,
+          onTap: () {
+            if (option.value != selected) onChanged(option.value);
+          },
+        ),
+    ];
     return Container(
       padding: const EdgeInsets.all(AppSpacing.xs),
       decoration: BoxDecoration(color: track, borderRadius: BorderRadius.circular(AppRadius.md)),
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final option in options)
-              Expanded(
-                child: _Segment(
-                  label: option.label,
-                  selected: option.value == selected,
-                  duration: duration,
-                  onTap: () {
-                    if (option.value != selected) onChanged(option.value);
-                  },
-                ),
-              ),
-          ],
-        ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final room = constraints.maxWidth / options.length - 2 * _Segment.sidePadding;
+          // side by side, FittedBox draws a label at room / width of its scaled size: at least its size at 1.0
+          final fits = options.every(
+            (o) => _width(o.label, style, scaler, direction, locale) <= room * scaler.scale(1) + 0.5,
+          );
+          if (!fits) {
+            return Column(
+              key: const Key('segments-stacked'),
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: segments(),
+            );
+          }
+          return IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [for (final segment in segments()) Expanded(child: segment)],
+            ),
+          );
+        },
       ),
     );
+  }
+
+  static double _width(String label, TextStyle style, TextScaler scaler, TextDirection direction, Locale? locale) {
+    final painter = TextPainter(
+      text: TextSpan(text: label, style: style, locale: locale),
+      textDirection: direction,
+      textScaler: scaler,
+      maxLines: 1,
+    )..layout();
+    final width = painter.width;
+    painter.dispose();
+    return width;
   }
 }
 
@@ -65,6 +98,10 @@ class _Segment extends StatelessWidget {
   final bool selected;
   final Duration duration;
   final VoidCallback onTap;
+
+  static const double sidePadding = AppSpacing.sm;
+
+  static TextStyle labelStyle(ThemeData theme) => theme.textTheme.labelLarge!.copyWith(fontWeight: FontWeight.w700);
 
   @override
   Widget build(BuildContext context) {
@@ -94,7 +131,7 @@ class _Segment extends StatelessWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: AppSizes.minTapTarget),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+                padding: const EdgeInsets.symmetric(horizontal: sidePadding, vertical: AppSpacing.xs),
                 child: Center(
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
@@ -103,10 +140,7 @@ class _Segment extends StatelessWidget {
                       maxLines: 1,
                       softWrap: false,
                       textAlign: TextAlign.center,
-                      style: theme.textTheme.labelLarge!.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: selected ? scheme.primary : brand.muted,
-                      ),
+                      style: labelStyle(theme).copyWith(color: selected ? scheme.primary : brand.muted),
                     ),
                   ),
                 ),

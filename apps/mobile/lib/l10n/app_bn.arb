@@ -255,7 +255,6 @@
   "progressPractise": "{subject} অনুশীলন করুন",
   "progressWeakestNotYet": "কোনো বিষয়ে {count}টি উত্তর হলে আপনার সবচেয়ে দুর্বল বিষয় এখানে দেখানো হবে।",
   "progressSubjectsTitle": "বিষয়ভিত্তিক সঠিকতা",
-  "progressSubjectLine": "{percent}% সঠিক · {answered}টি উত্তরের মধ্যে {right}টি",
   "progressSubjectsNote": "এই ফোনে দেওয়া সব মক টেস্ট ও অনুশীলনের উত্তর থেকে। উত্তর না দেওয়া ও পর্যালোচনাধীন প্রশ্ন গণনা হয় না।",
   "progressMocksTitle": "মক টেস্ট",
   "progressMockCount": "{count, plural, other{{count}টি মক টেস্ট দেওয়া হয়েছে}}",
@@ -609,5 +608,16 @@
   "flashCountLabel": "কার্ডের সংখ্যা",
   "flashBegin": "ফ্ল্যাশ কার্ড শুরু করুন",
   "flashFront": "প্রশ্ন",
-  "flashBack": "উত্তর"
+  "flashBack": "উত্তর",
+  "progressAnsweredTitle": "উত্তর দেওয়া প্রশ্ন",
+  "progressPeriodDays": "৭ দিন",
+  "progressPeriodWeeks": "৭ সপ্তাহ",
+  "progressAnsweredInDays": "গত ৭ দিনে",
+  "progressAnsweredInWeeks": "গত ৭ সপ্তাহে",
+  "progressAnsweredNone": "এই সময়ে এখনো কোনো প্রশ্নের উত্তর দেওয়া হয়নি।",
+  "progressAnsweredNote": "৭ দিন মানে আজ ও তার আগের ৬ দিন; প্রতি সপ্তাহ ৭ দিনের, সর্বশেষটি আজ শেষ। প্রতিটি মক বা অনুশীলন জমা দেওয়ার দিনে গোনা হয়। উত্তর না দেওয়া ও পর্যালোচনাধীন প্রশ্ন গোনা হয় না।",
+  "progressBarDay": "{day}: {count, plural, other{{count}টি প্রশ্নের উত্তর দেওয়া হয়েছে}}",
+  "progressBarWeek": "{first} থেকে {last}: {count, plural, other{{count}টি প্রশ্নের উত্তর দেওয়া হয়েছে}}",
+  "progressChartPeriod": "চার্টের সময়কাল",
+  "progressSubjectCounts": "{answered, plural, other{{answered}টি উত্তরের মধ্যে}} {right}টি সঠিক"
 }

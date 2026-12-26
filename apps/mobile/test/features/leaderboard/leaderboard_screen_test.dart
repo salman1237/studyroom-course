@@ -1,6 +1,8 @@
 // F043: the Campus365 Study Room leaderboard screen with a fake Campus365 client: Weekly / Monthly / All time, the
 // student's own row, "Not available" on a shape the app doesn't read, offline, one refresh on a refused token, hidden
 // in demo mode, Bangla, and text scale 2.0 on a 360×690 phone.
+import 'dart:ui' show AccessibilityFeatures;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
@@ -73,8 +75,12 @@ void main() {
 
   Finder row(String label) => find.bySemanticsLabel(label);
 
+  /// A period's label in the segmented choice (F097).
+  Finder period(String name) =>
+      find.descendant(of: find.byKey(const Key('leaderboard-tabs')), matching: find.text(name));
+
   Future<void> tab(WidgetTester tester, String name) async {
-    await tester.tap(find.widgetWithText(Tab, name));
+    await tester.tap(period(name));
     await tester.pumpAndSettle();
   }
 
@@ -157,7 +163,7 @@ void main() {
     api.leaderboards['all'] = () async => throw const Campus365Unavailable('leaderboard');
     await open(tester, log: log);
     for (final tab in ['Monthly', 'All time']) {
-      await tester.tap(find.widgetWithText(Tab, tab));
+      await tester.tap(period(tab));
       await tester.pumpAndSettle();
     }
     expect([for (final (name, _) in log.events) name], ['c365_shape_error']);
@@ -265,12 +271,34 @@ void main() {
     expect(find.byType(LeaderboardScreen), findsOneWidget);
   });
 
+  testWidgets('a chosen period slides its board in; under Reduce Motion it is in place on the next frame (F097)', (
+    tester,
+  ) async {
+    double page() => tester.widget<PageView>(find.byType(PageView)).controller!.page!;
+    await open(tester);
+    await tester.tap(period('Monthly'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(page(), inExclusiveRange(0, 1)); // on its way
+    await tester.pumpAndSettle();
+    expect(page(), 1);
+
+    tester.platformDispatcher.accessibilityFeaturesTestValue = _ReducedMotion();
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await open(tester);
+    await tester.tap(period('Monthly'));
+    await tester.pump();
+    expect(page(), 1);
+    await tester.pumpAndSettle();
+    expect(row('Rank 3: you, 300 points'), findsOneWidget);
+  });
+
   testWidgets('in Bangla: Bangla digits and words', (tester) async {
     await open(tester, locale: const Locale('bn'));
     expect(find.text('আপনার অবস্থান: #১৪ · ১,২৩৪ পয়েন্ট'), findsOneWidget);
     expect(find.text('৫৭ জন শিক্ষার্থী এই লিডারবোর্ডে'), findsOneWidget);
     expect(row('১ নম্বর: Test Learner 1, ১,৯০০ পয়েন্ট'), findsOneWidget);
-    expect(find.widgetWithText(Tab, 'সাপ্তাহিক'), findsOneWidget);
+    expect(period('সাপ্তাহিক'), findsOneWidget);
   });
 
   for (final language in ['en', 'bn']) {
@@ -288,12 +316,17 @@ void main() {
       );
       await open(tester, locale: Locale(language), textScale: 2);
       expect(tester.takeException(), isNull);
-      // every tab label shown whole (a fixed TabBar fades them out at 2.0): each paragraph gets its full width
-      final labels = find.descendant(of: find.byType(Tab), matching: find.byType(RichText));
+      // every period label shown whole on one line inside its segment, never shrunk below its size at text scale 1.0
+      final labels = find.descendant(of: find.byKey(const Key('leaderboard-tabs')), matching: find.byType(RichText));
       expect(labels, findsNWidgets(3));
+      final track = tester.getRect(find.byKey(const Key('leaderboard-tabs')));
       for (final element in labels.evaluate()) {
         final paragraph = element.renderObject! as RenderParagraph;
         expect(paragraph.size.width, greaterThanOrEqualTo(paragraph.getMaxIntrinsicWidth(double.infinity) - 0.5));
+        expect(paragraph.didExceedMaxLines, isFalse);
+        final shown = tester.getRect(find.byElementPredicate((e) => e == element));
+        expect(shown.height / paragraph.size.height, greaterThanOrEqualTo(0.5));
+        expect(track.inflate(0.5).contains(shown.topLeft) && track.inflate(0.5).contains(shown.bottomRight), isTrue);
       }
       final down = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down);
       for (var i = 0; i < 10; i++) {
@@ -316,29 +349,35 @@ void main() {
         ?.color;
 
     for (final brightness in Brightness.values) {
-      testWidgets('tabs are pills: the chosen one white on the gradient, the others muted (${brightness.name})', (
-        tester,
-      ) async {
+      testWidgets('the period is a segmented choice (F097): the chosen one checked in the brand colour, the others '
+          'muted; a swipe moves the choice too (${brightness.name})', (tester) async {
         tester.platformDispatcher.platformBrightnessTestValue = brightness;
         addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
         await open(tester);
         final bar = find.byKey(const Key('leaderboard-tabs'));
-        final tabs = tester.widget<TabBar>(bar);
-        final brand = BrandColors.of(tester.element(bar));
-        expect((tabs.indicator! as BoxDecoration).gradient, brand.heroGradient);
-        expect(tabs.dividerColor, Colors.transparent);
-        Color label(String name) => tester
-            .renderObject<RenderParagraph>(
-              find.descendant(of: find.widgetWithText(Tab, name), matching: find.byType(RichText)),
-            )
-            .text
-            .style!
-            .color!;
-        expect(label('Weekly'), Colors.white);
+        expect(bar, findsOneWidget);
+        final context = tester.element(bar);
+        final brand = BrandColors.of(context);
+        final primary = Theme.of(context).colorScheme.primary;
+        Color label(String name) => tester.renderObject<RenderParagraph>(period(name)).text.style!.color!;
+        expect(label('Weekly'), primary);
         expect(label('Monthly'), brand.muted);
-        expect(contrast(brand.muted, brand.ground), greaterThanOrEqualTo(4.5));
+        final track = brightness == Brightness.dark ? brand.border : AppPalette.trackLight;
+        expect(contrast(brand.muted, track), greaterThanOrEqualTo(4.5));
+        expect(contrast(primary, brand.card), greaterThanOrEqualTo(4.5));
+        expect(
+          tester.getSemantics(find.bySemanticsLabel('Weekly')),
+          isSemantics(isChecked: true, isInMutuallyExclusiveGroup: true),
+        );
         await tab(tester, 'Monthly');
-        expect((label('Weekly'), label('Monthly')), (brand.muted, Colors.white));
+        expect((label('Weekly'), label('Monthly')), (brand.muted, primary));
+        expect(row('Rank 3: you, 300 points'), findsOneWidget);
+        // the boards still swipe, and the choice follows
+        await tester.fling(find.byType(TabBarView), const Offset(-300, 0), 1000);
+        await tester.pumpAndSettle();
+        expect(label('All time'), primary);
+        expect(tester.getSemantics(find.bySemanticsLabel('All time')), isSemantics(isChecked: true));
+        expect(find.text("This leaderboard isn't available right now."), findsOneWidget);
       });
 
       testWidgets('your place on the gradient hero in white; ranks in badges; your row marked (${brightness.name})', (
@@ -425,4 +464,12 @@ void main() {
       }
     });
   });
+}
+
+class _ReducedMotion implements AccessibilityFeatures {
+  @override
+  bool get disableAnimations => true;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => false;
 }

@@ -106,3 +106,68 @@ int _weakerFirst(SubjectTally a, SubjectTally b) {
   if (byEvidence != 0) return byEvidence;
   return a.subject.compareTo(b.subject);
 }
+
+/// What one bar of the "Questions answered" chart covers (F097).
+enum ChartPeriod {
+  /// The last 7 days, today last: one bar a local day.
+  days,
+
+  /// The last 7 weeks, this one last: one bar 7 local days, the newest ending today (not a calendar week, so no
+  /// week start is assumed).
+  weeks,
+}
+
+/// Bars in the chart, in either period.
+const chartBars = 7;
+
+/// One bar: the local days it covers ([first] to [last], both included, midnight as UTC dates) and the questions
+/// answered in the attempts handed in on them.
+class AnsweredBar {
+  const AnsweredBar({required this.first, required this.last, required this.count});
+
+  final DateTime first;
+  final DateTime last;
+  final int count;
+
+  @override
+  bool operator ==(Object other) =>
+      other is AnsweredBar && other.first == first && other.last == last && other.count == count;
+
+  @override
+  int get hashCode => Object.hash(first, last, count);
+
+  @override
+  String toString() => 'AnsweredBar($first–$last: $count)';
+}
+
+/// The chart's [chartBars] bars, oldest first, ending on [today]'s local date: each attempt in [answered] counts on
+/// the local date it was handed in (a mock that runs past midnight counts on the day it ended). A time after today
+/// (the clock moved back since) counts today, as the streak counts it; older ones fall outside. Never invented: a
+/// day with nothing is 0.
+List<AnsweredBar> answeredChart(Iterable<AnsweredBatch> answered, DateTime today, ChartPeriod period) {
+  final span = period == ChartPeriod.days ? 1 : 7;
+  final end = _localDay(today);
+  final counts = List<int>.filled(chartBars, 0);
+  for (final a in answered) {
+    var day = _localDay(a.at);
+    if (day.isAfter(end)) day = end;
+    final back = end.difference(day).inDays ~/ span; // UTC dates: whole days, no daylight-saving gap
+    if (back < chartBars) counts[chartBars - 1 - back] += a.count;
+  }
+  return [
+    for (var i = 0; i < chartBars; i++)
+      AnsweredBar(
+        first: _shift(end, -((chartBars - 1 - i) * span + span - 1)),
+        last: _shift(end, -((chartBars - 1 - i) * span)),
+        count: counts[i],
+      ),
+  ];
+}
+
+/// Midnight of [t]'s local date, as a UTC date.
+DateTime _localDay(DateTime t) {
+  final l = t.toLocal();
+  return DateTime.utc(l.year, l.month, l.day);
+}
+
+DateTime _shift(DateTime day, int days) => DateTime.utc(day.year, day.month, day.day + days);

@@ -12,6 +12,8 @@ import 'package:studyroom_course/app/theme/theme.dart';
 import 'package:studyroom_course/app/theme/tokens.dart';
 import 'package:studyroom_course/core/widgets/gradient_hero.dart';
 import 'package:studyroom_course/core/widgets/status_chip.dart';
+import 'package:studyroom_course/features/progress/presentation/progress_screen.dart'
+    show chosenBarColors, otherBarAlpha;
 
 double _luminance(Color c) {
   double channel(double v) => v <= 0.03928 ? v / 12.92 : math.pow((v + 0.055) / 1.055, 2.4).toDouble();
@@ -253,6 +255,27 @@ void main() {
         for (final stop in (brand.heroGradient as LinearGradient).colors) {
           expect(contrast(Colors.white, stop), greaterThanOrEqualTo(4.5), reason: '$name hero on $stop');
         }
+      });
+
+      test('$name: progress and the leaderboard (F097)', () {
+        final track = theme.brightness == Brightness.dark ? brand.border : AppPalette.trackLight;
+        final pairs = {
+          "chart: the chosen bar's count on its ink bubble": (brand.ground, brand.ink),
+          "chart: the chosen bar's day in the brand colour": (s.primary, brand.card),
+          'chart and readiness: muted words on a card': (brand.muted, brand.card),
+          'readiness and chart: ink on a card': (brand.ink, brand.card),
+          'segmented choice: the chosen label on its raised segment': (s.primary, brand.card),
+          'segmented choice: the other labels on the track': (brand.muted, track),
+        };
+        for (final MapEntry(key: what, value: (fg, bg)) in pairs.entries) {
+          expect(contrast(fg, bg), greaterThanOrEqualTo(4.5), reason: '$name $what');
+        }
+        // Graphics (3:1): the chosen bar's gradient ends and the other bars, on the card.
+        for (final end in chosenBarColors(dark: theme.brightness == Brightness.dark)) {
+          expect(contrast(end, brand.card), greaterThanOrEqualTo(3), reason: '$name chosen bar $end on the card');
+        }
+        final other = Color.alphaBlend(s.primary.withValues(alpha: otherBarAlpha), brand.card);
+        expect(contrast(other, brand.card), greaterThanOrEqualTo(3), reason: '$name other bars on the card');
       });
 
       test('$name: the practice hub and flash cards (F096)', () {

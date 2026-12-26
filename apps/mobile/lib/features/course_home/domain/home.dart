@@ -96,6 +96,9 @@ class SubjectTally {
   String toString() => 'SubjectTally($subject, $right right, $wrong wrong)';
 }
 
+/// One submitted mock or drill: when it was handed in and how many of its questions were answered (F097).
+typedef AnsweredBatch = ({DateTime at, int count});
+
 /// What the student has done that Course home needs. [mocks] in any order.
 class CourseActivity {
   CourseActivity({
@@ -106,6 +109,7 @@ class CourseActivity {
     this.subjects = const [],
     this.drillsSubmittedAt = const [],
     List<DateTime>? mocksSubmittedAt,
+    this.answeredBy = const [],
   }) : coveragePercent = coveragePercent ?? Exact.zero,
        mocksSubmittedAt = mocksSubmittedAt ?? [for (final m in mocks) m.submittedAt];
 
@@ -133,6 +137,11 @@ class CourseActivity {
   /// When each mock in this course was handed in, any order, a result stored or not (F092: "Mocks taken" and today's
   /// mission count a mock handed in without a result too). Defaults to [mocks]' times.
   final List<DateTime> mocksSubmittedAt;
+
+  /// Each submitted mock and drill in this course with its questions answered (as [subjects] counts them: a blank or
+  /// a held question is not an answer) and when it was handed in, any order (Progress's chart, F097). Every attempt
+  /// [subjects] counts is here, so these add up to [answered].
+  final List<AnsweredBatch> answeredBy;
 
   /// Questions answered in this course over every mock and drill (a blank or a held question is not an answer).
   int get answered => subjects.fold(0, (sum, s) => sum + s.answered);

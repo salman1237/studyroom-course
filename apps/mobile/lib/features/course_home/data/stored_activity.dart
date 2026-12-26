@@ -103,6 +103,10 @@ class StoredActivity implements CourseActivitySource {
       subjects: _subjects(graded),
       drillsSubmittedAt: [for (final d in drills) ?d.submittedAt],
       mocksSubmittedAt: [for (final (exam, _) in submitted) ?exam.submittedAt],
+      answeredBy: [
+        for (final (exam, g) in graded)
+          if (exam.submittedAt case final at?) (at: at, count: g.answered),
+      ],
     );
   }
 
@@ -209,4 +213,7 @@ class _Graded {
 
   final Set<String> right;
   final Map<String, (int, int)> bySubject;
+
+  /// Questions answered (right or wrong) in this attempt.
+  int get answered => bySubject.values.fold(0, (sum, rw) => sum + rw.$1 + rw.$2);
 }

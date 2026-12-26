@@ -219,4 +219,67 @@ void main() {
     expect(progress.sets, isEmpty);
     expect(progress.weakest, isNull);
   });
+
+  group('the questions-answered chart (F097)', () {
+    final today = DateTime(2026, 12, 26, 10); // a Saturday, local
+    DateTime day(int d, [int hour = 12]) => DateTime(2026, 12, d, hour);
+    List<int> counts(List<AnsweredBar> bars) => [for (final b in bars) b.count];
+
+    test('7 days: one bar a local day, today last; older ones left out; a later time counts today', () {
+      final bars = answeredChart(
+        [
+          (at: day(26, 9), count: 5),
+          (at: DateTime(2026, 12, 26, 23, 59), count: 1),
+          (at: day(25, 0), count: 3), // just after midnight: yesterday
+          (at: DateTime(2026, 12, 24, 23, 59, 59), count: 7),
+          (at: day(20), count: 2), // 6 days ago: the first bar
+          (at: day(19), count: 9), // 7 days ago: outside
+          (at: day(27), count: 4), // after today (the clock moved back): today
+        ],
+        today,
+        ChartPeriod.days,
+      );
+      expect(bars, hasLength(chartBars));
+      expect(counts(bars), [2, 0, 0, 0, 7, 3, 10]);
+      for (var i = 0; i < 7; i++) {
+        expect(bars[i].first, DateTime.utc(2026, 12, 20 + i));
+        expect(bars[i].last, bars[i].first);
+      }
+    });
+
+    test('7 weeks: 7 days a bar, the newest ending today; 49 days and older left out', () {
+      final bars = answeredChart(
+        [
+          (at: day(20), count: 1), // 6 days ago: this week
+          (at: day(19), count: 2), // 7 days ago: the week before
+          (at: DateTime(2026, 11, 8, 12), count: 4), // 48 days ago: the oldest week
+          (at: DateTime(2026, 11, 7, 12), count: 8), // 49 days ago: outside
+          (at: day(26), count: 16),
+        ],
+        today,
+        ChartPeriod.weeks,
+      );
+      expect(counts(bars), [4, 0, 0, 0, 0, 2, 17]);
+      expect((bars.last.first, bars.last.last), (DateTime.utc(2026, 12, 20), DateTime.utc(2026, 12, 26)));
+      expect((bars[5].first, bars[5].last), (DateTime.utc(2026, 12, 13), DateTime.utc(2026, 12, 19)));
+      expect((bars.first.first, bars.first.last), (DateTime.utc(2026, 11, 8), DateTime.utc(2026, 11, 14)));
+    });
+
+    test('nothing answered: every bar 0, never invented', () {
+      for (final period in ChartPeriod.values) {
+        expect(counts(answeredChart(const [], today, period)), List.filled(chartBars, 0));
+      }
+    });
+
+    test('across a month and a year end', () {
+      final bars = answeredChart(
+        [(at: DateTime(2026, 12, 31, 8), count: 3)],
+        DateTime(2027, 1, 2, 9),
+        ChartPeriod.days,
+      );
+      expect(counts(bars), [0, 0, 0, 0, 3, 0, 0]);
+      expect(bars.first.first, DateTime.utc(2026, 12, 27));
+      expect(bars.last.first, DateTime.utc(2027, 1, 2));
+    });
+  });
 }

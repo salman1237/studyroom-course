@@ -12,6 +12,18 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   the phone doesn't reach course-service (port 8100 not in the tunnel). See "Known issues".
 
 ## Doing
+- **F097 Redesign 2.0 progress and leaderboard: passing 2026-12-26.** Built: the course with the streak chip, readiness
+  on a card (accent ring), "Questions answered" a day or a week for the last 7 (from each mock and drill's answers on
+  the day it was handed in; total, chosen bar's count, rows at large text), accuracy by subject as name + percent, bar
+  and counts; the leaderboard's period as the segmented choice over swipeable boards; SegmentedChoice stacks labels
+  that would shrink below text size 1.0 (D-080). Phone (demo copy under its own id, DU Unit-A English): a 10-question
+  quick quiz, then Progress with "1-day streak", 10 on today's bar, 7 weeks, the subject rows; Bangla at text size
+  2.0 with the bars in rows and Bangla digits; dark mode. Phone restored (font 1.0, language, light mode), copy removed.
+  Reviews: exam content PASS (follow-ups done: a direct test that each attempt's answers add up to the total, the
+  chart note says which 7 days, the spec rule in its own §6a); code FAIL (bars under 48 dp, the leaderboard sliding
+  under Reduce Motion), fixed: the chart is one target read by TalkBack as the chosen bar, labels never shrink (narrow
+  day names or rows), 300 ms, a non-zero day never empty; re-review PASS. Phone again: Bangla at text size 1.0 keeps
+  the full day and month names under the bars, a tap chooses the bar under the finger.
 - **F096 Redesign 2.0 practice hub and flash cards: passing 2026-12-26.** Built: the hub (the two weakest subjects
   with their share right, a tap drills 10; Quick quiz, 10 from every subject; Flash cards through a sheet for subject and
   number; Mock exam to Past papers; Fix my mistakes with its count), the subject drill card; flash cards with the title,
@@ -953,6 +965,9 @@ Earlier (phase D, done):
 
 
 ## BN to review (Bangla drafted by an agent)
+- Progress (F097): "উত্তর দেওয়া প্রশ্ন", "৭ দিন" / "৭ সপ্তাহ", "গত ৭ দিনে" / "গত ৭ সপ্তাহে", "এই সময়ে এখনো কোনো প্রশ্নের উত্তর
+  দেওয়া হয়নি।", "৭ দিন মানে আজ ও তার আগের ৬ দিন; প্রতি সপ্তাহ ৭ দিনের, সর্বশেষটি আজ শেষ। প্রতিটি মক বা অনুশীলন জমা দেওয়ার দিনে গোনা হয়। …",
+  "{first} থেকে {last}: {count}টি প্রশ্নের উত্তর দেওয়া হয়েছে", "চার্টের সময়কাল", "{answered}টি উত্তরের মধ্যে {right}টি সঠিক".
 - Practice hub and flash cards (F096): "আপনার জন্য সুপারিশ", "মক ও অনুশীলনে আপনার উত্তর অনুযায়ী সবচেয়ে দুর্বল বিষয়গুলো",
   "{subject}: {percent}% সঠিক। {count}টি প্রশ্ন অনুশীলন করুন", "দ্রুত কুইজ", "সব বিষয় মিলিয়ে সর্বোচ্চ {count}টি প্রশ্ন", "সামনে প্রশ্ন,
   পেছনে উত্তর", "মক পরীক্ষা", "সময় ধরে পুরো একটি প্রশ্নপত্র", "কার্ডের সংখ্যা", "ফ্ল্যাশ কার্ড শুরু করুন", "প্রশ্ন", "উত্তর".

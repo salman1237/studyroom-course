@@ -1361,21 +1361,6 @@
   "@progressSubjectsTitle": {
     "description": "Progress: heading of the per-subject list."
   },
-  "progressSubjectLine": "{percent}% right · {right} of {answered} answers",
-  "@progressSubjectLine": {
-    "description": "Progress: one subject's accuracy.",
-    "placeholders": {
-      "percent": {
-        "type": "String"
-      },
-      "right": {
-        "type": "String"
-      },
-      "answered": {
-        "type": "String"
-      }
-    }
-  },
   "progressSubjectsNote": "From every mock and practice answer on this phone. Questions not answered and questions under review don't count.",
   "@progressSubjectsNote": {
     "description": "Progress: under the per-subject list."
@@ -2890,5 +2875,27 @@
   "flashFront": "Question",
   "@flashFront": {"description": "Flash cards (F096): the label on a card's front"},
   "flashBack": "Answer",
-  "@flashBack": {"description": "Flash cards (F096): the label on a card's back"}
+  "@flashBack": {"description": "Flash cards (F096): the label on a card's back"},
+  "progressAnsweredTitle": "Questions answered",
+  "@progressAnsweredTitle": {"description": "Progress (F097): heading of the questions-answered chart."},
+  "progressPeriodDays": "7 days",
+  "@progressPeriodDays": {"description": "Progress (F097): chart period choice, one bar a day."},
+  "progressPeriodWeeks": "7 weeks",
+  "@progressPeriodWeeks": {"description": "Progress (F097): chart period choice, one bar a week."},
+  "progressAnsweredInDays": "in the last 7 days",
+  "@progressAnsweredInDays": {"description": "Progress (F097): beside the total of the 7-day chart."},
+  "progressAnsweredInWeeks": "in the last 7 weeks",
+  "@progressAnsweredInWeeks": {"description": "Progress (F097): beside the total of the 7-week chart."},
+  "progressAnsweredNone": "No questions answered in this time yet.",
+  "@progressAnsweredNone": {"description": "Progress (F097): the chart's period has no answers."},
+  "progressAnsweredNote": "The 7 days are today and the 6 days before it; each week is 7 days, the newest ending today. Each mock or practice counts on the day it was handed in. Questions not answered and questions under review don't count.",
+  "@progressAnsweredNote": {"description": "Progress (F097): note under the chart."},
+  "progressBarDay": "{day}: {count, plural, one{{count} question answered} other{{count} questions answered}}",
+  "@progressBarDay": {"description": "Progress (F097): read out for one day's bar.", "placeholders": {"day": {"type": "String"}, "count": {"type": "int", "format": "decimalPattern"}}},
+  "progressBarWeek": "{first} to {last}: {count, plural, one{{count} question answered} other{{count} questions answered}}",
+  "@progressBarWeek": {"description": "Progress (F097): read out for one week's bar.", "placeholders": {"first": {"type": "String"}, "last": {"type": "String"}, "count": {"type": "int", "format": "decimalPattern"}}},
+  "progressChartPeriod": "Chart period",
+  "@progressChartPeriod": {"description": "Progress (F097): read out for the 7 days / 7 weeks choice."},
+  "progressSubjectCounts": "{right} right of {answered, plural, one{{answered} answer} other{{answered} answers}}",
+  "@progressSubjectCounts": {"description": "Progress (F097): under a subject's bar.", "placeholders": {"right": {"type": "int", "format": "decimalPattern"}, "answered": {"type": "int", "format": "decimalPattern"}}}
 }

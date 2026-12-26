@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/theme/motion.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/api/campus365_api.dart';
 import '../../../core/l10n/l10n.dart';
@@ -10,56 +11,87 @@ import '../../../core/widgets/app_top_bar.dart';
 import '../../../core/widgets/gradient_hero.dart';
 import '../../../core/widgets/notice.dart';
 import '../../../core/widgets/pill_button.dart';
+import '../../../core/widgets/segmented_choice.dart';
 import '../../../core/widgets/status_chip.dart';
 import '../data/leaderboard_data.dart';
 
-/// The Campus365 Study Room leaderboard (FR-8.1): Weekly / Monthly / All time, the student's own row, read-only.
-/// Signed in only; in demo mode it says to sign in and calls nothing. Names and points are shown as Campus365 sends
-/// them (Campus365_Integration §8: never "fixed" here).
-class LeaderboardScreen extends StatelessWidget {
+/// The Campus365 Study Room leaderboard (FR-8.1): Weekly / Monthly / All time (a segmented choice, F097), the
+/// student's own row, read-only. Signed in only; in demo mode it says to sign in and calls nothing. Names and points
+/// are shown as Campus365 sends them (Campus365_Integration §8: never "fixed" here).
+class LeaderboardScreen extends StatefulWidget {
   const LeaderboardScreen({super.key});
+
+  @override
+  State<LeaderboardScreen> createState() => _LeaderboardScreenState();
+}
+
+/// The period as a segmented choice (Redesign 2.0, F097, as Progress's chart), over boards that still swipe: the
+/// choice and the swipe move together. Under Reduce Motion a chosen board is in place at once (the controller is
+/// made again, at the same period, when the setting changes).
+class _LeaderboardScreenState extends State<LeaderboardScreen> with TickerProviderStateMixin {
+  static const _timeframes = [LeaderboardTimeframe.weekly, LeaderboardTimeframe.monthly, LeaderboardTimeframe.allTime];
+
+  TabController? _controller;
+
+  TabController get _tabs => _controller!;
+
+  void _moved() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final duration = AppMotion.of(context, kTabScrollDuration);
+    final old = _controller;
+    if (old != null && old.animationDuration == duration) return;
+    _controller = TabController(
+      length: _timeframes.length,
+      vsync: this,
+      initialIndex: old?.index ?? 0,
+      animationDuration: duration,
+    )..addListener(_moved);
+    if (old != null) {
+      old.removeListener(_moved);
+      // the boards still hold it until they rebuild with the new one
+      WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller
+      ?..removeListener(_moved)
+      ..dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final tabs = [
-      (LeaderboardTimeframe.weekly, l10n.leaderboardWeekly),
-      (LeaderboardTimeframe.monthly, l10n.leaderboardMonthly),
-      (LeaderboardTimeframe.allTime, l10n.leaderboardAllTime),
-    ];
-    final theme = Theme.of(context);
-    final brand = BrandColors.of(context);
-    return DefaultTabController(
-      length: tabs.length,
-      child: Scaffold(
-        appBar: AppTopBar(title: l10n.leaderboardTitle),
-        body: SafeArea(
-          child: Column(
-            children: [
-              // scrollable: at text scale 2.0 three fixed tabs on 360 dp fade their labels out
-              // Pills (D-045): the chosen one on the brand gradient in white (4.5:1 on every stop), the others muted.
-              TabBar(
+    final labels = {
+      LeaderboardTimeframe.weekly: l10n.leaderboardWeekly,
+      LeaderboardTimeframe.monthly: l10n.leaderboardMonthly,
+      LeaderboardTimeframe.allTime: l10n.leaderboardAllTime,
+    };
+    return Scaffold(
+      appBar: AppTopBar(title: l10n.leaderboardTitle),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.xs),
+              child: SegmentedChoice<LeaderboardTimeframe>(
                 key: const Key('leaderboard-tabs'),
-                isScrollable: true,
-                tabAlignment: TabAlignment.start,
-                padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.xs),
-                labelPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-                dividerColor: Colors.transparent,
-                indicatorSize: TabBarIndicatorSize.tab,
-                indicator: BoxDecoration(
-                  gradient: brand.heroGradient,
-                  borderRadius: BorderRadius.circular(AppRadius.pill),
-                ),
-                splashBorderRadius: BorderRadius.circular(AppRadius.pill),
-                labelColor: Colors.white,
-                unselectedLabelColor: brand.muted,
-                labelStyle: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
-                unselectedLabelStyle: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
-                tabs: [for (final (_, label) in tabs) Tab(text: label)],
+                options: [for (final t in _timeframes) SegmentOption(value: t, label: labels[t]!)],
+                selected: _timeframes[_tabs.index],
+                onChanged: (t) => _tabs.animateTo(_timeframes.indexOf(t)),
               ),
-              Expanded(child: TabBarView(children: [for (final (timeframe, _) in tabs) _Board(timeframe)])),
-            ],
-          ),
+            ),
+            Expanded(
+              child: TabBarView(controller: _tabs, children: [for (final t in _timeframes) _Board(t)]),
+            ),
+          ],
         ),
       ),
     );

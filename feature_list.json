@@ -1791,7 +1791,15 @@
       "depends_on": [
         "F090"
       ],
-      "state": "not_started"
+      "state": "passing",
+      "started_at": "2026-12-26T21:24:40",
+      "evidence": {
+        "verified_at": "2026-12-26T22:34:27",
+        "command": "cd apps/mobile && flutter test test/features/progress test/features/leaderboard",
+        "commit": "234032f",
+        "dirty": true,
+        "full_check": true
+      }
     },
     {
       "id": "F098",

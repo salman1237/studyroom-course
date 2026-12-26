@@ -1591,3 +1591,29 @@ canvas's 640 ms: a student turns every card, so it stays within Rules E6 (the un
 cards sheet is open; a recommended row and the quick quiz say how many questions they really have when the phone has
 fewer than 10 ("Up to 3 questions from all subjects"); the disabled mistakes tile is not dimmed (its words say why);
 the target icon and the flash cards tint come from colours that hold 3:1 in both themes.
+
+**D-080 (2026-12-26) Redesign 2.0 progress and leaderboard (F097).** Progress keeps its title in the app bar and puts
+the course with the study streak as a chip (F059's streak, hidden at 0) at the top. Readiness moves from the gradient
+hero to a card as on the canvas: the ring draws the accent gradient over the border colour, the number in the card's
+ink, the heading stays "Readiness (estimate)" and its inputs and note stay. The canvas's "↑ 4 this week" was not used:
+the phone keeps no readiness history, and working one out from older attempts would need the coverage of a week ago,
+which isn't stored. A new "Questions answered" card shows 7 bars, a day each or a week each (a segmented choice), the
+total for the period beside it, and the chosen bar's count above it (the newest at first; a tap chooses another). Each
+mock or drill counts on the local date it was handed in, with the answers the subject tally counts, so the bars agree
+with Course home's total (Exam_Engine_Spec §6); weeks are the 7-day spans ending today, labelled by their first day,
+not calendar weeks, so no week start is assumed. Every bar keeps 3:1 on the card (the other bars at 70% of the brand
+colour, the chosen one violet to indigo, their soft tints in dark mode); TalkBack reads each bar with its dates and
+count. At a large text scale the bars lie in rows with the count at the end. The subject card keeps "Accuracy by
+subject" (the canvas's "Subject mastery" would claim more than the share right): name and percent on one line, the bar,
+then "9 right of 12 answers". The weakest subject, the mocks and the leaderboard link stay below. The leaderboard's
+period becomes the same segmented choice (the boards still swipe, and the choice follows). SegmentedChoice now stands
+its segments one under the other when, side by side, a label would have to shrink below its size at text scale 1.0
+(the leaderboard's three periods at 2.0 did). Review 1: seven bars side by side are about 42 dp wide on a 360 dp
+phone, under the 48 dp target (Rules E4), so the columns are one target: a tap chooses the bar under the finger, and
+TalkBack reads the chosen bar's days and count and moves with a swipe up or down; rows stay a button each. A label
+that wouldn't fit under its bar at its own size never shrinks: day names fall back to their narrow form when the seven
+stay told apart (Bangla's শ র সো ম বু বৃ শু; English's narrow letters repeat, so not there), else the bars lie in rows (the
+Bangla month names do). A bar changes height over 300 ms (it moves on every period change, so not the 600 ms fill), and
+a day with answers is drawn at least 4 dp tall. The leaderboard's boards no longer slide under Reduce Motion. At text
+scale 2.0 its three periods stand one under the other above the board (about 165 dp on a 690 dp phone); usable, kept.
+
