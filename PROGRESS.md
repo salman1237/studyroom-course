@@ -20,6 +20,9 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   2025-26): a first attempt, then a higher one showing the pill, confetti and "+1.50"; the status bar white over the
   hero and dark over the page once scrolled (fixed on the phone: it stayed white and cards ran under the clock); the
   review's tags and explanation; Bangla at text size 2.0 whole on both screens, buttons stacked. Phone restored.
+  Review 2 (after the commit): the status strip is read again when the page changes size without a scroll, its
+  gradient keeps the hero's rounded foot, and the tests check what the system reads at the bar and what the strip
+  draws (each mutation-checked). Its look on the phone goes with F096's check.
 - **F094 Redesign 2.0 exam and answer sheet: passing 2026-12-26.** Built: the header (Leave, time pill, gradient
   Submit, the answered bar with "n / m"), subject chip + number + flag pill, option cards that lift when chosen, "Clear
   my answer" (new `ExamController.clear`), Previous / answer sheet / Next along the bottom; the sheet's time, three

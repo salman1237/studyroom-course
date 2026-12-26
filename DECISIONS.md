@@ -1566,4 +1566,6 @@ be shorter. Review 1: the confetti's colours moved to the palette, the white sta
 hero is under them, and the hero keeps clear of side cut-outs. The phone check found two more, fixed: once the hero
 scrolled away the status icons stayed white on the light page, and the cards slid under the clock. The page now sets
 the bar icons for the theme, the hero's own region sets them white, and a strip the height of the status bar paints the
-hero's gradient (the part still under it) or the page colour, so nothing scrolls under the clock.
+hero's gradient (the part still under it) or the page colour, so nothing scrolls under the clock. Review 2: the strip is read
+again when the page changes size without a scroll (the hero growing, a rotation, a new text size), its gradient keeps
+the hero's rounded foot, and the tests check what the system reads at the bar and what the strip draws.

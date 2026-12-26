@@ -98,6 +98,9 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
 /// How far the counts card reaches up over the foot of the gradient.
 const double _overlap = AppSpacing.xxl;
 
+/// The rounding of the gradient's foot.
+const _heroFoot = BorderRadius.vertical(bottom: Radius.circular(36));
+
 /// A result with a mark: the gradient hero, then the counts, the subjects and the way on.
 class _Marked extends StatefulWidget {
   const _Marked({required this.view, required this.result});
@@ -123,9 +126,16 @@ class _MarkedState extends State<_Marked> {
     super.dispose();
   }
 
-  bool _onScroll(ScrollNotification note) {
-    if (note.depth == 0) {
-      _scrolled.value = (offset: note.metrics.pixels, hero: _hero.currentContext?.size?.height ?? 0);
+  /// A scroll, and any change of the page's size without one (the hero growing when course-service's result replaces
+  /// the phone's, a rotation, a new text size): either moves what is under the status bar.
+  bool _onScroll(Notification note) {
+    final (depth, metrics) = switch (note) {
+      ScrollNotification() => (note.depth, note.metrics),
+      ScrollMetricsNotification() => (note.depth, note.metrics),
+      _ => (-1, null),
+    };
+    if (depth == 0 && metrics != null) {
+      _scrolled.value = (offset: metrics.pixels, hero: _hero.currentContext?.size?.height ?? 0);
     }
     return false;
   }
@@ -152,7 +162,7 @@ class _MarkedState extends State<_Marked> {
       ),
       child: Stack(
         children: [
-          NotificationListener<ScrollNotification>(
+          NotificationListener<Notification>(
             onNotification: _onScroll,
             child: ListView(
               padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + AppSpacing.lg),
@@ -208,6 +218,7 @@ class _MarkedState extends State<_Marked> {
                     heroHeight: scrolled.hero,
                     gradient: BrandColors.of(context).heroGradient,
                     ground: theme.scaffoldBackgroundColor,
+                    foot: _heroFoot,
                   ),
                 ),
               ),
@@ -220,20 +231,24 @@ class _MarkedState extends State<_Marked> {
 }
 
 /// The strip behind the status bar on the result: nothing while the page is at its top (the hero's own gradient shows
-/// there); once it scrolls, the hero's gradient laid exactly where the hero is (so it meets it without a seam) and
-/// the ground below the hero's foot.
+/// there); once it scrolls, the hero's gradient laid exactly where the hero is, its rounded foot included (so it meets
+/// it without a seam), and the ground around and below it.
 class StatusStripPainter extends CustomPainter {
   const StatusStripPainter({
     required this.offset,
     required this.heroHeight,
     required this.gradient,
     required this.ground,
+    this.foot = BorderRadius.zero,
   });
 
   final double offset;
   final double heroHeight;
   final Gradient gradient;
   final Color ground;
+
+  /// The rounding of the hero's foot.
+  final BorderRadius foot;
 
   /// Whether the strip paints at all.
   bool get shows => offset > 0;
@@ -248,12 +263,20 @@ class StatusStripPainter extends CustomPainter {
     final part = heroPart(size.height);
     if (part <= 0) return;
     final hero = Rect.fromLTWH(0, -offset, size.width, heroHeight);
-    canvas.drawRect(Rect.fromLTWH(0, 0, size.width, part), Paint()..shader = gradient.createShader(hero));
+    canvas
+      ..save()
+      ..clipRect(Offset.zero & size)
+      ..drawRRect(foot.toRRect(hero), Paint()..shader = gradient.createShader(hero))
+      ..restore();
   }
 
   @override
   bool shouldRepaint(StatusStripPainter old) =>
-      old.offset != offset || old.heroHeight != heroHeight || old.gradient != gradient || old.ground != ground;
+      old.offset != offset ||
+      old.heroHeight != heroHeight ||
+      old.gradient != gradient ||
+      old.ground != ground ||
+      old.foot != foot;
 }
 
 /// No mark yet (handed in without the phone's grading, course-service hasn't marked it, or a ranked mock waiting for
@@ -313,7 +336,7 @@ class _ScoreHero extends ConsumerWidget {
     final insets = MediaQuery.paddingOf(context);
     return GradientHero(
       key: const ValueKey('result-hero'),
-      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(36)),
+      borderRadius: _heroFoot,
       // Under the status bar and clear of a side cut-out, as BrandHeader is.
       padding: EdgeInsets.fromLTRB(
         AppSpacing.lg + insets.left,

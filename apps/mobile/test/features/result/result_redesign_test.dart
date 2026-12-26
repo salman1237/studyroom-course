@@ -311,27 +311,32 @@ void main() {
       expect(tile('Under review, not scored: 2').top, greaterThan(tile('Right: 66').bottom));
     });
 
+    /// The bar style that wins at the status bar (the deepest region under its middle), as the system reads it.
+    SystemUiOverlayStyle? barStyle(WidgetTester tester) =>
+        tester.binding.renderViews.first.debugLayer!.find<SystemUiOverlayStyle>(const Offset(200, 20));
+
     for (final brightness in Brightness.values) {
       testWidgets('status bar icons: white over the gradient, the theme\'s over the ground (${brightness.name})', (
         tester,
       ) async {
         tester.platformDispatcher.platformBrightnessTestValue = brightness;
         addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+        tester.view.physicalSize = const Size(400, 500); // short, so the page scrolls well past the hero
+        tester.view.devicePixelRatio = 1;
+        tester.view.padding = const FakeViewPadding(top: 40);
+        addTearDown(tester.view.reset);
         await open(tester, history([]));
-        SystemUiOverlayStyle style(String key) =>
-            tester.widget<AnnotatedRegion<SystemUiOverlayStyle>>(find.byKey(ValueKey(key))).value;
-        expect(style('result-bars-hero').statusBarIconBrightness, Brightness.light);
+        final themed = brightness == Brightness.dark ? Brightness.light : Brightness.dark;
+        expect(barStyle(tester)?.statusBarIconBrightness, Brightness.light, reason: 'the gradient is under the bar');
+        await tester.drag(find.byType(ListView), const Offset(0, -100));
+        await tester.pumpAndSettle();
+        expect(barStyle(tester)?.statusBarIconBrightness, Brightness.light, reason: 'the hero is still under it');
+        await tester.drag(find.byType(ListView), const Offset(0, -2000));
+        await tester.pumpAndSettle();
+        expect(barStyle(tester)?.statusBarIconBrightness, themed, reason: 'the hero has gone: the ground is under it');
         expect(
-          style('result-bars-ground').statusBarIconBrightness,
-          brightness == Brightness.dark ? Brightness.light : Brightness.dark,
-        );
-        // The hero's region is inside the ground's, so it wins only where the hero is.
-        expect(
-          find.descendant(
-            of: find.byKey(const ValueKey('result-bars-ground')),
-            matching: find.byKey(const ValueKey('result-bars-hero')),
-          ),
-          findsOneWidget,
+          barStyle(tester)?.systemNavigationBarColor,
+          Theme.of(tester.element(find.byType(ListView))).scaffoldBackgroundColor,
         );
       });
     }
@@ -346,22 +351,51 @@ void main() {
       await open(tester, history([]));
       final stripFinder = find.byKey(const ValueKey('result-status-strip'));
       StatusStripPainter strip() => tester.widget<CustomPaint>(stripFinder).painter! as StatusStripPainter;
+      final ground = Theme.of(tester.element(stripFinder)).scaffoldBackgroundColor;
       expect(tester.getRect(stripFinder).height, 40);
-      expect(strip().shows, isFalse, reason: 'at the top the hero itself is under the bar');
+      expect(stripFinder, paintsNothing, reason: 'at the top the hero itself is under the bar');
       final heroHeight = tester.getSize(find.byKey(const ValueKey('result-hero'))).height;
       await tester.drag(find.byType(ListView), const Offset(0, -100));
       await tester.pumpAndSettle();
-      expect(strip().shows, isTrue);
-      expect(strip().heroPart(40), 40, reason: 'the hero still fills the bar: all gradient');
       expect(strip().heroHeight, heroHeight);
       expect(strip().gradient, BrandColors.of(tester.element(stripFinder)).heroGradient);
+      // The ground, then the gradient laid where the hero is (scrolled up by the offset), its foot rounded.
+      final offset = strip().offset;
+      expect(offset, greaterThan(0));
+      final heroRect = Rect.fromLTWH(0, -offset, 400, heroHeight);
+      expect(
+        stripFinder,
+        paints
+          ..rect(rect: const Rect.fromLTWH(0, 0, 400, 40), color: ground)
+          ..clipRect(rect: const Rect.fromLTWH(0, 0, 400, 40))
+          ..rrect(rrect: const BorderRadius.vertical(bottom: Radius.circular(36)).toRRect(heroRect)),
+      );
       await tester.drag(find.byType(ListView), const Offset(0, -2000));
       await tester.pumpAndSettle();
-      expect(strip().heroPart(40), 0, reason: 'the hero has gone: all ground');
-      expect(strip().ground, Theme.of(tester.element(stripFinder)).scaffoldBackgroundColor);
+      expect(stripFinder, paints..rect(rect: const Rect.fromLTWH(0, 0, 400, 40), color: ground));
+      expect(stripFinder, isNot(paints..rrect()), reason: 'the hero has gone: all ground');
       await tester.drag(find.byType(ListView), const Offset(0, 4000));
       await tester.pumpAndSettle();
-      expect(strip().shows, isFalse);
+      expect(stripFinder, paintsNothing);
+    });
+
+    testWidgets('the strip follows the hero when it grows without a scroll (a larger text size)', (tester) async {
+      tester.view.physicalSize = const Size(400, 500);
+      tester.view.devicePixelRatio = 1;
+      tester.view.padding = const FakeViewPadding(top: 40);
+      addTearDown(tester.view.reset);
+      await open(tester, history([]));
+      await tester.drag(find.byType(ListView), const Offset(0, -100));
+      await tester.pumpAndSettle();
+      final stripFinder = find.byKey(const ValueKey('result-status-strip'));
+      StatusStripPainter strip() => tester.widget<CustomPaint>(stripFinder).painter! as StatusStripPainter;
+      final before = strip().heroHeight;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpAndSettle();
+      final grown = tester.getSize(find.byKey(const ValueKey('result-hero'))).height;
+      expect(grown, greaterThan(before));
+      expect(strip().heroHeight, grown, reason: 'read again from the page, with no scroll');
     });
 
     testWidgets('the card sits over the foot of the gradient, below everything written on it', (tester) async {
