@@ -60,11 +60,20 @@ function runItem(changes: Partial<ImportRunItem> = {}): ImportRunItem {
     aborted: null,
     withdrawal_refused: false,
     withdrawn: 1,
+    planned: 126,
+    started_by_username: null,
+    started_from_console: false,
     ...changes,
   };
 }
 
-const RUNS: ImportRunPage = { items: [runItem()], page: 1, per_page: 20, total: 1 };
+const RUNS: ImportRunPage = {
+  items: [runItem()],
+  page: 1,
+  per_page: 20,
+  total: 1,
+  import_running: false,
+};
 const EMPTY_RANKED: RankedList = { source: "content/ranked/ranked_sets.json", grace_hours: 24, items: [] };
 
 const DETAIL: AdminCourseDetail = {
@@ -153,6 +162,8 @@ const RUN: ImportRunDetail = {
       error_kind: "fetch",
     },
   ],
+  error: null,
+  import_running: false,
   withdrawn: [
     { note_code: "OLD_1", status: "WITHDRAWN" },
     { note_code: "OLD_2", status: "UNPUBLISHED" },
@@ -364,6 +375,7 @@ describe("courses & papers", () => {
           runItem({ id: "aaaaaaaa-0000-4000-8000-000000000003", started_at: old, finished_at: null }),
         ],
         total: 2,
+        import_running: true, // an import holds the lock: the newest unfinished run is the one going (F088)
       }),
     });
     renderApp("/content/imports");
@@ -372,6 +384,25 @@ describe("courses & papers", () => {
       .slice(1);
     expect(within(rows[0] as HTMLElement).getByText("Running")).toBeInTheDocument();
     expect(within(rows[1] as HTMLElement).getByText("Didn't finish")).toBeInTheDocument();
+  });
+
+  it("shows no run as going while nothing holds the import lock, however recent (F088)", async () => {
+    const recent = new Date(Date.now() - 60 * 1000).toISOString();
+    signedIn({
+      "GET /api/v1/admin/import-runs": json(200, {
+        ...RUNS,
+        items: [
+          runItem({ id: "aaaaaaaa-0000-4000-8000-000000000002", started_at: recent, finished_at: null }),
+        ],
+        total: 1,
+        import_running: false,
+      }),
+    });
+    renderApp("/content/imports");
+    const rows = within(await screen.findByRole("table"))
+      .getAllByRole("row")
+      .slice(1);
+    expect(within(rows[0] as HTMLElement).getByText("Didn't finish")).toBeInTheDocument();
   });
 
   it("keeps the Courses tab on for a course's page", async () => {

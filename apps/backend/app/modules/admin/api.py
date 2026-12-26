@@ -15,6 +15,7 @@ from app.clients.campus365 import Campus365Client
 from app.core.errors import ErrorEnvelope
 from app.modules.admin.content import ContentServiceDep
 from app.modules.admin.deps import AdminDep, console_admins, refuse_admin
+from app.modules.admin.import_now import ImportNow, StartedBy
 from app.modules.admin.overview import OverviewServiceDep
 from app.modules.admin.schemas import (
     AdminCourseDetail,
@@ -24,6 +25,7 @@ from app.modules.admin.schemas import (
     DeletionPage,
     DeletionRecord,
     ImportRunDetail,
+    ImportRunItem,
     ImportRunPage,
     RankedList,
     StudentDetail,
@@ -109,6 +111,22 @@ async def import_runs(
 ) -> ImportRunPage:
     """Importer runs, newest first, with their counts (as in the overview)."""
     return await service.import_runs(page, per_page)
+
+
+@router.post(
+    "/import-runs",
+    response_model=ImportRunItem,
+    status_code=201,
+    responses={**_ERRORS, 409: {"model": ErrorEnvelope}},
+)
+async def import_now(admin: AdminDep, request: Request, service: ContentServiceDep) -> ImportRunItem:
+    """Import now (F088): start an import of every published set (the same as the daily sync) and answer with its
+    run, stored with who started it; follow it with GET /admin/import-runs/{run_id}. One import at a time: 409
+    `import_running` while the daily sync or another Import now runs (nothing is started); 503 `db_unavailable`.
+    It only reads the question bank: questions and answer keys still come only from there."""
+    starter: ImportNow = request.app.state.import_now
+    run_id = await starter.start(StartedBy(uid=admin.uid, username=admin.username))
+    return await service.import_run_item(run_id)
 
 
 @router.get("/import-runs/{run_id}", response_model=ImportRunDetail, responses=_ERRORS_404)

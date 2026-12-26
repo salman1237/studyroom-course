@@ -68,7 +68,7 @@ export function Content() {
         <Route index element={<Courses loaded={courses} />} />
         <Route path="courses/:courseId" element={<CourseDetail round={round} />} />
         <Route path="imports" element={<ImportRuns first={runs} round={round} />} />
-        <Route path="imports/:runId" element={<RunDetail round={round} />} />
+        <Route path="imports/:runId" element={<RunDetail round={round} onFinished={runs.reload} />} />
         <Route path="ranked" element={<Ranked loaded={ranked} />} />
         <Route path="*" element={<NotFound />} />
       </Routes>

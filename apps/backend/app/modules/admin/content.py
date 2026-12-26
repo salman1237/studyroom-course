@@ -70,7 +70,15 @@ def _withdrawn(report: dict[str, Any]) -> list[WithdrawnSet]:
 
 
 def _run_item(run: ImportRun) -> ImportRunItem:
-    return ImportRunItem(id=run.id, withdrawn=len(_withdrawn(_report(run))), **asdict(repo.run_row(run)))
+    planned = _report(run).get("planned")
+    return ImportRunItem(
+        id=run.id,
+        withdrawn=len(_withdrawn(_report(run))),
+        planned=planned if isinstance(planned, int) and not isinstance(planned, bool) and planned >= 0 else None,
+        started_by_username=run.started_by_username,
+        started_from_console=run.started_by is not None,
+        **asdict(repo.run_row(run)),
+    )
 
 
 def _set_result(entry: dict[str, Any]) -> ImportSetResult | None:
@@ -168,7 +176,16 @@ class ContentService:
 
     async def import_runs(self, page: int, per_page: int) -> ImportRunPage:
         runs, total = await repo.import_runs(self._session, offset=(page - 1) * per_page, limit=per_page)
-        return ImportRunPage(items=[_run_item(r) for r in runs], page=page, per_page=per_page, total=total)
+        running = await repo.import_running(self._session)
+        return ImportRunPage(
+            items=[_run_item(r) for r in runs], page=page, per_page=per_page, total=total, import_running=running
+        )
+
+    async def import_run_item(self, run_id: uuid.UUID) -> ImportRunItem:
+        run = await repo.import_run(self._session, run_id)
+        if run is None:
+            raise ImportRunNotFoundError("No import run has this id.", {"run_id": str(run_id)})
+        return _run_item(run)
 
     async def import_run(self, run_id: uuid.UUID) -> ImportRunDetail:
         run = await repo.import_run(self._session, run_id)
@@ -178,7 +195,11 @@ class ContentService:
         entries = report.get("sets")
         sets = [_set_result(e) for e in entries if isinstance(e, dict)] if isinstance(entries, list) else []
         return ImportRunDetail(
-            run=_run_item(run), sets=[x for x in sets if x is not None], withdrawn=_withdrawn(report)
+            run=_run_item(run),
+            sets=[x for x in sets if x is not None],
+            withdrawn=_withdrawn(report),
+            error=_str(report.get("error")),
+            import_running=await repo.import_running(self._session),
         )
 
     async def ranked(self) -> RankedList:

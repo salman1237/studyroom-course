@@ -1,7 +1,9 @@
 """Repository paths the importer reads and writes.
 
-The importer runs from a repo checkout (it needs `content/`), never inside the course-service image, which ships only
-`app/`. Paths are resolved when first used, so importing this module never fails.
+The importer needs `content/` (the catalogue files): a repo checkout, or an image that copies `content/catalog` like
+infra/deploy/Dockerfile does for course-service's Import now (F088). apps/backend/Dockerfile ships only `app/`, so
+there a run stops with ContentDirNotFoundError's ERROR/WHY/FIX. Paths are resolved when first used, so importing this
+module never fails.
 """
 
 from functools import cache

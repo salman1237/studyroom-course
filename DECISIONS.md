@@ -1425,3 +1425,17 @@ own Campus365 token and would act as the admin's own student account. Every oper
 `POST .../session` routes are labelled as sign-ins, with the Campus365 account in the body); `DELETE .../session`
 accepts any Campus365 bearer and ends it; under `/api/v1/admin/` the `admin` tag is console admins and the others are
 guide/report staff; everything else is a student's bearer. ASSUMED as Q-44.
+
+**D-071 (2026-12-26) Import now runs the daily sync's `--all` inside course-service, one import at a time by a
+database lock (F088).** The human asked for an Import now button on the console. It does exactly what the daily
+sync does (every PUBLISHED set, withdrawals included, never `--allow-mass-withdrawal`), so there is one import path
+and one report format. It runs in a thread of course-service with its own event loop and engine, because the
+importer's fetcher is blocking (one request at a time, a 1 s delay, D-046) and must not hold up the API; the request
+answers as soon as the run's row is stored (201 with the run), and the console page re-reads the run every 4 s until
+it finishes. Overlapping runs would fight over the same releases, so every real import, CLI and console alike, takes
+a PostgreSQL session advisory lock on its own connection: no lock table, nothing to clean up, and a process that dies
+frees it. That also makes "unfinished" decidable: whoever holds the lock knows any unfinished run is dead and closes
+it as `Interrupted`. Who started a run is stored as the Campus365 uid and username of the console admin (staff names,
+not students'); runs from the CLI or the sync have none. Not built: cancelling a run, Import now for single sets or
+demo sets only, a confirmation dialog (Q-45 ASSUMED). The existing `test_content.py` expectation that
+`/admin/import-runs` has GET only was changed to GET and POST: the route is new by design.

@@ -168,7 +168,14 @@ export interface paths {
          */
         get: operations["import_runs_api_v1_admin_import_runs_get"];
         put?: never;
-        post?: never;
+        /**
+         * Import Now
+         * @description Import now (F088): start an import of every published set (the same as the daily sync) and answer with its
+         *     run, stored with who started it; follow it with GET /admin/import-runs/{run_id}. One import at a time: 409
+         *     `import_running` while the daily sync or another Import now runs (nothing is started); 503 `db_unavailable`.
+         *     It only reads the question bank: questions and answer keys still come only from there.
+         */
+        post: operations["import_now_api_v1_admin_import_runs_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1679,6 +1686,16 @@ export interface components {
         };
         /** ImportRunDetail */
         ImportRunDetail: {
+            /**
+             * Error
+             * @description Why the run stopped before its first set (the importer's ERROR/WHY/FIX: no catalogue, a broken content file, a bug), F088; null otherwise
+             */
+            error: string | null;
+            /**
+             * Import Running
+             * @description An import holds the import lock now, as in the list: an unfinished run is going only then (the one that takes the lock closes every dead run as Interrupted first)
+             */
+            import_running: boolean;
             run: components["schemas"]["ImportRunItem"];
             /**
              * Sets
@@ -1714,6 +1731,11 @@ export interface components {
              */
             mode: string;
             /**
+             * Planned
+             * @description How many sets the run tries; null while it is still reading the catalogue, and for runs recorded before F088. `sets_ok + sets_failed` of it are done (it grows while the run goes)
+             */
+            planned: number | null;
+            /**
              * Sets Errored
              * @description Of `sets_failed`, failed: a fetch, storage or bundle-file failure, or a bug (retried next run). A bundle-file failure (only with --write-bundles, which the daily sync doesn't use) leaves the set stored
              */
@@ -1736,6 +1758,16 @@ export interface components {
              */
             started_at: string;
             /**
+             * Started By Username
+             * @description The console admin who started it with Import now (F088); null for the daily sync and the command line (and for an admin without a username)
+             */
+            started_by_username: string | null;
+            /**
+             * Started From Console
+             * @description Started with the console's Import now (F088)
+             */
+            started_from_console: boolean;
+            /**
              * Withdrawal Refused
              * @description The run would have hidden too many sets as withdrawn and hid none: needs a human
              */
@@ -1748,6 +1780,11 @@ export interface components {
         };
         /** ImportRunPage */
         ImportRunPage: {
+            /**
+             * Import Running
+             * @description An import holds the import lock now (the daily sync, the command line or an Import now), so Import now would answer 409. A run left unfinished by a process that died doesn't count.
+             */
+            import_running: boolean;
             /**
              * Items
              * @description Newest first
@@ -3335,6 +3372,62 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    import_now_api_v1_admin_import_runs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportRunItem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
             /** @description Service Unavailable */

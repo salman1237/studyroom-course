@@ -24,3 +24,6 @@ class ImportRun(Base):
     sets_ok: Mapped[int] = mapped_column(Integer, server_default=text("0"))
     sets_failed: Mapped[int] = mapped_column(Integer, server_default=text("0"))
     report: Mapped[dict[str, Any]] = mapped_column(JSONB, server_default=text("'{}'::jsonb"))
+    # F088: the console admin who started it with Import now (null: the daily sync or the command line)
+    started_by: Mapped[str | None] = mapped_column(Text)
+    started_by_username: Mapped[str | None] = mapped_column(Text)

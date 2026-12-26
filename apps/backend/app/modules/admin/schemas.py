@@ -145,6 +145,15 @@ class AdminCourseDetail(_Out):
 class ImportRunItem(ImportRunSummary):
     id: uuid.UUID
     withdrawn: int = Field(description="How many sets this run hid because the question bank stopped publishing them")
+    planned: int | None = Field(
+        description="How many sets the run tries; null while it is still reading the catalogue, and for runs "
+        "recorded before F088. `sets_ok + sets_failed` of it are done (it grows while the run goes)",
+    )
+    started_by_username: str | None = Field(
+        description="The console admin who started it with Import now (F088); null for the daily sync and the "
+        "command line (and for an admin without a username)",
+    )
+    started_from_console: bool = Field(description="Started with the console's Import now (F088)")
 
 
 class ImportRunPage(_Out):
@@ -152,6 +161,10 @@ class ImportRunPage(_Out):
     page: int
     per_page: int
     total: int
+    import_running: bool = Field(
+        description="An import holds the import lock now (the daily sync, the command line or an Import now), so "
+        "Import now would answer 409. A run left unfinished by a process that died doesn't count."
+    )
 
 
 class ImportSetResult(_Out):
@@ -182,6 +195,14 @@ class ImportRunDetail(_Out):
     run: ImportRunItem
     sets: list[ImportSetResult] = Field(description="In the order the importer tried them")
     withdrawn: list[WithdrawnSet] = Field(description="The sets this run hid as withdrawn")
+    error: str | None = Field(
+        description="Why the run stopped before its first set (the importer's ERROR/WHY/FIX: no catalogue, a broken "
+        "content file, a bug), F088; null otherwise",
+    )
+    import_running: bool = Field(
+        description="An import holds the import lock now, as in the list: an unfinished run is going only then (the "
+        "one that takes the lock closes every dead run as Interrupted first)"
+    )
 
 
 class RankedPaper(_Out):

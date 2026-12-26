@@ -125,6 +125,23 @@ stored releases, so it may print a twin that the real run replaces with the stor
 a failed run is reported and the schedule goes on (the next run retries every set). Locally it runs as the compose
 service `catalog-sync` (profile `sync`, off by default):
 `docker compose -f infra/docker-compose.yml --profile sync up -d --build catalog-sync`.
+**Import now (F088, D-071).** A console admin can start the same `--all` run from the console (Content → Import
+runs → Import now, `POST /api/v1/admin/import-runs`). It runs inside course-service, in a thread of its own with its
+own database connections, and is recorded as an ordinary `import_run` with who started it (`started_by`,
+`started_by_username`). **One import at a time:** every real `import` (demo, codes or `--all`, so also each daily
+sync) and every Import now holds the PostgreSQL advisory lock `7318462001` on a connection of its own for the whole
+run. A second one is refused before it fetches anything: the CLI exits 2 (`ERROR another import is running`), the
+console gets 409 `import_running`. A dry run takes no lock. The lock goes with its connection, so a run killed by a
+restart or a deploy frees it; the next import that gets the lock closes every unfinished run as `Interrupted` (no run
+can be going while it holds the lock). **Progress:** the run's `report.planned` is the number of sets it will import,
+and its counts and `report.sets` are saved after each set, so the console's run page (which re-reads it every 4 s
+while it goes) shows "n of m sets done". A run that stops before its first set (no PUBLISHED set, the catalogue
+can't be fetched) is finished at once with `report.aborted` and the reason in `report.error`; a run stored after the
+request had already given up (a slow database) is closed at once as `NotStarted`. If the job answers just as the request
+times out, exactly one side wins: the request cancels the hand-over only if the job hasn't answered yet (then the
+job starts nothing); otherwise the request answers with the run. The console's button is off, and a run shows
+"Running" and is followed, only while the server says `import_running` (the lock is held in this database, read
+from `pg_locks`); an unfinished run otherwise shows "Didn't finish" until the next import marks it Interrupted.
 **Withdrawn sets (F079, Q-25, D-063).** After the sets are imported, `--all` hides every stored PUBLISHED set that the
 catalogue no longer publishes: it takes the catalogue's status, or `WITHDRAWN` when it is gone from the catalogue
 (`app/importer/withdraw.py`). Every course-service read shows only PUBLISHED sets, so it leaves the course lists and

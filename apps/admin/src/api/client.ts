@@ -121,6 +121,7 @@ export const api = {
       token,
       ...(signal ? { signal } : {}),
     }),
+  importNow: (token: string) => request<ImportRunItem>("/admin/import-runs", { method: "POST", token }),
   importRun: (id: string) => (token: string, signal?: AbortSignal) =>
     request<ImportRunDetail>(`/admin/import-runs/${encodeURIComponent(id)}`, {
       token,

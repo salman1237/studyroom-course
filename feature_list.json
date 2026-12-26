@@ -1,7 +1,7 @@
 {
   "$note": "WIP=1. States: not_started -> active -> passing | blocked. Only `python scripts/feature.py verify <ID>` (or a human `approve` for manual items) may set passing; hook-enforced. Size: one session per item. Phase P1 is locked until a human runs `feature.py gate P1 --by <name>` after the client approves the demo.",
   "project": "StudyRoom Admission Course",
-  "updated": "2026-12-25",
+  "updated": "2026-12-26",
   "gates": {
     "P1": {
       "requires_phase": "D",
@@ -1590,6 +1590,40 @@
         "dirty": true,
         "full_check": true
       }
+    },
+    {
+      "id": "F088",
+      "phase": "P1",
+      "module": "admin",
+      "app": "admin",
+      "behavior": "Import now: an admin-only POST /api/v1/admin/import-runs starts an import of every published set (the same as the daily sync) in course-service's background and answers with the new run; one import at a time across course-service and the daily sync (a database lock; 409 import_running while one runs), recorded with who started it; the console's Import runs page has an Import now button that shows the run as it goes",
+      "fr": "Human request 2026-12-26 (an Import now button in the admin console)",
+      "verification": "cd apps/backend && uv run pytest tests/modules/admin/test_import_now.py -q && cd ../admin && npm test -- imports",
+      "depends_on": [
+        "F083"
+      ],
+      "state": "passing",
+      "started_at": "2026-12-26T03:44:10",
+      "evidence": {
+        "verified_at": "2026-12-26T04:42:44",
+        "command": "cd apps/backend && uv run pytest tests/modules/admin/test_import_now.py -q && cd ../admin && npm test -- imports",
+        "commit": "ee65823",
+        "dirty": true,
+        "full_check": true
+      }
+    },
+    {
+      "id": "F089",
+      "phase": "P1",
+      "module": "admin",
+      "app": "admin",
+      "behavior": "Detailed import log in the console: every run keeps the importer's full output (each set's line, maths fallbacks, HTML removed, ERROR/WHY/FIX), shown on the run's page with a filter by set and by problems only; a paper's import history across all runs; no personal data in the log",
+      "fr": "Human request 2026-12-26 (a detailed log of all imports in the admin console)",
+      "verification": "cd apps/backend && uv run pytest tests/modules/admin/test_import_log.py -q && cd ../admin && npm test -- importlog",
+      "depends_on": [
+        "F083"
+      ],
+      "state": "not_started"
     }
   ]
 }

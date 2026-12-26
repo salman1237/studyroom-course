@@ -396,10 +396,12 @@ async def test_no_route_changes_courses_papers_runs_or_the_ranked_list(app: Fast
     paths = {p: set(ops) for p, ops in app.openapi()["paths"].items() if p.startswith(F083_PATHS)}
     assert paths == {
         "/api/v1/admin/courses": {"get"}, "/api/v1/admin/courses/{course_id}": {"get"},
-        "/api/v1/admin/import-runs": {"get"}, "/api/v1/admin/import-runs/{run_id}": {"get"},
+        "/api/v1/admin/import-runs": {"get", "post"}, "/api/v1/admin/import-runs/{run_id}": {"get"},
         "/api/v1/admin/ranked": {"get"},
     }  # fmt: skip
     for path in ROUTES:  # undocumented routes too: every write is refused before anything runs
         for method in ("POST", "PUT", "PATCH", "DELETE"):
+            if (method, path) == ("POST", "/import-runs"):
+                continue  # Import now (F088): starts an import from the question bank, tests/.../test_import_now.py
             response = await http.request(method, f"/api/v1/admin{path}", headers=AS_ADMIN, json={})
             assert response.status_code == 405, (method, path)

@@ -2073,6 +2073,23 @@
       "ImportRunDetail": {
         "additionalProperties": false,
         "properties": {
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the run stopped before its first set (the importer's ERROR/WHY/FIX: no catalogue, a broken content file, a bug), F088; null otherwise",
+            "title": "Error"
+          },
+          "import_running": {
+            "description": "An import holds the import lock now, as in the list: an unfinished run is going only then (the one that takes the lock closes every dead run as Interrupted first)",
+            "title": "Import Running",
+            "type": "boolean"
+          },
           "run": {
             "$ref": "#/components/schemas/ImportRunItem"
           },
@@ -2096,7 +2113,9 @@
         "required": [
           "run",
           "sets",
-          "withdrawn"
+          "withdrawn",
+          "error",
+          "import_running"
         ],
         "title": "ImportRunDetail",
         "type": "object"
@@ -2139,6 +2158,18 @@
             "title": "Mode",
             "type": "string"
           },
+          "planned": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many sets the run tries; null while it is still reading the catalogue, and for runs recorded before F088. `sets_ok + sets_failed` of it are done (it grows while the run goes)",
+            "title": "Planned"
+          },
           "sets_errored": {
             "anyOf": [
               {
@@ -2177,6 +2208,23 @@
             "title": "Started At",
             "type": "string"
           },
+          "started_by_username": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The console admin who started it with Import now (F088); null for the daily sync and the command line (and for an admin without a username)",
+            "title": "Started By Username"
+          },
+          "started_from_console": {
+            "description": "Started with the console's Import now (F088)",
+            "title": "Started From Console",
+            "type": "boolean"
+          },
           "withdrawal_refused": {
             "description": "The run would have hidden too many sets as withdrawn and hid none: needs a human",
             "title": "Withdrawal Refused",
@@ -2199,7 +2247,10 @@
           "aborted",
           "withdrawal_refused",
           "id",
-          "withdrawn"
+          "withdrawn",
+          "planned",
+          "started_by_username",
+          "started_from_console"
         ],
         "title": "ImportRunItem",
         "type": "object"
@@ -2207,6 +2258,11 @@
       "ImportRunPage": {
         "additionalProperties": false,
         "properties": {
+          "import_running": {
+            "description": "An import holds the import lock now (the daily sync, the command line or an Import now), so Import now would answer 409. A run left unfinished by a process that died doesn't count.",
+            "title": "Import Running",
+            "type": "boolean"
+          },
           "items": {
             "description": "Newest first",
             "items": {
@@ -2232,7 +2288,8 @@
           "items",
           "page",
           "per_page",
-          "total"
+          "total",
+          "import_running"
         ],
         "title": "ImportRunPage",
         "type": "object"
@@ -5471,6 +5528,71 @@
           }
         ],
         "summary": "Import Runs",
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "description": "Import now (F088): start an import of every published set (the same as the daily sync) and answer with its\nrun, stored with who started it; follow it with GET /admin/import-runs/{run_id}. One import at a time: 409\n`import_running` while the daily sync or another Import now runs (nothing is started); 503 `db_unavailable`.\nIt only reads the question bank: questions and answer keys still come only from there.",
+        "operationId": "import_now_api_v1_admin_import_runs_post",
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportRunItem"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Import Now",
         "tags": [
           "admin"
         ]

@@ -11,6 +11,7 @@ from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.importer.models import ImportRun
+from app.importer.now import import_lock_held
 from app.modules.attempts.models import Attempt
 from app.modules.content.models import Question, QuestionSet, QuestionSetRelease
 from app.modules.courses.models import Course
@@ -235,6 +236,10 @@ async def import_runs(session: AsyncSession, *, offset: int, limit: int) -> tupl
         select(ImportRun).order_by(ImportRun.started_at.desc(), ImportRun.id).offset(offset).limit(limit)
     )
     return list(rows.all()), total
+
+
+async def import_running(session: AsyncSession) -> bool:
+    return await import_lock_held(session)
 
 
 async def import_run(session: AsyncSession, run_id: uuid.UUID) -> ImportRun | None:

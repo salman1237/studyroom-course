@@ -31,6 +31,7 @@ from app.importer import guide as guide_files
 from app.importer.catalog import Catalog, CatalogError, CatalogNote, fetch_catalog
 from app.importer.demo import DemoSets, DemoSetsError
 from app.importer.fetch import Fetcher, FetchError
+from app.importer.now import IMPORT_RUNNING, NO_PUBLISHED, close_interrupted, release_import_lock, try_import_lock
 from app.importer.paths import ContentDirNotFoundError, bundles_dir, universities_dir
 from app.importer.plan import CourseTitles, CourseTitlesError, plan_all, plan_demo
 from app.importer.run import RunResult, SetResult, run_import
@@ -119,6 +120,10 @@ class _SchemaBehindError(RuntimeError):
     pass
 
 
+class _ImportRunningError(RuntimeError):
+    pass
+
+
 ALEMBIC_INI = Path(__file__).resolve().parents[2] / "alembic.ini"
 
 
@@ -150,17 +155,10 @@ async def _import(args: argparse.Namespace, fetcher: Fetcher, settings: Settings
     catalog = _load_catalog(args, fetcher)
     mode = "all" if args.all else "demo" if args.demo else "sets"
     if args.all and not catalog.published() and not catalog.invalid_published:
-        raise CatalogError(
-            "ERROR  catalogue: no PUBLISHED set\n"
-            "WHY    The question bank has published sets; an empty list is far more likely an outage or a format "
-            "change than the truth, and a nightly sync must not report it as success.\n"
-            "FIX    Open the catalogue URL; retry later, or check app/importer/catalog.py against the new format."
-        )
-    if args.all and not args.dry_run:
-        await _probe(settings)  # before fetching every page: a down database should not cost 88 requests
-    sets = plan_all(fetcher, catalog, demo, titles) if planned is None else planned
+        raise CatalogError(NO_PUBLISHED)
 
     async def run(session: AsyncSession | None, out: Path | None) -> RunResult:
+        sets = plan_all(fetcher, catalog, demo, titles) if planned is None else planned
         return await run_import(
             fetcher=fetcher,
             catalog=catalog,
@@ -176,17 +174,18 @@ async def _import(args: argparse.Namespace, fetcher: Fetcher, settings: Settings
         return await run(None, None)
     engine = create_engine(settings)
     try:
+        # Before fetching any set page: a down database should not cost 88 requests, and neither should a run that
+        # another import (the daily sync, the console's Import now) would refuse (F088).
         await _check_database(engine)
-        async with create_sessionmaker(engine)() as session:
-            return await run(session, bundles_dir() if args.write_bundles else None)
-    finally:
-        await engine.dispose()
-
-
-async def _probe(settings: Settings) -> None:
-    engine = create_engine(settings)
-    try:
-        await _check_database(engine)
+        async with engine.connect() as lock:
+            if not await try_import_lock(lock):
+                raise _ImportRunningError
+            try:
+                async with create_sessionmaker(engine)() as session:
+                    await close_interrupted(session)
+                    return await run(session, bundles_dir() if args.write_bundles else None)
+            finally:
+                await release_import_lock(lock)
     finally:
         await engine.dispose()
 
@@ -228,6 +227,9 @@ def _import_command(
             "FIX    Start it (docker compose -f infra/docker-compose.yml up -d postgres) and check DATABASE_URL, "
             "or pass --dry-run to only fetch and check.\n"
         )
+        return 2
+    except _ImportRunningError:
+        stderr.write(IMPORT_RUNNING + "\n")
         return 2
     except _SchemaBehindError as exc:
         stderr.write(

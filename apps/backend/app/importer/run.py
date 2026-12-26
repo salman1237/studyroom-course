@@ -93,6 +93,7 @@ class RunResult:
     aborted: str | None = None  # the error type that stopped the run, if any
     withdrawn: list[dict[str, str]] = field(default_factory=list)  # import --all: sets hidden after this run (F079)
     withdrawal_refused: str | None = None  # import --all: ERROR/WHY/FIX when it would hide too many sets
+    planned: int | None = None  # how many sets the run tries (F088: the console shows "12 of 91" as it goes)
 
     @property
     def sets_ok(self) -> int:
@@ -110,6 +111,7 @@ class RunResult:
             "sets": [dataclasses.asdict(s) for s in self.sets],
             "withdrawn": self.withdrawn,
             "withdrawal_refused": self.withdrawal_refused,
+            "planned": self.planned,
         }
 
 
@@ -280,6 +282,15 @@ async def _import_set(
             item.error, item.error_kind = _file_error(code, bundle.release, exc), "file"
 
 
+async def _progress(session: AsyncSession, run_row: ImportRun, result: RunResult) -> None:
+    """The sets done so far, saved after each one, so the console shows a run as it goes (F088). Not finished."""
+    async with session.begin():
+        row = await session.merge(run_row)
+        row.sets_ok = result.sets_ok
+        row.sets_failed = result.sets_failed
+        row.report = {**result.report(), "aborted": None}
+
+
 async def _finish(session: AsyncSession, run_row: ImportRun, result: RunResult) -> None:
     async with session.begin():
         row = await session.merge(run_row)
@@ -300,10 +311,15 @@ async def run_import(
     bundles_dir: Path | None,
     rules: GradingRules | None = None,
     allow_mass_withdrawal: bool = False,
+    run_row: ImportRun | None = None,
 ) -> RunResult:
     """Import `sets`. `session=None` is a dry run (writes nothing); `bundles_dir` set means --write-bundles.
-    Mode `all` then hides the stored sets the catalogue no longer publishes (withdraw.py, F079; not in a dry run)."""
-    result = RunResult(mode=mode, dry_run=session is None, write_bundles=bundles_dir is not None, sets=[])
+    Mode `all` then hides the stored sets the catalogue no longer publishes (withdraw.py, F079; not in a dry run).
+    `run_row`: a run already stored (the console's Import now, F088); otherwise a new one is. Each set's result is
+    saved to the run as soon as it is done."""
+    result = RunResult(
+        mode=mode, dry_run=session is None, write_bundles=bundles_dir is not None, sets=[], planned=len(sets)
+    )
     if session is None:
         for planned in sets:
             item = SetResult(note_code=planned.note_code, outcome="failed")
@@ -313,9 +329,11 @@ async def run_import(
             )
         return result
 
-    async with session.begin():
-        run_row = ImportRun(mode=mode)
-        session.add(run_row)
+    if run_row is None:
+        async with session.begin():
+            run_row = ImportRun(mode=mode)
+            session.add(run_row)
+    await _progress(session, run_row, result)
     try:
         for planned in sets:
             item = SetResult(note_code=planned.note_code, outcome="failed")
@@ -324,6 +342,7 @@ async def run_import(
                 item, planned, fetcher=fetcher, catalog=catalog, subjects=subjects, session=session,
                 bundles_dir=bundles_dir, rules=rules,
             )  # fmt: skip
+            await _progress(session, run_row, result)
     except BaseException as exc:
         result.aborted = type(exc).__name__
         current = result.sets[-1] if result.sets else None

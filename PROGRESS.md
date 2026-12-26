@@ -5,13 +5,38 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **P1 full app** (P0 and D complete; P1 gate opened by the human on 2026-12-24).
-- Features (2026-12-25): P0 7/7, D 37/37, P1 26/33 passing (F050-F054, F059-F063, F065, F073-F087); F081-F087 (admin console) added 2026-12-25. The human answered the open questions (D-058);
+- Features (2026-12-26): P0 7/7, D 37/37, P1 27/35 passing (F050-F054, F059-F063, F065, F073-F088); F081-F087 (admin console) added 2026-12-25, F088-F089 (Import now, import log) 2026-12-26. The human answered the open questions (D-058);
   F078-F080 added; F055, F056, F057, F058, F064 deferred (blocked as "deferred", not built).
 - Release APK: GitHub "latest" is rebuilt on every push to main (Admission Aid with the Campus365 icon since 92f3802).
 - Known gaps: `verify.sh e2e` can't run here (the emulator crashes; the phone's tunnel can't carry `adb forward`);
   the phone doesn't reach course-service (port 8100 not in the tunnel). See "Known issues".
 
 ## Doing
+- **F088 Import now: passing 2026-12-26.** `POST /api/v1/admin/import-runs` (console admins) starts
+  the daily sync's `import --all` in a thread of course-service (`app/modules/admin/import_now.py`,
+  `app/importer/now.py`) and answers 201 with the stored run; 409 `import_running` while another import runs, 503
+  when the database doesn't answer. Every real import (CLI, sync, Import now) holds the PostgreSQL advisory lock
+  7318462001 on its own connection; the one that gets it closes dead unfinished runs as `Interrupted`. Migration 0011
+  adds `import_run.started_by`/`started_by_username`; `report.planned` and per-set progress are saved as it goes.
+  Console: an Import now button on Content → Import runs (off while one runs), then the run's page with "n of m sets
+  done" and a progress bar, re-read every 4 s until it finishes; the list shows "Import now · by <admin>".
+  D-071, Q-45 ASSUMED. `tests/modules/admin/test_content.py`: the expectation that `/admin/import-runs` is GET only
+  now says GET and POST (the new route, by design); its 405 loop skips that POST.
+  `apps/admin/vite.config.ts` allows `packages/api-contract` in `server.fs.allow`: with vitest's module cache, a
+  regenerated contract was refused ("Denied ID …openapi.json?raw") while the unchanged test files came from the cache.
+  Review FAIL, fixed: a request that timed out could leave a stored run "running" under the admin's name (the job now
+  checks `ready` inside the lock and closes such a run as `NotStarted`); the button follows the server's
+  `import_running` (the lock in `pg_locks`) instead of guessing from the newest run's age; the lock is released
+  explicitly; a missing `content/` gives its ERROR/WHY/FIX; Architecture.md and paths.py say the importer also runs
+  as Import now; the failure log line is asserted; "daily sync" everywhere; the disabled button is described.
+  Second review FAIL, fixed: the job could hand over its run id just as the request timed out, so the admin was told
+  "no import was started" while it ran (the request now cancels the hand-over only if the job hasn't answered,
+  else answers with the run; a test drives that timing and fails on the old code); `import_lock_held` counted the
+  lock in other databases of the same server (filtered to this one); the run page and the list show "Running" only
+  while the lock is held (an unfinished run otherwise "Didn't finish", not followed); releasing the lock no longer
+  hides the run's own error. The F083 console test "tells a run that is still going from one that died unfinished"
+  now gives the lock flag (it decided by age before); same expectations, plus a new test for no lock.
+  F089 (import log) was added to feature_list.json in the same change (asked together with F088), not started.
 - **F087 API docs: passing 2026-12-25.** The console's `/docs` page (`apps/admin/src/pages/ApiDocs.tsx` +
   `pages/docs/`), public, built from the committed contract (bundled at build time, loaded lazily): every operation
   grouped by tag, with its auth (public, student, staff, admin from the security and path), parameters with types
@@ -607,6 +632,12 @@ Earlier (phase D, done):
 - Q-04 (study-room leaderboard timeframes and shape) before F043.
 
 ## Noticed (out of scope for the active feature)
+- 2026-12-26 (F088 review): a run doesn't check its lock connection while it goes. If that one connection drops
+  mid-run, Postgres frees the lock and a second import could start, close the live run as Interrupted and overlap
+  it. Unlikely (same host); a guard would be a `SELECT 1` on the lock connection in `run._progress`.
+- 2026-12-26 (F088 deploy): the first deploy with the lock swaps a catalog-sync without it; deployed outside the
+  21:00 UTC sync window, so no old run could be going.
+- 2026-12-26: the flaky students test below failed `verify.sh check` once more during F088 (passed on the rerun).
 - 2026-12-25 (F087 review): `apps/admin/src/pages/students.test.tsx` "needs the username typed exactly…" is flaky
   (about 1 in 6 full `npm run verify` runs, 0 in 10 alone, at HEAD too): it checks with a plain `getByText` right
   after an async navigation (lines ~325-327). Could turn `verify.sh check` or CI red at random; a `findBy` fixes it.

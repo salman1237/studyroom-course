@@ -72,7 +72,9 @@ apps/mobile/
   FastAPI or SQLAlchemy.
 - **Only `app/clients/campus365/` may call Campus365.** Everything else goes through its typed methods, so
   tests can mock one place (`respx`).
-- **Only `app/importer/` may fetch the publications site.** It runs as a CLI, never inside a request.
+- **Only `app/importer/` may fetch the publications site.** It runs as a CLI (`import`, the daily `sync`), or as the
+  console's Import now (F088, D-071): started by a request but run on a thread of its own after the request has
+  answered, never inside one. That thread shares the worker's CPU with its requests for the whole run.
 - **Mobile:** `presentation` (widgets) → `state` (Riverpod providers) → `data` (repositories, API clients, drift)
   and `domain` (pure logic). Widgets never call HTTP or storage directly.
 
