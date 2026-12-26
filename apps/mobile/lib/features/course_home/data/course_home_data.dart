@@ -41,9 +41,18 @@ final courseActivitySourceProvider = Provider<CourseActivitySource>((ref) {
 
 /// Everything Course home shows for the chosen target.
 class CourseHome {
-  const CourseHome({required this.course, required this.next, required this.readiness, required this.offline});
+  CourseHome({
+    required this.course,
+    required this.next,
+    required this.readiness,
+    required this.offline,
+    CourseActivity? activity,
+  }) : activity = activity ?? CourseActivity.none;
 
   final CourseDetail course;
+
+  /// What the student has done in this course (the stat tiles, today's mission, the weakest subject; F092).
+  final CourseActivity activity;
   final NextStep next;
 
   /// 0–100, or null before the first mock.
@@ -79,12 +88,16 @@ final courseHomeProvider = FutureProvider.autoDispose<CourseHome>((ref) async {
     mocks: stored.mocks,
     coveragePercent: stored.coveragePercent,
     minutesLast7Days: stored.minutesLast7Days,
+    subjects: stored.subjects,
+    drillsSubmittedAt: stored.drillsSubmittedAt,
+    mocksSubmittedAt: stored.mocksSubmittedAt,
   );
   return CourseHome(
     course: catalog.value,
     next: nextStep(catalog.value.sets, activity),
     readiness: activity.readinessWith(rules),
     offline: catalog.offline,
+    activity: activity,
   );
 }, retry: (_, _) => null);
 

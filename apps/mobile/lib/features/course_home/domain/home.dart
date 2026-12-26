@@ -104,7 +104,10 @@ class CourseActivity {
     Exact? coveragePercent,
     this.minutesLast7Days = 0,
     this.subjects = const [],
-  }) : coveragePercent = coveragePercent ?? Exact.zero;
+    this.drillsSubmittedAt = const [],
+    List<DateTime>? mocksSubmittedAt,
+  }) : coveragePercent = coveragePercent ?? Exact.zero,
+       mocksSubmittedAt = mocksSubmittedAt ?? [for (final m in mocks) m.submittedAt];
 
   /// Nothing yet: a new student.
   static final none = CourseActivity();
@@ -123,6 +126,16 @@ class CourseActivity {
 
   /// Subjects with at least one answer, by subject id (as course-service sorts them).
   final List<SubjectTally> subjects;
+
+  /// When each drill in this course was finished, any order (today's mission, F092).
+  final List<DateTime> drillsSubmittedAt;
+
+  /// When each mock in this course was handed in, any order, a result stored or not (F092: "Mocks taken" and today's
+  /// mission count a mock handed in without a result too). Defaults to [mocks]' times.
+  final List<DateTime> mocksSubmittedAt;
+
+  /// Questions answered in this course over every mock and drill (a blank or a held question is not an answer).
+  int get answered => subjects.fold(0, (sum, s) => sum + s.answered);
 
   /// The estimate 0–100, or null before the first mock (shown as "—", never 0).
   int? readinessWith(ReadinessRules rules) =>
@@ -185,4 +198,36 @@ NextStep nextStep(List<SetSummary> setsNewestFirst, CourseActivity activity) {
     if (latest[s.noteCode]!.isBefore(latest[pick.noteCode]!)) pick = s;
   }
   return NextPaper(pick, first: first);
+}
+
+/// Today's mission (F092, Q-48 ASSUMED): three things a student can do today, each ticked from what is stored on the
+/// phone, never from a goal number: an answer today ([answeredToday], the streak's own reading), a mock in this course
+/// handed in today and a drill in this course finished today. "Today" is the phone's local date of [now], and each time
+/// is compared as a local date too (a 01:00 answer in Dhaka is today, though it is yesterday in UTC).
+class TodayMission {
+  TodayMission({required this.answered, required this.mock, required this.drill});
+
+  factory TodayMission.of(CourseActivity activity, {required bool answeredToday, required DateTime now}) {
+    final today = now.toLocal();
+    bool isToday(DateTime t) {
+      final l = t.toLocal();
+      return l.year == today.year && l.month == today.month && l.day == today.day;
+    }
+
+    return TodayMission(
+      answered: answeredToday,
+      mock: activity.mocksSubmittedAt.any(isToday),
+      drill: activity.drillsSubmittedAt.any(isToday),
+    );
+  }
+
+  final bool answered;
+  final bool mock;
+  final bool drill;
+
+  static const total = 3;
+
+  int get done => [answered, mock, drill].where((d) => d).length;
+
+  bool get complete => done == total;
 }

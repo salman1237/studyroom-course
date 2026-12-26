@@ -128,6 +128,15 @@ void main() {
     );
   });
 
+  test('handed-in times (F092): every submitted mock, a result stored or not; drills too', () async {
+    await mock('a1', startedAt: now.subtract(const Duration(days: 2)), percent: '40.0');
+    await mock('a2', startedAt: now.subtract(const Duration(days: 1)), percent: null); // handed in, no result yet
+    final read = await activity().read('DU-A-bn', [set('TEST_2025-26')]);
+    expect(read.mocks.map((m) => m.attemptId), ['a1']);
+    expect(read.mocksSubmittedAt, hasLength(2));
+    expect(read.drillsSubmittedAt, isEmpty);
+  });
+
   test("demo mocks in the demo, the student's otherwise; another course's never", () async {
     await mock('mine', startedAt: now.subtract(const Duration(days: 1)));
     await mock('demo', startedAt: now.subtract(const Duration(days: 1)), demo: true);

@@ -5,13 +5,21 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **P1 full app** (P0 and D complete; P1 gate opened by the human on 2026-12-24).
-- Features (2026-12-26): P0 7/7, D 37/37, P1 30/46 passing (with F090, F091 of Redesign 2.0); F090-F100 (Redesign 2.0, D-073) added 2026-12-26. Before: P1 28/35 passing (F050-F054, F059-F063, F065, F073-F089); F081-F087 (admin console) added 2026-12-25, F088-F089 (Import now, import log) 2026-12-26. The human answered the open questions (D-058);
+- Features (2026-12-26): P0 7/7, D 37/37, P1 31/46 passing (with F090-F092 of Redesign 2.0); F090-F100 (Redesign 2.0, D-073) added 2026-12-26. Before: P1 28/35 passing (F050-F054, F059-F063, F065, F073-F089); F081-F087 (admin console) added 2026-12-25, F088-F089 (Import now, import log) 2026-12-26. The human answered the open questions (D-058);
   F078-F080 added; F055, F056, F057, F058, F064 deferred (blocked as "deferred", not built).
 - Release APK: GitHub "latest" is rebuilt on every push to main (Admission Aid with the Campus365 icon since 92f3802).
 - Known gaps: `verify.sh e2e` can't run here (the emulator crashes; the phone's tunnel can't carry `adb forward`);
   the phone doesn't reach course-service (port 8100 not in the tunnel). See "Known issues".
 
 ## Doing
+- **F092 Redesign 2.0 Course home: passing 2026-12-26.** Built: the named greeting, "See why", the stat tiles
+  (streak, answers, mocks handed in; laid out by the width their words need), today's mission (Q-48 ASSUMED), quick
+  links (weakest subject, next admission date) (D-075). Review 1 FAIL (tests only passed on a UTC machine; tiles
+  shrank words on a 360 dp phone; a mock without a result didn't count): fixed, course_home tests pass under UTC,
+  Asia/Dhaka and America/New_York (86), mutation-checked; re-review PASS. Phone (profile build): EN shows the named
+  greeting, mission 0 of 3, streak card and the dates link (no tiles yet: no activity in that course); BN at text 2.0
+  shows the mission, streak, dates and shortcuts whole; no Flutter errors; phone restored.
+  For the human: "Mocks taken" stands in for the canvas's "Saved" tile (no saved questions exist); keep it or drop it?
 - **F091 Redesign 2.0 first screens: passing 2026-12-26.** A three-step introduction (`/welcome`: real past papers,
   timed mocks, progress and the guide; Skip, Next / Get started, dots TalkBack reads as "Step 2 of 3") shows once per
   phone, before the target: before sign-in on a fresh install, or before the picker when signed in without one. The
@@ -698,6 +706,9 @@ Earlier (phase D, done):
 - Q-04 (study-room leaderboard timeframes and shape) before F043.
 
 ## Noticed (out of scope for the active feature)
+- (2026-12-26, F092 review) This machine and CI run the tests in UTC, where a date rule comparing UTC dates instead
+  of the phone's local dates passes too. Consider a `TZ=Asia/Dhaka flutter test test/features/course_home
+  test/features/reminders` step in `scripts/verify.sh` (F092 checked it by hand: 86 passed in UTC, Dhaka, New York).
 - 2026-12-26 (F090 review): `StatTile` and `SegmentedChoice` shrink their words to fit; at text scale 2.0 in a
   narrow slot that can draw them smaller than at 1.0. The screens using them (home and result tiles F092/F095, the
   university tabs F098) must give them more room at a large text scale (stack, wrap or scroll), checked in BN at 2.0.
@@ -897,6 +908,10 @@ Earlier (phase D, done):
 
 
 ## BN to review (Bangla drafted by an agent)
+- Course home (F092): "শুভ সকাল/শুভ অপরাহ্ন/শুভ সন্ধ্যা, {name}", "কেন, দেখুন", "টানা দিন" (the streak tile; short so it fits whole at text 2.0), "উত্তর দেওয়া",
+  "দেওয়া মক", "আজকের মিশন", "{total}টির মধ্যে {done}টি শেষ", "একটি প্রশ্নের উত্তর দিন", "সময় ধরে একটি মক দিন",
+  "একটি বিষয়ে ড্রিল করুন", "{item}: শেষ" / "{item}: এখনো বাকি", "আজকের সব শেষ। দারুণ!", "দুর্বল জায়গা ঠিক করুন",
+  "ভর্তির তারিখ", "সব বিশ্ববিদ্যালয়ের আবেদন ও পরীক্ষার তারিখ".
 - Introduction, sign in, target (F091): "এড়িয়ে যান", "পরবর্তী", "শুরু করুন", the three steps ("আসল বিগত প্রশ্ন, ঠিক
   যেভাবে পরীক্ষায় এসেছিল", "পরীক্ষার হলের মতো সময় ধরে মক টেস্ট", "কোথায় আছেন আর কোন দিকে যাবেন, দেখুন" and their
   sentences), "ধাপ ১ / ৩", "আপনার পাসওয়ার্ড শুধু Campus365-এ যায়। Admission Aid এটি কখনো সংরক্ষণ করে না।",

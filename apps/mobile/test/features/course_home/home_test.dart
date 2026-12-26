@@ -117,4 +117,76 @@ void main() {
       expect(CourseActivity(mocks: mocks.reversed.toList()).readinessWith(rules), 40);
     });
   });
+
+  group("today's mission (F092)", () {
+    final today = DateTime(2026, 12, 23, 10); // the phone's local time, as the app reads it
+    MockRecord at(DateTime t) =>
+        MockRecord(attemptId: 'a-$t', noteCode: 'P', percent: Exact.integer(50), submittedAt: t);
+
+    test('ticks only what happened today: an answer, a mock in this course, a drill in this course', () {
+      final none = TodayMission.of(CourseActivity.none, answeredToday: false, now: today);
+      expect((none.answered, none.mock, none.drill, none.done, none.complete), (false, false, false, 0, false));
+      final some = TodayMission.of(
+        CourseActivity(mocks: [at(DateTime(2026, 12, 23, 0, 1))], drillsSubmittedAt: [DateTime(2026, 12, 22, 23, 59)]),
+        answeredToday: true,
+        now: today,
+      );
+      expect((some.answered, some.mock, some.drill, some.done), (true, true, false, 2));
+      final all = TodayMission.of(
+        CourseActivity(mocks: [at(DateTime(2026, 12, 23, 9))], drillsSubmittedAt: [DateTime(2026, 12, 23, 9)]),
+        answeredToday: true,
+        now: today,
+      );
+      expect((all.done, all.complete), (3, true));
+    });
+
+    test('local dates: a minute after midnight is today, a minute before is yesterday (any time zone)', () {
+      final m = TodayMission.of(
+        CourseActivity(
+          mocksSubmittedAt: [DateTime(2026, 12, 23, 0, 1)],
+          drillsSubmittedAt: [DateTime(2026, 12, 22, 23, 59)],
+        ),
+        answeredToday: false,
+        now: DateTime(2026, 12, 23, 23, 59),
+      );
+      expect((m.mock, m.drill), (true, false));
+      // the same instants given in UTC count by the phone's date, not UTC's
+      final u = TodayMission.of(
+        CourseActivity(mocksSubmittedAt: [DateTime(2026, 12, 23, 0, 1).toUtc()]),
+        answeredToday: false,
+        now: DateTime(2026, 12, 23, 12).toUtc(),
+      );
+      expect(u.mock, isTrue);
+    });
+
+    test('a mock handed in without a result (none stored) still counts as taken today', () {
+      final m = TodayMission.of(
+        CourseActivity(mocksSubmittedAt: [DateTime(2026, 12, 23, 9)]), // no MockRecord: no percent yet
+        answeredToday: true,
+        now: today,
+      );
+      expect(m.mock, isTrue);
+      expect(CourseActivity(mocks: [at(DateTime(2026, 12, 20))]).mocksSubmittedAt, [DateTime(2026, 12, 20)]);
+    });
+
+    test("yesterday's mock and drill don't count today", () {
+      final m = TodayMission.of(
+        CourseActivity(mocks: [at(DateTime(2026, 12, 22, 9))], drillsSubmittedAt: [DateTime(2026, 12, 22, 9)]),
+        answeredToday: false,
+        now: today,
+      );
+      expect(m.done, 0);
+    });
+
+    test('answered in a course: every right and wrong answer over its subjects', () {
+      final a = CourseActivity(
+        subjects: const [
+          SubjectTally(subject: 'math', right: 3, wrong: 2),
+          SubjectTally(subject: 'physics', right: 1),
+        ],
+      );
+      expect(a.answered, 6);
+      expect(CourseActivity.none.answered, 0);
+    });
+  });
 }

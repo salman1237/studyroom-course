@@ -1473,3 +1473,18 @@ canvas's privacy line; "Welcome back" (wrong for a first sign-in), "Forgot passw
 out until the Campus365 web page URLs are known (FR-1.6, Q-47), and "your progress follows you to every phone" is
 left out because progress is kept on this phone (`settingsDisclaimer`). The introduction's pictures are icons, not
 the canvas's sample paper and timer numbers.
+
+**D-075 (2026-12-26) Redesign 2.0 Course home shows only what the phone already counts (F092).** The greeting adds
+the Campus365 username when signed in ("Good evening, name"; the demo has none) and the heading stays "Course home",
+so the screen's title doesn't change. The stat tiles are the streak (days, F059; a streak the phone can't read is no
+streak, so it shows 0, as the streak card does), the answers given in this course (right + wrong over every mock and
+drill, as Progress counts them: the same question answered in two mocks counts twice) and the mocks handed in in this
+course (a result stored or not); they appear once there is something to count, so a new student sees the first step,
+not a row of zeros. As many tiles sit side by side as show every word whole (measured, so a 360 dp phone with large
+text or Bangla gets two or one a row); the Bangla streak label is the short "টানা দিন" so it fits whole at text 2.0.
+The canvas's "Saved" tile has no data (the app has no saved questions), so "Mocks taken" stands in its place; D-073
+says such a tile is left out, so this replacement is for the human to confirm at the demo. "See why" (with an estimate only) opens Progress. Today's
+mission is Q-48 (ASSUMED). The quick links are the weakest subject (FR-7.3's rule: 10 answers) to practise and the
+next admission date in the guide, the target's university first. Continue stays right under the hero, above the
+tiles (the canvas puts it lower): the next thing to do is never scrolled away; the streak card (F059) stays as it was
+below it.

@@ -101,6 +101,8 @@ class StoredActivity implements CourseActivitySource {
       coveragePercent: await _coverage(graded, sets),
       minutesLast7Days: seconds ~/ 60,
       subjects: _subjects(graded),
+      drillsSubmittedAt: [for (final d in drills) ?d.submittedAt],
+      mocksSubmittedAt: [for (final (exam, _) in submitted) ?exam.submittedAt],
     );
   }
 

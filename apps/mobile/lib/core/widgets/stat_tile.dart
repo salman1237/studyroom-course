@@ -30,6 +30,33 @@ class StatTile extends StatelessWidget {
   final Color? iconColor;
   final VoidCallback? onTap;
 
+  static TextStyle _valueStyle(ThemeData theme) => theme.textTheme.titleLarge!.copyWith(fontWeight: FontWeight.w800);
+
+  static TextStyle _labelStyle(ThemeData theme, BrandColors brand) =>
+      theme.textTheme.bodySmall!.copyWith(color: brand.muted);
+
+  /// The width a tile needs to show [value] and [label] whole at this text size (nothing shrunk): callers lay tiles
+  /// out by it (F092: as many side by side as fit).
+  static double widthFor(BuildContext context, String value, String label) {
+    final theme = Theme.of(context);
+    final scaler = MediaQuery.textScalerOf(context);
+    final direction = Directionality.of(context);
+    double width(String text, TextStyle style) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: style),
+        textDirection: direction,
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      final w = painter.width;
+      painter.dispose();
+      return w;
+    }
+
+    final words = [width(value, _valueStyle(theme)), width(label, _labelStyle(theme, BrandColors.of(context)))];
+    return words.reduce((a, b) => a > b ? a : b) + 2 * AppSpacing.md + 2; // padding and the 1 dp border each side
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -55,9 +82,9 @@ class StatTile extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           // One line each: a number split over two lines can be misread ("1,28" / "4"), so a value or label too
           // wide for the tile at a large text size shrinks just enough to fit whole.
-          _OneLine(value, style: theme.textTheme.titleLarge!.copyWith(fontWeight: FontWeight.w800)),
+          _OneLine(value, style: _valueStyle(theme)),
           const SizedBox(height: 2),
-          _OneLine(label, style: theme.textTheme.bodySmall!.copyWith(color: brand.muted)),
+          _OneLine(label, style: _labelStyle(theme, brand)),
         ],
       ),
     );

@@ -338,13 +338,14 @@ void main() {
       (20, 'Good evening', 'শুভ সন্ধ্যা'),
       (2, 'Good evening', 'শুভ সন্ধ্যা'),
     ]) {
-      testWidgets('at $hour:00 the greeting says "$en"', (tester) async {
+      // F092: with the Campus365 username when signed in (D-073); without one (the demo) the greeting alone.
+      testWidgets('at $hour:00 the greeting says "$en", with the username', (tester) async {
         final local = DateTime(2026, 12, 23, hour);
         clockNow = local;
         await pumpHome(tester);
-        expect(find.text(en), findsOneWidget);
+        expect(find.text('$en, test-student'), findsOneWidget);
         await pumpHome(tester, locale: const Locale('bn'));
-        expect(find.text(bn), findsOneWidget);
+        expect(find.text('$bn, test-student'), findsOneWidget);
       });
     }
 

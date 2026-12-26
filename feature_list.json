@@ -1686,7 +1686,15 @@
       "depends_on": [
         "F090"
       ],
-      "state": "not_started"
+      "state": "passing",
+      "started_at": "2026-12-26T16:57:42",
+      "evidence": {
+        "verified_at": "2026-12-26T17:36:39",
+        "command": "cd apps/mobile && flutter test test/features/course_home",
+        "commit": "cf4d814",
+        "dirty": true,
+        "full_check": true
+      }
     },
     {
       "id": "F093",
