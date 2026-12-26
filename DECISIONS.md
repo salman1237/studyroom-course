@@ -1617,3 +1617,30 @@ Bangla month names do). A bar changes height over 300 ms (it moves on every peri
 a day with answers is drawn at least 4 dp tall. The leaderboard's boards no longer slide under Reduce Motion. At text
 scale 2.0 its three periods stand one under the other above the board (about 165 dp on a 690 dp phone); usable, kept.
 
+
+**D-081 (2026-12-26) Redesign 2.0 universities (F098).** The Universities tab keeps its title in the app bar, and its two
+views become the segmented choice. The canvas's "Admission now" is named **"Admission dates" / "ভর্তির তারিখ"**: the
+view lists upcoming application openings, last days to apply and exam dates, most of them not open yet, and the same
+screen uses "now" for "Applications open now" (the content review found "Admission now" would tell a student a window
+is open when it isn't). The view itself is unchanged (dates in order, by month). "All universities" keeps its search
+and filters (All / Public / Private, Type, Division). Rows follow the canvas: the guide's short name in a tinted
+square (an icon when the guide has none; no initials are made up), the name, then for the dates the unit, the kind as
+a chip and the date with the days to go; for the list ownership · type · division · year founded, the unit count, and
+"Applications open now" when a unit takes applications on the guide clock's today. At a large text size the square is
+left out and the short name goes under the name. A university's page keeps the app bar; the gradient header holds the
+square (silent to TalkBack: the app bar says the short name), the name (in the other language too when it differs,
+which TalkBack skips), chips for ownership, type and year founded on a dark shade (a white tint would take the
+fuchsia end of the gradient under 4.5:1), the website as a link, and right under the header the profile's sources,
+which back those chips on whichever tab is open. The division is not a header chip: it is the location's fact, shown
+with its own source on Travel. Then four tabs, Admission first: Overview (About: type, founded, admission test;
+departments, rankings, links and helplines), Admission (a card per unit with the window, exam, seats, fee and
+eligibility as icon lines, the circular as a button, its sources), Travel (location with Open in Maps, the routes with
+their costs) and Living (the "Halls and living" section). Every fact stays with its own sources; a section without
+sourced facts still says "Not yet collected"; Links is left out only when the website (in the header) is the one
+link. No count of departments is shown in About: it would sit under the profile's source, and the count is already in
+"Show all N" under the departments' own. The canvas's campus map picture and "Practise DU past papers" were not used:
+the guide has no map image, and a university is not linked to a course. The four tabs use SegmentedChoice's new
+compact size (12 instead of 14, less side room), so they fit in a row on the phone at text size 1.0 in English and
+Bangla (checked with the real fonts); BN "আবাসন" for Living keeps room to spare. Switching tabs fades in 300 ms (none
+under Reduce Motion), not Rise's 600 ms. Each line, chip group and heading is its own TalkBack node, so a card's facts
+are read in screen order and never pooled with the next card's.

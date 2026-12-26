@@ -2015,7 +2015,7 @@
   "@uniTitle": {
     "description": "Universities tab: screen title."
   },
-  "uniTabRoutine": "Admission routine",
+  "uniTabRoutine": "Admission dates",
   "@uniTabRoutine": {
     "description": "Universities tab: the view with upcoming dates."
   },
@@ -2897,5 +2897,21 @@
   "progressChartPeriod": "Chart period",
   "@progressChartPeriod": {"description": "Progress (F097): read out for the 7 days / 7 weeks choice."},
   "progressSubjectCounts": "{right} right of {answered, plural, one{{answered} answer} other{{answered} answers}}",
-  "@progressSubjectCounts": {"description": "Progress (F097): under a subject's bar.", "placeholders": {"right": {"type": "int", "format": "decimalPattern"}, "answered": {"type": "int", "format": "decimalPattern"}}}
+  "@progressSubjectCounts": {"description": "Progress (F097): under a subject's bar.", "placeholders": {"right": {"type": "int", "format": "decimalPattern"}, "answered": {"type": "int", "format": "decimalPattern"}}},
+  "uniSectionsLabel": "Sections",
+  "@uniSectionsLabel": {"description": "Screen-reader name of the choice between a university page's tabs (F098)"},
+  "uniTabOverview": "Overview",
+  "@uniTabOverview": {"description": "University page tab: the facts, departments, rankings and links (F098)"},
+  "uniTabTravel": "Travel",
+  "@uniTabTravel": {"description": "University page tab: location and how to get there (F098)"},
+  "uniTabLiving": "Living",
+  "@uniTabLiving": {"description": "University page tab: halls and living costs (F098)"},
+  "uniFactsTitle": "About",
+  "@uniFactsTitle": {"description": "University page, Overview: title of the card of basic facts (F098)"},
+  "uniFactType": "Type",
+  "@uniFactType": {"description": "University page, Overview: row label, e.g. Public · General (F098)"},
+  "uniFactEstablished": "Established",
+  "@uniFactEstablished": {"description": "University page, Overview: row label for the founding year (F098)"},
+  "uniFactTest": "Admission test",
+  "@uniFactTest": {"description": "University page, Overview: row label for which admission test (F098)"}
 }

@@ -116,6 +116,13 @@ abstract final class AppPalette {
   /// A segmented control's track in light mode (F090).
   static const Color trackLight = Color(0xFFE9EDF5);
 
+  /// A dark shade for chips and buttons on the hero gradient (F098): white words on it keep 4.5:1 on every stop (a
+  /// white tint would take the fuchsia end below it).
+  static const Color heroShade = Color(0x29000000);
+
+  /// The thin outline of those chips and buttons (decoration: their words carry the meaning).
+  static const Color heroOutline = Color(0x8AFFFFFF);
+
   // Dark, from the web's dark theme.
   static const Color groundDark = Color(0xFF080C16);
   static const Color cardDark = Color(0xFF0C1322);

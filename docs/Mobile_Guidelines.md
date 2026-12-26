@@ -84,7 +84,8 @@ Redesign 2.0 (D-073, F090-F100; canvas https://claude.ai/artifact/JuqegH6P7uhPcX
 - Shared widgets in `core/widgets`: `GradientHero`, `AppCard`, `PillButton` (52 dp, presses in, spinner while
   loading), `StatusChip` (icon + words on an opaque 6% tint, so it reads the same on a card or the ground);
   from F090 `StatTile` (value + label, one TalkBack line, each on one line shrinking to fit), `SegmentedChoice`
-  (2-4 options, a radio group to TalkBack, labels shrink to fit) and `SwitchRow` (one toggled TalkBack node).
+  (2-4 options, a radio group to TalkBack, labels shrink to fit; stacked when a label would shrink below its size at
+  text scale 1.0; `compact:` smaller labels for four short tabs, F098) and `SwitchRow` (one toggled TalkBack node).
   The bottom bar is `app/nav_bar.dart` (`AppNavBar`): five equal-height tabs; a pill as tall as the tab holds the
   selected icon and label in white, which turn white only once the pill has nearly arrived; TalkBack hears
   "Tab n of 5" and the full name for a short label ("Unis" → "Universities").

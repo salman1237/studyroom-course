@@ -12,6 +12,18 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   the phone doesn't reach course-service (port 8100 not in the tunnel). See "Known issues".
 
 ## Doing
+- **F098 Redesign 2.0 universities: passing 2026-12-26.** Built: "Admission dates" (the canvas's "Admission now"
+  renamed: the content review found "now" misleads, most dates aren't open yet) / "All universities" as the segmented
+  choice; rows with the guide's short name in a square (an icon when it has none), the facts line, the unit count and
+  "Applications open now"; a university's page with the gradient header (square, both names, type and year chips on a
+  dark shade, the website) and the profile's sources under it, then Overview / Admission / Travel / Living tabs
+  (compact SegmentedChoice: the four fit one row at text size 1.0), section cards with their sources, "Not yet
+  collected" where nothing is sourced; a 300 ms fade between tabs; each fact its own TalkBack node (D-081). Reviews:
+  exam content FAIL (the tab name, a departments count under the wrong source, the header's facts without their
+  source on the first tab), code FAIL (the same name and stale notes, then the circular's role, a Living heading, the
+  square read twice, 600 ms tab rise, the BN Living label's 0.5 dp margin, weaker asserts): all fixed. Phone (check
+  copy under its own id, live guide): the list, search, DU's page and its tabs in one row in English and Bangla at 1.0;
+  Bangla at 2.0 with the Living heading; dark. Phone restored (font 1.0, language, light), copy removed.
 - **F097 Redesign 2.0 progress and leaderboard: passing 2026-12-26.** Built: the course with the streak chip, readiness
   on a card (accent ring), "Questions answered" a day or a week for the last 7 (from each mock and drill's answers on
   the day it was handed in; total, chosen bar's count, rows at large text), accuracy by subject as name + percent, bar
@@ -965,6 +977,8 @@ Earlier (phase D, done):
 
 
 ## BN to review (Bangla drafted by an agent)
+- Universities (F098): "ভর্তির তারিখ" (the tab), "পাতার অংশ", "এক নজরে", "যাতায়াত", "আবাসন", "পরিচিতি", "ধরন",
+  "প্রতিষ্ঠাকাল", "ভর্তি পরীক্ষা".
 - Progress (F097): "উত্তর দেওয়া প্রশ্ন", "৭ দিন" / "৭ সপ্তাহ", "গত ৭ দিনে" / "গত ৭ সপ্তাহে", "এই সময়ে এখনো কোনো প্রশ্নের উত্তর
   দেওয়া হয়নি।", "৭ দিন মানে আজ ও তার আগের ৬ দিন; প্রতি সপ্তাহ ৭ দিনের, সর্বশেষটি আজ শেষ। প্রতিটি মক বা অনুশীলন জমা দেওয়ার দিনে গোনা হয়। …",
   "{first} থেকে {last}: {count}টি প্রশ্নের উত্তর দেওয়া হয়েছে", "চার্টের সময়কাল", "{answered}টি উত্তরের মধ্যে {right}টি সঠিক".

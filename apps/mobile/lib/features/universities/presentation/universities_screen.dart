@@ -4,19 +4,24 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/routes.dart';
 import '../../../app/theme/tokens.dart';
+import '../../../core/l10n/digits.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_top_bar.dart';
 import '../../../core/widgets/filter_pill.dart';
 import '../../../core/widgets/notice.dart';
 import '../../../core/widgets/pill_button.dart';
+import '../../../core/widgets/rise.dart';
+import '../../../core/widgets/segmented_choice.dart';
 import '../../../core/widgets/status_chip.dart';
 import '../data/guide_repository.dart';
 import '../domain/guide.dart';
 import 'guide_text.dart';
+import 'university_monogram.dart';
 
-/// The Universities tab (F076, FR-21, Q-33): the admission routine (upcoming application windows and exam dates, by
-/// date) and every university with search and filters. From course-service's guide, or the copy stored on this phone.
+/// The Universities tab (F076, FR-21, Q-33; F098 in the 2.0 look): Admission dates (upcoming application windows and
+/// exam dates, by date) and every university with search and filters, as a segmented choice. From course-service's
+/// guide, or the copy stored on this phone.
 class UniversitiesScreen extends ConsumerStatefulWidget {
   const UniversitiesScreen({super.key});
 
@@ -70,13 +75,14 @@ class _UniversitiesScreenState extends ConsumerState<UniversitiesScreen> {
         ),
         const SizedBox(height: AppSpacing.md),
       ],
-      Wrap(
-        spacing: AppSpacing.sm,
-        runSpacing: AppSpacing.sm,
-        children: [
-          FilterPill(label: l10n.uniTabRoutine, selected: _routine, onSelected: () => setState(() => _routine = true)),
-          FilterPill(label: l10n.uniTabList, selected: !_routine, onSelected: () => setState(() => _routine = false)),
+      SegmentedChoice<bool>(
+        key: const Key('uni-tabs'),
+        options: [
+          SegmentOption(value: true, label: l10n.uniTabRoutine),
+          SegmentOption(value: false, label: l10n.uniTabList),
         ],
+        selected: _routine,
+        onChanged: (routine) => setState(() => _routine = routine),
       ),
       const SizedBox(height: AppSpacing.lg),
     ];
@@ -86,7 +92,7 @@ class _UniversitiesScreenState extends ConsumerState<UniversitiesScreen> {
     } else if (_routine) {
       content = _routineItems(admissionRoutine(universities, today), today, language);
     } else {
-      content = _listItems(universities, language);
+      content = _listItems(universities, today);
     }
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(), // pull to refresh even when the list is short
@@ -100,9 +106,10 @@ class _UniversitiesScreenState extends ConsumerState<UniversitiesScreen> {
     final theme = Theme.of(context);
     if (entries.isEmpty) return [Notice(message: l10n.uniRoutineEmpty)];
     final items = <Widget>[
-      Text(l10n.uniRoutineIntro, style: theme.textTheme.bodyMedium),
+      Text(l10n.uniRoutineIntro, style: theme.textTheme.bodyMedium?.copyWith(color: BrandColors.of(context).muted)),
       const SizedBox(height: AppSpacing.md),
     ];
+    var i = 0;
     String? month;
     for (final entry in entries) {
       final heading = guideMonthYear(entry.date, language);
@@ -111,18 +118,26 @@ class _UniversitiesScreenState extends ConsumerState<UniversitiesScreen> {
         items.add(
           Padding(
             padding: const EdgeInsets.only(top: AppSpacing.md, bottom: AppSpacing.sm),
-            child: Semantics(header: true, child: Text(heading, style: theme.textTheme.titleMedium)),
+            child: Semantics(
+              header: true,
+              child: Text(heading, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+            ),
           ),
         );
       }
       items
-        ..add(_RoutineCard(entry: entry, today: today))
-        ..add(const SizedBox(height: AppSpacing.sm));
+        ..add(
+          Rise(
+            delay: Rise.stagger * i++,
+            child: _RoutineCard(entry: entry, today: today),
+          ),
+        )
+        ..add(const SizedBox(height: AppSpacing.md));
     }
     return items;
   }
 
-  List<Widget> _listItems(List<University> universities, String language) {
+  List<Widget> _listItems(List<University> universities, GuideDate today) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final shown = _filter.apply(universities);
@@ -172,7 +187,13 @@ class _UniversitiesScreenState extends ConsumerState<UniversitiesScreen> {
         ],
       ),
       const SizedBox(height: AppSpacing.md),
-      Semantics(liveRegion: true, child: Text(l10n.uniCount(shown.length), style: theme.textTheme.labelLarge)),
+      Semantics(
+        liveRegion: true,
+        child: Text(
+          l10n.uniCount(shown.length),
+          style: theme.textTheme.bodyMedium?.copyWith(color: BrandColors.of(context).muted),
+        ),
+      ),
       const SizedBox(height: AppSpacing.sm),
       if (shown.isEmpty) ...[
         Notice(message: l10n.uniNoMatch),
@@ -187,7 +208,14 @@ class _UniversitiesScreenState extends ConsumerState<UniversitiesScreen> {
           ),
         ),
       ],
-      for (final u in shown) ...[_UniversityCard(u), const SizedBox(height: AppSpacing.sm)],
+      for (final (i, u) in shown.indexed) ...[
+        Rise(
+          key: ValueKey(u.id),
+          delay: Rise.stagger * i,
+          child: _UniversityCard(u, today: today),
+        ),
+        const SizedBox(height: AppSpacing.md),
+      ],
     ];
   }
 }
@@ -263,6 +291,52 @@ class _PickerPill<T> extends StatelessWidget {
   );
 }
 
+/// Large text: the monogram makes way for the words.
+bool _roomForMonogram(BuildContext context) => MediaQuery.textScalerOf(context).scale(1) < 1.6;
+
+/// A row of the list (F098): the monogram, the words, and a round arrow saying it opens.
+class _Row extends StatelessWidget {
+  const _Row({required this.university, required this.children});
+
+  final University university;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final brand = BrandColors.of(context);
+    return MergeSemantics(
+      child: AppCard(
+        onTap: () => context.push(Routes.university(university.id)),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md + 2, vertical: AppSpacing.md),
+        child: Row(
+          children: [
+            if (_roomForMonogram(context)) ...[UniversityMonogram(university), const SizedBox(width: AppSpacing.md)],
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            ExcludeSemantics(
+              child: Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(shape: BoxShape.circle, gradient: brand.heroGradient),
+                child: const Icon(Icons.arrow_forward_rounded, size: 18, color: Colors.white),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The short name under the name when the monogram that shows it is left out (large text).
+Widget? _shortLine(BuildContext context, University u) {
+  final short = u.shortOf(Localizations.localeOf(context).languageCode);
+  if (short == null || _roomForMonogram(context)) return null;
+  return Text(short, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: BrandColors.of(context).muted));
+}
+
 class _RoutineCard extends StatelessWidget {
   const _RoutineCard({required this.entry, required this.today});
 
@@ -273,6 +347,7 @@ class _RoutineCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final muted = BrandColors.of(context).muted;
     final language = Localizations.localeOf(context).languageCode;
     final u = entry.university;
     final (icon, tone) = switch (entry.kind) {
@@ -281,102 +356,62 @@ class _RoutineCard extends StatelessWidget {
       RoutineKind.applicationOpens => (Icons.event_available_rounded, ChipTone.success),
     };
     final days = entry.date.daysFrom(today);
-    return MergeSemantics(
-      child: AppCard(
-        onTap: () => context.push(Routes.university(u.id)),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              constraints: const BoxConstraints(minWidth: 56), // grows for a long month name (Bangla) or large text
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm, horizontal: AppSpacing.xs),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primaryContainer,
-                borderRadius: BorderRadius.circular(AppRadius.sm),
-              ),
-              child: Column(
-                children: [
-                  Text(
-                    guideDay(entry.date, language),
-                    style: theme.textTheme.titleLarge?.copyWith(color: theme.colorScheme.onPrimaryContainer),
-                  ),
-                  Text(
-                    guideMonth(entry.date, language),
-                    style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onPrimaryContainer),
-                    textAlign: TextAlign.center,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  StatusChip(label: l10n.routineKind(entry.kind), icon: icon, tone: tone),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(u.name.of(language), style: theme.textTheme.titleSmall),
-                  Text(entry.unit.name.of(language), style: theme.textTheme.bodyMedium),
-                  Text(
-                    '${guideDate(entry.date, language)} · ${l10n.daysUntil(days)}',
-                    style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                  ),
-                ],
-              ),
-            ),
-          ],
+    return _Row(
+      university: u,
+      children: [
+        Text(u.name.of(language), style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+        ?_shortLine(context, u),
+        Text(entry.unit.name.of(language), style: theme.textTheme.bodyMedium?.copyWith(color: muted)),
+        const SizedBox(height: AppSpacing.xs),
+        StatusChip(label: l10n.routineKind(entry.kind), icon: icon, tone: tone),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          '${guideDate(entry.date, language)} · ${l10n.daysUntil(days)}',
+          style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
         ),
-      ),
+      ],
     );
   }
 }
 
 class _UniversityCard extends StatelessWidget {
-  const _UniversityCard(this.university);
+  const _UniversityCard(this.university, {required this.today});
 
   final University university;
+  final GuideDate today;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final muted = BrandColors.of(context).muted;
     final language = Localizations.localeOf(context).languageCode;
     final u = university;
-    final short = u.shortOf(language);
-    return MergeSemantics(
-      child: AppCard(
-        onTap: () => context.push(Routes.university(u.id)),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(u.name.of(language), style: theme.textTheme.titleSmall),
-            if (short != null)
-              Text(short, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-            const SizedBox(height: AppSpacing.sm),
-            Wrap(
-              spacing: AppSpacing.xs,
-              runSpacing: AppSpacing.xs,
-              children: [
-                StatusChip(
-                  label: l10n.ownership(u.profile.ownership),
-                  icon: u.profile.ownership == Ownership.public
-                      ? Icons.account_balance_rounded
-                      : Icons.business_rounded,
-                  tone: ChipTone.brand,
-                ),
-                StatusChip(label: l10n.category(u.profile.category), icon: Icons.school_rounded),
-                if (u.location case final location?)
-                  StatusChip(label: l10n.division(location.division), icon: Icons.place_rounded),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              u.units.isEmpty ? l10n.uniNoUnits : l10n.uniUnitCount(u.units.length),
-              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-            ),
-          ],
+    final p = u.profile;
+    final open = u.units.any((unit) => applicationOpen(unit, today));
+    return _Row(
+      university: u,
+      children: [
+        Text(u.name.of(language), style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+        ?_shortLine(context, u),
+        Text(
+          [
+            l10n.ownership(p.ownership),
+            l10n.category(p.category),
+            if (u.location case final location?) l10n.division(location.division),
+            if (p.established case final year?) l10n.uniEstablished(localDigits('$year', language)),
+          ].join(' · '),
+          style: theme.textTheme.bodySmall?.copyWith(color: muted),
         ),
-      ),
+        Text(
+          u.units.isEmpty ? l10n.uniNoUnits : l10n.uniUnitCount(u.units.length),
+          style: theme.textTheme.bodySmall?.copyWith(color: muted),
+        ),
+        if (open) ...[
+          const SizedBox(height: AppSpacing.xs),
+          StatusChip(label: l10n.uniApplyNow, icon: Icons.how_to_reg_rounded, tone: ChipTone.success),
+        ],
+      ],
     );
   }
 }

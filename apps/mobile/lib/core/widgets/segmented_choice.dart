@@ -20,13 +20,20 @@ class SegmentOption<T> {
 /// segments stand one under the other instead, each the full width. The segment's colour change takes no time under
 /// Reduce Motion. It measures its width with a [LayoutBuilder], so it can't sit inside a parent that asks for
 /// intrinsic sizes (an [IntrinsicWidth], an [AlertDialog]'s content): give it a fixed or full width there.
+/// [compact]: smaller labels with less room around them, for four short tabs in a row (a university's page, F098).
 class SegmentedChoice<T> extends StatelessWidget {
-  const SegmentedChoice({required this.options, required this.selected, required this.onChanged, super.key})
-    : assert(options.length >= 2 && options.length <= 4, 'two to four options');
+  const SegmentedChoice({
+    required this.options,
+    required this.selected,
+    required this.onChanged,
+    this.compact = false,
+    super.key,
+  }) : assert(options.length >= 2 && options.length <= 4, 'two to four options');
 
   final List<SegmentOption<T>> options;
   final T selected;
   final ValueChanged<T> onChanged;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +43,8 @@ class SegmentedChoice<T> extends StatelessWidget {
     final track = dark ? brand.border : AppPalette.trackLight;
     final duration = AppMotion.of(context, AppDurations.short);
     final scaler = MediaQuery.textScalerOf(context);
-    final style = _Segment.labelStyle(theme);
+    final style = _Segment.labelStyle(theme, compact: compact);
+    final side = _Segment.sideOf(compact: compact);
     final direction = Directionality.of(context);
     final locale = Localizations.maybeLocaleOf(context);
     List<_Segment> segments() => [
@@ -45,6 +53,7 @@ class SegmentedChoice<T> extends StatelessWidget {
           label: option.label,
           selected: option.value == selected,
           duration: duration,
+          compact: compact,
           onTap: () {
             if (option.value != selected) onChanged(option.value);
           },
@@ -55,7 +64,7 @@ class SegmentedChoice<T> extends StatelessWidget {
       decoration: BoxDecoration(color: track, borderRadius: BorderRadius.circular(AppRadius.md)),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final room = constraints.maxWidth / options.length - 2 * _Segment.sidePadding;
+          final room = constraints.maxWidth / options.length - 2 * side;
           // side by side, FittedBox draws a label at room / width of its scaled size: at least its size at 1.0
           final fits = options.every(
             (o) => _width(o.label, style, scaler, direction, locale) <= room * scaler.scale(1) + 0.5,
@@ -92,16 +101,24 @@ class SegmentedChoice<T> extends StatelessWidget {
 }
 
 class _Segment extends StatelessWidget {
-  const _Segment({required this.label, required this.selected, required this.duration, required this.onTap});
+  const _Segment({
+    required this.label,
+    required this.selected,
+    required this.duration,
+    required this.onTap,
+    required this.compact,
+  });
 
   final String label;
   final bool selected;
   final Duration duration;
   final VoidCallback onTap;
+  final bool compact;
 
-  static const double sidePadding = AppSpacing.sm;
+  static double sideOf({required bool compact}) => compact ? AppSpacing.xs : AppSpacing.sm;
 
-  static TextStyle labelStyle(ThemeData theme) => theme.textTheme.labelLarge!.copyWith(fontWeight: FontWeight.w700);
+  static TextStyle labelStyle(ThemeData theme, {required bool compact}) =>
+      (compact ? theme.textTheme.labelMedium! : theme.textTheme.labelLarge!).copyWith(fontWeight: FontWeight.w700);
 
   @override
   Widget build(BuildContext context) {
@@ -131,7 +148,10 @@ class _Segment extends StatelessWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: AppSizes.minTapTarget),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: sidePadding, vertical: AppSpacing.xs),
+                padding: EdgeInsets.symmetric(
+                  horizontal: sideOf(compact: compact),
+                  vertical: AppSpacing.xs,
+                ),
                 child: Center(
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
@@ -140,7 +160,10 @@ class _Segment extends StatelessWidget {
                       maxLines: 1,
                       softWrap: false,
                       textAlign: TextAlign.center,
-                      style: labelStyle(theme).copyWith(color: selected ? scheme.primary : brand.muted),
+                      style: labelStyle(
+                        theme,
+                        compact: compact,
+                      ).copyWith(color: selected ? scheme.primary : brand.muted),
                     ),
                   ),
                 ),

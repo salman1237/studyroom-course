@@ -384,7 +384,7 @@
   "navUniversities": "বিশ্ববিদ্যালয়",
   "navUniversitiesShort": "বিশ্ববিদ্যালয়",
   "uniTitle": "বিশ্ববিদ্যালয়",
-  "uniTabRoutine": "ভর্তির রুটিন",
+  "uniTabRoutine": "ভর্তির তারিখ",
   "uniTabList": "সব বিশ্ববিদ্যালয়",
   "uniOffline": "আপনি অফলাইনে আছেন। এটি এই ফোনে রাখা গাইড, ডাউনলোড হয়েছে {date}।",
   "uniLoadFailed": "ইন্টারনেট ছাড়া বিশ্ববিদ্যালয় গাইড লোড করা যাচ্ছে না। ইন্টারনেটে যুক্ত হয়ে আবার চেষ্টা করুন।",
@@ -619,5 +619,13 @@
   "progressBarDay": "{day}: {count, plural, other{{count}টি প্রশ্নের উত্তর দেওয়া হয়েছে}}",
   "progressBarWeek": "{first} থেকে {last}: {count, plural, other{{count}টি প্রশ্নের উত্তর দেওয়া হয়েছে}}",
   "progressChartPeriod": "চার্টের সময়কাল",
-  "progressSubjectCounts": "{answered, plural, other{{answered}টি উত্তরের মধ্যে}} {right}টি সঠিক"
+  "progressSubjectCounts": "{answered, plural, other{{answered}টি উত্তরের মধ্যে}} {right}টি সঠিক",
+  "uniSectionsLabel": "পাতার অংশ",
+  "uniTabOverview": "এক নজরে",
+  "uniTabTravel": "যাতায়াত",
+  "uniTabLiving": "আবাসন",
+  "uniFactsTitle": "পরিচিতি",
+  "uniFactType": "ধরন",
+  "uniFactEstablished": "প্রতিষ্ঠাকাল",
+  "uniFactTest": "ভর্তি পরীক্ষা"
 }

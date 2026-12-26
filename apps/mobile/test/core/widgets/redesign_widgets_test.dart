@@ -196,6 +196,28 @@ void main() {
       expect(calls, 1);
     });
 
+    testWidgets('compact (F098): smaller labels, so four fit side by side where the full size stacks', (tester) async {
+      const labels = ['Overview', 'Admission', 'Travel', 'Living'];
+      Widget choice({required bool compact}) => SegmentedChoice<int>(
+        compact: compact,
+        options: [for (final (i, l) in labels.indexed) SegmentOption(value: i, label: l)],
+        selected: 1,
+        onChanged: (_) {},
+      );
+      // The test font draws every glyph 1 em wide: "Admission" is 126 dp at 14, 108 at 12.
+      await pump(tester, choice(compact: false), size: const Size(560, 800));
+      expect(find.byKey(const Key('segments-stacked')), findsOneWidget, reason: 'full size: one under the other');
+      await pump(tester, choice(compact: true), size: const Size(560, 800));
+      expect(find.byKey(const Key('segments-stacked')), findsNothing);
+      final style = tester.widget<Text>(find.text('Admission')).style!;
+      expect(style.fontSize, Theme.of(tester.element(find.text('Admission'))).textTheme.labelMedium!.fontSize);
+      for (final label in labels) {
+        expect(tester.getSize(find.text(label)).height, greaterThan(0));
+        final segment = find.ancestor(of: find.text(label), matching: find.byType(ConstrainedBox)).first;
+        expect(tester.getSize(segment).height, greaterThanOrEqualTo(48), reason: label);
+      }
+    });
+
     testWidgets('every segment is at least 48 dp tall', (tester) async {
       await pump(tester, const _ChoiceHost(labels: ['Overview', 'Admission', 'Travel', 'Living']));
       for (final label in ['Overview', 'Admission', 'Travel', 'Living']) {

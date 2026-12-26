@@ -14,6 +14,8 @@ import 'package:studyroom_course/core/widgets/gradient_hero.dart';
 import 'package:studyroom_course/core/widgets/status_chip.dart';
 import 'package:studyroom_course/features/progress/presentation/progress_screen.dart'
     show chosenBarColors, otherBarAlpha;
+import 'package:studyroom_course/features/universities/presentation/university_monogram.dart';
+import 'package:studyroom_course/features/universities/presentation/university_screen.dart' show heroChipShade;
 
 double _luminance(Color c) {
   double channel(double v) => v <= 0.03928 ? v / 12.92 : math.pow((v + 0.055) / 1.055, 2.4).toDouble();
@@ -276,6 +278,25 @@ void main() {
         }
         final other = Color.alphaBlend(s.primary.withValues(alpha: otherBarAlpha), brand.card);
         expect(contrast(other, brand.card), greaterThanOrEqualTo(3), reason: '$name other bars on the card');
+      });
+
+      test('$name: universities (F098)', () {
+        final pairs = {
+          'monogram: the short name on its tint': (s.onPrimaryContainer, s.primaryContainer),
+          'header monogram: the short name on its white square': (UniversityMonogram.heroInk, Colors.white),
+          'rows and facts: muted words on a card': (brand.muted, brand.card),
+          'facts and links: the brand colour on a card': (s.primary, brand.card),
+        };
+        for (final MapEntry(key: what, value: (fg, bg)) in pairs.entries) {
+          expect(contrast(fg, bg), greaterThanOrEqualTo(4.5), reason: '$name $what');
+        }
+        // The header's chips and website button: white words on the shade over every stop of the gradient.
+        for (final stop in (brand.heroGradient as LinearGradient).colors) {
+          final under = Color.alphaBlend(heroChipShade, stop);
+          expect(contrast(Colors.white, under), greaterThanOrEqualTo(4.5), reason: '$name hero chip on $stop');
+        }
+        // Graphics (3:1): a route's mode icon on its tint.
+        expect(contrast(s.onPrimaryContainer, s.primaryContainer), greaterThanOrEqualTo(3), reason: '$name route icon');
       });
 
       test('$name: the practice hub and flash cards (F096)', () {
