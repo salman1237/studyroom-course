@@ -6,6 +6,7 @@ import 'dart:math';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:material_ui/material_ui.dart';
 import 'package:studyroom_course/app/router.dart';
 import 'package:studyroom_course/app/routes.dart';
@@ -17,8 +18,12 @@ import 'package:studyroom_course/core/widgets/answer_parts.dart';
 import 'package:studyroom_course/core/widgets/app_card.dart';
 import 'package:studyroom_course/core/widgets/rich_question.dart';
 import 'package:studyroom_course/core/widgets/status_chip.dart';
+import 'package:studyroom_course/features/course_home/data/course_home_data.dart';
+import 'package:studyroom_course/features/course_home/domain/home.dart';
 import 'package:studyroom_course/features/practice/data/drill_controller.dart';
+import 'package:studyroom_course/features/practice/presentation/drill_screen.dart';
 
+import '../../helpers/activity_fakes.dart';
 import '../../helpers/app_harness.dart';
 import '../../helpers/exam_fakes.dart';
 import '../../helpers/papers_fakes.dart';
@@ -427,11 +432,31 @@ void main() {
     }
 
     for (final brightness in Brightness.values) {
-      testWidgets('setup: white words on the hero, subject and count as pills (${brightness.name})', (tester) async {
+      testWidgets('setup: white words on the quick quiz\'s gradient, subject and count as pills (${brightness.name})', (
+        tester,
+      ) async {
         tester.platformDispatcher.platformBrightnessTestValue = brightness;
         addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
         await open(tester);
-        expectWhiteOnHero(tester);
+        final quick = find.byKey(const ValueKey('hub-quick'));
+        // The words (an icon draws its glyph as text too, not as a Text).
+        final words = tester.renderObjectList<RenderParagraph>(
+          find.descendant(
+            of: find.descendant(of: quick, matching: find.byType(Text)),
+            matching: find.byType(RichText),
+          ),
+        );
+        // Three questions here can be drilled: the quiz says up to 3, not 10.
+        expect(words.map((w) => w.text.toPlainText()), ['Quick quiz', 'Up to 3 questions from all subjects']);
+        for (final word in words) {
+          expect(word.text.style?.color, Colors.white, reason: word.text.toPlainText());
+        }
+        final box = tester.widget<DecoratedBox>(find.descendant(of: quick, matching: find.byType(DecoratedBox)).first);
+        expect(
+          (box.decoration as BoxDecoration).gradient,
+          BrandColors.of(tester.element(quick)).heroGradient,
+          reason: 'white keeps 4.5:1 on every stop of the hero gradient (theme test)',
+        );
         final physics = tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Physics (2)'));
         expect(physics.selected, isTrue);
         expect(physics.showCheckmark, isFalse);
@@ -563,6 +588,124 @@ void main() {
       await tapOption(tester, 'D');
       await reveal(tester, find.text('Next question'));
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('the hub (F096)', () {
+    SubjectTally tally(String subject, int right, int wrong) =>
+        SubjectTally(subject: subject, right: right, wrong: wrong);
+
+    Future<void> withActivity(WidgetTester tester, List<SubjectTally> subjects, {Locale locale = const Locale('en')}) =>
+        open(
+          tester,
+          locale: locale,
+          extra: [courseActivitySourceProvider.overrideWithValue(FakeActivity(CourseActivity(subjects: subjects)))],
+        );
+
+    final recommended = find.byKey(const ValueKey('hub-recommended'));
+
+    testWidgets('recommends the weakest subjects this phone can drill, with the share right; a tap drills 10', (
+      tester,
+    ) async {
+      await withActivity(tester, [
+        tally('chemistry', 6, 6), // 50 %
+        tally('physics', 3, 7), // 30 %: the weakest
+        tally('math', 0, 10), // 0 %, but no math question can be drilled here (q5 is a bonus without a key)
+      ]);
+      expect(recommended, findsOneWidget);
+      expect(find.text('Recommended for you'), findsOneWidget);
+      expect(find.text('Your weakest subjects, from your answers in mocks and drills'), findsOneWidget);
+      final physics = find.byKey(const ValueKey('recommended-physics'));
+      final chemistry = find.byKey(const ValueKey('recommended-chemistry'));
+      expect(find.byKey(const ValueKey('recommended-math')), findsNothing);
+      expect(tester.getTopLeft(physics).dy, lessThan(tester.getTopLeft(chemistry).dy), reason: 'the weakest first');
+      expect(find.descendant(of: physics, matching: find.text('30.0%')), findsOneWidget);
+      expect(find.descendant(of: chemistry, matching: find.text('50.0%')), findsOneWidget);
+      expect(
+        tester.getSemantics(physics),
+        // Two physics questions on this phone: a drill of 10 has 2, and says so.
+        isSemantics(label: 'Physics: 30.0% right. Practise 2 questions', isButton: true, hasTapAction: true),
+      );
+      final bar = tester.widget<FractionallySizedBox>(
+        find.descendant(of: physics, matching: find.byType(FractionallySizedBox)),
+      );
+      expect(bar.widthFactor, closeTo(0.30, 1e-9));
+      await tester.tap(physics);
+      await tester.pumpAndSettle();
+      expect(find.byType(DrillScreen), findsOneWidget);
+      final drill = ProviderScope.containerOf(tester.element(find.byType(DrillScreen))).read(drillControllerProvider)!;
+      expect((drill.subject, drill.count, drill.quick), ('physics', 10, false));
+    });
+
+    testWidgets('no subject with 10 answers yet: no recommendation, nothing invented', (tester) async {
+      await withActivity(tester, [tally('physics', 0, 9)]);
+      expect(recommended, findsNothing);
+      await withActivity(tester, const []);
+      expect(recommended, findsNothing);
+    });
+
+    testWidgets('Bangla: the share in Bangla digits', (tester) async {
+      await withActivity(tester, [tally('physics', 3, 7)], locale: const Locale('bn'));
+      expect(find.text('আপনার জন্য সুপারিশ'), findsOneWidget);
+      expect(find.descendant(of: recommended, matching: find.text('৩০.০%')), findsOneWidget);
+    });
+
+    testWidgets('quick quiz: 10 at most from every subject, never answered first; named on the summary', (
+      tester,
+    ) async {
+      await open(tester);
+      await tester.tap(find.byKey(const ValueKey('hub-quick')));
+      await tester.pumpAndSettle();
+      final drill = ProviderScope.containerOf(tester.element(find.byType(DrillScreen))).read(drillControllerProvider)!;
+      expect((drill.subject, drill.quick), (null, true));
+      // Every drillable question here: q1, q2 (physics) and q3 (chemistry); never the held q4 or the keyless q5.
+      expect({for (final q in drill.questions) q.question.id}, {'q1', 'q2', 'q3'});
+      expect(find.text('Question 1 of 3'), findsOneWidget);
+      final end = find.byTooltip('End practice');
+      await tester.tap(end);
+      await tester.pumpAndSettle();
+      await tapText(tester, 'End practice');
+      expect(find.text('Quick quiz'), findsOneWidget, reason: 'the summary names it');
+    });
+
+    testWidgets('mock exam opens Past papers', (tester) async {
+      await open(tester);
+      await tester.tap(find.byKey(const ValueKey('hub-mock')));
+      await tester.pumpAndSettle();
+      expect(
+        ProviderScope.containerOf(tester.element(find.byType(Scaffold).first)).read(routerProvider).state.uri.path,
+        Routes.papers,
+      );
+    });
+
+    testWidgets('the tiles: two side by side on a phone, a gradient first; one under another at text 2.0', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await open(tester);
+      Rect at(String key) => tester.getRect(find.byKey(ValueKey(key)));
+      expect(at('hub-flash').top, at('hub-quick').top);
+      expect(at('hub-mistakes').top, at('hub-mock').top);
+      expect(at('hub-mock').top, greaterThan(at('hub-quick').bottom));
+      expect(at('hub-quick').height, at('hub-flash').height, reason: 'a row as tall as its tallest tile');
+      for (final locale in const [Locale('en'), Locale('bn')]) {
+        for (final brightness in Brightness.values) {
+          tester.platformDispatcher.platformBrightnessTestValue = brightness;
+          addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+          tester.view.physicalSize = const Size(360, 690);
+          await open(tester, locale: locale, textScale: 2);
+          expect(tester.takeException(), isNull, reason: '${locale.languageCode} ${brightness.name}');
+          await reveal(tester, find.byKey(const ValueKey('hub-flash')));
+          expect(at('hub-flash').top, greaterThan(at('hub-quick').bottom), reason: 'one under another');
+          expect(at('hub-flash').width, at('hub-quick').width);
+          for (final key in ['hub-quick', 'hub-flash', 'hub-mock', 'hub-mistakes', 'hub-drill']) {
+            await reveal(tester, find.byKey(ValueKey(key)));
+            expect(tester.takeException(), isNull, reason: key);
+          }
+        }
+      }
     });
   });
 }

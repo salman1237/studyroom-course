@@ -75,11 +75,12 @@ List<DrillQuestion> paperDrill(ExamPaper paper) => [
     if (drillable(q)) DrillQuestion(paper: paper, question: q),
 ];
 
-/// A drill of at most [count] questions in [subject] from [papers] (Exam_Engine_Spec §7): never answered first, then
-/// last answered wrong, then last answered right ([history]); [random] shuffles within each group.
+/// A drill of at most [count] questions in [subject] (null: every subject, the quick quiz, F096) from [papers]
+/// (Exam_Engine_Spec §7): never answered first, then last answered wrong, then last answered right ([history]);
+/// [random] shuffles within each group.
 List<DrillQuestion> drawDrill({
   required Iterable<ExamPaper> papers,
-  required String subject,
+  required String? subject,
   required int count,
   required Map<(String, String), LastOutcome> history,
   required Random random,
@@ -88,7 +89,7 @@ List<DrillQuestion> drawDrill({
   final seen = <(String, String)>{};
   for (final paper in papers) {
     for (final q in paper.questions) {
-      if (q.subject != subject || !drillable(q) || !seen.add((paper.noteCode, q.id))) continue;
+      if ((subject != null && q.subject != subject) || !drillable(q) || !seen.add((paper.noteCode, q.id))) continue;
       final group = switch (history[(paper.noteCode, q.id)]) {
         null => 0,
         LastOutcome.wrong => 1,

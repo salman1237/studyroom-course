@@ -1674,10 +1674,6 @@
   "@mistakesTitle": {
     "description": "Practice: heading of the Fix my mistakes card, and the name of such a session in the drill summary (FR-6.2)"
   },
-  "mistakesIntro": "Questions you got wrong, left blank or skipped in mocks and drills. Answer one right and it leaves the list.",
-  "@mistakesIntro": {
-    "description": "Practice: what Fix my mistakes is (FR-6.2)"
-  },
   "mistakesCount": "{count, plural, one{{count} question to fix} other{{count} questions to fix}}",
   "@mistakesCount": {
     "description": "Practice: how many questions are waiting to be fixed",
@@ -1701,10 +1697,6 @@
         "format": "decimalPattern"
       }
     }
-  },
-  "mistakesStart": "Practise my mistakes",
-  "@mistakesStart": {
-    "description": "Practice: starts a Fix my mistakes session"
   },
   "flashStart": "Flash cards",
   "@flashStart": {
@@ -2872,5 +2864,31 @@
   "resultTimeTile": "Time taken",
   "@resultTimeTile": {"description": "Result screen: the time-taken tile's words, under the time"},
   "resultSubjectCounts": "{right} right, {wrong} wrong, {blank} not answered",
-  "@resultSubjectCounts": {"description": "Result screen: a subject's counts under its bar", "placeholders": {"right": {"type": "String"}, "wrong": {"type": "String"}, "blank": {"type": "String"}}}
+  "@resultSubjectCounts": {"description": "Result screen: a subject's counts under its bar", "placeholders": {"right": {"type": "String"}, "wrong": {"type": "String"}, "blank": {"type": "String"}}},
+  "practiceRecommendedTitle": "Recommended for you",
+  "@practiceRecommendedTitle": {"description": "Practice hub (F096): the card naming the student's weakest subjects"},
+  "practiceRecommendedFrom": "Your weakest subjects, from your answers in mocks and drills",
+  "@practiceRecommendedFrom": {"description": "Practice hub (F096): where the recommended subjects come from"},
+  "practiceRecommendedRow": "{subject}: {percent}% right. Practise {count} questions",
+  "@practiceRecommendedRow": {"description": "Practice hub (F096): what TalkBack reads for one recommended subject; a tap starts a drill in it", "placeholders": {"subject": {"type": "String"}, "percent": {"type": "String"}, "count": {"type": "String"}}},
+  "practicePercent": "{percent}%",
+  "@practicePercent": {"description": "Practice hub (F096): a recommended subject's share answered right", "placeholders": {"percent": {"type": "String"}}},
+  "practiceQuickTitle": "Quick quiz",
+  "@practiceQuickTitle": {"description": "Practice hub (F096): a short drill mixing every subject; also the drill summary's name for it"},
+  "practiceQuickSubtitle": "Up to {count} questions from all subjects",
+  "@practiceQuickSubtitle": {"description": "Practice hub (F096): what the quick quiz is", "placeholders": {"count": {"type": "String"}}},
+  "practiceFlashSubtitle": "The question on the front, the answer on the back",
+  "@practiceFlashSubtitle": {"description": "Practice hub (F096): what flash cards are"},
+  "practiceMockTitle": "Mock exam",
+  "@practiceMockTitle": {"description": "Practice hub (F096): opens Past papers to take a timed paper"},
+  "practiceMockSubtitle": "A full timed paper",
+  "@practiceMockSubtitle": {"description": "Practice hub (F096): what a mock exam is"},
+  "flashCountLabel": "Number of cards",
+  "@flashCountLabel": {"description": "Flash cards picker (F096): how many cards"},
+  "flashBegin": "Start flash cards",
+  "@flashBegin": {"description": "Flash cards picker (F096): the button that opens the deck"},
+  "flashFront": "Question",
+  "@flashFront": {"description": "Flash cards (F096): the label on a card's front"},
+  "flashBack": "Answer",
+  "@flashBack": {"description": "Flash cards (F096): the label on a card's back"}
 }

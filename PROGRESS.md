@@ -12,6 +12,15 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   the phone doesn't reach course-service (port 8100 not in the tunnel). See "Known issues".
 
 ## Doing
+- **F096 Redesign 2.0 practice hub and flash cards: passing 2026-12-26.** Built: the hub (the two weakest subjects
+  with their share right, a tap drills 10; Quick quiz, 10 from every subject; Flash cards through a sheet for subject and
+  number; Mock exam to Past papers; Fix my mistakes with its count), the subject drill card; flash cards with the title,
+  subject and known count, a 300 ms half turn, Question / Answer labels, the deck drawn behind, tinted Again / Know it
+  (D-079). Reviews: exam content PASS; code FAIL then fixed (TalkBack taps on the new buttons, the sheet guard, honest
+  counts, dark-mode icon colours). Phone (demo copy under its own id): the hub, then a 10-question physics drill (3
+  right) giving "Physics 30.0%" recommended and "7 questions to fix"; flash cards through the sheet, Question then
+  Answer, tinted Again / Know it; Bangla at text size 2.0 whole on the hub and a card; F095's status strip on a real
+  result (gradient, then the page colour with dark icons). Phone restored, check copy removed.
 - **F095 Redesign 2.0 result and review: passing 2026-12-26.** Built: the score ring on a full-width gradient, the
   counts and time on one card over its foot, subject rows with mark, bar and counts, Back home / Review answers side by
   side when they fit, "New personal best" and confetti only when the mark beats every earlier attempt of the paper; the
@@ -738,6 +747,10 @@ Earlier (phase D, done):
 - Q-04 (study-room leaderboard timeframes and shape) before F043.
 
 ## Noticed (out of scope for the active feature)
+- 2026-12-26 (F096 content review): while a timed mock is running, the student can leave it and open Practice; the
+  subject drill, flash cards, the quick quiz and the recommended drills draw from every downloaded paper, the running
+  one included, so its answers and explanations can be seen before it is handed in (spec §7 guards this only for one
+  paper practised, F093). Not new in F096. Follow-up: leave the running mock's paper out of the practice pool.
 - (2026-12-26, F092 review) This machine and CI run the tests in UTC, where a date rule comparing UTC dates instead
   of the phone's local dates passes too. Consider a `TZ=Asia/Dhaka flutter test test/features/course_home
   test/features/reminders` step in `scripts/verify.sh` (F092 checked it by hand: 86 passed in UTC, Dhaka, New York).
@@ -940,6 +953,9 @@ Earlier (phase D, done):
 
 
 ## BN to review (Bangla drafted by an agent)
+- Practice hub and flash cards (F096): "আপনার জন্য সুপারিশ", "মক ও অনুশীলনে আপনার উত্তর অনুযায়ী সবচেয়ে দুর্বল বিষয়গুলো",
+  "{subject}: {percent}% সঠিক। {count}টি প্রশ্ন অনুশীলন করুন", "দ্রুত কুইজ", "সব বিষয় মিলিয়ে সর্বোচ্চ {count}টি প্রশ্ন", "সামনে প্রশ্ন,
+  পেছনে উত্তর", "মক পরীক্ষা", "সময় ধরে পুরো একটি প্রশ্নপত্র", "কার্ডের সংখ্যা", "ফ্ল্যাশ কার্ড শুরু করুন", "প্রশ্ন", "উত্তর".
 - Result (F095): "নতুন ব্যক্তিগত সেরা", "সময় লেগেছে" (the time tile), "{right}টি সঠিক, {wrong}টি ভুল, {blank}টির উত্তর দেওয়া হয়নি".
 - Exam and answer sheet (F094): "আমার উত্তর মুছুন", "প্রশ্নে ফিরে যান", "এই প্রশ্ন", "{what}: {count}",
   "{count}টি প্রশ্নের উত্তর এখনও দেওয়া হয়নি। উত্তর না দিলে কোনো নম্বর কাটা যায় না।", "পরীক্ষা জমা দিন".

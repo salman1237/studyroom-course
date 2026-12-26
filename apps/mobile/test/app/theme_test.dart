@@ -255,6 +255,39 @@ void main() {
         }
       });
 
+      test('$name: the practice hub and flash cards (F096)', () {
+        final recommendedRow = Color.alphaBlend(brand.ground.withValues(alpha: .08), brand.ink);
+        final pairs = {
+          'recommended: the page colour on the ink card': (brand.ground, brand.ink),
+          'recommended: the page colour on a row of it': (brand.ground, recommendedRow),
+          'tiles: the subtitle on a card': (brand.muted, brand.card),
+          'flash card: Question on its 12% tint': (
+            s.primary,
+            Color.alphaBlend(s.primary.withValues(alpha: .12), brand.card),
+          ),
+          'flash card: Answer on its 12% tint': (
+            answers.correct,
+            Color.alphaBlend(answers.correct.withValues(alpha: .12), brand.card),
+          ),
+          'Again on its 10% tint': (answers.wrong, Color.alphaBlend(answers.wrong.withValues(alpha: .10), brand.card)),
+          'Know it on its 10% tint': (
+            answers.correct,
+            Color.alphaBlend(answers.correct.withValues(alpha: .10), brand.card),
+          ),
+        };
+        for (final MapEntry(key: what, value: (fg, bg)) in pairs.entries) {
+          expect(contrast(fg, bg), greaterThanOrEqualTo(4.5), reason: '$name $what');
+        }
+        // Icons (graphics, 3:1): the target on the ink card, the flash cards tile on its 12% tint.
+        final target = theme.brightness == Brightness.dark ? AppPalette.heldLight : AppPalette.bestFill;
+        expect(contrast(target, brand.ink), greaterThanOrEqualTo(3), reason: '$name target icon on the ink card');
+        expect(
+          contrast(s.secondary, Color.alphaBlend(s.secondary.withValues(alpha: .12), brand.card)),
+          greaterThanOrEqualTo(3),
+          reason: '$name flash cards icon on its tint',
+        );
+      });
+
       test('$name: answer words on a 10% tint of themselves (review and drill tags), on a card or the ground', () {
         for (final fg in [answers.correct, answers.wrong, answers.held, answers.blank]) {
           for (final MapEntry(key: surface, value: bg) in surfaces.entries) {

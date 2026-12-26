@@ -123,6 +123,9 @@ Per target (course), from the student's own attempts:
   non-bonus, with a key), every one of them in the paper's order, run as a drill (answer and explanation after each,
   stored and sent as drill answers). Not offered for a ranked paper (no answers on the phone) nor while that paper's
   timed mock is running.
+- Quick quiz (F096, D-079): the same pool and order across every subject of the downloaded sets, 10 at most.
+- Recommended subjects (F096): the weakest by FR-7.3's rule (at least 10 answers, lowest share right), only those the
+  phone can drill; a tap starts a 10-question drill in that subject.
 - Flash cards (FR-6.3, F054, Q-29): self-rated, never graded, saved or counted; drawn in the drill order from the chosen
   subject; rated only after the answer shows; "Again" returns a card to the back of the deck.
 

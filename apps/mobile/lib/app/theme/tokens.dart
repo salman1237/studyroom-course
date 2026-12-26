@@ -42,9 +42,6 @@ abstract final class AppDurations {
   /// A mark counting up, a bar or ring filling in.
   static const Duration fill = Duration(milliseconds: 600);
 
-  /// A flashcard turning over (Redesign 2.0).
-  static const Duration flip = Duration(milliseconds: 640);
-
   /// A score or readiness ring filling from zero when its screen opens (Redesign 2.0).
   static const Duration ring = Duration(milliseconds: 1000);
 }

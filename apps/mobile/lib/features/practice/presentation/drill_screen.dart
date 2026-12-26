@@ -400,6 +400,7 @@ class _Summary extends ConsumerWidget {
                   Text(switch ((drill.subject, drill.paper)) {
                     (final subject?, _) => subjectName(names, subject, language),
                     (null, final paper?) => paperName(context, paper),
+                    (null, null) when drill.quick => l10n.practiceQuickTitle,
                     (null, null) => l10n.mistakesTitle,
                   }, style: onHero.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                   const SizedBox(height: AppSpacing.sm),

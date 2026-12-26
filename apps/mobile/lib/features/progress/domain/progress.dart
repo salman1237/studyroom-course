@@ -89,20 +89,20 @@ Exact shownPercent(Exact percent) => percent.isNegative ? Exact.zero : percent;
 
 /// The subject with the lowest share right among those with at least [weakestMinAnswers] answers; on a tie the one
 /// with more answers (more evidence), then the first by subject id. Null when none has enough answers.
-SubjectTally? weakestSubject(List<SubjectTally> subjects) {
-  SubjectTally? pick;
-  for (final s in subjects) {
-    if (s.answered < weakestMinAnswers) continue;
-    if (pick == null) {
-      pick = s;
-      continue;
-    }
-    // right/answered compared exactly: s.right · pick.answered vs pick.right · s.answered
-    final mine = s.right * pick.answered;
-    final theirs = pick.right * s.answered;
-    final worse = mine < theirs || (mine == theirs && s.answered > pick.answered);
-    final tied = mine == theirs && s.answered == pick.answered;
-    if (worse || (tied && s.subject.compareTo(pick.subject) < 0)) pick = s;
-  }
-  return pick;
+SubjectTally? weakestSubject(List<SubjectTally> subjects) => weakSubjects(subjects).firstOrNull;
+
+/// The subjects with at least [weakestMinAnswers] answers, the weakest first, in [weakestSubject]'s order: the lower
+/// share right, then more answers, then by subject id (the Practice hub's recommendations, F096).
+List<SubjectTally> weakSubjects(List<SubjectTally> subjects) => [
+  for (final s in subjects)
+    if (s.answered >= weakestMinAnswers) s,
+]..sort(_weakerFirst);
+
+int _weakerFirst(SubjectTally a, SubjectTally b) {
+  // right/answered compared exactly: a.right · b.answered vs b.right · a.answered
+  final byShare = (a.right * b.answered).compareTo(b.right * a.answered);
+  if (byShare != 0) return byShare;
+  final byEvidence = b.answered.compareTo(a.answered);
+  if (byEvidence != 0) return byEvidence;
+  return a.subject.compareTo(b.subject);
 }

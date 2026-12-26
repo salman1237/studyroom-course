@@ -95,19 +95,25 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// The hub's "Fix my mistakes" tile (F096): a tap starts a session when there is something to fix.
+  final tile = find.byKey(const ValueKey('hub-mistakes'));
+
+  Future<void> tapTile(WidgetTester tester) async {
+    await reveal(tester, tile);
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+  }
+
   bool showing(String id) => find.textContaining('Question $id', findRichText: true).evaluate().isNotEmpty;
 
   testWidgets('nothing yet: says what will appear here, with nothing to start', (tester) async {
     await open(tester);
     await reveal(tester, find.text('Fix my mistakes'));
-    expect(
-      find.text(
-        'Questions you got wrong, left blank or skipped in mocks and drills. Answer one right and it leaves the list.',
-      ),
-      findsOneWidget,
-    );
     expect(find.text('Nothing to fix yet. Questions you get wrong or leave blank will appear here.'), findsOneWidget);
-    expect(find.text('Practise my mistakes'), findsNothing);
+    expect(tester.getSemantics(tile), isSemantics(isButton: true, isEnabled: false, hasTapAction: false));
+    await tester.tap(tile, warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(find.byType(DrillScreen, skipOffstage: false), findsNothing, reason: 'nothing to start');
   });
 
   testWidgets('after a mock: its wrong and blank questions (never a held or bonus one), in Bangla too', (tester) async {
@@ -115,19 +121,19 @@ void main() {
     await open(tester, seed: () => handedIn({'q1': 'B', 'q3': 'C', 'q4': 'A', 'q5': 'A'}));
     await reveal(tester, find.text('2 questions to fix'));
     expect(find.text('Up to 20 at a time, oldest first.'), findsOneWidget);
-    expect(find.text('Practise my mistakes'), findsOneWidget);
+    expect(tester.getSemantics(tile), isSemantics(isButton: true, isEnabled: true, hasTapAction: true));
     await open(tester, locale: const Locale('bn'), seed: () => handedIn({'q1': 'B', 'q3': 'C', 'q4': 'A', 'q5': 'A'}));
     await reveal(tester, find.text('ভুলগুলো ঠিক করুন'));
     expect(find.text('২টি প্রশ্ন ঠিক করার বাকি'), findsOneWidget);
     expect(find.text('একবারে সর্বোচ্চ ২০টি, পুরোনোগুলো আগে।'), findsOneWidget);
-    expect(find.text('ভুল প্রশ্নগুলো অনুশীলন করুন'), findsOneWidget);
+    expect(tester.getSemantics(tile), isSemantics(isButton: true, isEnabled: true, hasTapAction: true));
   });
 
   testWidgets('a session asks only the mistakes; one answered right leaves the list, one got wrong stays', (
     tester,
   ) async {
     await open(tester, seed: () => handedIn({'q1': 'B', 'q3': 'C'})); // q1 wrong, q2 blank
-    await tapText(tester, 'Practise my mistakes');
+    await tapTile(tester);
     expect(find.text('Question 1 of 2'), findsOneWidget);
     expect(showing('q1'), isTrue, reason: 'the oldest first: q1 before q2 in the same mock');
     await tapOption(tester, 'A'); // right now
@@ -153,14 +159,16 @@ void main() {
   });
 
   testWidgets('a quick tap on both start buttons opens one drill, not two', (tester) async {
+    tester.view.physicalSize = const Size(800, 2000); // tall, so the tile and Start practice show at once
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await open(tester, seed: () => handedIn({'q1': 'B', 'q3': 'C'}));
-    await reveal(tester, find.text('Practise my mistakes'));
     final subject = find.text('Start practice');
     await reveal(tester, subject);
-    await reveal(tester, find.text('Practise my mistakes'));
     expect(subject.hitTestable(), findsOneWidget, reason: 'both buttons on screen at once');
+    expect(tile.hitTestable(), findsOneWidget);
     await tester.tap(subject);
-    await tester.tap(find.text('Practise my mistakes'));
+    await tester.tap(tile);
     await tester.pumpAndSettle();
     expect(find.byType(DrillScreen, skipOffstage: false), findsOneWidget);
   });
@@ -213,10 +221,12 @@ void main() {
         addTearDown(tester.view.reset);
         await open(tester, locale: locale, textScale: 2, seed: () => handedIn({'q1': 'B'}));
         expect(tester.takeException(), isNull);
-        final start = find.text(locale.languageCode == 'bn' ? 'ভুল প্রশ্নগুলো অনুশীলন করুন' : 'Practise my mistakes');
-        await reveal(tester, start);
+        await reveal(tester, tile);
         expect(tester.takeException(), isNull);
-        expect(start.hitTestable(), findsOneWidget);
+        expect(tile.hitTestable(), findsOneWidget);
+        await tester.tap(tile);
+        await tester.pumpAndSettle();
+        expect(find.byType(DrillScreen), findsOneWidget, reason: 'the tile can be reached and started');
       });
     }
   });

@@ -89,7 +89,7 @@ class FlashcardsScreen extends ConsumerWidget {
   }
 }
 
-class _Deck extends StatelessWidget {
+class _Deck extends ConsumerWidget {
   const _Deck({required this.deck, required this.onFlip, required this.onKnow, required this.onAgain});
 
   final FlashDeck deck;
@@ -98,13 +98,14 @@ class _Deck extends StatelessWidget {
   final VoidCallback onAgain;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final brand = BrandColors.of(context);
     final colors = theme.extension<AnswerColors>()!;
     final language = Localizations.localeOf(context).languageCode;
     String n(int v) => localDigits('$v', language);
+    final names = ref.watch(subjectNamesProvider).value;
     final card = _Card(
       key: ValueKey(('card', deck.step)),
       step: deck.step,
@@ -117,20 +118,48 @@ class _Deck extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Semantics(
-            header: true,
-            liveRegion: true, // read out after each rating: a new card is showing
-            child: Text(
-              l10n.flashKnown(n(deck.known), n(deck.cards.length)),
-              style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
-            ),
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.end,
+            spacing: AppSpacing.md,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      l10n.flashStart,
+                      style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                  Text(
+                    subjectName(names, deck.subject, language),
+                    style: theme.textTheme.bodyMedium?.copyWith(color: brand.muted),
+                  ),
+                ],
+              ),
+              Semantics(
+                liveRegion: true, // read out after each rating: a new card is showing
+                child: Text(
+                  l10n.flashKnown(n(deck.known), n(deck.cards.length)),
+                  key: const ValueKey('flash-known'),
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: theme.colorScheme.primary,
+                    fontWeight: FontWeight.w800,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: AppSpacing.sm),
           ExcludeSemantics(child: _Progress(value: deck.known / deck.cards.length)),
           const SizedBox(height: AppSpacing.md),
           Expanded(
-            // Swipes rate the card once its answer is seen; the buttons below do the same. The tree keeps one shape on
-            // both faces, so the card (and its flip) is not rebuilt when it can be swiped.
+            // Swipes rate the card once its answer is seen; the buttons below do the same. The Dismissible keeps its
+            // place on both faces, so the card's flip (inside it) carries on when it becomes swipeable.
             child: Dismissible(
               key: ValueKey(('swipe', deck.step)),
               direction: deck.flipped ? DismissDirection.horizontal : DismissDirection.none,
@@ -144,12 +173,12 @@ class _Deck extends StatelessWidget {
                 alignment: AlignmentDirectional.centerStart,
               ),
               secondaryBackground: _SwipeBack(
-                color: colors.blank,
+                color: colors.wrong,
                 icon: Icons.replay_rounded,
                 text: l10n.flashAgain,
                 alignment: AlignmentDirectional.centerEnd,
               ),
-              child: card,
+              child: _Stacked(child: card),
             ),
           ),
           const SizedBox(height: AppSpacing.md),
@@ -165,16 +194,23 @@ class _Deck extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: PillButton(
+                  child: _Rate(
+                    key: const ValueKey('flash-again'),
                     label: l10n.flashAgain,
                     icon: Icons.replay_rounded,
-                    tone: PillTone.secondary,
+                    color: colors.wrong,
                     onPressed: onAgain,
                   ),
                 ),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
-                  child: PillButton(label: l10n.flashKnowIt, icon: Icons.check_rounded, onPressed: onKnow),
+                  child: _Rate(
+                    key: const ValueKey('flash-know'),
+                    label: l10n.flashKnowIt,
+                    icon: Icons.check_rounded,
+                    color: colors.correct,
+                    onPressed: onKnow,
+                  ),
                 ),
               ],
             ),
@@ -209,10 +245,17 @@ class _Card extends ConsumerWidget {
     final options = q.json['options'];
     final rawExplanation = q.json['explanation'];
     final explanation = _field(rawExplanation);
-    final face = Column(
+    Widget face(bool flipped) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Align(alignment: AlignmentDirectional.centerStart, child: SubjectPill(subjectName(names, q.subject, language))),
+        Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.xs,
+          children: [
+            _Side(back: flipped),
+            SubjectPill(subjectName(names, q.subject, language)),
+          ],
+        ),
         const SizedBox(height: AppSpacing.xs),
         Text(
           l10n.drillFrom(card.paper.sourceIn(language)),
@@ -242,13 +285,13 @@ class _Card extends ConsumerWidget {
         ],
       ],
     );
-    final body = AppCard(
-      key: ValueKey(flipped),
+    Widget side(bool back) => AppCard(
+      key: ValueKey(back),
       padding: EdgeInsets.zero,
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
-          onTap: flipped ? null : onFlip,
+          onTap: back ? null : onFlip,
           // A screen reader reads the card and uses "Show answer" below; the whole card as a button would hide it.
           excludeFromSemantics: true,
           borderRadius: BorderRadius.circular(AppRadius.lg),
@@ -257,29 +300,157 @@ class _Card extends ConsumerWidget {
             // that comes back after "Again" starts at the top, with its question in view.
             key: PageStorageKey(('card-scroll', step)),
             padding: const EdgeInsets.all(AppSpacing.lg),
-            child: face,
+            child: face(back),
           ),
         ),
       ),
     );
+    // A half turn on the Y axis (F096): the front until it is edge-on, then the back (turned once more, so it reads
+    // the right way round). Within Rules E6's 300 ms; with Reduce Motion it is the back at once.
     return Semantics(
       container: true,
-      child: AnimatedSwitcher(
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(end: flipped ? math.pi : 0),
         duration: AppMotion.of(context, AppDurations.medium),
-        switchInCurve: AppCurves.standard,
-        transitionBuilder: (child, animation) => AnimatedBuilder(
-          animation: animation,
-          child: child,
-          builder: (context, child) => Transform(
+        curve: AppCurves.standard,
+        builder: (context, angle, _) {
+          final back = angle >= math.pi / 2;
+          return Transform(
+            key: const ValueKey('card-flip'),
             alignment: Alignment.center,
             transform: Matrix4.identity()
               ..setEntry(3, 2, 0.001)
-              ..rotateY((1 - animation.value) * math.pi / 2),
-            child: child,
+              ..rotateY(angle),
+            child: back
+                ? Transform(alignment: Alignment.center, transform: Matrix4.rotationY(math.pi), child: side(true))
+                : side(false),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Which side of the card shows, as a tinted label: "Question" on the front, "Answer" on the back.
+class _Side extends StatelessWidget {
+  const _Side({required this.back});
+
+  final bool back;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final brand = BrandColors.of(context);
+    final color = back ? theme.extension<AnswerColors>()!.correct : theme.colorScheme.primary;
+    return DecoratedBox(
+      key: ValueKey(back ? 'flash-side-back' : 'flash-side-front'),
+      decoration: BoxDecoration(
+        color: Color.alphaBlend(color.withValues(alpha: 0.12), brand.card),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+        child: Text(
+          back ? context.l10n.flashBack : context.l10n.flashFront,
+          style: theme.textTheme.labelMedium?.copyWith(color: color, fontWeight: FontWeight.w800),
+        ),
+      ),
+    );
+  }
+}
+
+/// The card with two more behind it, a little lower and smaller: a deck in the hand. Decoration only.
+class _Stacked extends StatelessWidget {
+  const _Stacked({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final primary = Theme.of(context).colorScheme.primary;
+    final brand = BrandColors.of(context);
+    Widget behind(double drop, double inset, double alpha) => Positioned(
+      left: inset,
+      right: inset,
+      top: drop,
+      bottom: -drop,
+      child: ExcludeSemantics(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: Color.alphaBlend(primary.withValues(alpha: alpha), brand.ground),
+            borderRadius: BorderRadius.circular(AppRadius.lg),
           ),
         ),
-        layoutBuilder: (current, previous) => current ?? const SizedBox.shrink(), // only the new face: no overlap
-        child: body,
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 2 * AppSpacing.md),
+      child: Stack(
+        key: const ValueKey('flash-stack'),
+        clipBehavior: Clip.none,
+        fit: StackFit.expand,
+        children: [
+          behind(2 * AppSpacing.md, 2 * AppSpacing.lg, 0.10),
+          behind(AppSpacing.md, AppSpacing.lg, 0.20),
+          child,
+        ],
+      ),
+    );
+  }
+}
+
+/// "Again" and "Know it": a tinted button in the answer colour, with its icon and words.
+class _Rate extends StatelessWidget {
+  const _Rate({required this.label, required this.icon, required this.color, required this.onPressed, super.key});
+
+  final String label;
+  final IconData icon;
+  final Color color;
+  final VoidCallback onPressed;
+
+  /// The fill: [color] at 10% over the card (the tint the contrast test checks the answer colours on).
+  static Color fillOf(BuildContext context, Color color) =>
+      Color.alphaBlend(color.withValues(alpha: 0.10), BrandColors.of(context).card);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final radius = BorderRadius.circular(AppRadius.md);
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      onTap: onPressed,
+      child: Material(
+        color: fillOf(context, color),
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: BorderSide(color: color.withValues(alpha: 0.4), width: 1.5),
+        ),
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: radius,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: AppSizes.buttonHeight),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(icon, color: color, size: MediaQuery.textScalerOf(context).scale(20)),
+                  const SizedBox(width: AppSpacing.sm),
+                  Flexible(
+                    child: Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.titleSmall?.copyWith(color: color, fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

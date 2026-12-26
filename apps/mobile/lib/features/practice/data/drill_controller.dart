@@ -39,13 +39,17 @@ final class DrillState {
     required this.outcomes,
     required this.finished,
     this.paper,
+    this.quick = false,
   });
 
   final String courseId;
 
-  /// The subject drilled; null for a "Fix my mistakes" session (F053) or one paper practised (F093), which mix
-  /// subjects.
+  /// The subject drilled; null for a "Fix my mistakes" session (F053), one paper practised (F093) or a quick quiz
+  /// (F096), which mix subjects.
   final String? subject;
+
+  /// A quick quiz (F096): [count] questions from every subject.
+  final bool quick;
 
   /// The paper practised without a timer from its details (F093); null for a subject drill or "Fix my mistakes".
   final SetSummary? paper;
@@ -90,6 +94,7 @@ final class DrillState {
         outcomes: outcomes ?? this.outcomes,
         finished: finished ?? this.finished,
         paper: paper,
+        quick: quick,
       );
 }
 
@@ -119,11 +124,11 @@ class DrillController extends Notifier<DrillState?> {
   bool get _demo => ref.read(sessionProvider).value is GuestSession;
 
   /// Draws a drill of [count] questions in [subject] from [papers] (the target's downloaded papers; [texts]: note code
-  /// → the bundle text each was read from, kept with its session) and opens it. Throws [DrillEmpty] when nothing can
-  /// be drawn.
+  /// → the bundle text each was read from, kept with its session) and opens it; with no [subject], a quick quiz from
+  /// every subject (F096). Throws [DrillEmpty] when nothing can be drawn.
   Future<void> start({
     required String courseId,
-    required String subject,
+    required String? subject,
     required int count,
     required List<ExamPaper> papers,
     required Map<String, String> texts,
@@ -139,7 +144,15 @@ class DrillController extends Notifier<DrillState?> {
       history: history,
       random: ref.read(drillRandomProvider)(),
     );
-    await _open(courseId: courseId, subject: subject, count: count, demo: demo, drawn: drawn, texts: texts);
+    await _open(
+      courseId: courseId,
+      subject: subject,
+      count: count,
+      demo: demo,
+      drawn: drawn,
+      texts: texts,
+      quick: subject == null,
+    );
   });
 
   /// Opens a "Fix my mistakes" session (FR-6.2, F053): the oldest questions the student last got wrong or left blank,
@@ -189,6 +202,7 @@ class DrillController extends Notifier<DrillState?> {
     required List<DrillQuestion> drawn,
     required Map<String, String> texts,
     SetSummary? paper,
+    bool quick = false,
   }) async {
     if (drawn.isEmpty) throw const DrillEmpty();
     final owner = demo ? null : await _owner();
@@ -229,6 +243,7 @@ class DrillController extends Notifier<DrillState?> {
       outcomes: const {},
       finished: false,
       paper: paper,
+      quick: quick,
     );
   }
 

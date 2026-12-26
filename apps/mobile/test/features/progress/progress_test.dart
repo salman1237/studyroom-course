@@ -54,6 +54,31 @@ void main() {
     });
   });
 
+  group('weak subjects, the weakest first (the Practice hub, F096)', () {
+    test("only those with 10 answers, in the weakest subject's order; its first is the weakest subject", () {
+      final subjects = [
+        tally('bangla', 0, 9), // 0 % but only 9 answers: never named
+        tally('chemistry', 7, 3), // 70 %
+        tally('physics', 4, 6), // 40 %
+        tally('math', 3, 7), // 30 %
+        tally('english', 7, 16), // 30.4 %: close to math's 30 %, compared exactly
+        tally('biology', 2, 2), // 4 answers
+      ];
+      expect(weakSubjects(subjects).map((s) => s.subject), ['math', 'english', 'physics', 'chemistry']);
+      expect(weakestSubject(subjects)?.subject, weakSubjects(subjects).first.subject);
+    });
+
+    test('a tie: more answers first, then the first subject id; nothing with enough answers: empty', () {
+      expect(weakSubjects([tally('physics', 5, 5), tally('math', 5, 5), tally('ict', 10, 10)]).map((s) => s.subject), [
+        'ict',
+        'math',
+        'physics',
+      ]);
+      expect(weakSubjects([tally('physics', 1, 8)]), isEmpty);
+      expect(weakSubjects(const []), isEmpty);
+    });
+  });
+
   group('subject accuracy', () {
     test('half-up to 1 decimal as course-service reports it; null before an answer', () {
       expect(tally('physics', 2, 1).percent?.format(1), '66.7');

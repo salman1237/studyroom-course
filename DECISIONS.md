@@ -1569,3 +1569,25 @@ the bar icons for the theme, the hero's own region sets them white, and a strip 
 hero's gradient (the part still under it) or the page colour, so nothing scrolls under the clock. Review 2: the strip is read
 again when the page changes size without a scroll (the hero growing, a rotation, a new text size), its gradient keeps
 the hero's rounded foot, and the tests check what the system reads at the bar and what the strip draws.
+
+**D-079 (2026-12-26) Redesign 2.0 practice hub and flash cards (F096).** Practice opens on a hub. "Recommended for you"
+lists the two weakest subjects by the rule Progress already uses for the weakest subject (FR-7.3: at least 10 answers,
+the lowest share right, compared exactly), only those this phone can drill, each with its share right as a number and
+a bar; a tap drills 10 questions in it. The canvas's "from your last 5 mocks" and "Physics · Vectors" were not used:
+the tally counts every mock and drill answer, and questions carry no topic, so the card says where its numbers come
+from and names subjects only. Four tiles follow, two side by side when every word of their titles fits half the width:
+Quick quiz (new: 10 questions from every subject in the drill order, never answered first; the canvas's "5 min" was
+left out, a drill has no timer), Flash cards (a sheet picks the subject and the number of cards first), Mock exam
+(Past papers) and Fix my mistakes (its count and "up to 20 at a time", or "nothing to fix yet"; it can't be tapped
+while there is nothing, or while the count is not known). The subject drill keeps its card with the subject and number
+chips under them. The old gradient hero went (the quick quiz's tile carries the gradient); the strings for the old
+mistakes card's intro and button went with it. Flash cards: the title and subject at the top with the known count at
+the end, the card turns over in one half turn (the front until edge-on, then the back the right way round), "Question"
+and "Answer" on its own tint, two cards drawn behind it, and Again / Know it on their answer colours' tint (Again
+now in the wrong colour, its swipe too). The canvas's back on the gradient was not used: the back keeps the options
+with the correct one marked and the explanation, which need the card's colours. The flip takes 300 ms, not the
+canvas's 640 ms: a student turns every card, so it stays within Rules E6 (the unused 640 ms token was removed). Review
+1: the tiles, the recommended rows and Again / Know it give TalkBack their tap; nothing else starts while the flash
+cards sheet is open; a recommended row and the quick quiz say how many questions they really have when the phone has
+fewer than 10 ("Up to 3 questions from all subjects"); the disabled mistakes tile is not dimmed (its words say why);
+the target icon and the flash cards tint come from colours that hold 3:1 in both themes.

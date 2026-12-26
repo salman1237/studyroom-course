@@ -1770,7 +1770,15 @@
       "depends_on": [
         "F090"
       ],
-      "state": "not_started"
+      "state": "passing",
+      "started_at": "2026-12-26T20:28:08",
+      "evidence": {
+        "verified_at": "2026-12-26T21:23:00",
+        "command": "cd apps/mobile && flutter test test/features/practice test/features/flashcards test/features/mistakes",
+        "commit": "28301ce",
+        "dirty": true,
+        "full_check": true
+      }
     },
     {
       "id": "F097",
