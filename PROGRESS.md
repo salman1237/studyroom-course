@@ -28,6 +28,10 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   (a code of dots only is 422 now), the history pager keeps its place while a page loads and a page past the end
   says so, no live-region count re-announced on every poll, each course paper's link names its code, a privacy test
   that stores extra keys (an email, a student's uid) in a report and checks they never go out.
+  Live 2026-12-26 (799f7fc): `GET /api/v1/admin/papers/DU_B_2025-26/imports` answers 401 without a token; the
+  console bundle has the Importer log; on the live database the history query finds DU_B_2025-26 in all 10 stored
+  runs and the newest run has detail lines (maths fallbacks or HTML removed) for 46 sets. Not yet opened in the
+  console: that needs the admin's own sign-in.
 - **F088 Import now: passing 2026-12-26.** `POST /api/v1/admin/import-runs` (console admins) starts
   the daily sync's `import --all` in a thread of course-service (`app/modules/admin/import_now.py`,
   `app/importer/now.py`) and answers 201 with the stored run; 409 `import_running` while another import runs, 503
