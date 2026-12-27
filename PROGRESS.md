@@ -5,13 +5,29 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **P1 full app** (P0 and D complete; P1 gate opened by the human on 2026-12-24).
-- Features (2026-12-27): F090-F099 passing, F100 next. Earlier (2026-12-26): P0 7/7, D 37/37, P1 31/46 passing (with F090-F092 of Redesign 2.0); F090-F100 (Redesign 2.0, D-073) added 2026-12-26. Before: P1 28/35 passing (F050-F054, F059-F063, F065, F073-F089); F081-F087 (admin console) added 2026-12-25, F088-F089 (Import now, import log) 2026-12-26. The human answered the open questions (D-058);
+- Features (2026-12-27): F090-F100 passing: Redesign 2.0 done. Earlier (2026-12-26): P0 7/7, D 37/37, P1 31/46 passing (with F090-F092 of Redesign 2.0); F090-F100 (Redesign 2.0, D-073) added 2026-12-26. Before: P1 28/35 passing (F050-F054, F059-F063, F065, F073-F089); F081-F087 (admin console) added 2026-12-25, F088-F089 (Import now, import log) 2026-12-26. The human answered the open questions (D-058);
   F078-F080 added; F055, F056, F057, F058, F064 deferred (blocked as "deferred", not built).
 - Release APK: GitHub "latest" is rebuilt on every push to main (Admission Aid with the Campus365 icon since 92f3802).
 - Known gaps: `verify.sh e2e` can't run here (the emulator crashes; the phone's tunnel can't carry `adb forward`);
   the phone doesn't reach course-service (port 8100 not in the tunnel). See "Known issues".
 
 ## Doing
+- **F100 Redesign 2.0 done: passing 2026-12-27.** Every screen on the phone (check copy
+  `app.campus365.admissionaid.check`, demo, then removed), the demo walk-through in order: onboarding (3 steps), sign
+  in, target (DU → Unit A → Bangla version), Course home, Past papers, paper details, the rules sheet, the exam (maths
+  and the SVG figures on light plates), an answer, a flag, a tap again to clear, the answer sheet (3 answered, 1
+  flagged, Q3 blank), the app killed mid-exam and opened again (the demo isn't remembered across a restart, D-028,
+  FR-1.2: Try the demo again → "Continue your exam", 41 min left, all 3 answers back), submit → result (1 right, 2
+  wrong: 0.50 = 0.6% of 83 scored; 1 + 2 + 80 + 6 under review = 89), review (Right / Wrong / Your answer, the
+  flag, the explanation with maths, Report), Practice hub, a Physics drill with instant feedback and its summary, flash
+  cards (flip, Know it, end), Progress (streak, readiness 1, 4 answered = 3 + 1, Physics 50.0% = 2 of 4),
+  Universities (Admission dates, DU with Overview / Admission / Travel / Living), in English light at 1.0; then
+  Bangla dark: the university page, Course home, a second mock (rules, exam, answer sheet, submit: −0.25 shown as
+  0.0%, clamped per spec §2), its review, Past papers ("Taken", "Best 0.6%"), Practice (Fix my mistakes 172 = 82 +
+  90), Progress (average of the last 2 mocks 0.3%), Leave the demo, sign in. Profile, Settings, Downloads and About:
+  the F099 check the same day (EN light 1.0, BN dark 2.0). No Flutter error in logcat. Not seen on the phone: the
+  Study Room leaderboard and the weekly rank need a signed-in account and the check copy never signs in (widget tests
+  cover them; the human's own signed-in app was not touched). Phone restored (font 1.0, night off, locale cleared).
 - **F099 Redesign 2.0 profile, settings, downloads, about: passing 2026-12-27.**
   Built: Profile (Course home's avatar; username and target on the gradient card, mocks taken / weekly Study Room rank /
   day streak each only when known, "Sync and backup" from the phone's queue, Downloads / Change target / About rows,
