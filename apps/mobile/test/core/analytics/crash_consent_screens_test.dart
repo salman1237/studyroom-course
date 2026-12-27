@@ -2,8 +2,10 @@
 // Crash reports; EN and BN, text scale 2.0 on a 360×690 phone. Sentry is faked ([FakeCrashReporter]).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:studyroom_course/core/analytics/crash_consent_widgets.dart';
 import 'package:studyroom_course/core/analytics/crash_reporting.dart';
 import 'package:studyroom_course/core/db/app_database.dart';
+import 'package:studyroom_course/core/widgets/switch_row.dart';
 
 import '../../helpers/app_harness.dart';
 import '../../helpers/crash_fakes.dart';
@@ -29,11 +31,6 @@ void main() {
 
   Future<void> show(WidgetTester tester, Finder target) async {
     await tester.scrollUntilVisible(target, 150, scrollable: down());
-    await tester.pumpAndSettle();
-  }
-
-  Future<void> openSettings(WidgetTester tester, {bool bn = false}) async {
-    await tester.tap(find.byTooltip(bn ? 'সেটিংস' : 'Settings'));
     await tester.pumpAndSettle();
   }
 
@@ -73,7 +70,11 @@ void main() {
       await app(tester);
       expect(find.text('Help us fix crashes?'), findsNothing);
       await openSettings(tester);
-      expect(find.text('Crash reports'), findsNothing);
+      // the reminder's card is drawn, and it has no crash reports switch under it
+      await show(tester, find.text('Daily study reminder'));
+      expect(find.text('Preferences'), findsOneWidget);
+      expect(find.byType(CrashReportsSetting), findsNothing);
+      expect(find.text('Send crash reports'), findsNothing);
     });
 
     testWidgets('in Bangla', (tester) async {
@@ -118,16 +119,16 @@ void main() {
       await openSettings(tester);
       final row = find.text('Send crash reports');
       await show(tester, row);
-      expect(find.text('Crash reports'), findsOneWidget);
-      final toggle = find.ancestor(of: row, matching: find.byType(SwitchListTile));
-      expect(tester.widget<SwitchListTile>(toggle).value, isFalse, reason: 'not asked yet: off');
+      expect(find.text('Preferences'), findsOneWidget); // under the Preferences heading (F099)
+      final toggle = find.ancestor(of: row, matching: find.byType(SwitchRow));
+      expect(tester.widget<SwitchRow>(toggle).value, isFalse, reason: 'not asked yet: off');
       await tester.tap(row);
       await tester.pumpAndSettle();
-      expect(tester.widget<SwitchListTile>(toggle).value, isTrue);
+      expect(tester.widget<SwitchRow>(toggle).value, isTrue);
       expect(reporter.running, isTrue);
       await tester.tap(row);
       await tester.pumpAndSettle();
-      expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
+      expect(tester.widget<SwitchRow>(toggle).value, isFalse);
       expect(reporter.running, isFalse);
       expect(await db.preference(Preference.crashReports), 'off');
     });
@@ -138,9 +139,24 @@ void main() {
       addTearDown(tester.view.reset);
       await app(tester, locale: const Locale('bn'), textScale: 2);
       await openSettings(tester, bn: true);
-      await show(tester, find.text('ক্র্যাশ রিপোর্ট পাঠান'));
+      final row = find.text('ক্র্যাশ রিপোর্ট পাঠান');
+      await show(tester, row);
       expect(tester.takeException(), isNull);
-      expect(find.text('ক্র্যাশ রিপোর্ট'), findsOneWidget);
+      final toggle = find.ancestor(of: row, matching: find.byType(SwitchRow));
+      await tester.ensureVisible(toggle);
+      await tester.pumpAndSettle();
+      // the whole row on screen, its words and the switch inside it
+      final screen = Offset.zero & tester.view.physicalSize;
+      expect(
+        screen.contains(tester.getRect(toggle).topLeft) && screen.contains(tester.getRect(toggle).bottomRight),
+        isTrue,
+      );
+      expect(
+        tester
+            .getRect(toggle)
+            .contains(tester.getRect(find.descendant(of: toggle, matching: find.byType(Switch))).center),
+        isTrue,
+      );
     });
   });
 }

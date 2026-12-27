@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:studyroom_course/app/locale.dart';
 import 'package:studyroom_course/core/db/app_database.dart';
 import 'package:studyroom_course/core/db/exam_store.dart';
+import 'package:studyroom_course/core/widgets/switch_row.dart';
 import 'package:studyroom_course/features/course_home/data/course_home_data.dart';
 import 'package:studyroom_course/features/reminders/data/streak_data.dart';
 import 'package:studyroom_course/features/reminders/domain/reminder_time.dart';
@@ -41,7 +42,8 @@ void main() {
     overrides: [homeClockProvider.overrideWithValue(() => now)],
   );
 
-  Future<void> openSettings(WidgetTester tester, {bool bn = false}) async {
+  Future<void> openReminderSettings(WidgetTester tester, {bool bn = false}) async {
+    await openProfile(tester, bn: bn);
     await tester.tap(find.byTooltip(bn ? 'সেটিংস' : 'Settings'));
     await tester.pumpAndSettle();
     final row = find.text(bn ? 'প্রতিদিন পড়ার রিমাইন্ডার' : 'Daily study reminder');
@@ -49,16 +51,16 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Finder reminderSwitch() => find.byType(SwitchListTile);
+  Finder reminderSwitch() => find.byKey(const Key('reminder-switch'));
 
   group('Settings → Reminder', () {
     testWidgets('off by default; turning it on asks the phone, then reminds every day at 8 in the evening', (
       tester,
     ) async {
       await app(tester);
-      await openSettings(tester);
+      await openReminderSettings(tester);
       expect(find.text('Off'), findsOneWidget);
-      expect(tester.widget<SwitchListTile>(reminderSwitch()).value, isFalse);
+      expect(tester.widget<SwitchRow>(reminderSwitch()).value, isFalse);
       expect(phone.permissionAsks, 0, reason: 'never asked before the student turns it on');
       await tester.tap(reminderSwitch());
       await tester.pumpAndSettle();
@@ -74,18 +76,18 @@ void main() {
     testWidgets("the phone says no: it says how to allow notifications, and stays off", (tester) async {
       phone.granted = false;
       await app(tester);
-      await openSettings(tester);
+      await openReminderSettings(tester);
       await tester.tap(reminderSwitch());
       await tester.pumpAndSettle();
       expect(find.textContaining('Notifications are off for this app'), findsOneWidget);
-      expect(tester.widget<SwitchListTile>(reminderSwitch()).value, isFalse);
+      expect(tester.widget<SwitchRow>(reminderSwitch()).value, isFalse);
       expect(phone.active, isNull);
     });
 
     testWidgets('the time can be changed with the time picker; off cancels it', (tester) async {
       await tester.runAsync(() => db.setPreference(Preference.reminderTime, '20:00'));
       await app(tester);
-      await openSettings(tester);
+      await openReminderSettings(tester);
       expect(find.text('Every day at 8:00 PM'), findsOneWidget);
       await tester.tap(find.text('Time'));
       await tester.pumpAndSettle();
@@ -112,7 +114,7 @@ void main() {
       await tester.runAsync(() => db.setPreference(Preference.reminderTime, '20:00'));
       phone.allowed = false;
       await app(tester);
-      await openSettings(tester);
+      await openReminderSettings(tester);
       const blocked = "Reminders are turned off in your phone's settings, so the reminder can't show.";
       expect(find.text('Every day at 8:00 PM'), findsOneWidget);
       expect(find.text(blocked), findsOneWidget);
@@ -133,7 +135,7 @@ void main() {
     testWidgets('off, the blocked line never shows; turning on with a fresh grant clears it', (tester) async {
       phone.allowed = false;
       await app(tester);
-      await openSettings(tester);
+      await openReminderSettings(tester);
       const blocked = "Reminders are turned off in your phone's settings, so the reminder can't show.";
       expect(find.text(blocked), findsNothing);
       await tester.tap(reminderSwitch());
@@ -145,16 +147,16 @@ void main() {
     testWidgets("a change that fails says so", (tester) async {
       phone.onSchedule = (_) => throw StateError('no alarms');
       await app(tester);
-      await openSettings(tester);
+      await openReminderSettings(tester);
       await tester.tap(reminderSwitch());
       await tester.pumpAndSettle();
       expect(find.text("Couldn't change the reminder. Try again."), findsOneWidget);
-      expect(tester.widget<SwitchListTile>(reminderSwitch()).value, isFalse);
+      expect(tester.widget<SwitchRow>(reminderSwitch()).value, isFalse);
     });
 
     testWidgets('Bangla: the words and the time in Bangla digits; the notification in Bangla', (tester) async {
       await app(tester, locale: const Locale('bn'));
-      await openSettings(tester, bn: true);
+      await openReminderSettings(tester, bn: true);
       expect(find.text('বন্ধ'), findsOneWidget);
       await tester.tap(reminderSwitch());
       await tester.pumpAndSettle();
@@ -187,7 +189,7 @@ void main() {
         addTearDown(tester.view.reset);
         await tester.runAsync(() => db.setPreference(Preference.reminderTime, '20:00'));
         await app(tester, locale: locale, textScale: 2);
-        await openSettings(tester, bn: locale.languageCode == 'bn');
+        await openReminderSettings(tester, bn: locale.languageCode == 'bn');
         expect(tester.takeException(), isNull);
         final time = find.text(locale.languageCode == 'bn' ? 'সময়' : 'Time');
         await tester.scrollUntilVisible(time, 200, scrollable: find.byType(Scrollable).last);

@@ -50,8 +50,10 @@ lib/
 | `/universities` | Universities: the admission routine and every university (F076) | the fifth tab (Q-33); from course-service's public guide, or the copy stored on this phone |
 | `/universities/:universityId` | A university's page in the guide (F076) | inside the Universities tab; every section with its sources and checked dates |
 | `/leaderboard` | Campus365 Study Room leaderboard | full screen, opened from Progress and the Leaderboard tile on Course home (D-045); hidden in demo mode |
-| `/settings` | Settings | full screen, opened from the avatar on Course home (D-042, D-045) |
-| `/settings/downloads` | Downloads | full screen, from Settings → Storage: stored papers, their size, delete (F063, D-051) |
+| `/profile` | Profile | full screen, opened from the avatar on Course home: name, target, numbers, sync, links, sign out (F099, D-082) |
+| `/profile/about` | About | full screen, from Profile: version, sources, disclaimer, licences (F099, D-082) |
+| `/settings` | Settings | full screen, opened from Profile's gear (D-042, D-045, D-082) |
+| `/settings/downloads` | Downloads | full screen, from Profile: stored papers, their size, delete; the target's papers not stored, Download (F063, D-051, D-082) |
 Bottom navigation: **Home · Papers · Practice · Progress · Universities** (the fifth shown as "Unis" in English, F090). Exam, result and review hide the bottom bar.
 
 - Every screen shown while signed in or in demo mode uses `core/widgets/app_top_bar.dart` (`AppTopBar`), which carries

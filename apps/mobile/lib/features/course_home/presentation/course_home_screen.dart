@@ -203,7 +203,7 @@ class _Home extends ConsumerWidget {
   }
 }
 
-/// The student's avatar, which opens Settings: their first letter when Campus365 gave a name, else a person.
+/// The student's avatar, which opens Profile (F099): their first letter when Campus365 gave a name, else a person.
 class _Avatar extends ConsumerWidget {
   const _Avatar();
 
@@ -213,9 +213,9 @@ class _Avatar extends ConsumerWidget {
     final name = session is SignedIn ? session.user?.username.trim() ?? '' : '';
     final brand = BrandColors.of(context);
     return IconButton(
-      tooltip: context.l10n.settingsTitle,
-      onPressed: () => context.push(Routes.settings),
-      // TalkBack says "Settings" (the tooltip); the letter would only be noise.
+      tooltip: context.l10n.profileTitle,
+      onPressed: () => context.push(Routes.profile),
+      // TalkBack says "Profile" (the tooltip); the letter would only be noise.
       icon: ExcludeSemantics(
         child: Container(
           width: 36,

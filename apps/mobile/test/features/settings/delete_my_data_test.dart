@@ -61,6 +61,7 @@ void main() {
       await tester.tap(tryDemo);
       await tester.pumpAndSettle();
     }
+    await openProfile(tester, bn: bn);
     await tester.tap(find.byTooltip(bn ? 'সেটিংস' : 'Settings'));
     await tester.pumpAndSettle();
     expect(find.byType(SettingsScreen), findsOneWidget);

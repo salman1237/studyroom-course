@@ -185,3 +185,26 @@ void expectWhiteOnHero(WidgetTester tester, {Finder? whiteBoxes}) {
     }
   }
 }
+
+/// Course home → Profile (its avatar, F099). [bn]: the app is in Bangla.
+Future<void> openProfile(WidgetTester tester, {bool bn = false}) async {
+  await tester.tap(find.byTooltip(bn ? 'প্রোফাইল' : 'Profile'));
+  await tester.pumpAndSettle();
+}
+
+/// Course home → Profile → Settings (Profile's gear, F099). [bn]: the app is in Bangla.
+Future<void> openSettings(WidgetTester tester, {bool bn = false}) async {
+  await openProfile(tester, bn: bn);
+  await tester.tap(find.byTooltip(bn ? 'সেটিংস' : 'Settings'));
+  await tester.pumpAndSettle();
+}
+
+/// Course home → Profile → Downloaded papers (F099). [bn]: the app is in Bangla.
+Future<void> openDownloads(WidgetTester tester, {bool bn = false}) async {
+  await openProfile(tester, bn: bn);
+  final row = find.text(bn ? 'ডাউনলোড করা প্রশ্নপত্র' : 'Downloaded papers');
+  await tester.scrollUntilVisible(row, 200, scrollable: find.byType(Scrollable).last);
+  await tester.pumpAndSettle();
+  await tester.tap(row);
+  await tester.pumpAndSettle();
+}

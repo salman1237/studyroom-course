@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyroom_course/app/theme/theme.dart';
 import 'package:studyroom_course/app/theme/tokens.dart';
+import 'package:studyroom_course/core/widgets/nav_row.dart';
 import 'package:studyroom_course/core/widgets/segmented_choice.dart';
 import 'package:studyroom_course/core/widgets/stat_tile.dart';
 import 'package:studyroom_course/core/widgets/switch_row.dart';
@@ -363,6 +364,88 @@ void main() {
       );
       final hint = tester.renderObject<RenderParagraph>(find.text('Easier on the eyes'));
       expect(hint.text.style!.color, BrandColors.dark.muted);
+    });
+  });
+
+  group('SegmentedChoice: a label in its own language (F099)', () {
+    testWidgets('drawn and read out in that language; the others in the app\'s', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pump(
+        tester,
+        SegmentedChoice<String>(
+          options: const [
+            SegmentOption(value: 'system', label: 'Same as the phone'),
+            SegmentOption(value: 'bn', label: 'বাংলা', locale: Locale('bn')),
+          ],
+          selected: 'system',
+          onChanged: (_) {},
+        ),
+      );
+      expect(tester.widget<Text>(find.text('বাংলা')).locale, const Locale('bn'));
+      expect(tester.widget<Text>(find.text('Same as the phone')).locale, isNull);
+      final bangla = tester.getSemantics(find.text('বাংলা')).getSemanticsData();
+      expect(bangla.label, 'বাংলা');
+      expect(bangla.attributedLabel.attributes.whereType<LocaleStringAttribute>().single.locale, const Locale('bn'));
+      final system = tester.getSemantics(find.text('Same as the phone')).getSemanticsData();
+      expect(system.attributedLabel.attributes, isEmpty);
+      handle.dispose();
+    });
+  });
+
+  group('NavRow (F099)', () {
+    testWidgets('with a tap: one button of its words, at least 56 dp, a chevron; without: words only', (tester) async {
+      final handle = tester.ensureSemantics();
+      var taps = 0;
+      await pump(
+        tester,
+        Column(
+          children: [
+            NavRow(icon: Icons.download_rounded, title: 'Downloaded papers', subtitle: '2 papers', onTap: () => taps++),
+            const NavRow(icon: Icons.cloud_done_rounded, title: 'Sync and backup', subtitle: 'All sent'),
+          ],
+        ),
+      );
+      final button = tester.getSemantics(find.text('Downloaded papers'));
+      expect(button.label, 'Downloaded papers\n2 papers');
+      expect(button.flagsCollection.isButton, isTrue);
+      expect(button.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+      final words = tester.getSemantics(find.text('Sync and backup'));
+      expect(words.label, 'Sync and backup\nAll sent');
+      expect(words.flagsCollection.isButton, isFalse);
+      expect(words.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
+      expect(find.byIcon(Icons.chevron_right_rounded), findsOneWidget);
+      expect(tester.getSize(find.byType(NavRow).first).height, greaterThanOrEqualTo(56));
+      await tester.tap(find.text('2 papers')); // the whole row is the target
+      expect(taps, 1);
+      handle.dispose();
+    });
+
+    testWidgets('a trailing widget shows in place of the chevron, with or without a tap', (tester) async {
+      await pump(
+        tester,
+        const NavRow(
+          icon: Icons.delete_forever_rounded,
+          title: 'Delete',
+          trailing: SizedBox(key: Key('busy')),
+        ),
+      );
+      expect(find.byKey(const Key('busy')), findsOneWidget);
+      expect(find.byIcon(Icons.chevron_right_rounded), findsNothing);
+    });
+
+    testWidgets('text scale 2.0 on a 360 dp phone: the words wrap whole, nothing overflows', (tester) async {
+      await pump(
+        tester,
+        NavRow(
+          icon: Icons.info_outline_rounded,
+          title: 'Admission Aid সম্পর্কে',
+          subtitle: 'একটি লম্বা লাইন যা ভাঙবে',
+          onTap: () {},
+        ),
+        textScale: 2,
+        size: const Size(360, 690),
+      );
+      expect(tester.takeException(), isNull);
     });
   });
 }

@@ -1,9 +1,10 @@
 // F044 Settings (FR-9.1): language EN/BN at once without a restart and kept, theme light/dark/system, the target and
 // "Change target" (back to Settings after a choice), sign out / leave the demo, About (version, disclaimer, sources);
 // Bangla, and text scale 2.0 on a 360×690 phone.
-import 'dart:ui' show SemanticsAction;
+import 'dart:ui' show AccessibilityFeatures, SemanticsAction;
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:flutter/semantics.dart' show LocaleStringAttribute, SemanticsNode;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -60,6 +61,7 @@ void main() {
       await tester.tap(find.text(locale?.languageCode == 'bn' ? 'ডেমো চালু করুন' : 'Try the demo'));
       await tester.pumpAndSettle();
     }
+    await openProfile(tester, bn: locale?.languageCode == 'bn');
     await tester.tap(find.byTooltip(locale?.languageCode == 'bn' ? 'সেটিংস' : 'Settings'));
     await tester.pumpAndSettle();
     expect(find.byType(SettingsScreen), findsOneWidget);
@@ -76,6 +78,17 @@ void main() {
     await tester.ensureVisible(row);
     await tester.pumpAndSettle();
     await tester.tap(row);
+    await tester.pumpAndSettle();
+  }
+
+  /// Scrolls until [text] is on screen, without tapping it.
+  Future<void> showText(WidgetTester tester, String text) async {
+    final down = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down);
+    for (var i = 0; i < 20 && find.text(text).evaluate().isEmpty; i++) {
+      await tester.drag(down.last, const Offset(0, -200));
+      await tester.pumpAndSettle();
+    }
+    await tester.ensureVisible(find.text(text).last);
     await tester.pumpAndSettle();
   }
 
@@ -97,19 +110,20 @@ void main() {
   ProviderContainer container(WidgetTester tester) =>
       ProviderScope.containerOf(tester.element(find.byType(Scaffold).first));
 
-  testWidgets('opened from Course home: language, theme, target, account and About sections', (tester) async {
+  testWidgets('opened from Profile: language, theme, preferences, target, account and the version', (tester) async {
     await open(tester);
-    for (final heading in ['Language', 'Theme', 'Your target']) {
+    for (final heading in ['Language', 'Theme', 'Preferences']) {
       expect(find.text(heading), findsOneWidget);
     }
+    await tapText(tester, 'Your target');
     expect(find.text('DU Unit-A (Science), Bangla version'), findsOneWidget);
-    await tapText(tester, 'Sources');
+    await tapText(tester, 'Version $appVersion (build $appBuild)');
     expect(find.text('Account'), findsOneWidget);
     expect(find.text('Sign out'), findsOneWidget);
-    expect(find.text('About'), findsOneWidget);
     expect(find.text('Version $appVersion (build $appBuild)'), findsOneWidget);
-    expect(find.textContaining('not affiliated with the University of Dhaka'), findsOneWidget);
-    expect(find.textContaining('publications.campus365.pro'), findsOneWidget);
+    // About and Downloads are on Profile now (F099), not repeated here
+    expect(find.text('Open-source licences'), findsNothing);
+    expect(find.text('Downloaded papers'), findsNothing);
   });
 
   testWidgets('বাংলা: the app switches at once, no restart, and the choice is saved', (tester) async {
@@ -131,6 +145,60 @@ void main() {
     expect(tester.widget<Text>(find.text('English')).locale, const Locale('en'));
     expect(tester.widget<Text>(find.text('Same as the phone').first).locale, isNull); // in the app's language
   });
+
+  testWidgets('language and theme as segments (F099): a radio group each, one checked, the language names in theirs', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await open(tester);
+    Finder segments(String key) => find.byKey(Key(key));
+    expect(segments('settings-language'), findsOneWidget);
+    expect(segments('settings-theme'), findsOneWidget);
+    SemanticsNode node(String key, String label) =>
+        tester.getSemantics(find.descendant(of: segments(key), matching: find.text(label)));
+    LocaleStringAttribute localeOf(String label) => node(
+      'settings-language',
+      label,
+    ).getSemanticsData().attributedLabel.attributes.whereType<LocaleStringAttribute>().single;
+    // the test phone follows its own language and theme: "Same as the phone" is checked in both
+    for (final key in ['settings-language', 'settings-theme']) {
+      expect(
+        node(key, 'Same as the phone'),
+        isSemantics(isInMutuallyExclusiveGroup: true, isChecked: true, hasCheckedState: true, isButton: true),
+        reason: key,
+      );
+    }
+    expect(node('settings-language', 'বাংলা'), isSemantics(isChecked: false, hasCheckedState: true));
+    expect(localeOf('বাংলা').locale, const Locale('bn'));
+    expect(localeOf('English').locale, const Locale('en'));
+    expect(
+      node('settings-language', 'Same as the phone').getSemanticsData().attributedLabel.attributes,
+      isEmpty,
+      reason: 'in the app\'s language',
+    );
+    await tapText(tester, 'Dark');
+    expect(node('settings-theme', 'Dark'), isSemantics(isChecked: true, hasCheckedState: true));
+    expect(node('settings-theme', 'Same as the phone'), isSemantics(isChecked: false, hasCheckedState: true));
+    handle.dispose();
+  });
+
+  for (final reduced in [false, true]) {
+    testWidgets(
+      reduced ? 'Reduce Motion: a chosen segment shows at once' : 'a chosen segment slides its colour in 200 ms',
+      (tester) async {
+        tester.platformDispatcher.accessibilityFeaturesTestValue = _Motion(reduced: reduced);
+        addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+        await open(tester);
+        final durations = tester
+            .widgetList<AnimatedContainer>(
+              find.descendant(of: find.byKey(const Key('settings-theme')), matching: find.byType(AnimatedContainer)),
+            )
+            .map((c) => c.duration)
+            .toSet();
+        expect(durations, {reduced ? Duration.zero : const Duration(milliseconds: 200)});
+      },
+    );
+  }
 
   testWidgets('a saved language is used from launch', (tester) async {
     await db.setPreference(Preference.language, 'bn');
@@ -211,8 +279,9 @@ void main() {
     await open(tester, locale: const Locale('bn'));
     expect(find.text('ভাষা'), findsOneWidget);
     expect(find.text('থিম'), findsOneWidget);
-    expect(find.text('ঢাবি ক ইউনিট (বিজ্ঞান), বাংলা ভার্সন'), findsOneWidget); // the target in Bangla
-    await tapText(tester, 'উৎস');
+    expect(find.text('পছন্দ'), findsOneWidget);
+    await tapText(tester, 'ঢাবি ক ইউনিট (বিজ্ঞান), বাংলা ভার্সন'); // the target in Bangla
+    await tapText(tester, 'সংস্করণ ${localDigits(appVersion, 'bn')} (বিল্ড ${localDigits('$appBuild', 'bn')})');
     expect(
       find.text('সংস্করণ ${localDigits(appVersion, 'bn')} (বিল্ড ${localDigits('$appBuild', 'bn')})'),
       findsOneWidget,
@@ -224,7 +293,6 @@ void main() {
           RegExp('[0-9]').hasMatch((w.data ?? '').replaceAll(RegExp('campus365', caseSensitive: false), '')),
     );
     expect(latin, findsNothing);
-    expect(find.textContaining('বিশ্ববিদ্যালয়ের সঙ্গে যুক্ত নয়'), findsOneWidget);
   });
 
   for (final (language, demo) in [('en', false), ('bn', false), ('en', true), ('bn', true)]) {
@@ -258,8 +326,8 @@ void main() {
         ('Language', 'English'),
         ('Theme', 'Dark'),
         ('Your target', 'Change target'),
+        ('Preferences', 'Daily study reminder'),
         ('Account', 'Sign out'),
-        ('About', 'Sources'),
       ]) {
         final down = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down);
         for (var i = 0; i < 20 && find.text(inside).evaluate().isEmpty; i++) {
@@ -286,7 +354,7 @@ void main() {
       ) async {
         final handle = tester.ensureSemantics();
         await open(tester, demo: demo, token: demo ? null : 'test-token');
-        for (final heading in ['Language', 'Theme', 'Your target', 'Account', 'About']) {
+        for (final heading in ['Language', 'Theme', 'Preferences', 'Your target', 'Account']) {
           final down = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down);
           for (var i = 0; i < 20 && find.text(heading).evaluate().isEmpty; i++) {
             await tester.drag(down.last, const Offset(0, -200));
@@ -303,34 +371,29 @@ void main() {
           const Offset(0, 3000),
         );
         await tester.pumpAndSettle();
+        await showText(tester, 'Change target');
         final chosen = tester.getSemantics(find.text('DU Unit-A (Science), Bangla version'));
         expect(chosen.label, 'DU Unit-A (Science), Bangla version');
-        expect(tester.getSemantics(find.text('Change target')).label, 'Change target');
+        expect(chosen.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
+        final change = tester.getSemantics(find.text('Change target'));
+        expect(change.label, 'Change target');
+        expect(change.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
         await tester.drag(
           find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).last,
           const Offset(0, -3000),
         );
         await tester.pumpAndSettle();
-        // the licences row is a button of its own words only, not of the About text above it
-        final licences = tester.getSemantics(find.text('Open-source licences'));
-        expect(licences.label, 'Open-source licences');
-        expect(licences.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
-        final about = tester.getSemantics(find.textContaining('not affiliated with the University of Dhaka'));
-        expect(about.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
+        // the account rows are buttons of their own words only, not of the heading above them
+        final leave = demo ? 'Leave the demo' : 'Sign out';
+        await showText(tester, leave);
+        final row = tester.getSemantics(find.text(leave));
+        expect(row.label, leave);
+        expect(row.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
         handle.dispose();
       });
     }
 
-    for (final (language, label) in [('en', 'Open-source licences'), ('bn', 'ওপেন-সোর্স লাইসেন্স')]) {
-      testWidgets('About: $label opens the licences (the bundled fonts\' OFL among them) ($language)', (tester) async {
-        await open(tester, locale: Locale(language));
-        await tapText(tester, label);
-        expect(find.byType(LicensePage), findsOneWidget);
-        expect(find.text('Admission Aid'), findsWidgets); // the app's name, in Latin letters in both languages (Q-34)
-      });
-    }
-
-    testWidgets('dark mode at text scale 2.0 on 360×690: nothing overflows down to the licences', (tester) async {
+    testWidgets('dark mode at text scale 2.0 on 360×690: nothing overflows down to the version', (tester) async {
       tester.view.physicalSize = const Size(360, 690);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -339,12 +402,25 @@ void main() {
       await open(tester, textScale: 2);
       expect(tester.takeException(), isNull);
       final down = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down);
-      for (var i = 0; i < 25 && find.text('Open-source licences').evaluate().isEmpty; i++) {
+      final version = find.text('Version $appVersion (build $appBuild)');
+      for (var i = 0; i < 25 && version.evaluate().isEmpty; i++) {
         await tester.drag(down.last, const Offset(0, -300));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
       }
-      expect(find.text('Open-source licences'), findsOneWidget);
+      expect(version, findsOneWidget);
     });
   });
+}
+
+class _Motion implements AccessibilityFeatures {
+  _Motion({required this.reduced});
+
+  final bool reduced;
+
+  @override
+  bool get disableAnimations => reduced;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => false;
 }

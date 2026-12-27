@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart' show AttributedString, LocaleStringAttribute;
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/motion.dart';
@@ -6,10 +7,14 @@ import '../../app/theme/tokens.dart';
 /// One option of a [SegmentedChoice].
 @immutable
 class SegmentOption<T> {
-  const SegmentOption({required this.value, required this.label});
+  const SegmentOption({required this.value, required this.label, this.locale});
 
   final T value;
   final String label;
+
+  /// The language [label] is written in, when it isn't the app's (a language's own name, written in that
+  /// language): drawn and read out in that language.
+  final Locale? locale;
 }
 
 /// Two to four choices on a grey track, the chosen one on a white raised segment (Redesign 2.0, F090): the app
@@ -51,6 +56,7 @@ class SegmentedChoice<T> extends StatelessWidget {
       for (final option in options)
         _Segment(
           label: option.label,
+          labelLocale: option.locale,
           selected: option.value == selected,
           duration: duration,
           compact: compact,
@@ -67,7 +73,7 @@ class SegmentedChoice<T> extends StatelessWidget {
           final room = constraints.maxWidth / options.length - 2 * side;
           // side by side, FittedBox draws a label at room / width of its scaled size: at least its size at 1.0
           final fits = options.every(
-            (o) => _width(o.label, style, scaler, direction, locale) <= room * scaler.scale(1) + 0.5,
+            (o) => _width(o.label, style, scaler, direction, o.locale ?? locale) <= room * scaler.scale(1) + 0.5,
           );
           if (!fits) {
             return Column(
@@ -107,9 +113,11 @@ class _Segment extends StatelessWidget {
     required this.duration,
     required this.onTap,
     required this.compact,
+    this.labelLocale,
   });
 
   final String label;
+  final Locale? labelLocale;
   final bool selected;
   final Duration duration;
   final VoidCallback onTap;
@@ -129,7 +137,19 @@ class _Segment extends StatelessWidget {
       inMutuallyExclusiveGroup: true,
       checked: selected,
       button: true,
-      label: label,
+      label: labelLocale == null ? label : null,
+      attributedLabel: switch (labelLocale) {
+        final locale? => AttributedString(
+          label,
+          attributes: [
+            LocaleStringAttribute(
+              range: TextRange(start: 0, end: label.length),
+              locale: locale,
+            ),
+          ],
+        ),
+        null => null,
+      },
       onTap: onTap,
       excludeSemantics: true,
       child: AnimatedContainer(
@@ -157,6 +177,7 @@ class _Segment extends StatelessWidget {
                     fit: BoxFit.scaleDown,
                     child: Text(
                       label,
+                      locale: labelLocale,
                       maxLines: 1,
                       softWrap: false,
                       textAlign: TextAlign.center,

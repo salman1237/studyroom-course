@@ -32,11 +32,18 @@ abstract final class Routes {
   /// The Campus365 Study Room leaderboard (FR-8.1): signed in only, opened from Progress and Course home's tile.
   static const String leaderboard = '/leaderboard';
 
-  /// Language, theme, target, sign out and About (FR-9.1): full screen, opened from Course home.
+  /// Language, theme, the reminder and crash reports, the target, sign out and delete my data (FR-9.1): full screen,
+  /// opened from Profile.
   static const String settings = '/settings';
 
-  /// Downloads (FR-3.5): the papers stored on this phone, their storage, delete one. From Settings → Storage.
+  /// Downloads (FR-3.5): the papers stored on this phone, their storage, delete or download one. From Profile.
   static const String downloads = '/settings/downloads';
+
+  /// The student's name, target, numbers, sync state and links (F099): opened from Course home's avatar.
+  static const String profile = '/profile';
+
+  /// The version, the disclaimer, where the questions come from and the licences (F099). From Profile.
+  static const String about = '/profile/about';
 
   /// A paper's details (F093): its facts, subjects, best and last mark, bookmark, Start and Practise. From Past papers.
   static String paper(String noteCode) => '/papers/${Uri.encodeComponent(noteCode)}';

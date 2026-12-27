@@ -299,6 +299,32 @@ void main() {
         expect(contrast(s.onPrimaryContainer, s.primaryContainer), greaterThanOrEqualTo(3), reason: '$name route icon');
       });
 
+      test('$name: profile, settings, downloads and about (F099)', () {
+        final pairs = {
+          'profile: the letter in indigo on its white disc': (AppPalette.indigo, Colors.white),
+          'rows: the muted line under a title, on a card': (brand.muted, brand.card),
+          'delete my data: the danger colour on a card': (s.error, brand.card),
+          'downloads legend and version: the text colour on a card': (brand.ink, brand.card),
+        };
+        for (final MapEntry(key: what, value: (fg, bg)) in pairs.entries) {
+          expect(contrast(fg, bg), greaterThanOrEqualTo(4.5), reason: '$name $what');
+        }
+        // Graphics (3:1): the storage bar's two parts on the card, and the rows' icons on their squares.
+        final graphics = {
+          'storage bar: the target part': (s.primary, brand.card),
+          'storage bar: the other courses part': (s.tertiary, brand.card),
+          'row icon on its tint': (s.primary, s.primaryContainer),
+          'sync: all sent, on the tint': (answers.correct, s.primaryContainer),
+          'sync: waiting, on the tint': (answers.held, s.primaryContainer),
+          'sync: unknown, on the tint': (answers.blank, s.primaryContainer),
+          'danger icon on its tint': (s.error, s.errorContainer),
+          'not downloaded: the muted icon on its square': (brand.muted, s.surfaceContainerHighest),
+        };
+        for (final MapEntry(key: what, value: (fg, bg)) in graphics.entries) {
+          expect(contrast(fg, bg), greaterThanOrEqualTo(3), reason: '$name $what');
+        }
+      });
+
       test('$name: the practice hub and flash cards (F096)', () {
         final recommendedRow = Color.alphaBlend(brand.ground.withValues(alpha: .08), brand.ink);
         final pairs = {

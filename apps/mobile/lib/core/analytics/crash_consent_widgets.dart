@@ -5,6 +5,7 @@ import '../../app/theme/tokens.dart';
 import '../l10n/l10n.dart';
 import '../widgets/app_card.dart';
 import '../widgets/pill_button.dart';
+import '../widgets/switch_row.dart';
 import 'crash_reporting.dart';
 
 /// Asks "send crash reports?" on Course home from the first launch until the student answers (FR-18, F062). Shown
@@ -113,9 +114,10 @@ class _CrashReportsSettingState extends ConsumerState<CrashReportsSetting> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final on = ref.watch(crashConsentProvider).value ?? false;
-    return SwitchListTile(
-      title: Text(l10n.settingsCrashReportsSwitch),
-      subtitle: Text(l10n.settingsCrashReportsHelp),
+    return SwitchRow(
+      key: const Key('crash-reports-switch'),
+      title: l10n.settingsCrashReportsSwitch,
+      hint: l10n.settingsCrashReportsHelp,
       value: on,
       onChanged: _busy ? null : (value) => _set(on: value),
     );

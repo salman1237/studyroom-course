@@ -1644,3 +1644,42 @@ compact size (12 instead of 14, less side room), so they fit in a row on the pho
 Bangla (checked with the real fonts); BN "আবাসন" for Living keeps room to spare. Switching tabs fades in 300 ms (none
 under Reduce Motion), not Rise's 600 ms. Each line, chip group and heading is its own TalkBack node, so a card's facts
 are read in screen order and never pooled with the next card's.
+
+**D-082 (2026-12-26) Redesign 2.0 profile, settings, downloads and about (F099).** Course home's avatar now opens a
+new **Profile** (tooltip "Profile"), as on the canvas; Settings is Profile's gear. Profile shows, on the gradient card,
+the Campus365 username with its first letter in a white disc (indigo on white), "Campus365 account" and "Target: …"
+(in the demo "Demo" and "Trying the demo, not signed in"; signed in offline at launch, with no name from Campus365,
+"Campus365 account" alone). Its three numbers are only ones the phone has: the mocks taken in this course (the same
+count as Course home's tile), the student's **weekly** Study Room rank (signed in, from the leaderboard the app already
+reads; left out when not ranked, offline or in the demo) and the day streak. The canvas's "2 min ago" sync time is not
+shown: the app keeps no time of the last send. "Sync and backup" says every mock is saved to the account, or how many
+wait to be sent (and that practice answers wait too), read from the phone's queue; the demo says answers stay on the
+phone. Rows: Downloads (with its total), Change target, About Admission Aid; Sign out (or Leave the demo) as a button
+at the foot. Sign out also stays in Settings → Account, beside Delete my course data, so it is where students look for
+it either way. **Settings** keeps language and theme with "Same as the phone" (the canvas has two languages and a dark
+switch; a two-way choice would drop following the phone), now as segments; each language's name is drawn and
+announced in its own language. The reminder and crash reports are switch rows under "Preferences"; the canvas's "Exam
+sounds" switch and "Privacy and data" row were not built (the app has no exam sounds and no privacy page yet, F066).
+The version is a line at the foot. **Downloads**: "Saved for offline" with the existing summary; the canvas splits
+storage into papers and circulars, but the app stores no circulars, so the bar splits the papers into "Your target"
+and "Other courses" (by the target's note codes), each part named with its size beside a dot (graphics 3:1 on the
+card in both themes), drawn only when the target's list is read. Each stored paper says "Ready offline" with its size
+and Delete. The target's papers that aren't stored are listed under "Not downloaded yet" with Download, which fetches
+the paper as opening it online does; a ranked-only paper is never offered (it can't run from a stored copy, F050). No
+percentage while downloading: the app has no progress for one request, so it says "Downloading" with a spinner. The
+demo offers none (its papers are in the app). **About** (from Profile): the Campus365 logo settling in with a 300 ms
+spring (at once under Reduce Motion; the canvas's 700 ms is longer than Rule E6), "Admission Aid", "Version … · by
+Campus365", a one-line purpose, Sources, the disclaimer, the open-source licences and "Made for students in
+Bangladesh". Privacy policy, Terms and Contact support are left out until those pages and the support contact exist
+(F066). Rows across these screens use a shared NavRow: one TalkBack button of its words (or words only without a
+tap), at least 56 dp tall. After the code review: "Ready offline" is said only of a copy that opens offline: a copy
+served without answers (`answers_withheld`) or a paper the target lists as ranked-only says "Ranked mock: starts
+online", a damaged copy "Can't be read: delete it" (the stored list reads both from the copy itself). The sync line
+states the fact ("hasn't been sent to your account yet") without promising when it goes: a row refused by the server
+may wait for a new sign-in or a later retry. Practice counts only handed-in drills still queued, not a drill left
+open. A download refused for the session says to sign in again; one no longer served says so. Opening Profile signed
+in asks Campus365 for the weekly leaderboard, as the Leaderboard screen does: a token refused twice ends the session
+there too (Rule I4), which is the same handling, now reachable from one more screen. Unused keys settingsStorage,
+settingsReminder and settingsCrashReports were removed. Known limit: a ranked-only paper of another course whose copy was
+fetched again after the student handed it in (answers back, no flag) still says "Ready offline", since only the
+target's list names ranked papers; it opens for review offline, but the ranked mock itself can't be taken again.

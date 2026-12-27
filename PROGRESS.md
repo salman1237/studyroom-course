@@ -5,13 +5,38 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **P1 full app** (P0 and D complete; P1 gate opened by the human on 2026-12-24).
-- Features (2026-12-26): P0 7/7, D 37/37, P1 31/46 passing (with F090-F092 of Redesign 2.0); F090-F100 (Redesign 2.0, D-073) added 2026-12-26. Before: P1 28/35 passing (F050-F054, F059-F063, F065, F073-F089); F081-F087 (admin console) added 2026-12-25, F088-F089 (Import now, import log) 2026-12-26. The human answered the open questions (D-058);
+- Features (2026-12-27): F090-F099 passing, F100 next. Earlier (2026-12-26): P0 7/7, D 37/37, P1 31/46 passing (with F090-F092 of Redesign 2.0); F090-F100 (Redesign 2.0, D-073) added 2026-12-26. Before: P1 28/35 passing (F050-F054, F059-F063, F065, F073-F089); F081-F087 (admin console) added 2026-12-25, F088-F089 (Import now, import log) 2026-12-26. The human answered the open questions (D-058);
   F078-F080 added; F055, F056, F057, F058, F064 deferred (blocked as "deferred", not built).
 - Release APK: GitHub "latest" is rebuilt on every push to main (Admission Aid with the Campus365 icon since 92f3802).
 - Known gaps: `verify.sh e2e` can't run here (the emulator crashes; the phone's tunnel can't carry `adb forward`);
   the phone doesn't reach course-service (port 8100 not in the tunnel). See "Known issues".
 
 ## Doing
+- **F099 Redesign 2.0 profile, settings, downloads, about: passing 2026-12-27.**
+  Built: Profile (Course home's avatar; username and target on the gradient card, mocks taken / weekly Study Room rank /
+  day streak each only when known, "Sync and backup" from the phone's queue, Downloads / Change target / About rows,
+  Sign out); Settings (language and theme as segments with "Same as the phone", "বাংলা" drawn and read in Bangla; the
+  reminder and crash reports as switch rows under Preferences; target; Sign out and Delete my data; the version line);
+  Downloads ("Saved for offline", the bar split "Your target" / "Other courses" with worded sizes, "Ready offline" per
+  paper, "Not downloaded yet" with Download for the target's papers, never ranked-only ones); About (logo with a 300 ms
+  spring, version · by Campus365, sources, disclaimer, licences). Shared NavRow; SegmentOption.locale (D-082).
+  **Tests moved, not dropped (Rule G2, for human review):** review_diff counts "1 test case removed, net 3 assertions"
+  in `settings_screen_test.dart`. About left Settings for its own screen, so the licences test (EN and BN: opens the
+  LicensePage, "Admission Aid" in Latin letters) and the asserts on the disclaimer ("not affiliated with the University
+  of Dhaka"), the sources (publications.campus365.pro), the Bangla disclaimer and the licences row's TalkBack node now
+  live in `test/features/settings/about_screen_test.dart`, where each is checked on the About screen (plus the Bangla
+  version digits, 2.0 in both themes, the logo under Reduce Motion). Settings' tests now also check the Preferences
+  heading, the version line at the foot and that About and Downloads are no longer repeated there, and a new test
+  reads the language and theme segments as TalkBack does (one checked in each group, each language in its own).
+  Code review: FAIL ("Ready offline" on a ranked or damaged copy; the sync line's promise; an open drill counted as
+  unsent; FR-9.1's text; the demo guard; download errors; dark / Reduce Motion tests; dead keys; shadowed helpers):
+  all fixed, with tests (D-082). Review 2: PASS (a copy whose JSON has no question list now shows "Can't be read";
+  another course's ranked paper downloaded again after hand-in is a known limit, D-082). Full suite 1535 pass.
+  Phone (check copy `app.campus365.admissionaid.check`, demo DU Unit-A English, then removed): Profile, Settings
+  (segments stack in one column at 1.0 too: "Same as the phone" doesn't fit three across), Downloads (card and empty
+  notice), About and the licences page in EN light at 1.0 and in BN dark at 2.0; no Flutter errors in logcat. Not seen
+  on the phone: the storage split and the Download button need stored papers of a signed-in account, and the check
+  copy never signs in (widget tests cover both). Phone restored (font 1.0, night off, app locale cleared).
 - **F098 Redesign 2.0 universities: passing 2026-12-26.** Built: "Admission dates" (the canvas's "Admission now"
   renamed: the content review found "now" misleads, most dates aren't open yet) / "All universities" as the segmented
   choice; rows with the guide's short name in a square (an icon when it has none), the facts line, the unit count and
@@ -977,6 +1002,10 @@ Earlier (phase D, done):
 
 
 ## BN to review (Bangla drafted by an agent)
+- Profile, Settings, Downloads, About (F099): "প্রোফাইল", "ডেমো চলছে, সাইন ইন করা নেই", "এই সপ্তাহে স্টাডি রুম র‍্যাঙ্ক", "সিঙ্ক ও
+  ব্যাকআপ", "সব মক আপনার অ্যাকাউন্টে জমা আছে", "…টি মক পাঠানোর অপেক্ষায়। ইন্টারনেট পেলে চলে যাবে।", "পছন্দ" (Preferences),
+  "অফলাইনের জন্য রাখা", "আপনার লক্ষ্য …" / "অন্য কোর্স …", "অফলাইনে চলবে", "এখনো ডাউনলোড হয়নি", "Campus365-এর তৈরি", the
+  About tagline, "বাংলাদেশের শিক্ষার্থীদের জন্য তৈরি".
 - Universities (F098): "ভর্তির তারিখ" (the tab), "পাতার অংশ", "এক নজরে", "যাতায়াত", "আবাসন", "পরিচিতি", "ধরন",
   "প্রতিষ্ঠাকাল", "ভর্তি পরীক্ষা".
 - Progress (F097): "উত্তর দেওয়া প্রশ্ন", "৭ দিন" / "৭ সপ্তাহ", "গত ৭ দিনে" / "গত ৭ সপ্তাহে", "এই সময়ে এখনো কোনো প্রশ্নের উত্তর

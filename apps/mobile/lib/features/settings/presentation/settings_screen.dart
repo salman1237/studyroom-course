@@ -3,8 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../reminders/presentation/reminder_settings.dart';
-import '../../downloads/data/downloads_data.dart';
-import '../../downloads/presentation/downloads_screen.dart';
 import '../../../app/app_info.dart';
 import '../../../app/locale.dart';
 import '../../../app/routes.dart';
@@ -15,6 +13,8 @@ import '../../../core/l10n/digits.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_top_bar.dart';
+import '../../../core/widgets/nav_row.dart';
+import '../../../core/widgets/segmented_choice.dart';
 import '../../../core/api/campus365_api.dart';
 import '../../../core/api/course_api.dart';
 import '../../../core/auth/session.dart';
@@ -24,16 +24,18 @@ import '../../onboarding/presentation/target_screen.dart';
 import '../../papers/data/catalog.dart';
 import '../data/delete_my_data.dart';
 
-/// Settings (FR-9.1): language and theme, applied at once and kept on the phone (D-042); the chosen target and a way
-/// to change it; sign out (or leave the demo); About with the version, the disclaimer, the sources and the open-source
-/// licences (the bundled fonts' OFL among them); delete my course data (FR-9.3, signed in only). Each group is a card
-/// under its heading (D-045).
+/// Settings (FR-9.1; Redesign 2.0, F099), opened from Profile's gear: the app's language and theme as segments,
+/// applied at once and kept on the phone (D-042); the daily reminder and crash reports as switches; the chosen target
+/// and a way to change it; sign out (or leave the demo) and delete my course data (FR-9.3, signed in only); the
+/// version at the foot. Each group is a card under its heading (D-045). Downloads and About are on Profile.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final language = Localizations.localeOf(context).languageCode;
     return Scaffold(
       // the title in the body: beside the Demo badge at text scale 2.0 an app bar title is cut to a few letters
       appBar: const AppTopBar(title: null),
@@ -45,44 +47,69 @@ class SettingsScreen extends ConsumerWidget {
               header: true,
               child: Text(
                 l10n.settingsTitle,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+                style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
               ),
             ),
             _Group(
               title: l10n.settingsLanguage,
+              padded: true,
               child: _Choice<Locale>(
+                key: const Key('settings-language'),
                 provider: appLocaleProvider,
                 options: [
-                  (null, l10n.settingsLanguageSystem),
-                  (const Locale('en'), l10n.settingsLanguageEnglish),
-                  (const Locale('bn'), l10n.settingsLanguageBangla),
+                  SegmentOption(value: null, label: l10n.settingsLanguageSystem),
+                  // each language's own name, drawn and read out in that language
+                  SegmentOption(
+                    value: const Locale('en'),
+                    label: l10n.settingsLanguageEnglish,
+                    locale: const Locale('en'),
+                  ),
+                  SegmentOption(
+                    value: const Locale('bn'),
+                    label: l10n.settingsLanguageBangla,
+                    locale: const Locale('bn'),
+                  ),
                 ],
-                labelLocale: (value) => value, // each language's own name read out in that language
                 save: (ref, value) => ref.read(appLocaleProvider.notifier).set(value),
               ),
             ),
             _Group(
               title: l10n.settingsTheme,
+              padded: true,
               child: _Choice<ThemeMode>(
+                key: const Key('settings-theme'),
                 provider: appThemeModeProvider,
                 options: [
-                  (null, l10n.settingsThemeSystem),
-                  (ThemeMode.light, l10n.settingsThemeLight),
-                  (ThemeMode.dark, l10n.settingsThemeDark),
+                  SegmentOption(value: null, label: l10n.settingsThemeSystem),
+                  SegmentOption(value: ThemeMode.light, label: l10n.settingsThemeLight),
+                  SegmentOption(value: ThemeMode.dark, label: l10n.settingsThemeDark),
                 ],
                 save: (ref, value) => ref.read(appThemeModeProvider.notifier).set(value),
               ),
             ),
+            _Group(
+              title: l10n.settingsPreferences,
+              child: Column(
+                children: [
+                  const ReminderSettings(),
+                  if (ref.watch(crashReporterProvider).configured) ...[
+                    const Divider(height: 1),
+                    const CrashReportsSetting(),
+                  ],
+                ],
+              ),
+            ),
             _Group(title: l10n.settingsTarget, child: const _Target()),
-            _Group(title: l10n.settingsReminder, child: const ReminderSettings()),
-            if (ref.watch(crashReporterProvider).configured)
-              _Group(title: l10n.settingsCrashReports, child: const CrashReportsSetting()),
-            _Group(title: l10n.settingsStorage, child: const _Downloads()),
             _Group(
               title: l10n.settingsAccount,
               child: const Column(children: [SignOutButton.tile(), _DeleteMyData()]),
             ),
-            _Group(title: l10n.settingsAbout, child: const _About()),
+            const SizedBox(height: AppSpacing.xl),
+            Text(
+              l10n.settingsVersion(localDigits(appVersion, language), localDigits('$appBuild', language)),
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall?.copyWith(color: BrandColors.of(context).muted),
+            ),
           ],
         ),
       ),
@@ -90,12 +117,13 @@ class SettingsScreen extends ConsumerWidget {
   }
 }
 
-/// A heading and its card.
+/// A heading and its card; [padded] for a control that isn't a list of rows (the segments).
 class _Group extends StatelessWidget {
-  const _Group({required this.title, required this.child});
+  const _Group({required this.title, required this.child, this.padded = false});
 
   final String title;
   final Widget child;
+  final bool padded;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -103,7 +131,7 @@ class _Group extends StatelessWidget {
     children: [
       _Header(title),
       AppCard(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+        padding: padded ? const EdgeInsets.all(AppSpacing.md) : const EdgeInsets.symmetric(vertical: AppSpacing.xs),
         child: child,
       ),
     ],
@@ -133,59 +161,31 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// One of a few values (null: follow the phone), applied when tapped.
+/// One of a few values (null: follow the phone) as segments, applied when tapped. A value that can't be saved still
+/// applies, and a snack bar says so.
 class _Choice<T extends Object> extends ConsumerWidget {
-  const _Choice({required this.provider, required this.options, required this.save, this.labelLocale});
+  const _Choice({required this.provider, required this.options, required this.save, super.key});
 
   final NotifierProvider<SavedChoice<T>, T?> provider;
-
-  /// The language an option's label is written in, when it isn't the app's (a language's own name).
-  final Locale? Function(T? value)? labelLocale;
-  final List<(T?, String)> options;
+  final List<SegmentOption<T?>> options;
   final Future<void> Function(WidgetRef ref, T? value) save;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final current = ref.watch(provider);
-    return RadioGroup<_Option<T>>(
-      groupValue: _Option(current),
-      onChanged: (option) async {
-        if (option == null) return;
-        final messenger = ScaffoldMessenger.of(context);
-        try {
-          await save(ref, option.value);
-        } on Object {
-          // in the language just chosen: read once it has been drawn
-          await WidgetsBinding.instance.endOfFrame;
-          if (!context.mounted) return;
-          messenger.showSnackBar(SnackBar(content: Text(context.l10n.settingsSaveFailed)));
-        }
-      },
-      child: Column(
-        children: [
-          for (final (value, label) in options)
-            RadioListTile<_Option<T>>(
-              value: _Option(value),
-              title: Text(label, locale: labelLocale?.call(value)),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-/// A radio value that can be "none" (a radio group's value can't be null for a selectable option).
-@immutable
-class _Option<T extends Object> {
-  const _Option(this.value);
-
-  final T? value;
-
-  @override
-  bool operator ==(Object other) => other is _Option<T> && other.value == value;
-
-  @override
-  int get hashCode => value.hashCode;
+  Widget build(BuildContext context, WidgetRef ref) => SegmentedChoice<T?>(
+    options: options,
+    selected: ref.watch(provider),
+    onChanged: (value) async {
+      final messenger = ScaffoldMessenger.of(context);
+      try {
+        await save(ref, value);
+      } on Object {
+        // in the language just chosen: read once it has been drawn
+        await WidgetsBinding.instance.endOfFrame;
+        if (!context.mounted) return;
+        messenger.showSnackBar(SnackBar(content: Text(context.l10n.settingsSaveFailed)));
+      }
+    },
+  );
 }
 
 /// The chosen course and "Change target" (the picker comes back here after a choice, D-031).
@@ -201,80 +201,11 @@ class _Target extends ConsumerWidget {
     final title = courses.where((course) => course.id == id).firstOrNull?.title.of(language);
     return Column(
       children: [
-        if (title != null) ListTile(leading: const Icon(Icons.school_outlined), title: Text(title)),
-        ListTile(
-          leading: const Icon(Icons.swap_horiz),
-          title: Text(l10n.settingsTargetChange),
-          trailing: const Icon(Icons.chevron_right),
+        if (title != null) ...[NavRow(icon: Icons.school_outlined, title: title), const Divider(height: 1)],
+        NavRow(
+          icon: Icons.swap_horiz_rounded,
+          title: l10n.settingsTargetChange,
           onTap: () => context.push(Routes.target),
-        ),
-      ],
-    );
-  }
-}
-
-/// Downloads (FR-3.5, F063): how much the stored papers take, and the screen that deletes them.
-class _Downloads extends ConsumerWidget {
-  const _Downloads();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final downloads = ref.watch(downloadsProvider).value;
-    return ListTile(
-      leading: const Icon(Icons.download_done_rounded),
-      title: Text(l10n.settingsDownloads),
-      subtitle: downloads == null
-          ? null
-          : Text(l10n.downloadsSummary(downloads.length, sizeText(context, downloads.fold(0, (s, d) => s + d.bytes)))),
-      trailing: const Icon(Icons.chevron_right),
-      onTap: () => context.push(Routes.downloads),
-    );
-  }
-}
-
-class _About extends StatelessWidget {
-  const _About();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final language = Localizations.localeOf(context).languageCode;
-    Widget heading(String text, TextStyle? style) => Semantics(header: true, child: Text(text, style: style));
-    final version = l10n.settingsVersion(localDigits(appVersion, language), localDigits('$appBuild', language));
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // A node of its own: otherwise its words join the licences row below and are read as part of that button.
-        Semantics(
-          container: true,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.sm),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                heading(l10n.appTitle, theme.textTheme.titleMedium),
-                const SizedBox(height: AppSpacing.xs),
-                Text(version),
-                const SizedBox(height: AppSpacing.md),
-                heading(l10n.settingsDisclaimerTitle, theme.textTheme.titleSmall),
-                const SizedBox(height: AppSpacing.xs),
-                Text(l10n.settingsDisclaimer),
-                const SizedBox(height: AppSpacing.md),
-                heading(l10n.settingsSourcesTitle, theme.textTheme.titleSmall),
-                const SizedBox(height: AppSpacing.xs),
-                Text(l10n.settingsSources),
-              ],
-            ),
-          ),
-        ),
-        const Divider(height: 1),
-        ListTile(
-          leading: const Icon(Icons.article_outlined),
-          title: Text(l10n.settingsLicences),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () => showLicensePage(context: context, applicationName: l10n.appTitle, applicationVersion: version),
         ),
       ],
     );
@@ -356,17 +287,24 @@ class _DeleteMyDataState extends ConsumerState<_DeleteMyData> {
     if (ref.watch(sessionProvider).value is! SignedIn) return const SizedBox.shrink();
     final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
-    return ListTile(
-      leading: Icon(Icons.delete_forever_rounded, color: scheme.error),
-      title: Text(l10n.settingsDeleteData, style: TextStyle(color: scheme.error)),
-      trailing: _busy
-          ? SizedBox.square(
-              dimension: 24,
-              child: CircularProgressIndicator(strokeWidth: 2.5, semanticsLabel: l10n.deleteDataWorking),
-            )
-          : null,
-      enabled: !_busy,
-      onTap: _delete,
+    return Column(
+      children: [
+        const Divider(height: 1),
+        NavRow(
+          icon: Icons.delete_forever_rounded,
+          iconColor: scheme.error,
+          tint: scheme.errorContainer,
+          title: l10n.settingsDeleteData,
+          titleColor: scheme.error,
+          trailing: _busy
+              ? SizedBox.square(
+                  dimension: 24,
+                  child: CircularProgressIndicator(strokeWidth: 2.5, semanticsLabel: l10n.deleteDataWorking),
+                )
+              : null,
+          onTap: _busy ? null : _delete,
+        ),
+      ],
     );
   }
 }

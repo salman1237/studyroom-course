@@ -21,6 +21,8 @@ class StoredDownload {
     this.university,
     this.unitEn,
     this.unitBn,
+    this.readable = true,
+    this.answersWithheld = false,
   });
 
   final String noteCode;
@@ -34,6 +36,14 @@ class StoredDownload {
   final String? university;
   final String? unitEn;
   final String? unitBn;
+
+  /// False for a stored text that isn't JSON or has no list of questions (a damaged copy): it can't open, offline or
+  /// not. A copy with its questions can still fail the app's full check; that is rare and not looked for here.
+  final bool readable;
+
+  /// A ranked-only paper's copy, served without its answers (`answers_withheld`, F050): a ranked mock starts on
+  /// course-service, never from this copy.
+  final bool answersWithheld;
 }
 
 /// A set's bundle as last downloaded (docs/Data_Model.md §2). Public content: survives sign-out (Rule B6).
@@ -277,7 +287,9 @@ class AppDatabase extends _$AppDatabase {
       'SELECT note_code, release, downloaded_at, length(CAST(json AS BLOB)) AS bytes, '
       '${field('academic_year.en', 'year_en')}, ${field('academic_year.bn', 'year_bn')}, '
       '${field('set_label', 'set_label')}, ${field('language', 'language')}, '
-      '${field('university.code', 'university')}, ${field('unit.en', 'unit_en')}, ${field('unit.bn', 'unit_bn')} '
+      '${field('university.code', 'university')}, ${field('unit.en', 'unit_en')}, ${field('unit.bn', 'unit_bn')}, '
+      "CASE WHEN json_valid(json) THEN json_type(json, '\$.questions') = 'array' ELSE 0 END AS readable, "
+      "${field('answers_withheld', 'withheld')} "
       'FROM bundles ORDER BY downloaded_at DESC, note_code',
       readsFrom: {bundles},
     ).map(
@@ -293,6 +305,8 @@ class AppDatabase extends _$AppDatabase {
         university: _text(r, 'university'),
         unitEn: _text(r, 'unit_en'),
         unitBn: _text(r, 'unit_bn'),
+        readable: r.data['readable'] == 1,
+        answersWithheld: r.data['withheld'] == 1,
       ),
     );
   }

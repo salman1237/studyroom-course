@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/digits.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/widgets/nav_row.dart';
+import '../../../core/widgets/switch_row.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/reminder_controller.dart';
 import '../data/reminder_scheduler.dart';
@@ -106,26 +108,31 @@ class _ReminderSettingsState extends ConsumerState<ReminderSettings> {
     final blocked = time != null && ref.watch(notificationsAllowedProvider).value == false;
     return Column(
       children: [
-        SwitchListTile(
-          secondary: const Icon(Icons.notifications_active_outlined),
-          title: Text(l10n.reminderDaily),
-          subtitle: Text(time == null ? l10n.reminderOff : l10n.reminderEvery(reminderTimeText(context, time))),
+        SwitchRow(
+          key: const Key('reminder-switch'),
+          title: l10n.reminderDaily,
+          hint: time == null ? l10n.reminderOff : l10n.reminderEvery(reminderTimeText(context, time)),
           value: time != null,
           onChanged: _busy ? null : _toggle,
         ),
-        if (blocked)
-          ListTile(
-            leading: Icon(Icons.notifications_off_outlined, color: Theme.of(context).colorScheme.error),
-            title: Text(l10n.reminderBlocked),
+        if (blocked) ...[
+          const Divider(height: 1),
+          NavRow(
+            icon: Icons.notifications_off_outlined,
+            iconColor: Theme.of(context).colorScheme.error,
+            tint: Theme.of(context).colorScheme.errorContainer,
+            title: l10n.reminderBlocked,
           ),
-        if (time != null)
-          ListTile(
-            leading: const Icon(Icons.schedule_rounded),
-            title: Text(l10n.reminderTime),
-            trailing: Text(reminderTimeText(context, time), style: Theme.of(context).textTheme.titleSmall),
-            enabled: !_busy,
-            onTap: () => _pick(time),
+        ],
+        if (time != null) ...[
+          const Divider(height: 1),
+          NavRow(
+            icon: Icons.schedule_rounded,
+            title: l10n.reminderTime,
+            subtitle: reminderTimeText(context, time),
+            onTap: _busy ? null : () => _pick(time),
           ),
+        ],
       ],
     );
   }

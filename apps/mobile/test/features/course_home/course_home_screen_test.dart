@@ -22,7 +22,7 @@ import 'package:studyroom_course/features/course_home/presentation/course_home_s
 import 'package:studyroom_course/features/onboarding/presentation/target_screen.dart';
 import 'package:studyroom_course/features/result/presentation/result_screen.dart';
 import 'package:studyroom_course/core/db/app_database.dart';
-import 'package:studyroom_course/features/settings/presentation/settings_screen.dart';
+import 'package:studyroom_course/features/profile/presentation/profile_screen.dart';
 
 import '../../helpers/activity_fakes.dart';
 import '../../helpers/app_harness.dart';
@@ -349,18 +349,18 @@ void main() {
       });
     }
 
-    testWidgets("the avatar shows the student's first letter and opens Settings", (tester) async {
+    testWidgets("the avatar shows the student's first letter and opens Profile", (tester) async {
       await pumpHome(tester);
-      final avatar = find.byTooltip('Settings');
+      final avatar = find.byTooltip('Profile');
       expect(avatar, findsOneWidget);
       expect(find.descendant(of: avatar, matching: find.text('T')), findsOneWidget); // test-student
       final semantics = tester.ensureSemantics();
-      expect(tester.getSemantics(avatar).label, isNot(contains('T')), reason: 'TalkBack says Settings, not the letter');
-      expect(tester.getSemantics(avatar).tooltip, 'Settings');
+      expect(tester.getSemantics(avatar).label, isNot(contains('T')), reason: 'TalkBack says Profile, not the letter');
+      expect(tester.getSemantics(avatar).tooltip, 'Profile');
       semantics.dispose();
       await tester.tap(avatar);
       await tester.pumpAndSettle();
-      expect(find.byType(SettingsScreen), findsOneWidget);
+      expect(find.byType(ProfileScreen), findsOneWidget);
     });
 
     testWidgets('signed in: a Leaderboard tile; demo mode: none (nothing to show there)', (tester) async {
@@ -384,7 +384,7 @@ void main() {
       await tester.tap(find.text('Try the demo'));
       await tester.pumpAndSettle();
       expect(
-        find.descendant(of: find.byTooltip('Settings'), matching: find.byIcon(Icons.person_rounded)),
+        find.descendant(of: find.byTooltip('Profile'), matching: find.byIcon(Icons.person_rounded)),
         findsOneWidget,
       );
       await scrollTo(tester, shortcut('Progress'));
