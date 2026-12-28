@@ -5,13 +5,28 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 
 ## Status
 - Phase: **P1 full app** (P0 and D complete; P1 gate opened by the human on 2026-12-24).
-- Features (2026-12-27): F090-F100 passing: Redesign 2.0 done. Earlier (2026-12-26): P0 7/7, D 37/37, P1 31/46 passing (with F090-F092 of Redesign 2.0); F090-F100 (Redesign 2.0, D-073) added 2026-12-26. Before: P1 28/35 passing (F050-F054, F059-F063, F065, F073-F089); F081-F087 (admin console) added 2026-12-25, F088-F089 (Import now, import log) 2026-12-26. The human answered the open questions (D-058);
+- Features (2026-12-28): F101-F108 "All papers in" added (D-083, Phase 1 of the publication resources plan; the human
+  asked for Phase 1 only). F101 passing; F102 next. Earlier (2026-12-27): F090-F100 passing: Redesign 2.0 done. Earlier (2026-12-26): P0 7/7, D 37/37, P1 31/46 passing (with F090-F092 of Redesign 2.0); F090-F100 (Redesign 2.0, D-073) added 2026-12-26. Before: P1 28/35 passing (F050-F054, F059-F063, F065, F073-F089); F081-F087 (admin console) added 2026-12-25, F088-F089 (Import now, import log) 2026-12-26. The human answered the open questions (D-058);
   F078-F080 added; F055, F056, F057, F058, F064 deferred (blocked as "deferred", not built).
 - Release APK: GitHub "latest" is rebuilt on every push to main (Admission Aid with the Campus365 icon since 92f3802).
 - Known gaps: `verify.sh e2e` can't run here (the emulator crashes; the phone's tunnel can't carry `adb forward`);
   the phone doesn't reach course-service (port 8100 not in the tunnel). See "Known issues".
 
 ## Doing
+- **F101 maths layout and subject names: passing 2026-12-28.** A dry run of all 126 published sets (2026-12-28): 56 pass, 70
+  refused; the reasons per set are in D-083. F101: NBSP layout between MathML elements is ignored, a line break at
+  either end of a formula is dropped (a break between parts still fails), every subject name of the 70 refused pages
+  maps (seven new page fixtures in content/fixtures/publications, golden maths 19-22). Reviews: reviewer FAIL twice
+  (decision unrecorded, aliases without fixtures, an unnamed refused set, a U+2212 in a docstring), content reviewer
+  FAIL (the mid-formula break's only use, JU_A_2017-18_S1 Q15, is a broken matrix question: the human chose
+  "import, Q15 not scored", built in F106; until then the break fails and the set stays refused). All fixed.
+  device check: TMRV07P5G / Android 16 (BS88823AA14C0601334): check copy installed (demo, DU Unit-A English), Practice
+  subjects from the new subjects.json in EN and BN, no crash, no Flutter error; check copy removed. The new subject
+  labels (Economics, the JU C topics) appear only once those papers are imported (F108's phone check).
+- **For the question bank team (2026-12-28, D-083):** JU_H_2018-19_S1 has no question 44 (79 questions);
+  DU_A_2018-19 Q81 explanation has an unclosed `<mn>` (`<mn>240</math>`); DU_A_2019-20_EN Q29 explanation shows raw
+  template code `{m('<mmultiscripts>…')}`; JU_A_2017-18_S1 Q15 is broken LaTeX ("inverse of matrix M", the stem
+  shows `bmatrix4 & 2\\ -1 &`; it will come in unscored with F106). The first three stay refused until fixed.
 - **F100 Redesign 2.0 done: passing 2026-12-27.** Every screen on the phone (check copy
   `app.campus365.admissionaid.check`, demo, then removed), the demo walk-through in order: onboarding (3 steps), sign
   in, target (DU → Unit A → Bangla version), Course home, Past papers, paper details, the rules sheet, the exam (maths
@@ -812,6 +827,10 @@ Earlier (phase D, done):
 - Q-04 (study-room leaderboard timeframes and shape) before F043.
 
 ## Noticed (out of scope for the active feature)
+- 2026-12-28: the admin console test "deleting a student's course data > needs the username typed exactly…"
+  (apps/admin/src/pages/students.test.tsx) failed once inside `verify.sh check` (text not found in time) and passed
+  5 times alone and in the whole admin suite: timing under load. Worth a longer `findBy` timeout or awaiting the
+  page's load before typing.
 - 2026-12-26 (F096 content review): while a timed mock is running, the student can leave it and open Practice; the
   subject drill, flash cards, the quick quiz and the recommended drills draw from every downloaded paper, the running
   one included, so its answers and explanations can be seen before it is handed in (spec §7 guards this only for one
@@ -1018,6 +1037,7 @@ Earlier (phase D, done):
 
 
 ## BN to review (Bangla drafted by an agent)
+- Subjects (F101): "অর্থনীতি" (Economics).
 - Profile, Settings, Downloads, About (F099): "প্রোফাইল", "ডেমো চলছে, সাইন ইন করা নেই", "এই সপ্তাহে স্টাডি রুম র‍্যাঙ্ক", "সিঙ্ক ও
   ব্যাকআপ", "সব মক আপনার অ্যাকাউন্টে জমা আছে", "…টি মক পাঠানোর অপেক্ষায়। ইন্টারনেট পেলে চলে যাবে।", "পছন্দ" (Preferences),
   "অফলাইনের জন্য রাখা", "আপনার লক্ষ্য …" / "অন্য কোর্স …", "অফলাইনে চলবে", "এখনো ডাউনলোড হয়নি", "Campus365-এর তৈরি", the

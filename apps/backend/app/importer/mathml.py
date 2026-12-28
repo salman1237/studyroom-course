@@ -37,7 +37,7 @@ ALLOWED_ATTRIBUTES = {
     "mover": {"accent"},
     "munder": {"accentunder"},
     "munderover": {"accent", "accentunder"},
-    "mspace": {"width", "height", "depth"},
+    "mspace": {"width", "height", "depth", "linebreak"},  # linebreak: only "newline" at either end (_parts)
     "mpadded": {"width", "height", "depth", "lspace"},  # voffset: only as a whole over/under script (_script)
     "mstyle": {"scriptlevel", "displaystyle"},
     "mtable": {"columnalign", "rowalign"},
@@ -301,6 +301,10 @@ def _mtext(el: ET.Element) -> str:
 
 
 def _space(el: ET.Element) -> str:
+    if el.get("linebreak") is not None:
+        raise MathConversionError(
+            f"unsupported mspace linebreak {el.get('linebreak')!r} (only one at either end of the formula is dropped)"
+        )
     width = (el.get("width") or "").strip().lstrip("+")
     match = re.fullmatch(r"(-?[0-9.]+)\s*(px|em|pt)?", width) if width else None
     if width and not match:
@@ -317,8 +321,10 @@ def _space(el: ET.Element) -> str:
 
 
 def _children(el: ET.Element) -> list[ET.Element]:
+    # Text between elements is never drawn (MathML Core renders text only inside token elements), so layout
+    # whitespace there, NBSP included (F101: `&nbsp;` indentation in the source), is ignored. Any other text fails.
     for part in [el.text, *(child.tail for child in el)]:
-        if part and part.strip(" \t\r\n"):
+        if part and part.strip(" \t\r\n" + _NBSP):
             raise MathConversionError(f"stray text inside <{_local(el.tag)}>")
     return list(el)
 
@@ -624,6 +630,26 @@ def mathml_to_latex(mathml: str) -> str:
     return _to_latex(mathml)[0]
 
 
+def _is_newline(el: ET.Element) -> bool:
+    return _local(el.tag) == "mspace" and el.get("linebreak") == "newline"
+
+
+def _parts(root: ET.Element) -> list[ET.Element]:
+    """The formula's parts, without `<mspace linebreak="newline"/>` at either end (F101, D-083).
+
+    Browsers ignore `linebreak` (not MathML Core) and such a break at the very start or end draws nothing anywhere,
+    so it is dropped (DU_A_2020-21 Q21). A break between parts is kept by the source's author but drawn on one line by
+    the browser: we can't tell which the paper meant (in JU_A_2017-18_S1 Q15 it is a matrix row of broken LaTeX), so
+    it still fails (_space) and the field keeps its MathML.
+    """
+    kids = _children(root)
+    while kids and _is_newline(kids[-1]) and set(kids[-1].attrib) == {"linebreak"}:
+        kids.pop()
+    while kids and _is_newline(kids[0]) and set(kids[0].attrib) == {"linebreak"}:
+        kids.pop(0)
+    return kids
+
+
 def _to_latex(mathml: str) -> tuple[str, bool]:
     """LaTeX and whether the formula is display="block"."""
     if "<!" in mathml:
@@ -645,7 +671,7 @@ def _to_latex(mathml: str) -> tuple[str, bool]:
     display = root.get("display")
     if display not in {None, "inline", "block"}:
         raise MathConversionError(f"unsupported display {display!r}")
-    latex = _trim(_row(_children(root)))
+    latex = _trim(_row(_parts(root)))
     if not latex:
         raise MathConversionError("the formula is empty")
     problems = latex_problems(latex)

@@ -1,7 +1,7 @@
 {
   "$note": "WIP=1. States: not_started -> active -> passing | blocked. Only `python scripts/feature.py verify <ID>` (or a human `approve` for manual items) may set passing; hook-enforced. Size: one session per item. Phase P1 is locked until a human runs `feature.py gate P1 --by <name>` after the client approves the demo.",
   "project": "StudyRoom Admission Course",
-  "updated": "2026-12-27",
+  "updated": "2026-12-28",
   "gates": {
     "P1": {
       "requires_phase": "D",
@@ -1871,6 +1871,121 @@
         "dirty": true,
         "full_check": true
       }
+    },
+    {
+      "id": "F101",
+      "phase": "P1",
+      "module": "importer",
+      "app": "backend",
+      "behavior": "All papers in (1/8): the importer ignores NBSP layout between MathML elements and drops `mspace linebreak=newline` at either end of a formula (a break between parts and malformed MathML still fail); every subject name of the refused papers maps (JU C 'General Knowledge - <department>' topics, 'ইংরেজি (English)', 'General Knowledge - Science' as General Science, a new Economics subject), each with a new recorded fixture; text never changed",
+      "fr": "Human request 2026-12-28 (publication resources plan, Phase 1)",
+      "verification": "cd apps/backend && uv run pytest tests/importer/test_mathml.py tests/importer/test_subjects.py -q",
+      "depends_on": [
+        "F051"
+      ],
+      "state": "passing",
+      "started_at": "2026-12-28T08:03:55",
+      "evidence": {
+        "verified_at": "2026-12-28T08:51:02",
+        "command": "cd apps/backend && uv run pytest tests/importer/test_mathml.py tests/importer/test_subjects.py -q",
+        "commit": "9392f97",
+        "dirty": true,
+        "full_check": true
+      }
+    },
+    {
+      "id": "F102",
+      "phase": "P1",
+      "module": "importer",
+      "app": "backend",
+      "behavior": "All papers in (2/8): a page whose question numbers are exactly 1..n but listed out of order is imported in number order (text, options and answers unchanged, the reorder reported); a missing or repeated number still refuses the set",
+      "fr": "Human request 2026-12-28 (publication resources plan, Phase 1)",
+      "verification": "cd apps/backend && uv run pytest tests/importer/test_exam_html.py -q",
+      "depends_on": [
+        "F051"
+      ],
+      "state": "not_started"
+    },
+    {
+      "id": "F103",
+      "phase": "P1",
+      "module": "importer",
+      "app": "backend",
+      "behavior": "All papers in (3/8): an older-format page with no `held` flags and no `release_version` is imported with safe defaults (held absent reads as not held, a null answer as bonus, the release named from the catalogue's update date), reported as old-format; a page with only one of the two missing is still refused",
+      "fr": "Human request 2026-12-28 (publication resources plan, Phase 1)",
+      "verification": "cd apps/backend && uv run pytest tests/importer/test_exam_html.py tests/importer/test_bundle.py -q",
+      "depends_on": [
+        "F051"
+      ],
+      "state": "not_started"
+    },
+    {
+      "id": "F104",
+      "phase": "P1",
+      "module": "grading",
+      "app": "backend+mobile",
+      "behavior": "All papers in (4/8): a question whose key lists several options ('A,B,D') counts any listed option as right; other picks lose the negative mark, blank is 0; review shows every correct option; rules.json, golden cases, both engines, importer, bundle and DB together",
+      "fr": "Human request 2026-12-28 (publication resources plan, Phase 1)",
+      "verification": "python scripts/check_grading.py && cd apps/backend && uv run pytest tests/domain/test_grading.py tests/importer -q && cd ../mobile && flutter test test/domain/grading_test.dart test/features/review",
+      "depends_on": [
+        "F078"
+      ],
+      "state": "not_started"
+    },
+    {
+      "id": "F105",
+      "phase": "P1",
+      "module": "exam",
+      "app": "backend+mobile",
+      "behavior": "All papers in (5/8): questions with five options (A-E), alone or mixed with four-option questions in one paper: importer, bundle, DB, both grading engines, exam, OMR sheet (an E bubble only where the question has one), review, drill and stored answers; EN and BN, text scale 2.0",
+      "fr": "Human request 2026-12-28 (publication resources plan, Phase 1)",
+      "verification": "cd apps/backend && uv run pytest tests/domain/test_grading.py tests/importer -q && cd ../mobile && flutter test test/domain test/features/exam test/features/review test/features/practice",
+      "depends_on": [
+        "F104"
+      ],
+      "state": "not_started"
+    },
+    {
+      "id": "F106",
+      "phase": "P1",
+      "module": "importer",
+      "app": "backend+mobile",
+      "behavior": "All papers in (6/8): a question whose stem says its figure is only in the original paper is imported as 'Figure not available', never scored (like held) and left out of practice and drill, unless content/figures/ holds a checked figure for it (with its source), which the importer attaches; a figure published by the question bank replaces ours. The same unscored mechanism, from a reviewed list in content/, brings in a question the source shows broken (JU_A_2017-18_S1 Q15, the human's answer in D-083) with a note that it may not display correctly",
+      "fr": "Human request 2026-12-28 (publication resources plan, Phase 1)",
+      "verification": "python scripts/check_grading.py && cd apps/backend && uv run pytest tests/domain/test_grading.py tests/importer -q && cd ../mobile && flutter test test/domain/grading_test.dart test/core/widgets test/features/exam test/features/review",
+      "depends_on": [
+        "F103"
+      ],
+      "state": "not_started"
+    },
+    {
+      "id": "F107",
+      "phase": "P1",
+      "module": "content",
+      "app": "backend",
+      "behavior": "All papers in (7/8): figures for the 'figure in the original paper' questions found on the web, each matched to its question and options by eye, with its source link, in content/figures/; a figure that can't be found or confirmed is left out (the question stays 'Figure not available')",
+      "fr": "Human request 2026-12-28 (publication resources plan, Phase 1)",
+      "verification": "python scripts/check_figures.py",
+      "depends_on": [
+        "F106"
+      ],
+      "state": "not_started"
+    },
+    {
+      "id": "F108",
+      "phase": "P1",
+      "module": "importer",
+      "app": "backend+mobile",
+      "behavior": "All papers in (8/8): the live sync imports every paper these changes allow (new JU units B and C as courses with EN and BN titles), the dry run lists only what is still refused and why, and a five-option, a multi-answer, a reordered and a figure question are checked on the physical phone",
+      "fr": "Human request 2026-12-28 (publication resources plan, Phase 1)",
+      "verification": "cd apps/backend && uv run pytest tests/importer -q",
+      "depends_on": [
+        "F101",
+        "F102",
+        "F105",
+        "F107"
+      ],
+      "state": "not_started"
     }
   ]
 }

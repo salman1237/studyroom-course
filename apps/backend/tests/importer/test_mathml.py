@@ -31,7 +31,7 @@ def m(body: str, attrs: str = "") -> str:
 
 
 def test_there_are_golden_cases() -> None:
-    assert len(GOLDEN_CASES) >= 18
+    assert len(GOLDEN_CASES) >= 22
 
 
 @pytest.mark.parametrize("case", GOLDEN_CASES, ids=[c.stem for c in GOLDEN_CASES])
@@ -194,6 +194,12 @@ def test_unsupported_element_keeps_original_mathml() -> None:
         (m("<mtable><mtr><mtd columnspan='2'><mn>1</mn></mtd></mtr></mtable>"), "columnspan"),
         (m("<mtable><mtr><mtd rowspan='2'><mn>1</mn></mtd></mtr></mtable>"), "rowspan"),
         (m("<mi>x</mi><mspace linebreak='newline'/><mi>y</mi>"), "linebreak"),
+        # only a break at either end of the formula is dropped (F101); any other break fails
+        (m("<mfrac><mrow><mi>x</mi><mspace linebreak='newline'/><mi>y</mi></mrow><mn>2</mn></mfrac>"), "linebreak"),
+        (m("<msub><mi>x</mi><mrow><mn>1</mn><mspace linebreak='newline'/></mrow></msub>"), "linebreak"),
+        (m("<mi>x</mi><mspace linebreak='goodbreak'/><mi>y</mi>"), "linebreak"),
+        (m("<mrow><mi>x</mi><mspace linebreak='newline'/><mi>y</mi></mrow><mi>z</mi>"), "linebreak"),
+        (m("<mrow>\u00a0x<mi>y</mi></mrow>"), "stray text"),  # NBSP layout is ignored, other text still fails
         (m("<mi>x</mi><mpadded voffset='-0.5em'><mn>2</mn></mpadded>"), "voffset"),  # a faked script (re-review #1)
         (m("<mover><mi>x</mi><mpadded voffset='1em' mathcolor='red'><mi>y</mi></mpadded></mover>"), "mathcolor"),
         (m("<mi style='color:red'>x</mi>"), "style"),
@@ -333,3 +339,38 @@ def test_latex_problems_accepts_valid_scripts(latex: str) -> None:
 
 def test_allow_list_has_no_dangerous_commands() -> None:
     assert not ALLOWED_COMMANDS & {"href", "url", "includegraphics", "def", "newcommand", "input", "html"}
+
+
+# --- F101: end-of-formula line breaks and layout spaces from the refused papers -------------------------------------
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "<mi>x</mi><mspace linebreak='newline'/>",
+        "<mspace linebreak='newline'/><mi>x</mi>",
+        "<mi>x</mi><mspace linebreak='newline'/><mspace linebreak='newline'/>",
+    ],
+)
+def test_a_line_break_at_either_end_draws_nothing(body: str) -> None:
+    assert convert_math_in_html(m(body)).html == "<tex>x</tex>"
+
+
+def test_a_break_at_the_end_with_a_width_still_fails() -> None:
+    with pytest.raises(MathConversionError, match="linebreak"):
+        mathml_to_latex(m("<mi>x</mi><mspace linebreak='newline' width='1em'/>"))
+
+
+def test_a_break_at_the_end_inside_the_only_row_still_fails() -> None:
+    # only a direct child of <math> at either end is dropped; nothing is looked for deeper
+    with pytest.raises(MathConversionError, match="linebreak"):
+        mathml_to_latex(m("<mrow><mi>x</mi><mspace linebreak='newline'/></mrow>"))
+
+
+def test_a_formula_that_is_only_a_line_break_is_empty() -> None:
+    with pytest.raises(MathConversionError, match="empty"):
+        mathml_to_latex(m("<mspace linebreak='newline'/>"))
+
+
+def test_nbsp_layout_between_elements_is_ignored() -> None:
+    assert mathml_to_latex(m("\u00a0<mi>x</mi> \u00a0<mo>+</mo>\u00a0 <mn>1</mn>\u00a0")) == "x+1"

@@ -40,7 +40,20 @@ def test_every_catalogue_subject_maps(subjects: SubjectMap) -> None:
         assert subjects.subject_id(raw) in subjects.ids, raw
 
 
-@pytest.mark.parametrize("fixture", ["DU_A_2025-26_EN.offline.html", "DU_B_2025-26.offline.html"])
+@pytest.mark.parametrize(
+    "fixture",
+    [
+        "DU_A_2025-26_EN.offline.html",
+        "DU_B_2025-26.offline.html",
+        "JU_C_2021-22_S1.offline.html",  # F101: "General Knowledge - History (ইতিহাস)"
+        "JU_C_2022-23_S1.offline.html",  # F101: "General Knowledge - Bangabandhu Institute of …"
+        "JU_C_2016-17_S1.offline.html",  # F101: "- History", "- Drama, Film and Music", "- Fine Arts", "- Science"
+        "JU_C_2023-24_S1.offline.html",  # F101: "- Media"
+        "JU_C_2015-16_S1.offline.html",  # F101: "- Bangladesh Affairs", "- International Affairs"
+        "DU_A_2016-17.offline.html",  # F101: "ইংরেজি (English)"
+        "JU_B_2016-17_S1.offline.html",  # F101: "Economics"
+    ],
+)
 def test_every_exam_question_subject_maps(subjects: SubjectMap, fixture: str) -> None:
     strings = exam_subject_strings(FIXTURES / fixture)
     assert strings
@@ -173,3 +186,31 @@ def test_invalid_subjects_file_fails_with_error_why_fix(tmp_path: Path, content:
 def test_missing_subjects_file_fails_with_error_why_fix(tmp_path: Path) -> None:
     with pytest.raises(SubjectMapError, match="cannot read it"):
         SubjectMap.load(tmp_path / "absent.json")
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        "General Knowledge - History (ইতিহাস)",
+        "General Knowledge - Bangabandhu Institute of Comparative Literature and Culture",
+    ],
+)
+def test_ju_c_general_knowledge_topics_map_to_general_knowledge(subjects: SubjectMap, raw: str) -> None:
+    # F101 (D-083): the JU C papers name a General Knowledge topic after the dash; the subject is General Knowledge
+    assert subjects.subject_id(raw) == "gk"
+
+
+@pytest.mark.parametrize(
+    ("raw", "subject_id"),
+    [
+        ("General Knowledge - Philosophy (দর্শন)", "gk"),
+        ("General Knowledge - Media", "gk"),
+        ("General Knowledge - Science", "general_science"),  # the human's answer (D-083): everyday science
+        ("General Knowledge - Bangladesh Affairs", "gk_bangladesh"),
+        ("General Knowledge - International Affairs", "gk_international"),
+        ("ইংরেজি (English)", "english"),
+        ("Economics", "economics"),
+    ],
+)
+def test_names_from_the_refused_papers_map(subjects: SubjectMap, raw: str, subject_id: str) -> None:
+    assert subjects.subject_id(raw) == subject_id

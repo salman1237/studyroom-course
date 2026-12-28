@@ -220,14 +220,22 @@ and retries with backoff on 5xx only. Tests never hit the network: they use `con
 - Converter: `app/importer/mathml.py` (D-019). It emits only `ALLOWED_COMMANDS` (all render in `flutter_math_fork`);
   anything outside its element, attribute and symbol tables fails safe (`latex_ok: false`). A Bangla *word* inside a
   formula fails too (the renderer can't shape it); a single Bangla letter becomes `\text{…}`. A bare `<` in `<mo>`
-  (invalid XML in the source) is escaped before parsing; nothing else is repaired.
+  (invalid XML in the source) is escaped before parsing; nothing else is repaired (an unclosed `<mn>` fails, F101).
+- Layout and line breaks (F101, D-083): text *between* elements, NBSP indentation included, is ignored (MathML Core,
+  as Chromium renders it, draws no text outside token elements; this can only remove spacing, never a glyph); other
+  stray text fails. `<mspace linebreak="newline"/>` as the first or last child of `<math>` draws nothing (browsers
+  ignore `linebreak`) and is dropped; any other line break fails (JU_A_2017-18_S1 Q15: a matrix row in
+  broken LaTeX; that set waits for F106, D-083).
 - A golden case is `<name>.xml` with either `<name>.tex` (expected LaTeX) or `<name>.fail` (expected failure reason).
 
 ## 6. Subjects
 `content/catalog/subjects.json` maps every subject string seen in the catalogue to one `subject_id` with labels:
 `physics, chemistry, math, biology, bangla, english, gk, ict, general_science, accounting, business_org, finance,
 marketing, production_management_marketing, …`. An unknown subject string makes the import fail with a FIX telling
-you to add it to the map (and to ask the human if its meaning is unclear).
+you to add it to the map (and to ask the human if its meaning is unclear). JU C (F101, D-083) names a General
+Knowledge section after a department (`General Knowledge - Philosophy (দর্শন)`, `- Fine Arts`, `- Media` …): every
+such topic maps to `gk`, except `- Bangladesh Affairs` and `- International Affairs` (`gk_bangladesh`,
+`gk_international`) and `- Science` (`general_science`, the human's answer). `Economics` (JU B) is its own subject.
 
 **Normalise Unicode to NFC before every comparison.** The same Bangla word arrives in different forms: in
 `DU_A_2025-26_EN` the question subject `রসায়ন` uses `য়` (U+09DF) while the catalogue uses `য` + `়` (U+09AF U+09BC).

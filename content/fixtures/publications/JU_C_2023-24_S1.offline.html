@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
+  <title>JU Unit-C 2023-24 (Bangla-Version) — Campus365 Offline Interactive Exam</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --blue: #0066ff;
+      --cyan: #00d2ff;
+      --purple: #7c3aed;
+      --pink: #ec4899;
+      --emerald: #059669;
+      --emerald-bg: #ecfdf5;
+      --rose: #e11d48;
+      --rose-bg: #fff1f2;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --grad: linear-gradient(135deg, #00d2ff 0%, #0066ff 38%, #7c3aed 72%, #ec4899 100%);
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #263248;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --emerald-bg: rgba(5, 150, 105, 0.16);
+      --rose-bg: rgba(225, 29, 72, 0.16);
+      --amber-bg: rgba(217, 119, 6, 0.16);
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: "Noto Sans Bengali", "Hind Siliguri", "SolaimanLipi", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.55;
+      -webkit-tap-highlight-color: transparent;
+    }
+    math { font-size: 1.05em; }
+
+    /* Sticky Exam Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(15, 23, 42, 0.96); color: #fff;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 10px 14px;
+    }
+    .topbar-inner {
+      max-width: 980px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .badge-365 {
+      width: 34px; height: 34px; border-radius: 9px; background: var(--grad);
+      display: grid; place-items: center; font-weight: 800; font-size: 14px; flex-shrink: 0;
+    }
+    .brand-t { font-weight: 700; font-size: 14.5px; line-height: 1.25; }
+    .brand-s { font-size: 11.5px; color: #94a3b8; }
+
+    .controls { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .timer-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2);
+      padding: 6px 11px; border-radius: 9px; font-weight: 700; font-size: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+    .timer-pill.warn { background: #b45309; border-color: #f59e0b; }
+    .timer-pill.danger { background: #be123c; border-color: #fb7185; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 7px 12px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text);
+      font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .btn-dark { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.18); color: #fff; }
+    .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn-success { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+    .btn-danger { background: var(--rose); border-color: var(--rose); color: #fff; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    /* Progress Strip */
+    .prog-strip { height: 4px; background: rgba(255,255,255,0.12); width: 100%; }
+    .prog-fill { height: 100%; width: 0%; background: var(--grad); transition: width 0.25s ease; }
+
+    .wrap { max-width: 980px; margin: 0 auto; padding: 14px 12px 96px; }
+
+    /* Exam Info Banner */
+    .banner {
+      background: var(--grad); color: #fff; border-radius: 16px;
+      padding: 16px 18px; margin-bottom: 14px;
+    }
+    .banner h1 { margin: 0 0 4px; font-size: 19px; line-height: 1.3; }
+    .banner p { margin: 0; font-size: 12.5px; opacity: 0.94; }
+    .mode-bar {
+      margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+    }
+    .pill-tag {
+      background: rgba(15,23,42,0.32); border: 1px solid rgba(255,255,255,0.22);
+      padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 600;
+    }
+
+    /* Subject Filter Pills */
+    .subj-bar {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .subj-bar::-webkit-scrollbar { display: none; }
+    .subj-pill {
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      padding: 6px 12px; border-radius: 99px; font-family: inherit; font-size: 12.5px;
+      font-weight: 600; white-space: nowrap; cursor: pointer;
+    }
+    .subj-pill.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+    /* Result Dashboard Card */
+    .result-card {
+      display: none; background: var(--surface); border: 2px solid var(--blue);
+      border-radius: 16px; padding: 18px; margin-bottom: 16px; box-shadow: var(--shadow);
+    }
+    .result-card.show { display: block; }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 10px; margin: 12px 0;
+    }
+    .kpi {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 11px; padding: 10px 12px; text-align: center;
+    }
+    .kpi-l { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .kpi-v { font-size: 22px; font-weight: 800; margin-top: 2px; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-2); color: var(--muted); font-weight: 700; }
+
+    /* Question Cards */
+    .q-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px 15px; margin-bottom: 12px; box-shadow: var(--shadow);
+    }
+    .q-card.st-correct { border-color: var(--emerald); }
+    .q-card.st-wrong { border-color: var(--rose); }
+    .q-card.st-skipped { border-color: var(--amber); }
+
+    .q-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 8px; font-size: 12px; color: var(--muted);
+    }
+    .q-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 28px; height: 24px; padding: 0 7px; border-radius: 7px;
+      background: var(--surface-2); color: var(--blue); font-weight: 800; font-size: 12.5px;
+    }
+    .q-text { font-size: 15px; font-weight: 600; margin-bottom: 10px; }
+    .q-svg { margin: 8px 0 10px; text-align: center; }
+    .q-svg svg { max-width: 100%; height: auto; }
+
+    .opts-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 8px;
+    }
+    .opt-btn {
+      display: flex; align-items: flex-start; gap: 9px; text-align: left;
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1.5px solid var(--border); background: var(--surface-2);
+      color: var(--text); font-family: inherit; font-size: 14px; cursor: pointer;
+      transition: border-color 0.12s, background 0.12s;
+    }
+    .opt-btn:hover { border-color: var(--blue); }
+    .opt-bubble {
+      width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+      border: 1.5px solid var(--muted); display: grid; place-items: center;
+      font-weight: 700; font-size: 12.5px; margin-top: 1px;
+    }
+    .opt-btn.selected {
+      border-color: var(--blue); background: rgba(0, 102, 255, 0.11);
+    }
+    .opt-btn.selected .opt-bubble {
+      background: var(--blue); border-color: var(--blue); color: #fff;
+    }
+    .opt-btn.is-correct {
+      border-color: var(--emerald); background: var(--emerald-bg);
+    }
+    .opt-btn.is-correct .opt-bubble {
+      background: var(--emerald); border-color: var(--emerald); color: #fff;
+    }
+    .opt-btn.is-wrong {
+      border-color: var(--rose); background: var(--rose-bg);
+    }
+    .opt-btn.is-wrong .opt-bubble {
+      background: var(--rose); border-color: var(--rose); color: #fff;
+    }
+
+    .exp-box {
+      display: none; margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+      background: var(--surface-2); border-left: 3.5px solid var(--blue); font-size: 13.5px;
+    }
+    .exp-box.show { display: block; }
+    .exp-tag { font-weight: 800; font-size: 12px; color: var(--blue); margin-bottom: 4px; }
+
+    /* Bottom Floating Action Bar */
+    .bottom-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
+      background: var(--surface); border-top: 1px solid var(--border);
+      padding: 10px 14px; box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+    }
+    .bottom-inner {
+      max-width: 980px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+
+    /* OMR Drawer Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.72); z-index: 90;
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal-bg.open { display: flex; }
+    .drawer {
+      background: var(--surface); color: var(--text); width: 100%; max-width: 780px;
+      max-height: 82vh; border-radius: 18px 18px 0 0; display: flex; flex-direction: column;
+      overflow: hidden;
+    }
+    .drawer-head {
+      padding: 13px 16px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .drawer-body {
+      padding: 14px 16px; overflow-y: auto;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px;
+    }
+    .omr-row {
+      display: flex; align-items: center; gap: 5px; padding: 5px 7px;
+      border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2);
+    }
+    .omr-q { font-weight: 800; font-size: 12px; width: 24px; cursor: pointer; color: var(--blue); }
+    .omr-b {
+      width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--muted);
+      background: var(--surface); color: var(--text); font-size: 11.5px; font-weight: 700;
+      cursor: pointer; padding: 0;
+    }
+    .omr-b.sel { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .omr-b.ok { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+    .omr-b.bad { background: var(--rose); border-color: var(--rose); color: #fff; }
+
+    .footer-note {
+      margin-top: 24px; padding: 14px; border-radius: 12px;
+      background: var(--surface); border: 1px solid var(--border);
+      font-size: 12px; color: var(--muted); text-align: justify;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="badge-365">365</div>
+        <div>
+          <div class="brand-t" id="hdr-title">Campus365 Offline Exam</div>
+          <div class="brand-s">100% Offline · Auto-Graded OMR · Verified Explanations</div>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="timer-pill" id="timer-box">⏱ <span id="timer-txt">45:00</span></div>
+        <button class="btn btn-dark btn-sm" id="btn-pause" type="button">Pause</button>
+        <button class="btn btn-dark btn-sm" id="btn-theme" type="button">Dark</button>
+      </div>
+    </div>
+    <div class="prog-strip"><div class="prog-fill" id="prog-fill"></div></div>
+  </header>
+
+  <main class="wrap">
+    <div class="banner">
+      <h1 id="exam-title"></h1>
+      <p id="exam-sub"></p>
+      <div class="mode-bar">
+        <span class="pill-tag" id="pill-meta"></span>
+        <label class="pill-tag" style="cursor:pointer;">
+          <input type="checkbox" id="chk-instant" style="vertical-align:middle;margin-right:4px;" />
+          Instant Explanation Mode
+        </label>
+        <span class="pill-tag">Tap selected option again to skip</span>
+      </div>
+    </div>
+
+    <!-- RESULT DASHBOARD (Shown after Submit) -->
+    <section id="result-card" class="result-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <h2 style="margin:0;font-size:18px;">📊 ফলাফল ও বিশ্লেষণ (Offline Exam Result)</h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-sm" type="button" onclick="setReviewFilter('ALL')">All</button>
+          <button class="btn btn-sm" type="button" onclick="setReviewFilter('WRONG')">Wrong Only</button>
+          <button class="btn btn-sm" type="button" onclick="setReviewFilter('SKIPPED')">Skipped</button>
+          <button class="btn btn-sm" type="button" onclick="setReviewFilter('CORRECT')">Correct</button>
+        </div>
+      </div>
+      <div class="kpi-grid" id="result-kpis"></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Subject</th><th>Total</th><th>Correct</th><th>Wrong</th><th>Skipped</th><th>Net Score</th></tr></thead>
+          <tbody id="result-subj-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="subj-bar" id="subj-bar"></div>
+    <div id="questions-root"></div>
+
+    <div class="footer-note" id="footer-note"></div>
+  </main>
+
+  <div class="bottom-bar">
+    <div class="bottom-inner">
+      <button class="btn btn-sm" id="btn-omr" type="button">🟣 OMR Sheet (<span id="ans-count">0</span>/<span id="tot-count">0</span>)</button>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-danger btn-sm" id="btn-reset" type="button">Reset</button>
+        <button class="btn btn-success" id="btn-submit" type="button">Submit &amp; Check Score ✓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OMR DRAWER -->
+  <div id="omr-modal" class="modal-bg">
+    <div class="drawer">
+      <div class="drawer-head">
+        <strong>Interactive OMR Bubble Sheet (Tap Q# to jump or tap bubble)</strong>
+        <button class="btn btn-primary btn-sm" type="button" onclick="toggleOmr(false)">Close</button>
+      </div>
+      <div class="drawer-body" id="omr-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    const EXAM = {"note_code": "JU_C_2023-24_S1", "release_version": "v1 (24 Dec 2026)", "corrections_url": "https://publications.campus365.pro/corrections.html", "checked_basis": true, "university_en": "Jahangirnagar University", "university_bn": "জাহাঙ্গীরনগর বিশ্ববিদ্যালয়", "unit_display_en": "Unit C", "unit_display_bn": "‘C’ ইউনিট", "academic_year_en": "2023–24", "academic_year_bn": "২০২৩–২৪", "duration_min": 60, "negative_marking": 0.2, "language_primary": "bn", "source_en": "Jahangirnagar University (JU) Admission Examination 2023–24, Unit C — Faculty of Arts and Humanities (Set O); text from Legend C-unit Jahangirnagar ভর্তি সহায়িকা (coaching book, typed Bijoy text layer)", "source_bn": "জাহাঙ্গীরনগর বিশ্ববিদ্যালয়ের ২০২৩–২৪ শিক্ষাবর্ষের ভর্তি পরীক্ষা, ‘C’ ইউনিট (কলা ও মানবিক অনুষদ) (সেট–O)", "subjects": ["General Knowledge - History", "বাংলা (Bangla)", "সাধারণ জ্ঞান: বাংলাদেশ বিষয়াবলি (General Knowledge - Bangladesh Affairs)", "Analytical Ability", "English", "সাধারণ জ্ঞান: আন্তর্জাতিক বিষয়াবলি (General Knowledge - International Affairs)", "General Knowledge - Media"], "questions": [{"num": 1, "id": "juc202324s1_01", "subject": "General Knowledge - History", "q_html": "মধ্যযুগের কোন সম্রাট সাহিত্যের আদলে আত্মজীবনী লেখেন?", "svg": "", "options": {"A": "জুলিয়াস সিজার", "B": "সম্রাট বাবুর", "C": "সম্রাট আকবর", "D": "নেপোলিয়ান"}, "answer": "B", "explanation": "Printed key C; corrected to B. Babur wrote his autobiography Baburnama (Tuzuk-i-Baburi) in Chagatai Turkic; Akbar wrote none (Akbarnama is by Abul Fazl). Caesar and Napoleon are not medieval emperors. The book&#x27;s own explanation describes Babur.<div class=\"fix-note\">Printed key C -&gt; B: Babur wrote his autobiography Baburnama (Tuzuk-i-Baburi) in Chagatai Turkic; Akbar wrote none (Akbarnama is by Abul Fazl). Caesar and Napoleon are not medieval <\/div>", "held": false, "bonus_reason": ""}, {"num": 48, "id": "juc202324s1_48", "subject": "General Knowledge - History", "q_html": "১৮৫৭খ্রি. প্রথম স্বাধীনতা সংগ্রামে নেতৃত্ব দেন মুঘল সম্রাট-", "svg": "", "options": {"A": "শাহাজাহান", "B": "আওরঙ্গজেব", "C": "শাহ আলম", "D": "বাহাদুর শাহ জাফর"}, "answer": "D", "explanation": "Bahadur Shah Zafar led 1857 revolt", "held": false, "bonus_reason": ""}, {"num": 65, "id": "juc202324s1_65", "subject": "General Knowledge - History", "q_html": "প্রত্নতাত্ত্বিকরা প্রাথমিকভাবে ----------অধ্যয়ন করেন অতীতে মানুষ কীভাবে বাস করত তা বোঝার জন্য।", "svg": "", "options": {"A": "জীবাশ্ম", "B": "শিল্পকর্ম", "C": "ঐতিহাসিক দলিল", "D": "উপরের সবগুলো"}, "answer": null, "explanation": "Archaeology studies the past mainly through material remains (artifacts, B); fossils are palaeontology and documents history, so &quot;all of the above&quot; is doubtful. Not provable from the stem: recommend check (B likely intended).", "held": true, "bonus_reason": ""}, {"num": 66, "id": "juc202324s1_66", "subject": "General Knowledge - History", "q_html": "আনিয়ার ঠাকুমা মেক্সিকো থেকে এসেছেন, তিনি একটি রৌপ্য এবং ফিরোজা ব্রেসলেট রেখেছেন যা তার নানী তাকে দিয়েছিলেন। গহনার এই টুকরাটি একটি-", "svg": "", "options": {"A": "শিল্পকর্ম", "B": "অভিন্ন ল্যান্ডস্কেপ", "C": "সাংস্কৃতিক ল্যান্ডস্কেপ", "D": "নির্মিত পরিবেশ"}, "answer": "A", "explanation": "Heirloom bracelet = artifact (শিল্পকর্ম)", "held": false, "bonus_reason": ""}, {"num": 70, "id": "juc202324s1_70", "subject": "General Knowledge - History", "q_html": "প্রত্নতত্ত্ব বিজ্ঞানের কোন শাখা হিসেবে বিবেচিত হয়?", "svg": "", "options": {"A": "শারীরিক", "B": "সামাজিক", "C": "অর্থনৈতিক", "D": "ব্যবসা"}, "answer": "B", "explanation": "Archaeology is a social science", "held": false, "bonus_reason": ""}, {"num": 71, "id": "juc202324s1_71", "subject": "General Knowledge - History", "q_html": "সিন্ধু সভ্যতা কোন আধুনিক দেশে বিকাশ লাভ করেছিল?", "svg": "", "options": {"A": "ভারত ও পাকিস্তান", "B": "মিশর ও সুদান", "C": "চীন ও মঙ্গোলিয়া", "D": "মেক্সিকো ও মধ্য আমেরিকা"}, "answer": "A", "explanation": "Indus civilisation: India and Pakistan", "held": false, "bonus_reason": ""}, {"num": 72, "id": "juc202324s1_72", "subject": "General Knowledge - History", "q_html": "অলিম্পিক গেমস সৃষ্টির সাথে কোন প্রাচীন সভ্যতা জড়িত?", "svg": "", "options": {"A": "প্রাচীন গ্রীস", "B": "প্রাচীন রোম", "C": "ইনকা সাম্রাজ্য", "D": "অ্যাজটেক সম্রাজ্য"}, "answer": "A", "explanation": "Olympics began in ancient Greece 776 BC", "held": false, "bonus_reason": ""}, {"num": 2, "id": "juc202324s1_02", "subject": "বাংলা (Bangla)", "q_html": "‘শেষের কবিতা’ সম্পর্কে কোনটি সঠিক?", "svg": "", "options": {"A": "রবীন্দ্রনাথের কবিতার বই", "B": "রবীন্দ্রনাথের উপন্যাস", "C": "জীবনানন্দ দাশের প্রবন্ধের বই", "D": "নজরুলের চিঠিপত্রের সংকলন"}, "answer": "B", "explanation": "শেষের কবিতা is Rabindranath&#x27;s novel (1929)", "held": false, "bonus_reason": ""}, {"num": 3, "id": "juc202324s1_03", "subject": "বাংলা (Bangla)", "q_html": "‘রূপসী বাংলা’ কাব্যগ্রন্থের প্রচ্ছদ এঁকেছিলেন?", "svg": "", "options": {"A": "অবনীন্দ্রনাথ ঠাকুর", "B": "নন্দলাল বাবু", "C": "সত্যজিৎ রায়", "D": "কামরুল হাসান"}, "answer": "C", "explanation": "Satyajit Ray designed the cover of রূপসী বাংলা", "held": false, "bonus_reason": ""}, {"num": 4, "id": "juc202324s1_04", "subject": "বাংলা (Bangla)", "q_html": "বাংলাদেশে রংপুর অঞ্চলে কোন উপভাষার ব্যবহার দেখা যায়?", "svg": "", "options": {"A": "পূর্বি", "B": "কামরূপি", "C": "রাঢ়ি", "D": "বরেন্দ্রি"}, "answer": "B", "explanation": "Rangpur: Kamrupi/Rajbanshi dialect", "held": false, "bonus_reason": ""}, {"num": 5, "id": "juc202324s1_05", "subject": "বাংলা (Bangla)", "q_html": "মিথ হলো-", "svg": "", "options": {"A": "পৌরাণিক কথা", "B": "বহু ঈশ্বরবাদ", "C": "মহাপ্রাণবাদ", "D": "ধর্মীয় কাহিনি"}, "answer": "A", "explanation": "Myth = পৌরাণিক কথা", "held": false, "bonus_reason": ""}, {"num": 6, "id": "juc202324s1_06", "subject": "বাংলা (Bangla)", "q_html": "‘হুবহু’ শব্দটি কোন ভাষা থেকে এসেছে?", "svg": "", "options": {"A": "আরবি", "B": "ফারসি", "C": "সংস্কৃত", "D": "জাপানি"}, "answer": "A", "explanation": "হুবহু is an Arabic loanword", "held": false, "bonus_reason": ""}, {"num": 9, "id": "juc202324s1_09", "subject": "বাংলা (Bangla)", "q_html": "কোনটি ‘সাহিত্যিক’ শব্দের প্রকৃতি ও প্রত্যয়?", "svg": "", "options": {"A": "সাহি + ইত্যিক", "B": "সহিত + ইক", "C": "সাহিত্য + ষ্ণিক", "D": "সাহিত্য + নিক"}, "answer": "C", "explanation": "সাহিত্য + ষ্ণিক = সাহিত্যিক", "held": false, "bonus_reason": ""}, {"num": 10, "id": "juc202324s1_10", "subject": "বাংলা (Bangla)", "q_html": "কুঞ্জর -এর সমার্থক শব্দ কোনটি?", "svg": "", "options": {"A": "হাতি", "B": "হরিণ", "C": "ভুজঙ্গ", "D": "অশ্ব"}, "answer": "A", "explanation": "কুঞ্জর = হাতি", "held": false, "bonus_reason": ""}, {"num": 11, "id": "juc202324s1_11", "subject": "বাংলা (Bangla)", "q_html": "‘শির নেহারি’ আমারি, নতশির ওই শিখর হিমাদ্রির!’ এখানে ‘নেহারি’ শব্দের অর্থ-", "svg": "", "options": {"A": "মাথা নত করে", "B": "প্রত্যক্ষ করে", "C": "ভয়ংকর মূর্তি ধারণ করে", "D": "অভিবাদন জানায়"}, "answer": "B", "explanation": "নেহারি = দেখে (প্রত্যক্ষ করে)", "held": false, "bonus_reason": ""}, {"num": 12, "id": "juc202324s1_12", "subject": "বাংলা (Bangla)", "q_html": "নিচের কোন কবিতাংশটি শুদ্ধ?", "svg": "", "options": {"A": "গান গেয়ে তরী বেয়ে কে আসে পারে!", "B": "ওগো, কে তুমি কোথা যাও কোন বিদেশে?", "C": "এখন আমারে লহো করুণা ভরে। ।", "D": "আর একবার ভিড়াও তরী কূলেতে এসে।"}, "answer": "A", "explanation": "Sonar Tori line exact; others misquoted", "held": false, "bonus_reason": ""}, {"num": 13, "id": "juc202324s1_13", "subject": "বাংলা (Bangla)", "q_html": "‘মন বাঁশরীর তানে পাশরি আমি শ্যামের হাতের বাঁশরী।’ এখানে ‘পাশরি’ শব্দের অর্থ হচ্ছে-", "svg": "", "options": {"A": "পাশ কাটিয়ে যাওয়া", "B": "প্রবেশ করা", "C": "বিস্মৃত হওয়া", "D": "আপ্লুত হওয়া"}, "answer": "C", "explanation": "পাশরি = ভুলে যাই", "held": false, "bonus_reason": ""}, {"num": 14, "id": "juc202324s1_14", "subject": "বাংলা (Bangla)", "q_html": "কোনটি সুফিয়া কামালের রচনা নয়.?", "svg": "", "options": {"A": "মায়া কাজল", "B": "কেয়ার কাঁটা", "C": "উদাত্ত পৃথিবী", "D": "মহাপৃথিবী"}, "answer": "D", "explanation": "মহাপৃথিবী is Jibanananda&#x27;s", "held": false, "bonus_reason": ""}, {"num": 15, "id": "juc202324s1_15", "subject": "বাংলা (Bangla)", "q_html": "‘ফেব্রুয়ারি ১৯৬৯’ কবিতায় সালামের মুখকে কীসের সঙ্গে তুলনা করা হয়েছে?", "svg": "", "options": {"A": "আলোকিত ঢাকা", "B": "তরুণ শ্যামল পূর্ব বাংলা", "C": "আলোচিত ঢাকা", "D": "দুঃখিনী মাতার অশ্রুজল"}, "answer": "B", "explanation": "সালামের মুখ আজ তরুণ শ্যামল পূর্ব বাংলা", "held": false, "bonus_reason": ""}, {"num": 16, "id": "juc202324s1_16", "subject": "বাংলা (Bangla)", "q_html": "‘কলমা জানস্ না ব্যাটা?’-উক্তিটি কে কাকে করেছে?", "svg": "", "options": {"A": "মজিদ, দুদু মিঞাকে", "B": "মজিদ, খালেক ব্যপারীকে", "C": "খালেক ব্যাপারী, দুদু মিঞাকে", "D": "খালেক ব্যাপারী, তাহেরকে"}, "answer": "C", "explanation": "Lalsalu: Khalek Byapari scolds Dudu Mia", "held": false, "bonus_reason": ""}, {"num": 17, "id": "juc202324s1_17", "subject": "বাংলা (Bangla)", "q_html": "‘আমার চোখের সামনে কোনো মূর্তি ছিল না, কিন্তু হৃদয়ের মধ্যে আমি একটি হৃদয়ের রূপ দেখিতে লাগিলাম।’ উক্তিটি কোন গল্পের অন্তর্গত?", "svg": "", "options": {"A": "বিলাসী", "B": "অপরিচিতা", "C": "মাসি-পিসি", "D": "রেইনকোট"}, "answer": "B", "explanation": "Quote from অপরিচিতা", "held": false, "bonus_reason": ""}, {"num": 18, "id": "juc202324s1_18", "subject": "বাংলা (Bangla)", "q_html": "শরৎচন্দ্রের ‘বিলাসী’ গল্পটি প্রথম প্রকাশিত হয়-", "svg": "", "options": {"A": "‘ভারতী’ পত্রিকায়, ১৯১৮ সালে", "B": "‘ভারতী’ পত্রিকায়, ১৯২৮ সালে", "C": "‘দৈনিক নবযুগ’ পত্রিকায়, ১৯৩৮ সালে", "D": "‘সবুজ পত্র’ পতিত্রকায়, ১৯১৪ সালে"}, "answer": "A", "explanation": "বিলাসী: ভারতী, 1918 (1325 BS)", "held": false, "bonus_reason": ""}, {"num": 19, "id": "juc202324s1_19", "subject": "বাংলা (Bangla)", "q_html": "‘নিজেকে চিনলে মানুষের মনে আপনা-আপনি এত বড় একটা জোর আসে যে, সে আপন .....আর কাউকে কুর্নিশ করে না।’ শূন্যস্থানে যথার্থ শব্দ কোনটি?", "svg": "", "options": {"A": "আত্মা ছাড়া", "B": "বিশ্বাস ছাড়া", "C": "সত্য ছাড়া", "D": "ঈশ্বর ছাড়া"}, "answer": "C", "explanation": "আমার পথ: আপন সত্য ছাড়া আর কাউকে কুর্নিশ করে না", "held": false, "bonus_reason": ""}, {"num": 20, "id": "juc202324s1_20", "subject": "বাংলা (Bangla)", "q_html": "‘যে রাষ্ট্র হাতপাতা আর চাটকুরারিতাকে দেয় প্রশ্রয়, রাষ্ট্র কিছুতেই আত্মর্যাদাসম্পন্ন নাগরিক সৃষ্টি করতে পারে না।’ উক্তিটি কে করেছেন?", "svg": "", "options": {"A": "মোতাহের হোসেন চৌধুরী", "B": "কাজী নজরুল ইসলাম", "C": "আবুল ফজল", "D": "শেখ মুজিবুর রহমান"}, "answer": "C", "explanation": "Abul Fazal, মানব-কল্যাণ", "held": false, "bonus_reason": ""}, {"num": 21, "id": "juc202324s1_21", "subject": "বাংলা (Bangla)", "q_html": "‘বিস্ময়’ শব্দটির উচ্চারণ-", "svg": "", "options": {"A": "বিস্ময়", "B": "বিশ্শঁয়", "C": "বিস্সয়", "D": "বিঁষ্সয়"}, "answer": "B", "explanation": "বিস্ময় pronounced বিশ্শঁয়", "held": false, "bonus_reason": ""}, {"num": 22, "id": "juc202324s1_22", "subject": "বাংলা (Bangla)", "q_html": "নিচের কোন বানানগুচ্ছ শুদ্ধ?", "svg": "", "options": {"A": "নিঃশ্বাস, লজ্ঘন, অহঙ্কার", "B": "নিঃস্তব্ধ, সূর্য্য, উত্ত্যক্ত", "C": "সুশুভিত, সুশৃঙ্খল, সহযোগি", "D": "ভয়ংকর, আকাঙ্ক্ষা, দুস্থ"}, "answer": "D", "explanation": "ভয়ংকর, আকাঙ্ক্ষা, দুস্থ all correct; others have errors", "held": false, "bonus_reason": ""}, {"num": 23, "id": "juc202324s1_23", "subject": "বাংলা (Bangla)", "q_html": "Monogram এর পরিভাষিক শব্দ কোনটি?", "svg": "", "options": {"A": "স্মারক", "B": "নক্শা", "C": "প্রতীক", "D": "চিহ্ন"}, "answer": "B", "explanation": "Monogram = নকশা/অভিজ্ঞান", "held": false, "bonus_reason": ""}, {"num": 24, "id": "juc202324s1_24", "subject": "বাংলা (Bangla)", "q_html": "‘যতই করিবে দান, ততই যাবে বেড়ে।’ বাক্যটি-", "svg": "", "options": {"A": "সরল বাক্য", "B": "যৌগিক বাক্য", "C": "জটিল বাক্য", "D": "কোনোটিই নয়"}, "answer": "C", "explanation": "যত-তত correlative -&gt; জটিল বাক্য", "held": false, "bonus_reason": ""}, {"num": 25, "id": "juc202324s1_25", "subject": "বাংলা (Bangla)", "q_html": "‘বনফুল’ কোন সমাসের উদাহরণ?", "svg": "", "options": {"A": "তৎপুরুষ সমাস", "B": "বহুব্রীহি সমাস", "C": "কর্মধারয় সমাস", "D": "অলুক দ্বন্দ্বব সমাস"}, "answer": null, "explanation": "বনফুল = বনের ফুল: ষষ্ঠী তৎপুরুষ (NCTB). Not কর্মধারয় (no adjective-noun or উপমান relation). The book&#x27;s own explanation says ষষ্ঠী তৎপুরুষ. [held: second solve missing or differs]", "held": true, "bonus_reason": ""}, {"num": 26, "id": "juc202324s1_26", "subject": "বাংলা (Bangla)", "q_html": "আলটিমেটাম কী?", "svg": "", "options": {"A": "চূড়ান্ত হুশিয়ারি", "B": "একটি আবেদনপত্র", "C": "একটি প্রবন্ধ", "D": "চরমপত্র"}, "answer": "D", "explanation": "Ultimatum = চরমপত্র", "held": false, "bonus_reason": ""}, {"num": 7, "id": "juc202324s1_07", "subject": "সাধারণ জ্ঞান: বাংলাদেশ বিষয়াবলি (General Knowledge - Bangladesh Affairs)", "q_html": "বঙ্গবন্ধুর ৭ই মাছের ভাষণকে বিশ্বের প্রামাণ্য ঐতিহ্য হিসেবে ইউনেস্কো কবে ঘোষণা করেন?", "svg": "", "options": {"A": "২০১৬ সালের ৩০ অক্টোবর", "B": "২০১৬ সালের ৩০ মার্চ", "C": "২০১৭ সালের ৩০ অক্টোবর", "D": "২০১৭ সালের ৩০ জানুয়ারি"}, "answer": "C", "explanation": "UNESCO Memory of the World, 30 Oct 2017", "held": false, "bonus_reason": ""}, {"num": 8, "id": "juc202324s1_08", "subject": "সাধারণ জ্ঞান: বাংলাদেশ বিষয়াবলি (General Knowledge - Bangladesh Affairs)", "q_html": "বোস আইনস্টাইন তত্ত্বের সত্যেন বসু প্রথম জীবনে কোন বিশ্ববিদ্যালয়ের অধ্যাপক ছিলেন?", "svg": "", "options": {"A": "কলকাতা বিশ্ববিদ্যালয়", "B": "অক্সফোর্ড বিশ্ববিদ্যালয়", "C": "দিল্লি বিশ্ববিদ্যালয়", "D": "ঢাকা বিশ্ববিদ্যালয়"}, "answer": "A", "explanation": "S. N. Bose taught first at Calcutta University (1916), Dhaka from 1921", "held": false, "bonus_reason": ""}, {"num": 34, "id": "juc202324s1_34", "subject": "সাধারণ জ্ঞান: বাংলাদেশ বিষয়াবলি (General Knowledge - Bangladesh Affairs)", "q_html": "ঢাকা আন্তর্জাতিক চলচ্চিত্র উৎসব কোন শহরে অনুষ্ঠিত হয়?", "svg": "", "options": {"A": "চট্টগ্রাম", "B": "সিলেট", "C": "ঢাকা", "D": "রাজশাহী"}, "answer": "C", "explanation": "Dhaka International Film Festival held in Dhaka", "held": false, "bonus_reason": ""}, {"num": 36, "id": "juc202324s1_36", "subject": "সাধারণ জ্ঞান: বাংলাদেশ বিষয়াবলি (General Knowledge - Bangladesh Affairs)", "q_html": "বাংলাদেশ ভূখণ্ড থেকে প্রকাশিত প্রথম সংবাদপত্র কোনটি?", "svg": "", "options": {"A": "রংপুর বার্তাবহ", "B": "বেঙ্গল গেজেট", "C": "সমাচার দর্পণ", "D": "ঢাকা প্রকাশ"}, "answer": "A", "explanation": "রংপুর বার্তাবহ (1847) first from this land", "held": false, "bonus_reason": ""}, {"num": 42, "id": "juc202324s1_42", "subject": "সাধারণ জ্ঞান: বাংলাদেশ বিষয়াবলি (General Knowledge - Bangladesh Affairs)", "q_html": "লাহোর প্রস্তাবের উত্থাপক-", "svg": "", "options": {"A": "এ কে ফজলুল হক", "B": "মুহম্মদ আলী জিন্নাহ", "C": "আল্লামা ইকবাল", "D": "খাজা সলিমুল্লাহ"}, "answer": "A", "explanation": "A. K. Fazlul Huq moved Lahore Resolution", "held": false, "bonus_reason": ""}, {"num": 43, "id": "juc202324s1_43", "subject": "সাধারণ জ্ঞান: বাংলাদেশ বিষয়াবলি (General Knowledge - Bangladesh Affairs)", "q_html": "ভাষা আন্দোলনের সংগঠন তমদ্দুন মজলিশ প্রতিষ্ঠিত হয়-", "svg": "", "options": {"A": "১৯৪৭ এর ডিসেম্বর মাসে", "B": "১৯৪৮ এর ডিসেম্বর মাসে", "C": "১৯৪৭ এর অক্টোবর মাসে", "D": "১৯৪৮ এর জানুয়ারি মাসে"}, "answer": null, "explanation": "No answer printed. Tamaddun Majlish was founded on 2 (1) September 1947 by Abul Kashem; options are Dec 1947, Dec 1948, Oct 1947, Jan 1948. No correct option: recommend Bonus.", "held": true, "bonus_reason": ""}, {"num": 44, "id": "juc202324s1_44", "subject": "সাধারণ জ্ঞান: বাংলাদেশ বিষয়াবলি (General Knowledge - Bangladesh Affairs)", "q_html": "প্রাচীন ময়নামতি কোন আমলের সভ্যতা?", "svg": "", "options": {"A": "সেন আমলের", "B": "পাল আমলের", "C": "গুপ্ত আমলের", "D": "সুলতানী আমলের"}, "answer": "B", "explanation": "Mainamati remains 7th-12th c., Pala-era; others do not fit", "held": false, "bonus_reason": ""}, {"num": 45, "id": "juc202324s1_45", "subject": "সাধারণ জ্ঞান: বাংলাদেশ বিষয়াবলি (General Knowledge - Bangladesh Affairs)", "q_html": "গৌড় জনপদ বর্তমান কোন অঞ্চল নিয়ে গঠিত?", "svg": "", "options": {"A": "মালদহ মুর্শিদাবাদ", "B": "চট্টগ্রাম কুমিল্লা", "C": "সিলেট আসাম", "D": "ঢাকা ফরিদপুর"}, "answer": "A", "explanation": "Gauda: Malda, Murshidabad", "held": false, "bonus_reason": ""}, {"num": 46, "id": "juc202324s1_46", "subject": "সাধারণ জ্ঞান: বাংলাদেশ বিষয়াবলি (General Knowledge - Bangladesh Affairs)", "q_html": "ইংরেজদের সঙ্গে নবাবের বক্সাবারের যুদ্ধ সংঘটিত হয়-", "svg": "", "options": {"A": "১৭৫৭ খ্রি.", "B": "১৭৬৪ খ্রি.", "C": "১৮৫৭ খ্রি.", "D": "১৭৬৫ খ্রি."}, "answer": "B", "explanation": "Buxar 1764", "held": false, "bonus_reason": ""}, {"num": 47, "id": "juc202324s1_47", "subject": "সাধারণ জ্ঞান: বাংলাদেশ বিষয়াবলি (General Knowledge - Bangladesh Affairs)", "q_html": "মজনুশাহ কোন আন্দোলনের নেতা?", "svg": "", "options": {"A": "ফরায়েজি আন্দোলনের", "B": "ওয়াহাবি আন্দোলনের", "C": "ফকির সন্নাসী আন্দোলনের", "D": "স্বদেশী আন্দোলনের"}, "answer": "C", "explanation": "Majnu Shah led Fakir-Sannyasi movement", "held": false, "bonus_reason": ""}, {"num": 49, "id": "juc202324s1_49", "subject": "সাধারণ জ্ঞান: বাংলাদেশ বিষয়াবলি (General Knowledge - Bangladesh Affairs)", "q_html": "৭ মার্চের ভাষণকে কোন সংস্থা কর্তৃক বিশ্বের প্রামান্য ঐতিহ্য হিসেবে স্বীকৃতি দেয়া হয়?", "svg": "", "options": {"A": "WHO", "B": "UNESCO", "C": "UNICEF", "D": "NATO"}, "answer": "B", "explanation": "UNESCO Memory of the World Register", "held": false, "bonus_reason": ""}, {"num": 67, "id": "juc202324s1_67", "subject": "সাধারণ জ্ঞান: বাংলাদেশ বিষয়াবলি (General Knowledge - Bangladesh Affairs)", "q_html": "বাংলা সালতানাতের প্রাচীন রাজধানীর নাম কি, বর্তমানে ইউনেস্কো বিশ্ব ঐতিহ্যবাহী স্থান?", "svg": "", "options": {"A": "খলিফাতাবাদ", "B": "সোনারগাঁও", "C": "মহাস্থানগড়", "D": "ময়নামতি"}, "answer": "A", "explanation": "Printed key C; corrected to A. Khalifatabad (Mosque City of Bagerhat) of the Bengal Sultanate is a UNESCO World Heritage Site (1985). Mahasthangarh and Mainamati are only on the tentative list and were not Sultanate capitals; Sonargaon is not inscribed.<div class=\"fix-note\">Printed key C -&gt; A: Khalifatabad (Mosque City of Bagerhat) of the Bengal Sultanate is a UNESCO World Heritage Site (1985). Mahasthangarh and Mainamati are only on the tentative lis<\/div>", "held": false, "bonus_reason": ""}, {"num": 68, "id": "juc202324s1_68", "subject": "সাধারণ জ্ঞান: বাংলাদেশ বিষয়াবলি (General Knowledge - Bangladesh Affairs)", "q_html": "বাংলাদেশের প্রত্নতত্ত্বে সোমপুর মহাবিহারের তাৎপর্য কী?", "svg": "", "options": {"A": "এটি ভারতীয় উপমহাদেশের বৃহত্তম এবং সবচেয়ে উল্লেখযোগ্য বৌদ্ধ মঠগুলির মধ্যে একটি।", "B": "এটি সুলতানি আমলের অন্যতম শ্রেষ্ঠ স্থাপত্য।", "C": "গুপ্ত আমলে এটি একটি সীমান্ত দুর্গ হিসেবে কাজ করেছিল।", "D": "এটি বাংলাদেশের প্রাচীনতম পরিচিতি দুর্গ শহর।"}, "answer": "A", "explanation": "Somapura: one of the largest Buddhist viharas in subcontinent", "held": false, "bonus_reason": ""}, {"num": 69, "id": "juc202324s1_69", "subject": "সাধারণ জ্ঞান: বাংলাদেশ বিষয়াবলি (General Knowledge - Bangladesh Affairs)", "q_html": "বাংলাদেশের বৃহত্তম প্রাকৃতিক হ্রদ কোনটি?", "svg": "", "options": {"A": "কাপ্তাই হ্রদ", "B": "টাঙ্গুয়ার হাওর", "C": "রাঙ্গামাটি লেক", "D": "বড়াল হ্রদ"}, "answer": null, "explanation": "Kaptai and Rangamati lake are the artificial Kaptai reservoir; Tanguar is a haor (wetland), not strictly a lake, and বড়াল হ্রদ is unclear. B is the intended answer by elimination but not provable.", "held": true, "bonus_reason": ""}, {"num": 76, "id": "juc202324s1_76", "subject": "সাধারণ জ্ঞান: বাংলাদেশ বিষয়াবলি (General Knowledge - Bangladesh Affairs)", "q_html": "ধর্মীয় স্বাধীনতা বাংলাদেশের সংবিধানের কোন অনুচ্ছেদে অন্তর্ভুক্ত?", "svg": "", "options": {"A": "অনুচ্ছেদ ৩৮", "B": "অনুচ্ছেদ ৪১", "C": "অনুচ্ছেদ ৫০", "D": "অনুচ্ছেদ ১০০"}, "answer": "B", "explanation": "Article 41: freedom of religion", "held": false, "bonus_reason": ""}, {"num": 78, "id": "juc202324s1_78", "subject": "সাধারণ জ্ঞান: বাংলাদেশ বিষয়াবলি (General Knowledge - Bangladesh Affairs)", "q_html": "কারা সোহরাই উৎসব করা পালন করে?", "svg": "", "options": {"A": "চাকমা নৃগোষ্ঠী", "B": "মারমা নৃগোষ্ঠী", "C": "সাঁওতাল নৃগোষ্ঠী", "D": "গারো নৃগোষ্ঠী"}, "answer": "C", "explanation": "Sohrai is a Santal festival", "held": false, "bonus_reason": ""}, {"num": 27, "id": "juc202324s1_27", "subject": "Analytical Ability", "q_html": "নিচের চিত্রে মোট কয়টি ত্রিভুজ আছে? <small>[চিত্রটি মূল প্রশ্নপত্রে আছে / figure in the original paper]<\/small>", "svg": "", "options": {"A": "৬টি", "B": "৭টি", "C": "৮টি", "D": "১০টি"}, "answer": "C", "explanation": "4 small + 3 double + 1 whole = 8 triangles", "held": false, "bonus_reason": ""}, {"num": 30, "id": "juc202324s1_30", "subject": "Analytical Ability", "q_html": "পাঁচজন ব্যক্তি ট্রেনে ভ্রমণ করছেন। তাঁরা হলেন ক, খ, গ, ঘ, ঙ। ক হলেন গ এর মা, গ আবার ঙ এর স্ত্রী। ঘ হলেন ক এর ভাই এবং খ হলেন ক এর স্বামী। ঙ এর সঙ্গে খ এর সম্পর্ক কী?", "svg": "", "options": {"A": "শ্বশুর", "B": "পিতা", "C": "চাচা", "D": "ভাই"}, "answer": "A", "explanation": "খ is গ&#x27;s father, so ঙ&#x27;s father-in-law", "held": false, "bonus_reason": ""}, {"num": 55, "id": "juc202324s1_55", "subject": "Analytical Ability", "q_html": "Upset: Equilibrium::", "svg": "", "options": {"A": "Ruffle: Composure", "B": "Students: Classroom", "C": "Strike: Workers", "D": "Traffic: Silence"}, "answer": "A", "explanation": "Upset destroys equilibrium as ruffle destroys composure", "held": false, "bonus_reason": ""}, {"num": 28, "id": "juc202324s1_28", "subject": "English", "q_html": "জ্ঞানই সততা-কোনটির অনুবাদ?", "svg": "", "options": {"A": "Knowledge is policy", "B": "Knowledge is truthfulness", "C": "Knowledge is integrity", "D": "Knowledge is virtue"}, "answer": "D", "explanation": "Socrates: Knowledge is virtue", "held": false, "bonus_reason": ""}, {"num": 50, "id": "juc202324s1_50", "subject": "English", "q_html": "What does the passage mainly discuss?", "svg": "", "options": {"A": "How babies differentiate between the sound", "B": "The differences between a baby&#x27;s and an adult&#x27;s ability to comprehend language", "C": "How babies perceive and respond to the human voice in their earliest stages of language development", "D": "The response of babies to sounds other than the human voice"}, "answer": "C", "explanation": "Passage: how babies perceive and respond to human voice", "held": false, "bonus_reason": ""}, {"num": 51, "id": "juc202324s1_51", "subject": "English", "q_html": "The passage mentions all of the following as ways adults modify their speech when talking to babies except-", "svg": "", "options": {"A": "giving all words equal emphasis", "B": "speaking with shorter sentences", "C": "speaking more loudly than normal", "D": "using meaningless sounds"}, "answer": "A", "explanation": "Passage: adults stress some words, not all equally", "held": false, "bonus_reason": ""}, {"num": 52, "id": "juc202324s1_52", "subject": "English", "q_html": "Which of the followwing can be nferred about the findings described in paragraph 2?", "svg": "", "options": {"A": "Babies who exposed to more than one language can speak earlier than babies exposed to a single language.", "B": "Mothers from different cultures speak to their babies in similar ways.", "C": "Babies ignore facial expressions in comprehending aural language.", "D": "The mothers observed by the researchers were consciously teaching their babies to speak."}, "answer": "B", "explanation": "Printed key A; corrected to B. Paragraph 2: a researcher found that in six diverse cultures mothers used simplified syntax, short utterances and nonsense sounds, so B (similar ways across cultures). A (multilingual babies speak earlier) is never stated; C, D unsupported.<div class=\"fix-note\">Printed key A -&gt; B: Paragraph 2: a researcher found that in six diverse cultures mothers used simplified syntax, short utterances and nonsense sounds, so B (similar ways across cul<\/div>", "held": false, "bonus_reason": ""}, {"num": 53, "id": "juc202324s1_53", "subject": "English", "q_html": "What point does the author make to illustrate that babies are born with the ability to aqcuire langauge?", "svg": "", "options": {"A": "Babies begin to understand words in songs.", "B": "Babies exaggerate their own sounds and expressions.", "C": "Babies are more sensitive to sounds than are adults.", "D": "Babies notice even minor differences between speech sounds."}, "answer": "D", "explanation": "Printed key B; corrected to D. Passage: babies &quot;can make relatively fine distinctions between speech sounds... enter the world with the ability to make precisely those perceptual discriminations&quot; needed for language: D. B (babies exaggerate) is what mothers do.<div class=\"fix-note\">Printed key B -&gt; D: Passage: babies &quot;can make relatively fine distinctions between speech sounds... enter the world with the ability to make precisely those perceptual discriminati<\/div>", "held": false, "bonus_reason": ""}, {"num": 54, "id": "juc202324s1_54", "subject": "English", "q_html": "According to the author why do babies listen to songs and stories, even though they cannot understand them?", "svg": "", "options": {"A": "They understand the rhythm.", "B": "They enjoy the sound.", "C": "They can remember them easily.", "D": "They focus on the meaning of their parents&#x27; words."}, "answer": "B", "explanation": "Passage: babies derive pleasure from sound", "held": false, "bonus_reason": ""}, {"num": 56, "id": "juc202324s1_56", "subject": "English", "q_html": "What is the passive form of &#x27;The modern means of communication have made life so much easier&#x27;?", "svg": "", "options": {"A": "Life had been made so much eaiser by the modern means of communication.", "B": "Life is being so much easier by the modern means of communication.", "C": "Life has been made so much easier by the modern means of communication.", "D": "Life was made so much easier by the modern of communication."}, "answer": "C", "explanation": "Present perfect passive: has been made", "held": false, "bonus_reason": ""}, {"num": 57, "id": "juc202324s1_57", "subject": "English", "q_html": "Person who lives outside of his country is called-", "svg": "", "options": {"A": "expatriate", "B": "foreigner", "C": "immigrant", "D": "indigenous"}, "answer": "A", "explanation": "Expatriate lives outside own country", "held": false, "bonus_reason": ""}, {"num": 58, "id": "juc202324s1_58", "subject": "English", "q_html": "Which part of the following sentence contrains error? Both he as well as his friend (A) / worked in close harmony (B) / on the same project (C) / No errors (D)", "svg": "", "options": {"A": "Both he as well as his friend", "B": "worked in close harmony", "C": "on the same project", "D": "No errors"}, "answer": "A", "explanation": "Both ... and, not both ... as well as", "held": false, "bonus_reason": ""}, {"num": 59, "id": "juc202324s1_59", "subject": "English", "q_html": "Who complied the first English Dictionary?", "svg": "", "options": {"A": "William Shakespeare", "B": "Dr. Samuel Johnson", "C": "Edmund Burke", "D": "William Wordsworth"}, "answer": "B", "explanation": "Dr Samuel Johnson&#x27;s Dictionary 1755; others not lexicographers", "held": false, "bonus_reason": ""}, {"num": 60, "id": "juc202324s1_60", "subject": "English", "q_html": "Which of the following is the correct sentence?", "svg": "", "options": {"A": "Due to want of rain the wells have gone dry.", "B": "Because of want of rain the wells have gone dry.", "C": "For want of rain the wells have gone dry.", "D": "Owing to want of rain the wells have gone dry."}, "answer": "C", "explanation": "Printed key A; corrected to C. &quot;For want of&quot; is the fixed idiom (= because of lack of); the book&#x27;s own explanation gives C. &quot;Due to&quot; cannot open a sentence adverbially in prescriptive grammar, so printed A is the weakest. (B and D are less idiomatic.)<div class=\"fix-note\">Printed key A -&gt; C: &quot;For want of&quot; is the fixed idiom (= because of lack of); the book&#x27;s own explanation gives C. &quot;Due to&quot; cannot open a sentence adverbially in prescriptive grammar<\/div>", "held": false, "bonus_reason": ""}, {"num": 61, "id": "juc202324s1_61", "subject": "English", "q_html": "In a business letter, what does &#x27;CC&#x27; stand for?", "svg": "", "options": {"A": "Carbon Copy", "B": "Confidential Communication", "C": "Customer Concern", "D": "Courtesy Copy"}, "answer": "A", "explanation": "CC = carbon copy", "held": false, "bonus_reason": ""}, {"num": 62, "id": "juc202324s1_62", "subject": "English", "q_html": "Identify the sentence with correctly placed modifier.", "svg": "", "options": {"A": "While running in the park, his hand was dislocated.", "B": "While running in the park, it was his hand that dislocated.", "C": "While running in the park, it was his hand that dislocated.", "D": "While running in the park, he dislocated his hand"}, "answer": "D", "explanation": "D: modifier refers to he (no dangling)", "held": false, "bonus_reason": ""}, {"num": 63, "id": "juc202324s1_63", "subject": "English", "q_html": "&#x27;The speaker could enhance engagement by trimming down the content and avoiding unnecessary verbosity in the presentation&#x27;. What does the underlined word mean?", "svg": "", "options": {"A": "Wordiness", "B": "Brevity", "C": "Directness", "D": "Concisness"}, "answer": "A", "explanation": "verbosity = wordiness", "held": false, "bonus_reason": ""}, {"num": 64, "id": "juc202324s1_64", "subject": "English", "q_html": "What is the verb form of the word &#x27;soft&#x27;?", "svg": "", "options": {"A": "softer", "B": "softify", "C": "softed", "D": "soften"}, "answer": "D", "explanation": "soft -&gt; soften", "held": false, "bonus_reason": ""}, {"num": 29, "id": "juc202324s1_29", "subject": "সাধারণ জ্ঞান: আন্তর্জাতিক বিষয়াবলি (General Knowledge - International Affairs)", "q_html": "কার্ল মার্কস কে ছিলেন?", "svg": "", "options": {"A": "জার্মান পদার্থবিজ্ঞানী", "B": "ফরাসী রাষ্ট্রদূত", "C": "গ্রিক দার্মনিক", "D": "সাম্যবাদী দর্শনের প্রবর্তক"}, "answer": "D", "explanation": "Marx founded communist (সাম্যবাদী) philosophy", "held": false, "bonus_reason": ""}, {"num": 31, "id": "juc202324s1_31", "subject": "সাধারণ জ্ঞান: আন্তর্জাতিক বিষয়াবলি (General Knowledge - International Affairs)", "q_html": "রাসেল কে ছিলেন?", "svg": "", "options": {"A": "ব্রিটিশ পদার্থবিজ্ঞানী", "B": "ফরাসী দার্শনিক", "C": "ব্রিটিশ দার্শনিক", "D": "জার্মানীর সাহিত্যিক"}, "answer": "C", "explanation": "Bertrand Russell, British philosopher", "held": false, "bonus_reason": ""}, {"num": 32, "id": "juc202324s1_32", "subject": "সাধারণ জ্ঞান: আন্তর্জাতিক বিষয়াবলি (General Knowledge - International Affairs)", "q_html": "আইনস্টাইন-রাসেল ইশতেহারের মূল লক্ষ্য কী?", "svg": "", "options": {"A": "রাশিয়া ও মার্কিন যুক্তরাষ্ট্রের সদ্ভাব প্রতিষ্ঠান", "B": "পৃথিবীতে গণতন্ত্র প্রতিষ্ঠা", "C": "ব্রিটিশদের দর্শন সম্পর্কে জানা", "D": "নিউক্লিয়ার সমরাস্ত্রের বিরুদ্ধে তীব্র বিক্ষোভ প্রদর্শন"}, "answer": "D", "explanation": "1955 manifesto against nuclear weapons", "held": false, "bonus_reason": ""}, {"num": 33, "id": "juc202324s1_33", "subject": "সাধারণ জ্ঞান: আন্তর্জাতিক বিষয়াবলি (General Knowledge - International Affairs)", "q_html": "আইনস্টাইন-রাসেল ইশতেহারের আরোকটি গুরুত্বপূর্ণ দিক হলো-", "svg": "", "options": {"A": "পরমাণু পরীক্ষা ও বিস্তার রোধ করা", "B": "ইউরোপের আধিপত্য বিস্তার", "C": "ব্রিটিশদের সামরিক প্রকল্পের প্রতি সমর্থন", "D": "কোরিয়া ও ইরানের নিউক্লিয়ার সমরাস্ত্রের প্রসার"}, "answer": "A", "explanation": "Manifesto urged stopping nuclear tests/spread", "held": false, "bonus_reason": ""}, {"num": 35, "id": "juc202324s1_35", "subject": "সাধারণ জ্ঞান: আন্তর্জাতিক বিষয়াবলি (General Knowledge - International Affairs)", "q_html": "মানবাধিকারের সার্বজনীন ঘোষণা জাতিসংঘে কোন সালে গৃহীত হয়?", "svg": "", "options": {"A": "১৯৪৫", "B": "১৯৪৬", "C": "১৯৫৮", "D": "১৯৪৮"}, "answer": "D", "explanation": "UDHR adopted 10 Dec 1948", "held": false, "bonus_reason": ""}, {"num": 39, "id": "juc202324s1_39", "subject": "সাধারণ জ্ঞান: আন্তর্জাতিক বিষয়াবলি (General Knowledge - International Affairs)", "q_html": "কোন সোশ্যাল মিডিয়া প্ল্যাটফর্ম প্রতি পোস্টে অক্ষরের সংখ্যার সীমার জন্য পরিচিতি?", "svg": "", "options": {"A": "ফেসবুক", "B": "ইনস্টাগ্রাম", "C": "টুইটার", "D": "লিংকডইন"}, "answer": "C", "explanation": "Twitter had character limit per post", "held": false, "bonus_reason": ""}, {"num": 40, "id": "juc202324s1_40", "subject": "সাধারণ জ্ঞান: আন্তর্জাতিক বিষয়াবলি (General Knowledge - International Affairs)", "q_html": "বার্লিন আন্তর্জাতিক চলচ্চিত্র উৎসব কি নামে পরিচিত?", "svg": "", "options": {"A": "বার্লিনলে", "B": "কান", "C": "সানডান্স", "D": "ভেনিস"}, "answer": "A", "explanation": "Berlin festival = Berlinale", "held": false, "bonus_reason": ""}, {"num": 73, "id": "juc202324s1_73", "subject": "সাধারণ জ্ঞান: আন্তর্জাতিক বিষয়াবলি (General Knowledge - International Affairs)", "q_html": "কত সালে Cartagena Protocol স্বাক্ষরিত হয়?", "svg": "", "options": {"A": "২০০১ সালে", "B": "২০০২ মালে", "C": "২০০০ সালে", "D": "২০০৪ সালে"}, "answer": "C", "explanation": "Cartagena Protocol adopted 29 Jan 2000", "held": false, "bonus_reason": ""}, {"num": 74, "id": "juc202324s1_74", "subject": "সাধারণ জ্ঞান: আন্তর্জাতিক বিষয়াবলি (General Knowledge - International Affairs)", "q_html": "স্টেট ডুমা কোন দেশের আইনসভা?", "svg": "", "options": {"A": "তুরস্ক", "B": "রাশিয়া", "C": "স্পেন", "D": "জার্মানি"}, "answer": "B", "explanation": "State Duma: Russia", "held": false, "bonus_reason": ""}, {"num": 75, "id": "juc202324s1_75", "subject": "সাধারণ জ্ঞান: আন্তর্জাতিক বিষয়াবলি (General Knowledge - International Affairs)", "q_html": "টেকসই উন্নয়ন লক্ষ্য-এর যে লক্ষ্যটি মানসম্মত শিক্ষা নিয়ে নিবিড়ভাবে আলোচনা করে--", "svg": "", "options": {"A": "এসজিডি ৪", "B": "এসজিডি ৩", "C": "এসজিডি ৮", "D": "এসজিডি ৯"}, "answer": "A", "explanation": "SDG 4 Quality Education", "held": false, "bonus_reason": ""}, {"num": 77, "id": "juc202324s1_77", "subject": "সাধারণ জ্ঞান: আন্তর্জাতিক বিষয়াবলি (General Knowledge - International Affairs)", "q_html": "রাশিয়ার পররাষ্ট্রমন্ত্রীর নাম কি?", "svg": "", "options": {"A": "দিমিত্রি মেদভেদ", "B": "সের্গেই লেভরভ", "C": "দিমিত্রি পেসকভ", "D": "মিখাইল মিনুসটিন"}, "answer": "B", "explanation": "Sergey Lavrov foreign minister since 2004", "held": false, "bonus_reason": ""}, {"num": 79, "id": "juc202324s1_79", "subject": "সাধারণ জ্ঞান: আন্তর্জাতিক বিষয়াবলি (General Knowledge - International Affairs)", "q_html": "দেশ ভালো হয় যদি দেশের বিশ্ববিদ্যালয় ভালো হয়- কে বলেছিলেন?", "svg": "", "options": {"A": "আব্রাহাম লিংকন", "B": "নিউটন", "C": "বার্ট্রান্ড রাসেল", "D": "নেহেরু"}, "answer": "D", "explanation": "Nehru: university quote", "held": false, "bonus_reason": ""}, {"num": 80, "id": "juc202324s1_80", "subject": "সাধারণ জ্ঞান: আন্তর্জাতিক বিষয়াবলি (General Knowledge - International Affairs)", "q_html": "ঋষি সুনাক-এর দলের নাম কি?", "svg": "", "options": {"A": "কনজারভেটিভ পার্টি", "B": "লেবার পার্টি", "C": "লিবারেল ডেমোক্রার্টি", "D": "এলায়েন্স পার্টি"}, "answer": "A", "explanation": "Rishi Sunak: Conservative Party", "held": false, "bonus_reason": ""}, {"num": 37, "id": "juc202324s1_37", "subject": "General Knowledge - Media", "q_html": "মিডিয়া ও সাংবাদিকতার প্রেক্ষাপটে তথ্য অধিকার আইনের উদ্দেশ্য কী?", "svg": "", "options": {"A": "সাংবাদিকদের আইনি পদক্ষেপ থেকে রক্ষা করা", "B": "সংবেদনশীল তথ্যের প্রবাহ সীমিত করা", "C": "স্বচ্ছতা এবং সরকারি তথ্যের অধিকার নিশ্চিত করা", "D": "মিডিয়া মালিকানা নিয়ন্ত্রণ করা"}, "answer": "C", "explanation": "RTI aims at transparency and access to information", "held": false, "bonus_reason": ""}, {"num": 38, "id": "juc202324s1_38", "subject": "General Knowledge - Media", "q_html": "সাংবাদিকতায় ‘অপ দ্য রেকর্ড’ শব্দটির অর্থ কী?", "svg": "", "options": {"A": "তথ্যটি জানানোর উদ্দেশ্যে নয়", "B": "তথ্য যাচাইকৃত এবং নির্ভুল", "C": "তথ্য অবিলম্বে প্রকাশ করা যেতে পারে", "D": "তথ্য সীমিত সময়ের জন্য রেকর্ডে রয়েছে"}, "answer": "A", "explanation": "Off the record = not for publication", "held": false, "bonus_reason": ""}, {"num": 41, "id": "juc202324s1_41", "subject": "General Knowledge - Media", "q_html": "নিচের কোনটি ট্যাবলয়েড সংবাদপত্রের বৈশিষ্ট্য?", "svg": "", "options": {"A": "বড় বিন্যাস", "B": "গুরুতর এবং গভীরভাবে প্রতিবেদন করা", "C": "চাঞ্চল্যকর বিষয়বস্তু সহ সংক্ষিপ্ত আকার", "D": "ব্যবসা এবং অর্থের খবরে ফোকাস করা"}, "answer": "C", "explanation": "Tabloid: small format, sensational content", "held": false, "bonus_reason": ""}]};
+    const STORE_KEY = "c365_offline_exam_" + EXAM.note_code;
+    const OPT_LABELS = EXAM.language_primary === "bn" ? { A: "ক", B: "খ", C: "গ", D: "ঘ", E: "ঙ" } : { A: "A", B: "B", C: "C", D: "D", E: "E" };
+
+    let state = {
+      answers: {},
+      submitted: false,
+      instantMode: false,
+      remainingSec: EXAM.duration_min * 60,
+      paused: false,
+      subjectFilter: "ALL",
+      reviewFilter: "ALL",
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+      if (saved && typeof saved === "object") {
+        state = Object.assign(state, saved);
+      }
+    } catch (_) {}
+
+    function saveState() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function fmtTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
+    }
+
+    function updateTimerUI() {
+      const el = document.getElementById("timer-txt");
+      const box = document.getElementById("timer-box");
+      el.textContent = fmtTime(state.remainingSec);
+      box.classList.remove("warn", "danger");
+      if (!state.submitted) {
+        if (state.remainingSec <= 60) box.classList.add("danger");
+        else if (state.remainingSec <= 300) box.classList.add("warn");
+      }
+      document.getElementById("btn-pause").textContent = state.paused ? "Resume" : "Pause";
+    }
+
+    setInterval(() => {
+      if (state.submitted || state.paused) return;
+      if (state.remainingSec > 0) {
+        state.remainingSec--;
+        updateTimerUI();
+        if (state.remainingSec % 5 === 0) saveState();
+      } else {
+        submitExam(true);
+      }
+    }, 1000);
+
+    function updateProgress() {
+      const answered = Object.keys(state.answers).length;
+      const total = EXAM.questions.length;
+      document.getElementById("ans-count").textContent = answered;
+      document.getElementById("tot-count").textContent = total;
+      document.getElementById("prog-fill").style.width = ((answered / Math.max(total, 1)) * 100).toFixed(1) + "%";
+    }
+
+    function selectOption(qNum, opt) {
+      if (state.submitted) return;
+      if (state.answers[qNum] === opt) {
+        delete state.answers[qNum];
+      } else {
+        state.answers[qNum] = opt;
+      }
+      saveState();
+      updateProgress();
+      renderQuestions();
+      renderOmr();
+    }
+
+    function computeResult() {
+      let correct = 0, wrong = 0, skipped = 0, bonus = 0;
+      const bySubj = {};
+      EXAM.questions.forEach((q) => {
+        if (!bySubj[q.subject]) bySubj[q.subject] = { total: 0, c: 0, w: 0, s: 0, b: 0 };
+        const st = bySubj[q.subject];
+        st.total++;
+        const picked = state.answers[q.num];
+        if (q.held) {
+          st.total--; return;  // answer under review: not scored
+        } else if (q.answer === null) {
+          bonus++; st.b++;
+        } else if (!picked) {
+          skipped++; st.s++;
+        } else if (q.answer.split(",").includes(picked)) {
+          correct++; st.c++;
+        } else {
+          wrong++; st.w++;
+        }
+      });
+      const negDed = wrong * EXAM.negative_marking;
+      const net = (correct + bonus) - negDed;
+      const attempted = correct + wrong;
+      const acc = attempted > 0 ? ((correct / attempted) * 100).toFixed(1) : "0.0";
+      const elapsedSec = (EXAM.duration_min * 60) - state.remainingSec;
+      return { correct, wrong, skipped, bonus, negDed, net, acc, elapsedSec, bySubj };
+    }
+
+    function renderResultCard() {
+      const card = document.getElementById("result-card");
+      if (!state.submitted) {
+        card.classList.remove("show");
+        return;
+      }
+      card.classList.add("show");
+      const r = computeResult();
+      const total = EXAM.questions.length;
+      document.getElementById("result-kpis").innerHTML = [
+        { l: "Net Score", v: `${r.net.toFixed(2)} / ${total}`, c: "var(--blue)" },
+        { l: "Correct", v: r.bonus > 0 ? `${r.correct} (+${r.bonus}★)` : r.correct, c: "var(--emerald)" },
+        { l: "Wrong", v: `${r.wrong} (-${r.negDed.toFixed(2)})`, c: "var(--rose)" },
+        { l: "Skipped", v: r.skipped, c: "var(--amber)" },
+        { l: "Accuracy", v: `${r.acc}%`, c: "var(--purple)" },
+        { l: "Time Used", v: fmtTime(r.elapsedSec), c: "var(--text)" },
+      ].map((k) => `<div class="kpi"><div class="kpi-l">${k.l}</div><div class="kpi-v" style="color:${k.c}">${k.v}</div></div>`).join("");
+
+      document.getElementById("result-subj-tbody").innerHTML = Object.entries(r.bySubj)
+        .map(([subj, st]) => {
+          const net = (st.c + st.b) - (st.w * EXAM.negative_marking);
+          return `<tr><td><strong>${subj}</strong></td><td>${st.total}</td><td>${st.c}${st.b ? ` (+${st.b}★)` : ""}</td><td>${st.w}</td><td>${st.s}</td><td><strong>${net.toFixed(2)}</strong></td></tr>`;
+        }).join("");
+    }
+
+    function submitExam(auto = false) {
+      if (state.submitted) return;
+      if (!auto) {
+        const ansCount = Object.keys(state.answers).length;
+        if (!confirm(`Submit exam now? You have answered ${ansCount} of ${EXAM.questions.length} questions.`)) return;
+      }
+      state.submitted = true;
+      state.paused = true;
+      saveState();
+      updateTimerUI();
+      renderResultCard();
+      renderQuestions();
+      renderOmr();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetExam() {
+      if (!confirm("Reset all answers and restart the timer?")) return;
+      state = {
+        answers: {},
+        submitted: false,
+        instantMode: document.getElementById("chk-instant").checked,
+        remainingSec: EXAM.duration_min * 60,
+        paused: false,
+        subjectFilter: "ALL",
+        reviewFilter: "ALL",
+      };
+      saveState();
+      updateTimerUI();
+      updateProgress();
+      renderSubjectBar();
+      renderResultCard();
+      renderQuestions();
+      renderOmr();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function setSubjectFilter(subj) {
+      state.subjectFilter = subj;
+      renderSubjectBar();
+      renderQuestions();
+    }
+
+    function setReviewFilter(rf) {
+      state.reviewFilter = rf;
+      renderQuestions();
+    }
+
+    function renderSubjectBar() {
+      const items = ["ALL", ...EXAM.subjects];
+      document.getElementById("subj-bar").innerHTML = items
+        .map((s) => `<button class="subj-pill ${state.subjectFilter === s ? "active" : ""}" type="button" onclick='setSubjectFilter(${JSON.stringify(s)})'>${s === "ALL" ? `All (${EXAM.questions.length})` : s}</button>`)
+        .join("");
+    }
+
+    function renderQuestions() {
+      const root = document.getElementById("questions-root");
+      const showExpGlobal = state.submitted;
+      const htmlParts = [];
+
+      EXAM.questions.forEach((q) => {
+        if (state.subjectFilter !== "ALL" && q.subject !== state.subjectFilter) return;
+        const picked = state.answers[q.num];
+        const reveal = showExpGlobal || (state.instantMode && Boolean(picked));
+
+        let status = "UNANSWERED";
+        if (q.held) status = "HELD";
+        else if (q.answer === null) status = "BONUS";
+        else if (!picked) status = "SKIPPED";
+        else if (q.answer.split(",").includes(picked)) status = "CORRECT";
+        else status = "WRONG";
+
+        if (state.submitted && state.reviewFilter !== "ALL") {
+          if (state.reviewFilter === "WRONG" && status !== "WRONG") return;
+          if (state.reviewFilter === "SKIPPED" && status !== "SKIPPED") return;
+          if (state.reviewFilter === "CORRECT" && status !== "CORRECT" && status !== "BONUS") return;
+        }
+
+        let cardCls = "q-card";
+        if (reveal) {
+          if (status === "CORRECT" || status === "BONUS") cardCls += " st-correct";
+          else if (status === "WRONG") cardCls += " st-wrong";
+          else cardCls += " st-skipped";
+        }
+
+        const optsHtml = Object.keys(q.options).map((opt) => {
+          let cls = "opt-btn";
+          if (!reveal) {
+            if (picked === opt) cls += " selected";
+          } else {
+            if (q.answer && q.answer.split(",").includes(opt)) cls += " is-correct";
+            else if (picked === opt && !(q.answer && q.answer.split(",").includes(opt))) cls += " is-wrong";
+          }
+          return `<button class="${cls}" type="button" onclick="selectOption(${q.num}, '${opt}')">
+            <span class="opt-bubble">${OPT_LABELS[opt]}</span>
+            <span>${q.options[opt]}</span>
+          </button>`;
+        }).join("");
+
+        const ansLabel = q.held ? "Under review (not scored)" : q.answer ? q.answer.split(",").map((a) => `${OPT_LABELS[a]} (${a})`).join(" / ") : `Bonus* (Full Credit)${q.bonus_reason ? " · " + q.bonus_reason : ""}`;
+        const statusBadge = reveal
+          ? (status === "HELD" ? "⏳ Under review · not scored" : status === "CORRECT" ? "✅ Correct" : status === "BONUS" ? "★ Bonus*" : status === "WRONG" ? `❌ Wrong · Ans: ${ansLabel}` : `⚪ Skipped · Ans: ${ansLabel}`)
+          : (picked ? `Marked: ${OPT_LABELS[picked]}` : "Not answered");
+
+        htmlParts.push(`<article id="qcard-${q.num}" class="${cardCls}">
+          <div class="q-head">
+            <div><span class="q-num">${q.num}</span> <span>${q.subject}</span></div>
+            <strong>${statusBadge}</strong>
+          </div>
+          <div class="q-text">${q.q_html}</div>
+          ${q.svg ? `<div class="q-svg">${q.svg}</div>` : ""}
+          <div class="opts-grid">${optsHtml}</div>
+          <div class="exp-box ${reveal ? "show" : ""}">
+            <div class="exp-tag">ব্যাখ্যা / Explanation · সঠিক উত্তর: ${ansLabel}</div>
+            <div>${q.held ? "Answer under review: our automated checks could not yet prove this answer, so it is not scored." : (q.explanation || "")}</div>
+          </div>
+        </article>`);
+      });
+
+      root.innerHTML = htmlParts.length ? htmlParts.join("") : `<div class="q-card"><p style="margin:0;color:var(--muted);">No questions match the current filter.</p></div>`;
+    }
+
+    function renderOmr() {
+      const grid = document.getElementById("omr-grid");
+      grid.innerHTML = EXAM.questions.map((q) => {
+        const picked = state.answers[q.num];
+        const btns = Object.keys(q.options).map((opt) => {
+          let cls = "omr-b";
+          if (!state.submitted) {
+            if (picked === opt) cls += " sel";
+          } else {
+            if (q.answer && q.answer.split(",").includes(opt)) cls += " ok";
+            else if (picked === opt && !(q.answer && q.answer.split(",").includes(opt))) cls += " bad";
+          }
+          return `<button class="${cls}" type="button" onclick="selectOption(${q.num}, '${opt}')">${OPT_LABELS[opt]}</button>`;
+        }).join("");
+        return `<div class="omr-row"><span class="omr-q" onclick="jumpToQ(${q.num})">${q.num}.</span>${btns}</div>`;
+      }).join("");
+    }
+
+    function toggleOmr(open) {
+      document.getElementById("omr-modal").classList.toggle("open", open);
+    }
+
+    function jumpToQ(num) {
+      state.subjectFilter = "ALL";
+      state.reviewFilter = "ALL";
+      renderSubjectBar();
+      renderQuestions();
+      toggleOmr(false);
+      const el = document.getElementById("qcard-" + num);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    // Boot
+    document.getElementById("hdr-title").textContent = `${EXAM.university_en} · ${EXAM.academic_year_en}`;
+    document.getElementById("exam-title").textContent = `${EXAM.university_bn} (${EXAM.academic_year_bn}) — ${EXAM.unit_display_bn}`;
+    document.getElementById("exam-sub").textContent = `${EXAM.university_en} · ${EXAM.unit_display_en} · ${EXAM.academic_year_en}`;
+    document.getElementById("pill-meta").textContent = `${EXAM.questions.length} MCQs · ${EXAM.duration_min} Min · −${EXAM.negative_marking} Negative`;
+    document.getElementById("footer-note").innerHTML =
+      `<strong>প্রশ্নের উৎস:</strong> ${EXAM.source_bn}। শিক্ষামূলক উদ্দেশ্যে Campus365 কর্তৃক স্বতন্ত্রভাবে সংকলিত, শ্রেণিবিন্যাস ও ব্যাখ্যাসহ প্রস্তুতকৃত। মূল প্রশ্নের স্বত্ব সংশ্লিষ্ট স্বত্বাধিকারীর নিকট সংরক্ষিত। এটি বিশ্ববিদ্যালয়ের কোনো আনুষ্ঠানিক প্রকাশনা নয়।<br/><br/>` +
+      `<strong>Source:</strong> ${EXAM.source_en}. Independently compiled, categorized and explained by Campus365 (https://campus365.app) for educational purposes. Original question rights remain with the respective rights holders. Not an official university publication.<br/><br/>` +
+      `<strong>Release ${EXAM.release_version}.</strong> ${EXAM.checked_basis ? "Answer key re-checked on 13 December 2026; corrected answers carry a note." : "Every answer was checked by three blind AI solvers (Claude models) and a maths engine or a textbook line."} Questions marked "Under review" are not scored. Report an error or see corrections: <a href="${EXAM.corrections_url}">${EXAM.corrections_url}</a>`;
+
+    const chkInstant = document.getElementById("chk-instant");
+    chkInstant.checked = state.instantMode;
+    chkInstant.addEventListener("change", () => {
+      state.instantMode = chkInstant.checked;
+      saveState();
+      renderQuestions();
+    });
+
+    document.getElementById("btn-pause").addEventListener("click", () => {
+      if (state.submitted) return;
+      state.paused = !state.paused;
+      saveState();
+      updateTimerUI();
+    });
+
+    const themeBtn = document.getElementById("btn-theme");
+    const savedTheme = localStorage.getItem("c365_exam_theme") || "light";
+    if (savedTheme === "dark") document.documentElement.setAttribute("data-theme", "dark");
+    themeBtn.textContent = document.documentElement.getAttribute("data-theme") === "dark" ? "Light" : "Dark";
+    themeBtn.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("c365_exam_theme", next);
+      themeBtn.textContent = next === "dark" ? "Light" : "Dark";
+    });
+
+    document.getElementById("btn-omr").addEventListener("click", () => toggleOmr(true));
+    document.getElementById("omr-modal").addEventListener("click", (e) => {
+      if (e.target.id === "omr-modal") toggleOmr(false);
+    });
+    document.getElementById("btn-submit").addEventListener("click", () => submitExam(false));
+    document.getElementById("btn-reset").addEventListener("click", resetExam);
+
+    updateTimerUI();
+    updateProgress();
+    renderSubjectBar();
+    renderResultCard();
+    renderQuestions();
+    renderOmr();
+  </script>
+</body>
+</html>

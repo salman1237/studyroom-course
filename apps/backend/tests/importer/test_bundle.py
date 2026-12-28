@@ -448,3 +448,32 @@ def test_source_hash_is_of_the_raw_exam_and_a_stale_raw_is_refused() -> None:
 def test_parse_then_build_matches_the_f012_parser() -> None:
     exam = parse_exam_html(page("DU_B_2025-26.offline.html"), CATALOG.get("DU_B_2025-26"))
     assert exam == DU_B_EXAM
+
+
+# --- F101: line breaks in the recorded formulas, through the builder's own field path -----------------------------
+
+
+def _rich_field(source: str) -> tuple[str, bool, list[str]]:
+    from app.importer.bundle import BundleReport, _Problems, _rich  # internal: the builder's own field path
+
+    report, problems = BundleReport(), _Problems()
+    rich = _rich(source, "q1", "option A", report, problems)
+    return rich.html, rich.latex_ok, problems.items + problems.forged
+
+
+def _golden(name: str) -> str:
+    return (content_dir() / "fixtures" / "mathml" / f"{name}.xml").read_text("utf-8").strip()
+
+
+def test_a_break_at_the_end_of_a_formula_passes_the_builder() -> None:
+    html, latex_ok, problems = _rich_field(f"(i) {_golden('19_trailing_line_break')}")
+    assert problems == [] and latex_ok
+    assert html.startswith("(i) <tex>") and html.endswith(r"\Delta H=-111kj/mol</tex>")
+
+
+def test_a_break_between_parts_still_refuses_the_set() -> None:
+    # JU_A_2017-18_S1 Q15 (a matrix row of broken LaTeX): kept as MathML, and the set is refused (D-083, F106)
+    html, latex_ok, problems = _rich_field(_golden("20_line_break_between_fractions"))
+    assert not latex_ok
+    assert html.startswith("<mathml>")
+    assert problems

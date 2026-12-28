@@ -47,7 +47,8 @@
       "en": "English",
       "bn": "ইংরেজি",
       "aliases": [
-        "English"
+        "English",
+        "ইংরেজি (English)"
       ]
     },
     "english_general": {
@@ -70,28 +71,44 @@
       "aliases": [
         "GK",
         "General Knowledge",
-        "সাধারণ জ্ঞান (General Knowledge)"
+        "সাধারণ জ্ঞান (General Knowledge)",
+        "General Knowledge - History (ইতিহাস)",
+        "General Knowledge - Bangabandhu Institute of Comparative Literature and Culture",
+        "General Knowledge - History",
+        "General Knowledge - Philosophy (দর্শন)",
+        "General Knowledge - Archaeology (প্রত্নতত্ত্ব)",
+        "General Knowledge - International Relations (আন্তর্জাতিক সম্পর্ক)",
+        "General Knowledge - Journalism and Media Studies (জার্নালিজম এন্ড মিডিয়া স্টাডিজ)",
+        "General Knowledge - Journalism and Media Studies (জার্নালিজম অ্যান্ড মিডিয়া স্টাডিজ)",
+        "General Knowledge - Drama and Dramatics (নাটক ও নাট্যতত্ত্ব)",
+        "General Knowledge - Fine Arts (চারুকলা)",
+        "General Knowledge - Drama, Film and Music",
+        "General Knowledge - Fine Arts",
+        "General Knowledge - Media"
       ]
     },
     "gk_bangladesh": {
       "en": "GK: Bangladesh Affairs",
       "bn": "সাধারণ জ্ঞান: বাংলাদেশ বিষয়াবলি",
       "aliases": [
-        "সাধারণ জ্ঞান: বাংলাদেশ বিষয়াবলি (General Knowledge - Bangladesh Affairs)"
+        "সাধারণ জ্ঞান: বাংলাদেশ বিষয়াবলি (General Knowledge - Bangladesh Affairs)",
+        "General Knowledge - Bangladesh Affairs"
       ]
     },
     "gk_international": {
       "en": "GK: International Affairs",
       "bn": "সাধারণ জ্ঞান: আন্তর্জাতিক বিষয়াবলি",
       "aliases": [
-        "সাধারণ জ্ঞান: আন্তর্জাতিক বিষয়াবলি (General Knowledge - International Affairs)"
+        "সাধারণ জ্ঞান: আন্তর্জাতিক বিষয়াবলি (General Knowledge - International Affairs)",
+        "General Knowledge - International Affairs"
       ]
     },
     "general_science": {
       "en": "General Science",
       "bn": "সাধারণ বিজ্ঞান",
       "aliases": [
-        "সাধারণ বিজ্ঞান (General Science)"
+        "সাধারণ বিজ্ঞান (General Science)",
+        "General Knowledge - Science"
       ]
     },
     "ict": {
@@ -179,6 +196,13 @@
       "bn": "উৎপাদন ব্যবস্থাপনা ও বিপণন",
       "aliases": [
         "উৎপাদন ব্যবস্থাপনা ও বিপণন (Production Management and Marketing)"
+      ]
+    },
+    "economics": {
+      "en": "Economics",
+      "bn": "অর্থনীতি",
+      "aliases": [
+        "Economics"
       ]
     },
     "other": {

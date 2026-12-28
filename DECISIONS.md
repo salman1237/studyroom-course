@@ -1683,3 +1683,49 @@ there too (Rule I4), which is the same handling, now reachable from one more scr
 settingsReminder and settingsCrashReports were removed. Known limit: a ranked-only paper of another course whose copy was
 fetched again after the student handed it in (answers back, no flag) still says "Ready offline", since only the
 target's list names ranked papers; it opens for review offline, but the ranked mock itself can't be taken again.
+
+**D-083 (2026-12-28) All published papers in (F101-F108), the human's answers.** A dry run on 2026-12-28 checked the
+catalogue's 126 published papers: 56 pass, 70 are refused. After reading every refused page (one set can have several
+reasons): 31 sets have stems that say "[চিত্রটি মূল প্রশ্নপত্রে আছে / figure in the original paper]" in `<small>`
+(60 questions whose figure is missing from the page); 24 list numbers 1..n complete but out of order; 8 have keys
+naming several options ("A,B,D", 12 questions); 11 have five options (A-E), some mixed with four; 8 are an older format
+with no `held` flags and no `release_version`; 9 use MathML the converter refused (`mfenced open`, `mspace linebreak`,
+`mmultiscripts`); 4 use two JU C General Knowledge subject names not in subjects.json. JU_H_2018-19_S1 has no question 44:
+it stays refused and goes to the question bank team. The human decided, one question at a time:
+  - Missing figures: search the web for the original figures and add them. They come through the importer, never as a
+    hand edit of a bundle (Rule A1): each figure is a file in content/figures/ with its source link, matched to its
+    question and options by eye before it is added; the importer attaches it to the question. A question with no
+    checked figure is imported as "Figure not available" and never scored (like held); a figure the question bank
+    publishes later replaces ours. Every download is asked for first (file, source, size). (F106, F107)
+  - Out-of-order numbers: sort by question number; a missing or repeated number still refuses the set. (F102)
+  - Several options in the key: any listed option is right (+1), any other pick loses the negative mark, blank is 0;
+    review shows every correct option. A grading rule, so rules.json, golden cases and both engines change. (F104)
+  - Five options: supported end to end (importer, bundle, DB, both engines, exam, OMR with an E bubble only where a
+    question has one, review, drill). (F105)
+  - Older-format pages: imported with safe defaults: a missing `held` reads as not held, a null answer as bonus (the
+    dashboard's bonus count for these sets is exactly their null answers), the release named from the catalogue's update
+    date. The human accepted the small risk that a question under review is scored. (F103)
+  - Maths (F101): text between MathML elements that is only whitespace or NBSP is ignored (Chromium draws none);
+    `<mspace linebreak="newline"/>` as the first or last child of `<math>` is dropped (it draws nothing; DU_A_2020-21
+    Q21). A break between parts still fails: its only use, JU_A_2017-18_S1 Q15 ("inverse of matrix M"), is broken
+    LaTeX pasted into MathML (the stem shows `bmatrix4 & 2\\ -1 &`; the break is a matrix row). The content reviewer
+    found it; the human decided (asked 2026-12-28): import that set with Q15 shown but never scored, using F106's
+    unscored mechanism. Until F106, the set stays refused (otherwise the nightly sync would import Q15 scored). An
+    earlier draft of F101 split such breaks into lines; it was withdrawn. The `mfenced`/`mmultiscripts` refusals were
+    not those elements (already supported) but NBSP layout and two source bugs, which stay refused and go to the
+    question bank team: DU_A_2018-19 Q81 explanation (`<mn>240</math>`, an unclosed `<mn>`) and DU_A_2019-20_EN Q29
+    explanation (raw template code `{m('<mmultiscripts>…')}` in the text). JU_H_2018-19_S1 (no Q44) and
+    JU_A_2017-18_S1 Q15 go to them too.
+  - Subjects (F101): JU C names a General Knowledge section after a department (Philosophy, Archaeology,
+    International Relations, Journalism and Media Studies in two spellings, Drama, Fine Arts, Media, History,
+    Bangabandhu Institute …): all map to `gk`; "General Knowledge - Bangladesh Affairs" / "- International Affairs" to
+    `gk_bangladesh` / `gk_international`; "ইংরেজি (English)" (DU_A_2016-17) to `english`; "Economics" (JU B) is a new
+    subject `economics` (অর্থনীতি). "General Knowledge - Science" (JU_C_2016-17_S1, three everyday-science
+    questions) maps to `general_science`: the human's answer. Every name comes from a page recorded as a fixture.
+  - F101's wording in `feature_list.json` was changed by the agent while it was active (state untouched): the original
+    named `mfenced`/`mmultiscripts`, which the converter already handled; the real causes (NBSP layout, line breaks)
+    and the full list of subject names replace it. The new subject labels reach the app's copy of subjects.json; they
+    are checked on the phone in F108.
+  - The features were added to `feature_list.json` by hand as `not_started` with the human's approval (no add command).
+  - Phases 2-4 of the resources plan (PDF buttons, checking info, textbook library, brand kit, admin "coming next") are
+    not started: the human asked for Phase 1 only.
