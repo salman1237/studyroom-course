@@ -1,1 +1,32 @@
-{}
+{
+  "DU_A_2015-16_BN": {
+    "dua201516_2_29": {
+      "file": "DU_A_2015-16_BN/dua201516_2_29.svg",
+      "source": "https://publications.campus365.pro/files/publications/University_of_Dhaka/Unit_A/2015-16/Campus365_DU_Unit-A_Admission-2015-16_English-Version_Offline-Interactive-Exam.html",
+      "from": "DU_A_2015-16 Q50 (the question bank's own figure, in the other-language version of this paper)",
+      "checked": "agent, 2026-12-28, rendered and read by eye against the stem, every option and the key: the twin page's structure for its Q50 (same options and key D): benzene with CH3 at 1 and 2 and butyl at 4 is 1-butyl-3,4-dimethyl benzene, option D"
+    }
+  },
+  "DU_A_2016-17_BN": {
+    "dua201617_1_25": {
+      "file": "DU_A_2016-17_BN/dua201617_1_25.svg",
+      "source": "https://publications.campus365.pro/files/publications/University_of_Dhaka/Unit_A/2016-17/Campus365_DU_Unit-A_Admission-2016-17_English-Version_Offline-Interactive-Exam.html",
+      "from": "DU_A_2016-17 Q18 (the question bank's own figure, in the other-language version of this paper)",
+      "checked": "agent, 2026-12-28, rendered and read by eye against the stem, every option and the key: the twin page's circuit for its Q18 (same options and key A): 0.6 A through 5 Ω drops 3 V; 6 V across R ∥ 30 Ω; 0.2 A in 30 Ω, so R carries 0.4 A and R = 15 Ω, option A"
+    }
+  },
+  "DU_A_2018-19_BN": {
+    "dua201819_1_13": {
+      "file": "DU_A_2018-19_BN/dua201819_1_13.svg",
+      "source": "https://publications.campus365.pro/files/publications/University_of_Dhaka/Unit_A/2018-19/Campus365_DU_Unit-A_Admission-2018-19_English-Version_Offline-Interactive-Exam.html",
+      "from": "DU_A_2018-19 Q2 (the question bank's own figure, in the other-language version of this paper)",
+      "checked": "agent, 2026-12-28, rendered and read by eye against the stem, every option and the key: the twin page's circuit for its Q2 (same options and key C): 2 Ω ∥ 2 Ω = 1 Ω in series with 4 Ω across 5 V, so 1 A through 4 Ω, option C"
+    },
+    "dua201819_1_17": {
+      "file": "DU_A_2018-19_BN/dua201819_1_17.svg",
+      "source": "https://publications.campus365.pro/files/publications/University_of_Dhaka/Unit_A/2018-19/Campus365_DU_Unit-A_Admission-2018-19_English-Version_Offline-Interactive-Exam.html",
+      "from": "DU_A_2018-19 Q21 (the question bank's own figure, in the other-language version of this paper)",
+      "checked": "agent, 2026-12-28, rendered and read by eye against the stem, every option and the key: the twin page's figure for its Q21 (same options and key A): the ray bends toward the normal into medium 2 and sharply away into medium 3, so v3 > v1 > v2, option A"
+    }
+  }
+}

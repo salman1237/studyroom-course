@@ -36,7 +36,10 @@ RELEASE = r"^v[0-9]+(-[0-9]{4}-[0-9]{2}-[0-9]{2})?(-f[0-9a-f]{8})?$"  # -f…: o
 # F106 (D-083): shown, never scored. The note the bank puts in a stem whose figure is only in the original paper is in
 # content/catalog/not_scored.json (`figure_note`; no Bangla in code, Rule C1).
 NotScored = Literal["figure_missing", "display_broken", "blank_option"]
-_FIGURE_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp"}
+_FIGURE_TYPES = {
+    ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp",
+    ".svg": "image/svg+xml",  # F107: inlined after the cleaner (a figure the bank draws in a twin paper)
+}  # fmt: skip
 _FIGURE_MAX_BYTES = 400_000
 _FIGURE_MAGIC = {"image/png": b"\x89PNG\r\n\x1a\n", "image/jpeg": b"\xff\xd8\xff", "image/webp": b"RIFF"}
 _MONTHS = {"Jan": 1, "Feb": 2, "Mar": 3, "Apr": 4, "May": 5, "Jun": 6,
@@ -395,18 +398,38 @@ def _load_figures(code: str) -> dict[str, tuple[str, bytes]]:
             raise ValueError(f"manifest.json: {code} {qid} needs `checked`: how it was matched to the question")
         path = (root / file).resolve() if isinstance(file, str) else None
         if path is None or root.resolve() not in path.parents or path.suffix.lower() not in _FIGURE_TYPES:
-            raise ValueError(f"manifest.json: {code} {qid} needs a png/jpg/webp file inside content/figures")
+            raise ValueError(f"manifest.json: {code} {qid} needs a png/jpg/webp/svg file inside content/figures")
         if not isinstance(source, str) or not source.startswith("https://"):
             raise ValueError(f"manifest.json: {code} {qid} needs its https source")
         data_bytes = Path(path).read_bytes()
         if not 0 < len(data_bytes) <= _FIGURE_MAX_BYTES:
             raise ValueError(f"manifest.json: {code} {qid} figure must be 1 B to {_FIGURE_MAX_BYTES // 1000} KB")
         mime = _FIGURE_TYPES[path.suffix.lower()]
+        if mime == "image/svg+xml":
+            out[str(qid)] = (_svg_figure(code, str(qid), data_bytes), data_bytes)
+            continue
         if not data_bytes.startswith(_FIGURE_MAGIC[mime]) or (mime == "image/webp" and data_bytes[8:12] != b"WEBP"):
             raise ValueError(f"manifest.json: {code} {qid} is not a {mime} file (its content, not its name)")
         uri = f"data:{mime};base64,{base64.b64encode(data_bytes).decode('ascii')}"
         out[str(qid)] = (f'<img src="{uri}">', data_bytes)
     return out
+
+
+def _svg_figure(code: str, qid: str, data: bytes) -> str:
+    """An SVG figure as inline markup, checked by the same allow-list as the bank's own diagrams. The file must come
+    out of the cleaner unchanged: a script, a link, an unknown element or any other removal refuses it."""
+    try:
+        text = data.decode("utf-8").strip()
+    except UnicodeDecodeError:
+        raise ValueError(f"manifest.json: {code} {qid} svg is not UTF-8 text") from None
+    if not (text.startswith("<svg") and text.endswith("</svg>")) or text.count("<svg") != 1:
+        raise ValueError(f"manifest.json: {code} {qid} svg must be one <svg>…</svg> element")
+    cleaned = clean_html(text)
+    changes = cleaned.lossy + cleaned.removed  # our own files are stored already clean: any change refuses them
+    if changes or cleaned.html != text:
+        detail = "; ".join(changes) or "the markup would be rewritten"
+        raise ValueError(f"manifest.json: {code} {qid} svg would change when cleaned: {detail}")
+    return cleaned.html
 
 
 def build_bundle(

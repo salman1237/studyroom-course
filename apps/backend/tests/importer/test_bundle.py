@@ -693,7 +693,10 @@ def _figures(tmp_path: Path, entries: dict[str, dict[str, str]], code: str = "DU
     return tmp_path
 
 
-def test_a_figure_only_in_the_original_paper_is_not_scored() -> None:
+def test_a_figure_only_in_the_original_paper_is_not_scored(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    from app.importer import bundle as bundle_module
+
+    monkeypatch.setattr(bundle_module, "figures_dir", lambda: tmp_path)  # none of ours: the bank's page as it is
     built = _build_fixture("DU_A_2015-16_BN", FIGURE_PAPER)
     data = written(built.bundle)
     marked = {q["num"]: q.get("not_scored") for q in data["questions"] if "not_scored" in q}
@@ -832,7 +835,10 @@ def test_a_checked_figure_is_attached_and_the_question_is_scored(
 ) -> None:
     from app.importer import bundle as bundle_module
 
-    plain = written(_build_fixture("DU_A_2015-16_BN", FIGURE_PAPER).bundle)  # content/figures/ holds none for it
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    monkeypatch.setattr(bundle_module, "figures_dir", lambda: empty)
+    plain = written(_build_fixture("DU_A_2015-16_BN", FIGURE_PAPER).bundle)  # no figure of ours
     monkeypatch.setattr(bundle_module, "figures_dir", lambda: _figures(tmp_path, {"dua201516_1_07": {}}))
     built = _build_fixture("DU_A_2015-16_BN", FIGURE_PAPER)
     data = written(built.bundle)
@@ -842,3 +848,71 @@ def test_a_checked_figure_is_attached_and_the_question_is_scored(
     assert [q.get("not_scored") for q in data["questions"]].count("figure_missing") == 2
     assert re.fullmatch(re.escape(plain["release"]) + r"-f[0-9a-f]{8}", data["release"])  # a release of their own
     assert any("figure(s) attached from content/figures" in n for n in built.report.notes)
+
+
+# --- F107: an SVG figure from the bank's twin paper, cleaned like the bank's own --------------------------------------
+
+SVG_FIGURE = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 10"><line x1="0" y1="5" x2="20" y2="5"/></svg>'
+
+
+def test_an_svg_figure_is_inlined_after_cleaning(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    from app.importer import bundle as bundle_module
+
+    root = _figures(tmp_path, {"dua201516_1_07": {}})
+    (root / "DU_A_2015-16_BN" / "dua201516_1_07.png").unlink()
+    (root / "DU_A_2015-16_BN" / "dua201516_1_07.svg").write_text(SVG_FIGURE, encoding="utf-8")
+    manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
+    manifest["DU_A_2015-16_BN"]["dua201516_1_07"]["file"] = "DU_A_2015-16_BN/dua201516_1_07.svg"
+    (root / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    monkeypatch.setattr(bundle_module, "figures_dir", lambda: root)
+    data = written(_build_fixture("DU_A_2015-16_BN", FIGURE_PAPER).bundle)
+    q7 = next(q for q in data["questions"] if q["num"] == 7)
+    assert re.fullmatch(r"v[0-9]+-[0-9]{4}-[0-9]{2}-[0-9]{2}-f[0-9a-f]{8}", data["release"])
+    assert "not_scored" not in q7
+    assert q7["stem"]["html"].endswith(f"<p>{SVG_FIGURE}</p>")  # exactly the file, after the bank's own note
+
+
+@pytest.mark.parametrize(
+    ("svg", "problem"),
+    [
+        ('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>', "would change when cleaned"),
+        ('<svg xmlns="http://www.w3.org/2000/svg"><a href="https://x.example"><line/></a></svg>', "would change"),
+        ('<svg xmlns="http://www.w3.org/2000/svg"><line onclick="x()" x1="0"/></svg>', "would change when cleaned"),
+        ('<svg xmlns="http://www.w3.org/2000/svg" style="fill:url(https://x.example)"><line/></svg>', "would change"),
+        ('<svg xmlns="http://www.w3.org/2000/svg"><linearGradient/></svg>', "would change when cleaned"),
+        ('<svg xmlns="http://www.w3.org/2000/svg"><!-- c --><line/></svg>', "would change when cleaned"),
+        ('<svg xmlns="http://www.w3.org/2000/svg"><text>&#937;</text></svg>', "would change when cleaned"),
+        ('<svg xmlns="http://www.w3.org/2000/svg"></svg><p>Answer is C</p><svg></svg>', "must be one <svg>"),
+        ("<p>not an svg</p>", "must be one <svg>"),
+    ],
+)
+def test_an_svg_figure_the_cleaner_would_change_is_refused(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, svg: str, problem: str
+) -> None:
+    from app.importer import bundle as bundle_module
+
+    root = _figures(tmp_path, {"dua201516_1_07": {}})
+    (root / "DU_A_2015-16_BN" / "dua201516_1_07.svg").write_text(svg, encoding="utf-8")
+    manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
+    manifest["DU_A_2015-16_BN"]["dua201516_1_07"]["file"] = "DU_A_2015-16_BN/dua201516_1_07.svg"
+    (root / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    monkeypatch.setattr(bundle_module, "figures_dir", lambda: root)
+    with pytest.raises(BundleError, match=re.escape(problem)):
+        _build_fixture("DU_A_2015-16_BN", FIGURE_PAPER)
+
+
+def test_the_repository_figures_attach_to_their_questions() -> None:
+    # F107: content/figures/ as committed (the bank's own twin figures) scores DU_A_2015-16_BN Q59
+    data = written(_build_fixture("DU_A_2015-16_BN", FIGURE_PAPER).bundle)
+    q59 = next(q for q in data["questions"] if q["num"] == 59)
+    assert "not_scored" not in q59 and "<svg" in q59["stem"]["html"]
+    assert re.fullmatch(r"v[0-9]+-[0-9]{4}-[0-9]{2}-[0-9]{2}-f[0-9a-f]{8}", data["release"])
+
+
+def test_every_committed_figure_passes_the_importers_checks() -> None:
+    # check_figures.py checks the manifest's shape; this proves the importer would attach every committed figure
+    from app.importer.bundle import _load_figures
+
+    manifest = json.loads((content_dir() / "figures" / "manifest.json").read_text(encoding="utf-8"))
+    for code, entries in manifest.items():
+        assert set(_load_figures(code)) == set(entries), code

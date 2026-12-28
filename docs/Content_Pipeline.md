@@ -204,8 +204,10 @@ Steps per set:
    figure in the original paper]</small>` (that `<small>` is unwrapped, its text kept; any other `<small>` is still
    refused), a lone "Blank" option E, or a question on `content/catalog/not_scored.json` (reviewed; `display_broken`:
    its fields are kept as they come, lossy steps included) gets `not_scored` in the bundle and the report says so. A
-   checked figure in `content/figures/` (README there) is attached below the note and scores the question again; the
-   release then carries a `-f<8 hex>` suffix so a stored release never changes.
+   checked figure in `content/figures/` (README there; png, jpg, webp, or an .svg stored already clean, which the
+   importer inlines only if its cleaner would leave it unchanged, F107) is attached below the note and scores the
+   question again; the release then carries a `-f<8 hex>` suffix so a stored release never changes. The bank's own
+   figure (a question `svg` or an image in the stem) always wins. `scripts/check_figures.py` checks the folder.
 4. Convert MathML → LaTeX (§5) and clean the HTML (§3).
 5. Map subjects (§6).
 6. Build the bundle, compute `source_hash`, validate it against the schema.

@@ -6,13 +6,31 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 ## Status
 - Phase: **P1 full app** (P0 and D complete; P1 gate opened by the human on 2026-12-24).
 - Features (2026-12-28): F101-F108 "All papers in" added (D-083, Phase 1 of the publication resources plan; the human
-  asked for Phase 1 only). F101-F106 passing; F107 next. Dry run 2026-12-28 after F104: 85 of 126 sets pass. Earlier (2026-12-27): F090-F100 passing: Redesign 2.0 done. Earlier (2026-12-26): P0 7/7, D 37/37, P1 31/46 passing (with F090-F092 of Redesign 2.0); F090-F100 (Redesign 2.0, D-073) added 2026-12-26. Before: P1 28/35 passing (F050-F054, F059-F063, F065, F073-F089); F081-F087 (admin console) added 2026-12-25, F088-F089 (Import now, import log) 2026-12-26. The human answered the open questions (D-058);
+  asked for Phase 1 only). F101-F107 passing; F108 next. Dry run 2026-12-28 after F104: 85 of 126 sets pass. Earlier (2026-12-27): F090-F100 passing: Redesign 2.0 done. Earlier (2026-12-26): P0 7/7, D 37/37, P1 31/46 passing (with F090-F092 of Redesign 2.0); F090-F100 (Redesign 2.0, D-073) added 2026-12-26. Before: P1 28/35 passing (F050-F054, F059-F063, F065, F073-F089); F081-F087 (admin console) added 2026-12-25, F088-F089 (Import now, import log) 2026-12-26. The human answered the open questions (D-058);
   F078-F080 added; F055, F056, F057, F058, F064 deferred (blocked as "deferred", not built).
 - Release APK: GitHub "latest" is rebuilt on every push to main (Admission Aid with the Campus365 icon since 92f3802).
 - Known gaps: `verify.sh e2e` can't run here (the emulator crashes; the phone's tunnel can't carry `adb forward`);
   the phone doesn't reach course-service (port 8100 not in the tunnel). See "Known issues".
 
 ## Doing
+- **F107 figures: passing 2026-12-28.** The importer takes .svg figures too (stored already clean: the cleaner must leave
+  them unchanged), `scripts/check_figures.py` (+ tests, in verify.sh) checks every manifest entry and file. Four
+  figures from the bank's own English twins, each rendered and read by eye against the stem, options and key:
+  DU_A_2015-16_BN Q59 (structure → D), DU_A_2016-17_BN Q25 (circuit → R 15 Ω, A), DU_A_2018-19_BN Q13 (circuit → 1 A,
+  C), Q17 (refraction → v3 > v1 > v2, A). Those sets build with `-f…` releases and the four are scored. The human chose
+  "search the web anyway" for the other 16 scored figure questions: searches (Bangla and English, exact wording)
+  found no matching source; only sattacademy.com question-bank pages are a possible lead (third-party, would mean
+  downloading their images: asked the human, who chose "try sattacademy"). Browsed (Chrome, no download): its JU C
+  2023-24 Set O page has no such question (its transcription differs) and no question images at all, only site
+  graphics; nothing found to download, nothing downloaded. DU_A_2015-16_BN Q7's twin has the graphs as options, not
+  a figure. Reviews: content reviewer FAIL (two F106 tests read the real content/figures: now isolated with an empty
+  folder, plus a test of the committed figures); reviewer FAIL (same, a long line; should-fix: exactly one <svg>,
+  byte-for-byte unchanged, stricter refusal tests, every committed figure through the importer, check_figures
+  docstring and tests, Content_Pipeline line): all done. Remaining scored figure questions for the question bank team
+  (they hold the original scans): DU_A_2015-16_BN Q7 (graphs), Q13 (circuit); DU_A_2017-18_BN Q16 (circuit), Q28 (logic
+  circuit); JU_B_2017-18_S1 Q30 (angle), Q67 (triangles); JU_B_2017-18_S2 Q40 (angle), Q80 (triangles); JU_B_2017-18_S3
+  Q40, Q80; JU_B_2019-20_S1 Q62 (parallelograms); JU_C_2023-24_S1 Q27 (triangles); JU_D_2017-18_S1 Q78 (structure);
+  JU_D_2021-22_S3 Q77 and S4 Q77 (number figure); JU_H_2020-21_S1 Q52 (quadrilateral).
 - **F106 shown but never scored: passing 2026-12-28.** `not_scored` on a bundle question: `figure_missing` (the bank's
   "figure in the original paper" note; only that `<small>` is unwrapped), `blank_option` (a lone "Blank" option E;
   replaces F105's temporary refusal and its tests), `display_broken` (content/catalog/not_scored.json, the reviewed

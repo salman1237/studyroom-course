@@ -2009,7 +2009,15 @@
       "depends_on": [
         "F106"
       ],
-      "state": "not_started"
+      "state": "passing",
+      "started_at": "2026-12-28T17:53:47",
+      "evidence": {
+        "verified_at": "2026-12-28T22:39:53",
+        "command": "python scripts/check_figures.py",
+        "commit": "2f2edd8",
+        "dirty": true,
+        "full_check": true
+      }
     },
     {
       "id": "F108",
