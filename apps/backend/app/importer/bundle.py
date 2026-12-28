@@ -21,7 +21,7 @@ from typing import Any, Literal, Self
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, model_validator
 
 from app.importer.catalog import CatalogNote
-from app.importer.exam_html import CHOICES, Choice, ExamQuestion, ExamSet
+from app.importer.exam_html import CHOICES, Choice, ExamQuestion, ExamSet, with_old_format_defaults
 from app.importer.html_clean import clean_html, visible_text
 from app.importer.mathml import convert_math_in_html
 from app.importer.subjects import SubjectMap, UnknownSubjectError
@@ -162,6 +162,7 @@ class _Problems:
     """Found while building; any one refuses the set."""
 
     items: list[str] = field(default_factory=list)  # a lossy cleaning step
+    maths_closed: list[str] = field(default_factory=list)  # fields whose maths was closed like a browser (F103)
     forged: list[str] = field(default_factory=list)  # <tex>/<mathml> already in the source
 
 
@@ -223,6 +224,7 @@ def _cleaned(source: str, markup: str, question_id: str, where: str, report: Bun
 
 def _rich(html_text: str, question_id: str, where: str, report: BundleReport, problems: _Problems) -> Rich:
     maths = convert_math_in_html(html_text)
+    problems.maths_closed += [f"{question_id} {where}"] * maths.repaired
     for failure in maths.failures:
         report.latex_fallbacks.append(FieldIssue(question_id, where, failure))
     return Rich(html=_cleaned(html_text, maths.html, question_id, where, report, problems), latex_ok=maths.latex_ok)
@@ -259,8 +261,9 @@ def build_bundle(
     if note.note_code != code or raw_exam.get("note_code") != code:
         why = f"the page, its EXAM JSON and the catalogue name different sets ({note.note_code})"
         raise _error(code, why, "Check that the page was fetched for this catalogue note; report it upstream.")
+    checked_raw, old_format_notes = with_old_format_defaults(raw_exam, note)  # as parse_exam_html read it (F103)
     try:
-        same_source = ExamSet.model_validate(raw_exam) == exam
+        same_source = ExamSet.model_validate(checked_raw) == exam
     except ValueError:
         same_source = False
     if not same_source:  # source_hash must describe exactly the content that is built (F015 skips equal hashes)
@@ -278,6 +281,7 @@ def build_bundle(
     page_order = [q.get("num") for q in raw_exam.get("questions", []) if isinstance(q, dict)]
     if page_order != [q.num for q in exam.questions]:
         report.notes.append("questions sorted by number: the page lists them out of order")
+    report.notes += old_format_notes
     problems = _Problems()
     questions: list[BundleQuestion] = []
     subject_ids: list[str] = []
@@ -312,6 +316,15 @@ def build_bundle(
     except ValueError as exc:  # pydantic.ValidationError is a ValueError
         fix = "Fix the importer (never the bundle); see content/catalog/bundle.schema.json."
         raise _error(code, f"the built bundle breaks the bundle schema: {exc}", fix) from None
+    if problems.maths_closed:
+        closed_fields = sorted(set(problems.maths_closed))
+        listed = ", ".join(closed_fields[:10]) + (
+            f", … {len(closed_fields) - 10} more" if len(closed_fields) > 10 else ""
+        )
+        report.notes.append(
+            f"{len(problems.maths_closed)} formula(s) had elements left open before </math>, closed there as browsers "
+            f"do: {listed}"
+        )
     if problems.forged:
         fields = ", ".join(problems.forged)
         why = f"the source already contains <tex> or <mathml>, which only our maths converter may write ({fields})"

@@ -1,0 +1,4 @@
+{
+  "$note": "Older question-bank pages have no `held` flags and no `release_version` (F103, D-083). The importer reads them with these defaults: every question not held, a question with no answer as bonus with this reason (the page itself scores a question without an answer as +1 for everyone), and the release named from the catalogue's update date. The reason is shown to students after \"Why:\" / \"কারণ:\" in review, so it is in both languages and names the question bank, not the university (the real papers had answers; the bank's copy of these questions is incomplete). It is not part of the release's source_hash: a change here reaches a set only with its next release.",
+  "bonus_reason": "প্রশ্নব্যাংকে এই প্রশ্নের কোনো উত্তর দেওয়া নেই, তাই সবাই নম্বর পায় / the question bank gives no answer for this question, so everyone gets the mark"
+}

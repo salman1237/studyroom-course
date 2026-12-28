@@ -374,3 +374,76 @@ def test_a_formula_that_is_only_a_line_break_is_empty() -> None:
 
 def test_nbsp_layout_between_elements_is_ignored() -> None:
     assert mathml_to_latex(m("\u00a0<mi>x</mi> \u00a0<mo>+</mo>\u00a0 <mn>1</mn>\u00a0")) == "x+1"
+
+
+# --- F103: an element left open right before </math> is closed there, as browsers do (D-083) ----------------------
+
+
+def test_the_recorded_unclosed_formula_is_closed_like_a_browser() -> None:
+    mathml = (GOLDEN / "22_unclosed_number.xml").read_text(encoding="utf-8").strip()
+    result = convert_math_in_html(mathml)
+    assert result.latex_ok
+    assert result.repaired == 1
+    assert result.html.endswith(r"=15\times16=240</tex>")
+
+
+@pytest.mark.parametrize(
+    ("body", "latex"),
+    [
+        ("<mi>x</mi><mo>=</mo><mn>141", "x=141"),
+        ("<mrow><mi>a</mi><mo>+</mo><mi>b", "a+b"),  # two left open: closed innermost first
+        ("<msub><mi>O</mi><mn>2", "O_{2}"),
+    ],
+)
+def test_elements_left_open_at_the_end_are_closed(body: str, latex: str) -> None:
+    result = convert_math_in_html(f"<math {NS}>{body}</math>")
+    assert (result.html, result.latex_ok, result.repaired) == (f"<tex>{latex}</tex>", True, 1)
+
+
+@pytest.mark.parametrize(
+    "mathml",
+    [
+        f"<math {NS}><mi>x</mn><mo>=</mo><mn>1</mn></math>",  # a wrong closing tag inside: not just left open
+        f"<math {NS}><mrow><mi>x</mi></msub><mn>1</math>",
+        f"<math {NS}><mn>1</mn></mrow></math>",  # a stray closing tag
+        f"<math {NS}><mn>1&</mn></math>",  # broken for another reason
+    ],
+)
+def test_other_broken_maths_is_still_refused(mathml: str) -> None:
+    result = convert_math_in_html(mathml)
+    assert not result.latex_ok
+    assert result.repaired == 0
+    assert result.html == f"<mathml>{mathml}</mathml>"
+
+
+def test_well_formed_maths_is_never_counted_as_repaired() -> None:
+    assert convert_math_in_html(m("<mi>x</mi>")).repaired == 0
+
+
+@pytest.mark.parametrize(
+    ("body", "html"),
+    [
+        ("<mspace width='1em'/><mn>1", "<tex>1</tex>"),  # a self-closing element before the open one
+        ("<mo><</mo><mn>1", "<tex>&lt;1</tex>"),  # the source's bare < operator, then an open number
+    ],
+)
+def test_closing_left_open_elements_edge_cases_that_convert(body: str, html: str) -> None:
+    result = convert_math_in_html(f"<math {NS}>{body}</math>")
+    assert (result.html, result.repaired) == (html, 1)
+
+
+@pytest.mark.parametrize(
+    "mathml",
+    [
+        f"<math {NS}><!-- c --><mn>1</math>",  # comments are never accepted
+        f"<math {NS}><math><mn>1</math>",  # nested math
+        f"<math {NS}><mi title='a>b'>x</math>",  # an attribute value holding >
+        f"<math {NS}><mi title='</math>'>x</math>",  # </math> inside an attribute value
+        f"<math {NS}><mn>1<mi>x</mi></math>",  # the open token holds an element
+        f"<math {NS}><mtext><b>x</math>",  # HTML inside a token (a browser would not close at </math> here)
+    ],
+)
+def test_closing_left_open_elements_refuses_what_a_browser_reads_differently(mathml: str) -> None:
+    result = convert_math_in_html(mathml)
+    assert (result.latex_ok, result.repaired) == (False, 0)
+    assert "<tex" not in result.html  # nothing converted: the source MathML is kept as it is

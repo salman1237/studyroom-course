@@ -1919,13 +1919,21 @@
       "phase": "P1",
       "module": "importer",
       "app": "backend",
-      "behavior": "All papers in (3/8): an older-format page with no `held` flags and no `release_version` is imported with safe defaults (held absent reads as not held, a null answer as bonus, the release named from the catalogue's update date), reported as old-format; a page with only one of the two missing is still refused",
+      "behavior": "All papers in (3/8): an older-format page with no `held` flags and no `release_version` is imported with safe defaults (held absent reads as not held, a null answer as bonus, the release named from the catalogue's update date), reported as old-format; a page with only one of the two missing is still refused. Also (the human's answer, D-083): a formula whose only fault is elements left open before </math> is closed there as browsers do, counted in the report",
       "fr": "Human request 2026-12-28 (publication resources plan, Phase 1)",
-      "verification": "cd apps/backend && uv run pytest tests/importer/test_exam_html.py tests/importer/test_bundle.py -q",
+      "verification": "cd apps/backend && uv run pytest tests/importer/test_exam_html.py tests/importer/test_bundle.py tests/importer/test_mathml.py -q",
       "depends_on": [
         "F051"
       ],
-      "state": "not_started"
+      "state": "passing",
+      "started_at": "2026-12-28T09:15:44",
+      "evidence": {
+        "verified_at": "2026-12-28T09:48:43",
+        "command": "cd apps/backend && uv run pytest tests/importer/test_exam_html.py tests/importer/test_bundle.py tests/importer/test_mathml.py -q",
+        "commit": "d1891dc",
+        "dirty": true,
+        "full_check": true
+      }
     },
     {
       "id": "F104",

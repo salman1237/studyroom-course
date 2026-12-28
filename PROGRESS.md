@@ -6,13 +6,23 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 ## Status
 - Phase: **P1 full app** (P0 and D complete; P1 gate opened by the human on 2026-12-24).
 - Features (2026-12-28): F101-F108 "All papers in" added (D-083, Phase 1 of the publication resources plan; the human
-  asked for Phase 1 only). F101, F102 passing; F103 next. Dry run 2026-12-28 after F102: 78 of 126 sets pass. Earlier (2026-12-27): F090-F100 passing: Redesign 2.0 done. Earlier (2026-12-26): P0 7/7, D 37/37, P1 31/46 passing (with F090-F092 of Redesign 2.0); F090-F100 (Redesign 2.0, D-073) added 2026-12-26. Before: P1 28/35 passing (F050-F054, F059-F063, F065, F073-F089); F081-F087 (admin console) added 2026-12-25, F088-F089 (Import now, import log) 2026-12-26. The human answered the open questions (D-058);
+  asked for Phase 1 only). F101-F103 passing; F104 next. Dry run 2026-12-28 after F103: 83 of 126 sets pass. Earlier (2026-12-27): F090-F100 passing: Redesign 2.0 done. Earlier (2026-12-26): P0 7/7, D 37/37, P1 31/46 passing (with F090-F092 of Redesign 2.0); F090-F100 (Redesign 2.0, D-073) added 2026-12-26. Before: P1 28/35 passing (F050-F054, F059-F063, F065, F073-F089); F081-F087 (admin console) added 2026-12-25, F088-F089 (Import now, import log) 2026-12-26. The human answered the open questions (D-058);
   F078-F080 added; F055, F056, F057, F058, F064 deferred (blocked as "deferred", not built).
 - Release APK: GitHub "latest" is rebuilt on every push to main (Admission Aid with the Campus365 icon since 92f3802).
 - Known gaps: `verify.sh e2e` can't run here (the emulator crashes; the phone's tunnel can't carry `adb forward`);
   the phone doesn't reach course-service (port 8100 not in the tunnel). See "Known issues".
 
 ## Doing
+- **F103 older-format pages: passing 2026-12-28.** A page with no `held` flags and no `release_version` is read with the
+  human's defaults (not held; no answer → bonus with the bilingual reason in content/catalog/old_format.json; release
+  "v1 (<catalogue update date>)"), noted in the report; a page missing only one of them is still refused. Added on the
+  human's answer: a field's formula whose only fault is elements left open before `</math>` is closed as browsers do
+  (213 formulas in 4 sets; none of the 56 imported sets changes). Dry run of the 70 refused sets: 27 pass (83 of 126
+  in all). Old-format sets now passing: DU_A_2023-24_EN, DU_A_2021-22, DU_A_2020-21_EN, DU_A_2018-19, DU_A_2015-16;
+  still refused for source markup: DU_A_2016-17, DU_A_2017-18, JU_A_2024-25_S2 (D-083). New fixtures DU_A_2015-16,
+  DU_A_2018-19. Reviews: reviewer FAIL (a mypy error from a reused name; tests for the deep copy, the bonus count,
+  maths edge cases), content reviewer FAIL (the same mypy error; the bonus reason "no answer was published" was untrue:
+  those 7 questions are incomplete in the bank's copy, so it now names the question bank). All fixed.
 - **F102 questions in number order: passing 2026-12-28.** A page whose numbers are exactly 1..n but listed out of order is
   read in number order (`ExamSet` sorts; each question unchanged, id with its own num); a gap or repeat still refuses
   it (the "nums-out-of-order must fail" test case became "num-gap"/"num-zero", per the human's answer in D-083). The
@@ -36,9 +46,10 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   subjects from the new subjects.json in EN and BN, no crash, no Flutter error; check copy removed. The new subject
   labels (Economics, the JU C topics) appear only once those papers are imported (F108's phone check).
 - **For the question bank team (2026-12-28, D-083):** JU_H_2018-19_S1 has no question 44 (79 questions);
-  DU_A_2018-19 Q81 explanation has an unclosed `<mn>` (`<mn>240</math>`); DU_A_2019-20_EN Q29 explanation shows raw
+  DU_A_2016-17 Q68 explanation writes `<frac>` for `<mfrac>`; DU_A_2017-18 Q58 stem closes a `<mn>` by `</mrow>` and Q76
+  has a styled `<div>`; JU_A_2024-25_S2 has `<code>` in an explanation; DU_A_2019-20_EN Q29 explanation shows raw
   template code `{m('<mmultiscripts>…')}`; JU_A_2017-18_S1 Q15 is broken LaTeX ("inverse of matrix M", the stem
-  shows `bmatrix4 & 2\\ -1 &`; it will come in unscored with F106). The first three stay refused until fixed.
+  shows `bmatrix4 & 2\\ -1 &`; it will come in unscored with F106). The others stay refused until fixed.
 - **F100 Redesign 2.0 done: passing 2026-12-27.** Every screen on the phone (check copy
   `app.campus365.admissionaid.check`, demo, then removed), the demo walk-through in order: onboarding (3 steps), sign
   in, target (DU → Unit A → Bangla version), Course home, Past papers, paper details, the rules sheet, the exam (maths
@@ -839,6 +850,10 @@ Earlier (phase D, done):
 - Q-04 (study-room leaderboard timeframes and shape) before F043.
 
 ## Noticed (out of scope for the active feature)
+- 2026-12-28 (F103 review): an older-format set's release is named from the catalogue's `updated_at`, so if the bank
+  bumps that date on an unchanged page, the next sync makes a second release with the same `source_hash` and makes it
+  current (safe: the old one stays for its attempts; only noise). If bulk date bumps turn out to be common, skip a new
+  release whose `source_hash` equals the current one.
 - 2026-12-26 (F096 content review): while a timed mock is running, the student can leave it and open Practice; the
   subject drill, flash cards, the quick quiz and the recommended drills draw from every downloaded paper, the running
   one included, so its answers and explanations can be seen before it is handed in (spec §7 guards this only for one
@@ -1046,6 +1061,7 @@ Earlier (phase D, done):
 
 ## BN to review (Bangla drafted by an agent)
 - Subjects (F101): "অর্থনীতি" (Economics).
+- Older-format bonus reason (F103, content/catalog/old_format.json): "প্রশ্নব্যাংকে এই প্রশ্নের কোনো উত্তর দেওয়া নেই, তাই সবাই নম্বর পায়".
 - Profile, Settings, Downloads, About (F099): "প্রোফাইল", "ডেমো চলছে, সাইন ইন করা নেই", "এই সপ্তাহে স্টাডি রুম র‍্যাঙ্ক", "সিঙ্ক ও
   ব্যাকআপ", "সব মক আপনার অ্যাকাউন্টে জমা আছে", "…টি মক পাঠানোর অপেক্ষায়। ইন্টারনেট পেলে চলে যাবে।", "পছন্দ" (Preferences),
   "অফলাইনের জন্য রাখা", "আপনার লক্ষ্য …" / "অন্য কোর্স …", "অফলাইনে চলবে", "এখনো ডাউনলোড হয়নি", "Campus365-এর তৈরি", the

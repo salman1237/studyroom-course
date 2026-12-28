@@ -1716,6 +1716,21 @@ it stays refused and goes to the question bank team. The human decided, one ques
     question bank team: DU_A_2018-19 Q81 explanation (`<mn>240</math>`, an unclosed `<mn>`) and DU_A_2019-20_EN Q29
     explanation (raw template code `{m('<mmultiscripts>…')}` in the text). JU_H_2018-19_S1 (no Q44) and
     JU_A_2017-18_S1 Q15 go to them too.
+  - Unclosed maths (F103, the human's answer, asked 2026-12-28): 213 formulas in DU_A_2016-17, DU_A_2017-18,
+    DU_A_2018-19 and JU_A_2022-23_S2 leave their last elements open before `</math>` (`…<mn>141</math>`); browsers
+    close them, so the site shows them right. The importer now does the same, only for that exact fault (every other
+    tag must pair up), at field level (`mathml_to_latex` stays strict), and the report counts them. DU_A_2018-19 Q81
+    is therefore no longer a problem. No already-imported set changes (checked on all 56). Still for the team:
+    DU_A_2016-17 Q68 explanation (`<frac>` for `<mfrac>`), DU_A_2017-18 (a `<mn>` closed by `</mrow>` in Q58's stem,
+    a styled `<div>` in Q76's), JU_A_2024-25_S2 (`<code>` in an explanation), plus the `<small>` figure notes (F106).
+  - The older-format bonus reason (content/catalog/old_format.json, after "Why:" in review) names the question bank,
+    not the university: "প্রশ্নব্যাংকে এই প্রশ্নের কোনো উত্তর দেওয়া নেই, তাই সবাই নম্বর পায় / the question bank gives no
+    answer for this question, so everyone gets the mark". The content reviewer found the first wording ("no answer
+    was published") untrue: the 7 such questions are incomplete in the bank's copy (options or a figure missing, per
+    their own explanations). The page's own script scores a null answer +1 for everyone, as bonus-only does. The
+    reason is not in `source_hash`: a later change reaches a set only with its next release.
+  - F103's wording and verification command in `feature_list.json` were widened by the agent (the unclosed-maths
+    answer, and test_mathml.py added to the command); state untouched.
   - Subjects (F101): JU C names a General Knowledge section after a department (Philosophy, Archaeology,
     International Relations, Journalism and Media Studies in two spellings, Drama, Fine Arts, Media, History,
     Bangabandhu Institute …): all map to `gk`; "General Knowledge - Bangladesh Affairs" / "- International Affairs" to

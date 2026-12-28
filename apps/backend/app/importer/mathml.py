@@ -138,6 +138,7 @@ class MathResult:
     html: str
     converted: int = 0
     failures: list[str] = field(default_factory=list)
+    repaired: int = 0  # formulas converted after closing elements left open before </math> (F103, _close_left_open)
 
     @property
     def latex_ok(self) -> bool:
@@ -693,6 +694,34 @@ def _trim(latex: str) -> str:
     return "".join(tokens)
 
 
+_TAG = re.compile(r"<(/?)([A-Za-z][\w:.-]*)\b[^<>]*?(/?)>")
+
+
+def _close_left_open(mathml: str) -> str | None:
+    """`mathml` with elements left open right before its final `</math>` closed there, as a browser's HTML parser
+    closes them (F103, D-083: the human's answer; `…<mo>=</mo><mn>141</math>` in older pages). Every other tag must
+    pair up exactly: a wrong or stray closing tag anywhere, or anything after `</math>`, returns None (not repaired).
+    None too when nothing was left open."""
+    tags = list(_TAG.finditer(mathml))
+    if not tags or tags[-1].group(2).lower() != "math" or tags[-1].group(1) != "/" or mathml[tags[-1].end() :].strip():
+        return None
+    stack: list[str] = []
+    for tag in tags[:-1]:
+        closing, name, self_closing = tag.group(1) == "/", tag.group(2), tag.group(3) == "/"
+        if self_closing:
+            continue
+        if not closing:
+            stack.append(name)
+        elif stack and stack[-1] == name:
+            stack.pop()
+        else:
+            return None
+    if not stack or stack[0].lower() != "math" or len(stack) == 1:
+        return None
+    end = tags[-1].start()
+    return mathml[:end] + "".join(f"</{name}>" for name in reversed(stack[1:])) + mathml[end:]
+
+
 def convert_math_in_html(field_html: str) -> MathResult:
     """Replace every `<math>` in a field's HTML by `<tex>` (or keep it as `<mathml>` on failure)."""
     result = MathResult(html=field_html)
@@ -702,8 +731,15 @@ def convert_math_in_html(field_html: str) -> MathResult:
         try:
             latex, display = _to_latex(mathml)
         except MathConversionError as exc:
-            result.failures.append(str(exc))
-            return f"<mathml>{mathml}</mathml>"
+            closed = _close_left_open(mathml) if "not well-formed" in str(exc) else None
+            try:
+                if closed is None:
+                    raise exc
+                latex, display = _to_latex(closed)
+            except MathConversionError:
+                result.failures.append(str(exc))
+                return f"<mathml>{mathml}</mathml>"  # the source as it was, never the repaired copy
+            result.repaired += 1
         result.converted += 1
         opening = "<tex display>" if display else "<tex>"
         return f"{opening}{html.escape(latex, quote=False)}</tex>"

@@ -491,3 +491,79 @@ def test_out_of_order_page_builds_the_same_bundle_and_notes_the_sort() -> None:
     expected = written(in_order.bundle)
     assert same.pop("source_hash") != expected.pop("source_hash")  # the page differs, so does its hash
     assert same == expected  # every question, answer and option exactly as in the ordered page
+
+
+# --- F103: an older-format page is built with the defaults and the report says so ----------------------------------
+
+OLD_BUILDS = CatalogNote.model_validate(
+    {  # DU_A_2015-16 as the live catalogue listed it on 2026-12-28
+        "note_code": "DU_A_2015-16",
+        "university_code": "DU",
+        "unit_code": "Unit_A",
+        "unit_label": "Unit-A",
+        "academic_year": "2015-16",
+        "edition_version": "English-Version",
+        "total_questions": 169,
+        "bonus_questions": 2,
+        "status": "PUBLISHED",
+        "offline_html_url": "files/publications/University_of_Dhaka/Unit_A/2015-16/"
+        "Campus365_DU_Unit-A_Admission-2015-16_English-Version_Offline-Interactive-Exam.html",
+        "updated_at": "2026-12-12 07:54:34",
+    }
+)
+
+
+def test_the_recorded_old_format_page_builds_with_its_defaults_noted() -> None:
+    from tests.importer.test_exam_html import OLD_BONUS
+
+    html = page("DU_A_2015-16.offline.html")
+    raw = extract_exam_json(html)
+    built = build_bundle(parse_exam_html(html, OLD_BUILDS), raw, OLD_BUILDS, SUBJECTS, twin_note_code=None)
+    data = written(built.bundle)
+    assert data["release"] == "v1-2026-12-12"
+    assert built.report.held == 0 and built.report.bonus == 2
+    assert (
+        "older page format (no held flags, no release_version): read as not held, 2 unanswered question(s) as bonus, "
+        "release v1 (12 Dec 2026) from the catalogue's update date"
+    ) in built.report.notes
+    bonus = [q for q in data["questions"] if q["bonus_reason"] is not None]
+    assert len(bonus) == 2 and all(q["answer"] is None and q["bonus_reason"] == OLD_BONUS for q in bonus)
+    by_id = {q["id"]: q for q in raw["questions"]}
+    assert all(q["answer"] == by_id[q["id"]]["answer"] for q in data["questions"])  # every key as on the page
+    published = extract_exam_json(html)
+    assert raw == published  # the defaults are applied to a copy: the caller's page is untouched
+    assert built.bundle.source_hash == source_hash(published)  # the hash is of the page as published
+
+
+CLOSED_MATHS = OLD_BUILDS.model_copy(
+    update={  # DU_A_2018-19 as the live catalogue listed it on 2026-12-28 (its formulas leave elements open)
+        "note_code": "DU_A_2018-19",
+        "academic_year": "2018-19",
+        "total_questions": 165,
+        "bonus_questions": 4,
+        "offline_html_url": "files/publications/University_of_Dhaka/Unit_A/2018-19/"
+        "Campus365_DU_Unit-A_Admission-2018-19_English-Version_Offline-Interactive-Exam.html",
+        "updated_at": "2026-12-12 07:31:12",
+    }
+)
+
+
+def test_formulas_closed_like_a_browser_are_listed_in_one_note() -> None:
+    html = page("DU_A_2018-19.offline.html")
+    raw = extract_exam_json(html)
+    built = build_bundle(parse_exam_html(html, CLOSED_MATHS), raw, CLOSED_MATHS, SUBJECTS, twin_note_code=None)
+    (note,) = [n for n in built.report.notes if "left open before </math>" in n]
+    assert note.startswith("95 formula(s) had elements left open before </math>, closed there as browsers do: ")
+    assert note.endswith(" more")  # the first 10 fields are named, the rest counted
+    q81 = next(q for q in written(built.bundle)["questions"] if q["num"] == 81)
+    assert q81["explanation"]["latex_ok"] and q81["explanation"]["html"].count("<tex>") >= 1
+    assert r"=15\times16=240</tex>" in q81["explanation"]["html"]  # the recorded golden 22 formula, closed
+
+
+def test_an_old_format_page_with_other_broken_markup_is_still_refused() -> None:
+    from tests.importer.test_exam_html import OLD_HTML, OLD_NOTE
+
+    with pytest.raises(BundleError, match="unknown element <frac>"):  # DU_A_2016-17 Q68: a typo the source must fix
+        build_bundle(
+            parse_exam_html(OLD_HTML, OLD_NOTE), extract_exam_json(OLD_HTML), OLD_NOTE, SUBJECTS, twin_note_code=None
+        )

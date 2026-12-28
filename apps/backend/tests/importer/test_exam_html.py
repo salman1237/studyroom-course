@@ -377,3 +377,110 @@ def test_duplicate_numbers_are_still_refused_even_when_a_sort_would_hide_them() 
     with pytest.raises(ExamParseError) as caught:
         parse_exam_html(with_exam(dup), DU_B)
     assert_error_why_fix(caught.value, "num")
+
+
+# --- F103: an older-format page (no held flags, no release_version) is read with safe defaults (D-083) -------------
+
+OLD_HTML = html_of("DU_A_2016-17.offline.html")
+OLD_NOTE = CatalogNote.model_validate(
+    {  # DU_A_2016-17 as the live catalogue listed it on 2026-12-28
+        "note_code": "DU_A_2016-17",
+        "university_code": "DU",
+        "unit_code": "Unit_A",
+        "unit_label": "Unit-A",
+        "academic_year": "2016-17",
+        "edition_version": "English-Version",
+        "total_questions": 172,
+        "bonus_questions": 4,
+        "status": "PUBLISHED",
+        "offline_html_url": "files/publications/University_of_Dhaka/Unit_A/2016-17/"
+        "Campus365_DU_Unit-A_Admission-2016-17_English-Version_Offline-Interactive-Exam.html",
+        "updated_at": "2026-12-12 07:49:15",
+    }
+)
+OLD_BONUS = json.loads((content_dir() / "catalog" / "old_format.json").read_text(encoding="utf-8"))["bonus_reason"]
+
+
+def test_the_recorded_old_page_really_has_neither_field() -> None:
+    raw = extract_exam_json(OLD_HTML)
+    assert "release_version" not in raw
+    assert all("held" not in q for q in raw["questions"])
+
+
+def test_an_old_page_is_read_as_not_held_with_its_unanswered_questions_as_bonus() -> None:
+    raw = extract_exam_json(OLD_HTML)
+    exam = parse_exam_html(OLD_HTML, OLD_NOTE)
+    assert len(exam.questions) == 172
+    assert not any(q.held for q in exam.questions)
+    unanswered = {q["num"] for q in raw["questions"] if q["answer"] is None}
+    assert len(unanswered) == 4  # the catalogue's bonus_questions
+    assert {q.num for q in exam.questions if q.bonus_reason is not None} == unanswered
+    assert all(q.bonus_reason == OLD_BONUS for q in exam.questions if q.num in unanswered)
+    by_num = {q["num"]: q for q in raw["questions"]}
+    for q in exam.questions:  # nothing else is touched: answers, text and options as on the page
+        assert (q.answer, q.q_html, q.options) == (
+            by_num[q.num]["answer"],
+            by_num[q.num]["q_html"],
+            by_num[q.num]["options"],
+        )
+
+
+def test_an_old_page_gets_its_release_from_the_catalogues_update_date() -> None:
+    assert parse_exam_html(OLD_HTML, OLD_NOTE).release_version == "v1 (12 Dec 2026)"
+
+
+def test_an_old_page_without_an_update_date_in_the_catalogue_is_refused() -> None:
+    with pytest.raises(ExamParseError) as caught:
+        parse_exam_html(OLD_HTML, OLD_NOTE.model_copy(update={"updated_at": None}))
+    assert_error_why_fix(caught.value, "release_version")
+
+
+def test_a_bonus_reason_on_an_old_page_is_kept() -> None:
+    def own_reason(e: dict[str, Any]) -> None:
+        next(q for q in e["questions"] if q["answer"] is None)["bonus_reason"] = "misprint in the source"
+
+    exam = parse_exam_html(with_exam(own_reason, OLD_HTML), OLD_NOTE)
+    assert "misprint in the source" in {q.bonus_reason for q in exam.questions}
+
+
+@pytest.mark.parametrize(
+    ("mutate", "needle"),
+    [
+        (lambda e: e.update(release_version="v1 (12 Dec 2026)"), "held"),  # a release but no held flags: refused
+        (lambda e: e["questions"][0].update(held=False), "release_version"),  # one held flag: not the old format
+    ],
+    ids=["release-without-held", "a-held-flag-without-release"],
+)
+def test_a_page_missing_only_one_of_the_two_is_still_refused(
+    mutate: Callable[[dict[str, Any]], object], needle: str
+) -> None:
+    with pytest.raises(ExamParseError) as caught:
+        parse_exam_html(with_exam(mutate, OLD_HTML), OLD_NOTE)
+    assert_error_why_fix(caught.value, needle)
+
+
+def test_a_new_format_page_is_never_given_defaults() -> None:
+    with pytest.raises(ExamParseError) as caught:
+        parse_exam_html(with_exam(lambda e: question(e, 7).pop("held")), DU_B)
+    assert_error_why_fix(caught.value, "Q7 held")
+
+
+def test_the_catalogues_bonus_count_still_guards_an_old_page() -> None:
+    def one_more_unanswered(e: dict[str, Any]) -> None:
+        next(q for q in e["questions"] if q["answer"] is not None)["answer"] = None
+
+    with pytest.raises(ExamParseError) as caught:
+        parse_exam_html(with_exam(one_more_unanswered, OLD_HTML), OLD_NOTE)
+    assert_error_why_fix(caught.value, "5 bonus question(s) on the page, catalogue bonus_questions is 4")
+
+
+def test_an_unreadable_defaults_file_refuses_that_set_only(monkeypatch: pytest.MonkeyPatch, tmp_path: Any) -> None:
+    from app.importer import exam_html
+
+    broken = tmp_path / "old_format.json"
+    broken.write_text("{}", encoding="utf-8")
+    monkeypatch.setattr(exam_html, "old_format_file", lambda: broken)
+    with pytest.raises(ExamParseError) as caught:
+        parse_exam_html(OLD_HTML, OLD_NOTE)
+    assert_error_why_fix(caught.value, "older-format defaults could not be read")
+    assert parse_exam_html(DU_B_HTML, DU_B).note_code == "DU_B_2025-26"  # a current page never reads the file

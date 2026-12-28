@@ -15,6 +15,8 @@ Unknown keys: ignored at the top level, rejected on a question (a new question f
 change marking and must never be dropped silently).
 """
 
+import copy
+import datetime
 import json
 import re
 from decimal import Decimal
@@ -34,6 +36,7 @@ from pydantic import (
 
 from app.importer.catalog import CatalogNote
 from app.importer.fetch import Fetcher
+from app.importer.paths import old_format_file
 
 EXAM_MARKER = "const EXAM = "
 _MARKER = re.compile(r"\bconst\s+EXAM\s*=\s*")
@@ -200,12 +203,65 @@ def _consistency_problems(exam: ExamSet, note: CatalogNote) -> list[str]:
     return problems
 
 
+_MONTH_NAMES = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+
+
+def _old_format_bonus_reason() -> str:
+    data = json.loads(old_format_file().read_text(encoding="utf-8"))
+    reason = data.get("bonus_reason") if isinstance(data, dict) else None
+    if not isinstance(reason, str) or not reason.strip():
+        raise ValueError(f"{old_format_file()}: bonus_reason must be a non-empty string")
+    return reason
+
+
+def with_old_format_defaults(raw: dict[str, Any], note: CatalogNote) -> tuple[dict[str, Any], list[str]]:
+    """An older-format page with the defaults the human chose (F103, D-083), and a note saying so; else `raw` as is.
+
+    Older pages have neither `release_version` nor any question's `held` flag. Only when *both* are missing (and the
+    catalogue gives an update date to name the release) is the page read with: every question not held, a question
+    with no answer and no `bonus_reason` as bonus (the page itself treats such a question as bonus; the catalogue's
+    `bonus_questions` counts them), and release "v1 (<update date>)". A page missing only one of them is left as it
+    is, so the checks refuse it. Text, options and answers are never touched.
+    """
+    questions = raw.get("questions")
+    if (
+        "release_version" in raw
+        or not isinstance(questions, list)
+        or not questions
+        or not all(isinstance(q, dict) and "held" not in q for q in questions)
+    ):
+        return raw, []
+    try:
+        updated = datetime.datetime.strptime((note.updated_at or "").strip(), "%Y-%m-%d %H:%M:%S").date()
+    except ValueError:
+        return raw, []  # no date to name the release: the missing fields are refused as usual
+    release = f"v1 ({updated.day} {_MONTH_NAMES[updated.month - 1]} {updated.year})"
+    reason = _old_format_bonus_reason()
+    upgraded = copy.deepcopy(raw)
+    upgraded["release_version"] = release
+    bonus = 0
+    for q in upgraded["questions"]:
+        q["held"] = False
+        if q.get("answer") is None and not (isinstance(q.get("bonus_reason"), str) and q["bonus_reason"].strip()):
+            q["bonus_reason"] = reason
+            bonus += 1
+    note_text = (
+        f"older page format (no held flags, no release_version): read as not held, {bonus} unanswered question(s) "
+        f"as bonus, release {release} from the catalogue's update date"
+    )
+    return upgraded, [note_text]
+
+
 def parse_exam_html(html: str, note: CatalogNote) -> ExamSet:
     """Parse and check the offline exam page of `note`. Raises ExamParseError listing every problem."""
     try:
         raw = extract_exam_json(html)
     except ValueError as exc:
         raise _exam_error(note.note_code, [str(exc)]) from None
+    try:
+        raw, _ = with_old_format_defaults(raw, note)
+    except (OSError, ValueError) as exc:  # content/catalog/old_format.json missing or invalid: refuse this set only
+        raise _exam_error(note.note_code, [f"older-format defaults could not be read: {exc}"]) from None
     try:
         exam = ExamSet.model_validate(raw)
     except ValidationError as exc:

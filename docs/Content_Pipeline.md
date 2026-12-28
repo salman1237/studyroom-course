@@ -191,7 +191,10 @@ Steps per set:
    the site itself lists such a page grouped by subject tag, so the app's order differs from the site's, not the
    paper's. `source_hash` is of the page as listed: if the bank later only re-orders a page under the same
    `release_version`, the store refuses it as "different content", although the bundle would be the same);
-   unique ids; option keys exactly A, B, C, D in order; every `answer` in
+   unique ids; an older-format page with neither `release_version` nor any `held` flag is read with the human's
+   defaults (F103, D-083, `content/catalog/old_format.json`): not held, a question with no answer as bonus with that
+   file's reason, release "v1 (<the catalogue's update date>)", noted in the report (a page missing only one of the
+   two is refused; a new update date with the same page makes a second, identical release); option keys exactly A, B, C, D in order; every `answer` in
    A–D, or `null` on a held/bonus question only (D-018). Any mismatch aborts that set with `ERROR / WHY / FIX` listing
    every problem.
 4. Convert MathML → LaTeX (§5) and clean the HTML (§3).
@@ -225,7 +228,9 @@ and retries with backoff on 5xx only. Tests never hit the network: they use `con
 - Converter: `app/importer/mathml.py` (D-019). It emits only `ALLOWED_COMMANDS` (all render in `flutter_math_fork`);
   anything outside its element, attribute and symbol tables fails safe (`latex_ok: false`). A Bangla *word* inside a
   formula fails too (the renderer can't shape it); a single Bangla letter becomes `\text{…}`. A bare `<` in `<mo>`
-  (invalid XML in the source) is escaped before parsing; nothing else is repaired (an unclosed `<mn>` fails, F101).
+  (invalid XML in the source) is escaped before parsing. A field's formula whose only fault is elements left open
+  right before `</math>` (`…<mn>141</math>`, older pages) is closed there as browsers do and counted in the report
+  (F103, D-083, the human's answer; `mathml_to_latex` itself stays strict, golden case 22); nothing else is repaired.
 - Layout and line breaks (F101, D-083): text *between* elements, NBSP indentation included, is ignored (MathML Core,
   as Chromium renders it, draws no text outside token elements; this can only remove spacing, never a glyph); other
   stray text fails. `<mspace linebreak="newline"/>` as the first or last child of `<math>` draws nothing (browsers
