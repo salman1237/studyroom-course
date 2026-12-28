@@ -25,7 +25,7 @@ from typing import Any
 class ReleaseQuestion:
     id: str
     stem: str
-    options: tuple[str, ...]  # A, B, C, D
+    options: tuple[str, ...]  # A, B, C, D (and E on a five-option question, F105)
     answer: str | None
     held: bool
     bonus: bool
@@ -56,7 +56,7 @@ def questions_from_bundle(bundle: Mapping[str, Any]) -> list[ReleaseQuestion]:
         ReleaseQuestion(
             id=q["id"],
             stem=q["stem"]["html"],
-            options=tuple(q["options"][k]["html"] for k in "ABCD"),
+            options=tuple(q["options"][k]["html"] for k in "ABCDE" if k in q["options"]),  # E: F105
             answer=q["answer"],
             held=bool(q["held"]),
             bonus=q.get("bonus_reason") is not None,

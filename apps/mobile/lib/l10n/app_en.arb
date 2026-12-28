@@ -734,13 +734,13 @@
   "@omrStateBlank": {
     "description": "OMR cell state."
   },
-  "examLettersBangla": "ক,খ,গ,ঘ",
+  "examLettersBangla": "ক,খ,গ,ঘ,ঙ",
   "@examLettersBangla": {
-    "description": "The option letters printed on a Bangla paper, exactly 4, comma-separated. Not a translation: the same in every language."
+    "description": "The option letters printed on a Bangla paper, exactly 5 (A-E; a four-option question uses the first 4, F105), comma-separated. Not a translation: the same in every language."
   },
-  "examLettersEnglish": "A,B,C,D",
+  "examLettersEnglish": "A,B,C,D,E",
   "@examLettersEnglish": {
-    "description": "The option letters printed on a English paper, exactly 4, comma-separated. Not a translation: the same in every language."
+    "description": "The option letters printed on a English paper, exactly 5 (A-E; a four-option question uses the first 4, F105), comma-separated. Not a translation: the same in every language."
   },
   "homeStartPaper": "Start this paper",
   "@homeStartPaper": {

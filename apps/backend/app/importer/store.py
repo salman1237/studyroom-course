@@ -108,6 +108,7 @@ def _questions(release_id: Any, bundle: Bundle) -> list[Question]:
             held=q.held,
             bonus=q.bonus_reason is not None,
             accepted=q.accepted,
+            option_count=5 if q.options.E is not None else 4,
         )
         for q in bundle.questions
     ]

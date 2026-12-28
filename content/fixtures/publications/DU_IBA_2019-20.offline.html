@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
+  <title>DU Unit-IBA 2019-20 (English-Version) — Campus365 Offline Interactive Exam</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --blue: #0066ff;
+      --cyan: #00d2ff;
+      --purple: #7c3aed;
+      --pink: #ec4899;
+      --emerald: #059669;
+      --emerald-bg: #ecfdf5;
+      --rose: #e11d48;
+      --rose-bg: #fff1f2;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --grad: linear-gradient(135deg, #00d2ff 0%, #0066ff 38%, #7c3aed 72%, #ec4899 100%);
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #263248;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --emerald-bg: rgba(5, 150, 105, 0.16);
+      --rose-bg: rgba(225, 29, 72, 0.16);
+      --amber-bg: rgba(217, 119, 6, 0.16);
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: "Noto Sans Bengali", "Hind Siliguri", "SolaimanLipi", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.55;
+      -webkit-tap-highlight-color: transparent;
+    }
+    math { font-size: 1.05em; }
+
+    /* Sticky Exam Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(15, 23, 42, 0.96); color: #fff;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 10px 14px;
+    }
+    .topbar-inner {
+      max-width: 980px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .badge-365 {
+      width: 34px; height: 34px; border-radius: 9px; background: var(--grad);
+      display: grid; place-items: center; font-weight: 800; font-size: 14px; flex-shrink: 0;
+    }
+    .brand-t { font-weight: 700; font-size: 14.5px; line-height: 1.25; }
+    .brand-s { font-size: 11.5px; color: #94a3b8; }
+
+    .controls { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .timer-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2);
+      padding: 6px 11px; border-radius: 9px; font-weight: 700; font-size: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+    .timer-pill.warn { background: #b45309; border-color: #f59e0b; }
+    .timer-pill.danger { background: #be123c; border-color: #fb7185; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 7px 12px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text);
+      font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .btn-dark { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.18); color: #fff; }
+    .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn-success { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+    .btn-danger { background: var(--rose); border-color: var(--rose); color: #fff; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    /* Progress Strip */
+    .prog-strip { height: 4px; background: rgba(255,255,255,0.12); width: 100%; }
+    .prog-fill { height: 100%; width: 0%; background: var(--grad); transition: width 0.25s ease; }
+
+    .wrap { max-width: 980px; margin: 0 auto; padding: 14px 12px 96px; }
+
+    /* Exam Info Banner */
+    .banner {
+      background: var(--grad); color: #fff; border-radius: 16px;
+      padding: 16px 18px; margin-bottom: 14px;
+    }
+    .banner h1 { margin: 0 0 4px; font-size: 19px; line-height: 1.3; }
+    .banner p { margin: 0; font-size: 12.5px; opacity: 0.94; }
+    .mode-bar {
+      margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+    }
+    .pill-tag {
+      background: rgba(15,23,42,0.32); border: 1px solid rgba(255,255,255,0.22);
+      padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 600;
+    }
+
+    /* Subject Filter Pills */
+    .subj-bar {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .subj-bar::-webkit-scrollbar { display: none; }
+    .subj-pill {
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      padding: 6px 12px; border-radius: 99px; font-family: inherit; font-size: 12.5px;
+      font-weight: 600; white-space: nowrap; cursor: pointer;
+    }
+    .subj-pill.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+    /* Result Dashboard Card */
+    .result-card {
+      display: none; background: var(--surface); border: 2px solid var(--blue);
+      border-radius: 16px; padding: 18px; margin-bottom: 16px; box-shadow: var(--shadow);
+    }
+    .result-card.show { display: block; }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 10px; margin: 12px 0;
+    }
+    .kpi {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 11px; padding: 10px 12px; text-align: center;
+    }
+    .kpi-l { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .kpi-v { font-size: 22px; font-weight: 800; margin-top: 2px; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-2); color: var(--muted); font-weight: 700; }
+
+    /* Question Cards */
+    .q-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px 15px; margin-bottom: 12px; box-shadow: var(--shadow);
+    }
+    .q-card.st-correct { border-color: var(--emerald); }
+    .q-card.st-wrong { border-color: var(--rose); }
+    .q-card.st-skipped { border-color: var(--amber); }
+
+    .q-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 8px; font-size: 12px; color: var(--muted);
+    }
+    .q-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 28px; height: 24px; padding: 0 7px; border-radius: 7px;
+      background: var(--surface-2); color: var(--blue); font-weight: 800; font-size: 12.5px;
+    }
+    .q-text { font-size: 15px; font-weight: 600; margin-bottom: 10px; }
+    .q-svg { margin: 8px 0 10px; text-align: center; }
+    .q-svg svg { max-width: 100%; height: auto; }
+
+    .opts-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 8px;
+    }
+    .opt-btn {
+      display: flex; align-items: flex-start; gap: 9px; text-align: left;
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1.5px solid var(--border); background: var(--surface-2);
+      color: var(--text); font-family: inherit; font-size: 14px; cursor: pointer;
+      transition: border-color 0.12s, background 0.12s;
+    }
+    .opt-btn:hover { border-color: var(--blue); }
+    .opt-bubble {
+      width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+      border: 1.5px solid var(--muted); display: grid; place-items: center;
+      font-weight: 700; font-size: 12.5px; margin-top: 1px;
+    }
+    .opt-btn.selected {
+      border-color: var(--blue); background: rgba(0, 102, 255, 0.11);
+    }
+    .opt-btn.selected .opt-bubble {
+      background: var(--blue); border-color: var(--blue); color: #fff;
+    }
+    .opt-btn.is-correct {
+      border-color: var(--emerald); background: var(--emerald-bg);
+    }
+    .opt-btn.is-correct .opt-bubble {
+      background: var(--emerald); border-color: var(--emerald); color: #fff;
+    }
+    .opt-btn.is-wrong {
+      border-color: var(--rose); background: var(--rose-bg);
+    }
+    .opt-btn.is-wrong .opt-bubble {
+      background: var(--rose); border-color: var(--rose); color: #fff;
+    }
+
+    .exp-box {
+      display: none; margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+      background: var(--surface-2); border-left: 3.5px solid var(--blue); font-size: 13.5px;
+    }
+    .exp-box.show { display: block; }
+    .exp-tag { font-weight: 800; font-size: 12px; color: var(--blue); margin-bottom: 4px; }
+
+    /* Bottom Floating Action Bar */
+    .bottom-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
+      background: var(--surface); border-top: 1px solid var(--border);
+      padding: 10px 14px; box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+    }
+    .bottom-inner {
+      max-width: 980px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+
+    /* OMR Drawer Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.72); z-index: 90;
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal-bg.open { display: flex; }
+    .drawer {
+      background: var(--surface); color: var(--text); width: 100%; max-width: 780px;
+      max-height: 82vh; border-radius: 18px 18px 0 0; display: flex; flex-direction: column;
+      overflow: hidden;
+    }
+    .drawer-head {
+      padding: 13px 16px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .drawer-body {
+      padding: 14px 16px; overflow-y: auto;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px;
+    }
+    .omr-row {
+      display: flex; align-items: center; gap: 5px; padding: 5px 7px;
+      border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2);
+    }
+    .omr-q { font-weight: 800; font-size: 12px; width: 24px; cursor: pointer; color: var(--blue); }
+    .omr-b {
+      width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--muted);
+      background: var(--surface); color: var(--text); font-size: 11.5px; font-weight: 700;
+      cursor: pointer; padding: 0;
+    }
+    .omr-b.sel { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .omr-b.ok { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+    .omr-b.bad { background: var(--rose); border-color: var(--rose); color: #fff; }
+
+    .footer-note {
+      margin-top: 24px; padding: 14px; border-radius: 12px;
+      background: var(--surface); border: 1px solid var(--border);
+      font-size: 12px; color: var(--muted); text-align: justify;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="badge-365">365</div>
+        <div>
+          <div class="brand-t" id="hdr-title">Campus365 Offline Exam</div>
+          <div class="brand-s">100% Offline · Auto-Graded OMR · Verified Explanations</div>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="timer-pill" id="timer-box">⏱ <span id="timer-txt">45:00</span></div>
+        <button class="btn btn-dark btn-sm" id="btn-pause" type="button">Pause</button>
+        <button class="btn btn-dark btn-sm" id="btn-theme" type="button">Dark</button>
+      </div>
+    </div>
+    <div class="prog-strip"><div class="prog-fill" id="prog-fill"></div></div>
+  </header>
+
+  <main class="wrap">
+    <div class="banner">
+      <h1 id="exam-title"></h1>
+      <p id="exam-sub"></p>
+      <div class="mode-bar">
+        <span class="pill-tag" id="pill-meta"></span>
+        <label class="pill-tag" style="cursor:pointer;">
+          <input type="checkbox" id="chk-instant" style="vertical-align:middle;margin-right:4px;" />
+          Instant Explanation Mode
+        </label>
+        <span class="pill-tag">Tap selected option again to skip</span>
+      </div>
+    </div>
+
+    <!-- RESULT DASHBOARD (Shown after Submit) -->
+    <section id="result-card" class="result-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <h2 style="margin:0;font-size:18px;">📊 ফলাফল ও বিশ্লেষণ (Offline Exam Result)</h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-sm" type="button" onclick="setReviewFilter('ALL')">All</button>
+          <button class="btn btn-sm" type="button" onclick="setReviewFilter('WRONG')">Wrong Only</button>
+          <button class="btn btn-sm" type="button" onclick="setReviewFilter('SKIPPED')">Skipped</button>
+          <button class="btn btn-sm" type="button" onclick="setReviewFilter('CORRECT')">Correct</button>
+        </div>
+      </div>
+      <div class="kpi-grid" id="result-kpis"></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Subject</th><th>Total</th><th>Correct</th><th>Wrong</th><th>Skipped</th><th>Net Score</th></tr></thead>
+          <tbody id="result-subj-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="subj-bar" id="subj-bar"></div>
+    <div id="questions-root"></div>
+
+    <div class="footer-note" id="footer-note"></div>
+  </main>
+
+  <div class="bottom-bar">
+    <div class="bottom-inner">
+      <button class="btn btn-sm" id="btn-omr" type="button">🟣 OMR Sheet (<span id="ans-count">0</span>/<span id="tot-count">0</span>)</button>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-danger btn-sm" id="btn-reset" type="button">Reset</button>
+        <button class="btn btn-success" id="btn-submit" type="button">Submit &amp; Check Score ✓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OMR DRAWER -->
+  <div id="omr-modal" class="modal-bg">
+    <div class="drawer">
+      <div class="drawer-head">
+        <strong>Interactive OMR Bubble Sheet (Tap Q# to jump or tap bubble)</strong>
+        <button class="btn btn-primary btn-sm" type="button" onclick="toggleOmr(false)">Close</button>
+      </div>
+      <div class="drawer-body" id="omr-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    const EXAM = {"note_code": "DU_IBA_2019-20", "release_version": "v1 (14 Dec 2026)", "corrections_url": "https://publications.campus365.pro/corrections.html", "checked_basis": true, "university_en": "University of Dhaka", "university_bn": "ঢাকা বিশ্ববিদ্যালয়", "unit_display_en": "IBA BBA Admission Test (Institute of Business Administration) — MCQ part", "unit_display_bn": "আইবিএ বিবিএ ভর্তি পরীক্ষা (ইনস্টিটিউট অব বিজনেস অ্যাডমিনিস্ট্রেশন) — এমসিকিউ অংশ", "academic_year_en": "2019–20", "academic_year_bn": "২০১৯–২০", "duration_min": 90, "negative_marking": 0.25, "language_primary": "en", "source_en": "University of Dhaka (DU) Admission Examination 2019–20, IBA BBA Admission Test (Institute of Business Administration) — MCQ part; text from Nexus (NEXUS IBA (BBA) Admission Guide, in the Nexus question bank PDF shared by exambd.net) (coaching reprint)", "source_bn": "ঢাকা বিশ্ববিদ্যালয়ের ২০১৯–২০ শিক্ষাবর্ষের ভর্তি পরীক্ষা, আইবিএ বিবিএ ভর্তি পরীক্ষা (ইনস্টিটিউট অব বিজনেস অ্যাডমিনিস্ট্রেশন) — এমসিকিউ অংশ; উৎস: কোচিং প্রকাশনার পুনর্মুদ্রণ (Nexus)", "subjects": ["English", "Mathematics", "Analytical Ability"], "questions": [{"num": 1, "id": "duiba201920_1_01", "subject": "English", "q_html": "<div class=\"q-passage\"><em>Questions 1 to 5: In the passage that follows, certain segments are underlined and numbered. Each numbered question below relates to the corresponding underlined part. (For instance, Question 1 relates to the underlined segment that is numbered 1). Read the passage carefully and choose the most appropriate answer for each question.\nDo you want your kids to grow up to be successful? If yes, make them do chores. When they balk (and trust me, they probably will), you can tell them that scientific research supports you.\nIn a Harvard Grant Study, researchers identified two things that people need in order to be happy and successful. The first is love. The second is work ethic.\n(1) [Developing Work ethics in young people is not easy.] Based on the experience of 714 high achievers who were part of the study (including people like future President, Kennedy), there&#x27;s a consensus.\nThe study found that professional success in life (2) [comes from chores done as a kid.] &quot;The earlier you start, the better,&quot; according to Lythcott-Haims, editor of &#x27;How to Raise an Adult&#x27;. &quot;A roll-up-your-sleeves-and-pitch-in-mindset, a mindset that says, (3) [there&#x27;s some unpleasant work, someone&#x27;s got to do it, might as well be me-that&#x27;s] what gets you ahead in the workplace.&quot;\n(4) [Here&#x27;s the drawback,] It&#x27;s that having your kids do chores doesn&#x27;t necessarily wind up being less work for you as a parent. But sometimes, even if you could do a job perfectly, you have to let someone else do it, even if just passably, (5) [if you want, the other person to learn from experience.] It&#x27;s the same principle whether we&#x27;re talking about training soldiers for the army, or letting kids empty the dishwasher.<\/em><\/div>What would the passage lose if the underlined segment were omitted?", "svg": "", "options": {"A": "There would be no impact on the passage", "B": "It would lack realism, since it would imply that the authors are expecting children to do chores just as well as adults", "C": "It would fail to highlight that practice is sometimes more important than perfection", "D": "It would fail to highlight that the findings of the study are applicable to children as well as to professionals", "E": "It would make teaching children to do chores sound easier than it actually is"}, "answer": "E", "explanation": "Without it the passage makes chore-teaching sound easy; E fits", "held": false, "bonus_reason": ""}, {"num": 2, "id": "duiba201920_1_02", "subject": "English", "q_html": "What is the best way to introduce the third paragraph?", "svg": "", "options": {"A": "No change", "B": "The research shows that there are many different ways to create work ethics in your people", "C": "Now, what&#x27;s the best way to develop work ethics in young people?", "D": "There are differences between high-achievers and low-achievers.", "E": "Love is, of course, the most valuable gift we can give to our children"}, "answer": "C", "explanation": "Question-style opener C leads into how to build work ethic", "held": false, "bonus_reason": ""}, {"num": 3, "id": "duiba201920_1_03", "subject": "English", "q_html": "How would you replace the underlined segment to make it correct?", "svg": "", "options": {"A": "No change", "B": "came from doing chores as a Kid", "C": "will come from chores we did as a kid", "D": "comes from having done chores as a Kid", "E": "comes from chores we do as a kid"}, "answer": null, "explanation": "Printed C &#x27;will come from chores we did as a kid&#x27; mixes future tense and &#x27;we...a kid&#x27;; source article wording is &#x27;comes from having done chores as a kid&#x27; (D); A also grammatical, so not provable which IBA intended. Best guess D.", "held": true, "bonus_reason": ""}, {"num": 4, "id": "duiba201920_1_04", "subject": "English", "q_html": "What does this sentence highlight about good work ethic?", "svg": "", "options": {"A": "Good work ethic is about taking up more than your fair share of responsibility", "B": "Good work ethic involves taking up certain essential tasks even if those are not very likable", "C": "Good work ethic is about striving for success despite the odds", "D": "Good work ethic is about learning to like unpleasant tasks", "E": "None of the above"}, "answer": "B", "explanation": "Segment says someone must do unpleasant work: taking up essential unlikable tasks", "held": false, "bonus_reason": ""}, {"num": 5, "id": "duiba201920_1_05", "subject": "English", "q_html": "What would the passage lose if this sentence were omitted?", "svg": "", "options": {"A": "There would be no impact on the passage", "B": "It would lack balance, due to overemphasis on the positive aspects of teaching chores", "C": "It would lose a critical link to the final paragraph", "D": "It would make the entire passage less convincing", "E": "It would lose a major argument against teaching chores to kids"}, "answer": null, "explanation": "&#x27;Here&#x27;s the drawback&#x27; introduces the only negative point; omitting it arguably loses balance (B) as much as a link (C, though the segment is itself in the final paragraph). Two options defensible; key C kept unproven.", "held": true, "bonus_reason": ""}, {"num": 6, "id": "duiba201920_1_06", "subject": "English", "q_html": "<div class=\"q-passage\"><em>Questions 6 to 9: Select the most appropriate word(s) to fill in the gap(s).<\/em><\/div>______ that the photographer is adept in seeking out and capturing, with humanity and grace, each little ______ of everyday life in the city.", "svg": "", "options": {"A": "It was said .... obscurity", "B": "Apparently ... nuance", "C": "It is evident... epiphany", "D": "It was proclaim ... aspect", "E": "As professed ... beauty"}, "answer": null, "explanation": "A &#x27;It was said...each little obscurity&#x27; and C &#x27;It is evident...each little epiphany&#x27; are both grammatical; &#x27;little epiphany of everyday life&#x27; reads as the natural phrase. B/D/E ungrammatical. Cannot prove A over C.", "held": true, "bonus_reason": ""}, {"num": 7, "id": "duiba201920_1_07", "subject": "English", "q_html": "It is our ______ that all individuals show self-control in the actual hour of ______.", "svg": "", "options": {"A": "elusive belief... crises", "B": "delusive belief... crisis", "C": "illusive thought... adversity", "D": "false believe ... crisis", "E": "illusion ... crises"}, "answer": "B", "explanation": "&#x27;delusive belief ... hour of crisis&#x27; singular, idiomatic", "held": false, "bonus_reason": ""}, {"num": 8, "id": "duiba201920_1_08", "subject": "English", "q_html": "The teacher was a man of liberal spirit, ______ to narrow views and ______ uniformity.", "svg": "", "options": {"A": "constitutionally diverse ... forcible", "B": "organically averted ... coerced", "C": "constitutionally averse ... enforced", "D": "opposed ... inscribed", "E": "inclined ... sundry"}, "answer": "C", "explanation": "averse to narrow views, enforced uniformity", "held": false, "bonus_reason": ""}, {"num": 9, "id": "duiba201920_1_09", "subject": "English", "q_html": "Competition often breeds ______ because copying what a competitor is doing and benefitting from doing so often reduces the ______ of adopting a particular strategy or technology.", "svg": "", "options": {"A": "initiation ... uncertainty", "B": "emulation ... certainty", "C": "formulation ... uncertainty", "D": "imitation ... uncertainty", "E": "invention ... certainty"}, "answer": "D", "explanation": "competition breeds imitation; copying reduces uncertainty", "held": false, "bonus_reason": ""}, {"num": 10, "id": "duiba201920_1_10", "subject": "English", "q_html": "<div class=\"q-passage\"><em>Questions 10 and 11: Identify the correct sequence of the group of sentences.<\/em><\/div>i) Before partnering with a marketing agency, make sure you do your due diligence.\nii) Unfortunately, it&#x27;s also made it easier for scammers to deflect detection and slip in under the radar.\niii) Digital transformation has changed our marketing capacity for the better.\niv) Begin by reviewing its website; if basic elements are not available or difficult to find, take that as a major red flag.", "svg": "", "options": {"A": "iv, ii, iii, i", "B": "iii, i, iv, ii", "C": "i, ii, iii, iv", "D": "iii, ii, i, iv", "E": "ii, iii, i, iv"}, "answer": "D", "explanation": "iii change, ii scammers, i due diligence, iv begin by website", "held": false, "bonus_reason": ""}, {"num": 11, "id": "duiba201920_1_11", "subject": "English", "q_html": "i) Melting glaciers have also added challenges for mountaineers.\nii) Their concerns were voiced at a meeting of the International Climbing and Mountaineering Federation this week.\niii) Mountaineering in some parts of the world is becoming riskier because of climate change, climbing experts and scientists warn.\niv) They say warming in the Alps has thinned ice and snow cover, resulting in frequent rock falls and landslides.", "svg": "", "options": {"A": "i, iii, iv, ii", "B": "iv, i, ii, iii", "C": "iii, iv, ii, i", "D": "iii, i, iv, ii", "E": "iv, ii, i, iii."}, "answer": "C", "explanation": "Only option opening iii then iv (They = experts)", "held": false, "bonus_reason": ""}, {"num": 12, "id": "duiba201920_1_12", "subject": "English", "q_html": "<div class=\"q-passage\"><em>Questions 12 to 15: Read the following paragraph and answer the questions.\nScholars once proclaimed that the agricultural revolution was a great leap forward for humanity. They told a tale of progress fueled by human brain power. Evolution gradually produced ever more intelligent people. Eventually, people were so smart that they were able to decipher nature&#x27;s secrets, enabling them to tame sheep and cultivate wheat. As soon as this happened, they cheerfully abandoned the grueling, dangerous, and often spartan life of hunter-gatherers, settling down to enjoy the pleasant, satiated life of farmers.\nThat tale is a fantasy. There is no evidence that people became more intelligent with time. Foragers knew the secrets of nature long before the Agricultural Revolution, since their survival depended on an intimate knowledge of the animals they hunted and the plants they gathered. Rather than heralding a new era of easy living, the Agricultural Revolution left farmers with lives generally more difficult and less satisfying than those of foragers. Hunter-gatherers spent their time in more stimulating and varied ways, and were less in danger of starvation and disease. The Agricultural Revolution certainly enlarged the sum total of food at the disposal of humankind, but the extra food did not translate into a better diet or more leisure. Rather, it translated into population explosions and pampered elites. The average former worked harder than the average forager, and got a worse diet in return. The Agricultural Revolution was history&#x27;s biggest fraud Who were responsible? Neither kings, nor priests, nor merchants. The culprits were a handful of plant species, including wheat, rice and potatoes. These plant domesticated Homo sapiens, rather than vice versa.<\/em><\/div>An underlying objective of this extract is to establish that -", "svg": "", "options": {"A": "Greater leisure time is not beneficial for Homo Sapiens.", "B": "Farmers had lower mortality rates.", "C": "Domestication of plants and animals was a monumental discovery.", "D": "The Agricultural Revolution has not been properly documented.", "E": "Domestication of plants and animals was not a groundbreaking phenomenon."}, "answer": "D", "explanation": "Extract shows the received account is a fantasy; A,B,C,E contradict passage", "held": false, "bonus_reason": ""}, {"num": 13, "id": "duiba201920_1_13", "subject": "English", "q_html": "According to extract, which one of the following is NOT an outcome of the Agricultural Revolution:", "svg": "", "options": {"A": "Greater population", "B": "Elite class of society", "C": "Greater protection from illness and malnutrition", "D": "Longer working hours", "E": "Less varied lifestyle"}, "answer": "C", "explanation": "Foragers were less in danger of starvation/disease, so C not an outcome", "held": false, "bonus_reason": ""}, {"num": 14, "id": "duiba201920_1_14", "subject": "English", "q_html": "The word &quot;spartan&quot; in line 4 can be best substituted with:", "svg": "", "options": {"A": "embellished", "B": "opulent", "C": "frugal", "D": "reticent", "E": "insipid"}, "answer": "C", "explanation": "spartan = austere, frugal", "held": false, "bonus_reason": ""}, {"num": 15, "id": "duiba201920_1_15", "subject": "English", "q_html": "Why can we conclude from the extract that foragers were not less intelligent than the farmers?", "svg": "", "options": {"A": "The foragers had more leisure time", "B": "The farmers had a more stimulating lifestyle", "C": "The foragers had a better diet", "D": "The foragers must have had knowledge regarding plants and animals for their survival", "E": "None of these"}, "answer": "D", "explanation": "Foragers&#x27; survival needed intimate knowledge of plants/animals", "held": false, "bonus_reason": ""}, {"num": 16, "id": "duiba201920_1_16", "subject": "English", "q_html": "<div class=\"q-passage\"><em>Questions 16 to 18: Choose from the options the pair that expresses a relationship similar to the original pair of words.<\/em><\/div>Refulgent: Ambience", "svg": "", "options": {"A": "Accolades : Success", "B": "Striking : Memories", "C": "Derelict: Shambles", "D": "Ominous : Atmosphere", "E": "Scanty : Reservoir"}, "answer": "D", "explanation": "adjective describing a setting: refulgent ambience, ominous atmosphere", "held": false, "bonus_reason": ""}, {"num": 17, "id": "duiba201920_1_17", "subject": "English", "q_html": "Poem : Connotation", "svg": "", "options": {"A": "Artist: Genre", "B": "Mystery : Evidence", "C": "Childhood : Petrichor", "D": "Sacrilege : Morality", "E": "Cuisine: Piquancy"}, "answer": "E", "explanation": "a poem carries connotation; cuisine carries piquancy", "held": false, "bonus_reason": ""}, {"num": 18, "id": "duiba201920_1_18", "subject": "English", "q_html": "Magician: Feint", "svg": "", "options": {"A": "Monk: Loneliness", "B": "Writer : Illusion", "C": "Athlete: Tactics", "D": "Artist: Accomplishment", "E": "Explorer: Discovery"}, "answer": "C", "explanation": "a magician uses feints; an athlete uses tactics", "held": false, "bonus_reason": ""}, {"num": 19, "id": "duiba201920_1_19", "subject": "English", "q_html": "<div class=\"q-passage\"><em>Questions 19 to 22: Each of the following consists of the same statement, constructed differently. Choose the sentence construction which is grammatically correct.<\/em><\/div>", "svg": "", "options": {"A": "In a rare instance of oversight, his application was rejected by the company.", "B": "In a rare instant of oversight, his application was rejected by the company.", "C": "In a rare instance of oversight, the company rejected his application.", "D": "In a rare instant of oversight, the company rejected his application.", "E": "In a rare instance of oversight, he found his application rejected by the company."}, "answer": "C", "explanation": "&#x27;instance&#x27; correct; active, concise C is best (A/E passive/wordy)", "held": false, "bonus_reason": ""}, {"num": 20, "id": "duiba201920_1_20", "subject": "English", "q_html": "", "svg": "", "options": {"A": "Despite the validity of some of the management&#x27;s claims, there was blatant hostility from the workers.", "B": "Despite their validity, some of the management&#x27;s claims faced blatant hostility from the workers.", "C": "Although some of the management&#x27;s claims had validity, the workers responded with blatant hostility.", "D": "Despite the validity of some of the claims made by management, there was blatant hostility from the workers.", "E": "Despite their validity, workers responded with blatant hostility to some of the claims made by management."}, "answer": "C", "explanation": "C clear subject, no dangling &#x27;their&#x27;; best construction", "held": false, "bonus_reason": ""}, {"num": 21, "id": "duiba201920_1_21", "subject": "English", "q_html": "", "svg": "", "options": {"A": "Baker saw the driver of the car that had hit him in the theatre.", "B": "Baker saw the driver of the car who had hit him in the theatre.", "C": "In the theatre, Baker saw the driver who has hit him with the car.", "D": "Baker saw, in the theatre, the driver of the car by whom he has been hit.", "E": "In the theatre, Baker saw the driver of the car by which he had been hit."}, "answer": "E", "explanation": "E: correct past perfect, &#x27;by which&#x27; refers to car, no ambiguity", "held": false, "bonus_reason": ""}, {"num": 22, "id": "duiba201920_1_22", "subject": "English", "q_html": "", "svg": "", "options": {"A": "Success often finds those who works hard.", "B": "Success often finds who works hard.", "C": "Success often finds those who work hard.", "D": "Success finds often those who work hard.", "E": "Success has often found those who have work hard."}, "answer": "C", "explanation": "those who work hard: plural verb, normal order", "held": false, "bonus_reason": ""}, {"num": 23, "id": "duiba201920_1_23", "subject": "English", "q_html": "<div class=\"q-passage\"><em>Questions 23 to 25: Choose the option where the underlined word(s) has been used correctly.<\/em><\/div>i. Bland, banal music tinkled [discreetly] from hidden loudspeakers.\nii. Social structures are not [discreet] objects: they overlap and interweave.\niii. The spy was [discreet] while sneaking into the locked building.", "svg": "", "options": {"A": "i only", "B": "ii only", "C": "i and iii", "D": "ii and iii", "E": "i, ii and iii"}, "answer": "C", "explanation": "i discreetly and iii discreet correct; ii needs &#x27;discrete&#x27;", "held": false, "bonus_reason": ""}, {"num": 24, "id": "duiba201920_1_24", "subject": "English", "q_html": "i. The arsonist presumably [harbours] a grudge against the company,\nii. These woodlands one [harboured] a colony of red deer,\niii. Rina is known to [harbour] old magazines, books and various collectibles.", "svg": "", "options": {"A": "i only", "B": "ii only", "C": "iii only", "D": "i and ii", "E": "i, ii and iii"}, "answer": "D", "explanation": "harbour a grudge, woodlands harboured deer; harbour magazines wrong", "held": false, "bonus_reason": ""}, {"num": 25, "id": "duiba201920_1_25", "subject": "English", "q_html": "i. The gallant soldiers lost their lives so that peace might [rein] again.\nii. The young film-makers were given free [rein] to experiment with new themes and techniques.\niii. We must [rein] our emotions and not be swayed by them.", "svg": "", "options": {"A": "iii only", "B": "ii only", "C": "i and iii", "D": "i and ii", "E": "ii and iii"}, "answer": "E", "explanation": "Printed key C; corrected to E. (i) needs &#x27;reign&#x27; (peace might reign), so any option with i is wrong; (ii) &#x27;free rein&#x27; is the idiom; (iii) rein as verb = control/check (dictionary sense). Correct set ii and iii = E. Printed C includes the misspelt (i).<div class=\"fix-note\">Printed key C -&gt; E: (i) needs &#x27;reign&#x27; (peace might reign), so any option with i is wrong; (ii) &#x27;free rein&#x27; is the idiom; (iii) rein as verb = control/check (dictionary sense). Corr<\/div>", "held": false, "bonus_reason": ""}, {"num": 26, "id": "duiba201920_2_26", "subject": "Mathematics", "q_html": "Karim takes 2 days longer than Rahim to produce x units of products. At these rates, Karim &amp; Rahim together take 2 days to produce 5/6th of x units. How many days would Karim take to produce 3x units of this product?", "svg": "", "options": {"A": "4 days", "B": "6 days", "C": "12 days", "D": "18 days", "E": "None of these"}, "answer": "D", "explanation": "2(1/y+1/(y+2))=5/6 gives y=4; Karim 6 days per x, 18 for 3x", "held": false, "bonus_reason": ""}, {"num": 27, "id": "duiba201920_2_27", "subject": "Mathematics", "q_html": "One City-bus charges BDT &#x27;p&#x27; for the first half-kilometer of a trip and BDT &#x27;p/8&#x27; for each additional half-kilometer. What is the charge for a trip whose distance in kilometers is the whole number &#x27;q&#x27;?", "svg": "", "options": {"A": "(7p + 2pq)/8", "B": "8/(7p + 2pq)", "C": "(8p + pq)/8", "D": "Cannot be determined", "E": "(4p + pq)/4"}, "answer": "A", "explanation": "p+(2q-1)p/8=(7p+2pq)/8", "held": false, "bonus_reason": ""}, {"num": 28, "id": "duiba201920_2_28", "subject": "Mathematics", "q_html": "S = {16, 9, 23, X, 13, 16} In list S, the mean, median and mode are all equal to one another. What is the value of X?", "svg": "", "options": {"A": "15", "B": "16", "C": "19", "D": "29", "E": "36"}, "answer": "C", "explanation": "mode 16, median 16, mean (77+X)/6=16 gives X=19", "held": false, "bonus_reason": ""}, {"num": 29, "id": "duiba201920_2_29", "subject": "Mathematics", "q_html": "What is the difference between the sum of the 5 largest and 5 smallest three digit numbers?", "svg": "", "options": {"A": "4475", "B": "4470", "C": "4485", "D": "4490", "E": "4495"}, "answer": "A", "explanation": "4985-510=4475", "held": false, "bonus_reason": ""}, {"num": 30, "id": "duiba201920_2_30", "subject": "Mathematics", "q_html": "If -1 &lt; x &lt; 0, which of the following expressions has the greatest value?", "svg": "", "options": {"A": "1 - x", "B": "1 + x", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mn>1<\/mn><mo>&#x0002B;<\/mo><msup><mi>x<\/mi><mn>2<\/mn><\/msup><\/mrow><\/math>", "D": "1 - 1/x", "E": "1 + 1/x"}, "answer": "D", "explanation": "x=-0.5: 1-1/x=3 is largest", "held": false, "bonus_reason": ""}, {"num": 31, "id": "duiba201920_2_31", "subject": "Mathematics", "q_html": "If |X + 3| &lt; 5, then which of the following cannot be true?", "svg": "", "options": {"A": "X &gt; 1", "B": "X = 0", "C": "X &lt; -6", "D": "X &lt; -9", "E": "None of these"}, "answer": "D", "explanation": "-8&lt;X&lt;2 so X&lt;-9 impossible", "held": false, "bonus_reason": ""}, {"num": 32, "id": "duiba201920_2_32", "subject": "Mathematics", "q_html": "If the average of five distinct positive integers is 10, what is the difference between the largest and the least possible values of the greatest of the five integers?", "svg": "", "options": {"A": "0", "B": "5", "C": "12", "D": "28", "E": "32"}, "answer": "D", "explanation": "max 40 (1,2,3,4,40), min 12 (8..12); 28", "held": false, "bonus_reason": ""}, {"num": 33, "id": "duiba201920_2_33", "subject": "Mathematics", "q_html": "If a/b &lt; c/d, and none of a,b,c and d is equal to 0, Which of the following must be true?", "svg": "", "options": {"A": "-a/c &gt; c/d", "B": "|a/b| &lt; |c/d|", "C": "b/a &lt; d/c", "D": "-a/b &gt; -c/d", "E": "None of these"}, "answer": "D", "explanation": "multiply by -1 flips: -a/b &gt; -c/d", "held": false, "bonus_reason": ""}, {"num": 34, "id": "duiba201920_2_34", "subject": "Mathematics", "q_html": "Fill in each of the empty spaces between the numbers in the following series with symbols +, -, / and x (use each symbol only once and no parenthesis). What is the least possible value of the result? 1__3__5__7__9=?", "svg": "", "options": {"A": "-5.29", "B": "-57.67", "C": "-61.4", "D": "-2.3", "E": "-3.29"}, "answer": "C", "explanation": "1+3/5-7x9=-61.4 is minimum", "held": false, "bonus_reason": ""}, {"num": 35, "id": "duiba201920_2_35", "subject": "Mathematics", "q_html": "In a flight of 600 km, an aircraft was slowed down due to bad weather, Its average speed for the trip was reduced by 200 km/hr and the time of flight consequently increased by 30 minutes. The duration of the flight was:", "svg": "", "options": {"A": "1 hour", "B": "1.5 hours", "C": "2 hours", "D": "2.5 hours", "E": "3 hours"}, "answer": "B", "explanation": "ST=600,(S-200)(T+0.5)=600 gives T=1; actual 1.5 h", "held": false, "bonus_reason": ""}, {"num": 36, "id": "duiba201920_2_36", "subject": "Mathematics", "q_html": "A long rope has to be cut to make 23 small pieces. If it is double folded to start with, how many times does it need to be cut?", "svg": "", "options": {"A": "9", "B": "11", "C": "12", "D": "23", "E": "None of these"}, "answer": "B", "explanation": "folded rope: n cuts give 2n+1 pieces, n=11", "held": false, "bonus_reason": ""}, {"num": 37, "id": "duiba201920_2_37", "subject": "Mathematics", "q_html": "The population of a country increased by an average of 1% per year from 2016 to 2019. If the population of this country was 21 million on December 31, 2019, then the population of this country on January 1, 2016, to the nearest thousand had been-", "svg": "", "options": {"A": "20400", "B": "20200", "C": "20000", "D": "18000", "E": "15000"}, "answer": "B", "explanation": "21/1.01^4=20.18 million, nearest option 20200 (thousand)", "held": false, "bonus_reason": ""}, {"num": 38, "id": "duiba201920_2_38", "subject": "Mathematics", "q_html": "The three solutions of the equation f(x) = 0 are-2, 0, and 3. Therefore, the three solutions of another equation f(x-2) = 0 are:", "svg": "", "options": {"A": "-4, -2, and 1", "B": "-2, 0 and 3", "C": "4, 2, and 5", "D": "0, 2 and 5", "E": "None of these"}, "answer": "D", "explanation": "Printed key E; corrected to D. f(x-2)=0 needs x-2 in {-2,0,3}, so x = 0, 2, 5, which is option D exactly. Printed E (none of these) is wrong.<div class=\"fix-note\">Printed key E -&gt; D: f(x-2)=0 needs x-2 in {-2,0,3}, so x = 0, 2, 5, which is option D exactly. Printed E (none of these) is wrong.<\/div>", "held": false, "bonus_reason": ""}, {"num": 39, "id": "duiba201920_2_39", "subject": "Mathematics", "q_html": "[Figure: right triangle ABC, right angle at B, AB vertical, BC horizontal; shaded frame with a smaller white right triangle inside.] The shaded region in the figure above represents a frame shaped as a right triangle with sides AB = 15cm and AC = 17cm. The frame ABC encloses a picture, shaped also as a right triangle, whose area is 1/2 of the area of the frame. What is the length of the hypotenuse of the triangular picture if the length of the other two sides is 14 cm? <small>[চিত্রটি মূল প্রশ্নপত্রে আছে / figure in the original paper]<\/small>", "svg": "", "options": {"A": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mn>2<\/mn><msqrt><mrow><mn>34<\/mn><\/mrow><\/msqrt><mi>c<\/mi><mi>m<\/mi><\/mrow><\/math>", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><msqrt><mrow><mn>89<\/mn><\/mrow><\/msqrt><mi>c<\/mi><mi>m<\/mi><\/mrow><\/math>", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mn>2<\/mn><msqrt><mrow><mn>29<\/mn><\/mrow><\/msqrt><mi>c<\/mi><mi>m<\/mi><\/mrow><\/math>", "D": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mn>2<\/mn><msqrt><mrow><mn>130<\/mn><\/mrow><\/msqrt><mi>c<\/mi><mi>m<\/mi><\/mrow><\/math>", "E": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mn>2<\/mn><msqrt><mrow><mn>6<\/mn><\/mrow><\/msqrt><mi>c<\/mi><mi>m<\/mi><\/mrow><\/math>"}, "answer": "C", "explanation": "frame (shaded) area=60-P, P=(60-P)/2 gives P=20; legs 4,10; hyp 2sqrt29", "held": false, "bonus_reason": ""}, {"num": 40, "id": "duiba201920_2_40", "subject": "Mathematics", "q_html": "The price of one kilogram (kg) sugar is 175% of the price of one kg salt. If 7 Kgs of sugar and &#x27;5&#x27; kgs of salt cost BDT 690, what is the difference between the prices of one kg sugar and two kgs salt?", "svg": "", "options": {"A": "BDT 10", "B": "BDT 15", "C": "BDT 25", "D": "BDT 30", "E": "BDT 35"}, "answer": "A", "explanation": "salt 40, sugar 70; 80-70=10", "held": false, "bonus_reason": ""}, {"num": 41, "id": "duiba201920_2_41", "subject": "Mathematics", "q_html": "One laptop seller is planning to increase the price/laptop by BDT 10,000 from the next month. Market research shows that with this increase in price he will be able to sell 6 fewer laptops in the next month but the total revenue will increase by BDT 32,000 to BDT 7,60,000. What is the number of laptops the seller will sell in the next month at this new price?", "svg": "", "options": {"A": "16", "B": "20", "C": "26", "D": "32", "E": "36"}, "answer": "B", "explanation": "n price 728000; (n-6)(728000/n+10000)=760000 gives n=26, sells 20", "held": false, "bonus_reason": ""}, {"num": 42, "id": "duiba201920_2_42", "subject": "Mathematics", "q_html": "A wholesaler ordered 120 units of a certain product from its producer. The product would be sold at a price of BDT 500 each which was marked 20% over its initial cost. However, the wholesaler could not sell 12 units of that product which were returned to the producer for a refund of 50% of the wholesaler&#x27;s initial cost. What was the wholesaler&#x27;s approximate profit or loss as a percentage of his initial cost for the 120 units?", "svg": "", "options": {"A": "6% loss", "B": "13% loss", "C": "No loss of Profit", "D": "6% Profit", "E": "13% Profit"}, "answer": "E", "explanation": "cost 416.67x120=50000; 54000+2500=56500; 13% profit", "held": false, "bonus_reason": ""}, {"num": 43, "id": "duiba201920_2_43", "subject": "Mathematics", "q_html": "In an excel sheet, there are 5 rows and 5 columns where you can put either 5 or 10. Suppose the number of 5s in x&#x27;th row of the table is x-1 for each row. What is the arithmetic mean of all the numbers in the table?", "svg": "", "options": {"A": "5", "B": "6", "C": "7", "D": "8", "E": "None of these"}, "answer": "D", "explanation": "10 fives, 15 tens: (50+150)/25=8", "held": false, "bonus_reason": ""}, {"num": 44, "id": "duiba201920_2_44", "subject": "Mathematics", "q_html": "[Figure: semicircle with centre O on the diameter; X is a point on the diameter left of O; a vertical segment of height 8 rises from X to the arc, with a right angle at X; a line joins the top of that segment to O.] In the figure, O is the center of a semicircle and X is a point few meters left to it. If the area of the semi-circle is 50π square meter the height of the inner right triangle is 8 meters, what is the length of XO? <small>[চিত্রটি মূল প্রশ্নপত্রে আছে / figure in the original paper]<\/small>", "svg": "", "options": {"A": "4 meters", "B": "5 meters", "C": "6 meters", "D": "8 meters", "E": "10 meters"}, "answer": "C", "explanation": "r=10, XO=sqrt(100-64)=6", "held": false, "bonus_reason": ""}, {"num": 45, "id": "duiba201920_2_45", "subject": "Mathematics", "q_html": "If -8 ≤ x ≤ 2 and -4 ≤ y ≤ 10 which of the following represents the range of all possible values of xy?", "svg": "", "options": {"A": "-8 ≤ xy ≤ 20", "B": "-80 ≤ xy ≤ 32", "C": "-32 ≤ xy ≤ 20", "D": "-8 ≤ xy ≤ 32", "E": "None of these"}, "answer": "B", "explanation": "corner products -80,32,-8,20: -80&lt;=xy&lt;=32", "held": false, "bonus_reason": ""}, {"num": 46, "id": "duiba201920_2_46", "subject": "Mathematics", "q_html": "The average age of a team is 32.7 years. The average age of the males in the team is 33.2 years and the average age of the females is 32.2 years. What is the ratio of the number of females to the number of males in the team?", "svg": "", "options": {"A": "3:2", "B": "1:1", "C": "3:5", "D": "2:3", "E": "1:2"}, "answer": "B", "explanation": "33.2m+32.2f=32.7(m+f) gives m=f", "held": false, "bonus_reason": ""}, {"num": 47, "id": "duiba201920_2_47", "subject": "Mathematics", "q_html": "[Figure: circle with centre O; PQ is a horizontal diameter; chord PR drawn from P to point R on the circle just above Q.] In the figure above O is the center of the circle and PQ is the diameter and angle P = 30 degrees. If the length of PR is 12 cm, what is the area of the circle? <small>[চিত্রটি মূল প্রশ্নপত্রে আছে / figure in the original paper]<\/small>", "svg": "", "options": {"A": "144π", "B": "48π", "C": "288π", "D": "216π", "E": "96π"}, "answer": "B", "explanation": "angle R=90, PQ=12/cos30=8sqrt3, r=4sqrt3, area 48pi", "held": false, "bonus_reason": ""}, {"num": 48, "id": "duiba201920_2_48", "subject": "Mathematics", "q_html": "<div class=\"q-passage\"><em>Questions 48 to 50: Answer the following questions using the information below. A sum of BDT 200 will be divided among 5 swimmers, named Emarn, Durjoy, Chopol, Billal and Anabi, who have just finished a swimming competition. Everyone will receive at least BDT 5 and no two swimmers will receive the same amount of money. Emran has come 1st and will get BDT 80; Durjoy has come 2nd, Chopol is 3rd, Billal is 4th and Anabi is last. Moreover, the distribution of money is subject to the following conditions:\n• No one will get any fractional amount of money.\n• The swimmer who finishes earlier must receive more money than the swimmer (s) he defeats...<\/em><\/div>What are the greatest and least amount of money, consecutively, that Billal can receive?", "svg": "", "options": {"A": "37, 6", "B": "39, 18", "C": "40, 12", "D": "38, 6", "E": "None of these"}, "answer": "A", "explanation": "max: Anabi 5, 37+38+40=115 so 37; min 6 (Durjoy 79, Chopol 30)", "held": false, "bonus_reason": ""}, {"num": 49, "id": "duiba201920_2_49", "subject": "Mathematics", "q_html": "What are the greatest and least amount of money, consecutively, that Durjoy can receive?", "svg": "", "options": {"A": "79, 3", "B": "79, 32", "C": "69, 32", "D": "32, 31", "E": "None of these"}, "answer": "B", "explanation": "Printed key E; corrected to B. Emran (1st, BDT 80) must get more than Durjoy, so Durjoy &lt;= 79 (e.g. 79,24,12,5). Least: four distinct amounts summing 120 need D&gt;=32 (28,29,31,32). So 79, 32 = B. Printed E relies on 102, which breaks the &#x27;earlier finisher gets more&#x27; rule.<div class=\"fix-note\">Printed key E -&gt; B: Emran (1st, BDT 80) must get more than Durjoy, so Durjoy &lt;= 79 (e.g. 79,24,12,5). Least: four distinct amounts summing 120 need D&gt;=32 (28,29,31,32). So 79, 32 =<\/div>", "held": false, "bonus_reason": ""}, {"num": 50, "id": "duiba201920_2_50", "subject": "Mathematics", "q_html": "What are the greatest and least amount of money, consecutively, that Chopol can receive?", "svg": "", "options": {"A": "55, 15", "B": "78, 5", "C": "31, 14", "D": "54, 15", "E": "None of these"}, "answer": "D", "explanation": "Printed key E; corrected to D. Greatest: Billal 6, Anabi 5, Chopol+Durjoy=109 with Chopol&lt;Durjoy gives 54. Least: Durjoy&lt;=79 (below Emran), so Chopol+Billal+Anabi&gt;=41 with Chopol largest: 15 (15,14,12 + 79). 54, 15 = D. Printed E (least 7) ignores Durjoy &lt;80.<div class=\"fix-note\">Printed key E -&gt; D: Greatest: Billal 6, Anabi 5, Chopol+Durjoy=109 with Chopol&lt;Durjoy gives 54. Least: Durjoy&lt;=79 (below Emran), so Chopol+Billal+Anabi&gt;=41 with Chopol largest: 15 <\/div>", "held": false, "bonus_reason": ""}, {"num": 51, "id": "duiba201920_3_51", "subject": "Analytical Ability", "q_html": "<div class=\"q-passage\"><em>Questions 51 to 55: Each of the following questions consists of two statements given below it. You have to decide which (if any) statement(s) is (are) sufficient to answer the given question.<\/em><\/div>What is the value of &#x27;m&#x27;?\nI. The number m yields a remainder p when divided by 14 and a remainder q when divided by 7\nII. p-q =7", "svg": "", "options": {"A": "Only I", "B": "Only II", "C": "Both I and II", "D": "Either I or II", "E": "Cannot be determined"}, "answer": "E", "explanation": "neither statement fixes m", "held": false, "bonus_reason": ""}, {"num": 52, "id": "duiba201920_3_52", "subject": "Analytical Ability", "q_html": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>I<\/mi><mi>s<\/mi><mn>1<\/mn><mo>&#x0003C;<\/mo><mi>p<\/mi><mo>&#x0003F;<\/mo><mi>I<\/mi><mo>&#x0002E;<\/mo><msup><mi>p<\/mi><mn>2<\/mn><\/msup><mo>&#x0003C;<\/mo><mn>2<\/mn><mi>p<\/mi><mi>I<\/mi><mi>I<\/mi><mo>&#x0002E;<\/mo><mi>p<\/mi><mo>&#x0003C;<\/mo><mn>3<\/mn><\/mrow><\/math>", "svg": "", "options": {"A": "Only I", "B": "Only II", "C": "Both I and II", "D": "Either I or II", "E": "Cannot be determined"}, "answer": "E", "explanation": "I gives 0&lt;p&lt;2, II p&lt;3; both still undecided", "held": false, "bonus_reason": ""}, {"num": 53, "id": "duiba201920_3_53", "subject": "Analytical Ability", "q_html": "How much money did Rabu give to Johra?\nI. Rabu gave three-fifths of the money she had to Johra.\nII. Rabu now has 200 dollars.", "svg": "", "options": {"A": "Only I", "B": "Only II", "C": "Both I and II", "D": "Either I or IE", "E": "Cannot be determined"}, "answer": "C", "explanation": "2/5 X=200 gives X=500, gave 300; both needed", "held": false, "bonus_reason": ""}, {"num": 54, "id": "duiba201920_3_54", "subject": "Analytical Ability", "q_html": "What is the average of three numbers a,b,c?\nI. The average of the first two numbers is 2.\nII. The average of the last two numbers is 3.", "svg": "", "options": {"A": "Only I", "B": "Only II", "C": "Both I and II", "D": "Either I or II", "E": "Cannot be determined"}, "answer": "E", "explanation": "a+b=4, b+c=6 cannot fix a+b+c", "held": false, "bonus_reason": ""}, {"num": 55, "id": "duiba201920_3_55", "subject": "Analytical Ability", "q_html": "What is the value of x?\nI. <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><msup><mn>7<\/mn><mrow><msqrt><mrow><mi>x<\/mi><\/mrow><\/msqrt><\/mrow><\/msup><mo>&#x0002B;<\/mo><msup><mn>24<\/mn><mrow><msqrt><mrow><mi>x<\/mi><\/mrow><\/msqrt><\/mrow><\/msup><mo>&#x0003D;<\/mo><msup><mn>25<\/mn><mrow><msqrt><mrow><mi>x<\/mi><\/mrow><\/msqrt><\/mrow><\/msup><\/mrow><\/math> II. x is a non-negative integer.", "svg": "", "options": {"A": "Only I", "B": "Only II", "C": "Both I and II", "D": "Either I or I", "E": "Cannot be determined"}, "answer": "A", "explanation": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><msup><mn>7<\/mn><mi>t<\/mi><\/msup><mo>&#x0002B;<\/mo><msup><mn>24<\/mn><mi>t<\/mi><\/msup><mo>&#x0003D;<\/mo><msup><mn>25<\/mn><mi>t<\/mi><\/msup><mi>o<\/mi><mi>n<\/mi><mi>l<\/mi><mi>y<\/mi><mi>t<\/mi><mo>&#x0003D;<\/mo><mn>2<\/mn><mo>&#x0002C;<\/mo><mi>x<\/mi><mo>&#x0003D;<\/mo><mn>4<\/mn><mi>;<\/mi><mi>I<\/mi><mi>a<\/mi><mi>l<\/mi><mi>o<\/mi><mi>n<\/mi><mi>e<\/mi><\/mrow><\/math>", "held": false, "bonus_reason": ""}, {"num": 56, "id": "duiba201920_3_56", "subject": "Analytical Ability", "q_html": "<div class=\"q-passage\"><em>Question 56 to 60: Answer each question based on the following information.\nZubin is a high school music teacher who teaches in classes VIII to XII. Form all his students, he has found seven to be exceptionally talented, and believes that if groomed properly, they will be big stars someday. The students are Bappy, Muhit, Sabbir, Bobby, Zakir, Tonmoy, and Zofen. He plans to tutor each of them personally outside the class once a week, and has set aside an hour each day from Sunday to Thursday from his personal schedule for this purpose. But he started facing some problems while preparing the full schedule, as the students are from different classes and have different schedules of their own. He summarized the scheduling constraints as follows;\n• Zakir&#x27;s lesson must be on the day immediately before the day of Zofen&#x27;s lesson.\n• Muhit is the only student interested in clarinet, so he needs to be taught in a sparate lesson.\n• Bobby&#x27;s lesson must be on an earlier day than Sabbir&#x27;s lesson.\n• Only two of the lessons can be for two students, but those two joint lessons cannot be on consecutive days.<\/em><\/div>If a joint lesson for Sabbir and Zofen is scheduled earlier in the week than a joint lesson for Tonmoy and Bappy, For which day must Muhit&#x27;s lesson be scheduled?", "svg": "", "options": {"A": "Monday", "B": "Tuesday", "C": "Wednesday", "D": "Thursday", "E": "Friday"}, "answer": "C", "explanation": "Printed key B; corrected to C. Joint S+Zf on day d: Zakir d-1, Bobby (single) before Sabbir so &lt;=d-2, d&gt;=Tue; T+B joint after d and not consecutive so &gt;=d+2, d&lt;=Tue. So Sun Bobby, Mon Zakir, Tue S+Zf, Wed Muhit, Thu T+B: Muhit Wednesday (C). Printed B puts Zakir Sun, leaving no day for Bobby before Sabbir.<div class=\"fix-note\">Printed key B -&gt; C: Joint S+Zf on day d: Zakir d-1, Bobby (single) before Sabbir so &lt;=d-2, d&gt;=Tue; T+B joint after d and not consecutive so &gt;=d+2, d&lt;=Tue. So Sun Bobby, Mon Zakir, <\/div>", "held": false, "bonus_reason": ""}, {"num": 57, "id": "duiba201920_3_57", "subject": "Analytical Ability", "q_html": "If Bobby and Zakir were to be in a joint lesson, then the latest day in the week when this lesson could be is-", "svg": "", "options": {"A": "Wednesday", "B": "Thursday", "C": "Sunday", "D": "Monday", "E": "Tuesday"}, "answer": "E", "explanation": "Wed fails (Sabbir must join Zofen Thu, consecutive joints); Tue works", "held": false, "bonus_reason": ""}, {"num": 58, "id": "duiba201920_3_58", "subject": "Analytical Ability", "q_html": "If Zubin wants to schedule the two joint lessons as early in the week as possible, and wants to tutor Zakir and Zofen as late in the week as possible, Zubin could schedule Bappy&#x27;s lesson-", "svg": "", "options": {"A": "with Sabbir", "B": "with Zakir", "C": "With Zofen", "D": "with Tonmoy", "E": "by himself"}, "answer": "A", "explanation": "Printed key D; corrected to A. Joints Sun and Tue, Zakir Wed, Zofen Thu, Muhit Mon. Sun/Tue joints hold Bobby, Sabbir, Bappy, Tonmoy with Bobby Sun, Sabbir Tue; Bappy pairs with Bobby or Sabbir, never Tonmoy (that would put Bobby and Sabbir together). Only A (with Sabbir) is possible.<div class=\"fix-note\">Printed key D -&gt; A: Joints Sun and Tue, Zakir Wed, Zofen Thu, Muhit Mon. Sun/Tue joints hold Bobby, Sabbir, Bappy, Tonmoy with Bobby Sun, Sabbir Tue; Bappy pairs with Bobby or Sabb<\/div>", "held": false, "bonus_reason": ""}, {"num": 59, "id": "duiba201920_3_59", "subject": "Analytical Ability", "q_html": "Which of the following is an acceptable weekly schedule of lessons, Sunday through Thursday?", "svg": "", "options": {"A": "Bobby, Zofen &amp; Tonmoy, Zakir &amp; Bappy, Muhit, Sabbir", "B": "Muhit, Bobby &amp; Sabbir, Zakir, Zofen &amp; Tomony, Bappy", "C": "Zakir, Zofen, Bobby &amp; Muhit, Sabbir, Tonmoy &amp; Bappy", "D": "Tomoy &amp; Bappy, Muhit, Zakir, Bobby &amp; Zofen, Sabbir", "E": "Bappy, Zofen &amp; Tonmoy, Muhit, Bobby &amp; Zakir, Sabbir"}, "answer": "D", "explanation": "D meets all rules; A,E Zakir after Zofen, B Bobby=Sabbir, C Muhit joint", "held": false, "bonus_reason": ""}, {"num": 60, "id": "duiba201920_3_60", "subject": "Analytical Ability", "q_html": "If Muhit&#x27;s lesson is scheduled for Wednesday, Zakir&#x27;s lesson must be scheduled for either-", "svg": "", "options": {"A": "Sunday or Monday", "B": "Monday or Tuesday", "C": "Monday or Thursday", "D": "Tuesday or Thursday", "E": "Sunday or Tuesday"}, "answer": "A", "explanation": "Zakir-Zofen must be Sun-Mon or Mon-Tue; both feasible", "held": false, "bonus_reason": ""}, {"num": 61, "id": "duiba201920_3_61", "subject": "Analytical Ability", "q_html": "In a City, attendance at movie theatres is just sufficient for the theatre owners to make moderate profit. The population of that City is unlikely to increase much in next few years. Yet investors are prepared to double the number of movie theatres in the city within three years, and they expect solid profits both for themselves and the owners of movie theatres. Which of the following helps to justify the investors&#x27; prediction?", "svg": "", "options": {"A": "Over the next 5 years, people in teenage years, the prime movie theatre going age, will be the fastest growing proportion of the city&#x27;s population.", "B": "The sale of fast food snacks and beverage represents a constantly growing share of movie theatre&#x27;s profit.", "C": "Spending on movie CD as well as rental DVD has been increasing for the past 5 years.", "D": "Industrialization in the city is expected to increase the economic revitalization for the next few years", "E": "None of these"}, "answer": "A", "explanation": "growing teen share raises attendance without population growth", "held": false, "bonus_reason": ""}, {"num": 62, "id": "duiba201920_3_62", "subject": "Analytical Ability", "q_html": "Fresh cola, a company offering carbonated beverages in different flavors, aims to increase its market share by offering price discount of almost 20% on its different brands. The price reduction will initially cut its profit but the company will use huge advertisement and promotional effort to attract consumers away from its rival companies. Company hopes that after few years, the consumers initially attracted by the price reduction will turn into loyal customers. In evaluating the success of this proposed plan which of the following is the most important to know?", "svg": "", "options": {"A": "Whether price of some of Fresh Cola&#x27;s products will be reduced to a greater extent than that of its other existing products.", "B": "Whether the promotions and advertisements will be carried out by the company&#x27;s current advertising agencies.", "C": "Whether the competitors will respond by offering heavy discounts on their products as well.", "D": "Whether any alternative strategy needs to be employed by the company to achieve its aim in addition to the current strategy.", "E": "Whether Fresh Cola will be able to manage its costs sufficiently to maintain its profit even though price reductions are in effect."}, "answer": "C", "explanation": "rival price response decides whether the discount wins share", "held": false, "bonus_reason": ""}, {"num": 63, "id": "duiba201920_3_63", "subject": "Analytical Ability", "q_html": "Viewership of ABC News, a Bangladeshi news channel, dropped significantly after controversial news on the Share market of Bangladesh was aired last month. ABC News received a substantial number of complaints from its viewers. However, the CEO of this channel claims that the adverse reaction from the report had no relation with the decline in ABC News Channel&#x27;s viewership. Which of the following, if true, strongly justifies the CEO&#x27;s claim?", "svg": "", "options": {"A": "ABC news received most of the complaints from its regular viewers.", "B": "Many people consider news channel&#x27;s report a credible source of information about the Share market.", "C": "The other Bangladeshi News channels experienced similar drop in viewership.", "D": "Most of the large news channels publicly attribute reduction in viewership to their own reports only when they receive complaints about those reports.", "E": "ABC News Channel had broadcast controversial news on Bangladeshi Share market several times in past years that instigated the viewers to lodge complaints to the news channel."}, "answer": "C", "explanation": "similar drop at other channels points to another cause", "held": false, "bonus_reason": ""}, {"num": 64, "id": "duiba201920_3_64", "subject": "Analytical Ability", "q_html": "People who are 45 to 55 years old are more likely to buy smartphones now a day. They are also more likely to buy it in larger number than any other people from rest of the age groups. The common belief that young people use more smartphones than adults must be false. Which of the following is a primary flaw of this argument?", "svg": "", "options": {"A": "It discusses smartphones rather than laptops or other tech based products.", "B": "It draws conclusion in general from mere survey findings.", "C": "The arguments focus on popular pereception rather than on carefully designed research outcomes.", "D": "The argument does not differentiate buying from using smart phones.", "E": "The argument does not mention the specific data regarding the number of smart phones bought by other demographic groups."}, "answer": "D", "explanation": "buying data used to conclude about using", "held": false, "bonus_reason": ""}, {"num": 65, "id": "duiba201920_3_65", "subject": "Analytical Ability", "q_html": "Ruby&#x27;s height is 5&#x27;2&quot;. Ana is taller than Ruby but she is not taller than Pamela. Pamela is shorter than her cousin Ron but she is not shorter than Ruby. If Ron&#x27;s height is 5&#x27;10&quot;, which of the following cannot be Pamela&#x27;s height?", "svg": "", "options": {"A": "5&#x27;2&quot;", "B": "5&#x27;4&quot;", "C": "5&#x27;5&quot;", "D": "5&#x27;6&quot;", "E": "None of these"}, "answer": "A", "explanation": "Pamela &gt;= Ana &gt; 5&#x27;2&quot;, so 5&#x27;2&quot; impossible", "held": false, "bonus_reason": ""}, {"num": 66, "id": "duiba201920_3_66", "subject": "Analytical Ability", "q_html": "<div class=\"q-passage\"><em>Questions 66 to 70: Answer each question based on the following information.\nA fantasy game show host has to organize a fantasy game among nine contestants: three Mistborns- Ishmam, Labib, Arfan and six Rithmatist- Arnab, Rajon, Imran, Osman, Aszad, and Wahid. Two teams- The Reckoners and The Legion- will be organized. The Reckoners will have four members while The Legion will have five. Membership assignment to teams is subject to the following constrainst:\n• Ishmam and Arnab cannot be on the same team.\n• If Rajon is on the same team as Aszad, then Arfan must be on the opposite team.\n• Osman and Rajon must be on the same team.\n• Imran and Aszad cannot be on the same team.\n• There must be exactly two Mistborns in The Reckoners.<\/em><\/div>Each of the following is a pair of members who can be on The Reckoners together EXCEPT-", "svg": "", "options": {"A": "Ishman and Imran", "B": "Labib and Arfan", "C": "Arfan and Aszad", "D": "Arnab and Rajon", "E": "Arnab and Imran"}, "answer": "D", "explanation": "Rajon brings Osman; Arnab+Rajon+Osman = 3 Rithmatists in R, impossible", "held": false, "bonus_reason": ""}, {"num": 67, "id": "duiba201920_3_67", "subject": "Analytical Ability", "q_html": "If Wahid and Osman are in The Legion, the members assigned to The RecKoners could be-", "svg": "", "options": {"A": "Ishmam, Arfan, Rajon, Imran", "B": "Labib, Arfan, Arnab, Rajon", "C": "Labib, Arfan, Arnab, Aszad", "D": "Labib, Arfan, Rajon, Imran", "E": "Labib, Arnab, Imran, Aszad"}, "answer": "C", "explanation": "Printed key E; corrected to C. Rajon follows Osman to Legion. R needs 2 Mistborns and 2 Rithmatists from Arnab, Imran, Aszad (not Imran with Aszad), so Arnab in R, Ishmam out: Labib, Arfan, Arnab, Aszad satisfies every rule (C). E has one Mistborn and Imran with Aszad. Printed E is impossible.<div class=\"fix-note\">Printed key E -&gt; C: Rajon follows Osman to Legion. R needs 2 Mistborns and 2 Rithmatists from Arnab, Imran, Aszad (not Imran with Aszad), so Arnab in R, Ishmam out: Labib, Arfan, A<\/div>", "held": false, "bonus_reason": ""}, {"num": 68, "id": "duiba201920_3_68", "subject": "Analytical Ability", "q_html": "If Arfan and Rajon are in The Legion, which of the following is a pair of members who must be on The Reckoners?", "svg": "", "options": {"A": "Ishmam and Imran", "B": "Ishmam and Osman", "C": "Ishman and Aszad", "D": "Arnab and Aszad", "E": "Imran and Wahid"}, "answer": "C", "explanation": "Aszad in Legion with Rajon would force Arfan to R; so Ishmam,Labib,Aszad,Wahid", "held": false, "bonus_reason": ""}, {"num": 69, "id": "duiba201920_3_69", "subject": "Analytical Ability", "q_html": "If Ishmam, Imran, and Wahid are in The Reckoners, which of the following must be true?", "svg": "", "options": {"A": "Labib is in The Legion", "B": "Arfan is in The Legion", "C": "Rajon is in The Reckoners", "D": "Osman is in The Reckoners", "E": "Aszad is in The Reckoners"}, "answer": "A", "explanation": "Rajon,Osman,Aszad in Legion forces Arfan to R, Labib to Legion", "held": false, "bonus_reason": ""}, {"num": 70, "id": "duiba201920_3_70", "subject": "Analytical Ability", "q_html": "If Labib is on the same team as Arfan, which of the following must be true?", "svg": "", "options": {"A": "Labib is on the same team as Arnab", "B": "Imran is on the same team as Wahid", "C": "Aszad is on the same team as Wahid", "D": "Ishmam is not the same team as Imran", "E": "Arnab is on the same team as Aszad"}, "answer": "A", "explanation": "Labib,Arfan in R, Ishmam out, Arnab in R with Labib", "held": false, "bonus_reason": ""}]};
+    const STORE_KEY = "c365_offline_exam_" + EXAM.note_code;
+    const OPT_LABELS = EXAM.language_primary === "bn" ? { A: "ক", B: "খ", C: "গ", D: "ঘ", E: "ঙ" } : { A: "A", B: "B", C: "C", D: "D", E: "E" };
+
+    let state = {
+      answers: {},
+      submitted: false,
+      instantMode: false,
+      remainingSec: EXAM.duration_min * 60,
+      paused: false,
+      subjectFilter: "ALL",
+      reviewFilter: "ALL",
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+      if (saved && typeof saved === "object") {
+        state = Object.assign(state, saved);
+      }
+    } catch (_) {}
+
+    function saveState() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function fmtTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
+    }
+
+    function updateTimerUI() {
+      const el = document.getElementById("timer-txt");
+      const box = document.getElementById("timer-box");
+      el.textContent = fmtTime(state.remainingSec);
+      box.classList.remove("warn", "danger");
+      if (!state.submitted) {
+        if (state.remainingSec <= 60) box.classList.add("danger");
+        else if (state.remainingSec <= 300) box.classList.add("warn");
+      }
+      document.getElementById("btn-pause").textContent = state.paused ? "Resume" : "Pause";
+    }
+
+    setInterval(() => {
+      if (state.submitted || state.paused) return;
+      if (state.remainingSec > 0) {
+        state.remainingSec--;
+        updateTimerUI();
+        if (state.remainingSec % 5 === 0) saveState();
+      } else {
+        submitExam(true);
+      }
+    }, 1000);
+
+    function updateProgress() {
+      const answered = Object.keys(state.answers).length;
+      const total = EXAM.questions.length;
+      document.getElementById("ans-count").textContent = answered;
+      document.getElementById("tot-count").textContent = total;
+      document.getElementById("prog-fill").style.width = ((answered / Math.max(total, 1)) * 100).toFixed(1) + "%";
+    }
+
+    function selectOption(qNum, opt) {
+      if (state.submitted) return;
+      if (state.answers[qNum] === opt) {
+        delete state.answers[qNum];
+      } else {
+        state.answers[qNum] = opt;
+      }
+      saveState();
+      updateProgress();
+      renderQuestions();
+      renderOmr();
+    }
+
+    function computeResult() {
+      let correct = 0, wrong = 0, skipped = 0, bonus = 0;
+      const bySubj = {};
+      EXAM.questions.forEach((q) => {
+        if (!bySubj[q.subject]) bySubj[q.subject] = { total: 0, c: 0, w: 0, s: 0, b: 0 };
+        const st = bySubj[q.subject];
+        st.total++;
+        const picked = state.answers[q.num];
+        if (q.held) {
+          st.total--; return;  // answer under review: not scored
+        } else if (q.answer === null) {
+          bonus++; st.b++;
+        } else if (!picked) {
+          skipped++; st.s++;
+        } else if (picked === q.answer) {
+          correct++; st.c++;
+        } else {
+          wrong++; st.w++;
+        }
+      });
+      const negDed = wrong * EXAM.negative_marking;
+      const net = (correct + bonus) - negDed;
+      const attempted = correct + wrong;
+      const acc = attempted > 0 ? ((correct / attempted) * 100).toFixed(1) : "0.0";
+      const elapsedSec = (EXAM.duration_min * 60) - state.remainingSec;
+      return { correct, wrong, skipped, bonus, negDed, net, acc, elapsedSec, bySubj };
+    }
+
+    function renderResultCard() {
+      const card = document.getElementById("result-card");
+      if (!state.submitted) {
+        card.classList.remove("show");
+        return;
+      }
+      card.classList.add("show");
+      const r = computeResult();
+      const total = EXAM.questions.length;
+      document.getElementById("result-kpis").innerHTML = [
+        { l: "Net Score", v: `${r.net.toFixed(2)} / ${total}`, c: "var(--blue)" },
+        { l: "Correct", v: r.bonus > 0 ? `${r.correct} (+${r.bonus}★)` : r.correct, c: "var(--emerald)" },
+        { l: "Wrong", v: `${r.wrong} (-${r.negDed.toFixed(2)})`, c: "var(--rose)" },
+        { l: "Skipped", v: r.skipped, c: "var(--amber)" },
+        { l: "Accuracy", v: `${r.acc}%`, c: "var(--purple)" },
+        { l: "Time Used", v: fmtTime(r.elapsedSec), c: "var(--text)" },
+      ].map((k) => `<div class="kpi"><div class="kpi-l">${k.l}</div><div class="kpi-v" style="color:${k.c}">${k.v}</div></div>`).join("");
+
+      document.getElementById("result-subj-tbody").innerHTML = Object.entries(r.bySubj)
+        .map(([subj, st]) => {
+          const net = (st.c + st.b) - (st.w * EXAM.negative_marking);
+          return `<tr><td><strong>${subj}</strong></td><td>${st.total}</td><td>${st.c}${st.b ? ` (+${st.b}★)` : ""}</td><td>${st.w}</td><td>${st.s}</td><td><strong>${net.toFixed(2)}</strong></td></tr>`;
+        }).join("");
+    }
+
+    function submitExam(auto = false) {
+      if (state.submitted) return;
+      if (!auto) {
+        const ansCount = Object.keys(state.answers).length;
+        if (!confirm(`Submit exam now? You have answered ${ansCount} of ${EXAM.questions.length} questions.`)) return;
+      }
+      state.submitted = true;
+      state.paused = true;
+      saveState();
+      updateTimerUI();
+      renderResultCard();
+      renderQuestions();
+      renderOmr();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetExam() {
+      if (!confirm("Reset all answers and restart the timer?")) return;
+      state = {
+        answers: {},
+        submitted: false,
+        instantMode: document.getElementById("chk-instant").checked,
+        remainingSec: EXAM.duration_min * 60,
+        paused: false,
+        subjectFilter: "ALL",
+        reviewFilter: "ALL",
+      };
+      saveState();
+      updateTimerUI();
+      updateProgress();
+      renderSubjectBar();
+      renderResultCard();
+      renderQuestions();
+      renderOmr();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function setSubjectFilter(subj) {
+      state.subjectFilter = subj;
+      renderSubjectBar();
+      renderQuestions();
+    }
+
+    function setReviewFilter(rf) {
+      state.reviewFilter = rf;
+      renderQuestions();
+    }
+
+    function renderSubjectBar() {
+      const items = ["ALL", ...EXAM.subjects];
+      document.getElementById("subj-bar").innerHTML = items
+        .map((s) => `<button class="subj-pill ${state.subjectFilter === s ? "active" : ""}" type="button" onclick='setSubjectFilter(${JSON.stringify(s)})'>${s === "ALL" ? `All (${EXAM.questions.length})` : s}</button>`)
+        .join("");
+    }
+
+    function renderQuestions() {
+      const root = document.getElementById("questions-root");
+      const showExpGlobal = state.submitted;
+      const htmlParts = [];
+
+      EXAM.questions.forEach((q) => {
+        if (state.subjectFilter !== "ALL" && q.subject !== state.subjectFilter) return;
+        const picked = state.answers[q.num];
+        const reveal = showExpGlobal || (state.instantMode && Boolean(picked));
+
+        let status = "UNANSWERED";
+        if (q.held) status = "HELD";
+        else if (q.answer === null) status = "BONUS";
+        else if (!picked) status = "SKIPPED";
+        else if (picked === q.answer) status = "CORRECT";
+        else status = "WRONG";
+
+        if (state.submitted && state.reviewFilter !== "ALL") {
+          if (state.reviewFilter === "WRONG" && status !== "WRONG") return;
+          if (state.reviewFilter === "SKIPPED" && status !== "SKIPPED") return;
+          if (state.reviewFilter === "CORRECT" && status !== "CORRECT" && status !== "BONUS") return;
+        }
+
+        let cardCls = "q-card";
+        if (reveal) {
+          if (status === "CORRECT" || status === "BONUS") cardCls += " st-correct";
+          else if (status === "WRONG") cardCls += " st-wrong";
+          else cardCls += " st-skipped";
+        }
+
+        const optsHtml = Object.keys(q.options).map((opt) => {
+          let cls = "opt-btn";
+          if (!reveal) {
+            if (picked === opt) cls += " selected";
+          } else {
+            if (q.answer === opt) cls += " is-correct";
+            else if (picked === opt && opt !== q.answer) cls += " is-wrong";
+          }
+          return `<button class="${cls}" type="button" onclick="selectOption(${q.num}, '${opt}')">
+            <span class="opt-bubble">${OPT_LABELS[opt]}</span>
+            <span>${q.options[opt]}</span>
+          </button>`;
+        }).join("");
+
+        const ansLabel = q.held ? "Under review (not scored)" : q.answer ? `${OPT_LABELS[q.answer]} (${q.answer})` : `Bonus* (Full Credit)${q.bonus_reason ? " · " + q.bonus_reason : ""}`;
+        const statusBadge = reveal
+          ? (status === "HELD" ? "⏳ Under review · not scored" : status === "CORRECT" ? "✅ Correct" : status === "BONUS" ? "★ Bonus*" : status === "WRONG" ? `❌ Wrong · Ans: ${ansLabel}` : `⚪ Skipped · Ans: ${ansLabel}`)
+          : (picked ? `Marked: ${OPT_LABELS[picked]}` : "Not answered");
+
+        htmlParts.push(`<article id="qcard-${q.num}" class="${cardCls}">
+          <div class="q-head">
+            <div><span class="q-num">${q.num}</span> <span>${q.subject}</span></div>
+            <strong>${statusBadge}</strong>
+          </div>
+          <div class="q-text">${q.q_html}</div>
+          ${q.svg ? `<div class="q-svg">${q.svg}</div>` : ""}
+          <div class="opts-grid">${optsHtml}</div>
+          <div class="exp-box ${reveal ? "show" : ""}">
+            <div class="exp-tag">ব্যাখ্যা / Explanation · সঠিক উত্তর: ${ansLabel}</div>
+            <div>${q.held ? "Answer under review: our automated checks could not yet prove this answer, so it is not scored." : (q.explanation || "")}</div>
+          </div>
+        </article>`);
+      });
+
+      root.innerHTML = htmlParts.length ? htmlParts.join("") : `<div class="q-card"><p style="margin:0;color:var(--muted);">No questions match the current filter.</p></div>`;
+    }
+
+    function renderOmr() {
+      const grid = document.getElementById("omr-grid");
+      grid.innerHTML = EXAM.questions.map((q) => {
+        const picked = state.answers[q.num];
+        const btns = Object.keys(q.options).map((opt) => {
+          let cls = "omr-b";
+          if (!state.submitted) {
+            if (picked === opt) cls += " sel";
+          } else {
+            if (q.answer === opt) cls += " ok";
+            else if (picked === opt && opt !== q.answer) cls += " bad";
+          }
+          return `<button class="${cls}" type="button" onclick="selectOption(${q.num}, '${opt}')">${OPT_LABELS[opt]}</button>`;
+        }).join("");
+        return `<div class="omr-row"><span class="omr-q" onclick="jumpToQ(${q.num})">${q.num}.</span>${btns}</div>`;
+      }).join("");
+    }
+
+    function toggleOmr(open) {
+      document.getElementById("omr-modal").classList.toggle("open", open);
+    }
+
+    function jumpToQ(num) {
+      state.subjectFilter = "ALL";
+      state.reviewFilter = "ALL";
+      renderSubjectBar();
+      renderQuestions();
+      toggleOmr(false);
+      const el = document.getElementById("qcard-" + num);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    // Boot
+    document.getElementById("hdr-title").textContent = `${EXAM.university_en} · ${EXAM.academic_year_en}`;
+    document.getElementById("exam-title").textContent = `${EXAM.university_bn} (${EXAM.academic_year_bn}) — ${EXAM.unit_display_bn}`;
+    document.getElementById("exam-sub").textContent = `${EXAM.university_en} · ${EXAM.unit_display_en} · ${EXAM.academic_year_en}`;
+    document.getElementById("pill-meta").textContent = `${EXAM.questions.length} MCQs · ${EXAM.duration_min} Min · −${EXAM.negative_marking} Negative`;
+    document.getElementById("footer-note").innerHTML =
+      `<strong>প্রশ্নের উৎস:</strong> ${EXAM.source_bn}। শিক্ষামূলক উদ্দেশ্যে Campus365 কর্তৃক স্বতন্ত্রভাবে সংকলিত, শ্রেণিবিন্যাস ও ব্যাখ্যাসহ প্রস্তুতকৃত। মূল প্রশ্নের স্বত্ব সংশ্লিষ্ট স্বত্বাধিকারীর নিকট সংরক্ষিত। এটি বিশ্ববিদ্যালয়ের কোনো আনুষ্ঠানিক প্রকাশনা নয়।<br/><br/>` +
+      `<strong>Source:</strong> ${EXAM.source_en}. Independently compiled, categorized and explained by Campus365 (https://campus365.app) for educational purposes. Original question rights remain with the respective rights holders. Not an official university publication.<br/><br/>` +
+      `<strong>Release ${EXAM.release_version}.</strong> ${EXAM.checked_basis ? "Answer key re-checked on 13 December 2026; corrected answers carry a note." : "Every answer was checked by three blind AI solvers (Claude models) and a maths engine or a textbook line."} Questions marked "Under review" are not scored. Report an error or see corrections: <a href="${EXAM.corrections_url}">${EXAM.corrections_url}</a>`;
+
+    const chkInstant = document.getElementById("chk-instant");
+    chkInstant.checked = state.instantMode;
+    chkInstant.addEventListener("change", () => {
+      state.instantMode = chkInstant.checked;
+      saveState();
+      renderQuestions();
+    });
+
+    document.getElementById("btn-pause").addEventListener("click", () => {
+      if (state.submitted) return;
+      state.paused = !state.paused;
+      saveState();
+      updateTimerUI();
+    });
+
+    const themeBtn = document.getElementById("btn-theme");
+    const savedTheme = localStorage.getItem("c365_exam_theme") || "light";
+    if (savedTheme === "dark") document.documentElement.setAttribute("data-theme", "dark");
+    themeBtn.textContent = document.documentElement.getAttribute("data-theme") === "dark" ? "Light" : "Dark";
+    themeBtn.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("c365_exam_theme", next);
+      themeBtn.textContent = next === "dark" ? "Light" : "Dark";
+    });
+
+    document.getElementById("btn-omr").addEventListener("click", () => toggleOmr(true));
+    document.getElementById("omr-modal").addEventListener("click", (e) => {
+      if (e.target.id === "omr-modal") toggleOmr(false);
+    });
+    document.getElementById("btn-submit").addEventListener("click", () => submitExam(false));
+    document.getElementById("btn-reset").addEventListener("click", resetExam);
+
+    updateTimerUI();
+    updateProgress();
+    renderSubjectBar();
+    renderResultCard();
+    renderQuestions();
+    renderOmr();
+  </script>
+</body>
+</html>

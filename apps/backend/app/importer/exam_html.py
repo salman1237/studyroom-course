@@ -40,8 +40,9 @@ from app.importer.paths import old_format_file
 
 EXAM_MARKER = "const EXAM = "
 _MARKER = re.compile(r"\bconst\s+EXAM\s*=\s*")
-CHOICES = ("A", "B", "C", "D")
-Choice = Literal["A", "B", "C", "D"]
+CHOICES = ("A", "B", "C", "D")  # every question has these
+FIVE = ("A", "B", "C", "D", "E")  # a five-option question (F105, D-083)
+Choice = Literal["A", "B", "C", "D", "E"]
 _MAX_LISTED = 15
 
 
@@ -108,14 +109,21 @@ class ExamQuestion(BaseModel):
     @field_validator("options")
     @classmethod
     def _exactly_a_to_d(cls, value: dict[str, str]) -> dict[str, str]:
-        if tuple(value) != CHOICES:
-            raise ValueError(f"keys must be exactly A, B, C, D in order, got {', '.join(value) or 'none'}")
+        if tuple(value) not in (CHOICES, FIVE):
+            raise ValueError(f"keys must be exactly A, B, C, D (or A-E) in order, got {', '.join(value) or 'none'}")
         return value
 
     @model_validator(mode="after")
     def _accepted_lists_distinct_options(self) -> Self:
         if self.accepted and len(set(self.accepted)) != len(self.accepted):
             raise ValueError(f"answer lists an option twice: {', '.join(self.accepted)}")
+        return self
+
+    @model_validator(mode="after")
+    def _answer_is_one_of_its_options(self) -> Self:
+        # F105: E only exists on a five-option question
+        if any(letter not in self.options for letter in ((self.answer,) if self.answer else ()) + self.accepted):
+            raise ValueError(f"answer {self.answer!r} is not one of the question's options {', '.join(self.options)}")
         return self
 
     @model_validator(mode="after")
@@ -205,6 +213,11 @@ def _validation_problems(raw: dict[str, Any], exc: ValidationError) -> list[str]
     return problems
 
 
+def _is_blank_artefact(option: str | None) -> bool:
+    """An option E whose whole text is "Blank" (JU 2021-22 pages): the bank's form artefact, not a real option."""
+    return option is not None and re.sub(r"<[^>]*>|\s|&nbsp;", "", option).casefold() == "blank"
+
+
 def _consistency_problems(exam: ExamSet, note: CatalogNote) -> list[str]:
     problems = []
     if exam.note_code != note.note_code:
@@ -220,6 +233,13 @@ def _consistency_problems(exam: ExamSet, note: CatalogNote) -> list[str]:
     duplicates = sorted({i for i in ids if ids.count(i) > 1})
     if duplicates:
         problems.append(f"duplicate question id: {', '.join(duplicates)}")
+    artefacts = [q.num for q in exam.questions if _is_blank_artefact(q.options.get("E"))]
+    if artefacts:  # D-083: shown but never scored, which needs F106; until then such a set is not imported
+        listed = ", ".join(f"Q{n}" for n in artefacts)
+        problems.append(
+            f"option E reads only 'Blank' (a form artefact, not an option) in {listed}: such a question is shown "
+            "unscored from F106 on (D-083)"
+        )
     bonus = sum(q.bonus_reason is not None and not q.held for q in exam.questions)  # held wins over bonus
     if bonus != note.bonus_questions:
         problems.append(f"{bonus} bonus question(s) on the page, catalogue bonus_questions is {note.bonus_questions}")

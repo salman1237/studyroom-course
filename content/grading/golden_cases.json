@@ -2476,6 +2476,130 @@
      }
     }
    }
+  },
+  {
+   "id": "G20_five_options",
+   "description": "F105: two five-option questions (key E; key B picked D) and a four-option one, 0.25",
+   "input": {
+    "negative_marking": "0.25",
+    "questions": [
+     {
+      "id": "q01",
+      "subject": "math",
+      "answer": "E",
+      "held": false,
+      "bonus": false,
+      "options": [
+       "A",
+       "B",
+       "C",
+       "D",
+       "E"
+      ]
+     },
+     {
+      "id": "q02",
+      "subject": "math",
+      "answer": "B",
+      "held": false,
+      "bonus": false,
+      "options": [
+       "A",
+       "B",
+       "C",
+       "D",
+       "E"
+      ]
+     },
+     {
+      "id": "q03",
+      "subject": "english",
+      "answer": "C",
+      "held": false,
+      "bonus": false
+     }
+    ],
+    "answers": {
+     "q01": "E",
+     "q02": "D",
+     "q03": "C"
+    }
+   },
+   "expected": {
+    "mark": "1.75",
+    "percent": "58.3",
+    "scored_total": 3,
+    "counts": {
+     "right": 2,
+     "wrong": 1,
+     "blank": 0,
+     "bonus": 0,
+     "held": 0
+    },
+    "by_subject": {
+     "math": {
+      "mark": "0.75",
+      "percent": "37.5",
+      "right": 1,
+      "wrong": 1,
+      "blank": 0
+     },
+     "english": {
+      "mark": "1.00",
+      "percent": "100.0",
+      "right": 1,
+      "wrong": 0,
+      "blank": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "G21_five_options_e_wrong",
+   "description": "F105: E picked on a five-option question whose key is B: wrong, −0.25; percent clamped",
+   "input": {
+    "negative_marking": "0.25",
+    "questions": [
+     {
+      "id": "q01",
+      "subject": "math",
+      "answer": "B",
+      "held": false,
+      "bonus": false,
+      "options": [
+       "A",
+       "B",
+       "C",
+       "D",
+       "E"
+      ]
+     }
+    ],
+    "answers": {
+     "q01": "E"
+    }
+   },
+   "expected": {
+    "mark": "-0.25",
+    "percent": "0.0",
+    "scored_total": 1,
+    "counts": {
+     "right": 0,
+     "wrong": 1,
+     "blank": 0,
+     "bonus": 0,
+     "held": 0
+    },
+    "by_subject": {
+     "math": {
+      "mark": "-0.25",
+      "percent": "0.0",
+      "right": 0,
+      "wrong": 1,
+      "blank": 0
+     }
+    }
+   }
   }
  ],
  "readiness": [

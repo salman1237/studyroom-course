@@ -220,6 +220,41 @@ void main() {
       expect(source, findsOneWidget);
     });
 
+    for (final scale in [1.0, 2.0]) {
+      testWidgets('a five-option question shows option E (ঙ on a Bangla paper) and saves E; a four-option one has no E '
+          '(F105, scale $scale)', (tester) async {
+        final paper = jsonDecode(bnPaper()) as Map<String, Object?>;
+        final q1 = (paper['questions']! as List).first as Map<String, Object?>;
+        final options = q1['options']! as Map<String, Object?>;
+        options['E'] = options['A'];
+        q1['answer'] = 'E';
+        papers.bundles['DU_A_2025-26'] = jsonEncode(paper);
+        await pump(tester, textScale: scale);
+        await start(tester);
+        await reveal(tester, option('ঙ'));
+        await tester.tap(option('ঙ'));
+        await tester.pumpAndSettle();
+        expect(chosen('ঙ'), findsOneWidget);
+        final stored = await running(tester);
+        expect((await saved(tester, stored!.attemptId))['q1']?.$1, 'E');
+        await tester.tap(find.text('Next'));
+        await tester.pumpAndSettle();
+        await reveal(tester, option('ঘ'));
+        expect(option('ঘ'), findsOneWidget);
+        await tester.drag(
+          find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first,
+          const Offset(0, -3000),
+        );
+        await tester.pumpAndSettle();
+        expect(option('ঙ'), findsNothing); // the bottom of question 2: no fifth option
+        await tester.tap(find.byTooltip('Answer sheet'));
+        await tester.pumpAndSettle();
+        expect(find.byType(AnswerSheetScreen), findsOneWidget);
+        expect(find.text('ঙ'), findsOneWidget); // q1's E, as the Bangla paper prints it
+        expect(tester.takeException(), isNull);
+      });
+    }
+
     testWidgets('the exam screen in Bangla: the source line in Bangla, the header in Bangla digits', (tester) async {
       await pump(tester, locale: const Locale('bn'));
       await start(tester);
@@ -885,13 +920,14 @@ void main() {
   });
 
   group('the paper letters', () {
-    test('both languages give exactly the same 4 letters for each kind of paper', () {
+    test('both languages give exactly the same 5 letters for each kind of paper (A-E, F105)', () {
       final en = jsonDecode(File('lib/l10n/app_en.arb').readAsStringSync()) as Map<String, Object?>;
       final bn = jsonDecode(File('lib/l10n/app_bn.arb').readAsStringSync()) as Map<String, Object?>;
-      expect(en['examLettersEnglish'], 'A,B,C,D');
+      expect(en['examLettersEnglish'], 'A,B,C,D,E');
+      expect(en['examLettersBangla'], 'ক,খ,গ,ঘ,ঙ');
       for (final key in ['examLettersBangla', 'examLettersEnglish']) {
         expect(bn[key], en[key], reason: '$key is printed paper letters, never translated');
-        expect((en[key]! as String).split(','), hasLength(4), reason: key);
+        expect((en[key]! as String).split(','), hasLength(5), reason: key);
       }
     });
   });

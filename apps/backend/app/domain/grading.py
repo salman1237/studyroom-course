@@ -26,7 +26,9 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any, Literal
 
-CHOICES = frozenset({"A", "B", "C", "D"})
+FOUR = ("A", "B", "C", "D")
+FIVE = ("A", "B", "C", "D", "E")  # a five-option question (F105)
+CHOICES = frozenset(FIVE)
 PRECEDENCE = ("held", "bonus", "blank", "right", "wrong")
 SCHEMA = "studyroom.grading/1"
 RULE_KEYS = frozenset({
@@ -127,6 +129,7 @@ class GradedQuestion:
     held: bool
     bonus: bool
     accepted: tuple[str, ...] = ()
+    options: tuple[str, ...] = FOUR  # F105: A-D, or A-E on a five-option question
 
     def is_right(self, choice: str) -> bool:
         return choice in self.accepted if self.accepted else choice == self.answer
@@ -205,6 +208,11 @@ def _percent(mark: Decimal, scored: int, rules: GradingRules) -> str:
     return round_half_up(half_up(exact, rules.percent_decimals), rules.percent_decimals)
 
 
+def _span(options: Sequence[str]) -> str:
+    """ "A-D", or "A-E" for a five-option question, as the error messages say."""
+    return f"{options[0]}-{options[-1]}"
+
+
 def _check(
     questions: Sequence[GradedQuestion],
     answers: Mapping[str, str | None],
@@ -226,24 +234,29 @@ def _check(
         ids.add(q.id)
         if q.answer is None and not (q.held or q.bonus):
             raise GradingError(f"question {q.id} has no answer key and is neither held nor bonus")
-        if q.answer is not None and q.answer not in CHOICES:
-            raise GradingError(f"question {q.id} has answer key {q.answer!r}, not one of A-D")
+        if q.options not in (FOUR, FIVE):
+            raise GradingError(f"question {q.id}: options must be A-D or A-E, got {list(q.options)}")
+        if q.answer is not None and q.answer not in q.options:
+            raise GradingError(f"question {q.id} has answer key {q.answer!r}, not one of {_span(q.options)}")
         if q.accepted:
             if len(q.accepted) < 2:
                 raise GradingError(f"question {q.id}: accepted must list at least two options, got {list(q.accepted)}")
             if len(set(q.accepted)) != len(q.accepted):
                 raise GradingError(f"question {q.id}: accepted repeats an option: {list(q.accepted)}")
-            if not set(q.accepted) <= CHOICES:
-                raise GradingError(f"question {q.id}: accepted {list(q.accepted)} has an option not one of A-D")
+            if not set(q.accepted) <= set(q.options):
+                raise GradingError(
+                    f"question {q.id}: accepted {list(q.accepted)} has an option not one of {_span(q.options)}"
+                )
             if q.answer not in q.accepted:
                 raise GradingError(
                     f"question {q.id}: accepted {list(q.accepted)} does not list its answer {q.answer!r}"
                 )
+    options = {q.id: q.options for q in questions}
     for qid, choice in answers.items():
         if qid not in ids:
             raise GradingError(f"answer for unknown question {qid}")
-        if choice is not None and choice not in CHOICES:
-            raise GradingError(f"answer {choice!r} for {qid} is not one of A-D or null")
+        if choice is not None and choice not in options[qid]:
+            raise GradingError(f"answer {choice!r} for {qid} is not one of {_span(options[qid])} or null")
 
 
 def grade(

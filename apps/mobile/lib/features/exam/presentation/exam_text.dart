@@ -5,11 +5,12 @@ import '../../../core/l10n/l10n.dart';
 import '../domain/exam_paper.dart';
 
 /// The option letters for a paper in [paperLanguage]: the Bangla letters (examLettersBangla) for a Bangla paper, A B C D for an English one (the
-/// letters printed on the paper, whatever the app's language). In the order of `choices` (A-D).
+/// letters printed on the paper, whatever the app's language). In the order of `choices` (A-E; a four-option question
+/// uses the first four, F105).
 List<String> optionLetters(BuildContext context, String paperLanguage) {
   final l10n = context.l10n;
   final letters = (paperLanguage == 'bn' ? l10n.examLettersBangla : l10n.examLettersEnglish).split(',');
-  // A string edited to anything but 4 letters must not break a running exam: the stored letters A-D are shown.
+  // A string edited to anything but 5 letters must not break a running exam: the stored letters A-E are shown.
   return letters.length == choices.length ? letters : choices;
 }
 

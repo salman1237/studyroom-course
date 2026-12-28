@@ -11,4 +11,4 @@ CreatedAt = Annotated[datetime, mapped_column(server_default=func.now())]
 UpdatedAt = Annotated[datetime, mapped_column(server_default=func.now(), onupdate=func.now())]
 NegativeMarking = Annotated[Decimal, mapped_column(Numeric(4, 2))]
 
-CHOICE_SQL = "('A', 'B', 'C', 'D')"
+CHOICE_SQL = "('A', 'B', 'C', 'D', 'E')"  # E only on a five-option question (F105; question.option_count)

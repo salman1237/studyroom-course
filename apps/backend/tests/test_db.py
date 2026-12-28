@@ -128,10 +128,14 @@ async def test_timestamps_are_timestamptz(db_session: AsyncSession) -> None:
         assert (await columns(db_session, table))[column]["type"].timezone is True, (table, column)
 
 
-async def test_question_answer_must_be_a_choice(db_session: AsyncSession) -> None:
+@pytest.mark.parametrize(
+    ("answer", "constraint"),
+    [("F", "ck_question_answer_is_choice"), ("E", "ck_question_e_only_on_five_options")],  # E needs 5 options (F105)
+)
+async def test_question_answer_must_be_a_choice(db_session: AsyncSession, answer: str, constraint: str) -> None:
     release = await seed_release(db_session)
-    db_session.add(Question(id="q3", release_id=release.id, num=3, subject_id="physics", answer="E"))
-    with pytest.raises(IntegrityError, match="ck_question_answer_is_choice"):
+    db_session.add(Question(id="q3", release_id=release.id, num=3, subject_id="physics", answer=answer))
+    with pytest.raises(IntegrityError, match=constraint):
         await db_session.flush()
 
 

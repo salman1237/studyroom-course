@@ -31,6 +31,7 @@ def questions_of(case_input: dict[str, Any]) -> list[GradedQuestion]:
             held=q["held"],
             bonus=q["bonus"],
             accepted=tuple(q.get("accepted", ())),
+            options=tuple(q.get("options", "ABCD")),
         )
         for q in case_input["questions"]
     ]
@@ -307,6 +308,7 @@ def bundle_questions(path: Path) -> tuple[list[GradedQuestion], Decimal, dict[st
         GradedQuestion(
             id=item["id"], subject=item["subject"], answer=item["answer"], held=item["held"],
             bonus=item["bonus_reason"] is not None, accepted=tuple(item.get("accepted") or ()),
+            options=tuple(item["options"]),
         )
         for item in bundle["questions"]
     ]  # fmt: skip
@@ -368,3 +370,42 @@ def test_rules_without_the_several_keys_rule_are_refused() -> None:
     data = {k: v for k, v in RULES_DATA.items() if k != "multiple_keys"}
     with pytest.raises(GradingError, match="multiple_keys"):
         GradingRules.from_mapping(data)
+
+
+# --- F105: five options --------------------------------------------------------------------------------------------
+
+FIVE = ("A", "B", "C", "D", "E")
+
+
+def test_e_is_a_choice_on_a_five_option_question_only() -> None:
+    five = GradedQuestion(id="a", subject="math", answer="E", held=False, bonus=False, options=FIVE)
+    assert grade([five], {"a": "E"}, Decimal("0.25"), RULES).outcomes["a"] == "right"
+    four = q("b")
+    with pytest.raises(GradingError, match="'E' for b is not one of A-D"):
+        grade([four], {"b": "E"}, Decimal("0.25"), RULES)
+
+
+@pytest.mark.parametrize(
+    ("options", "answer", "accepted", "problem"),
+    [
+        (("A", "B", "C"), "A", (), "options must be A-D or A-E"),
+        (("A", "B", "C", "D", "F"), "A", (), "options must be A-D or A-E"),
+        (("A", "B", "C", "D"), "E", (), "not one of A-D"),
+        (("A", "B", "C", "D"), "A", ("A", "E"), "not one of"),
+    ],
+)
+def test_a_key_outside_the_questions_options_is_refused(
+    options: tuple[str, ...], answer: str, accepted: tuple[str, ...], problem: str
+) -> None:
+    bad = GradedQuestion(
+        id="a", subject="math", answer=answer, held=False, bonus=False, accepted=accepted, options=options
+    )
+    with pytest.raises(GradingError, match=problem):
+        grade([bad], {}, Decimal("0.25"), RULES)
+
+
+def test_several_keys_may_include_e_on_a_five_option_question() -> None:
+    five = GradedQuestion(
+        id="a", subject="math", answer="D", held=False, bonus=False, accepted=("D", "E"), options=FIVE
+    )
+    assert grade([five], {"a": "E"}, Decimal("0.25"), RULES).outcomes["a"] == "right"

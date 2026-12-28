@@ -1615,7 +1615,7 @@ class StoredAnswer extends DataClass implements Insertable<StoredAnswer> {
   final String attemptId;
   final String questionId;
 
-  /// A-D, or null (blank).
+  /// The option chosen (A-D, or A-E on a five-option question, F105), or null (blank).
   final String? choice;
   final bool flagged;
   final DateTime updatedAt;

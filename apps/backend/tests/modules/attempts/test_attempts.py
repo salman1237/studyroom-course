@@ -538,6 +538,17 @@ async def test_an_unknown_question_id_is_refused_and_named(
     assert await count(db_session, Attempt) == 0
 
 
+async def test_e_on_a_four_option_question_is_refused_and_named(
+    http: httpx.AsyncClient, c365: respx.MockRouter, db_session: AsyncSession, imported: None
+) -> None:
+    # F105: the schema takes A-E (five-option papers); E on a question with options A-D only is refused, not graded
+    response = await post(http, answers={**sheet(), "dub202526_1_01": "E"})
+    assert response.status_code == 422 and error(response)["code"] == "validation_error"
+    assert error(response)["details"] == {"question_ids": ["dub202526_1_01"]}
+    await committed(db_session)
+    assert await count(db_session, Attempt) == 0
+
+
 @pytest.mark.parametrize(
     "change",
     [{"answers": {"dub202526_1_01": "E"}}, {"answers": {"dub202526_1_01": "a"}}, {"answers": {"dub202526_1_01": 1}},

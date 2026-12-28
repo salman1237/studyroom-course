@@ -1967,14 +1967,22 @@
       "depends_on": [
         "F104"
       ],
-      "state": "not_started"
+      "state": "passing",
+      "started_at": "2026-12-28T10:27:46",
+      "evidence": {
+        "verified_at": "2026-12-28T12:17:23",
+        "command": "cd apps/backend && uv run pytest tests/domain/test_grading.py tests/importer -q && cd ../mobile && flutter test test/domain test/features/exam test/features/review test/features/practice",
+        "commit": "c26bdb4",
+        "dirty": true,
+        "full_check": true
+      }
     },
     {
       "id": "F106",
       "phase": "P1",
       "module": "importer",
       "app": "backend+mobile",
-      "behavior": "All papers in (6/8): a question whose stem says its figure is only in the original paper is imported as 'Figure not available', never scored (like held) and left out of practice and drill, unless content/figures/ holds a checked figure for it (with its source), which the importer attaches; a figure published by the question bank replaces ours. The same unscored mechanism, from a reviewed list in content/, brings in a question the source shows broken (JU_A_2017-18_S1 Q15, the human's answer in D-083) with a note that it may not display correctly",
+      "behavior": "All papers in (6/8): a question whose stem says its figure is only in the original paper is imported as 'Figure not available', never scored (like held) and left out of practice and drill, unless content/figures/ holds a checked figure for it (with its source), which the importer attaches; a figure published by the question bank replaces ours. The same unscored mechanism, from a reviewed list in content/, brings in a question the source shows broken (JU_A_2017-18_S1 Q15, the human's answer in D-083) with a note that it may not display correctly, and a question whose option E reads only 'Blank' (the JU 2021-22 form artefact, D-083: shown, never scored)",
       "fr": "Human request 2026-12-28 (publication resources plan, Phase 1)",
       "verification": "python scripts/check_grading.py && cd apps/backend && uv run pytest tests/domain/test_grading.py tests/importer -q && cd ../mobile && flutter test test/domain/grading_test.dart test/core/widgets test/features/exam test/features/review",
       "depends_on": [

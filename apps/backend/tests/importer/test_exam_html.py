@@ -226,7 +226,8 @@ MUTATIONS: list[tuple[str, Callable[[dict[str, Any]], object], str]] = [
     ("answer-lowercase", lambda e: question(e, 7).update(answer="b"), "Q7"),
     ("answer-missing-not-held", lambda e: question(e, 7).update(answer=None), "Q7"),
     ("answer-key-absent", lambda e: question(e, 7).pop("answer"), "Q7"),
-    ("option-E-added", lambda e: question(e, 8)["options"].update(E="x"), "Q8"),
+    ("option-F-added", lambda e: question(e, 8)["options"].update(E="x", F="y"), "Q8"),  # A-E is fine (F105), A-F not
+    ("option-E-without-D", lambda e: question(e, 8)["options"].update(E=question(e, 8)["options"].pop("D")), "Q8"),
     ("option-D-missing", lambda e: question(e, 8)["options"].pop("D"), "Q8"),
     ("option-not-text", lambda e: question(e, 8)["options"].update(A=None), "Q8"),
     (
@@ -508,3 +509,90 @@ def test_the_page_can_not_send_accepted_itself() -> None:
     with pytest.raises(ExamParseError) as caught:
         parse_exam_html(with_exam(lambda e: question(e, 7).update(accepted=["A", "B"])), DU_B)
     assert_error_why_fix(caught.value, "Q7", "accepted")
+
+
+# --- F105: five options ---------------------------------------------------------------------------------------------
+
+FIVE_NOTE = CatalogNote.model_validate(
+    {  # DU_IBA_2019-20 as the live catalogue listed it on 2026-12-28: every question A-E
+        "note_code": "DU_IBA_2019-20",
+        "university_code": "DU",
+        "unit_code": "Unit_IBA",
+        "unit_label": "Unit-IBA",
+        "academic_year": "2019-20",
+        "edition_version": "English-Version",
+        "total_questions": 70,
+        "bonus_questions": 0,
+        "status": "PUBLISHED",
+        "offline_html_url": "files/publications/University_of_Dhaka/Unit_IBA/2019-20/"
+        "Campus365_DU_Unit-IBA_Admission-2019-20_English-Version_Offline-Interactive-Exam.html",
+        "updated_at": "2026-12-18 12:03:32",
+    }
+)
+MIXED_NOTE = CatalogNote.model_validate(
+    {  # JU_A_2021-22_S1: 78 questions A-D and 2 A-E in one paper
+        "note_code": "JU_A_2021-22_S1",
+        "university_code": "JU",
+        "unit_code": "Unit_A",
+        "unit_label": "Unit-A",
+        "academic_year": "2021-22",
+        "set_label": "Set-F",
+        "edition_version": "Bangla-Version",
+        "total_questions": 80,
+        "bonus_questions": 0,
+        "status": "PUBLISHED",
+        "offline_html_url": "files/publications/Jahangirnagar_University/Unit_A/2021-22/"
+        "Campus365_JU_Unit-A_Admission-2021-22_Set-F_Bangla-Version_Offline-Interactive-Exam.html",
+        "updated_at": "2026-12-19 14:17:34",
+    }
+)
+
+
+def test_a_five_option_paper_keeps_every_option_and_its_e_answers() -> None:
+    raw = extract_exam_json(html_of("DU_IBA_2019-20.offline.html"))
+    exam = parse_exam_html(html_of("DU_IBA_2019-20.offline.html"), FIVE_NOTE)
+    assert all(tuple(q.options) == ("A", "B", "C", "D", "E") for q in exam.questions)
+    by_num = {q["num"]: q for q in raw["questions"]}
+    assert all((q.answer, q.options) == (by_num[q.num]["answer"], by_num[q.num]["options"]) for q in exam.questions)
+    assert sum(q.answer == "E" for q in exam.questions) == 9
+
+
+def test_a_paper_mixing_four_and_five_options_keeps_each_questions_own() -> None:
+    def one_five(e: dict[str, Any]) -> None:
+        question(e, 7)["options"]["E"] = "a fifth option"
+
+    exam = parse_exam_html(with_exam(one_five), DU_B)
+    assert [len(q.options) for q in exam.questions].count(5) == 1
+    assert next(q for q in exam.questions if q.num == 7).options["E"] == "a fifth option"
+
+
+def test_an_option_e_reading_only_blank_refuses_the_set_until_f106() -> None:
+    # D-083: the JU 2021-22 pages' "Blank" E is a form artefact; the human chose "show it, don't score it" (F106)
+    raw = extract_exam_json(html_of("JU_A_2021-22_S1.offline.html"))
+    assert [q["options"]["E"] for q in raw["questions"] if "E" in q["options"]] == ["Blank", "Blank"]
+    with pytest.raises(ExamParseError) as caught:
+        parse_exam_html(html_of("JU_A_2021-22_S1.offline.html"), MIXED_NOTE)
+    assert_error_why_fix(caught.value, "option E reads only 'Blank'", "Q71, Q75")
+
+
+@pytest.mark.parametrize("text", ["blank", " Blank ", "<b>BLANK</b>", "&nbsp;Blank"])
+def test_any_spelling_of_a_lone_blank_counts(text: str) -> None:
+    with pytest.raises(ExamParseError):
+        parse_exam_html(with_exam(lambda e: question(e, 7)["options"].update(E=text)), DU_B)
+
+
+def test_an_option_that_only_mentions_blank_is_a_real_option() -> None:
+    page = with_exam(lambda e: question(e, 7)["options"].update(E="Blank space between the plates"))
+    assert len(next(q for q in parse_exam_html(page, DU_B).questions if q.num == 7).options) == 5
+
+
+def test_e_is_a_valid_key_only_on_a_five_option_question() -> None:
+    def five_with_e(e: dict[str, Any]) -> None:
+        question(e, 7)["options"]["E"] = "fifth"
+        question(e, 7)["answer"] = "E"
+
+    q7 = next(q for q in parse_exam_html(with_exam(five_with_e), DU_B).questions if q.num == 7)
+    assert (q7.answer, list(q7.options)) == ("E", ["A", "B", "C", "D", "E"])
+    with pytest.raises(ExamParseError) as caught:  # several keys naming E on a four-option question
+        parse_exam_html(with_exam(lambda e: question(e, 7).update(answer="A,E")), DU_B)
+    assert_error_why_fix(caught.value, "Q7")

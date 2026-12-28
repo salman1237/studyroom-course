@@ -6,13 +6,37 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 ## Status
 - Phase: **P1 full app** (P0 and D complete; P1 gate opened by the human on 2026-12-24).
 - Features (2026-12-28): F101-F108 "All papers in" added (D-083, Phase 1 of the publication resources plan; the human
-  asked for Phase 1 only). F101-F104 passing; F105 next. Dry run 2026-12-28 after F104: 85 of 126 sets pass. Earlier (2026-12-27): F090-F100 passing: Redesign 2.0 done. Earlier (2026-12-26): P0 7/7, D 37/37, P1 31/46 passing (with F090-F092 of Redesign 2.0); F090-F100 (Redesign 2.0, D-073) added 2026-12-26. Before: P1 28/35 passing (F050-F054, F059-F063, F065, F073-F089); F081-F087 (admin console) added 2026-12-25, F088-F089 (Import now, import log) 2026-12-26. The human answered the open questions (D-058);
+  asked for Phase 1 only). F101-F105 passing; F106 next. Dry run 2026-12-28 after F104: 85 of 126 sets pass. Earlier (2026-12-27): F090-F100 passing: Redesign 2.0 done. Earlier (2026-12-26): P0 7/7, D 37/37, P1 31/46 passing (with F090-F092 of Redesign 2.0); F090-F100 (Redesign 2.0, D-073) added 2026-12-26. Before: P1 28/35 passing (F050-F054, F059-F063, F065, F073-F089); F081-F087 (admin console) added 2026-12-25, F088-F089 (Import now, import log) 2026-12-26. The human answered the open questions (D-058);
   F078-F080 added; F055, F056, F057, F058, F064 deferred (blocked as "deferred", not built).
 - Release APK: GitHub "latest" is rebuilt on every push to main (Admission Aid with the Campus365 icon since 92f3802).
 - Known gaps: `verify.sh e2e` can't run here (the emulator crashes; the phone's tunnel can't carry `adb forward`);
   the phone doesn't reach course-service (port 8100 not in the tunnel). See "Known issues".
 
 ## Doing
+- **F105 five options: passing 2026-12-28.** A question has A-D, or A-E (the human's answer), and a paper may mix both
+  (JU_A_2021-22_S1: 78 + 2). Spec §2 and case 18, golden G20, check_grading (options and choices per question), both
+  engines (`options` on the graded question; a choice outside it is refused; messages still say "A-D"/"A-E"), the
+  importer (option keys A-D or A-E; the key among the question's own), bundle `options.E` only on a five-option
+  question, schema and check_bundles; `question.option_count` and A-E checks (migration 0013: answer, accepted and
+  attempt choice; `e_only_on_five_options`), the store, re-grade comparison, attempts API (`Choice` A-E; E on a
+  four-option question is a 422 naming it), question reports (E listed only when present); contract and admin types
+  regenerated. App: `ExamQuestion.options`; exam, review, drill and flash cards draw the question's own options; the
+  answer sheet shows E when picked; letters `ক,খ,গ,ঘ,ঙ` / `A,B,C,D,E`; exam and drill controllers refuse an option the
+  question lacks. Tests changed with the spec: "option E added must fail" became "A-F" and "E without D"; DB tests
+  now expect `e_only_on_five_options` for E on a four-option row; the letters test pins 5. New fixtures DU_IBA_2019-20,
+  JU_A_2021-22_S1, DU_C_2016-17. Reviews: content reviewer FAIL: the JU 2021-22 "fifth option" is the bank's "Blank"
+  form artefact (7 questions, one scored: JU_A_2021-22_S1 Q75); the human chose "show it, don't score it" (F106), so
+  until F106 a set with a lone "Blank" option E is refused (`_is_blank_artefact`, tests); DU C and DU IBA fifth options
+  are real. Reviewer FAIL (no five-option tests on review, drill, flash cards, answer sheet; admin Reports table
+  hard-coded A-D; reports service untested; stale "A-D" comments; long lines): all added or fixed, plus G21 (E picked
+  wrong) and a note in migration 0013 that its downgrade fails once E is stored. Five-option sets that build now:
+  DU_C_2015-16, DU_C_2016-17; JU_A_2021-22_S1/S3 and JU_D_2021-22_S2/S3 wait for F106 ("Blank" E), the DU IBA sets for
+  F106 (figure notes).
+  device check: TMRV07P5G / Android 16 (BS88823AA14C0601334), under the shared phone lock: check copy installed (demo,
+  DU Unit-A Bangla paper, app in English): question 1 shows exactly ক খ গ ঘ (no fifth option), ঘ picked, the answer
+  sheet shows ঘ in cell 1; no crash, no Flutter error; check copy removed, font 1.0. No demo paper has five options
+  (bundles are never hand-edited): widget tests cover E/ঙ on exam, answer sheet, review, drill and flash cards at text
+  scale 1.0 and 2.0; F108's phone check covers a real five-option paper after the sync.
 - **F104 several right options: passing 2026-12-28.** A key like "A,B,D" (12 questions in 8 papers): any listed option is
   right, others wrong, blank 0 (the human's answer; the site itself marks every pick wrong there). Rule
   `multiple_keys: any_listed_is_right` in rules.json, golden cases G16-G18 (the Dart test pinned 15 cases, now 18),

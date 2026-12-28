@@ -8,7 +8,7 @@ final class ReviewItem {
 
   final ExamQuestion question;
 
-  /// A-D, or null when left blank.
+  /// One of the question's options (A-D, or A-E, F105), or null when left blank.
   final String? choice;
   final bool flagged;
   final Outcome outcome;
@@ -18,7 +18,7 @@ final class ReviewItem {
   List<String> get correctOptions => question.held || question.bonus
       ? const []
       : [
-          for (final c in choices)
+          for (final c in question.options)
             if (question.isRight(c)) c,
         ];
 }

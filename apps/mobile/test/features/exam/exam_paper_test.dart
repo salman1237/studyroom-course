@@ -96,6 +96,10 @@ void main() {
       refuses(editQ((q) => q['accepted'] = ['A', 'B', 'C', 'D']..remove(q['answer'])), 'accepted without the answer');
       refuses(editQ((q) => q['accepted'] = 'A,B'), 'accepted not a list');
       refuses(editQ((q) => (q['options']! as Map).remove('D')), 'an option missing');
+      // F105: A-D or A-E only, and E is a key only on a five-option question
+      refuses(editQ((q) => (q['options']! as Map)['F'] = (q['options']! as Map)['A']), 'an option F');
+      refuses(editQ((q) => (q['options']! as Map)['E'] = (q['options']! as Map).remove('D')), 'option E without D');
+      refuses(editQ((q) => q['answer'] = 'E'), 'key E on a four-option question');
       refuses(editQ((q) => q.remove('stem')), 'no stem');
       refuses(editQ((q) => q['stem'] = 'plain text'), 'a stem that is not a rich field');
       refuses(editQ((q) => (q['options']! as Map)['B'] = {'html': 'B'}), 'an option without latex_ok');
@@ -135,6 +139,23 @@ void main() {
       expect(paper.grade({q.id: other}, rules).outcomes[q.id], Outcome.right);
       expect(paper.grade({q.id: wrong}, rules).outcomes[q.id], Outcome.wrong);
       expect(paper.questions.skip(1).every((x) => x.accepted.isEmpty), isTrue);
+    });
+  });
+
+  group('five options (F105)', () {
+    test('a question with option E is read with its five options and grades E', () {
+      final data = jsonDecode(paperText()) as Map<String, Object?>;
+      final first = (data['questions']! as List).first as Map<String, Object?>;
+      final options = first['options']! as Map<String, Object?>;
+      options['E'] = options['A'];
+      first['answer'] = 'E';
+      final paper = ExamPaper.parse(jsonEncode(data))..checkGradable(rules);
+      final q = paper.questions.first;
+      expect(q.options, ['A', 'B', 'C', 'D', 'E']);
+      expect(q.graded.options, ['A', 'B', 'C', 'D', 'E']);
+      expect(paper.grade({q.id: 'E'}, rules).outcomes[q.id], Outcome.right);
+      expect(paper.questions.skip(1).every((x) => x.options.length == 4), isTrue);
+      expect(() => paper.grade({paper.questions[1].id: 'E'}, rules), throwsA(isA<GradingError>()));
     });
   });
 }

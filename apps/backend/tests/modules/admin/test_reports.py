@@ -342,3 +342,18 @@ def test_a_report_is_never_edited_here(app: FastAPI) -> None:
         "/api/v1/admin/reports/{report_id}": {"get"},
         "/api/v1/admin/reports/{report_id}/done": {"post"},  # the only change: open → done
     }
+
+
+def test_a_five_option_question_lists_e_and_counts_it(release: QuestionSetRelease) -> None:
+    # F105: option E and its count appear only on a five-option question
+    from app.modules.reports.service import _counts
+
+    entry = dict(stored_question(release, 3))
+    entry["options"] = {**entry["options"], "E": {"html": "a fifth option", "latex_ok": True}}
+    shown = _question(entry)
+    assert [o.letter for o in shown.options] == ["A", "B", "C", "D", "E"]
+    counts = _counts([("E", "wrong", 3), ("A", "right", 1), (None, "blank", 1)], [o.letter for o in shown.options])
+    assert counts.picked == {"A": 1, "B": 0, "C": 0, "D": 0, "E": 3}
+    four = _question(stored_question(release, 3))
+    assert [o.letter for o in four.options] == ["A", "B", "C", "D"]
+    assert _counts([("A", "right", 1)], [o.letter for o in four.options]).picked == dict.fromkeys("ABCD", 0) | {"A": 1}

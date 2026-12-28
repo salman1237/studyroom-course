@@ -189,7 +189,8 @@ def _db_error(code: str, exc: DBAPIError) -> str:
     if isinstance(exc, IntegrityError):
         return (
             f"ERROR  {code}: the DB refused the set ({type(exc.orig).__name__})\n"
-            "WHY    A DB constraint (e.g. answer A-D, null only on held/bonus) caught what the checks missed.\n"
+            "WHY    A DB constraint (e.g. answer A-E, E only with five options, null only on held/bonus) caught what "
+            "the checks missed.\n"
             "FIX    Nothing was written for this set. Find the failing row with --dry-run and fix the importer."
         )
     return (

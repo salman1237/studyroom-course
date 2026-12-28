@@ -123,12 +123,18 @@ def main() -> int:
             if exp.get(key) != got[key]:
                 errors.append(f"{cid}: expected {key}={exp.get(key)!r}, reference gives {got[key]!r}")
         for item in case["input"]["questions"]:  # the engines refuse a bad list of right options (F104): so must a case
+            opts = item.get("options", ["A", "B", "C", "D"])  # F105: A-D, or A-E on a five-option question
+            if opts not in (["A", "B", "C", "D"], ["A", "B", "C", "D", "E"]):
+                errors.append(f"{cid}: {item['id']} options must be A-D or A-E")
+            picked = case["input"]["answers"].get(item["id"])
+            if (item["answer"] is not None and item["answer"] not in opts) or (picked is not None and picked not in opts):
+                errors.append(f"{cid}: {item['id']} answer or choice is not one of its options {opts}")
             acc = item.get("accepted")
             if acc is not None and (
                 not isinstance(acc, list) or len(acc) < 2 or len(set(acc)) != len(acc)
-                or not set(acc) <= {"A", "B", "C", "D"} or item["answer"] not in acc
+                or not set(acc) <= set(opts) or item["answer"] not in acc
             ):
-                errors.append(f"{cid}: {item['id']} accepted must be two or more distinct A-D including the answer")
+                errors.append(f"{cid}: {item['id']} accepted must be two or more distinct options including the answer")
         c = got["counts"]
         qs = case["input"]["questions"]
         keyless = sum(1 for x in qs if x.get("bonus") and x["answer"] is None and not x.get("held"))

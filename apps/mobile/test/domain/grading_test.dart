@@ -32,6 +32,7 @@ GradedQuestion fromJson(Map<String, Object?> j) => GradedQuestion(
   held: j['held']! as bool,
   bonus: j['bonus']! as bool,
   accepted: [...?(j['accepted'] as List?)?.cast<String>()],
+  options: (j['options'] as List?)?.cast<String>() ?? fourOptions,
 );
 
 Matcher refused(String containing) =>
@@ -40,8 +41,8 @@ Matcher refused(String containing) =>
 void main() {
   group('golden cases (the same file as the Python engine)', () {
     final cases = (golden['grading']! as List).cast<Map<String, Object?>>();
-    test('there are 19 grading and 4 readiness cases', () {
-      expect(cases, hasLength(19));
+    test('there are 21 grading and 4 readiness cases', () {
+      expect(cases, hasLength(21));
       expect(golden['readiness'], hasLength(4));
     });
 
@@ -326,6 +327,7 @@ void main() {
               held: j['held']! as bool,
               bonus: j['bonus_reason'] != null,
               accepted: [...?(j['accepted'] as List?)?.cast<String>()],
+              options: (j['options']! as Map).keys.cast<String>().toList(),
             ),
         ];
         final negative = d('${bundle['negative_marking']}'); // the JSON number's text, never its binary value
@@ -379,6 +381,54 @@ void main() {
     test('rules without multiple_keys are refused', () {
       final data = Map<String, Object?>.of(rulesData)..remove('multiple_keys');
       expect(() => GradingRules.fromJson(data), refused('multiple_keys'));
+    });
+  });
+
+  group('five options (F105)', () {
+    test('E is a choice on a five-option question only', () {
+      final five = GradedQuestion(
+        id: 'a',
+        subject: 'math',
+        answer: 'E',
+        held: false,
+        bonus: false,
+        options: fiveOptions,
+      );
+      expect(grade([five], {'a': 'E'}, d('0.25'), rules).outcomes['a'], Outcome.right);
+      expect(() => grade([q('b')], {'b': 'E'}, d('0.25'), rules), refused('E for b is not one of A-D'));
+    });
+
+    for (final (options, answer, accepted, problem) in [
+      (['A', 'B', 'C'], 'A', <String>[], 'options must be A-D or A-E'),
+      (['A', 'B', 'C', 'D', 'F'], 'A', <String>[], 'options must be A-D or A-E'),
+      (fourOptions, 'E', <String>[], 'not one of A-D'),
+      (fourOptions, 'A', ['A', 'E'], 'not one of'),
+    ]) {
+      test('refuses options $options, answer $answer, accepted $accepted', () {
+        final bad = GradedQuestion(
+          id: 'a',
+          subject: 'math',
+          answer: answer,
+          held: false,
+          bonus: false,
+          accepted: accepted,
+          options: options,
+        );
+        expect(() => grade([bad], {}, d('0.25'), rules), refused(problem));
+      });
+    }
+
+    test('several keys may include E on a five-option question', () {
+      final five = GradedQuestion(
+        id: 'a',
+        subject: 'math',
+        answer: 'D',
+        held: false,
+        bonus: false,
+        accepted: ['D', 'E'],
+        options: fiveOptions,
+      );
+      expect(grade([five], {'a': 'E'}, d('0.25'), rules).outcomes['a'], Outcome.right);
     });
   });
 }

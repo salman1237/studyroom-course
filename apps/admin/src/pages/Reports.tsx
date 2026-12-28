@@ -99,7 +99,8 @@ function Answers({ detail }: { detail: AdminReportDetail }) {
   }
   const top = Math.max(1, ...Object.values(answers.picked), answers.blank);
   const rows: [string, number, boolean][] = [
-    ...(["A", "B", "C", "D"] as const).map((l): [string, number, boolean] => [
+    // the question's own options: A-D, or A-E on a five-option question (F105)
+    ...question.options.map(({ letter: l }): [string, number, boolean] => [
       l,
       answers.picked[l] ?? 0,
       question.answer === l,

@@ -18,7 +18,6 @@ import '../../../core/widgets/rise.dart';
 import '../../../core/widgets/status_chip.dart';
 import '../../../domain/grading.dart' show Outcome;
 import '../../exam/data/exam_screens_data.dart';
-import '../../exam/domain/exam_paper.dart';
 import '../../exam/presentation/exam_text.dart';
 import '../../papers/data/catalog.dart' show Label;
 import '../../result/data/result_data.dart' show ResultNotFound;
@@ -287,7 +286,7 @@ class _Question extends StatelessWidget {
               RichQuestion(stem, style: theme.textTheme.bodyLarge?.copyWith(height: 1.5)),
             if (q.json['svg'] != null) ...[const SizedBox(height: AppSpacing.sm), Notice(message: l10n.figureNotShown)],
             const SizedBox(height: AppSpacing.md),
-            for (final (i, choice) in choices.indexed) _Option(item: item, choice: choice, letter: letters[i]),
+            for (final (i, choice) in q.options.indexed) _Option(item: item, choice: choice, letter: letters[i]),
             if (item.choice == null && !q.held) ...[
               const SizedBox(height: AppSpacing.xs),
               Text(l10n.reviewNotAnswered, style: theme.textTheme.bodyMedium?.copyWith(color: brand.muted)),

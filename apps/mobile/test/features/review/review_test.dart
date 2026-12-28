@@ -101,4 +101,25 @@ void main() {
     final items = reviewItems(ExamPaper.parse(jsonEncode(data)), const {'h1': 'B', 'b1': 'B'}, const {}, rules);
     expect([for (final i in items) i.correctOptions], [isEmpty, isEmpty]);
   });
+
+  test('a five-option question: correct options may be E, alone or among several (F105)', () {
+    final data = jsonDecode(
+      paperText(questions: [('q1', 'math', 'E', false, false), ('q2', 'math', 'D', false, false)]),
+    ) as Map<String, Object?>;
+    final qs = (data['questions']! as List).cast<Map<String, Object?>>();
+    for (final q in qs) {
+      final options = q['options']! as Map<String, Object?>;
+      options['E'] = options['A'];
+    }
+    qs[1]['accepted'] = ['D', 'E'];
+    final items = reviewItems(ExamPaper.parse(jsonEncode(data)), const {'q1': 'E', 'q2': 'E'}, const {}, rules);
+    expect(
+      [for (final i in items) i.correctOptions],
+      [
+        ['E'],
+        ['D', 'E'],
+      ],
+    );
+    expect([for (final i in items) i.outcome], [Outcome.right, Outcome.right]);
+  });
 }

@@ -372,7 +372,7 @@ class _Running extends ConsumerWidget {
                     Notice(message: l10n.figureNotShown),
                   ],
                   const SizedBox(height: AppSpacing.lg),
-                  for (final (i, choice) in choices.indexed)
+                  for (final (i, choice) in q.options.indexed) // A-D, or A-E (F105)
                     _OptionTile(
                       question: q,
                       choice: choice,

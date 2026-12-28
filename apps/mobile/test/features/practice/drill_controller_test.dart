@@ -367,4 +367,43 @@ void main() {
       expect(read.minutesLast7Days, 180);
     });
   });
+
+  test(
+    'five options (F105): E is saved and right on a five-option question; E on a four-option one is refused',
+    () async {
+      final fiveData = jsonDecode(
+        paperText(noteCode: 'F_2025-26', questions: [('f1', 'physics', 'E', false, false)]),
+      ) as Map<String, Object?>;
+      final f1 = (fiveData['questions']! as List).first as Map<String, Object?>;
+      final options = f1['options']! as Map<String, Object?>;
+      options['E'] = options['A'];
+      final fiveText = jsonEncode(fiveData);
+      final (c, db) = app();
+      await c.read(sessionProvider.future);
+      await drill(c).start(
+        courseId: 'DU-A-bn',
+        subject: 'physics',
+        count: 10,
+        papers: [ExamPaper.parse(fiveText), ...papers],
+        texts: {'F_2025-26': fiveText, ...texts},
+      );
+      while (state(c).current.question.options.length != 5) {
+        final four = state(c).current.question;
+        await expectLater(drill(c).answer('E'), throwsArgumentError, reason: four.id); // not an option of this one
+        await drill(c).answer(null);
+        await drill(c).next();
+      }
+      final q = state(c).current;
+      await drill(c).answer('E');
+      expect(state(c).outcomes[state(c).index], Outcome.right);
+      final saved = await ExamStore(db).answers(state(c).sessions[q.noteCode]!);
+      expect(
+        [
+          for (final a in saved)
+            if (a.questionId == 'f1') a.choice,
+        ],
+        ['E'],
+      );
+    },
+  );
 }

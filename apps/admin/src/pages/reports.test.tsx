@@ -116,6 +116,24 @@ describe("question reports", () => {
     expect(calls.find((c) => c.path === "/api/v1/admin/reports")?.search).toBe("?status=open");
   });
 
+  it("a five-option question lists option E with its count and marks an E key (F105)", async () => {
+    const base = detail();
+    const five = detail({
+      question: {
+        ...base.question,
+        options: [...base.question.options, { letter: "E", field: { html: "Epsilon", latex_ok: true } }],
+        answer: "E",
+      },
+      answers: { attempts: 40, picked: { A: 5, B: 20, C: 12, D: 1, E: 0 }, blank: 2, right: 0, wrong: 38 },
+    });
+    signedIn({ [`GET /api/v1/admin/reports/${R1}`]: json(200, five) });
+    renderApp("/reports");
+    const article = await screen.findByRole("article");
+    const picks = within(article).getByRole("table", { name: "How many picked each option" });
+    const rows = within(picks).getAllByRole("row").slice(1);
+    expect(rows.map((r) => r.textContent)).toEqual(["A5", "B20", "C12", "D1", "E Key0", "Blank2"]);
+  });
+
   it("opens a picked report and keeps the filter in the address", async () => {
     signedIn();
     renderApp("/reports");

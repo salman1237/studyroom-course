@@ -1732,6 +1732,11 @@ it stays refused and goes to the question bank team. The human decided, one ques
   - Several right options and older app builds (F104): an app installed before F104 ignores `accepted`, so it marks a
     listed option other than the first wrong on the phone until the hand-in syncs; course-service grades it right
     (the official mark; a different client mark is recorded, not refused, attempts/service.py). Accepted for rollout.
+  - "Blank" fifth options (F105 content review; the human's answer, asked 2026-12-28): in JU_A_2021-22_S1 and S3 and
+    JU_D_2021-22_S2 and S3, option E on 7 questions reads only "Blank", which the bank's explanations call "a form
+    artefact, not a real option"; one is scored (JU_A_2021-22_S1 Q75, key C). The human chose: show it, don't score
+    it, with F106's unscored mechanism. Until F106, a set with such an option is refused (otherwise the nightly sync
+    would import Q75 scored). The DU C and DU IBA fifth options are real options.
   - F103's wording and verification command in `feature_list.json` were widened by the agent (the unclosed-maths
     answer, and test_mathml.py added to the command); state untouched.
   - Subjects (F101): JU C names a General Knowledge section after a department (Philosophy, Archaeology,

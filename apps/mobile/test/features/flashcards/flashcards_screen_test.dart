@@ -124,6 +124,25 @@ void main() {
     expect(find.text('Again'), findsOneWidget);
   });
 
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('a five-option card shows option E and turns to E as the answer (F105, scale $scale)', (tester) async {
+      final data = jsonDecode(bundle('en')) as Map<String, Object?>;
+      for (final q in (data['questions']! as List).cast<Map<String, Object?>>()) {
+        final options = q['options']! as Map<String, Object?>;
+        options['E'] = {'html': 'E of ${q['id']}', 'latex_ok': true};
+        q['answer'] = 'E';
+      }
+      await open(tester, textScale: scale, paper: jsonEncode(data));
+      await openDeck(tester);
+      final id = shown();
+      await reveal(tester, find.textContaining('E of $id', findRichText: true));
+      await tapText(tester, 'Show answer');
+      await reveal(tester, label('Option E, Correct answer'));
+      expect(label('Option E, Correct answer'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('a held question never becomes a card; the source line; no explanation said so', (tester) async {
     await open(tester);
     await openDeck(tester, subject: 'Chemistry (1)');

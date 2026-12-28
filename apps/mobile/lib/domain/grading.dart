@@ -16,7 +16,8 @@ library;
 import 'exact.dart';
 
 const gradingSchema = 'studyroom.grading/1';
-const _choices = {'A', 'B', 'C', 'D'};
+const fourOptions = ['A', 'B', 'C', 'D'];
+const fiveOptions = ['A', 'B', 'C', 'D', 'E']; // a five-option question (F105)
 const _precedence = ['held', 'bonus', 'blank', 'right', 'wrong'];
 const _ruleKeys = {
   'schema', r'$note', 'mark_per_correct', 'bonus_mark', 'blank_mark', 'negative_marking', 'precedence', //
@@ -119,6 +120,7 @@ final class GradedQuestion {
     required this.held,
     required this.bonus,
     this.accepted = const [],
+    this.options = fourOptions,
   });
 
   final String id;
@@ -129,6 +131,9 @@ final class GradedQuestion {
 
   /// Every right option when the key lists several (F104, rules `multiple_keys`; [answer] among them), else empty.
   final List<String> accepted;
+
+  /// A-D, or A-E on a five-option question (F105).
+  final List<String> options;
 
   bool isRight(String choice) => accepted.isEmpty ? choice == answer : accepted.contains(choice);
 }
@@ -212,6 +217,12 @@ String _percent(Exact mark, int scored, GradingRules rules) {
   return exact.halfUp(rules.percentDecimals).format(rules.percentDecimals);
 }
 
+bool _sameList(List<String> a, List<String> b) =>
+    a.length == b.length && Iterable<int>.generate(a.length).every((i) => a[i] == b[i]);
+
+/// "A-D", or "A-E" for a five-option question, as the error messages say.
+String _span(List<String> options) => '${options.first}-${options.last}';
+
 void _check(List<GradedQuestion> questions, Map<String, String?> answers, Exact negativeMarking, GradingRules rules) {
   if (negativeMarking.isNegative) throw GradingError('negative_marking must be >= 0, got $negativeMarking');
   if (!rules.fits(negativeMarking)) {
@@ -224,8 +235,11 @@ void _check(List<GradedQuestion> questions, Map<String, String?> answers, Exact 
     if (q.answer == null && !(q.held || q.bonus)) {
       throw GradingError('question ${q.id} has no answer key and is neither held nor bonus');
     }
-    if (q.answer != null && !_choices.contains(q.answer)) {
-      throw GradingError('question ${q.id} has answer key ${q.answer}, not one of A-D');
+    if (!_sameList(q.options, fourOptions) && !_sameList(q.options, fiveOptions)) {
+      throw GradingError('question ${q.id}: options must be A-D or A-E, got ${q.options}');
+    }
+    if (q.answer != null && !q.options.contains(q.answer)) {
+      throw GradingError('question ${q.id} has answer key ${q.answer}, not one of ${_span(q.options)}');
     }
     if (q.accepted.isNotEmpty) {
       if (q.accepted.length < 2) {
@@ -234,18 +248,19 @@ void _check(List<GradedQuestion> questions, Map<String, String?> answers, Exact 
       if (q.accepted.toSet().length != q.accepted.length) {
         throw GradingError('question ${q.id}: accepted repeats an option: ${q.accepted}');
       }
-      if (!q.accepted.every(_choices.contains)) {
-        throw GradingError('question ${q.id}: accepted ${q.accepted} has an option not one of A-D');
+      if (!q.accepted.every(q.options.contains)) {
+        throw GradingError('question ${q.id}: accepted ${q.accepted} has an option not one of ${_span(q.options)}');
       }
       if (!q.accepted.contains(q.answer)) {
         throw GradingError('question ${q.id}: accepted ${q.accepted} does not list its answer ${q.answer}');
       }
     }
   }
+  final options = {for (final q in questions) q.id: q.options};
   for (final MapEntry(key: qid, value: choice) in answers.entries) {
     if (!ids.contains(qid)) throw GradingError('answer for unknown question $qid');
-    if (choice != null && !_choices.contains(choice)) {
-      throw GradingError('answer $choice for $qid is not one of A-D or null');
+    if (choice != null && !options[qid]!.contains(choice)) {
+      throw GradingError('answer $choice for $qid is not one of ${_span(options[qid]!)} or null');
     }
   }
 }

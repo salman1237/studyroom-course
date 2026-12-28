@@ -194,7 +194,8 @@ Steps per set:
    unique ids; an older-format page with neither `release_version` nor any `held` flag is read with the human's
    defaults (F103, D-083, `content/catalog/old_format.json`): not held, a question with no answer as bonus with that
    file's reason, release "v1 (<the catalogue's update date>)", noted in the report (a page missing only one of the
-   two is refused; a new update date with the same page makes a second, identical release); option keys exactly A, B, C, D in order; every `answer` in
+   two is refused; a new update date with the same page makes a second, identical release); option keys exactly A, B, C, D in order, or A-E on a five-option question (F105, D-083; a paper may mix both; the
+   bundle writes `options.E` only there, and `answer`/`accepted` must be among the question's own options); every `answer` in
    A–D, or `null` on a held/bonus question only (D-018), or a comma-separated list of distinct options ("A,B,D", F104,
    D-083): any of them is right, the bundle keeps the first as `answer` and all of them as `accepted` (absent from a
    one-key question, so its bundle is written as before; the page can't send `accepted` itself). Any mismatch aborts

@@ -46,7 +46,7 @@ class ReportNotFoundError(AppError):
     code = "report_not_found"
 
 
-CHOICES: tuple[Literal["A", "B", "C", "D"], ...] = ("A", "B", "C", "D")
+CHOICES: tuple[Literal["A", "B", "C", "D", "E"], ...] = ("A", "B", "C", "D", "E")  # E: a five-option question
 
 
 class ReportedQuestionMissingError(AppError):
@@ -75,14 +75,18 @@ def _question(entry: dict[str, Any]) -> ReportedQuestion:
         q = BundleQuestion.model_validate(entry)
     except ValidationError:
         raise ReportedQuestionInvalidError("The reported question doesn't match the bundle schema.") from None
-    options = {"A": q.options.A, "B": q.options.B, "C": q.options.C, "D": q.options.D}
+    options = {"A": q.options.A, "B": q.options.B, "C": q.options.C, "D": q.options.D, "E": q.options.E}
     return ReportedQuestion(
         id=q.id,
         num=q.num,
         subject=q.subject,
         stem=_field(q.stem),
         svg=q.svg,
-        options=[ReportedOption(letter=letter, field=_field(options[letter])) for letter in CHOICES],
+        options=[
+            ReportedOption(letter=letter, field=_field(field))
+            for letter in CHOICES
+            if (field := options[letter]) is not None  # E only on a five-option question (F105)
+        ],
         answer=q.answer,
         explanation=_field(q.explanation) if q.explanation is not None else None,
         held=q.held,
@@ -91,8 +95,8 @@ def _question(entry: dict[str, Any]) -> ReportedQuestion:
     )
 
 
-def _counts(rows: list[tuple[str | None, str, int]]) -> AnswerCounts:
-    picked = dict.fromkeys(CHOICES, 0)
+def _counts(rows: list[tuple[str | None, str, int]], letters: list[str]) -> AnswerCounts:
+    picked = dict.fromkeys(letters, 0)  # the question's own options (E on a five-option one, F105)
     blank = right = wrong = total = 0
     for choice, outcome, n in rows:
         total += n
@@ -198,8 +202,12 @@ class ReportService:
         )
         if entry is None:
             raise ReportedQuestionMissingError("The reported question is missing from its release.")
+        question = _question(entry)
         return AdminReportDetail(
-            report=_admin_report(row), current_release=current, question=_question(entry), answers=_counts(counts)
+            report=_admin_report(row),
+            current_release=current,
+            question=question,
+            answers=_counts(counts, [o.letter for o in question.options]),
         )
 
     async def done(self, staff: CurrentLearner, report_id: uuid.UUID) -> None:

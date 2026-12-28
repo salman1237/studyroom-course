@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
+  <title>DU Unit-C 2016-17 (Bangla-Version) — Campus365 Offline Interactive Exam</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --blue: #0066ff;
+      --cyan: #00d2ff;
+      --purple: #7c3aed;
+      --pink: #ec4899;
+      --emerald: #059669;
+      --emerald-bg: #ecfdf5;
+      --rose: #e11d48;
+      --rose-bg: #fff1f2;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --grad: linear-gradient(135deg, #00d2ff 0%, #0066ff 38%, #7c3aed 72%, #ec4899 100%);
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #263248;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --emerald-bg: rgba(5, 150, 105, 0.16);
+      --rose-bg: rgba(225, 29, 72, 0.16);
+      --amber-bg: rgba(217, 119, 6, 0.16);
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: "Noto Sans Bengali", "Hind Siliguri", "SolaimanLipi", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.55;
+      -webkit-tap-highlight-color: transparent;
+    }
+    math { font-size: 1.05em; }
+
+    /* Sticky Exam Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(15, 23, 42, 0.96); color: #fff;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 10px 14px;
+    }
+    .topbar-inner {
+      max-width: 980px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .badge-365 {
+      width: 34px; height: 34px; border-radius: 9px; background: var(--grad);
+      display: grid; place-items: center; font-weight: 800; font-size: 14px; flex-shrink: 0;
+    }
+    .brand-t { font-weight: 700; font-size: 14.5px; line-height: 1.25; }
+    .brand-s { font-size: 11.5px; color: #94a3b8; }
+
+    .controls { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .timer-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2);
+      padding: 6px 11px; border-radius: 9px; font-weight: 700; font-size: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+    .timer-pill.warn { background: #b45309; border-color: #f59e0b; }
+    .timer-pill.danger { background: #be123c; border-color: #fb7185; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 7px 12px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text);
+      font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .btn-dark { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.18); color: #fff; }
+    .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn-success { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+    .btn-danger { background: var(--rose); border-color: var(--rose); color: #fff; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    /* Progress Strip */
+    .prog-strip { height: 4px; background: rgba(255,255,255,0.12); width: 100%; }
+    .prog-fill { height: 100%; width: 0%; background: var(--grad); transition: width 0.25s ease; }
+
+    .wrap { max-width: 980px; margin: 0 auto; padding: 14px 12px 96px; }
+
+    /* Exam Info Banner */
+    .banner {
+      background: var(--grad); color: #fff; border-radius: 16px;
+      padding: 16px 18px; margin-bottom: 14px;
+    }
+    .banner h1 { margin: 0 0 4px; font-size: 19px; line-height: 1.3; }
+    .banner p { margin: 0; font-size: 12.5px; opacity: 0.94; }
+    .mode-bar {
+      margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+    }
+    .pill-tag {
+      background: rgba(15,23,42,0.32); border: 1px solid rgba(255,255,255,0.22);
+      padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 600;
+    }
+
+    /* Subject Filter Pills */
+    .subj-bar {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .subj-bar::-webkit-scrollbar { display: none; }
+    .subj-pill {
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      padding: 6px 12px; border-radius: 99px; font-family: inherit; font-size: 12.5px;
+      font-weight: 600; white-space: nowrap; cursor: pointer;
+    }
+    .subj-pill.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+    /* Result Dashboard Card */
+    .result-card {
+      display: none; background: var(--surface); border: 2px solid var(--blue);
+      border-radius: 16px; padding: 18px; margin-bottom: 16px; box-shadow: var(--shadow);
+    }
+    .result-card.show { display: block; }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 10px; margin: 12px 0;
+    }
+    .kpi {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 11px; padding: 10px 12px; text-align: center;
+    }
+    .kpi-l { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .kpi-v { font-size: 22px; font-weight: 800; margin-top: 2px; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-2); color: var(--muted); font-weight: 700; }
+
+    /* Question Cards */
+    .q-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px 15px; margin-bottom: 12px; box-shadow: var(--shadow);
+    }
+    .q-card.st-correct { border-color: var(--emerald); }
+    .q-card.st-wrong { border-color: var(--rose); }
+    .q-card.st-skipped { border-color: var(--amber); }
+
+    .q-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 8px; font-size: 12px; color: var(--muted);
+    }
+    .q-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 28px; height: 24px; padding: 0 7px; border-radius: 7px;
+      background: var(--surface-2); color: var(--blue); font-weight: 800; font-size: 12.5px;
+    }
+    .q-text { font-size: 15px; font-weight: 600; margin-bottom: 10px; }
+    .q-svg { margin: 8px 0 10px; text-align: center; }
+    .q-svg svg { max-width: 100%; height: auto; }
+
+    .opts-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 8px;
+    }
+    .opt-btn {
+      display: flex; align-items: flex-start; gap: 9px; text-align: left;
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1.5px solid var(--border); background: var(--surface-2);
+      color: var(--text); font-family: inherit; font-size: 14px; cursor: pointer;
+      transition: border-color 0.12s, background 0.12s;
+    }
+    .opt-btn:hover { border-color: var(--blue); }
+    .opt-bubble {
+      width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+      border: 1.5px solid var(--muted); display: grid; place-items: center;
+      font-weight: 700; font-size: 12.5px; margin-top: 1px;
+    }
+    .opt-btn.selected {
+      border-color: var(--blue); background: rgba(0, 102, 255, 0.11);
+    }
+    .opt-btn.selected .opt-bubble {
+      background: var(--blue); border-color: var(--blue); color: #fff;
+    }
+    .opt-btn.is-correct {
+      border-color: var(--emerald); background: var(--emerald-bg);
+    }
+    .opt-btn.is-correct .opt-bubble {
+      background: var(--emerald); border-color: var(--emerald); color: #fff;
+    }
+    .opt-btn.is-wrong {
+      border-color: var(--rose); background: var(--rose-bg);
+    }
+    .opt-btn.is-wrong .opt-bubble {
+      background: var(--rose); border-color: var(--rose); color: #fff;
+    }
+
+    .exp-box {
+      display: none; margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+      background: var(--surface-2); border-left: 3.5px solid var(--blue); font-size: 13.5px;
+    }
+    .exp-box.show { display: block; }
+    .exp-tag { font-weight: 800; font-size: 12px; color: var(--blue); margin-bottom: 4px; }
+
+    /* Bottom Floating Action Bar */
+    .bottom-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
+      background: var(--surface); border-top: 1px solid var(--border);
+      padding: 10px 14px; box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+    }
+    .bottom-inner {
+      max-width: 980px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+
+    /* OMR Drawer Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.72); z-index: 90;
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal-bg.open { display: flex; }
+    .drawer {
+      background: var(--surface); color: var(--text); width: 100%; max-width: 780px;
+      max-height: 82vh; border-radius: 18px 18px 0 0; display: flex; flex-direction: column;
+      overflow: hidden;
+    }
+    .drawer-head {
+      padding: 13px 16px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .drawer-body {
+      padding: 14px 16px; overflow-y: auto;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px;
+    }
+    .omr-row {
+      display: flex; align-items: center; gap: 5px; padding: 5px 7px;
+      border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2);
+    }
+    .omr-q { font-weight: 800; font-size: 12px; width: 24px; cursor: pointer; color: var(--blue); }
+    .omr-b {
+      width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--muted);
+      background: var(--surface); color: var(--text); font-size: 11.5px; font-weight: 700;
+      cursor: pointer; padding: 0;
+    }
+    .omr-b.sel { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .omr-b.ok { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+    .omr-b.bad { background: var(--rose); border-color: var(--rose); color: #fff; }
+
+    .footer-note {
+      margin-top: 24px; padding: 14px; border-radius: 12px;
+      background: var(--surface); border: 1px solid var(--border);
+      font-size: 12px; color: var(--muted); text-align: justify;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="badge-365">365</div>
+        <div>
+          <div class="brand-t" id="hdr-title">Campus365 Offline Exam</div>
+          <div class="brand-s">100% Offline · Auto-Graded OMR · Verified Explanations</div>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="timer-pill" id="timer-box">⏱ <span id="timer-txt">45:00</span></div>
+        <button class="btn btn-dark btn-sm" id="btn-pause" type="button">Pause</button>
+        <button class="btn btn-dark btn-sm" id="btn-theme" type="button">Dark</button>
+      </div>
+    </div>
+    <div class="prog-strip"><div class="prog-fill" id="prog-fill"></div></div>
+  </header>
+
+  <main class="wrap">
+    <div class="banner">
+      <h1 id="exam-title"></h1>
+      <p id="exam-sub"></p>
+      <div class="mode-bar">
+        <span class="pill-tag" id="pill-meta"></span>
+        <label class="pill-tag" style="cursor:pointer;">
+          <input type="checkbox" id="chk-instant" style="vertical-align:middle;margin-right:4px;" />
+          Instant Explanation Mode
+        </label>
+        <span class="pill-tag">Tap selected option again to skip</span>
+      </div>
+    </div>
+
+    <!-- RESULT DASHBOARD (Shown after Submit) -->
+    <section id="result-card" class="result-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <h2 style="margin:0;font-size:18px;">📊 ফলাফল ও বিশ্লেষণ (Offline Exam Result)</h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-sm" type="button" onclick="setReviewFilter('ALL')">All</button>
+          <button class="btn btn-sm" type="button" onclick="setReviewFilter('WRONG')">Wrong Only</button>
+          <button class="btn btn-sm" type="button" onclick="setReviewFilter('SKIPPED')">Skipped</button>
+          <button class="btn btn-sm" type="button" onclick="setReviewFilter('CORRECT')">Correct</button>
+        </div>
+      </div>
+      <div class="kpi-grid" id="result-kpis"></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Subject</th><th>Total</th><th>Correct</th><th>Wrong</th><th>Skipped</th><th>Net Score</th></tr></thead>
+          <tbody id="result-subj-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="subj-bar" id="subj-bar"></div>
+    <div id="questions-root"></div>
+
+    <div class="footer-note" id="footer-note"></div>
+  </main>
+
+  <div class="bottom-bar">
+    <div class="bottom-inner">
+      <button class="btn btn-sm" id="btn-omr" type="button">🟣 OMR Sheet (<span id="ans-count">0</span>/<span id="tot-count">0</span>)</button>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-danger btn-sm" id="btn-reset" type="button">Reset</button>
+        <button class="btn btn-success" id="btn-submit" type="button">Submit &amp; Check Score ✓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OMR DRAWER -->
+  <div id="omr-modal" class="modal-bg">
+    <div class="drawer">
+      <div class="drawer-head">
+        <strong>Interactive OMR Bubble Sheet (Tap Q# to jump or tap bubble)</strong>
+        <button class="btn btn-primary btn-sm" type="button" onclick="toggleOmr(false)">Close</button>
+      </div>
+      <div class="drawer-body" id="omr-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    const EXAM = {"note_code": "DU_C_2016-17", "release_version": "v1 (14 Dec 2026)", "corrections_url": "https://publications.campus365.pro/corrections.html", "checked_basis": true, "university_en": "University of Dhaka", "university_bn": "ঢাকা বিশ্ববিদ্যালয়", "unit_display_en": "Business Studies Unit (Unit C / Ga)", "unit_display_bn": "ব্যবসায় শিক্ষা ইউনিট (‘গ’ ইউনিট)", "academic_year_en": "2016–17", "academic_year_bn": "২০১৬–১৭", "duration_min": 90, "negative_marking": 0.25, "language_primary": "bn", "source_en": "University of Dhaka (DU) Admission Examination 2016–17, Business Studies Unit (Unit C / Ga); text from UCC", "source_bn": "ঢাকা বিশ্ববিদ্যালয়ের ২০১৬–১৭ শিক্ষাবর্ষের ভর্তি পরীক্ষা, ব্যবসায় শিক্ষা ইউনিট (‘গ’ ইউনিট)", "subjects": ["বাংলা (Bangla)", "English", "হিসাববিজ্ঞান (Accounting)", "ব্যবস্থাপনা (Management)", "ফিন্যান্স ও ব্যাংকিং (Finance and Banking)", "মার্কেটিং (Marketing)"], "questions": [{"num": 1, "id": "duc201617_1_01", "subject": "বাংলা (Bangla)", "q_html": "“সেই ফুল আমাদেরই প্রাণ”-“ফেব্রুয়ারি ১৯৬৯” কবিতায় ফুল বলতে কী বোঝানো হয়েছে?", "svg": "", "options": {"A": "কৃষ্ণচূড়া ফুল", "B": "বাংলা ভাষা", "C": "মনুষ্যত্ব", "D": "পদ্মবন", "E": "ভাষা আন্দোলন"}, "answer": "B", "explanation": "Flower symbolises the Bangla language (standard reading of Shamsur Rahman&#x27;s poem)", "held": false, "bonus_reason": ""}, {"num": 2, "id": "duc201617_1_02", "subject": "বাংলা (Bangla)", "q_html": "নিচের কোনটি অশুদ্ধ বিশেষ্য?", "svg": "", "options": {"A": "একত্র", "B": "জবাবদিহি", "C": "দারিদ্র্য", "D": "সহমর্মিতা", "E": "উৎকর্ষতা"}, "answer": "E", "explanation": "উৎকর্ষতা is wrong; correct form উৎকর্ষ", "held": false, "bonus_reason": ""}, {"num": 3, "id": "duc201617_1_03", "subject": "বাংলা (Bangla)", "q_html": "‘ঐকতান’ শব্দের প্রকৃতি ও প্রত্যয়-", "svg": "", "options": {"A": "একতান+অ", "B": "ঐক্য+তান", "C": "একতান+জ", "D": "একতা+ইন", "E": "এক+তান"}, "answer": "A", "explanation": "ঐকতান = একতান + অ (vriddhi, taddhita)", "held": false, "bonus_reason": ""}, {"num": 4, "id": "duc201617_1_04", "subject": "বাংলা (Bangla)", "q_html": "বাংলা ভাষায় মৌলিক স্বরধ্বনি সংখ্যা কত?", "svg": "", "options": {"A": "৭টি", "B": "৯টি", "C": "১১টি", "D": "১৩টি", "E": "১৬টি"}, "answer": "A", "explanation": "Bangla has 7 basic vowel phonemes", "held": false, "bonus_reason": ""}, {"num": 5, "id": "duc201617_1_05", "subject": "বাংলা (Bangla)", "q_html": "‘টাকায় টাকা আনে’-এ বাক্যে ‘টাকায়’ পদটি কোন কারকে কোন বিভক্তি?", "svg": "", "options": {"A": "কর্তৃকারকে শূন্য", "B": "কর্তৃকারকে ৭মী", "C": "কর্মকারকে ৭মী", "D": "অপাদানে ৭মী", "E": "করণকারকে ৭মী"}, "answer": "B", "explanation": "টাকায় is subject with 7th vibhakti (কর্তৃকারকে ৭মী)", "held": false, "bonus_reason": ""}, {"num": 6, "id": "duc201617_1_06", "subject": "বাংলা (Bangla)", "q_html": "‘তুফান’ শব্দটি কোন ভাষা থেকে আগত?", "svg": "", "options": {"A": "হিন্দি", "B": "ফারসি", "C": "চীনা", "D": "সংস্কৃত", "E": "আরবি"}, "answer": "E", "explanation": "তুফান is an Arabic loan word", "held": false, "bonus_reason": ""}, {"num": 7, "id": "duc201617_1_07", "subject": "বাংলা (Bangla)", "q_html": "নিচের কোন গুচ্ছ অশুদ্ধ বানানের দৃষ্টান্ত?", "svg": "", "options": {"A": "আকাঙ্ক্ষা, স্বায়ত্তশাসন", "B": "পরিপক্ব, মরূদ্যান", "C": "শ্রদ্ধাঞ্জলি, মুমূর্ষু", "D": "ভিখারিনী, ত্রিভুজ", "E": "দুরবস্থা, মিথস্ক্রিয়া"}, "answer": "D", "explanation": "ভিখারিনী misspelt (ভিখারিণী/ভিখারিনি); other pairs correct", "held": false, "bonus_reason": ""}, {"num": 8, "id": "duc201617_1_08", "subject": "বাংলা (Bangla)", "q_html": "‘লক্ষ্মী’ শব্দের অর্থ-", "svg": "", "options": {"A": "ধন-সম্পদের দেবী", "B": "লক্ষপতি", "C": "লক্ষ্য সামনে রেখে", "D": "লক্ষ করে", "E": "শান্ত-সুবোধ"}, "answer": null, "explanation": "A (goddess of wealth) is the primary meaning, but E শান্ত-সুবোধ is also a dictionary sense of লক্ষ্মী as adjective (লক্ষ্মী ছেলে). Two options defensible; printed A kept.", "held": true, "bonus_reason": ""}, {"num": 9, "id": "duc201617_1_09", "subject": "বাংলা (Bangla)", "q_html": "কোন জাতীয় শব্দে “ষ” এর ব্যবহার হয় না?", "svg": "", "options": {"A": "তৎসম", "B": "দেশি", "C": "সংস্কৃত", "D": "তদ্ভব", "E": "বিদেশী"}, "answer": null, "explanation": "ষত্ব-বিধান applies only to তৎসম words, so ষ is not used in দেশি, তদ্ভব or বিদেশি words: B, D and E all fit. Printed E (the textbook&#x27;s &#x27;বিদেশি শব্দে ষ হয় না&#x27;) kept.", "held": true, "bonus_reason": ""}, {"num": 10, "id": "duc201617_1_10", "subject": "বাংলা (Bangla)", "q_html": "‘মা শিশুকে চাঁদ দেখাচ্ছেন-এখানে ‘মা’ কোন কর্তা?", "svg": "", "options": {"A": "মুখ্য কর্তা", "B": "গৌণ কর্তা", "C": "প্রযোজক কর্তা", "D": "প্রযোজ্য কর্তা", "E": "ব্যতিহার কর্তা"}, "answer": "C", "explanation": "মা makes the child see: প্রযোজক কর্তা", "held": false, "bonus_reason": ""}, {"num": 11, "id": "duc201617_1_11", "subject": "বাংলা (Bangla)", "q_html": "‘পরাভব’ শব্দে ‘পরা’ উপসর্গটি কোন অর্থে ব্যবহৃত?", "svg": "", "options": {"A": "নিকৃষ্ট", "B": "অধীন", "C": "বিপরীত", "D": "আতিশয্য", "E": "নিন্দিত"}, "answer": "C", "explanation": "পরা in পরাভব/পরাজয় = বিপরীত (NCTB grammar)", "held": false, "bonus_reason": ""}, {"num": 12, "id": "duc201617_1_12", "subject": "বাংলা (Bangla)", "q_html": "‘সলিল’ শব্দের সমার্থক কোনটি?", "svg": "", "options": {"A": "দরিয়া", "B": "অবধি", "C": "উদক", "D": "পাবক", "E": "ঢেউ"}, "answer": "C", "explanation": "সলিল = জল = উদক", "held": false, "bonus_reason": ""}, {"num": 13, "id": "duc201617_1_13", "subject": "বাংলা (Bangla)", "q_html": "‘অপরিচিতা’ গল্পে অনুপমের বন্ধু কে?", "svg": "", "options": {"A": "শম্ভুনাথ", "B": "বিনুদা", "C": "কল্যাণী", "D": "হরিশ", "E": "নারদ"}, "answer": "D", "explanation": "Harish is Anupam&#x27;s friend in অপরিচিতা", "held": false, "bonus_reason": ""}, {"num": 14, "id": "duc201617_1_14", "subject": "বাংলা (Bangla)", "q_html": "দুঃখ+ইত=দুঃখিত, কোন প্রত্যয়যোগে গঠিত শব্দ?", "svg": "", "options": {"A": "বাংলা কৃৎ প্রত্যয়", "B": "সংস্কৃত কৃৎ প্রত্যয়", "C": "বাংলা তদ্ধিত প্রত্যয়", "D": "সংস্কৃত তদ্ধিত প্রত্যয়", "E": "বিদেশি তদ্ধিত প্রত্যয়"}, "answer": "D", "explanation": "ইত is a Sanskrit taddhita suffix (দুঃখিত, পুষ্পিত)", "held": false, "bonus_reason": ""}, {"num": 15, "id": "duc201617_1_15", "subject": "বাংলা (Bangla)", "q_html": "‘এতক্ষণে অরিন্দম কহিলা বিষাদে’-এখানে ‘বিষাদে’ কোন কারকে কোন বিভক্তি?", "svg": "", "options": {"A": "অধিকরণে ৭মী", "B": "অপাদানে ৭মী", "C": "করণে ৭মী", "D": "অধিকরণে ২য়া", "E": "করণে ৬ষ্ঠী"}, "answer": "C", "explanation": "বিষাদে = manner/means of speaking: করণে ৭মী (standard answer)", "held": false, "bonus_reason": ""}, {"num": 16, "id": "duc201617_1_16", "subject": "বাংলা (Bangla)", "q_html": "‘হরিৎ’ অর্থ-", "svg": "", "options": {"A": "হলুদ", "B": "লাল", "C": "সবুজ", "D": "নীল", "E": "কালো"}, "answer": "C", "explanation": "হরিৎ = green", "held": false, "bonus_reason": ""}, {"num": 17, "id": "duc201617_1_17", "subject": "বাংলা (Bangla)", "q_html": "‘আস্তানা’ শব্দটি কোন ভাষা থেকে এসেছে?", "svg": "", "options": {"A": "আরবি", "B": "ফারসি", "C": "ফরাসি", "D": "হিন্দি", "E": "সংস্কৃত"}, "answer": "B", "explanation": "আস্তানা is Persian", "held": false, "bonus_reason": ""}, {"num": 18, "id": "duc201617_1_18", "subject": "বাংলা (Bangla)", "q_html": "বাংলা সাহিত্যে ‘সাহিত্যসম্রাট’ উপাধিতে কে ভূষিত হন?", "svg": "", "options": {"A": "ঈশ্বরচন্দ্র বিদ্যাসাগর", "B": "বঙ্কিমচন্দ্র চট্টোপাধ্যায়", "C": "সৈয়দ মুজতবা আলী", "D": "প্রমথ চৌধুরী", "E": "রবীন্দ্রনাথ ঠাকুর"}, "answer": "B", "explanation": "সাহিত্যসম্রাট = Bankimchandra", "held": false, "bonus_reason": ""}, {"num": 19, "id": "duc201617_1_19", "subject": "বাংলা (Bangla)", "q_html": "তপোবন কোন সমাস?", "svg": "", "options": {"A": "রূপক কর্মধারয়", "B": "বহুব্রীহি", "C": "দ্বিগু", "D": "চতুর্থী তৎপুরুষ", "E": "নিত্য"}, "answer": "D", "explanation": "তপের নিমিত্ত বন: চতুর্থী তৎপুরুষ", "held": false, "bonus_reason": ""}, {"num": 20, "id": "duc201617_1_20", "subject": "বাংলা (Bangla)", "q_html": "‘হিমাচল’ শব্দের সঠিক সন্ধি বিচ্ছেদ কোনটি?", "svg": "", "options": {"A": "হিমা+আচল", "B": "হিম+আচল", "C": "হিম+আঁচল", "D": "হিমা+আঁচল", "E": "হিম+অচল"}, "answer": "E", "explanation": "Printed key B; corrected to E. হিমাচল = হিম + অচল (অচল = mountain; অ + অ = আ, like হিমালয় = হিম + আলয়). &#x27;আচল&#x27; is not a word, so printed B (হিম+আচল) is wrong; only E gives the correct split. 2nd blind solve agrees.<div class=\"fix-note\">Printed key B -&gt; E: হিমাচল = হিম + অচল (অচল = mountain; অ + অ = আ, like হিমালয় = হিম + আলয়). &#x27;আচল&#x27; is not a word, so printed B (হিম+আচল) is wrong; only E gives the correct split.<\/div>", "held": false, "bonus_reason": ""}, {"num": 21, "id": "duc201617_2_01", "subject": "English", "q_html": "<div class=\"q-passage\"><em>Read the following passage and answer (questions 1-5): We know that all species are important for maintaining ecological balance. If one is lost, the whole natural environment changes. In order to protect the environment from being spoiled, we should protect our wildlife. The good news is that many countries are now taking action to protect their endangered wildlife. George Laycock, author of several books on wildlife, writes: Mankind must develop a concern for wild creatures and a determination that the wild species will not perish. We should save the earth’s wild creatures to save ourselves. To be kind to animals is to be kind to mankind.<\/em><\/div>Ecological systems are usually ——.", "svg": "", "options": {"A": "sustainable", "B": "naturally beautiful", "C": "constant", "D": "stable equilibrium", "E": "changing over time"}, "answer": null, "explanation": "The passage never says what ecological systems usually are; it only says losing one species changes the environment and stresses &#x27;balance&#x27; (which would point to D). E is a plausible inference but not provable from the text.", "held": true, "bonus_reason": ""}, {"num": 22, "id": "duc201617_2_02", "subject": "English", "q_html": "Why are countries now talking action to protect their endangered wildlife?", "svg": "", "options": {"A": "to protect the forests", "B": "to protect the food chain", "C": "to protect the environment", "D": "to protect natural beauty", "E": "to protect the diversified wildlife"}, "answer": "C", "explanation": "Passage: protect wildlife in order to protect the environment", "held": false, "bonus_reason": ""}, {"num": 23, "id": "duc201617_2_03", "subject": "English", "q_html": "What do you mean by ‘ecological balance’?", "svg": "", "options": {"A": "balance of nature", "B": "balance of wildlife", "C": "balance of forests", "D": "balance of mankind", "E": "balance between mankind and wildlife"}, "answer": "A", "explanation": "Ecological balance = balance of nature", "held": false, "bonus_reason": ""}, {"num": 24, "id": "duc201617_2_04", "subject": "English", "q_html": "What can we achieve by ‘being kind to animals’?", "svg": "", "options": {"A": "protect wildlife", "B": "save ourselves", "C": "diversify", "D": "preserve natural forest", "E": "bring a balance"}, "answer": "B", "explanation": "&#x27;save the earth&#x27;s wild creatures to save ourselves&#x27;", "held": false, "bonus_reason": ""}, {"num": 25, "id": "duc201617_2_05", "subject": "English", "q_html": "Mankind must develop a concern for wildlife creatures —— save themselves.", "svg": "", "options": {"A": "to", "B": "for", "C": "by", "D": "of", "E": "despite"}, "answer": "A", "explanation": "Infinitive of purpose: to save", "held": false, "bonus_reason": ""}, {"num": 26, "id": "duc201617_2_06", "subject": "English", "q_html": "<div class=\"q-passage\"><em>Fill in the blanks with appropriate words (questions 6-11):<\/em><\/div>In such a —— grouping, a wide range of talent must be expected.", "svg": "", "options": {"A": "formal", "B": "healthy", "C": "heterogeneous", "D": "casual", "E": "homogeneous"}, "answer": "C", "explanation": "Wide range of talent implies heterogeneous group", "held": false, "bonus_reason": ""}, {"num": 27, "id": "duc201617_2_07", "subject": "English", "q_html": "The type of clothing people wear tells others a lot about ——.", "svg": "", "options": {"A": "what they are", "B": "who they are", "C": "who are they", "D": "they are", "E": "when they are"}, "answer": "B", "explanation": "Embedded question word order: who they are", "held": false, "bonus_reason": ""}, {"num": 28, "id": "duc201617_2_08", "subject": "English", "q_html": "Clothing made by Bangladeshi workers are —— by millions of consumers around the world.", "svg": "", "options": {"A": "clad", "B": "wore", "C": "dressed", "D": "worn", "E": "wrapped"}, "answer": "D", "explanation": "Passive needs past participle: worn", "held": false, "bonus_reason": ""}, {"num": 29, "id": "duc201617_2_09", "subject": "English", "q_html": "He gave up —— cricket when he got married.", "svg": "", "options": {"A": "of playing", "B": "playing", "C": "to play", "D": "play", "E": "played"}, "answer": "B", "explanation": "give up + gerund: playing", "held": false, "bonus_reason": ""}, {"num": 30, "id": "duc201617_2_10", "subject": "English", "q_html": "I wish I —— a queen.", "svg": "", "options": {"A": "was", "B": "is", "C": "are", "D": "am", "E": "were"}, "answer": "E", "explanation": "Subjunctive after wish: were", "held": false, "bonus_reason": ""}, {"num": 31, "id": "duc201617_2_11", "subject": "English", "q_html": "They remain —— compared to other citizens with higher levels of unemployment and lower wages.", "svg": "", "options": {"A": "disadvantage", "B": "advantaged", "C": "advantageous", "D": "disadvantaged", "E": "disadvantegous"}, "answer": "D", "explanation": "Printed key B; corrected to D. Higher unemployment and lower wages describe a worse position, so the word must be &#x27;disadvantaged&#x27; (D). Printed B &#x27;advantaged&#x27; says the opposite; A is a noun, C/E adjectives of wrong meaning/spelling. 2nd blind solve agrees.<div class=\"fix-note\">Printed key B -&gt; D: Higher unemployment and lower wages describe a worse position, so the word must be &#x27;disadvantaged&#x27; (D). Printed B &#x27;advantaged&#x27; says the opposite; A is a noun, C<\/div>", "held": false, "bonus_reason": ""}, {"num": 32, "id": "duc201617_2_12", "subject": "English", "q_html": "<div class=\"q-passage\"><em>Choose the correct prepositions (questions 12-17):<\/em><\/div>We often go for fishing —— the river.", "svg": "", "options": {"A": "on", "B": "in", "C": "inside", "D": "around", "E": "of"}, "answer": "B", "explanation": "Fishing in the river", "held": false, "bonus_reason": ""}, {"num": 33, "id": "duc201617_2_13", "subject": "English", "q_html": "Which of the following words is spelt correctly?", "svg": "", "options": {"A": "exaggerate", "B": "exagerate", "C": "exaggerrate", "D": "exeggerate", "E": "exeggerrate"}, "answer": "A", "explanation": "Correct spelling: exaggerate", "held": false, "bonus_reason": ""}, {"num": 34, "id": "duc201617_2_14", "subject": "English", "q_html": "I am writing this essay —— blue ink.", "svg": "", "options": {"A": "in", "B": "with", "C": "by", "D": "from", "E": "on"}, "answer": "A", "explanation": "Write in ink", "held": false, "bonus_reason": ""}, {"num": 35, "id": "duc201617_2_15", "subject": "English", "q_html": "The synonym of ‘sever’ is:", "svg": "", "options": {"A": "cut", "B": "harm", "C": "mischeif", "D": "unite", "E": "extreme"}, "answer": "A", "explanation": "sever = cut", "held": false, "bonus_reason": ""}, {"num": 36, "id": "duc201617_2_16", "subject": "English", "q_html": "The antonym of ‘divulge’ is:", "svg": "", "options": {"A": "reveal", "B": "reprimand", "C": "admonish", "D": "conceal", "E": "cure"}, "answer": "D", "explanation": "divulge (reveal) antonym conceal", "held": false, "bonus_reason": ""}, {"num": 37, "id": "duc201617_2_17", "subject": "English", "q_html": "Cyber attacks are much easier to carry out than to defend ——.", "svg": "", "options": {"A": "against", "B": "about", "C": "after", "D": "at", "E": "down"}, "answer": "A", "explanation": "defend against", "held": false, "bonus_reason": ""}, {"num": 38, "id": "duc201617_2_18", "subject": "English", "q_html": "Select the correct passive form of: We insist on punctuality in this office.", "svg": "", "options": {"A": "It is to be insisted that punctuality should be in this office", "B": "Punctuality should be insisted in this office", "C": "Punctuality be insisted in this office", "D": "Punctuality is to be insisted on in this office", "E": "Punctuality is insisted on in this office"}, "answer": "E", "explanation": "insist on: Punctuality is insisted on", "held": false, "bonus_reason": ""}, {"num": 39, "id": "duc201617_2_19", "subject": "English", "q_html": "<div class=\"q-passage\"><em>Find the correct sentence (questions 19-20):<\/em><\/div>", "svg": "", "options": {"A": "The intruder stood quietly for few moments.", "B": "The intruder stood quietly for few time.", "C": "The intruder stood quietly for sometimes.", "D": "The intruder stood quietly for moments.", "E": "The intruder stood quietly for a few moments."}, "answer": "E", "explanation": "a few moments (countable plural)", "held": false, "bonus_reason": ""}, {"num": 40, "id": "duc201617_2_20", "subject": "English", "q_html": "", "svg": "", "options": {"A": "If I find a bag in the street, I take it to the police.", "B": "If I find a bag in the street, I took it to the police.", "C": "If I find a bag in the street, I would take it to the police.", "D": "If I find a bag in the street, I will be taking it to the police.", "E": "If I find a bag in the street, I had to take it to the police."}, "answer": "A", "explanation": "Zero conditional for habitual action: find ... take", "held": false, "bonus_reason": ""}, {"num": 41, "id": "duc201617_3_01", "subject": "হিসাববিজ্ঞান (Accounting)", "q_html": "বছরের শেষে সমন্বয়ের পূর্বে অগ্রিম প্রদত্ত ভাড়া হিসাবের জের ছিল ৩২,০০০ টাকা, যেখানে ডিসেম্বর ১ তারিখে ৪ মাসের অগ্রিম প্রদত্ত ভাড়া ছিল। ৩১ শে ডিসেম্বর তারিখে প্রয়োজনীয় সমন্বয় জাবেদা নিম্নরূপ: (The balance in the prepaid rent account before adjustment at the end of the year is Tk. 32,000, which represents four months’ rent paid on December 1. The adjusting journal entry required on December 31 is:)", "svg": "", "options": {"A": "ভাড়া খরচ হিসাব ডেবিট ২৪,০০০ টাকা; অগ্রিম প্রদত্ত ভাড়া হিসাব ক্রেডিট ২৪,০০০ টাকা (Debit rent expense Tk. 24,000; credit prepaid rent Tk. 24,000)", "B": "অগ্রিম প্রদত্ত ভাড়া হিসাব ডেবিট ৮,০০০ টাকা; ভাড়া খরচ হিসাব ক্রেডিট ৮,০০০ টাকা (Debit prepaid rent Tk. 8,000; credit rent expense Tk. 8,000)", "C": "অগ্রিম প্রদত্ত ভাড়া হিসাব ডেবিট ২৪,০০০ টাকা; ভাড়া খরচ হিসাব ক্রেডিট ২৪,০০০ টাকা (Debit prepaid rent Tk. 24,000; credit rent expense Tk. 24,000)", "D": "ভাড়া খরচ হিসাব ডেবিট ৮,০০০ টাকা; প্রাপ্য ভাড়া হিসাব ক্রেডিট ৮,০০০ টাকা (Debit rent expense Tk. 8,000; credit outstanding rent Tk. 8,000)", "E": "ভাড়া খরচ হিসাব ৮,০০০ টাকা; অগ্রিম প্রদত্ত ভাড়া হিসাব ৮,০০০ টাকা (Debit rent expense Tk. 8,000; credit prepaid rent Tk. 8,000)"}, "answer": "E", "explanation": "1 of 4 months expired: 32,000/4 = 8,000; Dr rent expense, Cr prepaid rent", "held": false, "bonus_reason": ""}, {"num": 42, "id": "duc201617_3_02", "subject": "হিসাববিজ্ঞান (Accounting)", "q_html": "রেওয়ামিলের উভয় দিক মিলবে যদি: (The trial balance will balance if:)", "svg": "", "options": {"A": "প্রাপ্য বিল হিসাবে ক্রেডিট পোস্টিং ৫২৫ টাকা বাদ পড়ে (A credit posting of Tk. 525 in Accounts Payable is omitted)", "B": "ভাড়া খরচ হিসাবের ডেবিট ৪৭৫ টাকার স্থলে ৪৫৭ টাকা পোস্টিং করা হয় (A debit of Tk. 475 as rent expense is posted as Tk. 457)", "C": "সাপ্লাই একাউন্টের ডেবিট ৯,০০০ টাকা ইকুইপমেন্ট একাউন্টে ৯০০ টাকা ডেবিট করা হয় (A debit posting of Tk. 9,000 for supplies is debited to equipment as Tk. 900)", "D": "ভাড়া হিসাবে একটি লেনদেন রেকর্ড করা না হয় (An entry for rent paid is not recorded)", "E": "প্রদেয় হিসাবসমূহে ৪১৫ টাকার ক্রেডিট পোস্টিং দুইবার করা হয় (A credit posting of Tk. 415 to Accounts Payable is made twice)"}, "answer": "D", "explanation": "Omitting a whole entry keeps debits = credits; others unbalance", "held": false, "bonus_reason": ""}, {"num": 43, "id": "duc201617_3_03", "subject": "হিসাববিজ্ঞান (Accounting)", "q_html": "হিসাব বিজ্ঞানের প্রধান উদ্দেশ্য হচ্ছে: (The main objective of accounting is:)", "svg": "", "options": {"A": "সকল লেনদেন সঠিকভাবে রেকর্ড করা (To record all the transactions properly)", "B": "একটি প্রতিষ্ঠানের নগদানের অবস্থা সম্পর্কে তথ্য দেয়া (To provide information about cash position of an organization)", "C": "আগ্রহী ব্যবহারকারীদেরকে প্রয়োজনীয় তথ্য দেয়া (To communicate the necessary information to interested users)", "D": "প্রতিষ্ঠানের লাভজনক দফাসমূহ চিহ্নিত করা (To identify the profitable item of the organization)", "E": "সরকারকে প্রদেয় করদায় নির্ণয় করা (To calculate the tax liability payable to the government)"}, "answer": "C", "explanation": "Accounting communicates information to interested users", "held": false, "bonus_reason": ""}, {"num": 44, "id": "duc201617_3_04", "subject": "হিসাববিজ্ঞান (Accounting)", "q_html": "২০১৫ সালের ১ জানুয়ারি তারিখে বেঙ্গল ফুডস লিমিটেডের দেনাদারের পরিমাণ ছিল ২৫০,০০০ টাকা এবং কুঋণ সঞ্চিতির জের ছিল ১০,০০০ টাকা। সারা বছর নিট ধারে বিক্রয়ের পরিমাণ ছিল ৫০০,০০০ টাকা এবং দেনাদারদের কাছ থেকে আদায় করা হয় ৪৩০,০০০ টাকা। উক্ত বছরে কুঋণ বাবদ অবলোপন করা হয় ২০,০০০ টাকা। বছর শেষে সমাপনী দেনাদারের উপর ৫% কুঋণ সঞ্চিতি ধার্য করা হলে কুঋণ সঞ্চিতির সমাপনী জের কত হবে? (On 1 January 2015, Bengal Foods Limited had a balance of Tk. 250,000 in Accounts Receivable and of Tk. 10,000 in Allowance for Doubtful Debts. During the year, net credit sales and collection from accounts receivable were Tk. 500,000 and Tk. 430,000, respectively. Bad debts written off for the year amounted to Tk. 20,000. If a 5% allowance on ending accounts receivable is kept, what would be the ending balance in Allowance for Doubtful Debts?)", "svg": "", "options": {"A": "৫,০০০ টাকা (Tk. 5,000)", "B": "১৫,০০০ টাকা (Tk. 15,000)", "C": "১৬,০০০ টাকা (Tk. 16,000)", "D": "২৫,০০০ টাকা (Tk. 25,000)", "E": "২৬,০০০ টাকা (Tk. 26,000)"}, "answer": "B", "explanation": "End AR 250,000+500,000-430,000-20,000=300,000; 5% = 15,000", "held": false, "bonus_reason": ""}, {"num": 45, "id": "duc201617_3_05", "subject": "হিসাববিজ্ঞান (Accounting)", "q_html": "চার বছর আগে কলাতিয়া ট্রেডার্স ১,০০,০০০ টাকা ব্যয়ে একটি অফিস সরঞ্জাম ক্রয় করে, যার আয়ুষ্কাল ধরা হয় পাঁচ বছর এবং ভগ্নাবশেষ মূল্য ৫,০০০ টাকা। তখন থেকেই এটি বার্ষিক ২০% হারে ক্রমহ্রাসমান জের পদ্ধতিতে অবচয় ধার্য করা হচ্ছে। আজ এটি ৩২,০০০ টাকা বিক্রয় করা গেলে কত টাকা লাভ বা ক্ষতি হবে? (Four years ago, Kalatia Traders purchased an office equipment at a cost of Tk. 100,000 and estimated its useful life of five years and salvage value of Tk. 5,000. Since then, it has been depreciated at 20% per annum under the reducing balance method. If today it could be sold for Tk. 32,000, what would be the gain or loss on this sale?)", "svg": "", "options": {"A": "লাভ ৮,০০০ টাকা (Tk. 8,000 gain)", "B": "লোকসান ৩,৯৬০ টাকা (Tk. 3,960 loss)", "C": "লোকসান ৬,৯১২ টাকা (Tk. 6,912 loss)", "D": "লোকসান ৮,৯৬০ টাকা (Tk. 8,960 loss)", "E": "লাভ ১৩,০০০ টাকা (Tk. 13,000 gain)"}, "answer": "D", "explanation": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mn>100<\/mn><mo>&#x0002C;<\/mo><mn>000<\/mn><mi>x<\/mi><msup><mn>0.8<\/mn><mn>4<\/mn><\/msup><mo>&#x0003D;<\/mo><mn>40<\/mn><mo>&#x0002C;<\/mo><mn>960<\/mn><mi>;<\/mi><mn>32<\/mn><mo>&#x0002C;<\/mo><mn>000<\/mn><mo>&#x02212;<\/mo><mn>40<\/mn><mo>&#x0002C;<\/mo><mn>960<\/mn><mo>&#x0003D;<\/mo><mi>l<\/mi><mi>o<\/mi><mi>s<\/mi><mi>s<\/mi><mn>8<\/mn><mo>&#x0002C;<\/mo><mn>960<\/mn><\/mrow><\/math>", "held": false, "bonus_reason": ""}, {"num": 46, "id": "duc201617_3_06", "subject": "হিসাববিজ্ঞান (Accounting)", "q_html": "শেয়ার হোল্ডারগণ নিম্নের কোনটির দ্বারা আর্থিকভাবে লাভবান হয়?(Financially, shareholders are rewarded by:)", "svg": "", "options": {"A": "নীট মুনাফা (net profits)", "B": "লভ্যাংশ (dividend)", "C": "সুদ (interest)", "D": "বিক্রীত পণ্যের ব্যয় (cost of goods sold)", "E": "লাভ (gain)"}, "answer": "B", "explanation": "Shareholders rewarded through dividends", "held": false, "bonus_reason": ""}, {"num": 47, "id": "duc201617_3_07", "subject": "হিসাববিজ্ঞান (Accounting)", "q_html": "তারানগর কোম্পানির একক প্রতি বিক্রয় মূল্য, একক প্রতি পরিবর্তনশীল ব্যয় ও মোট স্থির ব্যয় যথাক্রমে ১২০ টাকা, ৭২ টাকা ও ৩,৮৪,০০০ টাকা। ৯৬,০০০ টাকা মুনাফা অর্জন করতে চাইলে কত একক পণ্য বিক্রয় করতে হবে? (The selling price per unit, variable expense per unit, and total fixed costs for the year of Taranagar Company Limited are Tk. 120, Tk. 72, and Tk. 384,000 respectively. How many units will have to be sold in order to earn a target profit of Tk. 96,000?)", "svg": "", "options": {"A": "৮,০০০ ইউনিট (8,000 units)", "B": "৫,৩৩৩ ইউনিট (5,333 units)", "C": "৩,২০০ ইউনিট (3,200 units)", "D": "৪,০০০ ইউনিট (4,000 units)", "E": "১০,০০০ ইউনিট (10,000 units)"}, "answer": "E", "explanation": "(384,000+96,000)/(120-72) = 10,000 units", "held": false, "bonus_reason": ""}, {"num": 48, "id": "duc201617_3_08", "subject": "হিসাববিজ্ঞান (Accounting)", "q_html": "একটি কোম্পানির সমচ্ছেদ বিন্দু নির্ণয়ে কোন তথ্যটি অপ্রয়োজনীয়? (Which of the following information is unnecessary to determine the breakeven point of a company?)", "svg": "", "options": {"A": "স্থির ব্যয় (Fixed cost)", "B": "পরিবর্তনশীল ব্যয় (Variable cost)", "C": "পণ্যের দাম (Price of the product)", "D": "অবদান প্রান্ত (Contribution margin)", "E": "গড় ব্যয় (Average cost)"}, "answer": "E", "explanation": "BEP uses fixed cost, price, variable cost/CM; average cost not needed", "held": false, "bonus_reason": ""}, {"num": 49, "id": "duc201617_3_09", "subject": "হিসাববিজ্ঞান (Accounting)", "q_html": "মিলকরণ নীতির প্রাথমিক উদ্দেশ্য হচ্ছে: (The primary objective of the matching principle is to)", "svg": "", "options": {"A": "ব্যবসায়ের সকল তথ্য প্রকাশ করা (provide full disclosure)", "B": "কোন সময়কালের আয় অর্জনের জন্য ব্যয়িত সকল খরচকে অন্তর্ভুক্ত করা (record expense in the period in which related revenues are recognized)", "C": "তথ্য সরবরাহকারীদের সকল তথ্য প্রদান করা (provide timely information to decision makers)", "D": "বিভিন্ন সময়কালের আর্থিক বিবরণীর মধ্যে তুলনা করা (promote comparability between financial statements of different periods)", "E": "বিশ্বাসযোগ্য তথ্য প্রদান করা (provide material information)"}, "answer": "B", "explanation": "Matching: expenses in the period revenues are recognised", "held": false, "bonus_reason": ""}, {"num": 50, "id": "duc201617_3_10", "subject": "হিসাববিজ্ঞান (Accounting)", "q_html": "নিচের কোনটি উৎপাদন-ব্যয় হিসাব বিজ্ঞানের উদ্দেশ্য? (Which one is an objective of Cost Accounting?)", "svg": "", "options": {"A": "ব্যয় সংরক্ষণ (Cost preservation)", "B": "ব্যয় সমন্বয় (Cost coordination)", "C": "ব্যয় হ্রাস (Cost reduction)", "D": "ব্যয় নির্বাহ (Cost incurrence)", "E": "ব্যয় নিয়ন্ত্রণ (Cost control)"}, "answer": null, "explanation": "Standard texts list both cost control (E) and cost reduction (C) as objectives of cost accounting, so two options are right. Printed E kept.", "held": true, "bonus_reason": ""}, {"num": 51, "id": "duc201617_3_11", "subject": "হিসাববিজ্ঞান (Accounting)", "q_html": "অবচয়ের জন্য সমন্বয় না করা হলে নিচের কোনটি সত্য হবে? (If an adjusting entry for depreciation is not made, which of the following will be true?)", "svg": "", "options": {"A": "সম্পত্তি কম দেখাবে (Assets will be understated)", "B": "মালিকানা স্বত্ব কম দেখাবে (Owner’s equity will be understated)", "C": "নীট মুনাফা কম দেখাবে (Net income will be understated)", "D": "ব্যয় কম দেখাবে (Expense will be understated)", "E": "ব্যয় বেশি দেখাবে (Expense will be overstated)"}, "answer": "D", "explanation": "Missing depreciation leaves expense understated (assets/income overstated)", "held": false, "bonus_reason": ""}, {"num": 52, "id": "duc201617_3_12", "subject": "হিসাববিজ্ঞান (Accounting)", "q_html": "৫০,০০০ টাকা কমিশন পাওয়া গেছে যার মধ্যে ৩০,০০০ টাকা পরবর্তী বছরের জন্য। বর্তমান বছরের জন্য সঠিক জাবেদা কোনটি? (Commission received Tk. 50,000 of which Tk. 30,000 is for the next year. Which is the correct journal for the current year?)", "svg": "", "options": {"A": "অগ্রিম কমিশন ডেবিট ৩০,০০০ টাকা; কমিশন খরচ ডেবিট ২০,০০০ টাকা; নগদ ক্রেডিট ৫০,০০০ টাকা (Prepaid commission debit Tk. 30,000; Commission expense debit Tk. 20,000; Cash credit Tk. 50,000)", "B": "কমিশন খরচ ডেবিট ৫০,০০০ টাকা; নগদ ক্রেডিট ৫০,০০০ টাকা (Commission expense debit Tk. 50,000; Cash credit Tk. 50,000)", "C": "নগদ ডেবিট ৫০,০০০ টাকা; কমিশন আয় ক্রেডিট ৫০,০০০ টাকা (Cash debit Tk. 50,000; Commission income credit Tk. 50,000)", "D": "নগদ ডেবিট ৫০,০০০ টাকা; কমিশন আয় ক্রেডিট ২০,০০০ টাকা; অনুপার্জিত কমিশন ক্রেডিট ৩০,০০০ টাকা (Cash debit Tk. 50,000; Commission income credit Tk. 20,000; Unearned Commission credit Tk. 30,000)", "E": "নগদ ডেবিট ৫০,০০০ টাকা; অনুপার্জিত কমিশন ক্রেডিট ৫০,০০০ টাকা (Cash debit Tk. 50,000; Unearned Commission credit Tk. 50,000)"}, "answer": "D", "explanation": "Dr cash 50,000; Cr commission income 20,000; Cr unearned 30,000", "held": false, "bonus_reason": ""}, {"num": 53, "id": "duc201617_3_13", "subject": "হিসাববিজ্ঞান (Accounting)", "q_html": "হিসাব বিজ্ঞানের কোন নীতি কোম্পানির বিভিন্ন বছরের আর্থিক অবস্থা তুলনা করতে সাহায্য করে? (Which accounting principle helps comparison of accounting and financial condition of companies over time?)", "svg": "", "options": {"A": "রক্ষণশীলতা (conservatism)", "B": "এক্রুয়াল (accrual)", "C": "চলমান প্রতিষ্ঠান (going concern)", "D": "সামঞ্জস্য (consistency)", "E": "প্রাসঙ্গিকতা (materiality)"}, "answer": "D", "explanation": "Consistency allows comparison over time", "held": false, "bonus_reason": ""}, {"num": 54, "id": "duc201617_3_14", "subject": "হিসাববিজ্ঞান (Accounting)", "q_html": "আলফা কোম্পানির ১০,০০,০০০ টাকার প্রাপ্য রয়েছে যা ৩৫০ দিনের মধ্যে প্রাপ্য। এটি প্রদর্শিত হবে: (Alpha Company has Notes Receivable for Tk. 10,00,000, due in 350 days. It will appear on:)", "svg": "", "options": {"A": "উদ্বৃত্তপত্রে চলতি সম্পদ হিসেবে (balance sheet as current asset)", "B": "উদ্বৃত্তপত্রে স্থায়ী সম্পদ হিসেবে (balance sheet as fixed asset)", "C": "উদ্বৃত্তপত্রে চলতি দায় হিসেবে (balance sheet as current liability)", "D": "আয় বিবরণীতে ব্যয় হিসেবে (income statement as an expense)", "E": "আয় বিবরণীতে আয় হিসেবে (income statement as a revenue)"}, "answer": "A", "explanation": "Due within one year: current asset", "held": false, "bonus_reason": ""}, {"num": 55, "id": "duc201617_3_15", "subject": "হিসাববিজ্ঞান (Accounting)", "q_html": "বোনাস শেয়ার ইস্যু করা হলে নিচের কোনটি ঘটবে? (Which one will happen after issuing bonus share?)", "svg": "", "options": {"A": "মালিকানাস্বত্ব বৃদ্ধি পাবে (owner’s equity will increase)", "B": "মালিকানা স্বত্ব হ্রাস পাবে (owner’s equity will decrease)", "C": "মালিকানাস্বত্ব অপরিবর্তিত থাকবে (owner’s equity will remain unchanged)", "D": "সম্পদ বৃদ্ধি পাবে (asset will increase)", "E": "সম্পদ হ্রাস পাবে (asset will decrease)"}, "answer": "C", "explanation": "Bonus issue capitalises reserves; total equity unchanged", "held": false, "bonus_reason": ""}, {"num": 56, "id": "duc201617_3_16", "subject": "হিসাববিজ্ঞান (Accounting)", "q_html": "‘পুরাতন আসবাবপত্র বিক্রয়’ কোন ধরনের নগদ প্রবাহ? (What kind of cash flow is the ‘sale of old furniture’?)", "svg": "", "options": {"A": "পরিচালনকৃত (Operating)", "B": "বিনিয়োগকৃত (Investing)", "C": "অর্থায়নকৃত (Financing)", "D": "A এবং B (A and B)", "E": "A, B এবং C (A, B and C)"}, "answer": "B", "explanation": "Sale of fixed asset is investing activity", "held": false, "bonus_reason": ""}, {"num": 57, "id": "duc201617_3_17", "subject": "হিসাববিজ্ঞান (Accounting)", "q_html": "সৌরভ ও সিয়াম দুইজন অংশীদার যারা ২:৩ অনুপাতে মুনাফা ক্ষতি বণ্টন করে। সায়ান ১/৪ অংশের জন্য নতুন অংশীদার হিসেবে যোগদান করে। সৌরভ, সিয়াম ও সায়ানের মুনাফা/ক্ষতি বন্টনের নতুন অনুপাত কত? (Sourav and Siam are two partners who have their profit/loss at the ratio of 2:3. Sayan joined the business as a partner for ¼ share. What is the new ratio of sharing profit/loss among Sourav, Siam and Sayan?)", "svg": "", "options": {"A": "২:৩:৪ (2:3:4)", "B": "১:১:১ (1:1:1)", "C": "৩:৫:৯ (3:5:9)", "D": "৫:৯:৫(6:9:5)", "E": "৫:৮:৪ (5:8:4)"}, "answer": "D", "explanation": "Old partners share 3/4 in 2:3: 6/20, 9/20, Sayan 5/20 = 6:9:5 (Bangla figures misprinted 5:9:5)", "held": false, "bonus_reason": ""}, {"num": 58, "id": "duc201617_3_18", "subject": "হিসাববিজ্ঞান (Accounting)", "q_html": "XYZ কোম্পানি ১,০০,০০০ টাকা ঋণ পরিশোধের জন্য শেয়ার ইস্যু করল। এতে হিসাব সমীকরণে কি প্রভাব পড়বে? (XYZ company issued shares of Tk. 100,000 for repayment of loan. What will be its effect on accounting equation?)", "svg": "", "options": {"A": "সম্পদ ও মালিকানাস্বত্ব বৃদ্ধি (Increase in Asset and Owner’s Equity)", "B": "সম্পদ ও দায় বৃদ্ধি (Increase in Asset and Liability)", "C": "দায় বৃদ্ধি ও দায় হ্রাস (Increase and decrease in Liability)", "D": "মালিকানাস্বত্ব বৃদ্ধি ও দায় হ্রাস (Increase in Owner’s Equity and decrease in Liability)", "E": "মালিকানাস্বত্ব বৃদ্ধি ও দায় বৃদ্ধি (Increase in Owner’s Equity and Liability)"}, "answer": "D", "explanation": "Shares for loan: equity up, liability down", "held": false, "bonus_reason": ""}, {"num": 59, "id": "duc201617_3_19", "subject": "হিসাববিজ্ঞান (Accounting)", "q_html": "নিচের কোনটি হিসাব বিজ্ঞান তথ্যের গুণবাচক বৈশিষ্ট্য নয়? (Which one of the following is not a qualitative characteristic of accounting information?)", "svg": "", "options": {"A": "ব্যয় সুবিধা বিশ্লেষণ (Cost Benefit Analysis)", "B": "যথাকালীনতা (Timeliness)", "C": "প্রাসঙ্গিকতা (Materiality)", "D": "তুলনীয় (Comparability)", "E": "বোধগম্যতা (Understandability)"}, "answer": "A", "explanation": "Cost-benefit is a constraint, not a qualitative characteristic", "held": false, "bonus_reason": ""}, {"num": 60, "id": "duc201617_3_20", "subject": "হিসাববিজ্ঞান (Accounting)", "q_html": "বাড়িগাঁও কোম্পানির ১০% হারে ১,০০,০০০ টাকার ঋণ, ১২% হারে ২,০০,০০০ টাকার অগ্রাধিকারযুক্ত শেয়ার, এবং প্রতিটি ১০ টাকা মূল্যের ৫০,০০০ সাধারণ শেয়ার রয়েছে। যদি কোম্পানির কর পরবর্তী নিট মুনাফা ১,৫০,০০০ টাকা হয়, তবে সাধারণ শেয়ারহোল্ডারগণ সর্বোচ্চ কত টাকা লভ্যাংশ পেতে পারে? (Barigaon Company has 10% debentures of Tk. 100,000, 12% preferred shares of Tk. 200,000 and 50,000 common shares of Tk. 10 each. If the after-tax net income of the company is Tk. 150,000, what is maximum amount of dividends the common shareholder can get?)", "svg": "", "options": {"A": "১,৫০,০০০ টাকা (Tk. 150,000)", "B": "১,২৬,০০০ টাকা (Tk. 126,000)", "C": "১,১৬,০০০ টাকা (Tk. 116,000)", "D": "১,৩৬,০০০ টাকা (Tk. 136,000)", "E": "১,২৪,০০০ টাকা (Tk. 124,000)"}, "answer": "B", "explanation": "NI after interest 150,000 - pref 24,000 = 126,000", "held": false, "bonus_reason": ""}, {"num": 61, "id": "duc201617_4_01", "subject": "ব্যবস্থাপনা (Management)", "q_html": "ব্যবস্থাপনার নীতিমালা নয় কোনটি? (Which one is not the Principle of Management?)", "svg": "", "options": {"A": "কার্যবিভাগ (division of work)", "B": "আদেশের ঐক্য (unity of command)", "C": "কার্যকারিতা ও কার্যদক্ষতা ও কার্যদক্ষতা (effectiveness &amp; efficiency)", "D": "শৃঙ্খলা (order)", "E": "নিয়মানুবর্তিতা (discipline)"}, "answer": "C", "explanation": "Effectiveness &amp; efficiency not among Fayol&#x27;s 14 principles", "held": false, "bonus_reason": ""}, {"num": 62, "id": "duc201617_4_02", "subject": "ব্যবস্থাপনা (Management)", "q_html": "নিচের কোন দলিলকে সংগঠনের ব্লুপ্রিন্ট বলা হয়? (Which of the following document is known as the blueprint of the organization?)", "svg": "", "options": {"A": "অধ্যাদেশ (Ordinance)", "B": "পরিমেল নিয়মাবলি (Articles of Association)", "C": "বিবরণপত্র (Prospectus)", "D": "স্মারকলিপি (Memorandum)", "E": "অংশীদারি চুক্তি (Partnership Deed)"}, "answer": "D", "explanation": "Memorandum is the company&#x27;s charter/blueprint", "held": false, "bonus_reason": ""}, {"num": 63, "id": "duc201617_4_03", "subject": "ব্যবস্থাপনা (Management)", "q_html": "পেনশন বিমাকে কোন শ্রেণির অন্তর্ভুক্ত বলা হয়? (Pension Insurance Scheme is categorized as)", "svg": "", "options": {"A": "liability insurance", "B": "life insurance", "C": "property insurance", "D": "personal insurance", "E": "social insurance"}, "answer": "B", "explanation": "Pension plans are a class of life insurance policy", "held": false, "bonus_reason": ""}, {"num": 64, "id": "duc201617_4_04", "subject": "ব্যবস্থাপনা (Management)", "q_html": "নিচের কোনটি ব্যবসায় পরিবেশের উপাদান নয়? (Which one of the following is not a component of business environment?)", "svg": "", "options": {"A": "অর্থনৈতিক শক্তি (economic forces)", "B": "প্রযুক্তিগত শক্তি (technological forces)", "C": "মনস্তাত্ত্বিক শক্তি (Psychological forces)", "D": "মুদ্রাস্ফীতি (inflation)", "E": "শ্রমশক্তি (labor force)"}, "answer": "C", "explanation": "Psychological forces not a business-environment component", "held": false, "bonus_reason": ""}, {"num": 65, "id": "duc201617_4_05", "subject": "ব্যবস্থাপনা (Management)", "q_html": "যে সম্পদ অন্য সব সম্পদকে কার্যকর করে তোলে তা হচ্ছে- (The asset that makes other assets effective is-)", "svg": "", "options": {"A": "ভূমি (land)", "B": "মূলধন (capital)", "C": "অর্থ (money)", "D": "মানব সম্পদ (human resource)", "E": "প্রযুক্তি (technology)"}, "answer": "D", "explanation": "Human resource makes other resources effective", "held": false, "bonus_reason": ""}, {"num": 66, "id": "duc201617_4_06", "subject": "ব্যবস্থাপনা (Management)", "q_html": "নিচের কোনটি বাংলাদেশ ব্যাংক বিক্রি করে না? (Which of the following is not sold by Central Bank?)", "svg": "", "options": {"A": "commercial paper", "B": "fixed deposit receipt", "C": "banker’s acceptance", "D": "treasury bill", "E": "certificate of deposit"}, "answer": null, "explanation": "Stem (Bangla: বাংলাদেশ ব্যাংক বিক্রি করে না). Bangladesh Bank sells only treasury bills (for government); commercial paper, FDR, banker&#x27;s acceptance and CD are all issued by firms/commercial banks. A, B, C, E all fit; printed A kept.", "held": true, "bonus_reason": ""}, {"num": 67, "id": "duc201617_4_07", "subject": "ব্যবস্থাপনা (Management)", "q_html": "আমলাতন্ত্র তত্ত্বের প্রবর্তক কে? (Who is the proponent of the theory of bureaucracy?)", "svg": "", "options": {"A": "এফ.ডব্লিউ. টেইলর (F.W. Taylor)", "B": "হেনরি ফেওল (Henry Fayol)", "C": "ম্যাক্স ওয়েবার (Max Weber)", "D": "হিউ গ্রান্ট (Hue Grant)", "E": "আব্রাহাম মাসলো (Abraham Maslow)"}, "answer": "C", "explanation": "Bureaucracy theory: Max Weber", "held": false, "bonus_reason": ""}, {"num": 68, "id": "duc201617_4_08", "subject": "ব্যবস্থাপনা (Management)", "q_html": "মানব সম্পদ ব্যবস্থাপনার পূর্ববর্তী নাম কি ছিল? (Human Resource Management was previously known as-)", "svg": "", "options": {"A": "এ্যাডমিনিস্ট্রেটিভ ম্যানেজমেন্ট (Administrative Management)", "B": "ফাংশনাল ম্যানেজমেন্ট (Functional Management)", "C": "হিউম্যান ক্যাপিটাল ম্যানেজমেন্ট (Human Capital Management)", "D": "পারসোনেল ম্যানেজমেন্ট (Personnel Management)", "E": "সাইন্টিফিক ম্যানেজমেন্ট (Scientific Management)"}, "answer": "D", "explanation": "HRM was earlier called personnel management", "held": false, "bonus_reason": ""}, {"num": 69, "id": "duc201617_4_09", "subject": "ব্যবস্থাপনা (Management)", "q_html": "কোন সংস্থা মুদ্রা নীতি প্রণয়ন করে? (Which organization sets the monetary policy of a country?)", "svg": "", "options": {"A": "Ministry of Finance", "B": "The central government", "C": "Central bank", "D": "National Board of Revenue", "E": "National monetary authority"}, "answer": "C", "explanation": "Central bank sets monetary policy", "held": false, "bonus_reason": ""}, {"num": 70, "id": "duc201617_4_10", "subject": "ব্যবস্থাপনা (Management)", "q_html": "একটি পাবলিক লিমিটেড কোম্পানির পরিচালনা পর্ষদে সর্বনিম্ন ....... জন পরিচালক থাকতে হয়। (The minimum number of directors in the Board of Directors of a public limited company is ——.)", "svg": "", "options": {"A": "2", "B": "3", "C": "4", "D": "5", "E": "7"}, "answer": "B", "explanation": "Companies Act 1994: public company needs at least 3 directors", "held": false, "bonus_reason": ""}, {"num": 71, "id": "duc201617_4_11", "subject": "ব্যবস্থাপনা (Management)", "q_html": "হার্জবার্গের প্রেষণাতত্ত্ব অনুসারে নিচের কোনটি প্রেষণার উপাদান? (Which of the following is a motivation factor according to Herzberg’s theory of motivation?)", "svg": "", "options": {"A": "বেতন (salary)", "B": "চাকরির নিরাপত্তা (job security)", "C": "পদোন্নতির সুযোগ (opportunity for advance)", "D": "কর্ম-পরিবেশ (working conditions)", "E": "সহকর্মীদের সাথে সম্পর্ক (peer relationship)"}, "answer": "C", "explanation": "Advancement is a Herzberg motivator", "held": false, "bonus_reason": ""}, {"num": 72, "id": "duc201617_4_12", "subject": "ব্যবস্থাপনা (Management)", "q_html": "বৈজ্ঞানিক ব্যবস্থাপনার জনক কে? (Who is the father of Scientific Management?)", "svg": "", "options": {"A": "এফ ডব্লিউ টেইলর (F.W. Taylor)", "B": "হেনরি ফেয়ল (Henry Fayol)", "C": "পি এফ ড্রাকার (P. F. Drucker)", "D": "ডি. ম্যাকগ্রেগর (D. McGregor)", "E": "আর লাইকার্ট (R. Likert)"}, "answer": "A", "explanation": "F.W. Taylor: father of scientific management", "held": false, "bonus_reason": ""}, {"num": 73, "id": "duc201617_4_13", "subject": "ব্যবস্থাপনা (Management)", "q_html": "“বাজেট” ——— পরিকল্পনার একটি উদাহরণ। (Budget is an example of ——— plan.)", "svg": "", "options": {"A": "দীর্ঘমেয়াদি (long-term)", "B": "মধ্যমেয়াদি (middle term)", "C": "একার্থক (single use)", "D": "স্থায়ী (standing)", "E": "সামগ্রিক পরিকল্পনা (master)"}, "answer": "C", "explanation": "Budget is a single-use plan", "held": false, "bonus_reason": ""}, {"num": 74, "id": "duc201617_4_14", "subject": "ব্যবস্থাপনা (Management)", "q_html": "বাংলাদেশ চিনিকল কোন সংস্থার অন্তর্ভুক্ত? (Sugar mills of Bangladesh belong to which corporation?)", "svg": "", "options": {"A": "বিসিআইসি (BCIC)", "B": "বিএসএমসি (BSMC)", "C": "বিএফএআইসি (BFAIC)", "D": "বিএসএফআইসি (BSFIC)", "E": "বিডিবিএল (BDBL)"}, "answer": "D", "explanation": "Sugar mills under BSFIC", "held": false, "bonus_reason": ""}, {"num": 75, "id": "duc201617_4_15", "subject": "ব্যবস্থাপনা (Management)", "q_html": "কোনটি ব্যবস্থাপনার মৌলনীতি নয়? (Which one is not a basic principle of management?)", "svg": "", "options": {"A": "পারিশ্রমিক (remuneration)", "B": "শৃংখলা (order)", "C": "বিকেন্দ্রীকরণ (decentralization)", "D": "কার্য বিভাগ (division of work)", "E": "উদ্যোগ (initiative)"}, "answer": "C", "explanation": "Fayol&#x27;s principle is centralization, not decentralization", "held": false, "bonus_reason": ""}, {"num": 76, "id": "duc201617_4_16", "subject": "ব্যবস্থাপনা (Management)", "q_html": "ধারণাগত দক্ষতা বলতে বুঝায়: (Conceptual skills mean:)", "svg": "", "options": {"A": "সামাজিক জ্ঞান (social knowledge)", "B": "রাজনৈতিক জ্ঞান (political knowledge)", "C": "চিন্তার ক্ষমতা (thinking ability)", "D": "কাজ সংক্রান্ত জ্ঞান (task related knowledge)", "E": "অর্থনৈতিক জ্ঞান (economic knowledge)"}, "answer": "C", "explanation": "Conceptual skill = thinking/analytical ability", "held": false, "bonus_reason": ""}, {"num": 77, "id": "duc201617_4_17", "subject": "ব্যবস্থাপনা (Management)", "q_html": "প্রেষণার চাহিদা সোপান তত্ত্বের প্রবর্তক হলেন: (The Need Hierarchy Theory of motivation was given by:)", "svg": "", "options": {"A": "হার্জবার্গ (Herzberg)", "B": "আব্রাহাম মাসলো (Abraham Maslow)", "C": "ডগলাস ম্যাকগ্রেগর (Douglas McGregor)", "D": "ভিক্টর ভ্রুম (Victor Vroom)", "E": "ডেভিড সি. ম্যাকলেল্যান্ড (David C. McClelland)"}, "answer": "B", "explanation": "Printed key A; corrected to B. The Need Hierarchy Theory is Abraham Maslow&#x27;s (1943, &#x27;A Theory of Human Motivation&#x27;); Herzberg gave the two-factor theory. Printed A is wrong; options C-E are other theorists. 2nd blind solve agrees.<div class=\"fix-note\">Printed key A -&gt; B: The Need Hierarchy Theory is Abraham Maslow&#x27;s (1943, &#x27;A Theory of Human Motivation&#x27;); Herzberg gave the two-factor theory. Printed A is wrong; options C-E are o<\/div>", "held": false, "bonus_reason": ""}, {"num": 78, "id": "duc201617_4_18", "subject": "ব্যবস্থাপনা (Management)", "q_html": "“আমরা কোথায় আছি এবং কোথায় যেতে চাই”-এ দুয়ের মাঝে সেতুবন্ধন রচনা করে ———। (Where we are and where we went to go ——— the bond between the two is-)", "svg": "", "options": {"A": "নির্দেশনা (direction)", "B": "নেতৃত্ব (leadership)", "C": "পরিকল্পনা (planning)", "D": "নিয়ন্ত্রণ (controlling)", "E": "সংগঠন (organization)"}, "answer": "C", "explanation": "Planning bridges where we are and where we want to go (Koontz)", "held": false, "bonus_reason": ""}, {"num": 79, "id": "duc201617_4_19", "subject": "ব্যবস্থাপনা (Management)", "q_html": "নিচের কে “এক্স তত্ত্ব” এবং “ওয়াই তত্ত্ব” দুইটির প্রবর্তক? (Who is the pioneer of “Theory X” and “Theory Y”?)", "svg": "", "options": {"A": "আব্রাহাম মাসলো (Abraham Maslow)", "B": "ডগলারস ম্যাকগ্রেগর (Douglas McGregor)", "C": "উইলিয়াম জি ঔসি (William G. Ouchi)", "D": "জে. ডব্লিউ. নিউজটর্ম (J. W. Newstorm)", "E": "ভিক্টর ভ্রুম (Victor Vroom)"}, "answer": "B", "explanation": "Theory X and Y: Douglas McGregor", "held": false, "bonus_reason": ""}, {"num": 80, "id": "duc201617_4_20", "subject": "ব্যবস্থাপনা (Management)", "q_html": "বাংলাদেশের সমবায় সমিতি আন্দোলনের ক্ষেত্রে কোন জেলাকে পথিকৃৎ বলা হয়? (Which district of Bangladesh is called the pioneer in cooperative movement?)", "svg": "", "options": {"A": "ঢাকা (Dhaka)", "B": "রংপুর (Rangpur)", "C": "খুলনা (Khulna)", "D": "সিলেট (Sylhet)", "E": "কুমিল্লা (Comilla)"}, "answer": "E", "explanation": "Comilla (Comilla model) pioneer of cooperative movement", "held": false, "bonus_reason": ""}, {"num": 81, "id": "duc201617_5_01", "subject": "ফিন্যান্স ও ব্যাংকিং (Finance and Banking)", "q_html": "Which of the following is not a source of short-term financing? (নিচের কোনটি স্বল্প মেয়াদি অর্থায়নের উৎস নয়?)", "svg": "", "options": {"A": "Trade credit", "B": "Transaction Loan", "C": "Retained Earnings", "D": "Treasury Bill", "E": "Line of Credit"}, "answer": "C", "explanation": "Retained earnings are long-term internal finance", "held": false, "bonus_reason": ""}, {"num": 82, "id": "duc201617_5_02", "subject": "ফিন্যান্স ও ব্যাংকিং (Finance and Banking)", "q_html": "To whom the right shares are issued? (কাদের নিকট রাইট শেয়ার ইস্যু করা হয়?)", "svg": "", "options": {"A": "Potential shareholders", "B": "Sponsor directors", "C": "Existing shareholders", "D": "Management", "E": "Elected directors"}, "answer": "C", "explanation": "Right shares go to existing shareholders", "held": false, "bonus_reason": ""}, {"num": 83, "id": "duc201617_5_03", "subject": "ফিন্যান্স ও ব্যাংকিং (Finance and Banking)", "q_html": "Which of the following securities has prior on income and assets? (নিম্নের কোন সিকিউরিটিতে আয় ও সম্পদের উপর অগ্রাধিকার রয়েছে?)", "svg": "", "options": {"A": "Ordinary share", "B": "Debenture", "C": "Preference share", "D": "Bonus share", "E": "Bond"}, "answer": null, "explanation": "Bond (E) and debenture (B) are both debt with prior claim on income and assets over shares; a debenture is a kind of bond. Two options equally right; printed E kept.", "held": true, "bonus_reason": ""}, {"num": 84, "id": "duc201617_5_04", "subject": "ফিন্যান্স ও ব্যাংকিং (Finance and Banking)", "q_html": "Which of the following asset has the highest liquidity? (নিম্নের কোন সম্পদের তারল্য সবচেয়ে বেশি?)", "svg": "", "options": {"A": "Share", "B": "Bond", "C": "FDR", "D": "Inventory", "E": "Treasury bill"}, "answer": "E", "explanation": "Treasury bill is the most liquid", "held": false, "bonus_reason": ""}, {"num": 85, "id": "duc201617_5_05", "subject": "ফিন্যান্স ও ব্যাংকিং (Finance and Banking)", "q_html": "By whom the Insurance companies are regulated in Bangladesh? (বাংলাদেশে বীমা কোম্পানি কার দ্বারা নিয়ন্ত্রিত হয়?)", "svg": "", "options": {"A": "Insurance Development and Regulatory Authority", "B": "Bangladesh Securities and Exchange Commission", "C": "Bangladesh Bank", "D": "Insurance Academy", "E": "Microcredit Regulatory Authority"}, "answer": "A", "explanation": "IDRA regulates insurers in Bangladesh", "held": false, "bonus_reason": ""}, {"num": 86, "id": "duc201617_5_06", "subject": "ফিন্যান্স ও ব্যাংকিং (Finance and Banking)", "q_html": "Which is the most important item reported in the Income Statement that shows the results of operations during the past year? (বিগত বছরের কার্যক্রমের ফলাফল প্রকাশে আয়-ব্যয় বিবরণীর কোন বিষয়টি সবচেয়ে গুরুত্বপূর্ণ?)", "svg": "", "options": {"A": "Gross profit after tax", "B": "Net profit before tax", "C": "Net profit after tax", "D": "Earnings per Share", "E": "A &amp; D"}, "answer": null, "explanation": "Net profit after tax (C) is the usual answer, but texts such as Gitman stress EPS (D) as the key income-statement figure. Not provable either way; printed C kept.", "held": true, "bonus_reason": ""}, {"num": 87, "id": "duc201617_5_08", "subject": "ফিন্যান্স ও ব্যাংকিং (Finance and Banking)", "q_html": "Which of the following is not a cash outflow for a firm? (কোনটি প্রতিষ্ঠানের জন্য নগদের বহির্মূখি প্রবাহ নয়?)", "svg": "", "options": {"A": "Dividends", "B": "Interest payments", "C": "Taxes", "D": "Depreciation", "E": "Utilities"}, "answer": "D", "explanation": "Depreciation is a non-cash expense", "held": false, "bonus_reason": ""}, {"num": 88, "id": "duc201617_5_09", "subject": "ফিন্যান্স ও ব্যাংকিং (Finance and Banking)", "q_html": "How will the risk premium be if R_m &lt; R_f? (R_m &lt; R_f হলে ঝুঁকি প্রিমিয়াম কেমন হবে?)", "svg": "", "options": {"A": "Positive", "B": "Negative", "C": "Zero", "D": "One", "E": "Equal"}, "answer": "B", "explanation": "Market risk premium Rm-Rf negative", "held": false, "bonus_reason": ""}, {"num": 89, "id": "duc201617_5_10", "subject": "ফিন্যান্স ও ব্যাংকিং (Finance and Banking)", "q_html": "Stock Exchanges of Dhaka and Chittagong were established respectively in: (ঢাকা এবং চট্টগ্রাম স্টক এক্সচেঞ্জ নিম্নলিখিত বছরে প্রতিষ্ঠিত হয়:)", "svg": "", "options": {"A": "1972 and 1998", "B": "1955 and 1994", "C": "1954 and 1995", "D": "1976 and 1999", "E": "1956 and 1996"}, "answer": "C", "explanation": "DSE 1954, CSE 1995", "held": false, "bonus_reason": ""}, {"num": 90, "id": "duc201617_5_11", "subject": "ফিন্যান্স ও ব্যাংকিং (Finance and Banking)", "q_html": "Which one of the following is an institute under the Financial Institutions Act, 1993? (নিচের কোনটি ১৯৯৩ সালের ফিন্যানসিয়াল ইন্সটিটিউশন আইনের অধীনে একটি প্রতিষ্ঠান?)", "svg": "", "options": {"A": "Sonali Bank Ltd.", "B": "United Leasing Company Ltd.", "C": "Exim Bank Ltd.", "D": "Uttara Bank Ltd.", "E": "B &amp; C"}, "answer": "B", "explanation": "United Leasing is an NBFI under FI Act 1993", "held": false, "bonus_reason": ""}, {"num": 91, "id": "duc201617_5_12", "subject": "ফিন্যান্স ও ব্যাংকিং (Finance and Banking)", "q_html": "Which one of the following is not a long-term financial instrument? (নিচের কোনটি দীর্ঘমেয়াদি আর্থিক দলিল নয়?)", "svg": "", "options": {"A": "Common Stock", "B": "Commercial Paper", "C": "Preferred Stock", "D": "Mortgaged Bond", "E": "Debenture"}, "answer": "B", "explanation": "Commercial paper is short-term", "held": false, "bonus_reason": ""}, {"num": 92, "id": "duc201617_5_13", "subject": "ফিন্যান্স ও ব্যাংকিং (Finance and Banking)", "q_html": "Which one of the following institutions is a major player in the money market? (নিচের কোন প্রতিষ্ঠান মুদ্রা বাজারের একটি মুখ্য অংশগ্রহণকারী?)", "svg": "", "options": {"A": "Stock Exchange", "B": "Commercial Bank", "C": "Development Bank", "D": "Non-Bank Financial Institution", "E": "Specialized Bank"}, "answer": "B", "explanation": "Commercial banks dominate the money market", "held": false, "bonus_reason": ""}, {"num": 93, "id": "duc201617_5_14", "subject": "ফিন্যান্স ও ব্যাংকিং (Finance and Banking)", "q_html": "Due to diversification of portfolio, the risk ——. (পোর্টফোলিও বৈচিত্র্যায়নের ফলে ঝুঁকি ———)", "svg": "", "options": {"A": "increase to some extent", "B": "remains the same", "C": "increase significantly", "D": "reduces", "E": "is not a affected"}, "answer": "D", "explanation": "Diversification reduces (unsystematic) risk", "held": false, "bonus_reason": ""}, {"num": 94, "id": "duc201617_5_15", "subject": "ফিন্যান্স ও ব্যাংকিং (Finance and Banking)", "q_html": "A savings account earns 4%. If the saver is in a 28% tax bracket, the after tax rate of return on savings would be —— percent. (একটি সঞ্চয় হিসাবের সুদের হার ৪%। যদি একজন সঞ্চয়কারীর আয়ের উপর ২৮% হারে কর দিতে হয়, তবে সঞ্চয়ের উপর কর-পরবর্তী আয়ের শতকরা হার হবে ———)", "svg": "", "options": {"A": "28.0", "B": "16.72", "C": "4.0", "D": "2.88", "E": "1.12"}, "answer": "D", "explanation": "4% x (1-0.28) = 2.88%", "held": false, "bonus_reason": ""}, {"num": 95, "id": "duc201617_5_16", "subject": "ফিন্যান্স ও ব্যাংকিং (Finance and Banking)", "q_html": "Which of the following is not a feature of a Bond? (নিচের কোনটি বন্ডের বৈশিষ্ট্য নয়?)", "svg": "", "options": {"A": "Indenture Agreement", "B": "Protective Covenants", "C": "Principal", "D": "Residual Claim", "E": "Coupon"}, "answer": "D", "explanation": "Residual claim belongs to common stock, not bonds", "held": false, "bonus_reason": ""}, {"num": 96, "id": "duc201617_5_17", "subject": "ফিন্যান্স ও ব্যাংকিং (Finance and Banking)", "q_html": "Approximately, how many companies are listed in Dhaka Stock Exchange Ltd. right now? (বর্তমানে বাংলাদেশে শেয়ার বাজারে তালিকাভুক্ত কোম্পানির সংখ্যা প্রায় কতটি?)", "svg": "", "options": {"A": "3,000", "B": "1,300", "C": "300", "D": "1,000", "E": "2,550"}, "answer": "C", "explanation": "Printed key D; corrected to C. In late 2016 DSE had about 300 listed companies (about 560 securities incl. funds/bonds); DSE&#x27;s all-time high is 359 companies (2024, CEIC). 1,000 (printed D) was never reached; C (300) is the only near figure. 2nd blind solve agrees.<div class=\"fix-note\">Printed key D -&gt; C: In late 2016 DSE had about 300 listed companies (about 560 securities incl. funds/bonds); DSE&#x27;s all-time high is 359 companies (2024, CEIC). 1,000 (printed D) w<\/div>", "held": false, "bonus_reason": ""}, {"num": 97, "id": "duc201617_5_18", "subject": "ফিন্যান্স ও ব্যাংকিং (Finance and Banking)", "q_html": "Which one is a hybrid security? (কোনটি শংকর সিকিউরিটি?)", "svg": "", "options": {"A": "Treasury Bill", "B": "Bond", "C": "Stock", "D": "Repurchage Agreement", "E": "Preferred Stock"}, "answer": "E", "explanation": "Preferred stock is a hybrid security", "held": false, "bonus_reason": ""}, {"num": 98, "id": "duc201617_5_19", "subject": "ফিন্যান্স ও ব্যাংকিং (Finance and Banking)", "q_html": "Which annuity requires payment to be made at the end of each period? (কোন বার্ষিক বৃত্তি মেয়াদ শেষে পরিশোধ করতে হয়?)", "svg": "", "options": {"A": "Annuity Due", "B": "Ordinary annuity", "C": "Growing annuity", "D": "Perpetuity", "E": "Growing perpetuity"}, "answer": "B", "explanation": "Payments at period end: ordinary annuity", "held": false, "bonus_reason": ""}, {"num": 99, "id": "duc201617_5_20", "subject": "ফিন্যান্স ও ব্যাংকিং (Finance and Banking)", "q_html": "Risk of a single asset is usually measured by which of the following? (নিচের কোনটি দিয়ে একক ঝুঁকি পরিমাপ করা হয়?)", "svg": "", "options": {"A": "Variance", "B": "Standard deviation", "C": "Coefficient of variation", "D": "Correlation", "E": "Covariance"}, "answer": "B", "explanation": "Stand-alone risk measured by standard deviation", "held": false, "bonus_reason": ""}, {"num": 100, "id": "duc201617_6_01", "subject": "মার্কেটিং (Marketing)", "q_html": "বৃহদায়তন খুচরা কারবারী হিসেবে বাংলাদেশের “আগোরা”কে বলা হয়- (As a large-scale retailer, ‘Agora’ of Bangladesh is called-)", "svg": "", "options": {"A": "ডিপার্টমেন্ট স্টোর (Department store)", "B": "বহুশাখা বিপনী (Multiple store)", "C": "চেইন স্টোর (Chain store)", "D": "সুপার শপ (Super shop)", "E": "সুপার মার্কেট (Super market)"}, "answer": "D", "explanation": "Agora is a Bangladeshi super shop chain", "held": false, "bonus_reason": ""}, {"num": 101, "id": "duc201617_6_02", "subject": "মার্কেটিং (Marketing)", "q_html": "মার্কেটিং এর 4P’s এর জনক কে? (Who is the father of 4P’s of Marketing?)", "svg": "", "options": {"A": "নেইল বোরডেন (Neil Borden)", "B": "ই.জে. মেকার্থী (E. J. McCarthy)", "C": "পি.জে. ভেরডুরন (P. J. Verdoorn)", "D": "ফিলিপ কটলার (Philip Kotler)", "E": "কেলভিন লেন কেলার (Kelvin Lane Keller)"}, "answer": "B", "explanation": "E. J. McCarthy proposed the 4Ps", "held": false, "bonus_reason": ""}, {"num": 102, "id": "duc201617_6_03", "subject": "মার্কেটিং (Marketing)", "q_html": "বিজ্ঞাপন কোন ধরনের প্রসার? (Which type of promotion is ‘Advertising’?)", "svg": "", "options": {"A": "ব্যক্তিক (Personal)", "B": "নৈর্ব্যক্তিক (Nonpersonal)", "C": "সাধারণ (General)", "D": "বিশেষ (Special)", "E": "প্রচার (Publicity)"}, "answer": "B", "explanation": "Advertising is non-personal promotion", "held": false, "bonus_reason": ""}, {"num": 103, "id": "duc201617_6_04", "subject": "মার্কেটিং (Marketing)", "q_html": "নিম্নের কোনটি বাজারজাতকরণের মৌলিক ভিত্তি? (Which one of the following is the fundamental base of Marketing?)", "svg": "", "options": {"A": "বিনিময় (Exchange)", "B": "বিক্রয় (Selling)", "C": "সম্পর্ক (Relationship)", "D": "বাজার (Market)", "E": "উৎপাদন (Production)"}, "answer": null, "explanation": "Kotler calls exchange &#x27;the core concept of marketing&#x27;, so A (বিনিময়) is the textbook base; printed D (market) is doubtful but the intended source is unknown. Not provable; printed D kept.", "held": true, "bonus_reason": ""}, {"num": 104, "id": "duc201617_6_05", "subject": "মার্কেটিং (Marketing)", "q_html": "বিপণন প্রক্রিয়ার প্রথম ধাপ কোনটি? (Which one is the first step of Marketing Process?)", "svg": "", "options": {"A": "ক্রেতা ভ্যালু অর্জন (Capturing customer value)", "B": "ক্রেতার প্রয়োজন ও অভাব অনুধাবন (Understanding customer needs and wants)", "C": "বিজ্ঞাপন বাজেট নির্ধারণ (Setting advertising budget)", "D": "বিক্রয় বাহিনী গঠন (Organizing sales force)", "E": "সন্তুষ্টি পরিমাপ (Measuring satisfaction)"}, "answer": "B", "explanation": "Process starts with understanding customer needs and wants", "held": false, "bonus_reason": ""}, {"num": 105, "id": "duc201617_6_06", "subject": "মার্কেটিং (Marketing)", "q_html": "কোনটি সামষ্টিক পরিবেশের উদাহরণ? (Which one is the example of Macro-Environment?)", "svg": "", "options": {"A": "প্রতিযোগী (Competitors)", "B": "গ্রাহক (Customers)", "C": "সংস্কৃতি (Culture)", "D": "মধ্যস্থব্যবসায়ী (Middlemen)", "E": "জনগোষ্ঠী (Public)"}, "answer": "C", "explanation": "Culture is a macro-environment force", "held": false, "bonus_reason": ""}, {"num": 106, "id": "duc201617_6_07", "subject": "মার্কেটিং (Marketing)", "q_html": "কোন স্তরে বিক্রয় সর্বোচ্চ পর্যায়ে পৌছায়? (In which stage sales reach at a peak level?)", "svg": "", "options": {"A": "পণ্য উদ্ভাবন (Product Innovation)", "B": "সূচনা স্তর (Introduction Stage)", "C": "প্রবৃদ্ধি স্তর (Growth Stage)", "D": "পতন স্তর (Decline Stage)", "E": "পূর্ণতা স্তর (Maturity Stage)"}, "answer": "E", "explanation": "Sales peak in maturity stage", "held": false, "bonus_reason": ""}, {"num": 107, "id": "duc201617_6_08", "subject": "মার্কেটিং (Marketing)", "q_html": "নিচের কোনটি মার্কেটিং এর সামষ্টিক পরিবেশের উপাদান নয়? (Which one of the following is not an element of Macro-Marketing Environment?)", "svg": "", "options": {"A": "জনসংখ্যাগত পরিবেশ(Demographic Environment)", "B": "গ্রাহকগণ (Customers)", "C": "প্রযুক্তিগত পরিবেশ (Technological Environment)", "D": "অর্থনৈতিক পরিবেশ (Economic Environment)", "E": "সাংস্কৃতিক পরিবেশ (Cultural Environment)"}, "answer": "B", "explanation": "Customers belong to micro environment", "held": false, "bonus_reason": ""}, {"num": 108, "id": "duc201617_6_09", "subject": "মার্কেটিং (Marketing)", "q_html": "নিচের কোন সামাজিক উপাদানটি ভোক্তার ক্রয় আচরণে প্রভাব বিস্তার করে? (Which of the following social factor influences consumer’s buying pattern?)", "svg": "", "options": {"A": "সংস্কৃতি (Culture)", "B": "সামাজিক শ্রেণি (Social Class)", "C": "উপসংস্কৃতি (Subculture)", "D": "নির্দেশক দল (Reference Group)", "E": "জীবনধাঁচ (Lifestyle)"}, "answer": "D", "explanation": "Reference groups are social factors (Kotler)", "held": false, "bonus_reason": ""}, {"num": 109, "id": "duc201617_6_10", "subject": "মার্কেটিং (Marketing)", "q_html": "নিচের কোনটির মাধ্যমে মার্কেটিং এর স্বত্তগত উপযোগ সৃষ্টি হয়? (Which one of the following creates possession utility in Marketing?)", "svg": "", "options": {"A": "আমদানি ব্যবসায় (Import Trading)", "B": "বাণিজ্য (Commerce)", "C": "ক্রয়-বিক্রয় (Buying and Selling)", "D": "রপ্তানি ব্যবসায় (Export Trading)", "E": "উৎপাদন (Production)"}, "answer": "C", "explanation": "Buying and selling transfer ownership: possession utility", "held": false, "bonus_reason": ""}, {"num": 110, "id": "duc201617_6_11", "subject": "মার্কেটিং (Marketing)", "q_html": "দৃশ্যমান ও অদৃশ্যমান কোন কিছু যা ভোক্তার প্রয়োজন পূরণ করতে পারে তাকে বলে- (Anything tangible and intangible that has the capacity to satisfy customers’ need is called-)", "svg": "", "options": {"A": "সেবা (Service)", "B": "পণ্য (Product)", "C": "চাহিদা (Demand)", "D": "বাজার (Market)", "E": "সন্তুষ্টি (Satisfaction)"}, "answer": "B", "explanation": "Product: anything that satisfies a need", "held": false, "bonus_reason": ""}, {"num": 111, "id": "duc201617_6_12", "subject": "মার্কেটিং (Marketing)", "q_html": "নিচের কোনটি বন্টন সংক্রান্ত কাজ? (Which one of the following is a distribution related activity?)", "svg": "", "options": {"A": "ক্রয় (Purchase)", "B": "মান নির্ধারণ (Quality Determination)", "C": "মোড়কীকরণ (Packaging)", "D": "অর্থসংস্থান (Financing)", "E": "বিজ্ঞাপন (Advertisement)"}, "answer": "C", "explanation": "By elimination packaging is the physical-distribution item", "held": false, "bonus_reason": ""}, {"num": 112, "id": "duc201617_6_13", "subject": "মার্কেটিং (Marketing)", "q_html": "আচরণভিত্তিক বিভক্তিকরণ কোনটি? (Which one is the behavioral segmentation?)", "svg": "", "options": {"A": "জীবনধাঁচ (Lifestyle)", "B": "ব্যক্তিত্ব (Personality)", "C": "পেশা (Occupation)", "D": "সামাজিক শ্রেণী (Social class)", "E": "উপলক্ষ (Occasion)"}, "answer": "E", "explanation": "Occasion is a behavioral segmentation variable", "held": false, "bonus_reason": ""}, {"num": 113, "id": "duc201617_6_14", "subject": "মার্কেটিং (Marketing)", "q_html": "“জীবন বীমা পলিসি” কোন ধরনের পণ্য? (What type of product is “Life Insurance Policy”?)", "svg": "", "options": {"A": "বিশেষ পণ্য (Specialty product)", "B": "সুবিধা পণ্য (Convenience product)", "C": "লোভনীয় পণ্য (Impulse product)", "D": "অযাচিত পণ্য (Unsought product)", "E": "আবশ্যক পণ্য (Staple product)"}, "answer": "D", "explanation": "Life insurance is an unsought product", "held": false, "bonus_reason": ""}, {"num": 114, "id": "duc201617_6_15", "subject": "মার্কেটিং (Marketing)", "q_html": "ক্রেতাদের ক্রয়ক্ষমতা বিপণনের কোন পরিবেশের উপাদান? (The purchasing power of customers is an element of which of the following environment in Marketing?)", "svg": "", "options": {"A": "সামাজিক (Social)", "B": "রাজনৈতিক (Political)", "C": "অর্থনৈতিক (Economic)", "D": "জনমিতিক (Demographic)", "E": "আইনগত (Legal)"}, "answer": "C", "explanation": "Purchasing power is an economic-environment element", "held": false, "bonus_reason": ""}, {"num": 115, "id": "duc201617_6_16", "subject": "মার্কেটিং (Marketing)", "q_html": "বিজ্ঞাপনের কোন মাধ্যমটির কার্যকারিতা দীর্ঘদিন ধরে চলমান থাকে? (Which medium of Advertisement stays effective for a long period of time?)", "svg": "", "options": {"A": "সংবাদপত্র (Newspaper)", "B": "সাময়িকী (Periodical)", "C": "প্রচারপত্র (Leaflet)", "D": "বিজ্ঞাপনী ফলক (Billboard)", "E": "টেলিভিশন (television)"}, "answer": "D", "explanation": "Billboards stay up and effective longest", "held": false, "bonus_reason": ""}, {"num": 116, "id": "duc201617_6_17", "subject": "মার্কেটিং (Marketing)", "q_html": "যদি একটি পণ্য ক্রয়ের সময় গুণ, মান, স্টাইল, মূল্য, উপযুক্ততা ও বৈশিষ্ট্য বিবেচনা হয় তাহলে সেই পণ্যকে বলা হয়- (If at the time of purchasing a product is considered in terms of quality, value, price, style, suitability and features then it is called-)", "svg": "", "options": {"A": "অযাচিত পণ্য (Unsought product)", "B": "বিশেষ পণ্য (Specialty product)", "C": "শপিং পণ্য (Shopping goods)", "D": "ভারি যন্ত্রপাতি (Heavy machineries)", "E": "সুবিধাজনক পণ্য (Convenience goods)"}, "answer": "C", "explanation": "Comparing quality, price, style: shopping goods", "held": false, "bonus_reason": ""}, {"num": 117, "id": "duc201617_6_18", "subject": "মার্কেটিং (Marketing)", "q_html": "নিচের কোনটি শিল্প পণ্যের বৈশিষ্ট্য নয়? (Which of the following is not a characteristic of Industrial Product?)", "svg": "", "options": {"A": "নির্ভরশীল চাহিদা (Derived demand)", "B": "অনমনীয় চাহিদা (Inelastic demand)", "C": "পরিবর্তনশীল চাহিদা (Fluctuating demand)", "D": "ক্রেতার সংখ্যাধিক্য (Large number of buyers)", "E": "বৃহত্তর একক ক্রয় (Purchase of large unit)"}, "answer": "D", "explanation": "Industrial markets have few buyers", "held": false, "bonus_reason": ""}, {"num": 118, "id": "duc201617_6_19", "subject": "মার্কেটিং (Marketing)", "q_html": "নিচের কোনটি সেবার বৈশিষ্ট্য নয়? (Which of the following is not a characteristic of Service?)", "svg": "", "options": {"A": "অস্পর্শনীয়তা (Intangibility)", "B": "তারতম্য (Variability)", "C": "পচনশীলতা (Perishability)", "D": "অপৃথকীকরণ (Inseparability)", "E": "মালিকানা অর্জন (Obtain ownership)"}, "answer": "E", "explanation": "Services give no ownership", "held": false, "bonus_reason": ""}, {"num": 119, "id": "duc201617_6_20", "subject": "মার্কেটিং (Marketing)", "q_html": "নিম্নের কোন ধরনের পণ্যে ক্রেতার নিম্নমূল্য সংবেদনশীলতা রয়েছে? (Which of the following products involves low-price sensitivity of customers?)", "svg": "", "options": {"A": "সুবিধাজনক পণ্য (Convenience goods)", "B": "শপিং পণ্য (Shopping goods)", "C": "বিশেষ পণ্য (Specialty product)", "D": "অযাচিত পণ্য (Unsought product)", "E": "জরুরী পণ্য (Emergency Product)"}, "answer": "C", "explanation": "Specialty products: low price sensitivity", "held": false, "bonus_reason": ""}]};
+    const STORE_KEY = "c365_offline_exam_" + EXAM.note_code;
+    const OPT_LABELS = EXAM.language_primary === "bn" ? { A: "ক", B: "খ", C: "গ", D: "ঘ", E: "ঙ" } : { A: "A", B: "B", C: "C", D: "D", E: "E" };
+
+    let state = {
+      answers: {},
+      submitted: false,
+      instantMode: false,
+      remainingSec: EXAM.duration_min * 60,
+      paused: false,
+      subjectFilter: "ALL",
+      reviewFilter: "ALL",
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+      if (saved && typeof saved === "object") {
+        state = Object.assign(state, saved);
+      }
+    } catch (_) {}
+
+    function saveState() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function fmtTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
+    }
+
+    function updateTimerUI() {
+      const el = document.getElementById("timer-txt");
+      const box = document.getElementById("timer-box");
+      el.textContent = fmtTime(state.remainingSec);
+      box.classList.remove("warn", "danger");
+      if (!state.submitted) {
+        if (state.remainingSec <= 60) box.classList.add("danger");
+        else if (state.remainingSec <= 300) box.classList.add("warn");
+      }
+      document.getElementById("btn-pause").textContent = state.paused ? "Resume" : "Pause";
+    }
+
+    setInterval(() => {
+      if (state.submitted || state.paused) return;
+      if (state.remainingSec > 0) {
+        state.remainingSec--;
+        updateTimerUI();
+        if (state.remainingSec % 5 === 0) saveState();
+      } else {
+        submitExam(true);
+      }
+    }, 1000);
+
+    function updateProgress() {
+      const answered = Object.keys(state.answers).length;
+      const total = EXAM.questions.length;
+      document.getElementById("ans-count").textContent = answered;
+      document.getElementById("tot-count").textContent = total;
+      document.getElementById("prog-fill").style.width = ((answered / Math.max(total, 1)) * 100).toFixed(1) + "%";
+    }
+
+    function selectOption(qNum, opt) {
+      if (state.submitted) return;
+      if (state.answers[qNum] === opt) {
+        delete state.answers[qNum];
+      } else {
+        state.answers[qNum] = opt;
+      }
+      saveState();
+      updateProgress();
+      renderQuestions();
+      renderOmr();
+    }
+
+    function computeResult() {
+      let correct = 0, wrong = 0, skipped = 0, bonus = 0;
+      const bySubj = {};
+      EXAM.questions.forEach((q) => {
+        if (!bySubj[q.subject]) bySubj[q.subject] = { total: 0, c: 0, w: 0, s: 0, b: 0 };
+        const st = bySubj[q.subject];
+        st.total++;
+        const picked = state.answers[q.num];
+        if (q.held) {
+          st.total--; return;  // answer under review: not scored
+        } else if (q.answer === null) {
+          bonus++; st.b++;
+        } else if (!picked) {
+          skipped++; st.s++;
+        } else if (picked === q.answer) {
+          correct++; st.c++;
+        } else {
+          wrong++; st.w++;
+        }
+      });
+      const negDed = wrong * EXAM.negative_marking;
+      const net = (correct + bonus) - negDed;
+      const attempted = correct + wrong;
+      const acc = attempted > 0 ? ((correct / attempted) * 100).toFixed(1) : "0.0";
+      const elapsedSec = (EXAM.duration_min * 60) - state.remainingSec;
+      return { correct, wrong, skipped, bonus, negDed, net, acc, elapsedSec, bySubj };
+    }
+
+    function renderResultCard() {
+      const card = document.getElementById("result-card");
+      if (!state.submitted) {
+        card.classList.remove("show");
+        return;
+      }
+      card.classList.add("show");
+      const r = computeResult();
+      const total = EXAM.questions.length;
+      document.getElementById("result-kpis").innerHTML = [
+        { l: "Net Score", v: `${r.net.toFixed(2)} / ${total}`, c: "var(--blue)" },
+        { l: "Correct", v: r.bonus > 0 ? `${r.correct} (+${r.bonus}★)` : r.correct, c: "var(--emerald)" },
+        { l: "Wrong", v: `${r.wrong} (-${r.negDed.toFixed(2)})`, c: "var(--rose)" },
+        { l: "Skipped", v: r.skipped, c: "var(--amber)" },
+        { l: "Accuracy", v: `${r.acc}%`, c: "var(--purple)" },
+        { l: "Time Used", v: fmtTime(r.elapsedSec), c: "var(--text)" },
+      ].map((k) => `<div class="kpi"><div class="kpi-l">${k.l}</div><div class="kpi-v" style="color:${k.c}">${k.v}</div></div>`).join("");
+
+      document.getElementById("result-subj-tbody").innerHTML = Object.entries(r.bySubj)
+        .map(([subj, st]) => {
+          const net = (st.c + st.b) - (st.w * EXAM.negative_marking);
+          return `<tr><td><strong>${subj}</strong></td><td>${st.total}</td><td>${st.c}${st.b ? ` (+${st.b}★)` : ""}</td><td>${st.w}</td><td>${st.s}</td><td><strong>${net.toFixed(2)}</strong></td></tr>`;
+        }).join("");
+    }
+
+    function submitExam(auto = false) {
+      if (state.submitted) return;
+      if (!auto) {
+        const ansCount = Object.keys(state.answers).length;
+        if (!confirm(`Submit exam now? You have answered ${ansCount} of ${EXAM.questions.length} questions.`)) return;
+      }
+      state.submitted = true;
+      state.paused = true;
+      saveState();
+      updateTimerUI();
+      renderResultCard();
+      renderQuestions();
+      renderOmr();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetExam() {
+      if (!confirm("Reset all answers and restart the timer?")) return;
+      state = {
+        answers: {},
+        submitted: false,
+        instantMode: document.getElementById("chk-instant").checked,
+        remainingSec: EXAM.duration_min * 60,
+        paused: false,
+        subjectFilter: "ALL",
+        reviewFilter: "ALL",
+      };
+      saveState();
+      updateTimerUI();
+      updateProgress();
+      renderSubjectBar();
+      renderResultCard();
+      renderQuestions();
+      renderOmr();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function setSubjectFilter(subj) {
+      state.subjectFilter = subj;
+      renderSubjectBar();
+      renderQuestions();
+    }
+
+    function setReviewFilter(rf) {
+      state.reviewFilter = rf;
+      renderQuestions();
+    }
+
+    function renderSubjectBar() {
+      const items = ["ALL", ...EXAM.subjects];
+      document.getElementById("subj-bar").innerHTML = items
+        .map((s) => `<button class="subj-pill ${state.subjectFilter === s ? "active" : ""}" type="button" onclick='setSubjectFilter(${JSON.stringify(s)})'>${s === "ALL" ? `All (${EXAM.questions.length})` : s}</button>`)
+        .join("");
+    }
+
+    function renderQuestions() {
+      const root = document.getElementById("questions-root");
+      const showExpGlobal = state.submitted;
+      const htmlParts = [];
+
+      EXAM.questions.forEach((q) => {
+        if (state.subjectFilter !== "ALL" && q.subject !== state.subjectFilter) return;
+        const picked = state.answers[q.num];
+        const reveal = showExpGlobal || (state.instantMode && Boolean(picked));
+
+        let status = "UNANSWERED";
+        if (q.held) status = "HELD";
+        else if (q.answer === null) status = "BONUS";
+        else if (!picked) status = "SKIPPED";
+        else if (picked === q.answer) status = "CORRECT";
+        else status = "WRONG";
+
+        if (state.submitted && state.reviewFilter !== "ALL") {
+          if (state.reviewFilter === "WRONG" && status !== "WRONG") return;
+          if (state.reviewFilter === "SKIPPED" && status !== "SKIPPED") return;
+          if (state.reviewFilter === "CORRECT" && status !== "CORRECT" && status !== "BONUS") return;
+        }
+
+        let cardCls = "q-card";
+        if (reveal) {
+          if (status === "CORRECT" || status === "BONUS") cardCls += " st-correct";
+          else if (status === "WRONG") cardCls += " st-wrong";
+          else cardCls += " st-skipped";
+        }
+
+        const optsHtml = Object.keys(q.options).map((opt) => {
+          let cls = "opt-btn";
+          if (!reveal) {
+            if (picked === opt) cls += " selected";
+          } else {
+            if (q.answer === opt) cls += " is-correct";
+            else if (picked === opt && opt !== q.answer) cls += " is-wrong";
+          }
+          return `<button class="${cls}" type="button" onclick="selectOption(${q.num}, '${opt}')">
+            <span class="opt-bubble">${OPT_LABELS[opt]}</span>
+            <span>${q.options[opt]}</span>
+          </button>`;
+        }).join("");
+
+        const ansLabel = q.held ? "Under review (not scored)" : q.answer ? `${OPT_LABELS[q.answer]} (${q.answer})` : `Bonus* (Full Credit)${q.bonus_reason ? " · " + q.bonus_reason : ""}`;
+        const statusBadge = reveal
+          ? (status === "HELD" ? "⏳ Under review · not scored" : status === "CORRECT" ? "✅ Correct" : status === "BONUS" ? "★ Bonus*" : status === "WRONG" ? `❌ Wrong · Ans: ${ansLabel}` : `⚪ Skipped · Ans: ${ansLabel}`)
+          : (picked ? `Marked: ${OPT_LABELS[picked]}` : "Not answered");
+
+        htmlParts.push(`<article id="qcard-${q.num}" class="${cardCls}">
+          <div class="q-head">
+            <div><span class="q-num">${q.num}</span> <span>${q.subject}</span></div>
+            <strong>${statusBadge}</strong>
+          </div>
+          <div class="q-text">${q.q_html}</div>
+          ${q.svg ? `<div class="q-svg">${q.svg}</div>` : ""}
+          <div class="opts-grid">${optsHtml}</div>
+          <div class="exp-box ${reveal ? "show" : ""}">
+            <div class="exp-tag">ব্যাখ্যা / Explanation · সঠিক উত্তর: ${ansLabel}</div>
+            <div>${q.held ? "Answer under review: our automated checks could not yet prove this answer, so it is not scored." : (q.explanation || "")}</div>
+          </div>
+        </article>`);
+      });
+
+      root.innerHTML = htmlParts.length ? htmlParts.join("") : `<div class="q-card"><p style="margin:0;color:var(--muted);">No questions match the current filter.</p></div>`;
+    }
+
+    function renderOmr() {
+      const grid = document.getElementById("omr-grid");
+      grid.innerHTML = EXAM.questions.map((q) => {
+        const picked = state.answers[q.num];
+        const btns = Object.keys(q.options).map((opt) => {
+          let cls = "omr-b";
+          if (!state.submitted) {
+            if (picked === opt) cls += " sel";
+          } else {
+            if (q.answer === opt) cls += " ok";
+            else if (picked === opt && opt !== q.answer) cls += " bad";
+          }
+          return `<button class="${cls}" type="button" onclick="selectOption(${q.num}, '${opt}')">${OPT_LABELS[opt]}</button>`;
+        }).join("");
+        return `<div class="omr-row"><span class="omr-q" onclick="jumpToQ(${q.num})">${q.num}.</span>${btns}</div>`;
+      }).join("");
+    }
+
+    function toggleOmr(open) {
+      document.getElementById("omr-modal").classList.toggle("open", open);
+    }
+
+    function jumpToQ(num) {
+      state.subjectFilter = "ALL";
+      state.reviewFilter = "ALL";
+      renderSubjectBar();
+      renderQuestions();
+      toggleOmr(false);
+      const el = document.getElementById("qcard-" + num);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    // Boot
+    document.getElementById("hdr-title").textContent = `${EXAM.university_en} · ${EXAM.academic_year_en}`;
+    document.getElementById("exam-title").textContent = `${EXAM.university_bn} (${EXAM.academic_year_bn}) — ${EXAM.unit_display_bn}`;
+    document.getElementById("exam-sub").textContent = `${EXAM.university_en} · ${EXAM.unit_display_en} · ${EXAM.academic_year_en}`;
+    document.getElementById("pill-meta").textContent = `${EXAM.questions.length} MCQs · ${EXAM.duration_min} Min · −${EXAM.negative_marking} Negative`;
+    document.getElementById("footer-note").innerHTML =
+      `<strong>প্রশ্নের উৎস:</strong> ${EXAM.source_bn}। শিক্ষামূলক উদ্দেশ্যে Campus365 কর্তৃক স্বতন্ত্রভাবে সংকলিত, শ্রেণিবিন্যাস ও ব্যাখ্যাসহ প্রস্তুতকৃত। মূল প্রশ্নের স্বত্ব সংশ্লিষ্ট স্বত্বাধিকারীর নিকট সংরক্ষিত। এটি বিশ্ববিদ্যালয়ের কোনো আনুষ্ঠানিক প্রকাশনা নয়।<br/><br/>` +
+      `<strong>Source:</strong> ${EXAM.source_en}. Independently compiled, categorized and explained by Campus365 (https://campus365.app) for educational purposes. Original question rights remain with the respective rights holders. Not an official university publication.<br/><br/>` +
+      `<strong>Release ${EXAM.release_version}.</strong> ${EXAM.checked_basis ? "Answer key re-checked on 13 December 2026; corrected answers carry a note." : "Every answer was checked by three blind AI solvers (Claude models) and a maths engine or a textbook line."} Questions marked "Under review" are not scored. Report an error or see corrections: <a href="${EXAM.corrections_url}">${EXAM.corrections_url}</a>`;
+
+    const chkInstant = document.getElementById("chk-instant");
+    chkInstant.checked = state.instantMode;
+    chkInstant.addEventListener("change", () => {
+      state.instantMode = chkInstant.checked;
+      saveState();
+      renderQuestions();
+    });
+
+    document.getElementById("btn-pause").addEventListener("click", () => {
+      if (state.submitted) return;
+      state.paused = !state.paused;
+      saveState();
+      updateTimerUI();
+    });
+
+    const themeBtn = document.getElementById("btn-theme");
+    const savedTheme = localStorage.getItem("c365_exam_theme") || "light";
+    if (savedTheme === "dark") document.documentElement.setAttribute("data-theme", "dark");
+    themeBtn.textContent = document.documentElement.getAttribute("data-theme") === "dark" ? "Light" : "Dark";
+    themeBtn.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("c365_exam_theme", next);
+      themeBtn.textContent = next === "dark" ? "Light" : "Dark";
+    });
+
+    document.getElementById("btn-omr").addEventListener("click", () => toggleOmr(true));
+    document.getElementById("omr-modal").addEventListener("click", (e) => {
+      if (e.target.id === "omr-modal") toggleOmr(false);
+    });
+    document.getElementById("btn-submit").addEventListener("click", () => submitExam(false));
+    document.getElementById("btn-reset").addEventListener("click", resetExam);
+
+    updateTimerUI();
+    updateProgress();
+    renderSubjectBar();
+    renderResultCard();
+    renderQuestions();
+    renderOmr();
+  </script>
+</body>
+</html>

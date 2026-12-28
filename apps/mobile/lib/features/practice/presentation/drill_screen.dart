@@ -177,7 +177,7 @@ class _Question extends ConsumerWidget {
           Notice(message: l10n.figureNotShown), // as the exam and the review: never a figure question without saying so
         ],
         const SizedBox(height: AppSpacing.md),
-        for (final (i, c) in choices.indexed)
+        for (final (i, c) in q.question.options.indexed) // A-D, or A-E on a five-option question (F105)
           _Option(
             question: q.question,
             choice: c,

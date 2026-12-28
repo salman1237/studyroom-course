@@ -309,7 +309,11 @@ async def test_a_wrong_demo_entry_fails_that_set(
 
 @pytest.mark.parametrize(
     ("answer", "constraint"),
-    [(None, "answer_null_only_held_or_bonus"), ("E", "answer_is_choice_or_null")],
+    [
+        (None, "answer_null_only_held_or_bonus"),
+        ("F", "answer_is_choice_or_null"),
+        ("E", "e_only_on_five_options"),  # F105: E only on a five-option question (option_count 4 by default)
+    ],
 )
 async def test_the_db_refuses_an_answer_the_rules_do_not_allow(
     db_session: AsyncSession, catalog: Catalog, answer: str | None, constraint: str
@@ -324,7 +328,7 @@ async def test_the_db_refuses_an_answer_the_rules_do_not_allow(
 
 @pytest.mark.parametrize(
     ("answer", "accepted"),
-    [("A", ["A"]), ("A", ["B", "C"]), ("A", ["A", "E"]), ("A", ["A", "A"]), ("A", ["A", "B", "B"]), (None, ["A", "B"])],
+    [("A", ["A"]), ("A", ["B", "C"]), ("A", ["A", "F"]), ("A", ["A", "A"]), ("A", ["A", "B", "B"]), (None, ["A", "B"])],
 )
 async def test_the_db_refuses_a_list_of_right_options_without_the_answer_or_of_one(
     db_session: AsyncSession, catalog: Catalog, answer: str | None, accepted: list[str]
@@ -345,6 +349,26 @@ async def test_the_db_refuses_a_list_of_right_options_without_the_answer_or_of_o
         )
     )
     with pytest.raises(IntegrityError, match="accepted_lists_the_answer"):
+        await db_session.flush()
+
+
+async def test_the_db_allows_e_only_on_a_five_option_question(db_session: AsyncSession, catalog: Catalog) -> None:
+    # F105: an E key (or E among several) needs option_count 5
+    await run(db_session, catalog)
+    release = await db_session.scalar(select(QuestionSetRelease))
+    assert release is not None
+    db_session.add_all([
+        Question(release_id=release.id, id="e5", num=997, subject_id="math", answer="E", held=False, option_count=5),
+        Question(release_id=release.id, id="de5", num=998, subject_id="math", answer="D", held=False, option_count=5,
+                 accepted=["D", "E"]),
+    ])  # fmt: skip
+    await db_session.flush()
+    db_session.add(
+        Question(
+            release_id=release.id, id="de4", num=999, subject_id="math", answer="D", held=False, accepted=["D", "E"]
+        )
+    )
+    with pytest.raises(IntegrityError, match="e_only_on_five_options"):
         await db_session.flush()
 
 
@@ -709,3 +733,26 @@ async def test_a_page_that_cannot_be_fetched_fails_as_fetch(
     result = await run(db_session, catalog)
     kinds = {s.note_code: (s.outcome, s.error_kind) for s in result.sets}
     assert kinds == {"DU_A_2025-26_EN": ("imported", None), "DU_B_2025-26": ("failed", "fetch")}
+
+
+async def test_a_five_option_question_is_stored_as_such_and_e_is_graded(
+    db_session: AsyncSession, catalog: Catalog
+) -> None:
+    # F105: option E on Q7 (key E) reaches the row as option_count 5; the four-option questions stay 4
+    from app.modules.attempts.results import graded_questions
+
+    page_text = (PUBLICATIONS / PAGES["DU_B_2025-26"]).read_text(encoding="utf-8")
+    start = page_text.index("const EXAM = ") + len("const EXAM = ")
+    exam, end = json.JSONDecoder().raw_decode(page_text, start)
+    exam["questions"][6]["options"]["E"] = "a fifth option"
+    exam["questions"][6]["answer"] = "E"
+    five = page_text[:start] + json.dumps(exam, ensure_ascii=False) + page_text[end:]
+    result = await run(db_session, catalog, pages={"DU_B_2025-26": five})
+    by_code = {item.note_code: item for item in result.sets}
+    assert by_code["DU_B_2025-26"].outcome == "imported", by_code["DU_B_2025-26"].error
+    q7 = await db_session.scalar(select(Question).where(Question.id == exam["questions"][6]["id"]))
+    assert q7 is not None and (q7.answer, q7.option_count) == ("E", 5)
+    rest = await db_session.scalars(select(Question).where(Question.release_id == q7.release_id, Question.id != q7.id))
+    assert {q.option_count for q in rest} == {4}
+    (graded,) = graded_questions([q7])
+    assert graded.options == ("A", "B", "C", "D", "E") and graded.is_right("E")

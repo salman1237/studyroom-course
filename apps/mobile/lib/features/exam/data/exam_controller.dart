@@ -124,7 +124,7 @@ final class ExamState {
   final DateTime startedAt;
   final DateTime endAt;
 
-  /// Question id → A-D, only the answered ones.
+  /// Question id → the option chosen (A-D, or A-E on a five-option question), only the answered ones.
   final Map<String, String> answers;
   final Set<String> flags;
   final Duration remaining;
@@ -374,11 +374,15 @@ class ExamController extends AsyncNotifier<ExamState?> {
     return ranked.attemptId;
   });
 
-  /// A tap on option [choice] (A-D) of [questionId]: chosen, or cleared when it was already chosen (FR-4.2). Saved
-  /// before the state changes. Returns false when nothing can change: no running exam, or time is up (then the exam
-  /// submits itself).
+  /// A tap on option [choice] (one of the question's options: A-D, or A-E, F105) of [questionId]: chosen, or cleared
+  /// when it was already chosen (FR-4.2). Saved before the state changes. Returns false when nothing can change: no
+  /// running exam, or time is up (then the exam submits itself).
   Future<bool> choose(String questionId, String choice) {
-    if (!choices.contains(choice)) throw ArgumentError.value(choice, 'choice', 'A-D');
+    if (!choices.contains(choice)) throw ArgumentError.value(choice, 'choice', 'A-E');
+    final question = state.value?.paper.questions.where((q) => q.id == questionId).firstOrNull;
+    if (question != null && !question.options.contains(choice)) {
+      throw ArgumentError.value(choice, 'choice', 'not an option of $questionId'); // E on a four-option question
+    }
     return _change(questionId, (s) {
       final answers = Map.of(s.answers);
       if (answers[questionId] == choice) {

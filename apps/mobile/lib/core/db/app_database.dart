@@ -172,7 +172,7 @@ class ExamAnswers extends Table {
   TextColumn get attemptId => text().references(ExamSessions, #attemptId, onDelete: KeyAction.cascade)();
   TextColumn get questionId => text()();
 
-  /// A-D, or null (blank).
+  /// The option chosen (A-D, or A-E on a five-option question, F105), or null (blank).
   TextColumn get choice => text().nullable()();
   BoolColumn get flagged => boolean()();
   DateTimeColumn get updatedAt => dateTime()();

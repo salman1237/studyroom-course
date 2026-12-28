@@ -61,13 +61,20 @@ class Question(Base):
         CheckConstraint(f"answer IS NULL OR answer IN {CHOICE_SQL}", name="answer_is_choice_or_null"),
         # D-018: only a held (never scored) or bonus (full mark to all) question may have no answer key
         CheckConstraint("answer IS NOT NULL OR held OR bonus", name="answer_null_only_held_or_bonus"),
-        # F104: two or more distinct A-D, the (non-null) answer among them; null: only `answer` is right
+        # F104/F105: two or more distinct options, the (non-null) answer among them; null: only `answer` is right
         CheckConstraint(
             "accepted IS NULL OR (answer IS NOT NULL AND answer = ANY(accepted) AND cardinality(accepted) >= 2 "
-            "AND accepted <@ ARRAY['A','B','C','D']::text[] AND cardinality(array_positions(accepted, 'A')) <= 1 "
+            "AND accepted <@ ARRAY['A','B','C','D','E']::text[] AND cardinality(array_positions(accepted, 'A')) <= 1 "
             "AND cardinality(array_positions(accepted, 'B')) <= 1 AND cardinality(array_positions(accepted, 'C')) <= 1 "
-            "AND cardinality(array_positions(accepted, 'D')) <= 1)",
+            "AND cardinality(array_positions(accepted, 'D')) <= 1 "
+            "AND cardinality(array_positions(accepted, 'E')) <= 1)",
             name="accepted_lists_the_answer",
+        ),
+        # F105: A-D, or A-E on a five-option question; E is a key only there
+        CheckConstraint("option_count IN (4, 5)", name="option_count_four_or_five"),
+        CheckConstraint(
+            "option_count = 5 OR (answer IS DISTINCT FROM 'E' AND (accepted IS NULL OR NOT 'E' = ANY(accepted)))",
+            name="e_only_on_five_options",
         ),
         CheckConstraint("num > 0", name="num_positive"),
     )
@@ -84,3 +91,5 @@ class Question(Base):
     bonus: Mapped[bool] = mapped_column(Boolean, server_default=false())  # the source has a bonus_reason
     # F104: every right option when the key names several, the answer among them; null when only `answer` is right
     accepted: Mapped[list[str] | None] = mapped_column(ARRAY(Text))
+    # F105: 4 (A-D) or 5 (A-E, a five-option question)
+    option_count: Mapped[int] = mapped_column(Integer, server_default=text("4"))

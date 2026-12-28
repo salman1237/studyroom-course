@@ -247,13 +247,15 @@ class DrillController extends Notifier<DrillState?> {
     );
   }
 
-  /// Answers the question shown with [choice] (A-D), or skips it (null). Saved first; then the outcome is shown with
-  /// the correct answer and the explanation. A question is answered once.
+  /// Answers the question shown with [choice] (one of its options: A-D, or A-E, F105), or skips it (null). Saved
+  /// first; then the outcome is shown with the correct answer and the explanation. A question is answered once.
   Future<void> answer(String? choice) => _serial(() async {
     final s = state;
     if (s == null || s.finished || s.currentDone) return;
-    if (choice != null && !choices.contains(choice)) throw ArgumentError.value(choice, 'choice', 'A-D');
     final q = s.current;
+    if (choice != null && !q.question.options.contains(choice)) {
+      throw ArgumentError.value(choice, 'choice', 'not an option of ${q.question.id}');
+    }
     await _store.saveDrillAnswer(
       attemptId: s.sessions[q.noteCode]!,
       questionId: q.question.id,

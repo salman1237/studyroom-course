@@ -602,3 +602,54 @@ def test_an_accepted_list_without_the_answer_is_refused_by_the_model_and_check_b
     path = tmp_path / DU_B.bundle.file_name
     path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
     assert any("accepted" in e for e in CHECK_BUNDLES.check_bundle(path, set(SUBJECTS.ids)))
+
+
+# --- F105: five options reach the bundle; a four-option question is written as before ------------------------------
+
+
+def _build_fixture(name: str, note: CatalogNote) -> BuiltBundle:
+    html = page(f"{name}.offline.html")
+    return build_bundle(parse_exam_html(html, note), extract_exam_json(html), note, SUBJECTS, twin_note_code=None)
+
+
+FIVE_BUILDS = CatalogNote.model_validate(
+    {  # DU_C_2016-17 as the live catalogue listed it on 2026-12-28: 119 questions, every one A-E
+        "note_code": "DU_C_2016-17",
+        "university_code": "DU",
+        "unit_code": "Unit_C",
+        "unit_label": "Unit-C",
+        "academic_year": "2016-17",
+        "edition_version": "Bangla-Version",
+        "total_questions": 119,
+        "bonus_questions": 0,
+        "status": "PUBLISHED",
+        "offline_html_url": "files/publications/University_of_Dhaka/Unit_C/2016-17/"
+        "Campus365_DU_Unit-C_Admission-2016-17_Bangla-Version_Offline-Interactive-Exam.html",
+        "updated_at": "2026-12-13 23:14:41",
+    }
+)
+
+
+def test_a_five_option_paper_builds_with_option_e(tmp_path: Path) -> None:
+    built = _build_fixture("DU_C_2016-17", FIVE_BUILDS)
+    data = written(built.bundle)
+    assert all(sorted(q["options"]) == ["A", "B", "C", "D", "E"] for q in data["questions"])
+    assert sum(q["answer"] == "E" for q in data["questions"]) == 15
+    jsonschema.validate(data, SCHEMA)
+    path = tmp_path / built.bundle.file_name
+    path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    assert CHECK_BUNDLES.check_bundle(path, set(SUBJECTS.ids)) == []
+
+
+def test_a_mixed_paper_writes_e_only_where_the_question_has_it() -> None:
+    def one_five(raw: dict[str, Any]) -> None:
+        raw["questions"][6]["options"]["E"] = "a fifth option"
+
+    data = written(build("DU_B_2025-26", mutate=one_five)[0].bundle)
+    sizes = [len(q["options"]) for q in data["questions"]]
+    assert (sizes.count(4), sizes.count(5)) == (59, 1)
+    assert all("E" not in q["options"] for q in data["questions"] if len(q["options"]) == 4)
+
+
+def test_a_four_option_bundle_has_no_option_e_key() -> None:
+    assert all("E" not in q["options"] for q in written(DU_B.bundle)["questions"])

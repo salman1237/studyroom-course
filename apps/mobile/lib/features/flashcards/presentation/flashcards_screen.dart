@@ -18,7 +18,6 @@ import '../../../core/widgets/notice.dart';
 import '../../../core/widgets/pill_button.dart';
 import '../../../core/widgets/rich_question.dart';
 import '../../exam/data/exam_screens_data.dart';
-import '../../exam/domain/exam_paper.dart';
 import '../../exam/presentation/exam_text.dart';
 import '../../practice/domain/drill.dart';
 import '../data/flashcard_controller.dart';
@@ -266,7 +265,7 @@ class _Card extends ConsumerWidget {
         if (stem != null) RichQuestion(stem, style: theme.textTheme.bodyLarge?.copyWith(height: 1.5)),
         if (q.json['svg'] != null) ...[const SizedBox(height: AppSpacing.sm), Notice(message: l10n.figureNotShown)],
         const SizedBox(height: AppSpacing.md),
-        for (final (i, c) in choices.indexed)
+        for (final (i, c) in q.options.indexed) // A-D, or A-E (F105)
           _Option(
             letter: letters[i],
             field: options is Map ? _field(options[c]) : null,

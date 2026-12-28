@@ -67,7 +67,7 @@ class ReportedField(BaseModel):
 
 
 class ReportedOption(BaseModel):
-    letter: Literal["A", "B", "C", "D"]
+    letter: Literal["A", "B", "C", "D", "E"]
     field: ReportedField
 
 
@@ -80,7 +80,9 @@ class ReportedQuestion(BaseModel):
     stem: ReportedField
     svg: str | None = Field(description="A diagram of the whole question, when the source has one")
     options: list[ReportedOption]
-    answer: str | None = Field(description="The key: A-D; null only for a held or bonus question (D-018)")
+    answer: str | None = Field(
+        description="The key: A-D (A-E on a five-option question); null only for a held or bonus question (D-018)"
+    )
     explanation: ReportedField | None
     held: bool
     bonus: bool = Field(description="Full mark to everyone: a bonus reason and not held (held wins, never scored)")
@@ -91,7 +93,9 @@ class AnswerCounts(BaseModel):
     """How the stored attempts of that release answered the question (every mode)."""
 
     attempts: int = Field(description="Attempts of this release that hold the question")
-    picked: dict[str, int] = Field(description="How many picked each option, A-D (0 when none)")
+    picked: dict[str, int] = Field(
+        description="How many picked each option, A-D (and E on a five-option question; 0 when none)"
+    )
     blank: int
     right: int
     wrong: int

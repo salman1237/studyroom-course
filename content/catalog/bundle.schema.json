@@ -47,16 +47,17 @@
         "stem": {"$ref": "#/$defs/rich"},
         "options": {"type": "object", "required": ["A", "B", "C", "D"], "additionalProperties": false,
                     "properties": {"A": {"$ref": "#/$defs/rich"}, "B": {"$ref": "#/$defs/rich"},
-                                   "C": {"$ref": "#/$defs/rich"}, "D": {"$ref": "#/$defs/rich"}}},
+                                   "C": {"$ref": "#/$defs/rich"}, "D": {"$ref": "#/$defs/rich"},
+                                   "E": {"$ref": "#/$defs/rich", "description": "F105: only on a five-option question"}}},
         "answer": {"description": "null only on a held or bonus question (D-018); scripts/check_bundles.py enforces it",
-                   "enum": ["A", "B", "C", "D", null]},
+                   "enum": ["A", "B", "C", "D", "E", null]},
         "explanation": {"description": "null when the source has none",
                         "oneOf": [{"$ref": "#/$defs/rich"}, {"type": "null"}]},
         "svg": {"type": ["string", "null"]},
         "held": {"type": "boolean"},
         "bonus_reason": {"description": "plain text, shown as text (never as HTML)", "type": ["string", "null"]},
         "accepted": {"description": "F104: every right option when the key names several, the answer among them; absent otherwise",
-                     "type": "array", "items": {"enum": ["A", "B", "C", "D"]}, "minItems": 2, "uniqueItems": true}
+                     "type": "array", "items": {"enum": ["A", "B", "C", "D", "E"]}, "minItems": 2, "uniqueItems": true}
       }
     }
   }

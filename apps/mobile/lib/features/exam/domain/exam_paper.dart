@@ -15,7 +15,9 @@ class ExamPaperError implements Exception {
   String toString() => 'ExamPaperError: $message';
 }
 
-const choices = ['A', 'B', 'C', 'D'];
+/// Every option letter a question may have, in order: A-D, and E on a five-option question (F105). A question's own
+/// options are [ExamQuestion.options]; the index of a letter here is its place in the paper's letter list.
+const choices = ['A', 'B', 'C', 'D', 'E'];
 
 /// One question as the exam needs it. [json] is the bundle's question object, for the screen (stem, options, svg,
 /// explanation), which RichQuestion renders.
@@ -29,13 +31,14 @@ final class ExamQuestion {
     required this.bonus,
     required this.json,
     this.accepted = const [],
+    this.options = fourOptions,
   });
 
   final String id;
   final int num;
   final String subject;
 
-  /// A-D; null only on a held or bonus question (D-018).
+  /// One of [options]; null only on a held or bonus question (D-018).
   final String? answer;
   final bool held;
   final bool bonus;
@@ -44,12 +47,22 @@ final class ExamQuestion {
   /// Every right option when the key names several (F104; [answer] among them); empty when only [answer] is right.
   final List<String> accepted;
 
+  /// A-D, or A-E on a five-option question (F105): the options the screens draw and a student may pick.
+  final List<String> options;
+
   /// Whether [choice] is a right option (the grading engine's rule, for screens that mark options).
   bool isRight(String choice) => accepted.isEmpty ? choice == answer : accepted.contains(choice);
 
   /// The grading mapping of D-029: `bonus = bonus_reason != null`.
-  GradedQuestion get graded =>
-      GradedQuestion(id: id, subject: subject, answer: answer, held: held, bonus: bonus, accepted: accepted);
+  GradedQuestion get graded => GradedQuestion(
+    id: id,
+    subject: subject,
+    answer: answer,
+    held: held,
+    bonus: bonus,
+    accepted: accepted,
+    options: options,
+  );
 }
 
 /// A `studyroom.bundle/1` paper, read for the exam (the grading mapping of D-029).
@@ -141,7 +154,7 @@ final class ExamPaper {
     return null;
   }
 
-  /// Grades [answers] (question id → A-D; a missing question is blank) with the paper's own negative marking.
+  /// Grades [answers] (question id → one of its options; a missing question is blank) with the paper's own negative marking.
   GradeResult grade(Map<String, String?> answers, GradingRules rules) =>
       engine.grade(graded, answers, negativeMarking, rules);
 
@@ -170,6 +183,10 @@ Object? _frozen(Object? value) => switch (value) {
   _ => value,
 };
 
+/// Whether [keys] are exactly [letters] in any order (a JSON object's key order is not meaningful).
+bool _sameLetters(List<Object?> keys, List<String> letters) =>
+    keys.length == letters.length && letters.every(keys.contains);
+
 ExamQuestion _question(Object? item, String noteCode) {
   if (item is! Map<String, Object?>) throw ExamPaperError('$noteCode: a question is not an object');
   final id = item['id'];
@@ -182,19 +199,23 @@ ExamQuestion _question(Object? item, String noteCode) {
   if (num is! int) throw ExamPaperError('$noteCode $id: num');
   if (subject is! String || subject.isEmpty) throw ExamPaperError('$noteCode $id: subject');
   if (held is! bool) throw ExamPaperError('$noteCode $id: held');
-  if (answer != null && !choices.contains(answer)) throw ExamPaperError('$noteCode $id: answer');
+  if (options is! Map) throw ExamPaperError('$noteCode $id: options A-D');
+  final letters = options.keys.toList();
+  final own = _sameLetters(letters, fiveOptions) ? fiveOptions : fourOptions;
+  if (!_sameLetters(letters, own)) throw ExamPaperError('$noteCode $id: options A-D (or A-E)');
+  if (answer != null && !own.contains(answer)) throw ExamPaperError('$noteCode $id: answer');
   final accepted = item['accepted'];
   if (accepted != null &&
       (accepted is! List ||
           accepted.length < 2 ||
           accepted.toSet().length != accepted.length ||
-          !accepted.every(choices.contains) ||
+          !accepted.every(own.contains) ||
           !accepted.contains(answer))) {
-    throw ExamPaperError('$noteCode $id: accepted'); // F104: two or more distinct A-D, the answer among them
+    throw ExamPaperError('$noteCode $id: accepted'); // F104: two or more distinct options, the answer among them
   }
-  if (options is! Map || !choices.every(options.containsKey)) throw ExamPaperError('$noteCode $id: options A-D');
+
   // The stem and every option must be a field the screen can show, or a student could choose a blank option.
-  for (final (what, field) in [('stem', item['stem']), for (final c in choices) ('option $c', options[c])]) {
+  for (final (what, field) in [('stem', item['stem']), for (final c in own) ('option $c', options[c])]) {
     try {
       RichField.fromJson(field);
     } on FormatException {
@@ -210,6 +231,7 @@ ExamQuestion _question(Object? item, String noteCode) {
     bonus: item['bonus_reason'] != null,
     json: _frozen(item) as Map<String, Object?>,
     accepted: accepted == null ? const [] : List.unmodifiable((accepted as List).cast<String>()),
+    options: own,
   );
 }
 

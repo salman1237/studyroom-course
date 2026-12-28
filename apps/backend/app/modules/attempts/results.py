@@ -4,7 +4,7 @@ re-graded attempt is stored exactly like a fresh one."""
 from decimal import Decimal
 from typing import Any
 
-from app.domain.grading import GradedQuestion, GradeResult
+from app.domain.grading import FIVE, FOUR, GradedQuestion, GradeResult
 from app.modules.attempts.models import SCORED_MODES
 from app.modules.content.models import Question
 
@@ -12,7 +12,13 @@ from app.modules.content.models import Question
 def graded_questions(rows: list[Question]) -> list[GradedQuestion]:
     return [
         GradedQuestion(
-            id=q.id, subject=q.subject_id, answer=q.answer, held=q.held, bonus=q.bonus, accepted=tuple(q.accepted or ())
+            id=q.id,
+            subject=q.subject_id,
+            answer=q.answer,
+            held=q.held,
+            bonus=q.bonus,
+            accepted=tuple(q.accepted or ()),
+            options=FIVE if q.option_count == 5 else FOUR,
         )
         for q in rows
     ]

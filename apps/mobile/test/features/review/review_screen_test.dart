@@ -189,6 +189,37 @@ void main() {
     expect(label('Wrong'), findsNothing);
   });
 
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('a five-option question: its E (ঙ on a Bangla paper) is the key and your answer; a four-option one '
+        'shows no ঙ (F105, scale $scale)', (tester) async {
+      final paper = jsonDecode(paperText(noteCode: 'DU_A_2025-26', language: 'bn')) as Map<String, Object?>;
+      final q1 = (paper['questions']! as List).first as Map<String, Object?>;
+      final options = q1['options']! as Map<String, Object?>;
+      options['E'] = options['A'];
+      q1['answer'] = 'E';
+      await open(
+        tester,
+        textScale: scale,
+        seeding: () => seedSubmittedExam(
+          db,
+          attemptId: 'a2',
+          startedAt: t0,
+          answers: const {'q1': 'E', 'q2': 'C'},
+          flags: const {},
+          result: resultText(),
+          bundle: jsonEncode(paper),
+        ),
+      );
+      await reveal(tester, find.text('Question 1'));
+      await reveal(tester, label('Option ঙ, Your answer, Correct answer'));
+      expect(label('Option ঘ'), findsWidgets);
+      await reveal(tester, find.text('Question 2'));
+      await reveal(tester, label('Option ঘ'));
+      expect(label('Option ঙ'), findsNothing); // only question 1 has a fifth option
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets("an explanation this build can't read is said so, never \"no explanation\"", (tester) async {
     final paper = jsonDecode(paperText()) as Map<String, Object?>;
     ((paper['questions']! as List).first as Map<String, Object?>)['explanation'] = 42;

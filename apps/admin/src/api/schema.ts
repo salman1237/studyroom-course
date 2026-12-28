@@ -1172,7 +1172,7 @@ export interface components {
             blank: number;
             /**
              * Picked
-             * @description How many picked each option, A-D (0 when none)
+             * @description How many picked each option, A-D (and E on a five-option question; 0 when none)
              */
             picked: {
                 [key: string]: number;
@@ -1185,7 +1185,7 @@ export interface components {
         /** AnswerOut */
         AnswerOut: {
             /** Choice */
-            choice: ("A" | "B" | "C" | "D") | null;
+            choice: ("A" | "B" | "C" | "D" | "E") | null;
             /** Flagged */
             flagged: boolean;
             /** Num */
@@ -1290,7 +1290,7 @@ export interface components {
              * @description question id → choice or null (blank). Mock: a missing question is blank. Practice/drill: the questions shown, null if skipped.
              */
             answers: {
-                [key: string]: ("A" | "B" | "C" | "D") | null;
+                [key: string]: ("A" | "B" | "C" | "D" | "E") | null;
             };
             /**
              * Attempt Id
@@ -2299,7 +2299,7 @@ export interface components {
              * @description A missing question is blank
              */
             answers: {
-                [key: string]: ("A" | "B" | "C" | "D") | null;
+                [key: string]: ("A" | "B" | "C" | "D" | "E") | null;
             };
             /**
              * Attempt Id
@@ -2434,7 +2434,7 @@ export interface components {
              * Letter
              * @enum {string}
              */
-            letter: "A" | "B" | "C" | "D";
+            letter: "A" | "B" | "C" | "D" | "E";
         };
         /**
          * ReportedQuestion
@@ -2443,7 +2443,7 @@ export interface components {
         ReportedQuestion: {
             /**
              * Answer
-             * @description The key: A-D; null only for a held or bonus question (D-018)
+             * @description The key: A-D (A-E on a five-option question); null only for a held or bonus question (D-018)
              */
             answer: string | null;
             /**

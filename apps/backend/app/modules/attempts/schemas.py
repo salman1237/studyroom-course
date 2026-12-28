@@ -6,7 +6,7 @@ from typing import Annotated, Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
-Choice = Literal["A", "B", "C", "D"]
+Choice = Literal["A", "B", "C", "D", "E"]  # E only on a five-option question (F105; checked per question)
 Mode = Literal["mock", "practice", "drill", "ranked"]  # `ranked` only through /api/v1/ranked (F050)
 QuestionId = Annotated[str, StringConstraints(min_length=1, max_length=64)]
 MarkText = Annotated[str, StringConstraints(pattern=r"^-?\d{1,5}(\.\d{1,2})?$")]

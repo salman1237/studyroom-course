@@ -839,7 +839,7 @@
             "additionalProperties": {
               "type": "integer"
             },
-            "description": "How many picked each option, A-D (0 when none)",
+            "description": "How many picked each option, A-D (and E on a five-option question; 0 when none)",
             "title": "Picked",
             "type": "object"
           },
@@ -871,7 +871,8 @@
                   "A",
                   "B",
                   "C",
-                  "D"
+                  "D",
+                  "E"
                 ],
                 "type": "string"
               },
@@ -1112,7 +1113,8 @@
                     "A",
                     "B",
                     "C",
-                    "D"
+                    "D",
+                    "E"
                   ],
                   "type": "string"
                 },
@@ -3363,7 +3365,8 @@
                     "A",
                     "B",
                     "C",
-                    "D"
+                    "D",
+                    "E"
                   ],
                   "type": "string"
                 },
@@ -3645,7 +3648,8 @@
               "A",
               "B",
               "C",
-              "D"
+              "D",
+              "E"
             ],
             "title": "Letter",
             "type": "string"
@@ -3670,7 +3674,7 @@
                 "type": "null"
               }
             ],
-            "description": "The key: A-D; null only for a held or bonus question (D-018)",
+            "description": "The key: A-D (A-E on a five-option question); null only for a held or bonus question (D-018)",
             "title": "Answer"
           },
           "bonus": {

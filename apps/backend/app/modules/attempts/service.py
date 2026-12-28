@@ -167,6 +167,12 @@ def _graded_set(payload: AttemptIn, rows: list[Question]) -> list[Question]:
             f"{len(unknown)} question id(s) are not in {payload.note_code} {payload.release}.",
             {"unknown_question_ids": unknown[:20]},
         )
+    no_e = sorted(qid for q in rows if q.option_count == 4 and (qid := q.id) in payload.answers
+                  and payload.answers[qid] == "E")  # fmt: skip
+    if no_e:  # F105: E is a choice only on a five-option question
+        raise AttemptInvalidError(
+            f"{len(no_e)} answer(s) pick E on a question with options A-D only.", {"question_ids": no_e[:20]}
+        )
     if payload.mode in SCORED_MODES:
         return rows
     shown = [q for q in rows if q.id in payload.answers]

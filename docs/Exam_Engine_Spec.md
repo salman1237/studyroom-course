@@ -47,7 +47,11 @@ correct. A bonus or held question with `accepted` follows the bonus/held rows as
   division can move a half. "Half-up" means ties round away from zero (`-0.125` → `"-0.13"`). A rounded zero is
   reported as `"0.00"`, never `"-0.00"`. `negative_marking` and the rule marks have at most `mark_decimals` places
   (refused otherwise, e.g. a value built from a binary float), so a mark is exact and only the percent is rounded.
-- **Refused input:** an answer for an unknown question id, a choice outside `A`-`D`/null, a repeated question id, a
+- **Five options (F105, D-083, the human's answer).** A question has options A-D, or A-E on a five-option paper (a
+  paper may mix both). Its `answer`, `accepted` and the student's choice are among its own options; marking is the
+  same. The bundle writes `options.E` only on a five-option question.
+- **Refused input:** an answer for an unknown question id, a choice outside the question's options (A-D, or A-E on a
+  five-option question)/null, a repeated question id, a
   non-held non-bonus question without an answer key, or a negative/non-finite `negative_marking`. A question missing
   from the answers is blank. A rules file with a key or value the engine does not implement (unknown keys, precedence,
   rounding, schema, non-string decimals) is refused, never ignored.
@@ -163,3 +167,5 @@ midnight counts on the day it ended; a time after today counts today).
 16. A held bonus question without an answer key is held (not scored, not bonus).
 17. A question accepting A, B and D (F104): B is right (+1), C is wrong (−negative marking), blank is 0; per subject the
     same. A bonus one counts the pick by the list too; a held one is held (not scored).
+18. A five-option question with key E (F105): E is right, D wrong; in the same paper a four-option question is marked
+    as usual. A choice of E on a four-option question is refused; E picked on a five-option question keyed B is wrong.

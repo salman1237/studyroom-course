@@ -21,7 +21,7 @@ from typing import Any, Literal, Self
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, model_validator
 
 from app.importer.catalog import CatalogNote
-from app.importer.exam_html import CHOICES, Choice, ExamQuestion, ExamSet, with_old_format_defaults
+from app.importer.exam_html import Choice, ExamQuestion, ExamSet, with_old_format_defaults
 from app.importer.html_clean import clean_html, visible_text
 from app.importer.mathml import convert_math_in_html
 from app.importer.subjects import SubjectMap, UnknownSubjectError
@@ -73,6 +73,7 @@ class Options(_Strict):
     B: Rich
     C: Rich
     D: Rich
+    E: Rich | None = None  # F105: only on a five-option question; absent from the JSON otherwise
 
 
 class BundleQuestion(_Strict):
@@ -102,6 +103,12 @@ class BundleQuestion(_Strict):
             len(self.accepted) < 2 or len(set(self.accepted)) != len(self.accepted) or self.answer not in self.accepted
         ):
             raise ValueError(f"{self.id}: accepted must list two or more distinct options including the answer")
+        return self
+
+    @model_validator(mode="after")
+    def _key_is_one_of_its_options(self) -> Self:
+        if "E" in ((self.answer,) if self.answer else ()) + tuple(self.accepted or ()) and self.options.E is None:
+            raise ValueError(f"{self.id}: the key names E but the question has no option E (F105)")
         return self
 
 
@@ -148,6 +155,8 @@ class Bundle(_Strict):
         for question in data["questions"]:
             if question.get("accepted") is None:
                 question.pop("accepted", None)  # F104: only a several-keys question carries it
+            if question["options"].get("E") is None:
+                question["options"].pop("E", None)  # F105: only a five-option question carries it
         return json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
 
 
@@ -253,7 +262,7 @@ def _question(q: ExamQuestion, subject_id: str, report: BundleReport, problems: 
         num=q.num,
         subject=subject_id,
         stem=rich(q.q_html, "stem"),
-        options=Options(**{k: rich(q.options[k], f"option {k}") for k in CHOICES}),
+        options=Options(**{k: rich(q.options[k], f"option {k}") for k in q.options}),
         answer=q.answer,
         explanation=None if q.explanation is None else rich(q.explanation, "explanation"),
         svg=None if q.svg is None else _cleaned(q.svg, q.svg, q.id, "svg", report, problems),
