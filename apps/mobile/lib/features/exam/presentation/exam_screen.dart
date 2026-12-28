@@ -371,6 +371,10 @@ class _Running extends ConsumerWidget {
                     const SizedBox(height: AppSpacing.sm),
                     Notice(message: l10n.figureNotShown),
                   ],
+                  if (notScoredNote(context, q) case final note?) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    Notice(message: note), // F106: shown, never scored
+                  ],
                   const SizedBox(height: AppSpacing.lg),
                   for (final (i, choice) in q.options.indexed) // A-D, or A-E (F105)
                     _OptionTile(

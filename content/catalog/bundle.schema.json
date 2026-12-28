@@ -10,7 +10,7 @@
   "properties": {
     "schema": {"const": "studyroom.bundle/1"},
     "note_code": {"$ref": "#/$defs/note_code"},
-    "release": {"type": "string", "pattern": "^v[0-9]+(-[0-9]{4}-[0-9]{2}-[0-9]{2})?$"},
+    "release": {"type": "string", "pattern": "^v[0-9]+(-[0-9]{4}-[0-9]{2}-[0-9]{2})?(-f[0-9a-f]{8})?$"},
     "source_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
     "university": {"$ref": "#/$defs/coded_label"},
     "unit": {"$ref": "#/$defs/coded_label"},
@@ -57,7 +57,9 @@
         "held": {"type": "boolean"},
         "bonus_reason": {"description": "plain text, shown as text (never as HTML)", "type": ["string", "null"]},
         "accepted": {"description": "F104: every right option when the key names several, the answer among them; absent otherwise",
-                     "type": "array", "items": {"enum": ["A", "B", "C", "D", "E"]}, "minItems": 2, "uniqueItems": true}
+                     "type": "array", "items": {"enum": ["A", "B", "C", "D", "E"]}, "minItems": 2, "uniqueItems": true},
+        "not_scored": {"description": "F106: shown with a note, never scored (graded as held); absent when scored",
+                       "enum": ["figure_missing", "display_broken", "blank_option"]}
       }
     }
   }

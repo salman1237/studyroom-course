@@ -756,3 +756,35 @@ async def test_a_five_option_question_is_stored_as_such_and_e_is_graded(
     assert {q.option_count for q in rest} == {4}
     (graded,) = graded_questions([q7])
     assert graded.options == ("A", "B", "C", "D", "E") and graded.is_right("E")
+
+
+async def test_a_question_not_scored_is_stored_held_with_its_reason(db_session: AsyncSession, catalog: Catalog) -> None:
+    # F106: the row is held (never scored, left out of every count) and says why; the bundle keeps the source's flag
+    page_text = (PUBLICATIONS / PAGES["DU_B_2025-26"]).read_text(encoding="utf-8")
+    start = page_text.index("const EXAM = ") + len("const EXAM = ")
+    exam, end = json.JSONDecoder().raw_decode(page_text, start)
+    q7 = exam["questions"][6]
+    assert q7["held"] is False
+    q7["q_html"] += " <small>[চিত্রটি মূল প্রশ্নপত্রে আছে / figure in the original paper]</small>"
+    with_note = page_text[:start] + json.dumps(exam, ensure_ascii=False) + page_text[end:]
+    result = await run(db_session, catalog, pages={"DU_B_2025-26": with_note})
+    by_code = {item.note_code: item for item in result.sets}
+    assert by_code["DU_B_2025-26"].outcome == "imported", by_code["DU_B_2025-26"].error
+    row = await db_session.scalar(select(Question).where(Question.id == q7["id"]))
+    assert row is not None and (row.held, row.not_scored, row.answer) == (True, "figure_missing", q7["answer"])
+    release = await db_session.get(QuestionSetRelease, row.release_id)
+    assert release is not None
+    stored = next(q for q in release.bundle["questions"] if q["id"] == q7["id"])
+    assert (stored["held"], stored["not_scored"]) == (False, "figure_missing")
+
+
+async def test_the_db_refuses_a_not_scored_row_that_is_not_held(db_session: AsyncSession, catalog: Catalog) -> None:
+    await run(db_session, catalog)
+    release = await db_session.scalar(select(QuestionSetRelease))
+    assert release is not None
+    db_session.add(
+        Question(release_id=release.id, id="x", num=999, subject_id="physics", answer="A", held=False,
+                 not_scored="figure_missing")
+    )  # fmt: skip
+    with pytest.raises(IntegrityError, match="not_scored_is_held"):
+        await db_session.flush()

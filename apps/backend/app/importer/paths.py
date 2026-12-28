@@ -39,6 +39,14 @@ def course_titles_file() -> Path:
     return content_dir() / "catalog" / "course_titles.json"
 
 
+def not_scored_file() -> Path:
+    return content_dir() / "catalog" / "not_scored.json"
+
+
+def figures_dir() -> Path:
+    return content_dir() / "figures"
+
+
 def old_format_file() -> Path:
     return content_dir() / "catalog" / "old_format.json"
 

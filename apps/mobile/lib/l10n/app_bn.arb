@@ -84,7 +84,7 @@
   "homeChooseTarget": "লক্ষ্য বেছে নিন",
   "homePaperName": "{year} ভর্তি পরীক্ষা",
   "homePaperWithSet": "{name} ({set})",
-  "papersHeld": "{count, plural, other{{count}টি প্রশ্ন পর্যালোচনাধীন, নম্বর গণনা হবে না}}",
+  "papersHeld": "{count, plural, other{{count}টি প্রশ্নের নম্বর গণনা হবে না}}",
   "papersBonus": "{count, plural, other{{count}টি বোনাস প্রশ্ন}}",
   "papersNegative": "প্রতিটি ভুল উত্তরে −{value}",
   "papersNoNegative": "কোনো নেগেটিভ মার্কিং নেই",
@@ -656,5 +656,11 @@
   "downloadsGetFailed": "ডাউনলোড করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।",
   "downloadsRankedOnline": "র‍্যাঙ্কড মক: অনলাইনে শুরু হয়",
   "downloadsDamaged": "পড়া যাচ্ছে না: মুছে দিন",
-  "downloadsGetSignIn": "প্রশ্নপত্র ডাউনলোড করতে আবার সাইন ইন করুন।"
+  "downloadsGetSignIn": "প্রশ্নপত্র ডাউনলোড করতে আবার সাইন ইন করুন।",
+  "notScoredChip": "নম্বর গোনা হয় না",
+  "notScoredFigure": "চিত্র নেই: চিত্রটি শুধু মূল প্রশ্নপত্রে আছে, তাই এই প্রশ্নের নম্বর গোনা হয় না।",
+  "notScoredBroken": "এই প্রশ্নটি ঠিকভাবে না-ও দেখাতে পারে, তাই এর নম্বর গোনা হয় না।",
+  "notScoredBlank": "এখানে ঙ (\"Blank\") উত্তরপত্রের ছাপার অংশ, আসল বিকল্প নয়, তাই এই প্রশ্নের নম্বর গোনা হয় না।",
+  "notScoredExplanation": "যে প্রশ্নের নম্বর গোনা হয় না, তার ব্যাখ্যা দেখানো হয় না।",
+  "resultNotScoredTile": "নম্বর গণনা হয়নি"
 }

@@ -1,0 +1,81 @@
+{
+  "$note": "Questions shown but never scored (F106, D-083): reviewed one by one, never hand-edited content. Reasons: display_broken (the source shows the question broken; shown with a note that it may not display correctly). A question whose figure is only in the original paper (figure_missing) or whose option E reads only 'Blank' (blank_option) is found by the importer and needs no entry here. Remove an entry once the question bank fixes the question. `answerable_without_figure` (the human's answer, D-083): questions that carry the figure note but can be answered from their text (the structure, table or graphs written out, or no figure needed), each read by the content reviewer and the agent; they are scored, the note still shown.",
+  "figure_note": "[চিত্রটি মূল প্রশ্নপত্রে আছে / figure in the original paper]",
+  "questions": {
+    "JU_A_2017-18_S1": {
+      "jua201718s1_15": "display_broken"
+    }
+  },
+  "answerable_without_figure": {
+    "DU_A_2017-18_BN": [
+      "dua201718_1_04",
+      "dua201718_1_10",
+      "dua201718_2_02",
+      "dua201718_2_23",
+      "dua201718_2_28"
+    ],
+    "DU_A_2018-19_BN": [
+      "dua201819_1_03",
+      "dua201819_1_05",
+      "dua201819_1_11"
+    ],
+    "DU_IBA_2016-17": [
+      "duiba201617_3_63"
+    ],
+    "DU_IBA_2017-18": [
+      "duiba201718_3_53"
+    ],
+    "DU_IBA_2019-20": [
+      "duiba201920_2_39",
+      "duiba201920_2_44",
+      "duiba201920_2_47"
+    ],
+    "JU_A_2016-17_S1": [
+      "jua201617s1_78"
+    ],
+    "JU_A_2016-17_S2": [
+      "jua201617s2_34"
+    ],
+    "JU_A_2021-22_S4": [
+      "jua202122s4_51"
+    ],
+    "JU_B_2019-20_S1": [
+      "jub201920s1_51"
+    ],
+    "JU_B_2022-23_S1": [
+      "jub202223s1_67"
+    ],
+    "JU_B_2022-23_S2": [
+      "jub202223s2_67"
+    ],
+    "JU_B_2022-23_S3": [
+      "jub202223s3_58"
+    ],
+    "JU_D_2016-17_S1": [
+      "jud201617s1_78"
+    ],
+    "JU_D_2016-17_S2": [
+      "jud201617s2_46"
+    ],
+    "JU_D_2017-18_S1": [
+      "jud201718s1_62",
+      "jud201718s1_80"
+    ],
+    "JU_D_2017-18_S2": [
+      "jud201718s2_79",
+      "jud201718s2_80"
+    ],
+    "JU_D_2021-22_S2": [
+      "jud202122s2_49",
+      "jud202122s2_50",
+      "jud202122s2_77"
+    ],
+    "JU_D_2021-22_S4": [
+      "jud202122s4_05",
+      "jud202122s4_06"
+    ],
+    "JU_H_2020-21_S1": [
+      "juh202021s1_29"
+    ]
+  }
+}

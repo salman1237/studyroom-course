@@ -89,8 +89,8 @@ def _question(entry: dict[str, Any]) -> ReportedQuestion:
         ],
         answer=q.answer,
         explanation=_field(q.explanation) if q.explanation is not None else None,
-        held=q.held,
-        bonus=q.bonus_reason is not None and not q.held,
+        held=q.held or q.not_scored is not None,  # F106: shown but never scored, as course-service grades it
+        bonus=q.bonus_reason is not None and not q.held and q.not_scored is None,
         bonus_reason=q.bonus_reason,
     )
 

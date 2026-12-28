@@ -161,7 +161,7 @@ void main() {
       // From the bundle the exam will run (5 questions, q4 held), not from the listing (60, 2 held).
       expect(find.text('5 questions'), findsOneWidget);
       expect(find.text('−0.25 for each wrong answer'), findsOneWidget);
-      expect(find.text('1 question under review, not scored'), findsOneWidget);
+      expect(find.text('1 question not scored'), findsOneWidget);
       expect(find.text('Test University admission test DU_A_2025-26'), findsOneWidget); // the bundle's source line
       expect(find.textContaining('The timer starts when you tap Start'), findsOneWidget);
       expect(find.textContaining('tap it again to clear it'), findsOneWidget);
@@ -252,6 +252,26 @@ void main() {
         expect(find.byType(AnswerSheetScreen), findsOneWidget);
         expect(find.text('ঙ'), findsOneWidget); // q1's E, as the Bangla paper prints it
         expect(tester.takeException(), isNull);
+      });
+    }
+
+    for (final (locale, scale, note) in [
+      (const Locale('en'), 1.0, 'This question may not display correctly, so it is not scored.'),
+      (const Locale('bn'), 2.0, 'এই প্রশ্নটি ঠিকভাবে না-ও দেখাতে পারে, তাই এর নম্বর গোনা হয় না।'),
+    ]) {
+      testWidgets('a question not scored says so during the exam (F106, ${locale.languageCode}, scale $scale)', (
+        tester,
+      ) async {
+        final paper = jsonDecode(bnPaper()) as Map<String, Object?>;
+        ((paper['questions']! as List).first as Map<String, Object?>)['not_scored'] = 'display_broken';
+        papers.bundles['DU_A_2025-26'] = jsonEncode(paper);
+        await pump(tester, locale: locale, textScale: scale);
+        await start(tester);
+        await reveal(tester, find.text(note));
+        expect(tester.takeException(), isNull);
+        await tester.tap(find.text(locale.languageCode == 'bn' ? 'পরের' : 'Next'));
+        await tester.pumpAndSettle();
+        expect(find.text(note), findsNothing); // only question 1 is not scored
       });
     }
 
@@ -394,7 +414,7 @@ void main() {
       expect(find.text('${questions.length} questions'), findsOneWidget);
       expect(find.text('−0.25 for each wrong answer'), findsOneWidget);
       final held = questions.where((q) => q['held'] == true).length;
-      expect(find.text('$held questions under review, not scored'), findsOneWidget);
+      expect(find.text('$held questions not scored'), findsOneWidget);
       expect(find.text((real['source'] as Map)['en'] as String), findsOneWidget);
       await tapStart(tester);
       await tester.pumpAndSettle();

@@ -294,7 +294,7 @@ void main() {
         'Right: 66',
         'Wrong: 17',
         'Not answered: 7',
-        'Under review, not scored: 2',
+        'Not scored: 2',
         'Bonus: 1',
         'Time taken: 43:00',
       ]) {
@@ -308,7 +308,7 @@ void main() {
       Rect tile(String label) => tester.getRect(find.bySemanticsLabel(label));
       expect(tile('Not answered: 7').top, tile('Right: 66').top);
       expect(tile('Time taken: 43:00').top, tile('Bonus: 1').top);
-      expect(tile('Under review, not scored: 2').top, greaterThan(tile('Right: 66').bottom));
+      expect(tile('Not scored: 2').top, greaterThan(tile('Right: 66').bottom));
     });
 
     /// The bar style that wins at the status bar (the deepest region under its middle), as the system reads it.

@@ -65,7 +65,7 @@ def check_bundle(path: Path, subject_ids: set[str]) -> list[str]:
     expected_name = f"{b['note_code']}@{b['release']}.json"
     if name != expected_name:
         errs.append(f"{name}: file name must be {expected_name}")
-    if not re.fullmatch(r"v[0-9]+(-[0-9]{4}-[0-9]{2}-[0-9]{2})?", str(b["release"])):
+    if not re.fullmatch(r"v[0-9]+(-[0-9]{4}-[0-9]{2}-[0-9]{2})?(-f[0-9a-f]{8})?", str(b["release"])):
         errs.append(f"{name}: release '{b['release']}' must look like v2-2026-12-13")
     if not re.fullmatch(r"sha256:[0-9a-f]{64}", str(b["source_hash"])):
         errs.append(f"{name}: source_hash must be sha256:<64 hex>")
@@ -104,6 +104,8 @@ def check_bundle(path: Path, subject_ids: set[str]) -> list[str]:
                 errs.append(f"{where}: answer is null but the question is neither held nor bonus (D-018)")
         elif q["answer"] not in opts:
             errs.append(f"{where}: answer must be one of its options (or null on a held/bonus question), got {q['answer']!r}")
+        if "not_scored" in q and q["not_scored"] not in ("figure_missing", "display_broken", "blank_option"):
+            errs.append(f"{where}: not_scored must be figure_missing, display_broken or blank_option (F106)")
         if "accepted" in q:  # F104: several right options, the answer among them
             acc = q["accepted"]
             if (

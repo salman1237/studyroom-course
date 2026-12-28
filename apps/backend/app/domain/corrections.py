@@ -58,7 +58,7 @@ def questions_from_bundle(bundle: Mapping[str, Any]) -> list[ReleaseQuestion]:
             stem=q["stem"]["html"],
             options=tuple(q["options"][k]["html"] for k in "ABCDE" if k in q["options"]),  # E: F105
             answer=q["answer"],
-            held=bool(q["held"]),
+            held=bool(q["held"]) or q.get("not_scored") is not None,  # F106: graded as held
             bonus=q.get("bonus_reason") is not None,
             svg=q.get("svg"),
             accepted=tuple(q.get("accepted") or ()),

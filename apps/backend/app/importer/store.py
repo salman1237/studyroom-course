@@ -105,10 +105,11 @@ def _questions(release_id: Any, bundle: Bundle) -> list[Question]:
             num=q.num,
             subject_id=q.subject,
             answer=q.answer,
-            held=q.held,
+            held=q.held or q.not_scored is not None,  # F106: never scored either way
             bonus=q.bonus_reason is not None,
             accepted=q.accepted,
             option_count=5 if q.options.E is not None else 4,
+            not_scored=q.not_scored,
         )
         for q in bundle.questions
     ]

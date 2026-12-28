@@ -32,6 +32,7 @@ final class ExamQuestion {
     required this.json,
     this.accepted = const [],
     this.options = fourOptions,
+    this.notScored,
   });
 
   final String id;
@@ -49,6 +50,10 @@ final class ExamQuestion {
 
   /// A-D, or A-E on a five-option question (F105): the options the screens draw and a student may pick.
   final List<String> options;
+
+  /// Why the question is shown but never scored (F106: `figure_missing`, `display_broken`, `blank_option`), or null.
+  /// Such a question is [held] too, so marking, practice, drill and flash cards leave it out as a held one.
+  final String? notScored;
 
   /// Whether [choice] is a right option (the grading engine's rule, for screens that mark options).
   bool isRight(String choice) => accepted.isEmpty ? choice == answer : accepted.contains(choice);
@@ -199,6 +204,10 @@ ExamQuestion _question(Object? item, String noteCode) {
   if (num is! int) throw ExamPaperError('$noteCode $id: num');
   if (subject is! String || subject.isEmpty) throw ExamPaperError('$noteCode $id: subject');
   if (held is! bool) throw ExamPaperError('$noteCode $id: held');
+  final notScored = item['not_scored'];
+  if (notScored != null && !const {'figure_missing', 'display_broken', 'blank_option'}.contains(notScored)) {
+    throw ExamPaperError('$noteCode $id: not_scored');
+  }
   if (options is! Map) throw ExamPaperError('$noteCode $id: options A-D');
   final letters = options.keys.toList();
   final own = _sameLetters(letters, fiveOptions) ? fiveOptions : fourOptions;
@@ -227,11 +236,12 @@ ExamQuestion _question(Object? item, String noteCode) {
     num: num,
     subject: subject,
     answer: answer as String?,
-    held: held,
+    held: held || notScored != null, // F106: never scored, as a held question
     bonus: item['bonus_reason'] != null,
     json: _frozen(item) as Map<String, Object?>,
     accepted: accepted == null ? const [] : List.unmodifiable((accepted as List).cast<String>()),
     options: own,
+    notScored: notScored as String?,
   );
 }
 

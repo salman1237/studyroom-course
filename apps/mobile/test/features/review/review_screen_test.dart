@@ -220,6 +220,37 @@ void main() {
     });
   }
 
+  for (final (locale, chip, note) in [
+    (
+      const Locale('en'),
+      'Not scored',
+      'Figure not available: the figure is only in the original paper, so this '
+          'question is not scored.',
+    ),
+    (
+      const Locale('bn'),
+      'নম্বর গোনা হয় না',
+      'চিত্র নেই: চিত্রটি শুধু মূল প্রশ্নপত্রে আছে, তাই এই প্রশ্নের নম্বর গোনা হয় না।',
+    ),
+  ]) {
+    testWidgets(
+      'a question not scored says why, shows no key and hides its explanation (F106, ${locale.languageCode})',
+      (tester) async {
+        final paper = jsonDecode(paperText(noteCode: 'DU_A_2025-26')) as Map<String, Object?>;
+        ((paper['questions']! as List).first as Map<String, Object?>)['not_scored'] = 'figure_missing';
+        await open(
+          tester,
+          locale: locale,
+          seeding: () => seed(bundle: jsonEncode(paper)),
+        );
+        await reveal(tester, find.text(note));
+        expect(label(chip), findsOneWidget);
+        expect(find.text('Because A.'), findsNothing); // q1's explanation stays hidden
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
   testWidgets("an explanation this build can't read is said so, never \"no explanation\"", (tester) async {
     final paper = jsonDecode(paperText()) as Map<String, Object?>;
     ((paper['questions']! as List).first as Map<String, Object?>)['explanation'] = 42;

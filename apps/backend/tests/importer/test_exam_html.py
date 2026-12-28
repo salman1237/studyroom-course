@@ -566,19 +566,24 @@ def test_a_paper_mixing_four_and_five_options_keeps_each_questions_own() -> None
     assert next(q for q in exam.questions if q.num == 7).options["E"] == "a fifth option"
 
 
-def test_an_option_e_reading_only_blank_refuses_the_set_until_f106() -> None:
-    # D-083: the JU 2021-22 pages' "Blank" E is a form artefact; the human chose "show it, don't score it" (F106)
+def test_an_option_e_reading_only_blank_is_read_as_the_page_has_it() -> None:
+    # D-083: the JU 2021-22 pages' "Blank" E is a form artefact; it is kept, and the bundle marks the question not
+    # scored (F106, tests/importer/test_bundle.py)
     raw = extract_exam_json(html_of("JU_A_2021-22_S1.offline.html"))
     assert [q["options"]["E"] for q in raw["questions"] if "E" in q["options"]] == ["Blank", "Blank"]
-    with pytest.raises(ExamParseError) as caught:
-        parse_exam_html(html_of("JU_A_2021-22_S1.offline.html"), MIXED_NOTE)
-    assert_error_why_fix(caught.value, "option E reads only 'Blank'", "Q71, Q75")
+    exam = parse_exam_html(html_of("JU_A_2021-22_S1.offline.html"), MIXED_NOTE)
+    assert [q.options.get("E") for q in exam.questions if q.num in (71, 75)] == ["Blank", "Blank"]
 
 
-@pytest.mark.parametrize("text", ["blank", " Blank ", "<b>BLANK</b>", "&nbsp;Blank"])
-def test_any_spelling_of_a_lone_blank_counts(text: str) -> None:
-    with pytest.raises(ExamParseError):
-        parse_exam_html(with_exam(lambda e: question(e, 7)["options"].update(E=text)), DU_B)
+@pytest.mark.parametrize(
+    ("text", "artefact"),
+    [("blank", True), (" Blank ", True), ("<b>BLANK</b>", True), ("&nbsp;Blank", True), ("Blank space", False),
+     ("", False), (None, False)],
+)  # fmt: skip
+def test_a_lone_blank_is_recognised_in_any_spelling(text: str | None, artefact: bool) -> None:
+    from app.importer.exam_html import is_blank_artefact
+
+    assert is_blank_artefact(text) is artefact
 
 
 def test_an_option_that_only_mentions_blank_is_a_real_option() -> None:

@@ -100,6 +100,7 @@ void main() {
       refuses(editQ((q) => (q['options']! as Map)['F'] = (q['options']! as Map)['A']), 'an option F');
       refuses(editQ((q) => (q['options']! as Map)['E'] = (q['options']! as Map).remove('D')), 'option E without D');
       refuses(editQ((q) => q['answer'] = 'E'), 'key E on a four-option question');
+      refuses(editQ((q) => q['not_scored'] = 'because'), 'an unknown not-scored reason (F106)');
       refuses(editQ((q) => q.remove('stem')), 'no stem');
       refuses(editQ((q) => q['stem'] = 'plain text'), 'a stem that is not a rich field');
       refuses(editQ((q) => (q['options']! as Map)['B'] = {'html': 'B'}), 'an option without latex_ok');
@@ -156,6 +157,21 @@ void main() {
       expect(paper.grade({q.id: 'E'}, rules).outcomes[q.id], Outcome.right);
       expect(paper.questions.skip(1).every((x) => x.options.length == 4), isTrue);
       expect(() => paper.grade({paper.questions[1].id: 'E'}, rules), throwsA(isA<GradingError>()));
+    });
+  });
+
+  group('shown but never scored (F106)', () {
+    test('a not-scored question is held for marking and keeps its reason; the source key is kept', () {
+      final data = jsonDecode(paperText()) as Map<String, Object?>;
+      final first = (data['questions']! as List).first as Map<String, Object?>;
+      first['not_scored'] = 'figure_missing';
+      final paper = ExamPaper.parse(jsonEncode(data))..checkGradable(rules);
+      final q = paper.questions.first;
+      expect((q.held, q.notScored, q.answer), (true, 'figure_missing', first['answer']));
+      final graded = paper.grade({q.id: q.answer}, rules);
+      expect(graded.outcomes[q.id], Outcome.held);
+      expect(graded.scoredTotal, paper.questions.length - paper.heldCount);
+      expect(paper.questions.skip(1).every((x) => x.notScored == null), isTrue);
     });
   });
 }

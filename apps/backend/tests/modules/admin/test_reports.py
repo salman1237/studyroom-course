@@ -357,3 +357,11 @@ def test_a_five_option_question_lists_e_and_counts_it(release: QuestionSetReleas
     four = _question(stored_question(release, 3))
     assert [o.letter for o in four.options] == ["A", "B", "C", "D"]
     assert _counts([("A", "right", 1)], [o.letter for o in four.options]).picked == dict.fromkeys("ABCD", 0) | {"A": 1}
+
+
+def test_a_question_not_scored_shows_as_held(release: QuestionSetRelease) -> None:
+    # F106: the admin sees it as course-service grades it (held), whatever the source's flag
+    entry = {**stored_question(release, 3), "not_scored": "figure_missing"}
+    assert entry["held"] is False
+    shown = _question(entry)
+    assert (shown.held, shown.bonus) == (True, False)

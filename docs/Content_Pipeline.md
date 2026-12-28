@@ -200,6 +200,12 @@ Steps per set:
    D-083): any of them is right, the bundle keeps the first as `answer` and all of them as `accepted` (absent from a
    one-key question, so its bundle is written as before; the page can't send `accepted` itself). Any mismatch aborts
    that set with `ERROR / WHY / FIX` listing every problem.
+   **Shown but never scored (F106, D-083):** a stem holding the bank's note `<small>[চিত্রটি মূল প্রশ্নপত্রে আছে /
+   figure in the original paper]</small>` (that `<small>` is unwrapped, its text kept; any other `<small>` is still
+   refused), a lone "Blank" option E, or a question on `content/catalog/not_scored.json` (reviewed; `display_broken`:
+   its fields are kept as they come, lossy steps included) gets `not_scored` in the bundle and the report says so. A
+   checked figure in `content/figures/` (README there) is attached below the note and scores the question again; the
+   release then carries a `-f<8 hex>` suffix so a stored release never changes.
 4. Convert MathML → LaTeX (§5) and clean the HTML (§3).
 5. Map subjects (§6).
 6. Build the bundle, compute `source_hash`, validate it against the schema.

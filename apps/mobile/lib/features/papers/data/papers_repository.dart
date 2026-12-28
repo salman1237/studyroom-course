@@ -275,7 +275,7 @@ class DemoPapersRepository implements PapersRepository {
       language: language! as String,
       release: bundle.release,
       questionCount: questions.length,
-      heldCount: questions.where((q) => q['held'] == true).length,
+      heldCount: questions.where((q) => q['held'] == true || q['not_scored'] != null).length, // F106: never scored
       bonusCount: questions.where((q) => q['bonus_reason'] != null).length,
       bonusOnlyCount: questions
           .where((q) => q['bonus_reason'] != null && q['answer'] == null && q['held'] != true)

@@ -23,7 +23,7 @@ from app.importer.bundle import (
     unit_code,
 )
 from app.importer.catalog import Catalog, CatalogNote
-from app.importer.exam_html import ExamSet, extract_exam_json, parse_exam_html
+from app.importer.exam_html import ExamSet, extract_exam_json, parse_exam_html, with_old_format_defaults
 from app.importer.paths import content_dir
 from app.importer.subjects import SubjectMap, UnknownSubjectError
 
@@ -223,7 +223,8 @@ def test_schema_is_valid_and_agrees_with_the_model() -> None:
     assert model_fields == set(SCHEMA["properties"]) == set(SCHEMA["required"]) | {"set_label", "twin_note_code"}
     defs = SCHEMA["$defs"]
     question = written(DU_B.bundle)["questions"][0]
-    assert set(question) == set(defs["question"]["properties"]) - {"accepted"}  # F104: only on several-keys questions
+    # optional: F104 several keys, F106 not scored (absent on an ordinary question)
+    assert set(question) == set(defs["question"]["properties"]) - {"accepted", "not_scored"}
     assert set(question["stem"]) == set(defs["rich"]["required"]) == {"html", "latex_ok"}
     assert all(defs[name]["additionalProperties"] is False for name in ("rich", "label", "coded_label", "question"))
 
@@ -474,7 +475,7 @@ def test_a_break_at_the_end_of_a_formula_passes_the_builder() -> None:
 
 
 def test_a_break_between_parts_still_refuses_the_set() -> None:
-    # JU_A_2017-18_S1 Q15 (a matrix row of broken LaTeX): kept as MathML, and the set is refused (D-083, F106)
+    # unlisted, a break between parts refuses the set; JU_A_2017-18_S1 Q15 comes in only via the reviewed list (F106)
     html, latex_ok, problems = _rich_field(_golden("20_line_break_between_fractions"))
     assert not latex_ok
     assert html.startswith("<mathml>")
@@ -653,3 +654,191 @@ def test_a_mixed_paper_writes_e_only_where_the_question_has_it() -> None:
 
 def test_a_four_option_bundle_has_no_option_e_key() -> None:
     assert all("E" not in q["options"] for q in written(DU_B.bundle)["questions"])
+
+
+# --- F106: questions shown but never scored (D-083) ----------------------------------------------------------------
+
+FIGURE_NOTE = "<small>[চিত্রটি মূল প্রশ্নপত্রে আছে / figure in the original paper]</small>"
+
+
+FIGURE_PAPER = CatalogNote.model_validate(
+    {  # DU_A_2015-16_BN as the live catalogue listed it on 2026-12-28: Q7, Q13, Q59 need their figure
+        "note_code": "DU_A_2015-16_BN",
+        "university_code": "DU",
+        "unit_code": "Unit_A",
+        "unit_label": "Unit-A",
+        "academic_year": "2015-16",
+        "edition_version": "Bangla-Version",
+        "total_questions": 180,
+        "bonus_questions": 0,
+        "status": "PUBLISHED",
+        "offline_html_url": "files/publications/University_of_Dhaka/Unit_A/2015-16/"
+        "Campus365_DU_Unit-A_Admission-2015-16_Bangla-Version_Offline-Interactive-Exam.html",
+        "updated_at": "2026-12-18 10:47:09",
+    }
+)
+PNG = bytes.fromhex(
+    "89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c6360000002000154a24f5d"
+    "0000000049454e44ae426082"
+)
+
+
+def _figures(tmp_path: Path, entries: dict[str, dict[str, str]], code: str = "DU_A_2015-16_BN") -> Path:
+    (tmp_path / code).mkdir(exist_ok=True)
+    for qid in entries:
+        (tmp_path / code / f"{qid}.png").write_bytes(PNG)
+    manifest = {code: {qid: {"file": f"{code}/{qid}.png", "source": "https://example.org/scan", "checked": "test",
+                             **extra} for qid, extra in entries.items()}}  # fmt: skip
+    (tmp_path / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    return tmp_path
+
+
+def test_a_figure_only_in_the_original_paper_is_not_scored() -> None:
+    built = _build_fixture("DU_A_2015-16_BN", FIGURE_PAPER)
+    data = written(built.bundle)
+    marked = {q["num"]: q.get("not_scored") for q in data["questions"] if "not_scored" in q}
+    assert marked == {7: "figure_missing", 13: "figure_missing", 59: "figure_missing"}
+    q7 = next(q for q in data["questions"] if q["num"] == 7)
+    assert "[চিত্রটি মূল প্রশ্নপত্রে আছে / figure in the original paper]" in q7["stem"]["html"]  # text kept
+    assert q7["held"] is False  # the source's flag and key are untouched (Rule A1)
+    assert any("3 question(s) not scored" in n for n in built.report.notes)
+
+
+def test_a_figure_note_question_on_the_answerable_list_is_scored() -> None:
+    # the human's answer (D-083): DU_IBA_2019-20 Q39, Q44, Q47 are answerable from their text
+    from tests.importer.test_exam_html import FIVE_NOTE
+
+    built = _build_fixture("DU_IBA_2019-20", FIVE_NOTE)
+    data = written(built.bundle)
+    assert all("not_scored" not in q for q in data["questions"])
+    q39 = next(q for q in data["questions"] if q["num"] == 39)
+    assert "figure in the original paper" in q39["stem"]["html"]  # the bank's note is still shown
+    assert any("3 question(s) with the figure note scored" in n for n in built.report.notes)
+
+
+def test_the_banks_own_figure_replaces_ours(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    from app.importer import bundle as bundle_module
+
+    monkeypatch.setattr(bundle_module, "figures_dir", lambda: _figures(tmp_path, {"dua201516_1_07": {}}))
+    html = page("DU_A_2015-16_BN.offline.html")
+    raw = extract_exam_json(html)
+    q7 = next(q for q in raw["questions"] if q["num"] == 7)
+    q7["svg"] = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><line x1="0" y1="0" x2="9" y2="9"/></svg>'
+    exam = ExamSet.model_validate(with_old_format_defaults(raw, FIGURE_PAPER)[0])
+    built = build_bundle(exam, raw, FIGURE_PAPER, SUBJECTS, twin_note_code=None)
+    shown = next(q for q in written(built.bundle)["questions"] if q["num"] == 7)
+    assert "not_scored" not in shown and "<img" not in shown["stem"]["html"]  # theirs is shown, ours not added
+    assert re.fullmatch(r"v[0-9]+(-[0-9]{4}-[0-9]{2}-[0-9]{2})?", built.bundle.release)  # no figure of ours: no -f
+    assert any("not used" in n and "dua201516_1_07" in n for n in built.report.notes)
+
+
+def test_a_figure_for_a_question_not_in_the_set_is_reported(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    from app.importer import bundle as bundle_module
+
+    monkeypatch.setattr(bundle_module, "figures_dir", lambda: _figures(tmp_path, {"no_such_question": {}}))
+    built = _build_fixture("DU_A_2015-16_BN", FIGURE_PAPER)
+    assert any("not in this set: no_such_question" in n for n in built.report.notes)
+
+
+@pytest.mark.parametrize(
+    ("extra", "problem"),
+    [({"checked": ""}, "needs `checked`"), ({"source": "http://example.org"}, "https source")],
+)
+def test_a_figure_entry_must_say_where_it_came_from_and_how_it_was_checked(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, extra: dict[str, str], problem: str
+) -> None:
+    from app.importer import bundle as bundle_module
+
+    monkeypatch.setattr(bundle_module, "figures_dir", lambda: _figures(tmp_path, {"dua201516_1_07": extra}))
+    with pytest.raises(BundleError, match=problem):
+        _build_fixture("DU_A_2015-16_BN", FIGURE_PAPER)
+
+
+def test_a_figure_file_must_be_what_its_name_says(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    from app.importer import bundle as bundle_module
+
+    root = _figures(tmp_path, {"dua201516_1_07": {}})
+    (root / "DU_A_2015-16_BN" / "dua201516_1_07.png").write_bytes(b"GIF89a not a png")
+    monkeypatch.setattr(bundle_module, "figures_dir", lambda: root)
+    with pytest.raises(BundleError, match="not a image/png file"):
+        _build_fixture("DU_A_2015-16_BN", FIGURE_PAPER)
+
+
+def test_a_question_the_source_shows_broken_comes_in_only_when_listed(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    # JU_A_2017-18_S1 Q15 (broken LaTeX) is on content/catalog/not_scored.json: built, shown as it comes, not scored
+    from app.importer import bundle as bundle_module
+
+    note = CatalogNote.model_validate(
+        {"note_code": "JU_A_2017-18_S1", "university_code": "JU", "unit_code": "Unit_A", "unit_label": "Unit-A",
+         "academic_year": "2017-18", "set_label": "Set-7", "edition_version": "Bangla-Version", "total_questions": 80,
+         "bonus_questions": 0, "status": "PUBLISHED",
+         "offline_html_url": "files/publications/Jahangirnagar_University/Unit_A/2017-18/"
+         "Campus365_JU_Unit-A_Admission-2017-18_Set-7_Bangla-Version_Offline-Interactive-Exam.html",
+         "updated_at": "2026-12-19 10:28:08"}
+    )  # fmt: skip
+    data = written(_build_fixture("JU_A_2017-18_S1", note).bundle)
+    q15 = next(q for q in data["questions"] if q["num"] == 15)
+    assert (q15["not_scored"], q15["answer"]) == ("display_broken", "A")
+    assert [q.get("not_scored") for q in data["questions"]].count("display_broken") == 1
+    unlisted = tmp_path / "not_scored.json"
+    real = json.loads((content_dir() / "catalog" / "not_scored.json").read_text(encoding="utf-8"))
+    unlisted.write_text(json.dumps({**real, "questions": {}}), encoding="utf-8")
+    monkeypatch.setattr(bundle_module, "not_scored_file", lambda: unlisted)
+    with pytest.raises(BundleError, match="linebreak"):  # off the list, its broken maths refuses the set
+        _build_fixture("JU_A_2017-18_S1", note)
+
+
+def test_small_text_other_than_the_figure_note_is_still_refused() -> None:
+    def other_small(raw: dict[str, Any]) -> None:
+        raw["questions"][6]["q_html"] += " <small>(see the table)</small>"
+
+    with pytest.raises(BundleError, match="<small>"):
+        build("DU_B_2025-26", mutate=other_small)
+
+
+def test_a_lone_blank_option_e_is_shown_and_not_scored() -> None:
+    from tests.importer.test_exam_html import MIXED_NOTE
+
+    data = written(_build_fixture("JU_A_2021-22_S1", MIXED_NOTE).bundle)
+    q75 = next(q for q in data["questions"] if q["num"] == 75)
+    assert (q75["not_scored"], q75["answer"], q75["options"]["E"]["html"]) == ("blank_option", "C", "Blank")
+    q71 = next(q for q in data["questions"] if q["num"] == 71)
+    assert (q71["held"], q71.get("not_scored")) == (True, "blank_option")
+
+
+def test_a_question_on_the_reviewed_list_is_not_scored(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    from app.importer import bundle as bundle_module
+
+    listed = tmp_path / "not_scored.json"
+    first = extract_exam_json(page("DU_B_2025-26.offline.html"))["questions"][0]["id"]
+    note = json.loads((content_dir() / "catalog" / "not_scored.json").read_text(encoding="utf-8"))["figure_note"]
+    listed.write_text(
+        json.dumps({"figure_note": note, "questions": {"DU_B_2025-26": {first: "display_broken"}}}), encoding="utf-8"
+    )
+    monkeypatch.setattr(bundle_module, "not_scored_file", lambda: listed)
+    data = written(build("DU_B_2025-26")[0].bundle)
+    assert [q.get("not_scored") for q in data["questions"]].count("display_broken") == 1
+    assert data["questions"][0]["not_scored"] == "display_broken"
+
+
+def test_a_scored_question_is_written_exactly_as_before() -> None:
+    assert all("not_scored" not in q for q in written(DU_B.bundle)["questions"])  # stored releases are immutable
+
+
+def test_a_checked_figure_is_attached_and_the_question_is_scored(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from app.importer import bundle as bundle_module
+
+    plain = written(_build_fixture("DU_A_2015-16_BN", FIGURE_PAPER).bundle)  # content/figures/ holds none for it
+    monkeypatch.setattr(bundle_module, "figures_dir", lambda: _figures(tmp_path, {"dua201516_1_07": {}}))
+    built = _build_fixture("DU_A_2015-16_BN", FIGURE_PAPER)
+    data = written(built.bundle)
+    q7 = next(q for q in data["questions"] if q["num"] == 7)
+    assert "not_scored" not in q7
+    assert '<img src="data:image/png;base64,' in q7["stem"]["html"]
+    assert [q.get("not_scored") for q in data["questions"]].count("figure_missing") == 2
+    assert re.fullmatch(re.escape(plain["release"]) + r"-f[0-9a-f]{8}", data["release"])  # a release of their own
+    assert any("figure(s) attached from content/figures" in n for n in built.report.notes)

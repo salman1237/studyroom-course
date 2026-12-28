@@ -1737,6 +1737,24 @@ it stays refused and goes to the question bank team. The human decided, one ques
     artefact, not a real option"; one is scored (JU_A_2021-22_S1 Q75, key C). The human chose: show it, don't score
     it, with F106's unscored mechanism. Until F106, a set with such an option is refused (otherwise the nightly sync
     would import Q75 scored). The DU C and DU IBA fifth options are real options.
+  - Shown but never scored (F106): a bundle question gets `not_scored` (figure_missing, display_broken, blank_option)
+    and is graded as held (the engines don't change; only the mapping to a graded question, the DB row and the app's
+    ExamQuestion set held). The review hides its key and explanation as for a held question; the exam and review say
+    why. The source's `held`, key and text stay as they are in the bundle. A figure from content/figures/ makes the
+    question scored and the release `<release>-f<8 hex of the figures>`, so a stored release never changes; the
+    release regex allows the suffix.
+  - Figure-note questions answerable from their text (F106 content review; the human's answer, asked 2026-12-28):
+    scored. 32 questions (structures, tables or graph options written out, or no figure needed) are listed in
+    content/catalog/not_scored.json `answerable_without_figure`, each read by the content reviewer and the agent; the
+    bank's note is still shown. The rest (~28) stay "Figure not available" until F107 finds their figure.
+  - The bank's own figure wins (F106 review): a question with a `svg` or an image in its stem is never
+    figure_missing, and a figure of ours for it is not attached but reported as unused.
+  - Older app builds and F106: an app installed before F106 ignores `not_scored`, so it would grade such a question
+    on the phone (and show its key in review) until the hand-in syncs; course-service grades it as held (the
+    official mark). Accepted for rollout, as for F104.
+  - Labels: the paper list and start sheet say "N questions not scored" and the result tile "Not scored" (held and
+    not-scored questions are counted together there); the review keeps "Under review, not scored" for a held
+    question and says why for a not-scored one.
   - F103's wording and verification command in `feature_list.json` were widened by the agent (the unclosed-maths
     answer, and test_mathml.py added to the command); state untouched.
   - Subjects (F101): JU C names a General Knowledge section after a department (Philosophy, Archaeology,

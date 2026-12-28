@@ -99,12 +99,7 @@ void main() {
       expect(find.text('68.6%'), findsOneWidget);
       expect(find.bySemanticsLabel('Mark 61.75, 68.6%'), findsOneWidget);
       expect(find.text('90 questions counted'), findsOneWidget);
-      for (final (label, count) in [
-        ('Right', 66),
-        ('Wrong', 17),
-        ('Not answered', 7),
-        ('Under review, not scored', 0),
-      ]) {
+      for (final (label, count) in [('Right', 66), ('Wrong', 17), ('Not answered', 7), ('Not scored', 0)]) {
         expect(find.bySemanticsLabel('$label: $count'), findsOneWidget, reason: label);
       }
       expect(find.byIcon(Icons.check_circle), findsOneWidget);
@@ -159,7 +154,7 @@ void main() {
     testWidgets('bonus questions are counted when the paper has them', (tester) async {
       await open(tester, () => one(result: resultText(bonus: 1, held: 2)));
       expect(find.bySemanticsLabel('Bonus: 1'), findsOneWidget);
-      expect(find.bySemanticsLabel('Under review, not scored: 2'), findsOneWidget);
+      expect(find.bySemanticsLabel('Not scored: 2'), findsOneWidget);
     });
 
     testWidgets('handed in by the timer: it says so', (tester) async {
@@ -515,8 +510,8 @@ void main() {
       // Five tiles fit four to a row on this 800 dp screen: two even rows of three and two, not four and one.
       expect(tile('Right: 66').top, tile('Wrong: 17').top);
       expect(tile('Not answered: 7').top, tile('Right: 66').top);
-      expect(tile('Under review, not scored: 0').top, greaterThan(tile('Right: 66').bottom));
-      expect(tile('Time taken: 43:00').top, tile('Under review, not scored: 0').top);
+      expect(tile('Not scored: 0').top, greaterThan(tile('Right: 66').bottom));
+      expect(tile('Time taken: 43:00').top, tile('Not scored: 0').top);
       await tester.pumpWidget(const SizedBox());
       tester.view.physicalSize = const Size(360, 690);
       tester.view.devicePixelRatio = 1;

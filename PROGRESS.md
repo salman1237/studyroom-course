@@ -6,13 +6,34 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 ## Status
 - Phase: **P1 full app** (P0 and D complete; P1 gate opened by the human on 2026-12-24).
 - Features (2026-12-28): F101-F108 "All papers in" added (D-083, Phase 1 of the publication resources plan; the human
-  asked for Phase 1 only). F101-F105 passing; F106 next. Dry run 2026-12-28 after F104: 85 of 126 sets pass. Earlier (2026-12-27): F090-F100 passing: Redesign 2.0 done. Earlier (2026-12-26): P0 7/7, D 37/37, P1 31/46 passing (with F090-F092 of Redesign 2.0); F090-F100 (Redesign 2.0, D-073) added 2026-12-26. Before: P1 28/35 passing (F050-F054, F059-F063, F065, F073-F089); F081-F087 (admin console) added 2026-12-25, F088-F089 (Import now, import log) 2026-12-26. The human answered the open questions (D-058);
+  asked for Phase 1 only). F101-F106 passing; F107 next. Dry run 2026-12-28 after F104: 85 of 126 sets pass. Earlier (2026-12-27): F090-F100 passing: Redesign 2.0 done. Earlier (2026-12-26): P0 7/7, D 37/37, P1 31/46 passing (with F090-F092 of Redesign 2.0); F090-F100 (Redesign 2.0, D-073) added 2026-12-26. Before: P1 28/35 passing (F050-F054, F059-F063, F065, F073-F089); F081-F087 (admin console) added 2026-12-25, F088-F089 (Import now, import log) 2026-12-26. The human answered the open questions (D-058);
   F078-F080 added; F055, F056, F057, F058, F064 deferred (blocked as "deferred", not built).
 - Release APK: GitHub "latest" is rebuilt on every push to main (Admission Aid with the Campus365 icon since 92f3802).
 - Known gaps: `verify.sh e2e` can't run here (the emulator crashes; the phone's tunnel can't carry `adb forward`);
   the phone doesn't reach course-service (port 8100 not in the tunnel). See "Known issues".
 
 ## Doing
+- **F106 shown but never scored: passing 2026-12-28.** `not_scored` on a bundle question: `figure_missing` (the bank's
+  "figure in the original paper" note; only that `<small>` is unwrapped), `blank_option` (a lone "Blank" option E;
+  replaces F105's temporary refusal and its tests), `display_broken` (content/catalog/not_scored.json, the reviewed
+  list: JU_A_2017-18_S1 Q15). Graded as held everywhere (bundle → DB `held` + `question.not_scored`, migration 0014,
+  CHECK `not_scored_is_held`; corrections compare it as held; app ExamQuestion.held + notScored); the exam shows the
+  reason as a notice, the review a "Not scored" chip, the reason and a hidden explanation (EN/BN). content/figures/
+  (README, manifest.json, empty) is read by the importer: a checked figure is attached below the note, the question
+  scored, the release suffixed `-f<8 hex>` (RELEASE regex, schema, check_bundles). Sets that now build include
+  JU_A_2017-18_S1, DU_IBA_2019-20, JU_D_2021-22_S2, DU_A_2015-16_BN. Reviews: content reviewer PASS (68 questions
+  marked right, 10,282 others unchanged; ~30 figure-note questions answerable from text: the human chose to score
+  them, 32 in `answerable_without_figure`, each read); reviewer FAIL (display_broken path untested; the bank's own
+  figure must win; manifest `checked` and file content unchecked; admin view; "under review" labels; demo held
+  count; old builds), all fixed: fixtures JU_A_2017-18_S1 and DU_A_2015-16_BN, tests for each, reports view held or
+  not_scored, papersHeld now "N questions not scored", result tile `resultNotScoredTile`, D-083 bullets. Hint for
+  F107: twin papers carry some figures (DU_A_2018-19 EN Q2/18/21/26/30 for the BN Q13/5/17/3/11; DU_A_2015-16 Q26 for
+  DU_A_2015-16_BN Q7).
+  device check: TMRV07P5G / Android 16 (BS88823AA14C0601334), under the shared phone lock: check copy installed (demo,
+  DU Unit-A Bangla paper): the start sheet says "6 questions not scored" in English and "৬টি প্রশ্নের নম্বর গণনা হবে না"
+  in Bangla; no crash, no Flutter error; check copy removed, font 1.0. No demo paper has a not-scored question: widget
+  tests cover the exam notice (EN 1.0, BN 2.0), the review chip, note and hidden explanation (EN, BN); F108's phone
+  check covers a real one after the sync.
 - **F105 five options: passing 2026-12-28.** A question has A-D, or A-E (the human's answer), and a paper may mix both
   (JU_A_2021-22_S1: 78 + 2). Spec §2 and case 18, golden G20, check_grading (options and choices per question), both
   engines (`options` on the graded question; a choice outside it is refused; messages still say "A-D"/"A-E"), the
@@ -1107,6 +1128,11 @@ Earlier (phase D, done):
 
 ## BN to review (Bangla drafted by an agent)
 - Subjects (F101): "অর্থনীতি" (Economics).
+- Labels (F106): "{count}টি প্রশ্নের নম্বর গণনা হবে না" (papersHeld, was "…পর্যালোচনাধীন, নম্বর গণনা হবে না"), "নম্বর গণনা হয়নি"
+  (result tile).
+- Not scored (F106): "নম্বর গোনা হয় না", "চিত্র নেই: চিত্রটি শুধু মূল প্রশ্নপত্রে আছে, তাই এই প্রশ্নের নম্বর গোনা হয় না।",
+  "এই প্রশ্নটি ঠিকভাবে না-ও দেখাতে পারে, তাই এর নম্বর গোনা হয় না।", "এখানে ঙ (\"Blank\") উত্তরপত্রের ছাপার অংশ, আসল বিকল্প নয়, …",
+  "যে প্রশ্নের নম্বর গোনা হয় না, তার ব্যাখ্যা দেখানো হয় না।".
 - Older-format bonus reason (F103, content/catalog/old_format.json): "প্রশ্নব্যাংকে এই প্রশ্নের কোনো উত্তর দেওয়া নেই, তাই সবাই নম্বর পায়".
 - Profile, Settings, Downloads, About (F099): "প্রোফাইল", "ডেমো চলছে, সাইন ইন করা নেই", "এই সপ্তাহে স্টাডি রুম র‍্যাঙ্ক", "সিঙ্ক ও
   ব্যাকআপ", "সব মক আপনার অ্যাকাউন্টে জমা আছে", "…টি মক পাঠানোর অপেক্ষায়। ইন্টারনেট পেলে চলে যাবে।", "পছন্দ" (Preferences),

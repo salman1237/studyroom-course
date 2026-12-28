@@ -147,6 +147,18 @@ def test_the_stored_bundles_accepted_list_is_read_for_the_comparison() -> None:
     assert (one.accepted, several.accepted) == ((), ("A", "D"))
 
 
+def test_a_question_not_scored_is_compared_as_held() -> None:
+    # F106: a later release that scores a question (its figure attached) is a marking change for it
+    from app.domain.corrections import questions_from_bundle
+
+    rich = {"html": "x", "latex_ok": True}
+    item = {"id": "1", "stem": rich, "options": dict.fromkeys("ABCD", rich), "answer": "A", "held": False}
+    (unscored,) = questions_from_bundle({"questions": [{**item, "not_scored": "figure_missing"}]})
+    (scored,) = questions_from_bundle({"questions": [item]})
+    assert (unscored.held, scored.held) == (True, False)
+    assert compare_releases([unscored], [scored]).corrected == {"1"}
+
+
 def test_releases_with_other_questions_are_not_comparable() -> None:
     comparison = compare_releases([q("1"), q("2")], [q("1"), q("3")])
 

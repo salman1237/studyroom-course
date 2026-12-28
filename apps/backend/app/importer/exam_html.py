@@ -213,7 +213,7 @@ def _validation_problems(raw: dict[str, Any], exc: ValidationError) -> list[str]
     return problems
 
 
-def _is_blank_artefact(option: str | None) -> bool:
+def is_blank_artefact(option: str | None) -> bool:
     """An option E whose whole text is "Blank" (JU 2021-22 pages): the bank's form artefact, not a real option."""
     return option is not None and re.sub(r"<[^>]*>|\s|&nbsp;", "", option).casefold() == "blank"
 
@@ -233,13 +233,6 @@ def _consistency_problems(exam: ExamSet, note: CatalogNote) -> list[str]:
     duplicates = sorted({i for i in ids if ids.count(i) > 1})
     if duplicates:
         problems.append(f"duplicate question id: {', '.join(duplicates)}")
-    artefacts = [q.num for q in exam.questions if _is_blank_artefact(q.options.get("E"))]
-    if artefacts:  # D-083: shown but never scored, which needs F106; until then such a set is not imported
-        listed = ", ".join(f"Q{n}" for n in artefacts)
-        problems.append(
-            f"option E reads only 'Blank' (a form artefact, not an option) in {listed}: such a question is shown "
-            "unscored from F106 on (D-083)"
-        )
     bonus = sum(q.bonus_reason is not None and not q.held for q in exam.questions)  # held wins over bonus
     if bonus != note.bonus_questions:
         problems.append(f"{bonus} bonus question(s) on the page, catalogue bonus_questions is {note.bonus_questions}")

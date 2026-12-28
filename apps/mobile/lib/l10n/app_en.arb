@@ -391,9 +391,9 @@
       }
     }
   },
-  "papersHeld": "{count, plural, one{{count} question under review, not scored} other{{count} questions under review, not scored}}",
+  "papersHeld": "{count, plural, one{{count} question not scored} other{{count} questions not scored}}",
   "@papersHeld": {
-    "description": "Held questions in a paper (shown, never scored).",
+    "description": "Questions in a paper shown but never scored: under review (held), or incomplete in the source (F106).",
     "placeholders": {
       "count": {
         "type": "int",
@@ -2967,5 +2967,29 @@
   "downloadsDamaged": "Can't be read: delete it",
   "@downloadsDamaged": {"description": "Downloads row chip: a damaged stored copy that can't open"},
   "downloadsGetSignIn": "Sign in again to download papers.",
-  "@downloadsGetSignIn": {"description": "Downloads snack bar: course-service refused the session"}
+  "@downloadsGetSignIn": {"description": "Downloads snack bar: course-service refused the session"},
+  "notScoredChip": "Not scored",
+  "@notScoredChip": {
+    "description": "Exam and review: a question shown but never scored (F106)"
+  },
+  "notScoredFigure": "Figure not available: the figure is only in the original paper, so this question is not scored.",
+  "@notScoredFigure": {
+    "description": "F106: the question's figure is missing from the question bank (only in the original paper)"
+  },
+  "notScoredBroken": "This question may not display correctly, so it is not scored.",
+  "@notScoredBroken": {
+    "description": "F106: the question bank shows this question broken"
+  },
+  "notScoredBlank": "Option E here (\"Blank\") is left over from the answer form, not a real option, so this question is not scored.",
+  "@notScoredBlank": {
+    "description": "F106: option E reads only 'Blank', a form artefact in the source"
+  },
+  "notScoredExplanation": "The explanation is hidden for a question that is not scored.",
+  "@notScoredExplanation": {
+    "description": "Review: why a not-scored question's explanation is hidden (F106)"
+  },
+  "resultNotScoredTile": "Not scored",
+  "@resultNotScoredTile": {
+    "description": "Result screen tile: questions not scored (under review, or incomplete in the source, F106)"
+  }
 }

@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
+  <title>JU Unit-A 2017-18 (Bangla-Version) — Campus365 Offline Interactive Exam</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --blue: #0066ff;
+      --cyan: #00d2ff;
+      --purple: #7c3aed;
+      --pink: #ec4899;
+      --emerald: #059669;
+      --emerald-bg: #ecfdf5;
+      --rose: #e11d48;
+      --rose-bg: #fff1f2;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --grad: linear-gradient(135deg, #00d2ff 0%, #0066ff 38%, #7c3aed 72%, #ec4899 100%);
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #263248;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --emerald-bg: rgba(5, 150, 105, 0.16);
+      --rose-bg: rgba(225, 29, 72, 0.16);
+      --amber-bg: rgba(217, 119, 6, 0.16);
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: "Noto Sans Bengali", "Hind Siliguri", "SolaimanLipi", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.55;
+      -webkit-tap-highlight-color: transparent;
+    }
+    math { font-size: 1.05em; }
+
+    /* Sticky Exam Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(15, 23, 42, 0.96); color: #fff;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 10px 14px;
+    }
+    .topbar-inner {
+      max-width: 980px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .badge-365 {
+      width: 34px; height: 34px; border-radius: 9px; background: var(--grad);
+      display: grid; place-items: center; font-weight: 800; font-size: 14px; flex-shrink: 0;
+    }
+    .brand-t { font-weight: 700; font-size: 14.5px; line-height: 1.25; }
+    .brand-s { font-size: 11.5px; color: #94a3b8; }
+
+    .controls { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .timer-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2);
+      padding: 6px 11px; border-radius: 9px; font-weight: 700; font-size: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+    .timer-pill.warn { background: #b45309; border-color: #f59e0b; }
+    .timer-pill.danger { background: #be123c; border-color: #fb7185; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 7px 12px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text);
+      font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .btn-dark { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.18); color: #fff; }
+    .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn-success { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+    .btn-danger { background: var(--rose); border-color: var(--rose); color: #fff; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    /* Progress Strip */
+    .prog-strip { height: 4px; background: rgba(255,255,255,0.12); width: 100%; }
+    .prog-fill { height: 100%; width: 0%; background: var(--grad); transition: width 0.25s ease; }
+
+    .wrap { max-width: 980px; margin: 0 auto; padding: 14px 12px 96px; }
+
+    /* Exam Info Banner */
+    .banner {
+      background: var(--grad); color: #fff; border-radius: 16px;
+      padding: 16px 18px; margin-bottom: 14px;
+    }
+    .banner h1 { margin: 0 0 4px; font-size: 19px; line-height: 1.3; }
+    .banner p { margin: 0; font-size: 12.5px; opacity: 0.94; }
+    .mode-bar {
+      margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+    }
+    .pill-tag {
+      background: rgba(15,23,42,0.32); border: 1px solid rgba(255,255,255,0.22);
+      padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 600;
+    }
+
+    /* Subject Filter Pills */
+    .subj-bar {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .subj-bar::-webkit-scrollbar { display: none; }
+    .subj-pill {
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      padding: 6px 12px; border-radius: 99px; font-family: inherit; font-size: 12.5px;
+      font-weight: 600; white-space: nowrap; cursor: pointer;
+    }
+    .subj-pill.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+    /* Result Dashboard Card */
+    .result-card {
+      display: none; background: var(--surface); border: 2px solid var(--blue);
+      border-radius: 16px; padding: 18px; margin-bottom: 16px; box-shadow: var(--shadow);
+    }
+    .result-card.show { display: block; }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 10px; margin: 12px 0;
+    }
+    .kpi {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 11px; padding: 10px 12px; text-align: center;
+    }
+    .kpi-l { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .kpi-v { font-size: 22px; font-weight: 800; margin-top: 2px; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-2); color: var(--muted); font-weight: 700; }
+
+    /* Question Cards */
+    .q-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px 15px; margin-bottom: 12px; box-shadow: var(--shadow);
+    }
+    .q-card.st-correct { border-color: var(--emerald); }
+    .q-card.st-wrong { border-color: var(--rose); }
+    .q-card.st-skipped { border-color: var(--amber); }
+
+    .q-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 8px; font-size: 12px; color: var(--muted);
+    }
+    .q-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 28px; height: 24px; padding: 0 7px; border-radius: 7px;
+      background: var(--surface-2); color: var(--blue); font-weight: 800; font-size: 12.5px;
+    }
+    .q-text { font-size: 15px; font-weight: 600; margin-bottom: 10px; }
+    .q-svg { margin: 8px 0 10px; text-align: center; }
+    .q-svg svg { max-width: 100%; height: auto; }
+
+    .opts-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 8px;
+    }
+    .opt-btn {
+      display: flex; align-items: flex-start; gap: 9px; text-align: left;
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1.5px solid var(--border); background: var(--surface-2);
+      color: var(--text); font-family: inherit; font-size: 14px; cursor: pointer;
+      transition: border-color 0.12s, background 0.12s;
+    }
+    .opt-btn:hover { border-color: var(--blue); }
+    .opt-bubble {
+      width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+      border: 1.5px solid var(--muted); display: grid; place-items: center;
+      font-weight: 700; font-size: 12.5px; margin-top: 1px;
+    }
+    .opt-btn.selected {
+      border-color: var(--blue); background: rgba(0, 102, 255, 0.11);
+    }
+    .opt-btn.selected .opt-bubble {
+      background: var(--blue); border-color: var(--blue); color: #fff;
+    }
+    .opt-btn.is-correct {
+      border-color: var(--emerald); background: var(--emerald-bg);
+    }
+    .opt-btn.is-correct .opt-bubble {
+      background: var(--emerald); border-color: var(--emerald); color: #fff;
+    }
+    .opt-btn.is-wrong {
+      border-color: var(--rose); background: var(--rose-bg);
+    }
+    .opt-btn.is-wrong .opt-bubble {
+      background: var(--rose); border-color: var(--rose); color: #fff;
+    }
+
+    .exp-box {
+      display: none; margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+      background: var(--surface-2); border-left: 3.5px solid var(--blue); font-size: 13.5px;
+    }
+    .exp-box.show { display: block; }
+    .exp-tag { font-weight: 800; font-size: 12px; color: var(--blue); margin-bottom: 4px; }
+
+    /* Bottom Floating Action Bar */
+    .bottom-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
+      background: var(--surface); border-top: 1px solid var(--border);
+      padding: 10px 14px; box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+    }
+    .bottom-inner {
+      max-width: 980px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+
+    /* OMR Drawer Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.72); z-index: 90;
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal-bg.open { display: flex; }
+    .drawer {
+      background: var(--surface); color: var(--text); width: 100%; max-width: 780px;
+      max-height: 82vh; border-radius: 18px 18px 0 0; display: flex; flex-direction: column;
+      overflow: hidden;
+    }
+    .drawer-head {
+      padding: 13px 16px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .drawer-body {
+      padding: 14px 16px; overflow-y: auto;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px;
+    }
+    .omr-row {
+      display: flex; align-items: center; gap: 5px; padding: 5px 7px;
+      border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2);
+    }
+    .omr-q { font-weight: 800; font-size: 12px; width: 24px; cursor: pointer; color: var(--blue); }
+    .omr-b {
+      width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--muted);
+      background: var(--surface); color: var(--text); font-size: 11.5px; font-weight: 700;
+      cursor: pointer; padding: 0;
+    }
+    .omr-b.sel { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .omr-b.ok { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+    .omr-b.bad { background: var(--rose); border-color: var(--rose); color: #fff; }
+
+    .footer-note {
+      margin-top: 24px; padding: 14px; border-radius: 12px;
+      background: var(--surface); border: 1px solid var(--border);
+      font-size: 12px; color: var(--muted); text-align: justify;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="badge-365">365</div>
+        <div>
+          <div class="brand-t" id="hdr-title">Campus365 Offline Exam</div>
+          <div class="brand-s">100% Offline · Auto-Graded OMR · Verified Explanations</div>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="timer-pill" id="timer-box">⏱ <span id="timer-txt">45:00</span></div>
+        <button class="btn btn-dark btn-sm" id="btn-pause" type="button">Pause</button>
+        <button class="btn btn-dark btn-sm" id="btn-theme" type="button">Dark</button>
+      </div>
+    </div>
+    <div class="prog-strip"><div class="prog-fill" id="prog-fill"></div></div>
+  </header>
+
+  <main class="wrap">
+    <div class="banner">
+      <h1 id="exam-title"></h1>
+      <p id="exam-sub"></p>
+      <div class="mode-bar">
+        <span class="pill-tag" id="pill-meta"></span>
+        <label class="pill-tag" style="cursor:pointer;">
+          <input type="checkbox" id="chk-instant" style="vertical-align:middle;margin-right:4px;" />
+          Instant Explanation Mode
+        </label>
+        <span class="pill-tag">Tap selected option again to skip</span>
+      </div>
+    </div>
+
+    <!-- RESULT DASHBOARD (Shown after Submit) -->
+    <section id="result-card" class="result-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <h2 style="margin:0;font-size:18px;">📊 ফলাফল ও বিশ্লেষণ (Offline Exam Result)</h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-sm" type="button" onclick="setReviewFilter('ALL')">All</button>
+          <button class="btn btn-sm" type="button" onclick="setReviewFilter('WRONG')">Wrong Only</button>
+          <button class="btn btn-sm" type="button" onclick="setReviewFilter('SKIPPED')">Skipped</button>
+          <button class="btn btn-sm" type="button" onclick="setReviewFilter('CORRECT')">Correct</button>
+        </div>
+      </div>
+      <div class="kpi-grid" id="result-kpis"></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Subject</th><th>Total</th><th>Correct</th><th>Wrong</th><th>Skipped</th><th>Net Score</th></tr></thead>
+          <tbody id="result-subj-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="subj-bar" id="subj-bar"></div>
+    <div id="questions-root"></div>
+
+    <div class="footer-note" id="footer-note"></div>
+  </main>
+
+  <div class="bottom-bar">
+    <div class="bottom-inner">
+      <button class="btn btn-sm" id="btn-omr" type="button">🟣 OMR Sheet (<span id="ans-count">0</span>/<span id="tot-count">0</span>)</button>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-danger btn-sm" id="btn-reset" type="button">Reset</button>
+        <button class="btn btn-success" id="btn-submit" type="button">Submit &amp; Check Score ✓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OMR DRAWER -->
+  <div id="omr-modal" class="modal-bg">
+    <div class="drawer">
+      <div class="drawer-head">
+        <strong>Interactive OMR Bubble Sheet (Tap Q# to jump or tap bubble)</strong>
+        <button class="btn btn-primary btn-sm" type="button" onclick="toggleOmr(false)">Close</button>
+      </div>
+      <div class="drawer-body" id="omr-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    const EXAM = {"note_code": "JU_A_2017-18_S1", "release_version": "v1 (19 Dec 2026)", "corrections_url": "https://publications.campus365.pro/corrections.html", "checked_basis": true, "university_en": "Jahangirnagar University", "university_bn": "জাহাঙ্গীরনগর বিশ্ববিদ্যালয়", "unit_display_en": "Unit A", "unit_display_bn": "‘A’ ইউনিট", "academic_year_en": "2017–18", "academic_year_bn": "২০১৭–১৮", "duration_min": 55, "negative_marking": 0.2, "language_primary": "bn", "source_en": "Jahangirnagar University (JU) Admission Examination 2017–18, Unit A — Faculty of Mathematical & Physical Sciences and IIT (Set 7); text from admissionwar.com", "source_bn": "জাহাঙ্গীরনগর বিশ্ববিদ্যালয়ের ২০১৭–১৮ শিক্ষাবর্ষের ভর্তি পরীক্ষা, ‘A’ ইউনিট (গাণিতিক ও পদার্থবিষয়ক অনুষদ এবং আইআইটি) (সেট–৭)", "subjects": ["বাংলা (Bangla)", "সাধারণ জ্ঞান (General Knowledge)", "English", "উচ্চতর গণিত (Mathematics)", "পদার্থবিজ্ঞান (Physics)", "রসায়ন (Chemistry)"], "questions": [{"num": 1, "id": "jua201718s1_01", "subject": "বাংলা (Bangla)", "q_html": "নিষ্কর শব্দটির সন্ধি বিচ্ছেদ কোনটি?", "svg": "", "options": {"A": "নিষ্‌+কর", "B": "নি+কর", "C": "নিঃ+কর", "D": "নিষা+কর"}, "answer": "C", "explanation": "Visarga sandhi: নিঃ+কর = নিষ্কর", "held": false, "bonus_reason": ""}, {"num": 2, "id": "jua201718s1_03", "subject": "বাংলা (Bangla)", "q_html": "&#x27;ঐকতান&#x27; রবীন্দ্রনাথের কোন কাব্য গ্রন্থের কবিতা?", "svg": "", "options": {"A": "জন্মদিনে", "B": "বলাকা", "C": "ক্ষণিকা", "D": "শেষ লেখা"}, "answer": "A", "explanation": "ঐকতান is in Rabindranath&#x27;s &#x27;জন্মদিনে&#x27; (1941)", "held": false, "bonus_reason": ""}, {"num": 3, "id": "jua201718s1_02", "subject": "সাধারণ জ্ঞান (General Knowledge)", "q_html": "বঙ্গবন্ধু শেখ মুজিবর রহমানের &#x27;অসমাপ্ত আত্মজীবনী&#x27; কত সালে প্রকাশিত হয়?", "svg": "", "options": {"A": "২০১২", "B": "২০০২", "C": "১৯৭২", "D": "১৯[?]২"}, "answer": "A", "explanation": "Unfinished Memoirs (অসমাপ্ত আত্মজীবনী) published June 2012", "held": false, "bonus_reason": ""}, {"num": 4, "id": "jua201718s1_05", "subject": "সাধারণ জ্ঞান (General Knowledge)", "q_html": "&#x27;Everyone has the right to equal access to public service in his/her country&#x27;.", "svg": "", "options": {"A": "21(2)", "B": "17(2)", "C": "19(2)", "D": "15(2)"}, "answer": "A", "explanation": "Printed key D; corrected to A. UDHR Article 21(2): &#x27;Everyone has the right of equal access to public service in his country.&#x27; Article 15(2) (printed key D) is &#x27;No one shall be arbitrarily deprived of his nationality&#x27;; 17(2) is property, 19 has no clause (2). So A 21(2).<div class=\"fix-note\">Printed key D -&gt; A: UDHR Article 21(2): &#x27;Everyone has the right of equal access to public service in his country.&#x27; Article 15(2) (printed key D) is &#x27;No one shall be arbitrarily dep<\/div>", "held": false, "bonus_reason": ""}, {"num": 5, "id": "jua201718s1_07", "subject": "সাধারণ জ্ঞান (General Knowledge)", "q_html": "মেঘনা নদীর উৎপত্তি কোথায়?", "svg": "", "options": {"A": "লুসাই পাহাড়", "B": "হিমালয়", "C": "আসাম", "D": "শ্রীমঙ্গল"}, "answer": "C", "explanation": "Meghna&#x27;s source Barak river rises in Assam/Manipur hills; Lushai hills = Karnaphuli", "held": false, "bonus_reason": ""}, {"num": 6, "id": "jua201718s1_08", "subject": "সাধারণ জ্ঞান (General Knowledge)", "q_html": "প্লাইস্টোসিন চত্বরভূমি কোন জেলায় অবস্থিত?", "svg": "", "options": {"A": "টাঙ্গাইল", "B": "যশোর", "C": "গোপালগঞ্জ", "D": "নড়াইল"}, "answer": "A", "explanation": "Pleistocene terraces: Barind, Madhupur (Dhaka-Tangail-Gazipur), Lalmai; Tangail", "held": false, "bonus_reason": ""}, {"num": 7, "id": "jua201718s1_09", "subject": "সাধারণ জ্ঞান (General Knowledge)", "q_html": "মহাবিশ্ব সৃষ্টি সম্পর্কিত বিজ্ঞানকে কী বলে?", "svg": "", "options": {"A": "জিওলজি", "B": "জিওগ্রাফি", "C": "অ্যাস্ট্রোলজি", "D": "কসমোলজি"}, "answer": "D", "explanation": "Cosmology = science of origin/structure of the universe", "held": false, "bonus_reason": ""}, {"num": 8, "id": "jua201718s1_10", "subject": "সাধারণ জ্ঞান (General Knowledge)", "q_html": "অশ্বমন্ডলের গড় ঘনত্ব কত?", "svg": "", "options": {"A": "৩", "B": "৪", "C": "৫", "D": "৬"}, "answer": "A", "explanation": "Lithosphere mean density about 2.7-3 g/cc; 4-6 are mantle/whole-Earth values", "held": false, "bonus_reason": ""}, {"num": 9, "id": "jua201718s1_11", "subject": "সাধারণ জ্ঞান (General Knowledge)", "q_html": "পৃথিবীর কেন্দ্রের তাপমাত্রা কত ডিগ্রী সেলসিয়াস?", "svg": "", "options": {"A": "প্রায় ৪০০০", "B": "প্রায় ৫০০০", "C": "প্রায় ৬০০০", "D": "প্রায় ৭০০০"}, "answer": "C", "explanation": "Textbook value: Earth&#x27;s centre about 6000 °C", "held": false, "bonus_reason": ""}, {"num": 10, "id": "jua201718s1_12", "subject": "সাধারণ জ্ঞান (General Knowledge)", "q_html": "কোনটি প্রাথমিক শিলা?", "svg": "", "options": {"A": "বেলেপাথর", "B": "রায়োলাইট", "C": "মার্বেল", "D": "কোনটিই নয়"}, "answer": "B", "explanation": "Printed key C; corrected to B. Primary (প্রাথমিক) rock = igneous rock formed by cooling of magma. Rhyolite is an extrusive igneous rock (B). Marble (printed C) is metamorphic (from limestone); sandstone is sedimentary. So B.<div class=\"fix-note\">Printed key C -&gt; B: Primary (প্রাথমিক) rock = igneous rock formed by cooling of magma. Rhyolite is an extrusive igneous rock (B). Marble (printed C) is metamorphic (from limestone)<\/div>", "held": false, "bonus_reason": ""}, {"num": 11, "id": "jua201718s1_13", "subject": "সাধারণ জ্ঞান (General Knowledge)", "q_html": "জীবাশ্ম জ্বালানী দহনের ফলে কোন গ্রীনহাউজ গ্যাস সবচেয়ে বেশি বেড়ে যাচ্ছে?", "svg": "", "options": {"A": "জলীয় বাষ্প", "B": "কার্বন ডাই অক্সাইড", "C": "ক্লোরো ফ্লোরো কার্বন", "D": "মিথেন"}, "answer": "B", "explanation": "Fossil-fuel burning mainly raises CO2", "held": false, "bonus_reason": ""}, {"num": 12, "id": "jua201718s1_14", "subject": "সাধারণ জ্ঞান (General Knowledge)", "q_html": "যখন সূর্য ও পৃথিবীর মধ্যে একই সরলরেখায় চন্দ্র অবস্থান করে, তখন কী হয়?", "svg": "", "options": {"A": "চন্দ্রগ্রহণ", "B": "সূর্যগ্রহণ", "C": "পূর্ণিমা", "D": "অমাবস্যা"}, "answer": "B", "explanation": "Moon in line between Sun and Earth -&gt; solar eclipse", "held": false, "bonus_reason": ""}, {"num": 13, "id": "jua201718s1_04", "subject": "English", "q_html": "&#x27;Race discrimination&#x27; refers to", "svg": "", "options": {"A": "Differences of caste, creed and colour", "B": "Demoralization of people", "C": "Competition among the members of a race", "D": "Distinction on the basis of caste, creed and colour"}, "answer": "D", "explanation": "Racial discrimination = distinction/unequal treatment by race, creed, colour", "held": false, "bonus_reason": ""}, {"num": 14, "id": "jua201718s1_06", "subject": "English", "q_html": "Following which on is not include in &#x27;The Seven Cs&#x27;?", "svg": "", "options": {"A": "Criticism", "B": "Collaboration", "C": "Communication", "D": "Creativity"}, "answer": "A", "explanation": "7 Cs (Trilling-Fadel) include critical thinking, collaboration, communication, creativity; not &#x27;criticism&#x27;", "held": false, "bonus_reason": ""}, {"num": 15, "id": "jua201718s1_15", "subject": "উচ্চতর গণিত (Mathematics)", "q_html": "ম্যাট্রিক্স M = bmatrix4 &amp; 2\\\\ -1 &amp; <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mn>3<\/mn><mi>\\end{bmatrix}<\/mi><\/mrow><\/math> এর বিপরীত ম্যাট্রিক্স কোনটি?", "svg": "", "options": {"A": "bmatrix(3)/(14) &amp; <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mfrac><mrow><mo>&#x02212;<\/mo><mn>2<\/mn><\/mrow><mrow><mn>14<\/mn><\/mrow><\/mfrac><mspace linebreak=\"newline\" /><mfrac><mrow><mn>1<\/mn><\/mrow><mrow><mn>14<\/mn><\/mrow><\/mfrac><\/mrow><\/math> &amp; <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mfrac><mrow><mn>4<\/mn><\/mrow><mrow><mn>14<\/mn><\/mrow><\/mfrac><mi>\\end{bmatrix}<\/mi><\/mrow><\/math>", "B": "bmatrix(4)/(14) &amp; <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mfrac><mrow><mo>&#x02212;<\/mo><mn>2<\/mn><\/mrow><mrow><mn>14<\/mn><\/mrow><\/mfrac><mspace linebreak=\"newline\" /><mfrac><mrow><mn>1<\/mn><\/mrow><mrow><mn>14<\/mn><\/mrow><\/mfrac><\/mrow><\/math> &amp; <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mfrac><mrow><mn>3<\/mn><\/mrow><mrow><mn>14<\/mn><\/mrow><\/mfrac><mi>\\end{bmatrix}<\/mi><\/mrow><\/math>", "C": "bmatrix(-3)/(14) &amp; <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mfrac><mrow><mn>2<\/mn><\/mrow><mrow><mn>14<\/mn><\/mrow><\/mfrac><mspace linebreak=\"newline\" /><mfrac><mrow><mn>1<\/mn><\/mrow><mrow><mn>14<\/mn><\/mrow><\/mfrac><\/mrow><\/math> &amp; <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mfrac><mrow><mo>&#x02212;<\/mo><mn>4<\/mn><\/mrow><mrow><mn>14<\/mn><\/mrow><\/mfrac><mi>\\end{bmatrix}<\/mi><\/mrow><\/math>", "D": "bmatrix(3)/(14) &amp; <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mfrac><mrow><mn>2<\/mn><\/mrow><mrow><mn>14<\/mn><\/mrow><\/mfrac><mspace linebreak=\"newline\" /><mfrac><mrow><mo>&#x02212;<\/mo><mn>1<\/mn><\/mrow><mrow><mn>14<\/mn><\/mrow><\/mfrac><\/mrow><\/math> &amp; <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mfrac><mrow><mn>4<\/mn><\/mrow><mrow><mn>14<\/mn><\/mrow><\/mfrac><mi>\\end{bmatrix}<\/mi><\/mrow><\/math>"}, "answer": "A", "explanation": "det=12+2=14; inverse=(1/14)[[3,-2],[1,4]]", "held": false, "bonus_reason": ""}, {"num": 16, "id": "jua201718s1_16", "subject": "উচ্চতর গণিত (Mathematics)", "q_html": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mo stretchy=\"false\">&#x00028;<\/mo><mi>x<\/mi><mo>&#x0002B;<\/mo><mfrac><mrow><mn>2<\/mn><\/mrow><mrow><mi>x<\/mi><\/mrow><\/mfrac><msup><mo stretchy=\"false\">&#x00029;<\/mo><mn>8<\/mn><\/msup><\/mrow><\/math> এর বিস্তৃতিতে মধ্যপদ কোনটি?", "svg": "", "options": {"A": "1150", "B": "1020", "C": "1230", "D": "1120"}, "answer": "D", "explanation": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>T<\/mi><mn>5<\/mn><mo>&#x0003D;<\/mo><mn>8<\/mn><mi>C<\/mi><mn>4<\/mn><mi>·<\/mi><msup><mi>x<\/mi><mn>4<\/mn><\/msup><mi>·<\/mi><mo stretchy=\"false\">&#x00028;<\/mo><mn>2<\/mn><mo>&#x0002F;<\/mo><mi>x<\/mi><msup><mo stretchy=\"false\">&#x00029;<\/mo><mn>4<\/mn><\/msup><mo>&#x0003D;<\/mo><mn>70<\/mn><mi>×<\/mi><mn>16<\/mn><mo>&#x0003D;<\/mo><mn>1120<\/mn><\/mrow><\/math>", "held": false, "bonus_reason": ""}, {"num": 17, "id": "jua201718s1_17", "subject": "উচ্চতর গণিত (Mathematics)", "q_html": "একটি দ্বিঘাত সমীকরণের একটি মূল <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mfrac><mrow><mn>1<\/mn><\/mrow><mrow><mn>3<\/mn><mo>&#x02212;<\/mo><mi>i<\/mi><msqrt><mrow><mn>2<\/mn><\/mrow><\/msqrt><\/mrow><\/mfrac><\/mrow><\/math> হলে অপর মূলটি কোনটি?", "svg": "", "options": {"A": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mfrac><mrow><mn>3<\/mn><\/mrow><mrow><mn>11<\/mn><\/mrow><\/mfrac><mo>&#x02212;<\/mo><mi>i<\/mi><mfrac><mrow><msqrt><mrow><mn>2<\/mn><\/mrow><\/msqrt><\/mrow><mrow><mn>11<\/mn><\/mrow><\/mfrac><\/mrow><\/math>", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mfrac><mrow><mn>3<\/mn><\/mrow><mrow><mn>11<\/mn><\/mrow><\/mfrac><mo>&#x0002B;<\/mo><mi>i<\/mi><mfrac><mrow><msqrt><mrow><mn>2<\/mn><\/mrow><\/msqrt><\/mrow><mrow><mn>11<\/mn><\/mrow><\/mfrac><\/mrow><\/math>", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mfrac><mrow><mn>3<\/mn><mi>i<\/mi><\/mrow><mrow><mn>11<\/mn><\/mrow><\/mfrac><mo>&#x02212;<\/mo><mfrac><mrow><msqrt><mrow><mn>2<\/mn><\/mrow><\/msqrt><\/mrow><mrow><mn>11<\/mn><\/mrow><\/mfrac><\/mrow><\/math>", "D": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mfrac><mrow><mn>3<\/mn><mi>i<\/mi><\/mrow><mrow><mn>11<\/mn><\/mrow><\/mfrac><mo>&#x0002B;<\/mo><mfrac><mrow><msqrt><mrow><mn>2<\/mn><\/mrow><\/msqrt><\/mrow><mrow><mn>11<\/mn><\/mrow><\/mfrac><\/mrow><\/math>"}, "answer": "A", "explanation": "Printed key B; corrected to A. Given root 1/(3-i√2)=(3+i√2)/11 = option B itself (same root). With real coefficients the other root is its conjugate (3-i√2)/11 = 3/11 - i√2/11 = option A.<div class=\"fix-note\">Printed key B -&gt; A: Given root 1/(3-i√2)=(3+i√2)/11 = option B itself (same root). With real coefficients the other root is its conjugate (3-i√2)/11 = 3/11 - i√2/11 = option A.<\/div>", "held": false, "bonus_reason": ""}, {"num": 18, "id": "jua201718s1_18", "subject": "উচ্চতর গণিত (Mathematics)", "q_html": "5x^2-kx+9=0 সমীকরণের একটি মূল অপরটির পাঁচগুণ হলে k এর মান কোনটি?", "svg": "", "options": {"A": "9", "B": "16", "C": "18", "D": "12"}, "answer": "C", "explanation": "Roots α,5α: 5α²=9/5 → α=3/5; k/5=6α → k=18", "held": false, "bonus_reason": ""}, {"num": 19, "id": "jua201718s1_19", "subject": "উচ্চতর গণিত (Mathematics)", "q_html": "y^2-6x+4y+10=0 পরাবৃত্তের অক্ষের সমীকরণ কোনটি?", "svg": "", "options": {"A": "x = 1", "B": "x+1 = 0", "C": "x = 0", "D": "x - 2 =0"}, "answer": null, "explanation": "(y+2)²=6(x-1): axis is y+2=0 (vertex (1,-2)); every option is a vertical line x=const, none is the axis (x=1 is the tangent at vertex). Printed &#x27;Ans: Nill&#x27;. No correct option: recommend Bonus.", "held": true, "bonus_reason": ""}, {"num": 20, "id": "jua201718s1_20", "subject": "উচ্চতর গণিত (Mathematics)", "q_html": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mover><mrow><mi>i<\/mi><\/mrow><mo stretchy=\"true\">&#x000AF;<\/mo><\/mover><mi>×<\/mi><mover><mrow><mi>k<\/mi><\/mrow><mo stretchy=\"true\">&#x000AF;<\/mo><\/mover><mo>&#x0003D;<\/mo><\/mrow><\/math> কোনটি?", "svg": "", "options": {"A": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mover><mrow><mi>j<\/mi><\/mrow><mo stretchy=\"true\">&#x000AF;<\/mo><\/mover><\/mrow><\/math>", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mover><mrow><mi>i<\/mi><\/mrow><mo stretchy=\"true\">&#x000AF;<\/mo><\/mover><\/mrow><\/math>", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mo>&#x02212;<\/mo><mover><mrow><mi>k<\/mi><\/mrow><mo stretchy=\"true\">&#x000AF;<\/mo><\/mover><\/mrow><\/math>", "D": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mo>&#x02212;<\/mo><mover><mrow><mi>j<\/mi><\/mrow><mo stretchy=\"true\">&#x000AF;<\/mo><\/mover><\/mrow><\/math>"}, "answer": "D", "explanation": "i×k = -j", "held": false, "bonus_reason": ""}, {"num": 21, "id": "jua201718s1_21", "subject": "উচ্চতর গণিত (Mathematics)", "q_html": "কোন লেখচিত্রটি মূলবিন্দুগামী?", "svg": "", "options": {"A": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>y<\/mi><mo>&#x0003D;<\/mo><mi>sin<\/mi><mo stretchy=\"false\">&#x00028;<\/mo><mi>x<\/mi><mo>&#x0002B;<\/mo><msup><mn>30<\/mn><mn>0<\/mn><\/msup><mo stretchy=\"false\">&#x00029;<\/mo><\/mrow><\/math>", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>y<\/mi><mo>&#x0003D;<\/mo><mi>tan<\/mi><mi>x<\/mi><\/mrow><\/math>", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>y<\/mi><mo>&#x0003D;<\/mo><mi>sec<\/mi><mi>x<\/mi><\/mrow><\/math>", "D": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>y<\/mi><mo>&#x0003D;<\/mo><mi>cos<\/mi><mi>x<\/mi><\/mrow><\/math>"}, "answer": "B", "explanation": "tan0=0, so y=tan x passes through origin; others ≠0 at x=0", "held": false, "bonus_reason": ""}, {"num": 22, "id": "jua201718s1_22", "subject": "উচ্চতর গণিত (Mathematics)", "q_html": "f(x)=x^2-9 হলে f^{-1}(7) =কোনটি?", "svg": "", "options": {"A": "\\{-3,4\\}", "B": "[-4,4]", "C": "\\{-4,4\\}", "D": "[-4,0]"}, "answer": "C", "explanation": "x²-9=7 → x=±4 → {-4,4}", "held": false, "bonus_reason": ""}, {"num": 23, "id": "jua201718s1_23", "subject": "উচ্চতর গণিত (Mathematics)", "q_html": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><msub><mo>lim<\/mo><mrow><mi>x<\/mi><mo>&#x02192;<\/mo><mo>&#x0221E;<\/mo><\/mrow><\/msub><mo stretchy=\"false\">&#x00028;<\/mo><mn>1<\/mn><mo>&#x0002B;<\/mo><mfrac><mrow><mn>1<\/mn><\/mrow><mrow><mi>x<\/mi><\/mrow><\/mfrac><msup><mo stretchy=\"false\">&#x00029;<\/mo><mrow><mi>x<\/mi><mo>&#x0002B;<\/mo><mn>3<\/mn><\/mrow><\/msup><mo>&#x0003D;<\/mo><mi>ক<\/mi><mi>ত<\/mi><mo>&#x0003F;<\/mo><\/mrow><\/math>", "svg": "", "options": {"A": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mfrac><mrow><mn>1<\/mn><\/mrow><mrow><mi>e<\/mi><\/mrow><\/mfrac><\/mrow><\/math>", "B": "e.", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><msup><mi>e<\/mi><mn>2<\/mn><\/msup><\/mrow><\/math>", "D": "1"}, "answer": "B", "explanation": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mo stretchy=\"false\">&#x00028;<\/mo><mn>1<\/mn><mo>&#x0002B;<\/mo><mn>1<\/mn><mo>&#x0002F;<\/mo><mi>x<\/mi><msup><mo stretchy=\"false\">&#x00029;<\/mo><mi>x<\/mi><\/msup><mi>→<\/mi><mi>e<\/mi><mo>&#x0002C;<\/mo><mo stretchy=\"false\">&#x00028;<\/mo><mn>1<\/mn><mo>&#x0002B;<\/mo><mn>1<\/mn><mo>&#x0002F;<\/mo><mi>x<\/mi><msup><mo stretchy=\"false\">&#x00029;<\/mo><mn>3<\/mn><\/msup><mi>→<\/mi><mn>1<\/mn><mi>;<\/mi><mi>l<\/mi><mi>i<\/mi><mi>m<\/mi><mi>i<\/mi><mi>t<\/mi><mi>e<\/mi><\/mrow><\/math>", "held": false, "bonus_reason": ""}, {"num": 24, "id": "jua201718s1_24", "subject": "উচ্চতর গণিত (Mathematics)", "q_html": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mo>&#x0222B;<\/mo><mfrac><mrow><mi>d<\/mi><mi>x<\/mi><\/mrow><mrow><msup><mi>e<\/mi><mi>x<\/mi><\/msup><mo>&#x0002B;<\/mo><msup><mi>e<\/mi><mrow><mo>&#x02212;<\/mo><mi>x<\/mi><\/mrow><\/msup><\/mrow><\/mfrac><mo>&#x0003D;<\/mo><\/mrow><\/math> কোনটি?", "svg": "", "options": {"A": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><msup><mi>sin<\/mi><mrow><mo>&#x02212;<\/mo><mn>1<\/mn><\/mrow><\/msup><mo stretchy=\"false\">&#x00028;<\/mo><msup><mi>e<\/mi><mi>x<\/mi><\/msup><mo stretchy=\"false\">&#x00029;<\/mo><\/mrow><\/math>", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mfrac><mrow><mn>1<\/mn><\/mrow><mrow><mn>1<\/mn><mo>&#x0002B;<\/mo><msup><mi>e<\/mi><mi>x<\/mi><\/msup><\/mrow><\/mfrac><\/mrow><\/math>", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><msup><mi>cos<\/mi><mrow><mo>&#x02212;<\/mo><mn>1<\/mn><\/mrow><\/msup><mo stretchy=\"false\">&#x00028;<\/mo><msup><mi>e<\/mi><mrow><mo>&#x02212;<\/mo><mi>x<\/mi><\/mrow><\/msup><mo stretchy=\"false\">&#x00029;<\/mo><\/mrow><\/math>", "D": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><msup><mi>tan<\/mi><mrow><mo>&#x02212;<\/mo><mn>1<\/mn><\/mrow><\/msup><mo stretchy=\"false\">&#x00028;<\/mo><msup><mi>e<\/mi><mi>x<\/mi><\/msup><mo stretchy=\"false\">&#x00029;<\/mo><\/mrow><\/math>"}, "answer": "D", "explanation": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>∫<\/mi><msup><mi>e<\/mi><mi>x<\/mi><\/msup><mo>&#x0002F;<\/mo><mo stretchy=\"false\">&#x00028;<\/mo><mn>1<\/mn><mo>&#x0002B;<\/mo><msup><mi>e<\/mi><mrow><mn>2<\/mn><mi>x<\/mi><\/mrow><\/msup><mo stretchy=\"false\">&#x00029;<\/mo><mi>d<\/mi><mi>x<\/mi><mo>&#x0003D;<\/mo><mi>t<\/mi><mi>a<\/mi><mi>n<\/mi><mi>⁻<\/mi><mi>¹<\/mi><mo stretchy=\"false\">&#x00028;<\/mo><msup><mi>e<\/mi><mi>x<\/mi><\/msup><mo stretchy=\"false\">&#x00029;<\/mo><\/mrow><\/math>", "held": false, "bonus_reason": ""}, {"num": 25, "id": "jua201718s1_25", "subject": "উচ্চতর গণিত (Mathematics)", "q_html": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mfrac><mrow><mi>x<\/mi><\/mrow><mrow><mn>4<\/mn><\/mrow><\/mfrac><mo>&#x0002B;<\/mo><mfrac><mrow><mi>y<\/mi><\/mrow><mrow><mn>5<\/mn><\/mrow><\/mfrac><mo>&#x0003D;<\/mo><mn>1<\/mn><mo>&#x0002C;<\/mo><\/mrow><\/math> x অক্ষরেখা ও y অক্ষরেখা দ্বারা আবদ্ধ ক্ষেত্রের ক্ষেত্রফল কোনটি?", "svg": "", "options": {"A": "10", "B": "5", "C": "2", "D": "20"}, "answer": "A", "explanation": "Intercepts 4 and 5; area = ½·4·5 = 10", "held": false, "bonus_reason": ""}, {"num": 26, "id": "jua201718s1_26", "subject": "উচ্চতর গণিত (Mathematics)", "q_html": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mo>&#x0222B;<\/mo><msup><mn>3<\/mn><mrow><mi>b<\/mi><mi>x<\/mi><\/mrow><\/msup><mi>d<\/mi><mi>x<\/mi><mo>&#x0003D;<\/mo><mi>ক<\/mi><mi>ত<\/mi><mo>&#x0003F;<\/mo><\/mrow><\/math>", "svg": "", "options": {"A": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mfrac><mrow><msup><mn>3<\/mn><mrow><mi>b<\/mi><mi>x<\/mi><\/mrow><\/msup><\/mrow><mrow><mi>ln<\/mi><mn>3<\/mn><\/mrow><\/mfrac><\/mrow><\/math>", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mfrac><mrow><msup><mn>3<\/mn><mrow><mi>b<\/mi><mi>x<\/mi><\/mrow><\/msup><\/mrow><mrow><mn>3<\/mn><mi>ln<\/mi><mi>b<\/mi><\/mrow><\/mfrac><\/mrow><\/math>", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mfrac><mrow><msup><mn>3<\/mn><mrow><mi>b<\/mi><mi>x<\/mi><\/mrow><\/msup><\/mrow><mrow><mi>b<\/mi><mi>ln<\/mi><mn>3<\/mn><\/mrow><\/mfrac><\/mrow><\/math>", "D": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mfrac><mrow><msup><mn>3<\/mn><mrow><mi>b<\/mi><mi>x<\/mi><\/mrow><\/msup><\/mrow><mrow><mi>ln<\/mi><mi>b<\/mi><\/mrow><\/mfrac><\/mrow><\/math>"}, "answer": "C", "explanation": "Printed key (none); corrected to C. ∫a^{kx}dx = a^{kx}/(k ln a), so ∫3^{bx}dx = 3^{bx}/(b ln3) + c = option C. A lacks the 1/b; B and D use ln b. Printed Ans letter hidden by watermark; Solve box gives the same result.<div class=\"fix-note\">Printed key (none) -&gt; C: ∫a^{kx}dx = a^{kx}/(k ln a), so ∫3^{bx}dx = 3^{bx}/(b ln3) + c = option C. A lacks the 1/b; B and D use ln b. Printed Ans letter hidden by watermark; Solve box <\/div>", "held": false, "bonus_reason": ""}, {"num": 27, "id": "jua201718s1_27", "subject": "উচ্চতর গণিত (Mathematics)", "q_html": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>tan<\/mi><mi>&#x003B8;<\/mi><mo>&#x0003D;<\/mo><mfrac><mrow><mn>3<\/mn><\/mrow><mrow><mn>7<\/mn><\/mrow><\/mfrac><\/mrow><\/math> হলে <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>sin<\/mi><mi>&#x003B8;<\/mi><\/mrow><\/math> এর মান কোনটি?", "svg": "", "options": {"A": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mfrac><mrow><mn>5<\/mn><\/mrow><mrow><msqrt><mrow><mn>61<\/mn><\/mrow><\/msqrt><\/mrow><\/mfrac><\/mrow><\/math>", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mfrac><mrow><mn>3<\/mn><\/mrow><mrow><msqrt><mrow><mn>61<\/mn><\/mrow><\/msqrt><\/mrow><\/mfrac><\/mrow><\/math>", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mfrac><mrow><mn>7<\/mn><\/mrow><mrow><msqrt><mrow><mn>61<\/mn><\/mrow><\/msqrt><\/mrow><\/mfrac><\/mrow><\/math>", "D": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mfrac><mrow><mn>1<\/mn><\/mrow><mrow><msqrt><mrow><mn>61<\/mn><\/mrow><\/msqrt><\/mrow><\/mfrac><\/mrow><\/math>"}, "answer": null, "explanation": "tanθ=3/7 → hypotenuse √(9+49)=√58, sinθ=3/√58 (or -3/√58). All options have √61, none matches. Printed &#x27;Ans: Nill&#x27;. No correct option: recommend Bonus.", "held": true, "bonus_reason": ""}, {"num": 28, "id": "jua201718s1_28", "subject": "উচ্চতর গণিত (Mathematics)", "q_html": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>y<\/mi><mo>&#x0003D;<\/mo><mi>cot<\/mi><\/mrow><\/math> x ফাংশনটি কোন বিন্দুতে বিচ্ছিন্ন?", "svg": "", "options": {"A": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>&#x003C0;<\/mi><\/mrow><\/math>", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mfrac><mrow><mi>&#x003C0;<\/mi><\/mrow><mrow><mn>2<\/mn><\/mrow><\/mfrac><\/mrow><\/math>", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mfrac><mrow><mn>2<\/mn><mi>&#x003C0;<\/mi><\/mrow><mrow><mn>3<\/mn><\/mrow><\/mfrac><\/mrow><\/math>", "D": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mfrac><mrow><mn>3<\/mn><mi>&#x003C0;<\/mi><\/mrow><mrow><mn>2<\/mn><\/mrow><\/mfrac><\/mrow><\/math>"}, "answer": "A", "explanation": "cot x = cos x/sin x undefined at x=π (sinπ=0); finite at others", "held": false, "bonus_reason": ""}, {"num": 29, "id": "jua201718s1_29", "subject": "উচ্চতর গণিত (Mathematics)", "q_html": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>sin<\/mi><mi>&#x003B8;<\/mi><\/mrow><\/math> অনুপাতের নিয়মিত ব্যবধান কোনটি?", "svg": "", "options": {"A": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mfrac><mrow><mi>&#x003C0;<\/mi><\/mrow><mrow><mn>2<\/mn><\/mrow><\/mfrac><\/mrow><\/math>", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>&#x003C0;<\/mi><\/mrow><\/math>", "C": "0", "D": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mn>2<\/mn><mi>&#x003C0;<\/mi><\/mrow><\/math>"}, "answer": "D", "explanation": "Period of sin θ is 2π", "held": false, "bonus_reason": ""}, {"num": 30, "id": "jua201718s1_30", "subject": "উচ্চতর গণিত (Mathematics)", "q_html": "৩টি অনপেক্ষ মুদ্রাকে একত্রে নিক্ষেপ করা হলো। প্রত্যেক মুদ্রাতেই Tail (T) হবার সম্ভাবনা কত?", "svg": "", "options": {"A": "1/8", "B": "¼", "C": "½", "D": "1/6"}, "answer": "A", "explanation": "P(TTT)=(1/2)³=1/8", "held": false, "bonus_reason": ""}, {"num": 31, "id": "jua201718s1_31", "subject": "উচ্চতর গণিত (Mathematics)", "q_html": "2, 7, 10, 5 সংখ্যাগুলোর মধ্যমা কোনটি?", "svg": "", "options": {"A": "5", "B": "2", "C": "6", "D": "4"}, "answer": "C", "explanation": "Sorted 2,5,7,10: median=(5+7)/2=6", "held": false, "bonus_reason": ""}, {"num": 32, "id": "jua201718s1_32", "subject": "উচ্চতর গণিত (Mathematics)", "q_html": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>S<\/mi><mo>&#x0003D;<\/mo><mo stretchy=\"false\">&#x0007B;<\/mo><mi>x<\/mi><mo>&#x02208;<\/mo><mi>&#x0211C;<\/mi><\/mrow><\/math> : <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>x<\/mi><mo>&#x02264;<\/mo><\/mrow><\/math> 1\\} হলে S এর লঘিষ্ঠ উর্ধ্বসীমা কোনটি?", "svg": "", "options": {"A": "1", "B": "0", "C": "-1", "D": "½"}, "answer": "A", "explanation": "sup{x≤1} = 1", "held": false, "bonus_reason": ""}, {"num": 33, "id": "jua201718s1_33", "subject": "উচ্চতর গণিত (Mathematics)", "q_html": "(a,0),(0,b),(1,1) বিন্দুত্রয় সমরেখ হবে কোন শর্তে?", "svg": "", "options": {"A": "a+b=1", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mfrac><mrow><mn>1<\/mn><\/mrow><mrow><mi>a<\/mi><\/mrow><\/mfrac><mo>&#x0002B;<\/mo><mfrac><mrow><mn>1<\/mn><\/mrow><mrow><mi>b<\/mi><\/mrow><\/mfrac><mo>&#x0003D;<\/mo><mn>2<\/mn><\/mrow><\/math>", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>a<\/mi><mo>&#x0002B;<\/mo><mi>b<\/mi><mo>&#x0003D;<\/mo><mfrac><mrow><mi>a<\/mi><\/mrow><mrow><mi>b<\/mi><\/mrow><\/mfrac><\/mrow><\/math>", "D": "a+b=ab"}, "answer": "D", "explanation": "Line x/a+y/b=1 through (1,1): 1/a+1/b=1 → a+b=ab", "held": false, "bonus_reason": ""}, {"num": 34, "id": "jua201718s1_34", "subject": "উচ্চতর গণিত (Mathematics)", "q_html": "2x^2+2y^2+6x-8y+c=0 বৃত্তটি x অক্ষকে স্পর্শ করে; c এর মান কোনটি?", "svg": "", "options": {"A": "2.5", "B": "3.5", "C": "4.5", "D": "2.25"}, "answer": "C", "explanation": "Printed key D; corrected to C. Divide by 2: x²+y²+3x-4y+c/2=0, centre (-3/2,2), r²=9/4+4-c/2. Touching x-axis needs r=|2| → 9/4-c/2=0 → c=9/2=4.5 (C). Printed D 2.25 forgot the factor 2 (g²=c/2, not c).<div class=\"fix-note\">Printed key D -&gt; C: Divide by 2: x²+y²+3x-4y+c/2=0, centre (-3/2,2), r²=9/4+4-c/2. Touching x-axis needs r=|2| → 9/4-c/2=0 → c=9/2=4.5 (C). Printed D 2.25 forgot the factor 2 (g²=c<\/div>", "held": false, "bonus_reason": ""}, {"num": 35, "id": "jua201718s1_35", "subject": "উচ্চতর গণিত (Mathematics)", "q_html": "2x-5y+9=0 ও 5ax+8by=15 একই সরলরেখা নির্দেশ করলে a ও b এর মান কত?", "svg": "", "options": {"A": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>a<\/mi><mo>&#x0003D;<\/mo><mo>&#x02212;<\/mo><mfrac><mrow><mn>2<\/mn><\/mrow><mrow><mn>3<\/mn><\/mrow><\/mfrac><mo>&#x0002C;<\/mo><mi>b<\/mi><mo>&#x0003D;<\/mo><mfrac><mrow><mn>25<\/mn><\/mrow><mrow><mn>24<\/mn><\/mrow><\/mfrac><\/mrow><\/math>", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>a<\/mi><mo>&#x0003D;<\/mo><mfrac><mrow><mn>2<\/mn><\/mrow><mrow><mn>3<\/mn><\/mrow><\/mfrac><mo>&#x0002C;<\/mo><mi>b<\/mi><mo>&#x0003D;<\/mo><mfrac><mrow><mn>25<\/mn><\/mrow><mrow><mn>24<\/mn><\/mrow><\/mfrac><\/mrow><\/math>", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>a<\/mi><mo>&#x0003D;<\/mo><mfrac><mrow><mn>3<\/mn><\/mrow><mrow><mn>2<\/mn><\/mrow><\/mfrac><mo>&#x0002C;<\/mo><mi>b<\/mi><mo>&#x0003D;<\/mo><mo>&#x02212;<\/mo><mfrac><mrow><mn>25<\/mn><\/mrow><mrow><mn>24<\/mn><\/mrow><\/mfrac><\/mrow><\/math>", "D": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>a<\/mi><mo>&#x0003D;<\/mo><mo>&#x02212;<\/mo><mfrac><mrow><mn>3<\/mn><\/mrow><mrow><mn>2<\/mn><\/mrow><\/mfrac><mo>&#x0002C;<\/mo><mi>b<\/mi><mo>&#x0003D;<\/mo><mo>&#x02212;<\/mo><mfrac><mrow><mn>25<\/mn><\/mrow><mrow><mn>24<\/mn><\/mrow><\/mfrac><\/mrow><\/math>"}, "answer": "A", "explanation": "2/(5a) = -5/(8b) = 9/(-15) → a=-2/3, b=25/24", "held": false, "bonus_reason": ""}, {"num": 36, "id": "jua201718s1_36", "subject": "উচ্চতর গণিত (Mathematics)", "q_html": "একটি উপবৃত্তের উপকেন্দ্রিক লম্ব ক্ষুদ্র অক্ষের অর্ধেক; e এর মান কোনটি?", "svg": "", "options": {"A": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mfrac><mrow><mn>2<\/mn><\/mrow><mrow><msqrt><mrow><mn>3<\/mn><\/mrow><\/msqrt><\/mrow><\/mfrac><\/mrow><\/math>", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mfrac><mrow><mn>1<\/mn><\/mrow><mrow><msqrt><mrow><mn>3<\/mn><\/mrow><\/msqrt><\/mrow><\/mfrac><\/mrow><\/math>", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mfrac><mrow><msqrt><mrow><mn>3<\/mn><\/mrow><\/msqrt><\/mrow><mrow><mn>2<\/mn><\/mrow><\/mfrac><\/mrow><\/math>", "D": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mfrac><mrow><mn>3<\/mn><\/mrow><mrow><msqrt><mrow><mn>2<\/mn><\/mrow><\/msqrt><\/mrow><\/mfrac><\/mrow><\/math>"}, "answer": "C", "explanation": "2b²/a=b → a=2b → e=√(1-1/4)=√3/2", "held": false, "bonus_reason": ""}, {"num": 37, "id": "jua201718s1_37", "subject": "পদার্থবিজ্ঞান (Physics)", "q_html": "একটি ফাঁপা সিলিন্ডারের ভর M ও ব্যাসার্ধ R। জ্যামিতিক অক্ষ সাপেক্ষ এর জড়তার ভ্রামক কত?", "svg": "", "options": {"A": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mfrac><mrow><mn>1<\/mn><\/mrow><mrow><mn>2<\/mn><\/mrow><\/mfrac><mi>M<\/mi><msup><mi>R<\/mi><mn>2<\/mn><\/msup><\/mrow><\/math>", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>M<\/mi><msup><mi>R<\/mi><mn>2<\/mn><\/msup><\/mrow><\/math>", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mfrac><mrow><mn>3<\/mn><\/mrow><mrow><mn>2<\/mn><\/mrow><\/mfrac><mi>M<\/mi><msup><mi>R<\/mi><mn>2<\/mn><\/msup><\/mrow><\/math>", "D": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><msqrt><mrow><mi>M<\/mi><msup><mi>R<\/mi><mn>2<\/mn><\/msup><\/mrow><\/msqrt><\/mrow><\/math>"}, "answer": "B", "explanation": "Printed key A; corrected to B. Thin hollow cylinder: all mass at distance R from the axis, I=ΣmR²=MR² (B). ½MR² (printed A) is the solid cylinder. Only one radius R given, so thin-walled shell.<div class=\"fix-note\">Printed key A -&gt; B: Thin hollow cylinder: all mass at distance R from the axis, I=ΣmR²=MR² (B). ½MR² (printed A) is the solid cylinder. Only one radius R given, so thin-walled shel<\/div>", "held": false, "bonus_reason": ""}, {"num": 38, "id": "jua201718s1_38", "subject": "পদার্থবিজ্ঞান (Physics)", "q_html": "20 kg-m কে Joule এ প্রকাশ কর।", "svg": "", "options": {"A": "199 J", "B": "196 J", "C": "200 J", "D": "188 J"}, "answer": "B", "explanation": "20 kg-m = 20×9.8 J = 196 J", "held": false, "bonus_reason": ""}, {"num": 39, "id": "jua201718s1_39", "subject": "পদার্থবিজ্ঞান (Physics)", "q_html": "একটি গ্রহের ব্যাস 4×10^8 m এবং ভর 2.2×10^{28} kg। উক্ত গ্রহে মুক্তিবেগ কত?", "svg": "", "options": {"A": "121.4 km/s", "B": "122.5 km/s", "C": "130.6 km/s", "D": "110.6 km/s"}, "answer": "A", "explanation": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>v<\/mi><mo>&#x0003D;<\/mo><mi>√<\/mi><mo stretchy=\"false\">&#x00028;<\/mo><mn>2<\/mn><mi>G<\/mi><mi>M<\/mi><mo>&#x0002F;<\/mo><mi>R<\/mi><mo stretchy=\"false\">&#x00029;<\/mo><mo>&#x0002C;<\/mo><mi>R<\/mi><mo>&#x0003D;<\/mo><mn>2<\/mn><mi>×<\/mi><msup><mn>10<\/mn><mn>8<\/mn><\/msup><mi>m<\/mi><mi>:<\/mi><mi>≈<\/mi><mn>121.2<\/mn><mi>k<\/mi><mi>m<\/mi><mo>&#x0002F;<\/mo><mi>s<\/mi><mi>;<\/mi><mi>n<\/mi><mi>e<\/mi><mi>a<\/mi><mi>r<\/mi><mi>e<\/mi><mi>s<\/mi><mi>t<\/mi><mi>o<\/mi><mi>p<\/mi><mi>t<\/mi><mi>i<\/mi><mi>o<\/mi><mi>n<\/mi><mn>121.4<\/mn><\/mrow><\/math>", "held": false, "bonus_reason": ""}, {"num": 40, "id": "jua201718s1_40", "subject": "পদার্থবিজ্ঞান (Physics)", "q_html": "একটি সরল দোলক 2 মিনিটে 60 বার দোলন দেয়। দোলকটির দৈর্ঘ্য (m) নির্ণয় কর।", "svg": "", "options": {"A": "0.993", "B": "0.963", "C": "0.925", "D": "0.989"}, "answer": "A", "explanation": "T=2 s; L=gT²/4π²=9.8×4/39.48=0.993 m", "held": false, "bonus_reason": ""}, {"num": 41, "id": "jua201718s1_41", "subject": "পদার্থবিজ্ঞান (Physics)", "q_html": "1mm^2 প্রস্থচ্ছেদ ক্ষেত্রফল বিশিষ্ট একটি ইস্পাতের তারের দৈর্ঘ্য 10% বৃদ্ধি করতে কত বল প্রয়োগ করতে হবে? [Y = 2×10^{11} NM^{-2}]", "svg": "", "options": {"A": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mn>2<\/mn><mi>×<\/mi><msup><mn>10<\/mn><mn>4<\/mn><\/msup><mi>N<\/mi><\/mrow><\/math>", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mn>6<\/mn><mi>×<\/mi><msup><mn>10<\/mn><mn>4<\/mn><\/msup><mi>N<\/mi><\/mrow><\/math>", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mn>8<\/mn><mi>×<\/mi><msup><mn>10<\/mn><mn>4<\/mn><\/msup><mi>N<\/mi><\/mrow><\/math>", "D": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mn>12<\/mn><mi>×<\/mi><msup><mn>10<\/mn><mn>4<\/mn><\/msup><mi>N<\/mi><\/mrow><\/math>"}, "answer": "A", "explanation": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>F<\/mi><mo>&#x0003D;<\/mo><mi>Y<\/mi><mi>A<\/mi><mi>·<\/mi><mi>s<\/mi><mi>t<\/mi><mi>r<\/mi><mi>a<\/mi><mi>i<\/mi><mi>n<\/mi><mo>&#x0003D;<\/mo><mn>2<\/mn><mi>×<\/mi><msup><mn>10<\/mn><mn>1<\/mn><\/msup><mn>1<\/mn><mi>×<\/mi><msup><mn>10<\/mn><mo>&#x02212;<\/mo><\/msup><mn>6<\/mn><mi>×<\/mi><mn>0.1<\/mn><mo>&#x0003D;<\/mo><mn>2<\/mn><mi>×<\/mi><msup><mn>10<\/mn><mn>4<\/mn><\/msup><mi>N<\/mi><\/mrow><\/math>", "held": false, "bonus_reason": ""}, {"num": 42, "id": "jua201718s1_42", "subject": "পদার্থবিজ্ঞান (Physics)", "q_html": "0^0C তাপমাত্রায় অক্সিজেনের মূল গড় বর্গবেগ নির্ণয় কর।", "svg": "", "options": {"A": "560 m/s", "B": "461 m/s", "C": "861 m/s", "D": "961 m/s"}, "answer": "B", "explanation": "√(3×8.314×273/0.032)=461 m/s", "held": false, "bonus_reason": ""}, {"num": 43, "id": "jua201718s1_43", "subject": "পদার্থবিজ্ঞান (Physics)", "q_html": "M ভরের কোন বস্তু তখনই কৃষ্ণ বিবর হিসাবে কাজ করবে যখন এর ব্যাসার্ধ", "svg": "", "options": {"A": "একটি নির্দিষ্ট সংকট ব্যাসার্ধের সমান বা কম হবে", "B": "একটি নির্দিষ্ট সংকট ব্যাসার্ধের সমান বা বেশী হবে", "C": "একটি নির্দিষ্ট সংকট ব্যাসার্ধের কম হবে", "D": "একটি নির্দিষ্ট সংকট ব্যাসার্ধের বেশী হবে"}, "answer": "A", "explanation": "Printed key D; corrected to A. A mass M becomes a black hole when its radius R ≤ Schwarzschild (critical) radius 2GM/c² (HSC text: সমান বা কম). Printed D (greater than) is the opposite. C (strictly less) omits the boundary case, so A.<div class=\"fix-note\">Printed key D -&gt; A: A mass M becomes a black hole when its radius R ≤ Schwarzschild (critical) radius 2GM/c² (HSC text: সমান বা কম). Printed D (greater than) is the opposite. C (st<\/div>", "held": false, "bonus_reason": ""}, {"num": 44, "id": "jua201718s1_44", "subject": "পদার্থবিজ্ঞান (Physics)", "q_html": "ক্রিকেট খেলায় ব্যবহার হয় ইলেকট্রনিক স্কোর বোর্ড ডিসপ্লে সাধারণতঃ কি ধরনের অর্ধপরিবাহী দিয়ে তৈরী?", "svg": "", "options": {"A": "ট্রানজিস্টর", "B": "আলো নিঃসরক ডায়োড", "C": "সৌরকোষ", "D": "ফিল্ড ইফেক্ট ট্রানজিস্টর"}, "answer": "B", "explanation": "Electronic scoreboards use LEDs", "held": false, "bonus_reason": ""}, {"num": 45, "id": "jua201718s1_45", "subject": "পদার্থবিজ্ঞান (Physics)", "q_html": "একটি ইলেকট্রন যদি <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><msub><mi>E<\/mi><mn>2<\/mn><\/msub><\/mrow><\/math> শক্তি স্তর থেকে <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><msub><mi>E<\/mi><mn>1<\/mn><\/msub><\/mrow><\/math> নিম্ন শক্তি স্তরে গমন করে, তাহলে বিকির্ণ শক্তির তরঙ্গ দৈর্ঘ্য হবে", "svg": "", "options": {"A": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mfrac><mrow><msub><mi>E<\/mi><mn>2<\/mn><\/msub><mo>&#x02212;<\/mo><msub><mi>E<\/mi><mn>1<\/mn><\/msub><\/mrow><mrow><mi>h<\/mi><mi>c<\/mi><\/mrow><\/mfrac><\/mrow><\/math>", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mfrac><mrow><mi>h<\/mi><mi>c<\/mi><\/mrow><mrow><msub><mi>E<\/mi><mn>2<\/mn><\/msub><\/mrow><\/mfrac><mo>&#x02212;<\/mo><mfrac><mrow><mi>h<\/mi><mi>c<\/mi><\/mrow><mrow><msub><mi>E<\/mi><mn>1<\/mn><\/msub><\/mrow><\/mfrac><\/mrow><\/math>", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mfrac><mrow><mi>C<\/mi><\/mrow><mrow><mi>h<\/mi><mo stretchy=\"false\">&#x00028;<\/mo><msub><mi>E<\/mi><mn>2<\/mn><\/msub><mo>&#x02212;<\/mo><msub><mi>E<\/mi><mn>1<\/mn><\/msub><mo stretchy=\"false\">&#x00029;<\/mo><\/mrow><\/mfrac><\/mrow><\/math>", "D": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mfrac><mrow><mi>h<\/mi><mi>c<\/mi><\/mrow><mrow><msub><mi>E<\/mi><mn>2<\/mn><\/msub><mo>&#x02212;<\/mo><msub><mi>E<\/mi><mn>1<\/mn><\/msub><\/mrow><\/mfrac><\/mrow><\/math>"}, "answer": "D", "explanation": "E2-E1=hc/λ → λ=hc/(E2-E1)", "held": false, "bonus_reason": ""}, {"num": 46, "id": "jua201718s1_46", "subject": "পদার্থবিজ্ঞান (Physics)", "q_html": "কৃষ্ণ বস্তুর বিকিরণ ব্যাখ্যায় কোন মতবাদ সফল হয়েছিল", "svg": "", "options": {"A": "দ্য ব্রগলী মতবাদ", "B": "হাইজেনবার্গ মতবাদ", "C": "কোয়ান্টাম মতবাদ", "D": "কোনটিই নয়"}, "answer": "C", "explanation": "Planck&#x27;s quantum theory explained black-body radiation", "held": false, "bonus_reason": ""}, {"num": 47, "id": "jua201718s1_47", "subject": "পদার্থবিজ্ঞান (Physics)", "q_html": "আলোর অনুদৈর্ঘ্য এবং অনুপ্রস্থ উভয় প্রকার তরঙ্গে সম্ভব", "svg": "", "options": {"A": "ব্যতিচার", "B": "অপবর্তন", "C": "সমবর্তন", "D": "কোনটিই নয়"}, "answer": null, "explanation": "Interference and diffraction occur in both longitudinal and transverse waves; polarization (printed C) occurs only in transverse waves. So both A and B are right and C is wrong: several correct, recommend Bonus.", "held": true, "bonus_reason": ""}, {"num": 48, "id": "jua201718s1_48", "subject": "পদার্থবিজ্ঞান (Physics)", "q_html": "একটি +1.5D এবং -3.5 D ক্ষমতার দুটি উত্তললেন্স পরস্পরের সংস্পর্শে রাখা হল। সংযোগটির তুল্য ক্ষমতা", "svg": "", "options": {"A": "-2D", "B": "2D", "C": "-1/2D", "D": "1/2D"}, "answer": "A", "explanation": "P=1.5+(-3.5)=-2 D", "held": false, "bonus_reason": ""}, {"num": 49, "id": "jua201718s1_49", "subject": "পদার্থবিজ্ঞান (Physics)", "q_html": "উচ্চ বিভব AC সরবরাহ লাইন থেকে নিম্ন বিভব সরবরাহ লাইনে কোন ধরনের যন্ত্রের ব্যবহার করা হয় না?", "svg": "", "options": {"A": "বৈদ্যুতিক তার", "B": "আরোহী ট্রান্সফর্মার", "C": "অবরোহী ট্রান্সফর্মার", "D": "সুইচ"}, "answer": "B", "explanation": "Stepping down HV to LV uses step-down, not step-up transformer", "held": false, "bonus_reason": ""}, {"num": 50, "id": "jua201718s1_50", "subject": "পদার্থবিজ্ঞান (Physics)", "q_html": "পাঁচটি অভিন্ন কোষের প্রতিটির তড়িৎচালক বল 1.5V এবং অভ্যন্তরীণ রোধ 0.05 ওহম। যখন এরা সমান্তরাল সমবায়ে থাকে তখন 0.5 ওহম এর বহিরোধের মধ্য দিয়ে প্রবাহিত তড়িতের মান অ্যাম্পেয়ারে-", "svg": "", "options": {"A": "5/2", "B": "2/5", "C": "7.5/.5", "D": "1.5/3"}, "answer": null, "explanation": "Parallel cells: I=nE/(nR+r)=7.5/(5×0.5+0.05)=7.5/2.55=2.94 A (=E/(R+r/n)). Printed key C uses 1×0.5 in place of nR, giving 15 A, wrong. No option equals 2.94 (A=2.5, B=0.4, C=15, D=0.5): no correct option, recommend Bonus.", "held": true, "bonus_reason": ""}, {"num": 51, "id": "jua201718s1_51", "subject": "পদার্থবিজ্ঞান (Physics)", "q_html": "একটি তড়িৎ দ্বিমেরুর মধ্যবর্তি দূরত্ব 3×10^{-19}m এবং চার্জের পরিমাণ 3.2×10^{-9}C। এই দ্বিমেরু হতে 3cm দূরে এর অক্ষের লম্ব দ্বিখন্ডকের উপর তড়িৎ প্রাবল্য 3.2×10^{-15} NC^{-1} হলে দ্বিমেরুর ভ্রামকের মান", "svg": "", "options": {"A": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mn>3<\/mn><mi>×<\/mi><msup><mn>10<\/mn><mrow><mo>&#x02212;<\/mo><mn>19<\/mn><\/mrow><\/msup><mi>×<\/mi><mn>3.2<\/mn><mi>×<\/mi><msup><mn>10<\/mn><mrow><mo>&#x02212;<\/mo><mn>9<\/mn><\/mrow><\/msup><\/mrow><\/math>", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mn>3<\/mn><mi>×<\/mi><msup><mn>10<\/mn><mrow><mo>&#x02212;<\/mo><mn>2<\/mn><\/mrow><\/msup><mi>×<\/mi><mn>3.2<\/mn><mi>×<\/mi><msup><mn>10<\/mn><mrow><mo>&#x02212;<\/mo><mn>9<\/mn><\/mrow><\/msup><\/mrow><\/math>", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mfrac><mrow><mn>1<\/mn><\/mrow><mrow><mn>4<\/mn><mi>&#x003C0;<\/mi><mi>&#x003B5;<\/mi><\/mrow><\/mfrac><mfrac><mrow><mn>3.2<\/mn><mi>×<\/mi><msup><mn>10<\/mn><mrow><mo>&#x02212;<\/mo><mn>9<\/mn><\/mrow><\/msup><\/mrow><mrow><mn>3<\/mn><mi>×<\/mi><msup><mn>10<\/mn><mrow><mo>&#x02212;<\/mo><mn>2<\/mn><\/mrow><\/msup><\/mrow><\/mfrac><\/mrow><\/math>", "D": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mn>3.2<\/mn><mi>×<\/mi><msup><mn>10<\/mn><mrow><mo>&#x02212;<\/mo><mn>5<\/mn><\/mrow><\/msup><mi>×<\/mi><mn>3.2<\/mn><mi>×<\/mi><msup><mn>10<\/mn><mrow><mo>&#x02212;<\/mo><mn>9<\/mn><\/mrow><\/msup><\/mrow><\/math>"}, "answer": "A", "explanation": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>D<\/mi><mi>i<\/mi><mi>p<\/mi><mi>o<\/mi><mi>l<\/mi><mi>e<\/mi><mi>m<\/mi><mi>o<\/mi><mi>m<\/mi><mi>e<\/mi><mi>n<\/mi><mi>t<\/mi><mi>p<\/mi><mo>&#x0003D;<\/mo><mi>q<\/mi><mi>×<\/mi><mi>d<\/mi><mo>&#x0003D;<\/mo><mn>3.2<\/mn><mi>×<\/mi><msup><mn>10<\/mn><mo>&#x02212;<\/mo><\/msup><mn>9<\/mn><mi>×<\/mi><mn>3<\/mn><mi>×<\/mi><msup><mn>10<\/mn><mo>&#x02212;<\/mo><\/msup><mn>19<\/mn><\/mrow><\/math>", "held": false, "bonus_reason": ""}, {"num": 52, "id": "jua201718s1_52", "subject": "পদার্থবিজ্ঞান (Physics)", "q_html": "উষ্ণতামিতিক ধর্ম সম্পন্ন বস্তুর উদাহরণ", "svg": "", "options": {"A": "কৈশিক নলে রক্ষিত পারদ", "B": "প্লাটিনাম তার", "C": "তাপযুগলের পরিবাহীর তার", "D": "সকলেই"}, "answer": "D", "explanation": "Printed key A; corrected to D. Thermometric substances: mercury in capillary (liquid-in-glass), platinum wire (platinum resistance thermometer), thermocouple wires (thermo-emf) are all standard; so &#x27;সকলেই&#x27; (D). Printed A lists only one of them.<div class=\"fix-note\">Printed key A -&gt; D: Thermometric substances: mercury in capillary (liquid-in-glass), platinum wire (platinum resistance thermometer), thermocouple wires (thermo-emf) are all standa<\/div>", "held": false, "bonus_reason": ""}, {"num": 53, "id": "jua201718s1_53", "subject": "পদার্থবিজ্ঞান (Physics)", "q_html": "একটি বৃত্তাকার কুন্ডলীর ব্যাসার্ধ 20 cm এর মধ্যে 2A তড়িৎ প্রবাহ চললে 3.14×10^3T এর চৌম্বক ক্ষেত্র তৈরী হলে কুন্ডলীর পাক সংখ্যা", "svg": "", "options": {"A": "4", "B": "40", "C": "400", "D": "4000"}, "answer": null, "explanation": "B=μ0NI/(2r) → N=2rB/(μ0I)=0.4×3.14×10^3/(4π×10^-7×2)≈5×10^8 as printed; with 3.14×10^-3 T, N=500. Neither gives 400. Printed solution uses wrong formula and arithmetic. No option fits: recommend Bonus.", "held": true, "bonus_reason": ""}, {"num": 54, "id": "jua201718s1_54", "subject": "পদার্থবিজ্ঞান (Physics)", "q_html": "5 একক এবং 6 একক মানের দুটি ভেক্টর কোন বিন্দুতে <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><msup><mn>60<\/mn><mn>0<\/mn><\/msup><\/mrow><\/math> কোণে ক্রিয়াশীল। <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mover><mrow><mi>A<\/mi><\/mrow><mo stretchy=\"true\">&#x000AF;<\/mo><\/mover><mo>&#x0002E;<\/mo><mover><mrow><mi>B<\/mi><\/mrow><mo stretchy=\"true\">&#x000AF;<\/mo><\/mover><mo>&#x0003D;<\/mo><\/mrow><\/math> কত?", "svg": "", "options": {"A": "15", "B": "20", "C": "25", "D": "35"}, "answer": "A", "explanation": "5×6×cos60° = 15", "held": false, "bonus_reason": ""}, {"num": 55, "id": "jua201718s1_55", "subject": "পদার্থবিজ্ঞান (Physics)", "q_html": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mover><mrow><mi>P<\/mi><\/mrow><mo stretchy=\"true\">&#x000AF;<\/mo><\/mover><mo>&#x0003D;<\/mo><mn>5<\/mn><mover accent=\"true\"><mrow><mi>i<\/mi><\/mrow><mo>&#x0005E;<\/mo><\/mover><mo>&#x02212;<\/mo><mover accent=\"true\"><mrow><mi>j<\/mi><\/mrow><mo>&#x0005E;<\/mo><\/mover><mo>&#x0002B;<\/mo><mn>3<\/mn><mover accent=\"true\"><mrow><mi>k<\/mi><\/mrow><mo>&#x0005E;<\/mo><\/mover><mi>;<\/mi><mover><mrow><mi>Q<\/mi><\/mrow><mo stretchy=\"true\">&#x000AF;<\/mo><\/mover><mo>&#x0003D;<\/mo><mover accent=\"true\"><mrow><mi>k<\/mi><\/mrow><mo>&#x0005E;<\/mo><\/mover><\/mrow><\/math> হলে \\vec{P}×\\vec{Q}=কত?", "svg": "", "options": {"A": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mo>&#x02212;<\/mo><mover accent=\"true\"><mrow><mi>i<\/mi><\/mrow><mo>&#x0005E;<\/mo><\/mover><mo>&#x02212;<\/mo><mn>5<\/mn><mover accent=\"true\"><mrow><mi>j<\/mi><\/mrow><mo>&#x0005E;<\/mo><\/mover><\/mrow><\/math>", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mover accent=\"true\"><mrow><mi>i<\/mi><\/mrow><mo>&#x0005E;<\/mo><\/mover><mo>&#x02212;<\/mo><mn>5<\/mn><mover accent=\"true\"><mrow><mi>j<\/mi><\/mrow><mo>&#x0005E;<\/mo><\/mover><\/mrow><\/math>", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mover accent=\"true\"><mrow><mi>i<\/mi><\/mrow><mo>&#x0005E;<\/mo><\/mover><mo>&#x0002B;<\/mo><mn>5<\/mn><mover accent=\"true\"><mrow><mi>j<\/mi><\/mrow><mo>&#x0005E;<\/mo><\/mover><\/mrow><\/math>", "D": "0"}, "answer": "A", "explanation": "(5,-1,3)×(0,0,1) = (-1,-5,0) = -i-5j", "held": false, "bonus_reason": ""}, {"num": 56, "id": "jua201718s1_56", "subject": "পদার্থবিজ্ঞান (Physics)", "q_html": "একটি ট্রেন 30 m/s বেগে চলা অবস্থায় ব্রেক করে 5 m/s^2 মন্দন সৃষ্টি করা হলো। চতুর্থ সেকেন্ড এটি কত দূরত্ব অতিক্রম করবে?", "svg": "", "options": {"A": "12.5 m", "B": "14.5 m", "C": "16.5 m", "D": "18.5 m"}, "answer": "A", "explanation": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><msub><mi>s<\/mi><mn>4<\/mn><\/msub><mo>&#x0003D;<\/mo><mn>30<\/mn><mo>&#x02212;<\/mo><mi>½<\/mi><mi>×<\/mi><mn>5<\/mn><mi>×<\/mi><mo stretchy=\"false\">&#x00028;<\/mo><mn>2<\/mn><mi>×<\/mi><mn>4<\/mn><mo>&#x02212;<\/mo><mn>1<\/mn><mo stretchy=\"false\">&#x00029;<\/mo><mo>&#x0003D;<\/mo><mn>12.5<\/mn><mi>m<\/mi><\/mrow><\/math>", "held": false, "bonus_reason": ""}, {"num": 57, "id": "jua201718s1_57", "subject": "পদার্থবিজ্ঞান (Physics)", "q_html": "একটি বৈদ্যুতিক পাখার সুইট অন করলে, 10 বার পূর্ণ ঘূর্ণনের পর পাখাটির কৌণিক বেগ 20 rad/sec হয়। কৌণিক ত্বরণ কত?", "svg": "", "options": {"A": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mn>4.183<\/mn><mi>r<\/mi><mi>a<\/mi><mi>d<\/mi><mo>&#x0002F;<\/mo><mi>s<\/mi><mi>e<\/mi><msup><mi>c<\/mi><mn>2<\/mn><\/msup><\/mrow><\/math>", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mn>3.183<\/mn><mi>r<\/mi><mi>a<\/mi><mi>d<\/mi><mo>&#x0002F;<\/mo><mi>s<\/mi><mi>e<\/mi><msup><mi>c<\/mi><mn>2<\/mn><\/msup><\/mrow><\/math>", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mn>6.183<\/mn><mi>r<\/mi><mi>a<\/mi><mi>d<\/mi><mo>&#x0002F;<\/mo><mi>s<\/mi><mi>e<\/mi><msup><mi>c<\/mi><mn>2<\/mn><\/msup><\/mrow><\/math>", "D": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mn>8.183<\/mn><mi>r<\/mi><mi>a<\/mi><mi>d<\/mi><mo>&#x0002F;<\/mo><mi>s<\/mi><mi>e<\/mi><msup><mi>c<\/mi><mn>2<\/mn><\/msup><\/mrow><\/math>"}, "answer": "B", "explanation": "Printed key C; corrected to B. ω²=ω0²+2αθ, θ=2π×10=20π rad: α=400/(2×20π)=400/125.66=3.183 rad/s² (B). Printed key C 6.183 does not follow even from its own working.<div class=\"fix-note\">Printed key C -&gt; B: ω²=ω0²+2αθ, θ=2π×10=20π rad: α=400/(2×20π)=400/125.66=3.183 rad/s² (B). Printed key C 6.183 does not follow even from its own working.<\/div>", "held": false, "bonus_reason": ""}, {"num": 58, "id": "jua201718s1_58", "subject": "পদার্থবিজ্ঞান (Physics)", "q_html": "একটি কাঠের তক্তার উপর অবস্থিত একটি ইটের নিশ্চল কোণ 40^0। ইট ও তক্তার মধ্যকার স্থিত ঘর্ষণ গুনাঙ্ক কত?", "svg": "", "options": {"A": "0.87", "B": "0.85", "C": "0.84", "D": "0.97"}, "answer": "C", "explanation": "μ = tan40° = 0.839 ≈ 0.84", "held": false, "bonus_reason": ""}, {"num": 59, "id": "jua201718s1_59", "subject": "রসায়ন (Chemistry)", "q_html": "কেরোসিনের নিচের রাখা হয় (i) সোডিয়াম (ii) পটাসিয়াম (iii) হাইড্রোকার্বন। কোনটি সত্য?", "svg": "", "options": {"A": "i ও ii", "B": "i ও iii", "C": "ii ও iii", "D": "i, ii ও iii"}, "answer": "A", "explanation": "Na and K stored under kerosene; first option i ও ii", "held": false, "bonus_reason": ""}, {"num": 60, "id": "jua201718s1_60", "subject": "রসায়ন (Chemistry)", "q_html": "^{14}_{6}C ও ^{16}_{8}O পরস্পর", "svg": "", "options": {"A": "আইসোটোন", "B": "আইসোটোপ", "C": "আইসোবার", "D": "কোনটিই নয়"}, "answer": "A", "explanation": "Both have 8 neutrons (14-6, 16-8): isotones", "held": false, "bonus_reason": ""}, {"num": 61, "id": "jua201718s1_61", "subject": "রসায়ন (Chemistry)", "q_html": "^{2}_{1}H এ নিউট্রন সংখ্যা", "svg": "", "options": {"A": "1 টি", "B": "0 টি", "C": "2 টি", "D": "কোনটিই নয়"}, "answer": "A", "explanation": "Deuterium: 2-1 = 1 neutron", "held": false, "bonus_reason": ""}, {"num": 62, "id": "jua201718s1_62", "subject": "রসায়ন (Chemistry)", "q_html": "_{24}Cr পরমাণুতে অযুগ্ম ইলেকট্রন সংখ্যা", "svg": "", "options": {"A": "5 টি", "B": "4 টি", "C": "6 টি", "D": "কোনটিই নয়"}, "answer": "C", "explanation": "Cr [Ar]3d5 4s1: 6 unpaired electrons", "held": false, "bonus_reason": ""}, {"num": 63, "id": "jua201718s1_63", "subject": "রসায়ন (Chemistry)", "q_html": "ক্ষার ধাতুর অক্সাইড ও হাইড্রোক্সাইড সমূহ", "svg": "", "options": {"A": "তীব্র ক্ষারক", "B": "তীব্র অম্ল", "C": "মৃদু ক্ষারক", "D": "মৃদু অম্ল"}, "answer": "A", "explanation": "Alkali metal oxides/hydroxides are strong bases", "held": false, "bonus_reason": ""}, {"num": 64, "id": "jua201718s1_64", "subject": "রসায়ন (Chemistry)", "q_html": "সিগমা ও পাই বন্ধন মূলত কি ধরণের বন্ধন?", "svg": "", "options": {"A": "সমযোজী বন্ধন", "B": "আয়নিক বন্ধন", "C": "অধাতব বন্ধন", "D": "হাইড্রোজেন বন্ধন"}, "answer": "A", "explanation": "Sigma and pi bonds are covalent bonds (first option)", "held": false, "bonus_reason": ""}, {"num": 65, "id": "jua201718s1_65", "subject": "রসায়ন (Chemistry)", "q_html": "কোন অ্যাসিডিটি তীব্রতম?", "svg": "", "options": {"A": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>H<\/mi><mi>N<\/mi><msub><mi>O<\/mi><mn>3<\/mn><\/msub><\/mrow><\/math>", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>H<\/mi><mi>C<\/mi><mi>l<\/mi><msub><mi>O<\/mi><mn>3<\/mn><\/msub><\/mrow><\/math>", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><msub><mi>H<\/mi><mn>3<\/mn><\/msub><mi>P<\/mi><msub><mi>O<\/mi><mn>4<\/mn><\/msub><\/mrow><\/math>", "D": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><msub><mi>H<\/mi><mn>2<\/mn><\/msub><mi>S<\/mi><msub><mi>O<\/mi><mn>4<\/mn><\/msub><\/mrow><\/math>"}, "answer": null, "explanation": "HNO3, HClO3, H2SO4 all have 2 non-OH oxygens; measured pKa H2SO4 ≈ -3, HClO3 ≈ -1 to -2.7, HNO3 ≈ -1.4. H2SO4 is arguably strongest; textbook rules (oxidation state +6 for S) point to D, not B. Not provable either way: held.", "held": true, "bonus_reason": ""}, {"num": 66, "id": "jua201718s1_66", "subject": "রসায়ন (Chemistry)", "q_html": "তাপ উৎপাদী বিক্রিয়ায় Hp-Hr এর মান", "svg": "", "options": {"A": "ঋণাত্মক", "B": "ধনাত্মক", "C": "শূণ্য (০)", "D": "জটিল সংখ্যা"}, "answer": "A", "explanation": "Exothermic: ΔH = Hp - Hr &lt; 0", "held": false, "bonus_reason": ""}, {"num": 67, "id": "jua201718s1_67", "subject": "রসায়ন (Chemistry)", "q_html": "দুধ হচ্ছে", "svg": "", "options": {"A": "জেল", "B": "ইমালসন", "C": "দ্রবণ", "D": "সাসপেনসন"}, "answer": "B", "explanation": "Milk is an emulsion (fat in water)", "held": false, "bonus_reason": ""}, {"num": 68, "id": "jua201718s1_68", "subject": "রসায়ন (Chemistry)", "q_html": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>N<\/mi><msub><mi>a<\/mi><mn>2<\/mn><\/msub><msub><mi>S<\/mi><mn>2<\/mn><\/msub><msub><mi>O<\/mi><mn>3<\/mn><\/msub><mo>&#x0002B;<\/mo><msub><mi>I<\/mi><mn>2<\/mn><\/msub><mi>→<\/mi><mi>N<\/mi><msub><mi>a<\/mi><mn>2<\/mn><\/msub><msub><mi>S<\/mi><mn>4<\/mn><\/msub><msub><mi>O<\/mi><mn>6<\/mn><\/msub><mo>&#x0002B;<\/mo><mi>N<\/mi><mi>a<\/mi><mi>I<\/mi><\/mrow><\/math> বিক্রিয়ায় (i) <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><msub><mi>I<\/mi><mn>2<\/mn><\/msub><\/mrow><\/math> দ্রাবক (ii) <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><msub><mi>I<\/mi><mn>2<\/mn><\/msub><\/mrow><\/math> এর জারণ ঘটেছে (iii) <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>N<\/mi><msub><mi>a<\/mi><mn>2<\/mn><\/msub><msub><mi>S<\/mi><mn>2<\/mn><\/msub><msub><mi>O<\/mi><mn>3<\/mn><\/msub><\/mrow><\/math> জারক কোনটি সঠিক", "svg": "", "options": {"A": "i", "B": "ii ও iii", "C": "iii", "D": "i ও ii"}, "answer": null, "explanation": "As printed (i) &#x27;I2 দ্রাবক&#x27; (solvent) is false; (ii) false: I2 is reduced (0→-1); (iii) false: Na2S2O3 is the reductant. No statement true as printed. If (i) was meant &#x27;I2 জারক&#x27;, A is right. Page image confirms &#x27;দ্রাবক&#x27;. Recommend Bonus or confirm wording.", "held": true, "bonus_reason": ""}, {"num": 69, "id": "jua201718s1_69", "subject": "রসায়ন (Chemistry)", "q_html": "Zn+Zn^{2+} (E^0=+0.28V) এর সাথে নিচের কোনটিকে ক্যাথোডরূপে ব্যবহার করা যাবে?", "svg": "", "options": {"A": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>C<\/mi><mi>o<\/mi><mo>&#x0002F;<\/mo><mi>C<\/mi><msup><mi>o<\/mi><mrow><mn>2<\/mn><mo>&#x0002B;<\/mo><\/mrow><\/msup><mo stretchy=\"false\">&#x00028;<\/mo><msup><mi>E<\/mi><mn>0<\/mn><\/msup><mo>&#x0003D;<\/mo><mo>&#x0002B;<\/mo><mn>0.28<\/mn><mi>V<\/mi><mo stretchy=\"false\">&#x00029;<\/mo><\/mrow><\/math>", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>M<\/mi><mi>g<\/mi><mo>&#x0002F;<\/mo><mi>M<\/mi><msup><mi>g<\/mi><mrow><mn>2<\/mn><mo>&#x0002B;<\/mo><\/mrow><\/msup><mo stretchy=\"false\">&#x00028;<\/mo><msup><mi>E<\/mi><mn>0<\/mn><\/msup><mo>&#x0003D;<\/mo><mo>&#x0002B;<\/mo><mn>2.36<\/mn><mi>V<\/mi><mo stretchy=\"false\">&#x00029;<\/mo><\/mrow><\/math>", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>C<\/mi><mi>a<\/mi><mo>&#x0002F;<\/mo><mi>C<\/mi><msup><mi>a<\/mi><mrow><mn>2<\/mn><mo>&#x0002B;<\/mo><\/mrow><\/msup><mo stretchy=\"false\">&#x00028;<\/mo><msup><mi>E<\/mi><mn>0<\/mn><\/msup><mo>&#x0003D;<\/mo><mo>&#x0002B;<\/mo><mn>2.87<\/mn><mi>V<\/mi><mo stretchy=\"false\">&#x00029;<\/mo><\/mrow><\/math>", "D": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>A<\/mi><msup><mi>l<\/mi><mrow><mn>3<\/mn><mo>&#x0002B;<\/mo><\/mrow><\/msup><mo>&#x0002F;<\/mo><mi>A<\/mi><mi>l<\/mi><mo stretchy=\"false\">&#x00028;<\/mo><msup><mi>E<\/mi><mn>0<\/mn><\/msup><mo>&#x0003D;<\/mo><mo>&#x0002B;<\/mo><mn>1.66<\/mn><mi>V<\/mi><mo stretchy=\"false\">&#x00029;<\/mo><\/mrow><\/math>"}, "answer": "A", "explanation": "Only Co has oxidation potential not above Zn&#x27;s (true +0.76 V); Mg, Ca, Al higher → anodes", "held": false, "bonus_reason": ""}, {"num": 70, "id": "jua201718s1_70", "subject": "রসায়ন (Chemistry)", "q_html": "এসিটোন ও অ্যাসিটালডিহাইড পার্থক্য হয় কোন বিক্রিয়া দ্বারা?", "svg": "", "options": {"A": "মলিশ বিক্রিয়া", "B": "টলেন বিক্রিয়া", "C": "আয়োডোফার্ম বিক্রিয়া", "D": "কার্বিল অ্যামিন বিক্রিয়া"}, "answer": "B", "explanation": "Tollens: acetaldehyde gives silver mirror, acetone not; both give iodoform", "held": false, "bonus_reason": ""}, {"num": 71, "id": "jua201718s1_71", "subject": "রসায়ন (Chemistry)", "q_html": "তিন কার্বন বিশিষ্ট একটি জৈব যৌগ X জারিত হয়ে Y উৎপন্ন করে। Y যৌগটি 2.4-DNP এর সাথে হলুদ অধঃক্ষেপ উৎপন্ন করে কিন্তু ফেহলিং দ্রবণের সাথে বিক্রিয়া করে না। X যৌগটির সংকেত?", "svg": "", "options": {"A": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>C<\/mi><msub><mi>H<\/mi><mn>3<\/mn><\/msub><mo>&#x02212;<\/mo><mi>C<\/mi><msub><mi>H<\/mi><mn>2<\/mn><\/msub><mo>&#x02212;<\/mo><mi>C<\/mi><msub><mi>H<\/mi><mn>2<\/mn><\/msub><mo>&#x02212;<\/mo><mi>O<\/mi><mi>H<\/mi><\/mrow><\/math>", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>C<\/mi><msub><mi>H<\/mi><mn>3<\/mn><\/msub><mo>&#x02212;<\/mo><mi>C<\/mi><msub><mi>H<\/mi><mn>2<\/mn><\/msub><mo>&#x02212;<\/mo><mi>C<\/mi><mi>H<\/mi><mi>O<\/mi><\/mrow><\/math>", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>C<\/mi><msub><mi>H<\/mi><mn>3<\/mn><\/msub><mo>&#x02212;<\/mo><mi>C<\/mi><mi>O<\/mi><mo>&#x02212;<\/mo><mi>C<\/mi><msub><mi>H<\/mi><mn>3<\/mn><\/msub><\/mrow><\/math>", "D": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>C<\/mi><msub><mi>H<\/mi><mn>3<\/mn><\/msub><mo>&#x02212;<\/mo><mi>C<\/mi><mi>H<\/mi><mo stretchy=\"false\">&#x00028;<\/mo><mi>O<\/mi><mi>H<\/mi><mo stretchy=\"false\">&#x00029;<\/mo><mo>&#x02212;<\/mo><mi>C<\/mi><msub><mi>H<\/mi><mn>3<\/mn><\/msub><\/mrow><\/math>"}, "answer": "D", "explanation": "Y ketone (DNP+, Fehling-) = acetone, from 2-propanol", "held": false, "bonus_reason": ""}, {"num": 72, "id": "jua201718s1_72", "subject": "রসায়ন (Chemistry)", "q_html": "প্রোটিন কোনটির পলিমার?", "svg": "", "options": {"A": "অ্যামিন", "B": "অ্যাসিড", "C": "অ্যামাইড", "D": "এস্টার"}, "answer": null, "explanation": "Protein is a polymer of amino acids (linked by amide/peptide bonds). None of amine, acid, amide, ester is &#x27;amino acid&#x27;; &#x27;amide&#x27; describes the linkage (polyamide), not the monomer. Printed &#x27;Ans: Nill&#x27;. No correct option: recommend Bonus.", "held": true, "bonus_reason": ""}, {"num": 73, "id": "jua201718s1_73", "subject": "রসায়ন (Chemistry)", "q_html": "কোনটি জ্যামিতিক সমাণুতা প্রদর্শন করে?", "svg": "", "options": {"A": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>P<\/mi><mi>h<\/mi><mi>C<\/mi><mi>H<\/mi><mo>&#x0003D;<\/mo><mi>C<\/mi><msub><mi>H<\/mi><mn>2<\/mn><\/msub><\/mrow><\/math>", "B": "PhCH=CHCl", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>P<\/mi><mi>h<\/mi><mi>C<\/mi><msub><mi>H<\/mi><mn>3<\/mn><\/msub><mo>&#x02212;<\/mo><mi>C<\/mi><msub><mi>H<\/mi><mn>2<\/mn><\/msub><mi>P<\/mi><mi>h<\/mi><\/mrow><\/math>", "D": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>C<\/mi><msub><mi>l<\/mi><mn>2<\/mn><\/msub><mi>C<\/mi><mi>H<\/mi><mo>&#x02212;<\/mo><mi>C<\/mi><mi>H<\/mi><mi>B<\/mi><msub><mi>r<\/mi><mn>2<\/mn><\/msub><\/mrow><\/math>"}, "answer": "B", "explanation": "PhCH=CHCl has two different groups on each C: cis/trans", "held": false, "bonus_reason": ""}, {"num": 74, "id": "jua201718s1_74", "subject": "রসায়ন (Chemistry)", "q_html": "কোনটি বেনজিন বলয়ের সক্রিয়তা হ্রাস করে?", "svg": "", "options": {"A": "OH", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>N<\/mi><msub><mi>H<\/mi><mn>3<\/mn><\/msub><\/mrow><\/math>", "C": "CHO", "D": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>C<\/mi><msub><mi>H<\/mi><mn>3<\/mn><\/msub><\/mrow><\/math>"}, "answer": "C", "explanation": "-CHO is electron-withdrawing, deactivates ring", "held": false, "bonus_reason": ""}, {"num": 75, "id": "jua201718s1_75", "subject": "রসায়ন (Chemistry)", "q_html": "কার্বানায়নের সঠিক সক্রিয়তার ক্রম কোনটি?", "svg": "", "options": {"A": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><msup><mi /><mo>&#x02212;<\/mo><\/msup><mi>C<\/mi><msub><mi>H<\/mi><mn>3<\/mn><\/msub><msup><mo>&#x0003E;<\/mo><mo>&#x02212;<\/mo><\/msup><mi>C<\/mi><mi>H<\/mi><msub><mi>R<\/mi><mn>2<\/mn><\/msub><msup><mo>&#x0003E;<\/mo><mo>&#x02212;<\/mo><\/msup><mi>C<\/mi><msub><mi>H<\/mi><mn>2<\/mn><\/msub><mi>R<\/mi><msup><mo>&#x0003E;<\/mo><mo>&#x02212;<\/mo><\/msup><mi>C<\/mi><msub><mi>R<\/mi><mn>3<\/mn><\/msub><\/mrow><\/math>", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><msup><mi /><mo>&#x02212;<\/mo><\/msup><mi>C<\/mi><msub><mi>H<\/mi><mn>3<\/mn><\/msub><msup><mo>&#x0003E;<\/mo><mo>&#x02212;<\/mo><\/msup><mi>C<\/mi><msub><mi>H<\/mi><mn>2<\/mn><\/msub><mi>R<\/mi><msup><mo>&#x0003E;<\/mo><mo>&#x02212;<\/mo><\/msup><mi>C<\/mi><mi>H<\/mi><msub><mi>R<\/mi><mn>2<\/mn><\/msub><msup><mo>&#x0003E;<\/mo><mo>&#x02212;<\/mo><\/msup><mi>C<\/mi><msub><mi>R<\/mi><mn>3<\/mn><\/msub><\/mrow><\/math>", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><msup><mi /><mo>&#x02212;<\/mo><\/msup><mi>C<\/mi><msub><mi>R<\/mi><mn>3<\/mn><\/msub><msup><mo>&#x0003E;<\/mo><mo>&#x02212;<\/mo><\/msup><mi>C<\/mi><msub><mi>H<\/mi><mn>2<\/mn><\/msub><mi>R<\/mi><msup><mo>&#x0003E;<\/mo><mo>&#x02212;<\/mo><\/msup><mi>C<\/mi><mi>H<\/mi><msub><mi>R<\/mi><mn>2<\/mn><\/msub><msup><mo>&#x0003E;<\/mo><mo>&#x02212;<\/mo><\/msup><mi>C<\/mi><msub><mi>H<\/mi><mn>3<\/mn><\/msub><\/mrow><\/math>", "D": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><msup><mi /><mo>&#x02212;<\/mo><\/msup><mi>C<\/mi><msub><mi>R<\/mi><mn>3<\/mn><\/msub><msup><mo>&#x0003E;<\/mo><mo>&#x02212;<\/mo><\/msup><mi>C<\/mi><mi>H<\/mi><msub><mi>R<\/mi><mn>2<\/mn><\/msub><msup><mo>&#x0003E;<\/mo><mo>&#x02212;<\/mo><\/msup><mi>C<\/mi><msub><mi>H<\/mi><mn>2<\/mn><\/msub><mi>R<\/mi><msup><mo>&#x0003E;<\/mo><mo>&#x02212;<\/mo><\/msup><mi>C<\/mi><msub><mi>H<\/mi><mn>3<\/mn><\/msub><\/mrow><\/math>"}, "answer": null, "explanation": "B is the carbanion STABILITY order (CH3⁻ &gt; 1° &gt; 2° &gt; 3°). Reactivity is the reverse (3° least stable, most reactive), which is option D. The stem says সক্রিয়তা; the setter likely meant stability. Ambiguous: held.", "held": true, "bonus_reason": ""}, {"num": 76, "id": "jua201718s1_76", "subject": "রসায়ন (Chemistry)", "q_html": "পরমাণুস্থ কোন ইলেকট্রন নিম্ন শক্তি স্তর থেকে উচ্চ শক্তি স্তরে গমন করলে (i) পরমাণুর স্থিতি হ্রাস পায় (ii) পরমাণুটি আয়নিত্ব হয় (iii) পরমাণুর গতিশক্তি বৃদ্ধি পায়। কোনটি সঠিক?", "svg": "", "options": {"A": "i", "B": "i ও ii", "C": "ii ও iii", "D": "i, ii ও iii"}, "answer": "A", "explanation": "Printed key D; corrected to A. Excitation to a higher level raises energy, so stability falls (i true). It is excitation, not ionisation (ii false: electron not removed). Electron KE falls at higher Bohr level (KE=-E_n), atom&#x27;s KE unchanged (iii false). So only i: A, not printed D.<div class=\"fix-note\">Printed key D -&gt; A: Excitation to a higher level raises energy, so stability falls (i true). It is excitation, not ionisation (ii false: electron not removed). Electron KE falls at<\/div>", "held": false, "bonus_reason": ""}, {"num": 77, "id": "jua201718s1_77", "subject": "রসায়ন (Chemistry)", "q_html": "কোন আয়নটি রঙ্গিন যৌগ গঠন করে?", "svg": "", "options": {"A": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>S<\/mi><msup><mi>c<\/mi><mrow><mn>3<\/mn><mo>&#x0002B;<\/mo><\/mrow><\/msup><\/mrow><\/math>", "B": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>H<\/mi><msup><mi>g<\/mi><mrow><mn>2<\/mn><mo>&#x0002B;<\/mo><\/mrow><\/msup><\/mrow><\/math>", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>Z<\/mi><msup><mi>n<\/mi><mrow><mn>2<\/mn><mo>&#x0002B;<\/mo><\/mrow><\/msup><\/mrow><\/math>", "D": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>N<\/mi><msup><mi>i<\/mi><mrow><mn>2<\/mn><mo>&#x0002B;<\/mo><\/mrow><\/msup><\/mrow><\/math>"}, "answer": "D", "explanation": "Ni2+ is 3d8 (unpaired d electrons) → coloured; Sc3+ d0, Zn2+/Hg2+ d10", "held": false, "bonus_reason": ""}, {"num": 78, "id": "jua201718s1_78", "subject": "রসায়ন (Chemistry)", "q_html": "চৌম্বকীয় কোয়ান্টাম সংখ্যা কি নির্দেশ করে?", "svg": "", "options": {"A": "অরবিটালের আকার", "B": "অরবিটালের অবস্থান", "C": "অরবিটালের দিক", "D": "অরবিটালের গতি"}, "answer": "C", "explanation": "Magnetic quantum number gives orbital orientation", "held": false, "bonus_reason": ""}, {"num": 79, "id": "jua201718s1_79", "subject": "রসায়ন (Chemistry)", "q_html": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>N<\/mi><msubsup><mi>O<\/mi><mn>3<\/mn><mo>&#x02212;<\/mo><\/msubsup><\/mrow><\/math> আয়নে কতটি ইলেকট্রন বিদ্যমান?", "svg": "", "options": {"A": "16", "B": "15", "C": "31", "D": "32"}, "answer": "D", "explanation": "7 + 3×8 + 1 = 32 electrons", "held": false, "bonus_reason": ""}, {"num": 80, "id": "jua201718s1_80", "subject": "রসায়ন (Chemistry)", "q_html": "কোন যৌগে হাইড্রোজেন বন্ধন আছে?", "svg": "", "options": {"A": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>C<\/mi><mi>H<\/mi><mi>C<\/mi><msub><mi>l<\/mi><mn>3<\/mn><\/msub><\/mrow><\/math>", "B": "NaH", "C": "HF", "D": "HBr"}, "answer": "C", "explanation": "HF: H bonded to F forms hydrogen bonds", "held": false, "bonus_reason": ""}]};
+    const STORE_KEY = "c365_offline_exam_" + EXAM.note_code;
+    const OPT_LABELS = EXAM.language_primary === "bn" ? { A: "ক", B: "খ", C: "গ", D: "ঘ", E: "ঙ" } : { A: "A", B: "B", C: "C", D: "D", E: "E" };
+
+    let state = {
+      answers: {},
+      submitted: false,
+      instantMode: false,
+      remainingSec: EXAM.duration_min * 60,
+      paused: false,
+      subjectFilter: "ALL",
+      reviewFilter: "ALL",
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+      if (saved && typeof saved === "object") {
+        state = Object.assign(state, saved);
+      }
+    } catch (_) {}
+
+    function saveState() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function fmtTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
+    }
+
+    function updateTimerUI() {
+      const el = document.getElementById("timer-txt");
+      const box = document.getElementById("timer-box");
+      el.textContent = fmtTime(state.remainingSec);
+      box.classList.remove("warn", "danger");
+      if (!state.submitted) {
+        if (state.remainingSec <= 60) box.classList.add("danger");
+        else if (state.remainingSec <= 300) box.classList.add("warn");
+      }
+      document.getElementById("btn-pause").textContent = state.paused ? "Resume" : "Pause";
+    }
+
+    setInterval(() => {
+      if (state.submitted || state.paused) return;
+      if (state.remainingSec > 0) {
+        state.remainingSec--;
+        updateTimerUI();
+        if (state.remainingSec % 5 === 0) saveState();
+      } else {
+        submitExam(true);
+      }
+    }, 1000);
+
+    function updateProgress() {
+      const answered = Object.keys(state.answers).length;
+      const total = EXAM.questions.length;
+      document.getElementById("ans-count").textContent = answered;
+      document.getElementById("tot-count").textContent = total;
+      document.getElementById("prog-fill").style.width = ((answered / Math.max(total, 1)) * 100).toFixed(1) + "%";
+    }
+
+    function selectOption(qNum, opt) {
+      if (state.submitted) return;
+      if (state.answers[qNum] === opt) {
+        delete state.answers[qNum];
+      } else {
+        state.answers[qNum] = opt;
+      }
+      saveState();
+      updateProgress();
+      renderQuestions();
+      renderOmr();
+    }
+
+    function computeResult() {
+      let correct = 0, wrong = 0, skipped = 0, bonus = 0;
+      const bySubj = {};
+      EXAM.questions.forEach((q) => {
+        if (!bySubj[q.subject]) bySubj[q.subject] = { total: 0, c: 0, w: 0, s: 0, b: 0 };
+        const st = bySubj[q.subject];
+        st.total++;
+        const picked = state.answers[q.num];
+        if (q.held) {
+          st.total--; return;  // answer under review: not scored
+        } else if (q.answer === null) {
+          bonus++; st.b++;
+        } else if (!picked) {
+          skipped++; st.s++;
+        } else if (q.answer.split(",").includes(picked)) {
+          correct++; st.c++;
+        } else {
+          wrong++; st.w++;
+        }
+      });
+      const negDed = wrong * EXAM.negative_marking;
+      const net = (correct + bonus) - negDed;
+      const attempted = correct + wrong;
+      const acc = attempted > 0 ? ((correct / attempted) * 100).toFixed(1) : "0.0";
+      const elapsedSec = (EXAM.duration_min * 60) - state.remainingSec;
+      return { correct, wrong, skipped, bonus, negDed, net, acc, elapsedSec, bySubj };
+    }
+
+    function renderResultCard() {
+      const card = document.getElementById("result-card");
+      if (!state.submitted) {
+        card.classList.remove("show");
+        return;
+      }
+      card.classList.add("show");
+      const r = computeResult();
+      const total = EXAM.questions.length;
+      document.getElementById("result-kpis").innerHTML = [
+        { l: "Net Score", v: `${r.net.toFixed(2)} / ${total}`, c: "var(--blue)" },
+        { l: "Correct", v: r.bonus > 0 ? `${r.correct} (+${r.bonus}★)` : r.correct, c: "var(--emerald)" },
+        { l: "Wrong", v: `${r.wrong} (-${r.negDed.toFixed(2)})`, c: "var(--rose)" },
+        { l: "Skipped", v: r.skipped, c: "var(--amber)" },
+        { l: "Accuracy", v: `${r.acc}%`, c: "var(--purple)" },
+        { l: "Time Used", v: fmtTime(r.elapsedSec), c: "var(--text)" },
+      ].map((k) => `<div class="kpi"><div class="kpi-l">${k.l}</div><div class="kpi-v" style="color:${k.c}">${k.v}</div></div>`).join("");
+
+      document.getElementById("result-subj-tbody").innerHTML = Object.entries(r.bySubj)
+        .map(([subj, st]) => {
+          const net = (st.c + st.b) - (st.w * EXAM.negative_marking);
+          return `<tr><td><strong>${subj}</strong></td><td>${st.total}</td><td>${st.c}${st.b ? ` (+${st.b}★)` : ""}</td><td>${st.w}</td><td>${st.s}</td><td><strong>${net.toFixed(2)}</strong></td></tr>`;
+        }).join("");
+    }
+
+    function submitExam(auto = false) {
+      if (state.submitted) return;
+      if (!auto) {
+        const ansCount = Object.keys(state.answers).length;
+        if (!confirm(`Submit exam now? You have answered ${ansCount} of ${EXAM.questions.length} questions.`)) return;
+      }
+      state.submitted = true;
+      state.paused = true;
+      saveState();
+      updateTimerUI();
+      renderResultCard();
+      renderQuestions();
+      renderOmr();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetExam() {
+      if (!confirm("Reset all answers and restart the timer?")) return;
+      state = {
+        answers: {},
+        submitted: false,
+        instantMode: document.getElementById("chk-instant").checked,
+        remainingSec: EXAM.duration_min * 60,
+        paused: false,
+        subjectFilter: "ALL",
+        reviewFilter: "ALL",
+      };
+      saveState();
+      updateTimerUI();
+      updateProgress();
+      renderSubjectBar();
+      renderResultCard();
+      renderQuestions();
+      renderOmr();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function setSubjectFilter(subj) {
+      state.subjectFilter = subj;
+      renderSubjectBar();
+      renderQuestions();
+    }
+
+    function setReviewFilter(rf) {
+      state.reviewFilter = rf;
+      renderQuestions();
+    }
+
+    function renderSubjectBar() {
+      const items = ["ALL", ...EXAM.subjects];
+      document.getElementById("subj-bar").innerHTML = items
+        .map((s) => `<button class="subj-pill ${state.subjectFilter === s ? "active" : ""}" type="button" onclick='setSubjectFilter(${JSON.stringify(s)})'>${s === "ALL" ? `All (${EXAM.questions.length})` : s}</button>`)
+        .join("");
+    }
+
+    function renderQuestions() {
+      const root = document.getElementById("questions-root");
+      const showExpGlobal = state.submitted;
+      const htmlParts = [];
+
+      EXAM.questions.forEach((q) => {
+        if (state.subjectFilter !== "ALL" && q.subject !== state.subjectFilter) return;
+        const picked = state.answers[q.num];
+        const reveal = showExpGlobal || (state.instantMode && Boolean(picked));
+
+        let status = "UNANSWERED";
+        if (q.held) status = "HELD";
+        else if (q.answer === null) status = "BONUS";
+        else if (!picked) status = "SKIPPED";
+        else if (q.answer.split(",").includes(picked)) status = "CORRECT";
+        else status = "WRONG";
+
+        if (state.submitted && state.reviewFilter !== "ALL") {
+          if (state.reviewFilter === "WRONG" && status !== "WRONG") return;
+          if (state.reviewFilter === "SKIPPED" && status !== "SKIPPED") return;
+          if (state.reviewFilter === "CORRECT" && status !== "CORRECT" && status !== "BONUS") return;
+        }
+
+        let cardCls = "q-card";
+        if (reveal) {
+          if (status === "CORRECT" || status === "BONUS") cardCls += " st-correct";
+          else if (status === "WRONG") cardCls += " st-wrong";
+          else cardCls += " st-skipped";
+        }
+
+        const optsHtml = Object.keys(q.options).map((opt) => {
+          let cls = "opt-btn";
+          if (!reveal) {
+            if (picked === opt) cls += " selected";
+          } else {
+            if (q.answer && q.answer.split(",").includes(opt)) cls += " is-correct";
+            else if (picked === opt && !(q.answer && q.answer.split(",").includes(opt))) cls += " is-wrong";
+          }
+          return `<button class="${cls}" type="button" onclick="selectOption(${q.num}, '${opt}')">
+            <span class="opt-bubble">${OPT_LABELS[opt]}</span>
+            <span>${q.options[opt]}</span>
+          </button>`;
+        }).join("");
+
+        const ansLabel = q.held ? "Under review (not scored)" : q.answer ? q.answer.split(",").map((a) => `${OPT_LABELS[a]} (${a})`).join(" / ") : `Bonus* (Full Credit)${q.bonus_reason ? " · " + q.bonus_reason : ""}`;
+        const statusBadge = reveal
+          ? (status === "HELD" ? "⏳ Under review · not scored" : status === "CORRECT" ? "✅ Correct" : status === "BONUS" ? "★ Bonus*" : status === "WRONG" ? `❌ Wrong · Ans: ${ansLabel}` : `⚪ Skipped · Ans: ${ansLabel}`)
+          : (picked ? `Marked: ${OPT_LABELS[picked]}` : "Not answered");
+
+        htmlParts.push(`<article id="qcard-${q.num}" class="${cardCls}">
+          <div class="q-head">
+            <div><span class="q-num">${q.num}</span> <span>${q.subject}</span></div>
+            <strong>${statusBadge}</strong>
+          </div>
+          <div class="q-text">${q.q_html}</div>
+          ${q.svg ? `<div class="q-svg">${q.svg}</div>` : ""}
+          <div class="opts-grid">${optsHtml}</div>
+          <div class="exp-box ${reveal ? "show" : ""}">
+            <div class="exp-tag">ব্যাখ্যা / Explanation · সঠিক উত্তর: ${ansLabel}</div>
+            <div>${q.held ? "Answer under review: our automated checks could not yet prove this answer, so it is not scored." : (q.explanation || "")}</div>
+          </div>
+        </article>`);
+      });
+
+      root.innerHTML = htmlParts.length ? htmlParts.join("") : `<div class="q-card"><p style="margin:0;color:var(--muted);">No questions match the current filter.</p></div>`;
+    }
+
+    function renderOmr() {
+      const grid = document.getElementById("omr-grid");
+      grid.innerHTML = EXAM.questions.map((q) => {
+        const picked = state.answers[q.num];
+        const btns = Object.keys(q.options).map((opt) => {
+          let cls = "omr-b";
+          if (!state.submitted) {
+            if (picked === opt) cls += " sel";
+          } else {
+            if (q.answer && q.answer.split(",").includes(opt)) cls += " ok";
+            else if (picked === opt && !(q.answer && q.answer.split(",").includes(opt))) cls += " bad";
+          }
+          return `<button class="${cls}" type="button" onclick="selectOption(${q.num}, '${opt}')">${OPT_LABELS[opt]}</button>`;
+        }).join("");
+        return `<div class="omr-row"><span class="omr-q" onclick="jumpToQ(${q.num})">${q.num}.</span>${btns}</div>`;
+      }).join("");
+    }
+
+    function toggleOmr(open) {
+      document.getElementById("omr-modal").classList.toggle("open", open);
+    }
+
+    function jumpToQ(num) {
+      state.subjectFilter = "ALL";
+      state.reviewFilter = "ALL";
+      renderSubjectBar();
+      renderQuestions();
+      toggleOmr(false);
+      const el = document.getElementById("qcard-" + num);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    // Boot
+    document.getElementById("hdr-title").textContent = `${EXAM.university_en} · ${EXAM.academic_year_en}`;
+    document.getElementById("exam-title").textContent = `${EXAM.university_bn} (${EXAM.academic_year_bn}) — ${EXAM.unit_display_bn}`;
+    document.getElementById("exam-sub").textContent = `${EXAM.university_en} · ${EXAM.unit_display_en} · ${EXAM.academic_year_en}`;
+    document.getElementById("pill-meta").textContent = `${EXAM.questions.length} MCQs · ${EXAM.duration_min} Min · −${EXAM.negative_marking} Negative`;
+    document.getElementById("footer-note").innerHTML =
+      `<strong>প্রশ্নের উৎস:</strong> ${EXAM.source_bn}। শিক্ষামূলক উদ্দেশ্যে Campus365 কর্তৃক স্বতন্ত্রভাবে সংকলিত, শ্রেণিবিন্যাস ও ব্যাখ্যাসহ প্রস্তুতকৃত। মূল প্রশ্নের স্বত্ব সংশ্লিষ্ট স্বত্বাধিকারীর নিকট সংরক্ষিত। এটি বিশ্ববিদ্যালয়ের কোনো আনুষ্ঠানিক প্রকাশনা নয়।<br/><br/>` +
+      `<strong>Source:</strong> ${EXAM.source_en}. Independently compiled, categorized and explained by Campus365 (https://campus365.app) for educational purposes. Original question rights remain with the respective rights holders. Not an official university publication.<br/><br/>` +
+      `<strong>Release ${EXAM.release_version}.</strong> ${EXAM.checked_basis ? "Answer key re-checked on 13 December 2026; corrected answers carry a note." : "Every answer was checked by three blind AI solvers (Claude models) and a maths engine or a textbook line."} Questions marked "Under review" are not scored. Report an error or see corrections: <a href="${EXAM.corrections_url}">${EXAM.corrections_url}</a>`;
+
+    const chkInstant = document.getElementById("chk-instant");
+    chkInstant.checked = state.instantMode;
+    chkInstant.addEventListener("change", () => {
+      state.instantMode = chkInstant.checked;
+      saveState();
+      renderQuestions();
+    });
+
+    document.getElementById("btn-pause").addEventListener("click", () => {
+      if (state.submitted) return;
+      state.paused = !state.paused;
+      saveState();
+      updateTimerUI();
+    });
+
+    const themeBtn = document.getElementById("btn-theme");
+    const savedTheme = localStorage.getItem("c365_exam_theme") || "light";
+    if (savedTheme === "dark") document.documentElement.setAttribute("data-theme", "dark");
+    themeBtn.textContent = document.documentElement.getAttribute("data-theme") === "dark" ? "Light" : "Dark";
+    themeBtn.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("c365_exam_theme", next);
+      themeBtn.textContent = next === "dark" ? "Light" : "Dark";
+    });
+
+    document.getElementById("btn-omr").addEventListener("click", () => toggleOmr(true));
+    document.getElementById("omr-modal").addEventListener("click", (e) => {
+      if (e.target.id === "omr-modal") toggleOmr(false);
+    });
+    document.getElementById("btn-submit").addEventListener("click", () => submitExam(false));
+    document.getElementById("btn-reset").addEventListener("click", resetExam);
+
+    updateTimerUI();
+    updateProgress();
+    renderSubjectBar();
+    renderResultCard();
+    renderQuestions();
+    renderOmr();
+  </script>
+</body>
+</html>

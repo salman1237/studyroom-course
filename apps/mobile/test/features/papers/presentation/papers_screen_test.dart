@@ -69,7 +69,7 @@ void main() {
       const title = '2025–26 admission test';
       expect(inCard(title, 'Bangla version'), findsOneWidget);
       expect(inCard(title, '60 questions · 45 min'), findsOneWidget);
-      expect(inCard(title, '2 questions under review, not scored'), findsOneWidget);
+      expect(inCard(title, '2 questions not scored'), findsOneWidget);
       expect(inCard(title, '−0.25 for each wrong answer'), findsOneWidget);
       expect(inCard(title, 'Not taken yet'), findsOneWidget);
       expect(inCard(title, 'Downloads when you open it'), findsOneWidget);
@@ -162,7 +162,7 @@ void main() {
       const title = '২০২৫–২৬ ভর্তি পরীক্ষা';
       expect(inCard(title, 'বাংলা ভার্সন'), findsOneWidget);
       expect(inCard(title, '৬০টি প্রশ্ন · ৪৫ মিনিট'), findsOneWidget);
-      expect(inCard(title, '২টি প্রশ্ন পর্যালোচনাধীন, নম্বর গণনা হবে না'), findsOneWidget);
+      expect(inCard(title, '২টি প্রশ্নের নম্বর গণনা হবে না'), findsOneWidget);
       expect(inCard(title, 'প্রতিটি ভুল উত্তরে −০.২৫'), findsOneWidget);
       expect(inCard(title, 'সেরা: ৬২.৫%'), findsOneWidget);
       expect(inCard(title, 'হালনাগাদ'), findsOneWidget);

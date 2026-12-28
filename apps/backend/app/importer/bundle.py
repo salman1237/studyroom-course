@@ -11,24 +11,34 @@ the HTML is reduced to the bundle subset with its text kept. A removal that coul
 (html_clean `lossy`) refuses the whole set. Only lookup keys (subjects) are normalised.
 """
 
+import base64
 import datetime
 import hashlib
 import json
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, model_validator
 
 from app.importer.catalog import CatalogNote
-from app.importer.exam_html import Choice, ExamQuestion, ExamSet, with_old_format_defaults
+from app.importer.exam_html import Choice, ExamQuestion, ExamSet, is_blank_artefact, with_old_format_defaults
 from app.importer.html_clean import clean_html, visible_text
 from app.importer.mathml import convert_math_in_html
+from app.importer.paths import figures_dir, not_scored_file
 from app.importer.subjects import SubjectMap, UnknownSubjectError
 
 SCHEMA_ID = "studyroom.bundle/1"
 NOTE_CODE = r"^[A-Z]{2,6}_[A-Z]{1,4}_[0-9]{4}-[0-9]{2}(_[A-Z0-9]+)*$"  # ASCII digits only (no Bangla digits)
-RELEASE = r"^v[0-9]+(-[0-9]{4}-[0-9]{2}-[0-9]{2})?$"
+RELEASE = r"^v[0-9]+(-[0-9]{4}-[0-9]{2}-[0-9]{2})?(-f[0-9a-f]{8})?$"  # -f…: our figures attached (F106)
+# F106 (D-083): shown, never scored. The note the bank puts in a stem whose figure is only in the original paper is in
+# content/catalog/not_scored.json (`figure_note`; no Bangla in code, Rule C1).
+NotScored = Literal["figure_missing", "display_broken", "blank_option"]
+_FIGURE_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp"}
+_FIGURE_MAX_BYTES = 400_000
+_FIGURE_MAGIC = {"image/png": b"\x89PNG\r\n\x1a\n", "image/jpeg": b"\xff\xd8\xff", "image/webp": b"RIFF"}
 _MONTHS = {"Jan": 1, "Feb": 2, "Mar": 3, "Apr": 4, "May": 5, "Jun": 6,
            "Jul": 7, "Aug": 8, "Sep": 9, "Oct": 10, "Nov": 11, "Dec": 12}  # fmt: skip
 _RELEASE_VERSION = re.compile(r"v([0-9]+)(?:\s*\(([0-9]{1,2}) ([A-Z][a-z]{2}) ([0-9]{4})\))?", re.ASCII)
@@ -90,6 +100,8 @@ class BundleQuestion(_Strict):
     # F104: every right option when the key names several (`answer` among them); absent from the JSON otherwise, so a
     # one-key question is written exactly as before (stored releases are immutable)
     accepted: list[Choice] | None = None
+    # F106: why a question is shown but never scored (graded as held); absent from the JSON when it is scored
+    not_scored: NotScored | None = None
 
     @model_validator(mode="after")
     def _null_answer_only_when_held_or_bonus(self) -> Self:
@@ -157,6 +169,8 @@ class Bundle(_Strict):
                 question.pop("accepted", None)  # F104: only a several-keys question carries it
             if question["options"].get("E") is None:
                 question["options"].pop("E", None)  # F105: only a five-option question carries it
+            if question.get("not_scored") is None:
+                question.pop("not_scored", None)  # F106: only a question shown unscored carries it
         return json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
 
 
@@ -231,37 +245,110 @@ def unit_code(note: CatalogNote) -> str:
     return code
 
 
-def _cleaned(source: str, markup: str, question_id: str, where: str, report: BundleReport, problems: _Problems) -> str:
+Tolerate = Callable[[str], bool]  # a lossy cleaning step accepted for this field (F106), by its description
+
+
+def _never(_: str) -> bool:
+    return False
+
+
+def _cleaned(
+    source: str,
+    markup: str,
+    question_id: str,
+    where: str,
+    report: BundleReport,
+    problems: _Problems,
+    tolerate: Tolerate = _never,
+) -> str:
     """Clean `markup` (the source field, maths already converted) and check it against the untouched `source`."""
     if _SOURCE_MARKUP.search(source):
         problems.forged.append(f"{question_id} {where}")
     cleaned = clean_html(markup)
     if cleaned.removed:
         report.html_removed.append(FieldIssue(question_id, where, ", ".join(cleaned.removed)))
-    problems.items += [f"{question_id} {where}: {item}" for item in cleaned.lossy]
+    problems.items += [f"{question_id} {where}: {item}" for item in cleaned.lossy if not tolerate(item)]
     # Backstop independent of the cleaner's parser: the text a student reads must be the source's, maths aside.
-    if visible_text(_SOURCE_MATHS.sub("", source)) != visible_text(_BUNDLE_MATHS.sub("", cleaned.html)):
+    changed = visible_text(_SOURCE_MATHS.sub("", source)) != visible_text(_BUNDLE_MATHS.sub("", cleaned.html))
+    if changed and not tolerate("the visible text would change"):
         problems.items.append(f"{question_id} {where}: the visible text would change")
     return cleaned.html
 
 
-def _rich(html_text: str, question_id: str, where: str, report: BundleReport, problems: _Problems) -> Rich:
+def _rich(
+    html_text: str, question_id: str, where: str, report: BundleReport, problems: _Problems, tolerate: Tolerate = _never
+) -> Rich:
     maths = convert_math_in_html(html_text)
     problems.maths_closed += [f"{question_id} {where}"] * maths.repaired
     for failure in maths.failures:
         report.latex_fallbacks.append(FieldIssue(question_id, where, failure))
-    return Rich(html=_cleaned(html_text, maths.html, question_id, where, report, problems), latex_ok=maths.latex_ok)
+    html = _cleaned(html_text, maths.html, question_id, where, report, problems, tolerate)
+    return Rich(html=html, latex_ok=maths.latex_ok)
 
 
-def _question(q: ExamQuestion, subject_id: str, report: BundleReport, problems: _Problems) -> BundleQuestion:
+def _figure_note() -> str:
+    data = json.loads(not_scored_file().read_text(encoding="utf-8"))
+    note = data.get("figure_note") if isinstance(data, dict) else None
+    if not isinstance(note, str) or not note.strip():
+        raise ValueError(f"{not_scored_file().name}: figure_note must be the bank's note text")
+    return note
+
+
+def _only_figure_notes(html_text: str, figure_note: str) -> bool:
+    """The stem's every `<small>` is the bank's figure note (so unwrapping it loses no meaning, F106)."""
+    return html_text.count("<small") == html_text.count(f"<small>{figure_note}</small>") > 0
+
+
+def _has_own_figure(q: ExamQuestion) -> bool:
+    """The bank publishes a figure for the question itself (a question `svg` or an image in the stem): it replaces any
+    of ours, and the question is not "figure_missing" whatever its note says (F106)."""
+    return q.svg is not None or "<img" in q.q_html.lower()
+
+
+def _not_scored(
+    q: ExamQuestion, listed: dict[str, str], figure_note: str, answerable: frozenset[str] = frozenset()
+) -> NotScored | None:
+    """F106 (D-083): a question on the reviewed list, a figure only in the original paper, or a lone "Blank" option E
+    is shown but never scored. The source's own text, options, key and flags are not changed (Rule A1)."""
+    reason = listed.get(q.id)
+    if reason is not None:
+        return reason  # type: ignore[return-value]  # checked when the list is read
+    if figure_note in q.q_html and not _has_own_figure(q) and q.id not in answerable:
+        return "figure_missing"
+    if is_blank_artefact(q.options.get("E")):
+        return "blank_option"
+    return None
+
+
+def _question(
+    q: ExamQuestion,
+    subject_id: str,
+    report: BundleReport,
+    problems: _Problems,
+    not_scored: NotScored | None = None,
+    figure: str | None = None,
+    figure_note: str = "",
+) -> BundleQuestion:
+    broken = not_scored == "display_broken"  # shown with a note that it may not display correctly: kept as it comes
+
+    def tolerate_for(where: str) -> Tolerate:
+        if broken:
+            return lambda _: True
+        if where == "stem" and not_scored in ("figure_missing", None) and _only_figure_notes(q.q_html, figure_note):
+            return lambda item: item == "<small> (formatting lost)"
+        return _never
+
     def rich(text: str, where: str) -> Rich:
-        return _rich(text, q.id, where, report, problems)
+        return _rich(text, q.id, where, report, problems, tolerate_for(where))
 
+    stem = rich(q.q_html, "stem")
+    if figure is not None:  # a checked figure from content/figures/ (F106/F107), after the bank's own note
+        stem = Rich(html=f"{stem.html}<p>{figure}</p>", latex_ok=stem.latex_ok)
     return BundleQuestion(
         id=q.id,
         num=q.num,
         subject=subject_id,
-        stem=rich(q.q_html, "stem"),
+        stem=stem,
         options=Options(**{k: rich(q.options[k], f"option {k}") for k in q.options}),
         answer=q.answer,
         explanation=None if q.explanation is None else rich(q.explanation, "explanation"),
@@ -269,7 +356,57 @@ def _question(q: ExamQuestion, subject_id: str, report: BundleReport, problems: 
         held=q.held,
         bonus_reason=q.bonus_reason,
         accepted=list(q.accepted) or None,
+        not_scored=not_scored,
     )
+
+
+def _load_not_scored(code: str) -> tuple[dict[str, str], frozenset[str]]:
+    """The reviewed lists (content/catalog/not_scored.json, F106) for one set: question id → reason for questions the
+    source shows broken, and the questions with the figure note that are answerable from their text (scored)."""
+    path = not_scored_file()
+    data = json.loads(path.read_text(encoding="utf-8"))  # required: a missing file refuses every set, never guessed
+    if not isinstance(data, dict):
+        raise ValueError(f"{path.name} must hold a JSON object")
+    entries = data.get("questions", {}).get(code, {})
+    if not isinstance(entries, dict) or any(
+        v not in ("figure_missing", "display_broken", "blank_option") for v in entries.values()
+    ):
+        raise ValueError(f"{path.name}: {code} must map question ids to a known reason")
+    answerable = data.get("answerable_without_figure", {}).get(code, [])
+    if not isinstance(answerable, list) or not all(isinstance(i, str) for i in answerable):
+        raise ValueError(f"{path.name}: answerable_without_figure.{code} must list question ids")
+    return {str(k): str(v) for k, v in entries.items()}, frozenset(answerable)
+
+
+def _load_figures(code: str) -> dict[str, tuple[str, bytes]]:
+    """Checked figures for one set (content/figures/manifest.json, F106/F107): question id → (img tag, file bytes)."""
+    root = figures_dir()
+    manifest = root / "manifest.json"
+    if not manifest.exists():
+        return {}
+    data = json.loads(manifest.read_text(encoding="utf-8"))
+    entries = data.get(code, {}) if isinstance(data, dict) else {}
+    out: dict[str, tuple[str, bytes]] = {}
+    for qid, entry in entries.items() if isinstance(entries, dict) else []:
+        file = entry.get("file") if isinstance(entry, dict) else None
+        source = entry.get("source") if isinstance(entry, dict) else None
+        checked = entry.get("checked") if isinstance(entry, dict) else None
+        if not isinstance(checked, str) or not checked.strip():
+            raise ValueError(f"manifest.json: {code} {qid} needs `checked`: how it was matched to the question")
+        path = (root / file).resolve() if isinstance(file, str) else None
+        if path is None or root.resolve() not in path.parents or path.suffix.lower() not in _FIGURE_TYPES:
+            raise ValueError(f"manifest.json: {code} {qid} needs a png/jpg/webp file inside content/figures")
+        if not isinstance(source, str) or not source.startswith("https://"):
+            raise ValueError(f"manifest.json: {code} {qid} needs its https source")
+        data_bytes = Path(path).read_bytes()
+        if not 0 < len(data_bytes) <= _FIGURE_MAX_BYTES:
+            raise ValueError(f"manifest.json: {code} {qid} figure must be 1 B to {_FIGURE_MAX_BYTES // 1000} KB")
+        mime = _FIGURE_TYPES[path.suffix.lower()]
+        if not data_bytes.startswith(_FIGURE_MAGIC[mime]) or (mime == "image/webp" and data_bytes[8:12] != b"WEBP"):
+            raise ValueError(f"manifest.json: {code} {qid} is not a {mime} file (its content, not its name)")
+        uri = f"data:{mime};base64,{base64.b64encode(data_bytes).decode('ascii')}"
+        out[str(qid)] = (f'<img src="{uri}">', data_bytes)
+    return out
 
 
 def build_bundle(
@@ -310,14 +447,60 @@ def build_bundle(
     questions: list[BundleQuestion] = []
     subject_ids: list[str] = []
     try:
+        review_list, answerable = _load_not_scored(code)
+        figure_note = _figure_note()
+        figures = _load_figures(code)
+    except (OSError, ValueError) as exc:
+        raise _error(code, str(exc), "Fix content/catalog/not_scored.json or content/figures/manifest.json.") from None
+    attached: list[tuple[str, bytes]] = []
+    ignored: list[str] = []
+    answered_from_text: list[int] = []
+    unscored: dict[str, list[int]] = {}
+    try:
         for q in exam.questions:
             subject_id = subjects.subject_id(q.subject, context=f"{code} Q{q.num}")
             if subject_id not in subject_ids:
                 subject_ids.append(subject_id)
-            questions.append(_question(q, subject_id, report, problems))
+            reason = _not_scored(q, review_list, figure_note, answerable)
+            figure = figures.get(q.id) if reason == "figure_missing" else None
+            if q.id in figures and figure is None:
+                ignored.append(q.id)  # the bank has its own figure now, or the question isn't missing one
+            if q.id in answerable and figure_note in q.q_html:
+                answered_from_text.append(q.num)
+            if figure is not None:
+                attached.append((q.id, figure[1]))
+                reason = None
+            if reason is not None:
+                unscored.setdefault(reason, []).append(q.num)
+            questions.append(
+                _question(q, subject_id, report, problems, reason, figure[0] if figure else None, figure_note)
+            )
             report.held += q.held
             report.bonus += q.bonus_reason is not None and not q.held
         report.questions = len(questions)
+        if attached:  # our figures make a release of their own, so a stored release never changes (F106)
+            digest = hashlib.sha256(b"".join(qid.encode() + b"\0" + body for qid, body in sorted(attached))).hexdigest()
+            release = f"{release}-f{digest[:8]}"
+            report.notes.append(
+                f"{len(attached)} figure(s) attached from content/figures: {', '.join(q for q, _ in attached)}"
+            )
+        if ignored:
+            report.notes.append(
+                f"{len(ignored)} figure(s) in content/figures not used (the bank's own figure, or the question is "
+                f"scored without one): {', '.join(ignored)}; remove them from manifest.json"
+            )
+        unknown = sorted(set(figures) - {q.id for q in exam.questions})
+        if unknown:
+            report.notes.append(f"content/figures lists question(s) not in this set: {', '.join(unknown)}")
+        if answered_from_text:
+            report.notes.append(
+                f"{len(answered_from_text)} question(s) with the figure note scored: answerable from their text "
+                f"(reviewed list): {', '.join(f'Q{n}' for n in answered_from_text)}"
+            )
+        if unscored:
+            count = sum(len(v) for v in unscored.values())
+            parts = "; ".join(f"{k} " + ", ".join(f"Q{n}" for n in v) for k, v in unscored.items())
+            report.notes.append(f"{count} question(s) not scored (shown with a note, F106): {parts}")
         bundle = Bundle(
             schema=SCHEMA_ID,
             note_code=code,

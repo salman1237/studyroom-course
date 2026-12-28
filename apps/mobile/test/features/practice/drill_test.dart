@@ -196,4 +196,12 @@ void main() {
       expect(paperDrill(mixed).map((q) => q.question.id), ['q1', 'q2', 'q3']);
     });
   });
+
+  test('a question shown but never scored is never drilled (F106)', () {
+    final data = jsonDecode(paperText()) as Map<String, Object?>;
+    ((data['questions']! as List).first as Map<String, Object?>)['not_scored'] = 'blank_option';
+    final paper = ExamPaper.parse(jsonEncode(data));
+    expect(drillable(paper.questions.first), isFalse);
+    expect(drillable(paper.questions[1]), isTrue);
+  });
 }

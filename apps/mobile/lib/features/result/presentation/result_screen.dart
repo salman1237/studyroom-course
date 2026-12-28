@@ -739,7 +739,7 @@ class _Counts extends StatelessWidget {
       (Icons.check_circle, colors.correct, l10n.resultRight, count(c.right), null),
       (Icons.cancel, colors.wrong, l10n.resultWrong, count(c.wrong), null),
       (Icons.remove_circle_outline, colors.blank, l10n.resultBlank, count(c.blank), null),
-      (Icons.hourglass_top, colors.held, l10n.resultHeld, count(c.held), null),
+      (Icons.hourglass_top, colors.held, l10n.resultNotScoredTile, count(c.held), null), // held or not scored (F106)
       if (c.bonus > 0) (Icons.card_giftcard, colors.correct, l10n.resultBonus, count(c.bonus), null),
       (Icons.timer_outlined, theme.colorScheme.primary, l10n.resultTimeTile, time, l10n.resultTimeTaken(time)),
     ];

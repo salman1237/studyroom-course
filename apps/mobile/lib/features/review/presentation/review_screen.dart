@@ -291,7 +291,10 @@ class _Question extends StatelessWidget {
               const SizedBox(height: AppSpacing.xs),
               Text(l10n.reviewNotAnswered, style: theme.textTheme.bodyMedium?.copyWith(color: brand.muted)),
             ],
-            if (q.held) ...[
+            if (notScoredNote(context, q) case final note?) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Notice(message: note), // F106: shown, never scored
+            ] else if (q.held) ...[
               const SizedBox(height: AppSpacing.xs),
               Text(l10n.reviewHeldNote, style: theme.textTheme.bodyMedium?.copyWith(color: brand.muted)),
             ],
@@ -299,7 +302,10 @@ class _Question extends StatelessWidget {
             ExplanationBox(
               // A held question's explanation can name the disputed answer: hidden while it is under review (Q-20).
               child: q.held
-                  ? Text(l10n.reviewHeldExplanation, style: theme.textTheme.bodyMedium?.copyWith(color: brand.muted))
+                  ? Text(
+                      q.notScored != null ? l10n.notScoredExplanation : l10n.reviewHeldExplanation,
+                      style: theme.textTheme.bodyMedium?.copyWith(color: brand.muted),
+                    )
                   : explanation != null
                   ? RichQuestion(explanation, style: theme.textTheme.bodyMedium?.copyWith(height: 1.6))
                   : Text(
@@ -369,7 +375,9 @@ class _Outcome extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final q = item.question;
-    final (icon, tone, text) = q.held
+    final (icon, tone, text) = q.notScored != null
+        ? (Icons.info_outline, ChipTone.warning, l10n.notScoredChip) // F106
+        : q.held
         ? (Icons.info_outline, ChipTone.warning, l10n.resultHeld)
         : q.bonus
         ? (Icons.card_giftcard, ChipTone.success, l10n.reviewBonus) // the mark is everyone's (Q-14: no key to compare)

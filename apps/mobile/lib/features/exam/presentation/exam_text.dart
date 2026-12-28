@@ -23,3 +23,14 @@ String timeLeftText(Duration left, String language) {
   String two(int v) => v.toString().padLeft(2, '0');
   return localDigits(h > 0 ? '$h:${two(m)}:${two(s)}' : '${two(m)}:${two(s)}', language);
 }
+
+/// The note for a question shown but never scored (F106), or null for a scored one.
+String? notScoredNote(BuildContext context, ExamQuestion q) {
+  final l10n = context.l10n;
+  return switch (q.notScored) {
+    'figure_missing' => l10n.notScoredFigure,
+    'display_broken' => l10n.notScoredBroken,
+    'blank_option' => l10n.notScoredBlank,
+    _ => null,
+  };
+}

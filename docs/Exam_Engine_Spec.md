@@ -50,6 +50,11 @@ correct. A bonus or held question with `accepted` follows the bonus/held rows as
 - **Five options (F105, D-083, the human's answer).** A question has options A-D, or A-E on a five-option paper (a
   paper may mix both). Its `answer`, `accepted` and the student's choice are among its own options; marking is the
   same. The bundle writes `options.E` only on a five-option question.
+- **Shown but never scored (F106, D-083).** A bundle question with `not_scored` (`figure_missing`: its figure is only
+  in the original paper; `display_broken`: the source shows it broken, a reviewed list; `blank_option`: its option E
+  reads only "Blank", a form artefact) is graded exactly as a held question (never scored, not in `scored_total`, left
+  out of practice and drill); the screens say why instead of "under review". The source's `held`, key and text are
+  unchanged; the grading engines don't change: the mapping to a graded question sets held.
 - **Refused input:** an answer for an unknown question id, a choice outside the question's options (A-D, or A-E on a
   five-option question)/null, a repeated question id, a
   non-held non-bonus question without an answer key, or a negative/non-finite `negative_marking`. A question missing
