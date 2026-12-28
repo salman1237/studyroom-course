@@ -65,6 +65,7 @@ class SetResult:
     bonus: int = 0
     latex_fallbacks: list[dict[str, str]] = field(default_factory=list)
     html_removed: list[dict[str, str]] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)  # what the importer did to the page as a whole (F102)
     bundle_file: str | None = None
     regraded: int = 0  # attempts re-graded onto this release (F052); others counted below
     regrade_not_comparable: int = 0
@@ -236,6 +237,7 @@ async def _import_set(
     item.questions, item.held, item.bonus = report.questions, report.held, report.bonus
     item.latex_fallbacks = _issues(report.latex_fallbacks)
     item.html_removed = _issues(report.html_removed)
+    item.notes = list(report.notes)
     if session is None:
         item.outcome = "checked"
         return

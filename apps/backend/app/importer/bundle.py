@@ -154,6 +154,7 @@ class BundleReport:
     bonus: int = 0
     latex_fallbacks: list[FieldIssue] = field(default_factory=list)  # maths shown in simplified form
     html_removed: list[FieldIssue] = field(default_factory=list)  # tags/attributes the cleaner dropped or unwrapped
+    notes: list[str] = field(default_factory=list)  # what the importer did to the page as a whole (F102)
 
 
 @dataclass
@@ -274,6 +275,9 @@ def build_bundle(
         ) from None
 
     report = BundleReport()
+    page_order = [q.get("num") for q in raw_exam.get("questions", []) if isinstance(q, dict)]
+    if page_order != [q.num for q in exam.questions]:
+        report.notes.append("questions sorted by number: the page lists them out of order")
     problems = _Problems()
     questions: list[BundleQuestion] = []
     subject_ids: list[str] = []

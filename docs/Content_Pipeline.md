@@ -186,7 +186,12 @@ Steps per set:
    (don't `eval`). Test fixtures: `content/fixtures/publications/DU_B_2025-26.offline.html` (no maths) and
    `DU_A_2025-26_EN.offline.html` (295 `<math>` elements).
 3. Validate (`app/importer/exam_html.py`): `len(questions) == total_questions` (held and bonus included); bonus count
-   == `bonus_questions`; `num` 1..n in order; unique ids; option keys exactly A, B, C, D in order; every `answer` in
+   == `bonus_questions`; `num` exactly 1..n (a page that lists them out of order is put in number order, each
+   question unchanged, and the report says "questions sorted by number", F102, D-083; a gap or repeat refuses it;
+   the site itself lists such a page grouped by subject tag, so the app's order differs from the site's, not the
+   paper's. `source_hash` is of the page as listed: if the bank later only re-orders a page under the same
+   `release_version`, the store refuses it as "different content", although the bundle would be the same);
+   unique ids; option keys exactly A, B, C, D in order; every `answer` in
    A–D, or `null` on a held/bonus question only (D-018). Any mismatch aborts that set with `ERROR / WHY / FIX` listing
    every problem.
 4. Convert MathML → LaTeX (§5) and clean the HTML (§3).

@@ -123,6 +123,17 @@ class ExamSet(BaseModel):
     subjects: list[str] = Field(default_factory=list)
     questions: list[ExamQuestion]
 
+    @field_validator("questions")
+    @classmethod
+    def _in_number_order(cls, value: list[ExamQuestion]) -> list[ExamQuestion]:
+        # F102 (D-083): a page may list its questions out of order. When the numbers are exactly 1..n, the questions
+        # are put in number order (each one unchanged, as printed on the paper and its OMR sheet); any gap or repeat
+        # is left as listed, so the consistency check still refuses it.
+        nums = [q.num for q in value]
+        if sorted(nums) == list(range(1, len(nums) + 1)):
+            return sorted(value, key=lambda q: q.num)
+        return value
+
     @field_validator("negative_marking", mode="before")
     @classmethod
     def _json_number(cls, value: object) -> object:
@@ -178,7 +189,7 @@ def _consistency_problems(exam: ExamSet, note: CatalogNote) -> list[str]:
         )
     nums = [q.num for q in exam.questions]
     if nums != list(range(1, len(nums) + 1)):
-        problems.append("question num values are not 1..n in order (duplicate, missing or out of order)")
+        problems.append("question num values are not 1..n (a number is missing or repeated)")
     ids = [q.id for q in exam.questions]
     duplicates = sorted({i for i in ids if ids.count(i) > 1})
     if duplicates:

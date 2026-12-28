@@ -1919,6 +1919,11 @@ export interface components {
             /** Note Code */
             note_code: string;
             /**
+             * Notes
+             * @description What the importer did to the page as a whole, e.g. sorted its questions by number (F102); empty in runs before F102
+             */
+            notes: string[];
+            /**
              * Outcome
              * @description `imported`, `new_release`, `unchanged`, `made_current`, `checked` (a dry run), `failed` (not imported), or `unknown` when the stored report has no outcome
              */

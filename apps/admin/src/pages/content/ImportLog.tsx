@@ -34,7 +34,7 @@ function CodeLink({ code, className }: { code: string; className: string }) {
   );
 }
 
-type LineKind = "set" | "fallback" | "html" | "regrade" | "error";
+type LineKind = "set" | "fallback" | "html" | "note" | "regrade" | "error";
 type Line = { kind: LineKind; text: string };
 
 /** What the importer printed for one set, line by line (as `python -m app.importer import` does). */
@@ -73,6 +73,9 @@ export function logLines(set: ImportSetResult): Line[] {
       kind: "html",
       text: `html removed    ${issue.question_id} ${issue.field}: ${issue.detail}`,
     });
+  }
+  for (const note of set.notes) {
+    lines.push({ kind: "note", text: `note            ${note}` });
   }
   for (const reason of set.regrade_reasons) {
     lines.push({ kind: "regrade", text: `not re-graded   ${reason}` });

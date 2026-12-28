@@ -39,7 +39,7 @@ async def test_a_run_shows_everything_the_importer_printed_for_each_set(
     for item in result.sets:  # what the importer returned is what the console shows, line for line
         shown = by_code[item.note_code]
         printed = dataclasses.asdict(item)
-        for key in ("latex_fallbacks", "html_removed", "regrade_reasons", "twin_note_code", "regraded",
+        for key in ("latex_fallbacks", "html_removed", "notes", "regrade_reasons", "twin_note_code", "regraded",
                     "regrade_not_comparable", "regrade_failed", "release", "questions", "held", "bonus"):  # fmt: skip
             assert shown[key] == printed[key], (item.note_code, key)
     assert data["withdrawal_error"] is None
@@ -56,6 +56,7 @@ async def test_a_sets_detail_lines_are_read_defensively(http: httpx.AsyncClient,
         "html_removed": "not a list",
         "regraded": "3",
         "regrade_reasons": ["r1 → r2: an answered question was reworded", 7],
+        "notes": ["questions sorted by number: the page lists them out of order", {"x": 1}],
     }
     row = _run(NOW, {"sets": [entry]})
     db_session.add(row)
@@ -64,6 +65,15 @@ async def test_a_sets_detail_lines_are_read_defensively(http: httpx.AsyncClient,
     assert shown["latex_fallbacks"] == [ISSUE, {"question_id": "Q2", "field": "text", "detail": ""}]
     assert (shown["html_removed"], shown["twin_note_code"], shown["regraded"]) == ([], None, 0)
     assert shown["regrade_reasons"] == ["r1 → r2: an answered question was reworded"]
+    assert shown["notes"] == ["questions sorted by number: the page lists them out of order"]  # F102
+
+
+async def test_a_run_stored_before_notes_existed_shows_none(http: httpx.AsyncClient, db_session: AsyncSession) -> None:
+    row = _run(NOW, {"sets": [{"note_code": "DU_B_2025-26", "outcome": "unchanged"}]})
+    db_session.add(row)
+    await db_session.flush()
+    (shown,) = (await get(http, f"/import-runs/{row.id}"))["sets"]
+    assert shown["notes"] == []
 
 
 async def test_withdrawals_it_refused_say_why(http: httpx.AsyncClient, db_session: AsyncSession) -> None:

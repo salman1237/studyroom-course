@@ -196,6 +196,10 @@ class ImportSetResult(_Out):
         description="Maths the importer couldn't turn into LaTeX (shown as MathML), F089"
     )
     html_removed: list[FieldIssue] = Field(description="Fields the importer removed HTML from, F089")
+    notes: list[str] = Field(
+        description="What the importer did to the page as a whole, e.g. sorted its questions by number (F102); "
+        "empty in runs before F102"
+    )
     regraded: int = Field(description="Attempts re-graded onto this release (F052)")
     regrade_not_comparable: int = Field(description="Attempts left on their release: not comparable")
     regrade_failed: int = Field(description="Attempts whose re-grade failed")

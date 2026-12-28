@@ -477,3 +477,17 @@ def test_a_break_between_parts_still_refuses_the_set() -> None:
     assert not latex_ok
     assert html.startswith("<mathml>")
     assert problems
+
+
+# --- F102: a page listed out of order is built in number order, and the report says so ----------------------------
+
+
+def test_out_of_order_page_builds_the_same_bundle_and_notes_the_sort() -> None:
+    in_order, _, _ = build("DU_B_2025-26")
+    reversed_page, _, _ = build("DU_B_2025-26", mutate=lambda raw: raw["questions"].reverse())
+    assert in_order.report.notes == []
+    assert reversed_page.report.notes == ["questions sorted by number: the page lists them out of order"]
+    same = written(reversed_page.bundle)
+    expected = written(in_order.bundle)
+    assert same.pop("source_hash") != expected.pop("source_hash")  # the page differs, so does its hash
+    assert same == expected  # every question, answer and option exactly as in the ordered page

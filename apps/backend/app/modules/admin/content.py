@@ -104,6 +104,7 @@ def _set_result(entry: dict[str, Any]) -> ImportSetResult | None:
         twin_note_code=_str(entry.get("twin_note_code")),
         latex_fallbacks=_issues(entry.get("latex_fallbacks")),
         html_removed=_issues(entry.get("html_removed")),
+        notes=_strings(entry.get("notes")),
         regraded=_int(entry.get("regraded")),
         regrade_not_comparable=_int(entry.get("regrade_not_comparable")),
         regrade_failed=_int(entry.get("regrade_failed")),

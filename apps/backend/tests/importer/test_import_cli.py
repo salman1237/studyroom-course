@@ -527,6 +527,21 @@ def test_dry_run_checks_every_set_and_writes_nothing(
     assert not (tmp_path / "bundles").exists()
 
 
+def test_dry_run_prints_a_note_when_it_sorted_a_page_into_number_order(catalog: Catalog, demo_file: Path) -> None:
+    # F102: the note travels report → SetResult → the printed line (and the stored import report, test_import_log)
+    from app.importer.exam_html import EXAM_MARKER
+
+    html = (PUBLICATIONS / PAGES["DU_B_2025-26"]).read_text(encoding="utf-8")
+    start = html.index(EXAM_MARKER) + len(EXAM_MARKER)
+    exam, end = json.JSONDecoder().raw_decode(html, start)
+    exam["questions"].reverse()
+    reversed_page = html[:start] + json.dumps(exam, ensure_ascii=False) + html[end:]
+    argv = ["import", "DU_B_2025-26", "--dry-run", "--demo-file", str(demo_file), "--catalog-file", str(CATALOG_FILE)]
+    code, out, err = cli_run(argv, catalog, **{"DU_B_2025-26": reversed_page})
+    assert (code, err) == (0, "")
+    assert "    note            questions sorted by number: the page lists them out of order\n" in out
+
+
 def test_dry_run_reports_a_failing_set_with_exit_code_1(catalog: Catalog, demo_file: Path) -> None:
     broken = page("DU_B_2025-26", '"duration_min": 45', '"duration_min": 0')
     argv = ["import", "DU_B_2025-26", "--dry-run", "--demo-file", str(demo_file), "--catalog-file", str(CATALOG_FILE)]

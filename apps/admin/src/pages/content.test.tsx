@@ -72,6 +72,7 @@ const NO_DETAIL = {
   twin_note_code: null,
   latex_fallbacks: [],
   html_removed: [],
+  notes: [],
   regraded: 0,
   regrade_not_comparable: 0,
   regrade_failed: 0,

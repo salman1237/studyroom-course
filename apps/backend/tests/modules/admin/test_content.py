@@ -268,7 +268,7 @@ async def test_an_empty_ranked_list(http: httpx.AsyncClient) -> None:
 
 
 # F089: the importer's detail lines for a set, empty when the stored report has none
-NO_DETAIL = {"twin_note_code": None, "latex_fallbacks": [], "html_removed": [], "regraded": 0,
+NO_DETAIL = {"twin_note_code": None, "latex_fallbacks": [], "html_removed": [], "notes": [], "regraded": 0,
              "regrade_not_comparable": 0, "regrade_failed": 0, "regrade_reasons": []}  # fmt: skip
 
 

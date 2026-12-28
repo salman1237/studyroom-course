@@ -321,9 +321,9 @@ describe("deleting a student's course data", () => {
     expect(post?.path).toBe(`/api/v1/admin/students/${STUDENT_UID}/deletion`);
     expect(post?.body).toEqual({ confirm: "rahim_01" });
     expect(post?.headers["authorization"]).toBe("Bearer test-token");
-    // back on the list, and the record is listed with who did it
+    // back on the list (it renders after the message, so wait for it), and the record is listed with who did it
     expect(
-      screen.getByText("Pick a student to see their courses, attempts and progress."),
+      await screen.findByText("Pick a student to see their courses, attempts and progress."),
     ).toBeInTheDocument();
     const log = await screen.findByRole("table", { name: "Deletions done" });
     expect(within(log).getByText("test admin")).toBeInTheDocument();

@@ -96,6 +96,8 @@ def _print_run(result: RunResult, stdout: TextIO, stderr: TextIO) -> None:
             stdout.write(f"    maths fallback  {issue['question_id']} {issue['field']}: {issue['detail']}\n")
         for issue in item.html_removed:
             stdout.write(f"    html removed    {issue['question_id']} {issue['field']}: {issue['detail']}\n")
+        for note in item.notes:
+            stdout.write(f"    note            {note}\n")
         for reason in item.regrade_reasons:
             stdout.write(f"    not re-graded   {reason}\n")
         if item.error:

@@ -50,6 +50,7 @@ function set(changes: Partial<ImportSetResult> = {}): ImportSetResult {
     twin_note_code: "DU_B_2025-26_EN",
     latex_fallbacks: [],
     html_removed: [],
+    notes: [],
     regraded: 0,
     regrade_not_comparable: 0,
     regrade_failed: 0,
@@ -62,6 +63,7 @@ const CLEAN = set({ note_code: "DU_A_2024-25", outcome: "unchanged", release: "r
 const CLEANED = set({
   latex_fallbacks: [{ question_id: "Q12", field: "option_b", detail: "mfenced not supported" }],
   html_removed: [{ question_id: "Q40", field: "text", detail: "span, font" }],
+  notes: ["questions sorted by number: the page lists them out of order"],
   regraded: 3,
   regrade_not_comparable: 1,
   regrade_reasons: ["r1 → r2: an answered question was reworded"],
@@ -140,6 +142,9 @@ describe("importer log on a run's page", () => {
       within(cleaned).getByText("maths fallback Q12 option_b: mfenced not supported"),
     ).toBeInTheDocument();
     expect(within(cleaned).getByText("html removed Q40 text: span, font")).toBeInTheDocument();
+    expect(
+      within(cleaned).getByText("note questions sorted by number: the page lists them out of order"),
+    ).toBeInTheDocument(); // F102
     expect(
       within(cleaned).getByText("not re-graded r1 → r2: an answered question was reworded"),
     ).toBeInTheDocument();

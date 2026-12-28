@@ -6,13 +6,25 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 ## Status
 - Phase: **P1 full app** (P0 and D complete; P1 gate opened by the human on 2026-12-24).
 - Features (2026-12-28): F101-F108 "All papers in" added (D-083, Phase 1 of the publication resources plan; the human
-  asked for Phase 1 only). F101 passing; F102 next. Earlier (2026-12-27): F090-F100 passing: Redesign 2.0 done. Earlier (2026-12-26): P0 7/7, D 37/37, P1 31/46 passing (with F090-F092 of Redesign 2.0); F090-F100 (Redesign 2.0, D-073) added 2026-12-26. Before: P1 28/35 passing (F050-F054, F059-F063, F065, F073-F089); F081-F087 (admin console) added 2026-12-25, F088-F089 (Import now, import log) 2026-12-26. The human answered the open questions (D-058);
+  asked for Phase 1 only). F101, F102 passing; F103 next. Dry run 2026-12-28 after F102: 78 of 126 sets pass. Earlier (2026-12-27): F090-F100 passing: Redesign 2.0 done. Earlier (2026-12-26): P0 7/7, D 37/37, P1 31/46 passing (with F090-F092 of Redesign 2.0); F090-F100 (Redesign 2.0, D-073) added 2026-12-26. Before: P1 28/35 passing (F050-F054, F059-F063, F065, F073-F089); F081-F087 (admin console) added 2026-12-25, F088-F089 (Import now, import log) 2026-12-26. The human answered the open questions (D-058);
   F078-F080 added; F055, F056, F057, F058, F064 deferred (blocked as "deferred", not built).
 - Release APK: GitHub "latest" is rebuilt on every push to main (Admission Aid with the Campus365 icon since 92f3802).
 - Known gaps: `verify.sh e2e` can't run here (the emulator crashes; the phone's tunnel can't carry `adb forward`);
   the phone doesn't reach course-service (port 8100 not in the tunnel). See "Known issues".
 
 ## Doing
+- **F102 questions in number order: passing 2026-12-28.** A page whose numbers are exactly 1..n but listed out of order is
+  read in number order (`ExamSet` sorts; each question unchanged, id with its own num); a gap or repeat still refuses
+  it (the "nums-out-of-order must fail" test case became "num-gap"/"num-zero", per the human's answer in D-083). The
+  bundle report, the CLI and the admin import log say "note  questions sorted by number: …" (`notes` in the import
+  report and `ImportSetResult`, contract and admin types regenerated). Backend only for students: nothing in the app.
+  Also fixed (it turned `verify.sh check` red twice under load): the admin test "deleting a student's course data >
+  needs the username typed exactly…" read the student list synchronously after the success message; the list renders
+  just after, so it now waits for it (`findByText`, same assertion).
+  Reviews: reviewer PASS (should-fix done: a CLI test of the printed note, the num-zero case replaced, the
+  source_hash note in Content_Pipeline §4), content reviewer PASS (14 sets build because of the sort; each question's
+  id, stem, options, answer and held/bonus unchanged; ids end in their own num; the site lists such pages grouped by
+  subject tag, so the app's order differs from the site's but follows the paper's numbers).
 - **F101 maths layout and subject names: passing 2026-12-28.** A dry run of all 126 published sets (2026-12-28): 56 pass, 70
   refused; the reasons per set are in D-083. F101: NBSP layout between MathML elements is ignored, a line break at
   either end of a formula is dropped (a break between parts still fails), every subject name of the 70 refused pages
@@ -827,10 +839,6 @@ Earlier (phase D, done):
 - Q-04 (study-room leaderboard timeframes and shape) before F043.
 
 ## Noticed (out of scope for the active feature)
-- 2026-12-28: the admin console test "deleting a student's course data > needs the username typed exactly…"
-  (apps/admin/src/pages/students.test.tsx) failed once inside `verify.sh check` (text not found in time) and passed
-  5 times alone and in the whole admin suite: timing under load. Worth a longer `findBy` timeout or awaiting the
-  page's load before typing.
 - 2026-12-26 (F096 content review): while a timed mock is running, the student can leave it and open Practice; the
   subject drill, flash cards, the quick quiz and the recommended drills draw from every downloaded paper, the running
   one included, so its answers and explanations can be seen before it is handed in (spec §7 guards this only for one

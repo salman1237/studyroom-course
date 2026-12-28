@@ -2201,6 +2201,10 @@ h2 {
   padding-left: 2ch;
   color: #fcd34d;
 }
+.log-note {
+  padding-left: 2ch;
+  color: #a5b4fc;
+}
 .log-error {
   padding-left: 2ch;
   color: #fca5a5;

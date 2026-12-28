@@ -236,7 +236,8 @@ MUTATIONS: list[tuple[str, Callable[[dict[str, Any]], object], str]] = [
     ),
     ("duplicate-id", lambda e: question(e, 9).update(id=question(e, 10)["id"]), "id"),
     ("duplicate-num", lambda e: question(e, 9).update(num=10), "num"),
-    ("nums-out-of-order", lambda e: e["questions"].reverse(), "num"),
+    ("num-gap", lambda e: question(e, 9).update(num=61), "num"),  # 1..60 with 9 missing: still refused (F102)
+    ("num-last-past-the-end", lambda e: question(e, 60).update(num=61), "num"),  # 1..59, 61: a gap at the end
     ("empty-id", lambda e: question(e, 9).update(id=""), "Q9"),
     ("empty-subject", lambda e: question(e, 9).update(subject=" "), "Q9"),
     ("held-not-bool", lambda e: first_held(e).update(held="yes"), "held"),
@@ -333,3 +334,46 @@ def test_fetch_exam_refuses_an_unpublished_note_even_with_a_url() -> None:
         fetch_exam(fetcher, upcoming)
     assert_error_why_fix(excinfo.value, "DU_B_2026-27", "UPCOMING")
     assert route.call_count == 0
+
+
+# --- F102: numbers 1..n complete but listed out of order are imported in number order (D-083) -----------------------
+
+
+def test_a_page_listing_its_questions_out_of_order_is_read_in_number_order() -> None:
+    page = with_exam(lambda e: e["questions"].reverse())
+    exam = parse_exam_html(page, DU_B)
+    assert [q.num for q in exam.questions] == list(range(1, 61))
+    source = {q.id: q for q in parse_exam_html(DU_B_HTML, DU_B).questions}
+    assert all(q == source[q.id] for q in exam.questions)  # every question unchanged, only the order
+
+
+def test_a_swap_of_two_questions_is_put_back_in_order() -> None:
+    def swap(e: dict[str, Any]) -> None:
+        qs = e["questions"]
+        qs[4], qs[40] = qs[40], qs[4]
+
+    exam = parse_exam_html(with_exam(swap), DU_B)
+    assert [q.num for q in exam.questions] == list(range(1, 61))
+    assert exam.questions[4].id == parse_exam_html(DU_B_HTML, DU_B).questions[4].id
+
+
+@pytest.mark.parametrize("fixture", ["JU_C_2016-17_S1.offline.html", "JU_B_2016-17_S1.offline.html"])
+def test_recorded_out_of_order_pages_keep_each_question_with_its_number(fixture: str) -> None:
+    from app.importer.exam_html import ExamSet
+
+    raw = extract_exam_json(html_of(fixture))
+    listed = [(q["num"], q["id"], q["answer"]) for q in raw["questions"]]
+    assert [n for n, _, _ in listed] != sorted(n for n, _, _ in listed)  # the recorded page is out of order
+    exam = ExamSet.model_validate(raw)
+    assert [q.num for q in exam.questions] == list(range(1, len(listed) + 1))
+    assert sorted(listed) == [(q.num, q.id, q.answer) for q in exam.questions]
+
+
+def test_duplicate_numbers_are_still_refused_even_when_a_sort_would_hide_them() -> None:
+    def dup(e: dict[str, Any]) -> None:
+        e["questions"].reverse()
+        question(e, 9).update(num=10)
+
+    with pytest.raises(ExamParseError) as caught:
+        parse_exam_html(with_exam(dup), DU_B)
+    assert_error_why_fix(caught.value, "num")
