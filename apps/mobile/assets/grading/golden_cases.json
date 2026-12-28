@@ -2225,6 +2225,257 @@
      }
     }
    }
+  },
+  {
+   "id": "G16_several_keys",
+   "description": "F104: a key accepting A, B and D: B and D are right, C wrong, blank 0; a one-key chemistry question picked wrong",
+   "input": {
+    "negative_marking": "0.25",
+    "questions": [
+     {
+      "id": "q01",
+      "subject": "physics",
+      "answer": "A",
+      "held": false,
+      "bonus": false,
+      "accepted": [
+       "A",
+       "B",
+       "D"
+      ]
+     },
+     {
+      "id": "q02",
+      "subject": "physics",
+      "answer": "A",
+      "held": false,
+      "bonus": false,
+      "accepted": [
+       "A",
+       "B",
+       "D"
+      ]
+     },
+     {
+      "id": "q03",
+      "subject": "physics",
+      "answer": "A",
+      "held": false,
+      "bonus": false,
+      "accepted": [
+       "A",
+       "B",
+       "D"
+      ]
+     },
+     {
+      "id": "q04",
+      "subject": "physics",
+      "answer": "A",
+      "held": false,
+      "bonus": false,
+      "accepted": [
+       "A",
+       "B",
+       "D"
+      ]
+     },
+     {
+      "id": "q05",
+      "subject": "chemistry",
+      "answer": "C",
+      "held": false,
+      "bonus": false
+     }
+    ],
+    "answers": {
+     "q01": "B",
+     "q02": "D",
+     "q03": "C",
+     "q04": null,
+     "q05": "A"
+    }
+   },
+   "expected": {
+    "mark": "1.50",
+    "percent": "30.0",
+    "scored_total": 5,
+    "counts": {
+     "right": 2,
+     "wrong": 2,
+     "blank": 1,
+     "bonus": 0,
+     "held": 0
+    },
+    "by_subject": {
+     "physics": {
+      "mark": "1.75",
+      "percent": "43.8",
+      "right": 2,
+      "wrong": 1,
+      "blank": 1
+     },
+     "chemistry": {
+      "mark": "-0.25",
+      "percent": "0.0",
+      "right": 0,
+      "wrong": 1,
+      "blank": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "G17_several_keys_first_listed",
+   "description": "F104 with JU 0.2: the first listed option (the answer letter) is right too; an unlisted one is wrong",
+   "input": {
+    "negative_marking": "0.2",
+    "questions": [
+     {
+      "id": "q01",
+      "subject": "physics",
+      "answer": "A",
+      "held": false,
+      "bonus": false,
+      "accepted": [
+       "A",
+       "D"
+      ]
+     },
+     {
+      "id": "q02",
+      "subject": "physics",
+      "answer": "A",
+      "held": false,
+      "bonus": false,
+      "accepted": [
+       "A",
+       "D"
+      ]
+     }
+    ],
+    "answers": {
+     "q01": "A",
+     "q02": "C"
+    }
+   },
+   "expected": {
+    "mark": "0.80",
+    "percent": "40.0",
+    "scored_total": 2,
+    "counts": {
+     "right": 1,
+     "wrong": 1,
+     "blank": 0,
+     "bonus": 0,
+     "held": 0
+    },
+    "by_subject": {
+     "physics": {
+      "mark": "0.80",
+      "percent": "40.0",
+      "right": 1,
+      "wrong": 1,
+      "blank": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "G18_several_keys_bonus",
+   "description": "F104: a bonus question accepting A and B, B picked: +1, counted right (by the accepted list) and bonus",
+   "input": {
+    "negative_marking": "0.25",
+    "questions": [
+     {
+      "id": "q01",
+      "subject": "physics",
+      "answer": "A",
+      "held": false,
+      "bonus": true,
+      "accepted": [
+       "A",
+       "B"
+      ]
+     }
+    ],
+    "answers": {
+     "q01": "B"
+    }
+   },
+   "expected": {
+    "mark": "1.00",
+    "percent": "100.0",
+    "scored_total": 1,
+    "counts": {
+     "right": 1,
+     "wrong": 0,
+     "blank": 0,
+     "bonus": 1,
+     "held": 0
+    },
+    "by_subject": {
+     "physics": {
+      "mark": "1.00",
+      "percent": "100.0",
+      "right": 1,
+      "wrong": 0,
+      "blank": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "G19_several_keys_held",
+   "description": "F104: a held question accepting A and B, B picked: held wins, not scored; the other question right",
+   "input": {
+    "negative_marking": "0.25",
+    "questions": [
+     {
+      "id": "q01",
+      "subject": "physics",
+      "answer": "A",
+      "held": true,
+      "bonus": false,
+      "accepted": [
+       "A",
+       "B"
+      ]
+     },
+     {
+      "id": "q02",
+      "subject": "physics",
+      "answer": "C",
+      "held": false,
+      "bonus": false
+     }
+    ],
+    "answers": {
+     "q01": "B",
+     "q02": "C"
+    }
+   },
+   "expected": {
+    "mark": "1.00",
+    "percent": "100.0",
+    "scored_total": 1,
+    "counts": {
+     "right": 1,
+     "wrong": 0,
+     "blank": 0,
+     "bonus": 0,
+     "held": 1
+    },
+    "by_subject": {
+     "physics": {
+      "mark": "1.00",
+      "percent": "100.0",
+      "right": 1,
+      "wrong": 0,
+      "blank": 0
+     }
+    }
+   }
   }
  ],
  "readiness": [

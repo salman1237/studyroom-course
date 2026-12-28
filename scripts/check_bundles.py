@@ -102,6 +102,13 @@ def check_bundle(path: Path, subject_ids: set[str]) -> list[str]:
                 errs.append(f"{where}: answer is null but the question is neither held nor bonus (D-018)")
         elif q["answer"] not in ("A", "B", "C", "D"):
             errs.append(f"{where}: answer must be A-D (or null on a held/bonus question), got {q['answer']!r}")
+        if "accepted" in q:  # F104: several right options, the answer among them
+            acc = q["accepted"]
+            if (
+                not isinstance(acc, list) or len(acc) < 2 or len(set(map(str, acc))) != len(acc)
+                or not set(acc) <= {"A", "B", "C", "D"} or q["answer"] not in acc
+            ):
+                errs.append(f"{where}: accepted must list two or more distinct options A-D including the answer")
         if not isinstance(q["options"], dict) or sorted(q["options"]) != ["A", "B", "C", "D"]:
             errs.append(f"{where}: options must have exactly A, B, C, D")
         else:

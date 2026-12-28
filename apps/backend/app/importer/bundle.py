@@ -86,11 +86,22 @@ class BundleQuestion(_Strict):
     svg: str | None
     held: StrictBool
     bonus_reason: str | None
+    # F104: every right option when the key names several (`answer` among them); absent from the JSON otherwise, so a
+    # one-key question is written exactly as before (stored releases are immutable)
+    accepted: list[Choice] | None = None
 
     @model_validator(mode="after")
     def _null_answer_only_when_held_or_bonus(self) -> Self:
         if self.answer is None and not self.held and self.bonus_reason is None:
             raise ValueError(f"{self.id}: answer is null but the question is neither held nor bonus")
+        return self
+
+    @model_validator(mode="after")
+    def _accepted_is_several_distinct_options_with_the_answer(self) -> Self:
+        if self.accepted is not None and (
+            len(self.accepted) < 2 or len(set(self.accepted)) != len(self.accepted) or self.answer not in self.accepted
+        ):
+            raise ValueError(f"{self.id}: accepted must list two or more distinct options including the answer")
         return self
 
 
@@ -134,6 +145,9 @@ class Bundle(_Strict):
     def to_json(self) -> str:
         """Pretty JSON, UTF-8, sorted keys (Content_Pipeline §4 step 8), ending in a newline."""
         data = self.model_dump(mode="json", by_alias=True)
+        for question in data["questions"]:
+            if question.get("accepted") is None:
+                question.pop("accepted", None)  # F104: only a several-keys question carries it
         return json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
 
 
@@ -245,6 +259,7 @@ def _question(q: ExamQuestion, subject_id: str, report: BundleReport, problems: 
         svg=None if q.svg is None else _cleaned(q.svg, q.svg, q.id, "svg", report, problems),
         held=q.held,
         bonus_reason=q.bonus_reason,
+        accepted=list(q.accepted) or None,
     )
 
 

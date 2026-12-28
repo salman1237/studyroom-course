@@ -13,8 +13,14 @@ final class ReviewItem {
   final bool flagged;
   final Outcome outcome;
 
-  /// The answer key; null on a held or bonus question (D-018, Q-14): no option is shown as correct then.
-  String? get correct => question.held || question.bonus ? null : question.answer;
+  /// The options shown as correct: the key, or every one it names (F104); none on a held or bonus question (D-018,
+  /// Q-14).
+  List<String> get correctOptions => question.held || question.bonus
+      ? const []
+      : [
+          for (final c in choices)
+            if (question.isRight(c)) c,
+        ];
 }
 
 /// The review's filters (FR-5.3). [wrong] and [blank] follow the engine's outcomes; a held question is neither, nor is

@@ -50,7 +50,8 @@ def grade(rules: dict[str, Any], inp: dict[str, Any]) -> dict[str, Any]:
             total += bonus_mark
             s["mark"] += bonus_mark
             continue
-        outcome = "blank" if choice is None else ("right" if choice == item["answer"] else "wrong")
+        right = {item["answer"], *item.get("accepted", [])}  # several listed options: any is right (F104)
+        outcome = "blank" if choice is None else ("right" if choice in right else "wrong")
         counts[outcome] += 1
         s[outcome] += 1
         if item.get("bonus"):
@@ -106,6 +107,8 @@ def main() -> int:
         errors.append("rules.json: schema must be 'studyroom.grading/1'")
     if rules.get("bonus_without_key") != "bonus_only":
         errors.append("rules.json: bonus_without_key must be 'bonus_only' (Q-14)")
+    if rules.get("multiple_keys") != "any_listed_is_right":
+        errors.append("rules.json: multiple_keys must be 'any_listed_is_right' (F104)")
     if rules.get("precedence", [None])[0] != "held":
         errors.append("rules.json: 'held' must come first in precedence (held questions are never scored)")
     ids: set[str] = set()
@@ -119,6 +122,13 @@ def main() -> int:
         for key in ("mark", "percent", "scored_total", "counts", "by_subject"):
             if exp.get(key) != got[key]:
                 errors.append(f"{cid}: expected {key}={exp.get(key)!r}, reference gives {got[key]!r}")
+        for item in case["input"]["questions"]:  # the engines refuse a bad list of right options (F104): so must a case
+            acc = item.get("accepted")
+            if acc is not None and (
+                not isinstance(acc, list) or len(acc) < 2 or len(set(acc)) != len(acc)
+                or not set(acc) <= {"A", "B", "C", "D"} or item["answer"] not in acc
+            ):
+                errors.append(f"{cid}: {item['id']} accepted must be two or more distinct A-D including the answer")
         c = got["counts"]
         qs = case["input"]["questions"]
         keyless = sum(1 for x in qs if x.get("bonus") and x["answer"] is None and not x.get("held"))

@@ -272,7 +272,7 @@ class _Option extends StatelessWidget {
     final theme = Theme.of(context);
     final brand = BrandColors.of(context);
     final colors = theme.extension<AnswerColors>()!;
-    final correct = done && question.answer == choice;
+    final correct = done && question.isRight(choice);
     final mineColor = outcome == Outcome.right ? colors.correct : colors.wrong;
     final edge = correct ? colors.correct : (done && mine ? mineColor : brand.border);
     final marked = correct || (done && mine);

@@ -223,7 +223,7 @@ def test_schema_is_valid_and_agrees_with_the_model() -> None:
     assert model_fields == set(SCHEMA["properties"]) == set(SCHEMA["required"]) | {"set_label", "twin_note_code"}
     defs = SCHEMA["$defs"]
     question = written(DU_B.bundle)["questions"][0]
-    assert set(question) == set(defs["question"]["properties"])
+    assert set(question) == set(defs["question"]["properties"]) - {"accepted"}  # F104: only on several-keys questions
     assert set(question["stem"]) == set(defs["rich"]["required"]) == {"html", "latex_ok"}
     assert all(defs[name]["additionalProperties"] is False for name in ("rich", "label", "coded_label", "question"))
 
@@ -235,6 +235,8 @@ def test_schema_is_valid_and_agrees_with_the_model() -> None:
         (lambda b: b.update(release="v২"), "release"),
         (lambda b: b["questions"][0]["stem"].pop("latex_ok"), "latex_ok"),
         (lambda b: b["university"].update(extra="x"), "university"),
+        (lambda b: b["questions"][0].update(accepted=[b["questions"][0]["answer"]]), "accepted"),  # F104: one only
+        (lambda b: b["questions"][0].update(accepted=["A", "A"]), "accepted"),
     ],
 )
 def test_schema_and_check_bundles_reject_what_the_model_rejects(change: Any, message: str, tmp_path: Path) -> None:
@@ -567,3 +569,36 @@ def test_an_old_format_page_with_other_broken_markup_is_still_refused() -> None:
         build_bundle(
             parse_exam_html(OLD_HTML, OLD_NOTE), extract_exam_json(OLD_HTML), OLD_NOTE, SUBJECTS, twin_note_code=None
         )
+
+
+# --- F104: several listed options reach the bundle, and nothing else changes ---------------------------------------
+
+
+def test_several_listed_options_reach_the_bundle(tmp_path: Path) -> None:
+    built, _, _ = build("DU_B_2025-26", mutate=lambda raw: raw["questions"][6].update(answer="A,B,D"))
+    data = written(built.bundle)
+    q7 = data["questions"][6]
+    assert (q7["answer"], q7["accepted"]) == ("A", ["A", "B", "D"])
+    assert all("accepted" not in q for i, q in enumerate(data["questions"]) if i != 6)
+    jsonschema.validate(data, SCHEMA)
+    path = tmp_path / built.bundle.file_name
+    path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    assert CHECK_BUNDLES.check_bundle(path, set(SUBJECTS.ids)) == []
+
+
+def test_a_one_key_question_is_written_exactly_as_before() -> None:
+    # stored releases are immutable: a question without several keys must not gain an "accepted" key (F104)
+    data = written(build("DU_B_2025-26")[0].bundle)
+    assert all("accepted" not in q for q in data["questions"])
+
+
+def test_an_accepted_list_without_the_answer_is_refused_by_the_model_and_check_bundles(tmp_path: Path) -> None:
+    # JSON Schema can't compare two fields; the model and scripts/check_bundles.py do (F104)
+    data = written(DU_B.bundle)
+    first = data["questions"][0]
+    first["accepted"] = [c for c in "ABCD" if c != first["answer"]][:2]
+    with pytest.raises(ValueError, match="accepted"):
+        Bundle.model_validate(data)
+    path = tmp_path / DU_B.bundle.file_name
+    path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    assert any("accepted" in e for e in CHECK_BUNDLES.check_bundle(path, set(SUBJECTS.ids)))

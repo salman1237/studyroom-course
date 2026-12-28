@@ -3,7 +3,7 @@ from datetime import datetime
 from typing import Any
 
 from sqlalchemy import CHAR, Boolean, CheckConstraint, ForeignKey, Integer, Text, UniqueConstraint, false, func, text
-from sqlalchemy.dialects.postgresql import JSONB, UUID
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base
@@ -61,6 +61,14 @@ class Question(Base):
         CheckConstraint(f"answer IS NULL OR answer IN {CHOICE_SQL}", name="answer_is_choice_or_null"),
         # D-018: only a held (never scored) or bonus (full mark to all) question may have no answer key
         CheckConstraint("answer IS NOT NULL OR held OR bonus", name="answer_null_only_held_or_bonus"),
+        # F104: two or more distinct A-D, the (non-null) answer among them; null: only `answer` is right
+        CheckConstraint(
+            "accepted IS NULL OR (answer IS NOT NULL AND answer = ANY(accepted) AND cardinality(accepted) >= 2 "
+            "AND accepted <@ ARRAY['A','B','C','D']::text[] AND cardinality(array_positions(accepted, 'A')) <= 1 "
+            "AND cardinality(array_positions(accepted, 'B')) <= 1 AND cardinality(array_positions(accepted, 'C')) <= 1 "
+            "AND cardinality(array_positions(accepted, 'D')) <= 1)",
+            name="accepted_lists_the_answer",
+        ),
         CheckConstraint("num > 0", name="num_positive"),
     )
 
@@ -74,3 +82,5 @@ class Question(Base):
     answer: Mapped[str | None] = mapped_column(CHAR(1))
     held: Mapped[bool] = mapped_column(Boolean, server_default=false())
     bonus: Mapped[bool] = mapped_column(Boolean, server_default=false())  # the source has a bonus_reason
+    # F104: every right option when the key names several, the answer among them; null when only `answer` is right
+    accepted: Mapped[list[str] | None] = mapped_column(ARRAY(Text))

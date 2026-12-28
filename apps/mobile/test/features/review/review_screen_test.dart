@@ -177,6 +177,18 @@ void main() {
     expect(find.widgetWithText(ChoiceChip, 'Not answered (0)'), findsOneWidget);
   });
 
+  testWidgets('a key naming several options: each is marked correct, and the pick among them is right (F104)', (
+    tester,
+  ) async {
+    final paper = jsonDecode(paperText()) as Map<String, Object?>;
+    ((paper['questions']! as List)[1] as Map<String, Object?>)['accepted'] = ['B', 'C']; // q2: key B, picked C
+    await open(tester, seeding: () => seed(bundle: jsonEncode(paper)));
+    await reveal(tester, find.text('Question 2'));
+    await reveal(tester, label('Option C, Your answer, Correct answer'));
+    expect(label('Option B, Correct answer'), findsOneWidget);
+    expect(label('Wrong'), findsNothing);
+  });
+
   testWidgets("an explanation this build can't read is said so, never \"no explanation\"", (tester) async {
     final paper = jsonDecode(paperText()) as Map<String, Object?>;
     ((paper['questions']! as List).first as Map<String, Object?>)['explanation'] = 42;

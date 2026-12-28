@@ -21,6 +21,7 @@ const _precedence = ['held', 'bonus', 'blank', 'right', 'wrong'];
 const _ruleKeys = {
   'schema', r'$note', 'mark_per_correct', 'bonus_mark', 'blank_mark', 'negative_marking', 'precedence', //
   'mark_decimals', 'percent_decimals', 'rounding', 'percent_floor', 'readiness', 'bonus_without_key',
+  'multiple_keys',
 };
 
 /// The input can't be graded as given (unknown question, bad choice, missing answer key, bad rules).
@@ -71,6 +72,9 @@ final class GradingRules {
     if (data['bonus_without_key'] != 'bonus_only') {
       throw GradingError("rules bonus_without_key must be 'bonus_only', got ${data['bonus_without_key']}");
     }
+    if (data['multiple_keys'] != 'any_listed_is_right') {
+      throw GradingError("rules multiple_keys must be 'any_listed_is_right', got ${data['multiple_keys']}");
+    }
     if (data['rounding'] != 'half_up') throw GradingError("rules rounding must be 'half_up', got ${data['rounding']}");
     if (data['negative_marking'] != 'from_bundle') {
       throw GradingError("rules negative_marking must be 'from_bundle', got ${data['negative_marking']}");
@@ -114,6 +118,7 @@ final class GradedQuestion {
     required this.answer,
     required this.held,
     required this.bonus,
+    this.accepted = const [],
   });
 
   final String id;
@@ -121,6 +126,11 @@ final class GradedQuestion {
   final String? answer;
   final bool held;
   final bool bonus;
+
+  /// Every right option when the key lists several (F104, rules `multiple_keys`; [answer] among them), else empty.
+  final List<String> accepted;
+
+  bool isRight(String choice) => accepted.isEmpty ? choice == answer : accepted.contains(choice);
 }
 
 /// What a question came to. [bonus]: a bonus question without an answer key (Q-14), +1 whatever the choice.
@@ -217,6 +227,20 @@ void _check(List<GradedQuestion> questions, Map<String, String?> answers, Exact 
     if (q.answer != null && !_choices.contains(q.answer)) {
       throw GradingError('question ${q.id} has answer key ${q.answer}, not one of A-D');
     }
+    if (q.accepted.isNotEmpty) {
+      if (q.accepted.length < 2) {
+        throw GradingError('question ${q.id}: accepted must list at least two options, got ${q.accepted}');
+      }
+      if (q.accepted.toSet().length != q.accepted.length) {
+        throw GradingError('question ${q.id}: accepted repeats an option: ${q.accepted}');
+      }
+      if (!q.accepted.every(_choices.contains)) {
+        throw GradingError('question ${q.id}: accepted ${q.accepted} has an option not one of A-D');
+      }
+      if (!q.accepted.contains(q.answer)) {
+        throw GradingError('question ${q.id}: accepted ${q.accepted} does not list its answer ${q.answer}');
+      }
+    }
   }
   for (final MapEntry(key: qid, value: choice) in answers.entries) {
     if (!ids.contains(qid)) throw GradingError('answer for unknown question $qid');
@@ -254,7 +278,7 @@ GradeResult grade(
       s.scored++;
       continue;
     }
-    final outcome = choice == null ? Outcome.blank : (choice == q.answer ? Outcome.right : Outcome.wrong);
+    final outcome = choice == null ? Outcome.blank : (q.isRight(choice) ? Outcome.right : Outcome.wrong);
     final Exact mark;
     if (q.bonus) {
       bonus++;

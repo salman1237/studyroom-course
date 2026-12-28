@@ -195,8 +195,10 @@ Steps per set:
    defaults (F103, D-083, `content/catalog/old_format.json`): not held, a question with no answer as bonus with that
    file's reason, release "v1 (<the catalogue's update date>)", noted in the report (a page missing only one of the
    two is refused; a new update date with the same page makes a second, identical release); option keys exactly A, B, C, D in order; every `answer` in
-   A–D, or `null` on a held/bonus question only (D-018). Any mismatch aborts that set with `ERROR / WHY / FIX` listing
-   every problem.
+   A–D, or `null` on a held/bonus question only (D-018), or a comma-separated list of distinct options ("A,B,D", F104,
+   D-083): any of them is right, the bundle keeps the first as `answer` and all of them as `accepted` (absent from a
+   one-key question, so its bundle is written as before; the page can't send `accepted` itself). Any mismatch aborts
+   that set with `ERROR / WHY / FIX` listing every problem.
 4. Convert MathML → LaTeX (§5) and clean the HTML (§3).
 5. Map subjects (§6).
 6. Build the bundle, compute `source_hash`, validate it against the schema.

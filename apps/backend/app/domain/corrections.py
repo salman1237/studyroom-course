@@ -30,10 +30,11 @@ class ReleaseQuestion:
     held: bool
     bonus: bool
     svg: str | None = None  # the question's figure, as stored
+    accepted: tuple[str, ...] = ()  # F104: several right options (empty: only `answer`)
 
     @property
-    def marking(self) -> tuple[str | None, bool, bool]:
-        return (self.answer, self.held, self.bonus)
+    def marking(self) -> tuple[str | None, bool, bool, tuple[str, ...]]:
+        return (self.answer, self.held, self.bonus, tuple(sorted(self.accepted)))  # the set of right options
 
     @property
     def seen(self) -> tuple[str, tuple[str, ...], str | None]:
@@ -60,6 +61,7 @@ def questions_from_bundle(bundle: Mapping[str, Any]) -> list[ReleaseQuestion]:
             held=bool(q["held"]),
             bonus=q.get("bonus_reason") is not None,
             svg=q.get("svg"),
+            accepted=tuple(q.get("accepted") or ()),
         )
         for q in bundle["questions"]
     ]

@@ -107,6 +107,7 @@ def _questions(release_id: Any, bundle: Bundle) -> list[Question]:
             answer=q.answer,
             held=q.held,
             bonus=q.bonus_reason is not None,
+            accepted=q.accepted,
         )
         for q in bundle.questions
     ]

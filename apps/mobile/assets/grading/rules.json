@@ -7,6 +7,7 @@
   "negative_marking": "from_bundle",
   "precedence": ["held", "bonus", "blank", "right", "wrong"],
   "bonus_without_key": "bonus_only",
+  "multiple_keys": "any_listed_is_right",
   "mark_decimals": 2,
   "percent_decimals": 1,
   "rounding": "half_up",

@@ -54,7 +54,9 @@
                         "oneOf": [{"$ref": "#/$defs/rich"}, {"type": "null"}]},
         "svg": {"type": ["string", "null"]},
         "held": {"type": "boolean"},
-        "bonus_reason": {"description": "plain text, shown as text (never as HTML)", "type": ["string", "null"]}
+        "bonus_reason": {"description": "plain text, shown as text (never as HTML)", "type": ["string", "null"]},
+        "accepted": {"description": "F104: every right option when the key names several, the answer among them; absent otherwise",
+                     "type": "array", "items": {"enum": ["A", "B", "C", "D"]}, "minItems": 2, "uniqueItems": true}
       }
     }
   }

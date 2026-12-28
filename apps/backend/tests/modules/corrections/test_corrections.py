@@ -124,6 +124,29 @@ def test_a_changed_key_held_flag_or_bonus_is_a_correction() -> None:
     assert comparison.comparable and comparison.corrected == {"1", "2"}
 
 
+def test_a_changed_list_of_right_options_is_a_correction() -> None:
+    # F104: "A" → "A,B" (or back) changes who is right, so the attempts are re-graded
+    old = [ReleaseQuestion(id="1", stem="s", options=tuple("abcd"), answer="A", held=False, bonus=False), q("2")]
+    new = [
+        ReleaseQuestion(
+            id="1", stem="s", options=tuple("abcd"), answer="A", held=False, bonus=False, accepted=("A", "B")
+        ),
+        q("2"),
+    ]
+    assert compare_releases(old, new).corrected == {"1"}
+    assert compare_releases(new, old).corrected == {"1"}
+
+
+def test_the_stored_bundles_accepted_list_is_read_for_the_comparison() -> None:
+    from app.domain.corrections import questions_from_bundle
+
+    rich = {"html": "x", "latex_ok": True}
+    item = {"id": "1", "stem": rich, "options": dict.fromkeys("ABCD", rich), "answer": "A", "held": False}
+    (one,) = questions_from_bundle({"questions": [item]})
+    (several,) = questions_from_bundle({"questions": [{**item, "accepted": ["A", "D"]}]})
+    assert (one.accepted, several.accepted) == ((), ("A", "D"))
+
+
 def test_releases_with_other_questions_are_not_comparable() -> None:
     comparison = compare_releases([q("1"), q("2")], [q("1"), q("3")])
 

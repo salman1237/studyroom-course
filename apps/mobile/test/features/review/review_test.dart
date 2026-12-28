@@ -45,10 +45,10 @@ void main() {
         expect(n[ReviewFilter.flagged], flags.length, reason: why);
         for (final i in items.where((i) => i.question.held)) {
           expect(i.outcome, Outcome.held, reason: why);
-          expect(i.correct, isNull, reason: why); // a held question's key is never shown
+          expect(i.correctOptions, isEmpty, reason: why); // a held question's key is never shown
         }
         for (final i in items.where((i) => !i.question.held && !i.question.bonus)) {
-          expect(i.correct, i.question.answer, reason: why);
+          expect(i.correctOptions, [i.question.answer], reason: why);
           expect(i.outcome == Outcome.right, i.choice == i.question.answer, reason: why);
         }
       }
@@ -77,7 +77,28 @@ void main() {
       paperText(questions: [('b1', 'math', 'B', false, true), ('q1', 'math', 'A', false, false)]),
     );
     final items = reviewItems(paper, const {'b1': 'C'}, const {}, rules);
-    expect(items.first.correct, isNull);
-    expect(items.last.correct, 'A');
+    expect(items.first.correctOptions, isEmpty);
+    expect(items.last.correctOptions, ['A']);
+  });
+
+  test('a key naming several options shows each of them as correct (F104)', () {
+    final data = jsonDecode(paperText(questions: [('q1', 'math', 'A', false, false)])) as Map<String, Object?>;
+    ((data['questions']! as List).first as Map<String, Object?>)['accepted'] = ['A', 'C'];
+    final paper = ExamPaper.parse(jsonEncode(data));
+    final picked = reviewItems(paper, const {'q1': 'C'}, const {}, rules).single;
+    expect(picked.correctOptions, ['A', 'C']);
+    expect(picked.outcome, Outcome.right);
+    expect(reviewItems(paper, const {'q1': 'B'}, const {}, rules).single.outcome, Outcome.wrong);
+  });
+
+  test('a held or bonus question with several right options still shows none as correct (F104, D-018)', () {
+    final data = jsonDecode(
+      paperText(questions: [('h1', 'math', 'A', true, false), ('b1', 'math', 'A', false, true)]),
+    ) as Map<String, Object?>;
+    for (final q in (data['questions']! as List).cast<Map<String, Object?>>()) {
+      q['accepted'] = ['A', 'B'];
+    }
+    final items = reviewItems(ExamPaper.parse(jsonEncode(data)), const {'h1': 'B', 'b1': 'B'}, const {}, rules);
+    expect([for (final i in items) i.correctOptions], [isEmpty, isEmpty]);
   });
 }

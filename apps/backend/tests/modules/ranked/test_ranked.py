@@ -246,6 +246,15 @@ def test_withholding_answers_blanks_every_answer_explanation_and_bonus_reason_an
     }
 
 
+def test_withholding_also_drops_the_list_of_right_options() -> None:
+    # F104: `accepted` names the right options, so it is withheld with the answer
+    bundle = full_bundle()
+    bundle["questions"][0] = {**bundle["questions"][0], "accepted": [bundle["questions"][0]["answer"], "D"]}
+    withheld = withhold_answers(bundle)
+    assert all("accepted" not in q for q in withheld["questions"])
+    assert bundle["questions"][0]["accepted"], "the stored bundle is not changed"
+
+
 # --- starting a ranked mock -------------------------------------------------------------------------------------
 
 

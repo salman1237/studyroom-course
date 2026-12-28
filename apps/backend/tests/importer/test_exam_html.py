@@ -484,3 +484,27 @@ def test_an_unreadable_defaults_file_refuses_that_set_only(monkeypatch: pytest.M
         parse_exam_html(OLD_HTML, OLD_NOTE)
     assert_error_why_fix(caught.value, "older-format defaults could not be read")
     assert parse_exam_html(DU_B_HTML, DU_B).note_code == "DU_B_2025-26"  # a current page never reads the file
+
+
+# --- F104: a key naming several options ("A,B,D") ------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(("source", "answer", "accepted"), [("A,B,D", "A", ("A", "B", "D")), ("D, A", "D", ("D", "A"))])
+def test_a_key_naming_several_options_keeps_them_all(source: str, answer: str, accepted: tuple[str, ...]) -> None:
+    exam = parse_exam_html(with_exam(lambda e: question(e, 7).update(answer=source)), DU_B)
+    q7 = next(q for q in exam.questions if q.num == 7)
+    assert (q7.answer, q7.accepted) == (answer, accepted)
+    assert all(q.accepted == () for q in exam.questions if q.num != 7)
+
+
+@pytest.mark.parametrize("source", ["A,A", "A,E", "A,", ",A", "A;B", "AB", "a,b"])
+def test_a_malformed_several_options_key_is_refused(source: str) -> None:
+    with pytest.raises(ExamParseError) as caught:
+        parse_exam_html(with_exam(lambda e: question(e, 7).update(answer=source)), DU_B)
+    assert_error_why_fix(caught.value, "Q7")
+
+
+def test_the_page_can_not_send_accepted_itself() -> None:
+    with pytest.raises(ExamParseError) as caught:
+        parse_exam_html(with_exam(lambda e: question(e, 7).update(accepted=["A", "B"])), DU_B)
+    assert_error_why_fix(caught.value, "Q7", "accepted")

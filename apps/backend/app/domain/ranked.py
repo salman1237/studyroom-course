@@ -48,6 +48,7 @@ def withhold_answers(bundle: dict[str, Any]) -> dict[str, Any]:
     out = {k: v for k, v in bundle.items() if k != "questions"}
     out["answers_withheld"] = True
     out["questions"] = [
-        {**q, "answer": None, "explanation": None, "bonus_reason": None} for q in bundle.get("questions", [])
+        {**{k: v for k, v in q.items() if k != "accepted"}, "answer": None, "explanation": None, "bonus_reason": None}
+        for q in bundle.get("questions", [])
     ]
     return out

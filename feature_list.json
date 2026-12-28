@@ -1946,7 +1946,15 @@
       "depends_on": [
         "F078"
       ],
-      "state": "not_started"
+      "state": "passing",
+      "started_at": "2026-12-28T09:48:49",
+      "evidence": {
+        "verified_at": "2026-12-28T10:27:24",
+        "command": "python scripts/check_grading.py && cd apps/backend && uv run pytest tests/domain/test_grading.py tests/importer -q && cd ../mobile && flutter test test/domain/grading_test.dart test/features/review",
+        "commit": "a9393bb",
+        "dirty": true,
+        "full_check": true
+      }
     },
     {
       "id": "F105",

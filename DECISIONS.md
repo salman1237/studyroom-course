@@ -1729,6 +1729,9 @@ it stays refused and goes to the question bank team. The human decided, one ques
     was published") untrue: the 7 such questions are incomplete in the bank's copy (options or a figure missing, per
     their own explanations). The page's own script scores a null answer +1 for everyone, as bonus-only does. The
     reason is not in `source_hash`: a later change reaches a set only with its next release.
+  - Several right options and older app builds (F104): an app installed before F104 ignores `accepted`, so it marks a
+    listed option other than the first wrong on the phone until the hand-in syncs; course-service grades it right
+    (the official mark; a different client mark is recorded, not refused, attempts/service.py). Accepted for rollout.
   - F103's wording and verification command in `feature_list.json` were widened by the agent (the unclosed-maths
     answer, and test_mathml.py added to the command); state untouched.
   - Subjects (F101): JU C names a General Knowledge section after a department (Philosophy, Archaeology,

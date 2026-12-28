@@ -78,8 +78,25 @@ class ExamQuestion(BaseModel):
     explanation: str | None = None
     held: StrictBool  # required: a missing flag must never make a held question scored
     bonus_reason: str | None = None
+    # F104: a key naming several options ("A,B,D") keeps them all here, the first as `answer`; never sent by the page
+    accepted: tuple[Choice, ...] = ()
 
     _blank = field_validator("svg", "explanation", "bonus_reason", mode="before")(_blank_to_none)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _several_keys(cls, data: object) -> object:
+        # F104 (D-083): "A,B,D" means any of them is right. Only a comma-separated list is read this way; each part
+        # must still be one of A-D (checked by the field types), and the page can't send `accepted` itself.
+        if not isinstance(data, dict):
+            return data
+        if "accepted" in data:
+            raise ValueError("accepted is not a field of the page (it is read from an answer like 'A,B,D')")
+        answer = data.get("answer")
+        if isinstance(answer, str) and "," in answer:
+            parts = [part.strip() for part in answer.split(",")]
+            return {**data, "answer": parts[0], "accepted": tuple(parts)}
+        return data
 
     @field_validator("id", "subject")
     @classmethod
@@ -94,6 +111,12 @@ class ExamQuestion(BaseModel):
         if tuple(value) != CHOICES:
             raise ValueError(f"keys must be exactly A, B, C, D in order, got {', '.join(value) or 'none'}")
         return value
+
+    @model_validator(mode="after")
+    def _accepted_lists_distinct_options(self) -> Self:
+        if self.accepted and len(set(self.accepted)) != len(self.accepted):
+            raise ValueError(f"answer lists an option twice: {', '.join(self.accepted)}")
+        return self
 
     @model_validator(mode="after")
     def _answer_or_held_or_bonus(self) -> Self:

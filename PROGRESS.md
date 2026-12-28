@@ -6,13 +6,31 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 ## Status
 - Phase: **P1 full app** (P0 and D complete; P1 gate opened by the human on 2026-12-24).
 - Features (2026-12-28): F101-F108 "All papers in" added (D-083, Phase 1 of the publication resources plan; the human
-  asked for Phase 1 only). F101-F103 passing; F104 next. Dry run 2026-12-28 after F103: 83 of 126 sets pass. Earlier (2026-12-27): F090-F100 passing: Redesign 2.0 done. Earlier (2026-12-26): P0 7/7, D 37/37, P1 31/46 passing (with F090-F092 of Redesign 2.0); F090-F100 (Redesign 2.0, D-073) added 2026-12-26. Before: P1 28/35 passing (F050-F054, F059-F063, F065, F073-F089); F081-F087 (admin console) added 2026-12-25, F088-F089 (Import now, import log) 2026-12-26. The human answered the open questions (D-058);
+  asked for Phase 1 only). F101-F104 passing; F105 next. Dry run 2026-12-28 after F104: 85 of 126 sets pass. Earlier (2026-12-27): F090-F100 passing: Redesign 2.0 done. Earlier (2026-12-26): P0 7/7, D 37/37, P1 31/46 passing (with F090-F092 of Redesign 2.0); F090-F100 (Redesign 2.0, D-073) added 2026-12-26. Before: P1 28/35 passing (F050-F054, F059-F063, F065, F073-F089); F081-F087 (admin console) added 2026-12-25, F088-F089 (Import now, import log) 2026-12-26. The human answered the open questions (D-058);
   F078-F080 added; F055, F056, F057, F058, F064 deferred (blocked as "deferred", not built).
 - Release APK: GitHub "latest" is rebuilt on every push to main (Admission Aid with the Campus365 icon since 92f3802).
 - Known gaps: `verify.sh e2e` can't run here (the emulator crashes; the phone's tunnel can't carry `adb forward`);
   the phone doesn't reach course-service (port 8100 not in the tunnel). See "Known issues".
 
 ## Doing
+- **F104 several right options: passing 2026-12-28.** A key like "A,B,D" (12 questions in 8 papers): any listed option is
+  right, others wrong, blank 0 (the human's answer; the site itself marks every pick wrong there). Rule
+  `multiple_keys: any_listed_is_right` in rules.json, golden cases G16-G18 (the Dart test pinned 15 cases, now 18),
+  both engines (`accepted` on the graded question, refused unless two or more distinct A-D with the answer), the
+  importer (`answer` = the first listed, `accepted` = all; absent from a one-key question so stored releases build the
+  same), bundle schema and check_bundles, `question.accepted` (migration 0012, CHECK), the store, the re-grade
+  comparison (a changed list is a correction), ranked bundles withhold it. App: ExamQuestion.accepted/isRight, review
+  `correctOptions` (was `correct`; tests changed with it), drill and flash cards mark every accepted option. Known
+  limit: an app installed before F104 ignores `accepted` and shows such a pick wrong on the phone until it syncs; the
+  course-service result (the official one) is right. Reviews: content reviewer PASS (G16-G18 recomputed; all 12
+  several-key questions genuine, mostly duplicate printed options); reviewer FAIL (the DB CHECK let `answer` null
+  with `accepted` pass, `NULL = ANY` being NULL; now `answer IS NOT NULL` and no repeats, in the uncommitted 0012),
+  fixed, plus G19 (held with accepted), a held/bonus review test, check_grading validates `accepted`, the
+  comparison uses the sorted set. Dry run: 29 of 70 refused sets pass (85 of 126).
+  device check: TMRV07P5G / Android 16 (BS88823AA14C0601334): check copy installed (demo, DU Unit-A English), a
+  Physics drill in EN (a wrong pick: "Your answer", the one key "Correct answer", the explanation) and BN (a right
+  pick: "আপনার উত্তর, সঠিক উত্তর"), no crash, no Flutter error; check copy removed. No demo paper has several keys
+  (bundles are never hand-edited): F108's phone check covers a real one after the sync.
 - **F103 older-format pages: passing 2026-12-28.** A page with no `held` flags and no `release_version` is read with the
   human's defaults (not held; no answer → bonus with the bilingual reason in content/catalog/old_format.json; release
   "v1 (<catalogue update date>)"), noted in the report; a page missing only one of them is still refused. Added on the
@@ -850,6 +868,10 @@ Earlier (phase D, done):
 - Q-04 (study-room leaderboard timeframes and shape) before F043.
 
 ## Noticed (out of scope for the active feature)
+- 2026-12-28 (F104 reviews): the admin view of a reported question shows only `answer` (reports/service.py:86), so
+  for an "A,B,D" question staff see A as the key; show `accepted` there. Several explanations in the JU sets start
+  with the bank's internal review notes ("J2 held review:", "Settled 19 Dec:"), which students will read: only the
+  source can change them. JU_A_2017-18_S2 Q63's stem shows "i8n^{-3}" as plain text (no maths markup in the page).
 - 2026-12-28 (F103 review): an older-format set's release is named from the catalogue's `updated_at`, so if the bank
   bumps that date on an unchanged page, the next sync makes a second release with the same `source_hash` and makes it
   current (safe: the old one stays for its attempts; only noise). If bulk date bumps turn out to be common, skip a new

@@ -10,7 +10,12 @@ from app.modules.content.models import Question
 
 
 def graded_questions(rows: list[Question]) -> list[GradedQuestion]:
-    return [GradedQuestion(id=q.id, subject=q.subject_id, answer=q.answer, held=q.held, bonus=q.bonus) for q in rows]
+    return [
+        GradedQuestion(
+            id=q.id, subject=q.subject_id, answer=q.answer, held=q.held, bonus=q.bonus, accepted=tuple(q.accepted or ())
+        )
+        for q in rows
+    ]
 
 
 def result_values(mode: str, graded: GradeResult) -> dict[str, Any]:

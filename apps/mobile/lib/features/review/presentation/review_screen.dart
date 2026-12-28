@@ -430,7 +430,7 @@ class _Option extends StatelessWidget {
     final colors = theme.extension<AnswerColors>()!;
     final q = item.question;
     final mine = item.choice == choice;
-    final correct = item.correct == choice;
+    final correct = item.correctOptions.contains(choice);
     final mineColor = q.held || q.bonus
         ? scheme.primary
         : (item.outcome == Outcome.right ? colors.correct : colors.wrong);

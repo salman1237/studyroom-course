@@ -5,6 +5,8 @@ the same rules and both pass `content/grading/golden_cases.json`. Course-service
 
 Per question, first match wins (rules `precedence`): held → not scored (held wins over bonus); bonus → `bonus_mark`
 whatever the choice; blank → `blank_mark`; right → `mark_per_correct`; wrong → -negative_marking (from the bundle).
+Right means the choice is the answer key, or one of `accepted` when the key lists several options (rules
+`multiple_keys` = `any_listed_is_right`, F104).
 Counts: right/wrong/blank by the student's choice for every non-held question that has an answer key (a bonus question
 with a key too, and also in `bonus`); a bonus question without a key (rules `bonus_without_key` = `bonus_only`, Q-14,
 F078) is only in `bonus` and its outcome is `bonus`, since no choice can be compared with it; held separately. So
@@ -30,6 +32,7 @@ SCHEMA = "studyroom.grading/1"
 RULE_KEYS = frozenset({
     "schema", "$note", "mark_per_correct", "bonus_mark", "blank_mark", "negative_marking", "precedence",
     "mark_decimals", "percent_decimals", "rounding", "percent_floor", "readiness", "bonus_without_key",
+    "multiple_keys",
 })  # fmt: skip
 
 Outcome = Literal["held", "right", "wrong", "blank", "bonus"]
@@ -79,6 +82,8 @@ class GradingRules:
             raise GradingError(f"rules precedence must be {list(PRECEDENCE)}, got {data.get('precedence')!r}")
         if data.get("bonus_without_key") != "bonus_only":
             raise GradingError(f"rules bonus_without_key must be 'bonus_only', got {data.get('bonus_without_key')!r}")
+        if data.get("multiple_keys") != "any_listed_is_right":
+            raise GradingError(f"rules multiple_keys must be 'any_listed_is_right', got {data.get('multiple_keys')!r}")
         if data.get("rounding") != "half_up":
             raise GradingError(f"rules rounding must be 'half_up', got {data.get('rounding')!r}")
         if data.get("negative_marking") != "from_bundle":
@@ -113,13 +118,18 @@ def load_rules(path: Path) -> GradingRules:
 
 @dataclass(frozen=True)
 class GradedQuestion:
-    """What grading needs from a bundle question. `answer` may be None only for a held or bonus question (D-018)."""
+    """What grading needs from a bundle question. `answer` may be None only for a held or bonus question (D-018).
+    `accepted` lists every right option when the key names several (F104; `answer` among them); empty otherwise."""
 
     id: str
     subject: str
     answer: str | None
     held: bool
     bonus: bool
+    accepted: tuple[str, ...] = ()
+
+    def is_right(self, choice: str) -> bool:
+        return choice in self.accepted if self.accepted else choice == self.answer
 
 
 @dataclass(frozen=True)
@@ -218,6 +228,17 @@ def _check(
             raise GradingError(f"question {q.id} has no answer key and is neither held nor bonus")
         if q.answer is not None and q.answer not in CHOICES:
             raise GradingError(f"question {q.id} has answer key {q.answer!r}, not one of A-D")
+        if q.accepted:
+            if len(q.accepted) < 2:
+                raise GradingError(f"question {q.id}: accepted must list at least two options, got {list(q.accepted)}")
+            if len(set(q.accepted)) != len(q.accepted):
+                raise GradingError(f"question {q.id}: accepted repeats an option: {list(q.accepted)}")
+            if not set(q.accepted) <= CHOICES:
+                raise GradingError(f"question {q.id}: accepted {list(q.accepted)} has an option not one of A-D")
+            if q.answer not in q.accepted:
+                raise GradingError(
+                    f"question {q.id}: accepted {list(q.accepted)} does not list its answer {q.answer!r}"
+                )
     for qid, choice in answers.items():
         if qid not in ids:
             raise GradingError(f"answer for unknown question {qid}")
@@ -251,7 +272,7 @@ def grade(
             s["mark"] += rules.bonus_mark
             s["scored"] += 1
             continue
-        outcome: Outcome = "blank" if choice is None else ("right" if choice == q.answer else "wrong")
+        outcome: Outcome = "blank" if choice is None else ("right" if q.is_right(choice) else "wrong")
         if q.bonus:
             counts["bonus"] += 1
             mark = rules.bonus_mark

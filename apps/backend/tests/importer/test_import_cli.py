@@ -322,6 +322,57 @@ async def test_the_db_refuses_an_answer_the_rules_do_not_allow(
         await db_session.flush()
 
 
+@pytest.mark.parametrize(
+    ("answer", "accepted"),
+    [("A", ["A"]), ("A", ["B", "C"]), ("A", ["A", "E"]), ("A", ["A", "A"]), ("A", ["A", "B", "B"]), (None, ["A", "B"])],
+)
+async def test_the_db_refuses_a_list_of_right_options_without_the_answer_or_of_one(
+    db_session: AsyncSession, catalog: Catalog, answer: str | None, accepted: list[str]
+) -> None:
+    await run(db_session, catalog)
+    release = await db_session.scalar(select(QuestionSetRelease))
+    assert release is not None
+    db_session.add(  # a bonus question, so a null answer passes every other check and only this one can refuse it
+        Question(
+            release_id=release.id,
+            id="x",
+            num=999,
+            subject_id="physics",
+            answer=answer,
+            held=False,
+            bonus=True,
+            accepted=accepted,
+        )
+    )
+    with pytest.raises(IntegrityError, match="accepted_lists_the_answer"):
+        await db_session.flush()
+
+
+async def test_several_right_options_are_stored_with_the_question(db_session: AsyncSession, catalog: Catalog) -> None:
+    # F104: a key "A,B" reaches the question row (the release bundle too), so course-service grades B as right
+    from app.modules.attempts.results import graded_questions
+
+    page_text = (PUBLICATIONS / PAGES["DU_B_2025-26"]).read_text(encoding="utf-8")
+    raw = page_text[page_text.index("const EXAM = ") + len("const EXAM = ") :]
+    exam, end = json.JSONDecoder().raw_decode(raw)
+    exam["questions"][6]["answer"] = "A,B"
+    several = page_text[: page_text.index("const EXAM = ") + len("const EXAM = ")] + json.dumps(
+        exam, ensure_ascii=False
+    )
+    several += raw[end:]
+    result = await run(db_session, catalog, pages={"DU_B_2025-26": several})
+    by_code = {item.note_code: item for item in result.sets}
+    assert by_code["DU_B_2025-26"].outcome == "imported", by_code["DU_B_2025-26"].error
+    q7 = await db_session.scalar(select(Question).where(Question.id == exam["questions"][6]["id"]))
+    assert q7 is not None and (q7.answer, q7.accepted) == ("A", ["A", "B"])
+    others = list(
+        await db_session.scalars(select(Question).where(Question.id != q7.id, Question.release_id == q7.release_id))
+    )
+    assert others and all(q.accepted is None for q in others)
+    (graded,) = [g for g in graded_questions([q7]) if g.id == q7.id]
+    assert graded.is_right("B") and not graded.is_right("C")
+
+
 async def test_a_db_constraint_failure_leaves_nothing_of_that_set(
     db_session: AsyncSession, catalog: Catalog, monkeypatch: pytest.MonkeyPatch
 ) -> None:

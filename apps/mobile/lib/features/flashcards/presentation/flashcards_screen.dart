@@ -270,7 +270,7 @@ class _Card extends ConsumerWidget {
           _Option(
             letter: letters[i],
             field: options is Map ? _field(options[c]) : null,
-            correct: flipped && q.answer == c,
+            correct: flipped && q.isRight(c),
           ),
         if (flipped) ...[
           const SizedBox(height: AppSpacing.sm),

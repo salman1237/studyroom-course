@@ -21,8 +21,15 @@ For each question `q` with the student's choice `c` (`null` = blank):
 | `q.bonus_reason` set, no answer key | `+1` for everyone; outcome `bonus`, never right, wrong or blank (Q-14, F078) |
 | `q.bonus_reason` set | `+1` whatever `c` is (blank included) |
 | `c == null` | `0` |
-| `c == q.answer` | `+1` |
-| `c != q.answer` | `−negative_marking` (from the bundle) |
+| `c == q.answer`, or `c` in `q.accepted` | `+1` |
+| otherwise | `−negative_marking` (from the bundle) |
+
+**Several correct options (F104, D-083, the human's answer).** Some papers' keys name more than one option (the page
+writes `"answer": "A,B,D"`; the site then marks every pick wrong). The bundle keeps `answer` = the first listed letter
+and adds `accepted` = every listed letter (at least two, distinct, `answer` among them); a question without
+`accepted` has exactly one right option. Any listed option is right (+1), any other pick is wrong
+(−negative_marking), blank is 0 (rules `multiple_keys: any_listed_is_right`). Review shows every accepted option as
+correct. A bonus or held question with `accepted` follows the bonus/held rows as usual.
 
 - `scored_total = count(questions where not held)`
 - `mark = Σ marks`, rounded to 2 decimals **only for display**; store the exact value as a decimal string
@@ -154,3 +161,5 @@ midnight counts on the day it ended; a time after today counts today).
 14. A bonus question without an answer key, answered: +1, counted only as bonus (F078).
 15. A bonus question without an answer key, left blank: +1, counted only as bonus; its subject's percent is 100.
 16. A held bonus question without an answer key is held (not scored, not bonus).
+17. A question accepting A, B and D (F104): B is right (+1), C is wrong (−negative marking), blank is 0; per subject the
+    same. A bonus one counts the pick by the list too; a held one is held (not scored).

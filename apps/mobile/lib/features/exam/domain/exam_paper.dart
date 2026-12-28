@@ -28,6 +28,7 @@ final class ExamQuestion {
     required this.held,
     required this.bonus,
     required this.json,
+    this.accepted = const [],
   });
 
   final String id;
@@ -40,8 +41,15 @@ final class ExamQuestion {
   final bool bonus;
   final Map<String, Object?> json;
 
+  /// Every right option when the key names several (F104; [answer] among them); empty when only [answer] is right.
+  final List<String> accepted;
+
+  /// Whether [choice] is a right option (the grading engine's rule, for screens that mark options).
+  bool isRight(String choice) => accepted.isEmpty ? choice == answer : accepted.contains(choice);
+
   /// The grading mapping of D-029: `bonus = bonus_reason != null`.
-  GradedQuestion get graded => GradedQuestion(id: id, subject: subject, answer: answer, held: held, bonus: bonus);
+  GradedQuestion get graded =>
+      GradedQuestion(id: id, subject: subject, answer: answer, held: held, bonus: bonus, accepted: accepted);
 }
 
 /// A `studyroom.bundle/1` paper, read for the exam (the grading mapping of D-029).
@@ -175,6 +183,15 @@ ExamQuestion _question(Object? item, String noteCode) {
   if (subject is! String || subject.isEmpty) throw ExamPaperError('$noteCode $id: subject');
   if (held is! bool) throw ExamPaperError('$noteCode $id: held');
   if (answer != null && !choices.contains(answer)) throw ExamPaperError('$noteCode $id: answer');
+  final accepted = item['accepted'];
+  if (accepted != null &&
+      (accepted is! List ||
+          accepted.length < 2 ||
+          accepted.toSet().length != accepted.length ||
+          !accepted.every(choices.contains) ||
+          !accepted.contains(answer))) {
+    throw ExamPaperError('$noteCode $id: accepted'); // F104: two or more distinct A-D, the answer among them
+  }
   if (options is! Map || !choices.every(options.containsKey)) throw ExamPaperError('$noteCode $id: options A-D');
   // The stem and every option must be a field the screen can show, or a student could choose a blank option.
   for (final (what, field) in [('stem', item['stem']), for (final c in choices) ('option $c', options[c])]) {
@@ -192,6 +209,7 @@ ExamQuestion _question(Object? item, String noteCode) {
     held: held,
     bonus: item['bonus_reason'] != null,
     json: _frozen(item) as Map<String, Object?>,
+    accepted: accepted == null ? const [] : List.unmodifiable((accepted as List).cast<String>()),
   );
 }
 

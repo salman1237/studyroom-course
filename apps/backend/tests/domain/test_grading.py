@@ -24,7 +24,14 @@ READINESS = ReadinessRules.from_mapping(RULES_DATA)
 
 def questions_of(case_input: dict[str, Any]) -> list[GradedQuestion]:
     return [
-        GradedQuestion(id=q["id"], subject=q["subject"], answer=q["answer"], held=q["held"], bonus=q["bonus"])
+        GradedQuestion(
+            id=q["id"],
+            subject=q["subject"],
+            answer=q["answer"],
+            held=q["held"],
+            bonus=q["bonus"],
+            accepted=tuple(q.get("accepted", ())),
+        )
         for q in case_input["questions"]
     ]
 
@@ -299,7 +306,7 @@ def bundle_questions(path: Path) -> tuple[list[GradedQuestion], Decimal, dict[st
     questions = [
         GradedQuestion(
             id=item["id"], subject=item["subject"], answer=item["answer"], held=item["held"],
-            bonus=item["bonus_reason"] is not None,
+            bonus=item["bonus_reason"] is not None, accepted=tuple(item.get("accepted") or ()),
         )
         for item in bundle["questions"]
     ]  # fmt: skip
@@ -323,3 +330,41 @@ def test_every_demo_bundle_grades_its_own_answer_key_as_full_marks(path: Path) -
     wrong = {item.id: ("B" if item.answer == "A" else "A") for item in questions}
     all_wrong = grade(questions, wrong, negative, RULES)
     assert all_wrong.mark == -negative * all_wrong.scored_total and all_wrong.percent_text == "0.0"
+
+
+# --- F104: several listed options ---------------------------------------------------------------------------------
+
+
+def several(qid: str, accepted: tuple[str, ...], answer: str | None = "A", *, bonus: bool = False) -> GradedQuestion:
+    return GradedQuestion(id=qid, subject="physics", answer=answer, held=False, bonus=bonus, accepted=accepted)
+
+
+@pytest.mark.parametrize(
+    ("choice", "outcome"), [("A", "right"), ("B", "right"), ("D", "right"), ("C", "wrong"), (None, "blank")]
+)
+def test_any_listed_option_is_right(choice: str | None, outcome: str) -> None:
+    result = grade([several("a", ("A", "B", "D"))], {"a": choice}, Decimal("0.25"), RULES)
+    assert result.outcomes["a"] == outcome
+
+
+@pytest.mark.parametrize(
+    ("accepted", "answer", "bonus", "problem"),
+    [
+        (("A",), "A", False, "at least two"),
+        (("A", "A"), "A", False, "repeats"),
+        (("A", "E"), "A", False, "not one of A-D"),
+        (("B", "C"), "A", False, "does not list its answer"),
+        (("A", "B"), None, True, "does not list its answer"),  # a keyless bonus question can't list options
+    ],
+)
+def test_a_bad_accepted_list_is_refused(
+    accepted: tuple[str, ...], answer: str | None, bonus: bool, problem: str
+) -> None:
+    with pytest.raises(GradingError, match=problem):
+        grade([several("a", accepted, answer, bonus=bonus)], {}, Decimal("0.25"), RULES)
+
+
+def test_rules_without_the_several_keys_rule_are_refused() -> None:
+    data = {k: v for k, v in RULES_DATA.items() if k != "multiple_keys"}
+    with pytest.raises(GradingError, match="multiple_keys"):
+        GradingRules.from_mapping(data)

@@ -31,6 +31,7 @@ GradedQuestion fromJson(Map<String, Object?> j) => GradedQuestion(
   answer: j['answer'] as String?,
   held: j['held']! as bool,
   bonus: j['bonus']! as bool,
+  accepted: [...?(j['accepted'] as List?)?.cast<String>()],
 );
 
 Matcher refused(String containing) =>
@@ -39,8 +40,8 @@ Matcher refused(String containing) =>
 void main() {
   group('golden cases (the same file as the Python engine)', () {
     final cases = (golden['grading']! as List).cast<Map<String, Object?>>();
-    test('there are 15 grading and 4 readiness cases', () {
-      expect(cases, hasLength(15));
+    test('there are 19 grading and 4 readiness cases', () {
+      expect(cases, hasLength(19));
       expect(golden['readiness'], hasLength(4));
     });
 
@@ -324,6 +325,7 @@ void main() {
               answer: j['answer'] as String?,
               held: j['held']! as bool,
               bonus: j['bonus_reason'] != null,
+              accepted: [...?(j['accepted'] as List?)?.cast<String>()],
             ),
         ];
         final negative = d('${bundle['negative_marking']}'); // the JSON number's text, never its binary value
@@ -336,5 +338,47 @@ void main() {
         expect(allBlank.markText, Exact.integer(qs.where((x) => !x.held && x.bonus).length).format(2));
       });
     }
+  });
+
+  group('several listed options (F104)', () {
+    GradedQuestion several(List<String> accepted, {String? answer = 'A', bool bonus = false}) =>
+        GradedQuestion(id: 'a', subject: 'physics', answer: answer, held: false, bonus: bonus, accepted: accepted);
+
+    for (final (choice, outcome) in [
+      ('A', Outcome.right),
+      ('B', Outcome.right),
+      ('D', Outcome.right),
+      ('C', Outcome.wrong),
+      (null, Outcome.blank),
+    ]) {
+      test('$choice → $outcome', () {
+        final result = grade(
+          [
+            several(['A', 'B', 'D']),
+          ],
+          {'a': choice},
+          d('0.25'),
+          rules,
+        );
+        expect(result.outcomes['a'], outcome);
+      });
+    }
+
+    for (final (accepted, answer, bonus, problem) in [
+      (['A'], 'A', false, 'at least two'),
+      (['A', 'A'], 'A', false, 'repeats'),
+      (['A', 'E'], 'A', false, 'not one of A-D'),
+      (['B', 'C'], 'A', false, 'does not list its answer'),
+      (['A', 'B'], null, true, 'does not list its answer'),
+    ]) {
+      test('refuses accepted $accepted with answer $answer: $problem', () {
+        expect(() => grade([several(accepted, answer: answer, bonus: bonus)], {}, d('0.25'), rules), refused(problem));
+      });
+    }
+
+    test('rules without multiple_keys are refused', () {
+      final data = Map<String, Object?>.of(rulesData)..remove('multiple_keys');
+      expect(() => GradingRules.fromJson(data), refused('multiple_keys'));
+    });
   });
 }

@@ -89,6 +89,12 @@ void main() {
       refuses(editQ((q) => q['subject'] = ''), 'subject');
       refuses(editQ((q) => q.remove('held')), 'held missing');
       refuses(editQ((q) => q['answer'] = 'E'), 'answer outside A-D');
+      // F104: several right options must be two or more distinct A-D with the answer among them
+      refuses(editQ((q) => q['accepted'] = [q['answer']]), 'accepted with one option');
+      refuses(editQ((q) => q['accepted'] = [q['answer'], q['answer']]), 'accepted repeating an option');
+      refuses(editQ((q) => q['accepted'] = [q['answer'], 'E']), 'accepted outside A-D');
+      refuses(editQ((q) => q['accepted'] = ['A', 'B', 'C', 'D']..remove(q['answer'])), 'accepted without the answer');
+      refuses(editQ((q) => q['accepted'] = 'A,B'), 'accepted not a list');
       refuses(editQ((q) => (q['options']! as Map).remove('D')), 'an option missing');
       refuses(editQ((q) => q.remove('stem')), 'no stem');
       refuses(editQ((q) => q['stem'] = 'plain text'), 'a stem that is not a rich field');
@@ -108,6 +114,27 @@ void main() {
       ExamPaper.parse(paperText(questions: [('q1', 'physics', null, true, false)])).checkGradable(rules); // held
       ExamPaper.parse(paperText(questions: [('q1', 'physics', null, false, true)])).checkGradable(rules); // bonus
       ExamPaper.parse(paperText(negativeMarking: 0)).checkGradable(rules);
+    });
+  });
+
+  group('several right options (F104)', () {
+    Map<String, Object?> j() => jsonDecode(paperText()) as Map<String, Object?>;
+
+    test('accepted is read, graded and asked by isRight', () {
+      final data = j();
+      final first = (data['questions']! as List).first as Map<String, Object?>;
+      final answer = first['answer']! as String;
+      final other = ['A', 'B', 'C', 'D'].firstWhere((c) => c != answer);
+      final wrong = ['A', 'B', 'C', 'D'].firstWhere((c) => c != answer && c != other);
+      first['accepted'] = [answer, other];
+      final paper = ExamPaper.parse(jsonEncode(data))..checkGradable(rules);
+      final q = paper.questions.first;
+      expect(q.accepted, [answer, other]);
+      expect((q.isRight(answer), q.isRight(other), q.isRight(wrong)), (true, true, false));
+      expect(q.graded.accepted, [answer, other]);
+      expect(paper.grade({q.id: other}, rules).outcomes[q.id], Outcome.right);
+      expect(paper.grade({q.id: wrong}, rules).outcomes[q.id], Outcome.wrong);
+      expect(paper.questions.skip(1).every((x) => x.accepted.isEmpty), isTrue);
     });
   });
 }
