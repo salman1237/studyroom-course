@@ -1,7 +1,8 @@
 """Repository paths the importer reads and writes.
 
-The importer needs `content/` (the catalogue files): a repo checkout, or an image that copies `content/catalog` like
-infra/deploy/Dockerfile does for course-service's Import now (F088). apps/backend/Dockerfile ships only `app/`, so
+The importer needs `content/` (the catalogue files, the university guide and the figures): a repo checkout, or an
+image that copies `content/catalog`, `content/universities` and `content/figures` like infra/deploy/Dockerfile does for
+course-service's Import now (F088). apps/backend/Dockerfile ships only `app/`, so
 there a run stops with ContentDirNotFoundError's ERROR/WHY/FIX. Paths are resolved when first used, so importing this
 module never fails.
 """

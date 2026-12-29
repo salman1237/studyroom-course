@@ -1,6 +1,6 @@
 # Deployed course-service image (Dokploy, D-066). Build context: the repo root (infra/deploy/docker-compose.yml).
 # Unlike apps/backend/Dockerfile (local dev, app/ only), it also carries alembic/ (migrations run before uvicorn
-# starts) and content/ (the importer reads content/catalog and content/universities from a checkout layout:
+# starts) and content/ (the importer reads content/catalog, content/universities and content/figures from a checkout layout:
 # app/importer/paths.py walks up from app/ to find content/). Same base images as apps/backend/Dockerfile (D-012).
 FROM ghcr.io/astral-sh/uv:0.14.0 AS uv
 
@@ -23,6 +23,7 @@ COPY apps/backend/alembic ./alembic
 COPY apps/backend/alembic.ini ./
 COPY content/catalog /repo/content/catalog
 COPY content/universities /repo/content/universities
+COPY content/figures /repo/content/figures
 RUN useradd --system --uid 10001 --no-create-home course
 USER course
 EXPOSE 8100

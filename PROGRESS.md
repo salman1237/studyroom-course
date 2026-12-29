@@ -6,13 +6,27 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 ## Status
 - Phase: **P1 full app** (P0 and D complete; P1 gate opened by the human on 2026-12-24).
 - Features (2026-12-28): F101-F108 "All papers in" added (D-083, Phase 1 of the publication resources plan; the human
-  asked for Phase 1 only). F101-F107 passing; F108 next. Dry run 2026-12-28 after F104: 85 of 126 sets pass. Earlier (2026-12-27): F090-F100 passing: Redesign 2.0 done. Earlier (2026-12-26): P0 7/7, D 37/37, P1 31/46 passing (with F090-F092 of Redesign 2.0); F090-F100 (Redesign 2.0, D-073) added 2026-12-26. Before: P1 28/35 passing (F050-F054, F059-F063, F065, F073-F089); F081-F087 (admin console) added 2026-12-25, F088-F089 (Import now, import log) 2026-12-26. The human answered the open questions (D-058);
+  asked for Phase 1 only). F101-F107 passing; F108 in progress. Dry run 2026-12-28 after F104: 85 of 126 sets pass. Earlier (2026-12-27): F090-F100 passing: Redesign 2.0 done. Earlier (2026-12-26): P0 7/7, D 37/37, P1 31/46 passing (with F090-F092 of Redesign 2.0); F090-F100 (Redesign 2.0, D-073) added 2026-12-26. Before: P1 28/35 passing (F050-F054, F059-F063, F065, F073-F089); F081-F087 (admin console) added 2026-12-25, F088-F089 (Import now, import log) 2026-12-26. The human answered the open questions (D-058);
   F078-F080 added; F055, F056, F057, F058, F064 deferred (blocked as "deferred", not built).
 - Release APK: GitHub "latest" is rebuilt on every push to main (Admission Aid with the Campus365 icon since 92f3802).
 - Known gaps: `verify.sh e2e` can't run here (the emulator crashes; the phone's tunnel can't carry `adb forward`);
   the phone doesn't reach course-service (port 8100 not in the tunnel). See "Known issues".
 
 ## Doing
+- **F108 all papers in, live (2026-12-29).** Live (Dokploy, migration 0014): the sync on each deploy and nightly
+  imports 121 of the catalogue's 126 published sets; the 5 refused are exactly the source bugs on the question bank
+  team's list (DU_A_2016-17 `<frac>`, DU_A_2017-18 mis-nested `<mn>`, DU_A_2019-20_EN template code, JU_A_2024-25_S2
+  `<code>`, JU_H_2018-19_S1 no Q44). Courses: JU-B-bn, JU-C-bn and a new JU-C-en, each with EN and BN titles from
+  course_titles.json. Current releases hold 536 five-option, 12 several-key and 36 not-scored questions. Found: the
+  deploy image never copied content/figures, so F107's four figures didn't reach the live sync; infra/deploy/Dockerfile
+  now copies it, with tests/test_deploy_image.py (fails without it; every content folder the importer names must be
+  in the image), and a missing content/figures/manifest.json now refuses every set instead of silently dropping the
+  figures. Pushed before F108 is verified, with the human's yes (2026-12-29), so the live sync gets the figures. device check: TMRV07P5G / Android 16 (BS88823AA14C0601334), under the shared phone lock: a check
+  copy pointed at the live servers, the human signed in on the phone themselves (DU Unit C); the live DU C 2016-17
+  paper shows ক খ গ ঘ ঙ on question 1, ঙ picked shows in answer-sheet cell 1; never handed in; no crash, no Flutter
+  error; check copy removed (its unsubmitted exam and session with it), the human's own app untouched, font 1.0. Not
+  seen on the phone (a second exam can't start while one runs, and handing one in would add an attempt to the human's
+  account): a several-key review, a re-sorted paper, a not-scored notice; widget tests cover them (F102, F104, F106).
 - **F107 figures: passing 2026-12-28.** The importer takes .svg figures too (stored already clean: the cleaner must leave
   them unchanged), `scripts/check_figures.py` (+ tests, in verify.sh) checks every manifest entry and file. Four
   figures from the bank's own English twins, each rendered and read by eye against the stem, options and key:

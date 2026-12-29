@@ -34,7 +34,8 @@ Ports bind to localhost only. A phone reaches course-service through `adb revers
   or `packages/api-contract/` redeploys too. To let someone in: they sign in, the console shows their Campus365
   user id, and an admin adds it to `ADMIN_UIDS` in the Dokploy environment, then redeploys.
 - `infra/deploy/Dockerfile` builds from the repo root: unlike `apps/backend/Dockerfile` it carries `alembic/` and
-  `content/catalog` + `content/universities`, which the migrations and the importer need.
+  `content/catalog`, `content/universities` and `content/figures`, which the migrations and the importer need
+  (`apps/backend/tests/test_deploy_image.py` fails if a folder the importer reads is missing).
 - Check it: `curl https://api-studyroom.salmandev.io/api/v1/health/ready` gives `{"status":"ok","database":"ok"}`.
 - Try the stack locally: set the database password variable to any value in your shell, then
   `docker compose -p aa-deploy-test -f infra/deploy/docker-compose.yml up -d --wait`.

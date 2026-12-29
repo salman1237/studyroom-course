@@ -385,8 +385,8 @@ def _load_figures(code: str) -> dict[str, tuple[str, bytes]]:
     """Checked figures for one set (content/figures/manifest.json, F106/F107): question id → (img tag, file bytes)."""
     root = figures_dir()
     manifest = root / "manifest.json"
-    if not manifest.exists():
-        return {}
+    if not manifest.exists():  # required (an empty {} is fine): a missing one would silently drop every figure (F108)
+        raise ValueError(f"{manifest} is missing: the figures folder is not where the importer runs")
     data = json.loads(manifest.read_text(encoding="utf-8"))
     entries = data.get(code, {}) if isinstance(data, dict) else {}
     out: dict[str, tuple[str, bytes]] = {}

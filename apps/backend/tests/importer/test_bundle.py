@@ -696,6 +696,7 @@ def _figures(tmp_path: Path, entries: dict[str, dict[str, str]], code: str = "DU
 def test_a_figure_only_in_the_original_paper_is_not_scored(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     from app.importer import bundle as bundle_module
 
+    (tmp_path / "manifest.json").write_text("{}", encoding="utf-8")
     monkeypatch.setattr(bundle_module, "figures_dir", lambda: tmp_path)  # none of ours: the bank's page as it is
     built = _build_fixture("DU_A_2015-16_BN", FIGURE_PAPER)
     data = written(built.bundle)
@@ -837,6 +838,7 @@ def test_a_checked_figure_is_attached_and_the_question_is_scored(
 
     empty = tmp_path / "empty"
     empty.mkdir()
+    (empty / "manifest.json").write_text("{}", encoding="utf-8")
     monkeypatch.setattr(bundle_module, "figures_dir", lambda: empty)
     plain = written(_build_fixture("DU_A_2015-16_BN", FIGURE_PAPER).bundle)  # no figure of ours
     monkeypatch.setattr(bundle_module, "figures_dir", lambda: _figures(tmp_path, {"dua201516_1_07": {}}))
@@ -916,3 +918,12 @@ def test_every_committed_figure_passes_the_importers_checks() -> None:
     manifest = json.loads((content_dir() / "figures" / "manifest.json").read_text(encoding="utf-8"))
     for code, entries in manifest.items():
         assert set(_load_figures(code)) == set(entries), code
+
+
+def test_a_missing_figure_manifest_refuses_the_set(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    # F108: the deploy image once lacked content/figures, and every figure was silently dropped
+    from app.importer import bundle as bundle_module
+
+    monkeypatch.setattr(bundle_module, "figures_dir", lambda: tmp_path)
+    with pytest.raises(BundleError, match=re.escape("manifest.json is missing")):
+        _build_fixture("DU_A_2015-16_BN", FIGURE_PAPER)
