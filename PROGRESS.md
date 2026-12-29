@@ -6,27 +6,42 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 ## Status
 - Phase: **P1 full app** (P0 and D complete; P1 gate opened by the human on 2026-12-24).
 - Features (2026-12-28): F101-F108 "All papers in" added (D-083, Phase 1 of the publication resources plan; the human
-  asked for Phase 1 only). F101-F107 passing; F108 in progress. Dry run 2026-12-28 after F104: 85 of 126 sets pass. Earlier (2026-12-27): F090-F100 passing: Redesign 2.0 done. Earlier (2026-12-26): P0 7/7, D 37/37, P1 31/46 passing (with F090-F092 of Redesign 2.0); F090-F100 (Redesign 2.0, D-073) added 2026-12-26. Before: P1 28/35 passing (F050-F054, F059-F063, F065, F073-F089); F081-F087 (admin console) added 2026-12-25, F088-F089 (Import now, import log) 2026-12-26. The human answered the open questions (D-058);
+  asked for Phase 1 only). F101-F108 passing (2026-12-29): Phase 1 done; nothing else is ready (F067 waits on F066, blocked). Dry run 2026-12-28 after F104: 85 of 126 sets pass. Earlier (2026-12-27): F090-F100 passing: Redesign 2.0 done. Earlier (2026-12-26): P0 7/7, D 37/37, P1 31/46 passing (with F090-F092 of Redesign 2.0); F090-F100 (Redesign 2.0, D-073) added 2026-12-26. Before: P1 28/35 passing (F050-F054, F059-F063, F065, F073-F089); F081-F087 (admin console) added 2026-12-25, F088-F089 (Import now, import log) 2026-12-26. The human answered the open questions (D-058);
   F078-F080 added; F055, F056, F057, F058, F064 deferred (blocked as "deferred", not built).
 - Release APK: GitHub "latest" is rebuilt on every push to main (Admission Aid with the Campus365 icon since 92f3802).
 - Known gaps: `verify.sh e2e` can't run here (the emulator crashes; the phone's tunnel can't carry `adb forward`);
   the phone doesn't reach course-service (port 8100 not in the tunnel). See "Known issues".
 
 ## Doing
-- **F108 all papers in, live (2026-12-29).** Live (Dokploy, migration 0014): the sync on each deploy and nightly
+- **F108 all papers in: passing 2026-12-29.** Live (Dokploy, migration 0014): the sync on each deploy and nightly
   imports 121 of the catalogue's 126 published sets; the 5 refused are exactly the source bugs on the question bank
   team's list (DU_A_2016-17 `<frac>`, DU_A_2017-18 mis-nested `<mn>`, DU_A_2019-20_EN template code, JU_A_2024-25_S2
   `<code>`, JU_H_2018-19_S1 no Q44). Courses: JU-B-bn, JU-C-bn and a new JU-C-en, each with EN and BN titles from
-  course_titles.json. Current releases hold 536 five-option, 12 several-key and 36 not-scored questions. Found: the
+  course_titles.json. Current releases hold 536 five-option, 12 several-key and 32 not-scored questions (10,282 in all). Found: the
   deploy image never copied content/figures, so F107's four figures didn't reach the live sync; infra/deploy/Dockerfile
   now copies it, with tests/test_deploy_image.py (fails without it; every content folder the importer names must be
   in the image), and a missing content/figures/manifest.json now refuses every set instead of silently dropping the
   figures. Pushed before F108 is verified, with the human's yes (2026-12-29), so the live sync gets the figures. device check: TMRV07P5G / Android 16 (BS88823AA14C0601334), under the shared phone lock: a check
   copy pointed at the live servers, the human signed in on the phone themselves (DU Unit C); the live DU C 2016-17
   paper shows ক খ গ ঘ ঙ on question 1, ঙ picked shows in answer-sheet cell 1; never handed in; no crash, no Flutter
-  error; check copy removed (its unsubmitted exam and session with it), the human's own app untouched, font 1.0. Not
-  seen on the phone (a second exam can't start while one runs, and handing one in would add an attempt to the human's
-  account): a several-key review, a re-sorted paper, a not-scored notice; widget tests cover them (F102, F104, F106).
+  error; check copy removed (its unsubmitted exam and session with it), the human's own app untouched, font 1.0. That
+  first pass saw five options only; the several-key review, a re-sorted paper and the not-scored notices are checked in
+  the second pass below.
+  After the fix's redeploy (import 2026-12-29 02:12 UTC): DU_A_2015-16_BN, DU_A_2016-17_BN and DU_A_2018-19_BN have
+  figure releases (`-f…`), and their four figure questions are scored (held false, not_scored null).
+  Rest of the phone check (2026-12-29, with the human's yes to hand in test attempts on their own account; a fresh live
+  check copy, the human signed in themselves, under the shared phone lock): JU A 2017-18 Set-9 (JU_A_2017-18_S2) handed
+  in with ক on Q63 → result 1 right, 6 not scored; review marks ক "Your answer, Correct answer" and খ, ঘ "Correct
+  answer", গ unmarked, the question "Right". DU A 2015-16 Bangla handed in: Q7 shows the "Figure not available … not
+  scored" notice in the exam, picked ক counts neither right nor wrong (Physics 0 right, 0 wrong; the result tile says 8 not scored), review
+  shows the "Not scored" chip, "Your answer" and the note; Q59 shows its attached figure (ring, two CH3, butyl chain),
+  no notice, ঘ counted right. JU B 2016-17 Set-4-Shift-2 (source page order …43, 58, 59, 61, 65, 44…): the exam runs
+  43 → 44 (Canada) → 45 (Kilimanjaro), matched against the page; paper details list "Economics, 1 question" and "GK:
+  Bangladesh Affairs"; Q62 খ handed in → Economics 1 right; Progress shows "Economics 100.0%, 1 right of 1 answer".
+  No crash, no Flutter error. Check copy removed; the human's own app untouched; font 1.0, stay-awake 0, locale en-US;
+  build.gradle.kts back to the real app id. The three attempts stay in the human's history (their choice). The BN
+  subject label অর্থনীতি and the BN app screens were not checked on the phone in F108 (the phone stays in English; the
+  question content shown was Bangla; F108's code change touches no app code; the BN strings are widget-tested).
 - **F107 figures: passing 2026-12-28.** The importer takes .svg figures too (stored already clean: the cleaner must leave
   them unchanged), `scripts/check_figures.py` (+ tests, in verify.sh) checks every manifest entry and file. Four
   figures from the bank's own English twins, each rendered and read by eye against the stem, options and key:
@@ -144,7 +159,9 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   DU_A_2016-17 Q68 explanation writes `<frac>` for `<mfrac>`; DU_A_2017-18 Q58 stem closes a `<mn>` by `</mrow>` and Q76
   has a styled `<div>`; JU_A_2024-25_S2 has `<code>` in an explanation; DU_A_2019-20_EN Q29 explanation shows raw
   template code `{m('<mmultiscripts>…')}`; JU_A_2017-18_S1 Q15 is broken LaTeX ("inverse of matrix M", the stem
-  shows `bmatrix4 & 2\\ -1 &`; it will come in unscored with F106). The others stay refused until fixed.
+  shows `bmatrix4 & 2\\ -1 &`; it will come in unscored with F106). JU_A_2017-18_S2 Q63's stem is raw text `i8n^{-3}`
+  (it should read i^(8n−3); options, key A,B,D and explanation are fine; seen on the phone 2026-12-29). The others
+  stay refused until fixed.
 - **F100 Redesign 2.0 done: passing 2026-12-27.** Every screen on the phone (check copy
   `app.campus365.admissionaid.check`, demo, then removed), the demo walk-through in order: onboarding (3 steps), sign
   in, target (DU → Unit A → Bangla version), Course home, Past papers, paper details, the rules sheet, the exam (maths

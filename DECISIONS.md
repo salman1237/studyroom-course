@@ -1770,3 +1770,8 @@ it stays refused and goes to the question bank team. The human decided, one ques
   - The features were added to `feature_list.json` by hand as `not_started` with the human's approval (no add command).
   - Phases 2-4 of the resources plan (PDF buttons, checking info, textbook library, brand kit, admin "coming next") are
     not started: the human asked for Phase 1 only.
+  - F108, two departures the human approved in chat on 2026-12-29: (1) the deploy fix (the image copies content/figures)
+    was committed and pushed as "F108 (in progress)" before F108 was verified, so the live sync could pick up F107's
+    figures ("Yes, push the fix now"); (2) the rest of the phone check handed in three short test attempts on the
+    human's own Campus365 account against the live servers, not a test account (Testing_Standards §9), because a review
+    needs a finished attempt ("Hand in test attempts on my account"). The human signed in on the check copy themselves.

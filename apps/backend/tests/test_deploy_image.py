@@ -18,6 +18,10 @@ def test_the_image_copies_every_content_folder_the_importer_reads() -> None:
 
 
 def test_every_content_folder_the_importer_names_is_known_here() -> None:
+    """Finds only folders written as `content_dir() / "<name>"`, as paths.py does.
+
+    A content path built another way would slip through.
+    """
     names = set()
     for path in (content_dir().parent / "apps" / "backend" / "app").rglob("*.py"):
         names |= set(re.findall(r'content_dir\(\) / "([a-z_]+)"', path.read_text(encoding="utf-8")))
