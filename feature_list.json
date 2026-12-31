@@ -2054,9 +2054,8 @@
       "depends_on": [
         "F100"
       ],
-      "state": "blocked",
-      "started_at": "2026-12-31T19:08:50",
-      "blocked_reason": "Paused by the human's newer priority: the master SQL's questions first (2026-12-31); code on branch f109-redesign"
+      "state": "active",
+      "started_at": "2026-12-31T21:40:43"
     },
     {
       "id": "F110",
