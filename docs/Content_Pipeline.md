@@ -316,3 +316,38 @@ agricultural cluster), no source is a third-party admission portal, and it warns
 on untranslated Bangla names, short names and addresses. F075 data: 62 public and 108 private universities, 2026-27
 admission units for DU, RU, JnU, RUET and BUP (2026-12-25). The other tests show "not yet collected" until an
 admin fills them in the panel (Q-37, D-058).
+
+## 11. The question bank from the client's master SQL (P1, F110, D-084)
+A second source beside the publications site: one `.sql` file the client gave on 2026-12-31 (88,797,416 bytes, not in git:
+`campus365_bd_university_admission_2015_2026_master.sql`). It fills the `bank_*` tables and nothing else: papers students
+take for marks still come only from §1-§9.
+
+```bash
+uv run python -m app.importer bank FILE --dry-run   # read, check, count; no database
+uv run python -m app.importer bank FILE             # replaces the whole bank in one transaction; safe to run again
+```
+
+- The file runs in a temporary SQLite database that may not attach another file or set a pragma.
+- **Every row is stored as given**: the columns the app needs, and the file's whole row in `raw`. What it claims is not
+  trusted: it calls answers found on one web site "verified". When in doubt a question is kept back.
+- **`verified`**: only when Campus365's own publication gives this key (`gold_drive_publication` in the cross-checks) and
+  one of Campus365's papers has the question, and the file's own note doesn't say the key was matched from a web archive.
+  Every other ready question is for practice only, always with "answer not
+  verified yet" (the human, 2026-12-31).
+- **`problems`** (any one: never shown):
+  - `no_answer`: no single key A-D (a key E too: the file has no fifth option), or the file's note says two
+    options are right or none is; `held`: by the file or by our own paper.
+  - `key_misjoined`: in 31 papers the file joined keys by question number alone, so every section's question 6 has the
+    last section's key ("start codon: UAG", explained with ecotourism). Found by rule: different questions with one
+    number in one paper have equal keys in 60% or more of the pairs (by chance a quarter).
+  - `answers_disagree`: a cross-check of the file names another answer. `differs_from_our_key`: our paper has the same
+    question and options with another key; ours is the one that counts.
+  - `reviewed`: read by eye and wrong in a way no rule sees (`_KEPT_BACK` in the importer, three questions).
+  - `option_missing`, `options_equal`, `unreadable` ("[?]"), `figure_missing` (the file names pictures but doesn't carry
+    them), `context_missing` (a passage or an underline that isn't there).
+  - `maths_flattened`: "1 3" for a third, "k m s -1", "4.13x1016", LaTeX without its dollar signs; and in papers whose maths was MathML,
+    every science question whose options are bare formulas, as a lost root ("58" for the root of 58) can't be seen.
+- An explanation is stored only when somebody wrote it for that question: not the template "study cards", not the makers'
+  notes ("own solve agrees"), not one text shared by different questions.
+- `in_papers`: a current release of ours has the same stem and options (letters and digits compared).
+- A file with less than half of the stored questions is refused (`--allow-shrink`); the load takes the import lock.

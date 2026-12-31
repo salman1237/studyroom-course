@@ -5,6 +5,7 @@
     uv run python -m app.importer import --all [--dry-run] [--catalog-file PATH] [--allow-mass-withdrawal]
     uv run python -m app.importer sync [--at HH:MM]    # import --all every day (CATALOG_SYNC_AT, UTC)
     uv run python -m app.importer guide [--check] [--dir PATH] [--replace-panel-edits]   # the admission guide (F074)
+    uv run python -m app.importer bank FILE [--dry-run]    # the client's master SQL → the question bank (F110)
 
 Exit codes: 0 every set imported (or checked), 1 at least one set failed, 2 the run could not start.
 """
@@ -27,6 +28,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
 from app.core.config import Settings
 from app.core.db import create_engine, create_sessionmaker
+from app.importer import bank as bank_file
 from app.importer import guide as guide_files
 from app.importer.catalog import Catalog, CatalogError, CatalogNote, fetch_catalog
 from app.importer.demo import DemoSets, DemoSetsError
@@ -335,6 +337,56 @@ def _guide_command(args: argparse.Namespace, stdout: TextIO, stderr: TextIO) -> 
     return 0
 
 
+def _bank_command(args: argparse.Namespace, stdout: TextIO, stderr: TextIO) -> int:
+    path = Path(args.file)
+    if not path.is_file():
+        stderr.write(f"ERROR  no file {path}\nFIX    Give the path of the master SQL file.\n")
+        return 2
+    if args.dry_run:
+        stdout.write(bank_file.read(path, {}).summary())
+        stdout.write("dry run: nothing written, our own papers not compared\n")
+        return 0
+    settings = Settings()
+
+    async def write() -> None:
+        engine = create_engine(settings)
+        try:
+            await _check_database(engine)
+            async with engine.connect() as lock:
+                if not await try_import_lock(lock):  # an import may change the papers the bank is compared with
+                    raise _ImportRunningError
+                try:
+                    async with create_sessionmaker(engine)() as session:
+                        rows = bank_file.read(path, await bank_file.our_questions(session))
+                        await bank_file.store(session, rows, allow_shrink=args.allow_shrink)
+                        stdout.write(rows.summary())
+                finally:
+                    await release_import_lock(lock)
+        finally:
+            await engine.dispose()
+
+    try:
+        asyncio.run(write())
+    except _ImportRunningError:
+        stderr.write(IMPORT_RUNNING + "\n")
+        return 2
+    except (_NoDatabaseError, _SchemaBehindError) as exc:
+        stderr.write(
+            f"ERROR  the database is not ready ({exc}); nothing was written\n"
+            "WHY    The bank is written to the bank_* tables of the latest migration.\n"
+            "FIX    Start it, run uv run alembic upgrade head, then load again; or pass --dry-run.\n"
+        )
+        return 2
+    except DBAPIError as exc:
+        stderr.write(
+            f"ERROR  the database refused the bank ({type(exc).__name__}); the bank is as it was\n"
+            "WHY    A constraint of a bank_* table failed, or the connection broke during the load.\n"
+            "FIX    Run the load again; if it repeats, compare the file with app/modules/bank/models.py.\n"
+        )
+        return 2
+    return 0
+
+
 def main(
     argv: list[str] | None = None,
     *,
@@ -373,9 +425,19 @@ def main(
         action="store_true",
         help="overwrite universities last saved in the admin panel with the files' versions (F077)",
     )
+    bank = commands.add_parser("bank", help="load the client's master SQL into the question bank tables")
+    bank.add_argument("file", help="the .sql file")
+    bank.add_argument("--dry-run", action="store_true", help="read and check the file; write nothing")
+    bank.add_argument("--allow-shrink", action="store_true", help="accept a file with less than half of the bank")
     args = parser.parse_args(argv)
     if args.command == "guide":
         return _guide_command(args, stdout, stderr)
+    if args.command == "bank":
+        try:
+            return _bank_command(args, stdout, stderr)
+        except bank_file.BankFileError as exc:
+            stderr.write(str(exc))
+            return 2
     try:
         if args.command == "import":
             return _import_command(args, stdout, stderr, fetcher_factory)

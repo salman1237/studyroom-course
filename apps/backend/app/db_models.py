@@ -3,6 +3,7 @@
 from app.core.db import Base
 from app.importer.models import ImportRun
 from app.modules.attempts.models import Attempt, AttemptAnswer
+from app.modules.bank.models import BankAppearance, BankExam, BankQuestion, BankWritten
 from app.modules.content.models import Question, QuestionSet, QuestionSetRelease
 from app.modules.corrections.models import AttemptCorrection
 from app.modules.courses.models import Course, University
@@ -15,6 +16,10 @@ __all__ = [
     "Attempt",
     "AttemptAnswer",
     "AttemptCorrection",
+    "BankAppearance",
+    "BankExam",
+    "BankQuestion",
+    "BankWritten",
     "Base",
     "Course",
     "GuideChange",

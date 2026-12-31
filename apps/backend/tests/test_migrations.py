@@ -33,6 +33,10 @@ DATA_MODEL_TABLES = {
     "question_report",
     "ranked_attempt",
     "learner_deletion",
+    "bank_exam",
+    "bank_question",
+    "bank_appearance",
+    "bank_written",
 }
 
 

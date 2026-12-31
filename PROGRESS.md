@@ -4,6 +4,23 @@ Read at session start. Update at session end (the stop-gate hook enforces it).
 Keep it short: this is a handoff note, not a diary. Move older sessions to "Log" at the bottom.
 
 ## Status
+- **F109 paused (2026-12-31), its code is on the local branch `f109-redesign`** (one WIP commit, not pushed, not verified):
+  the human's newer wish, every question of the master SQL in our database, goes first. Done there: palette, type scale,
+  Lucide icons everywhere, bubbles, shared widgets, bottom bar (its 20 tests pass), subject colours. Left: every screen's
+  layout (Home next), "tumi" strings, look tests, docs, D-084, one check at the end. For human review (Rule G2): three
+  cases of `nav_bar_test.dart` went, they tested the sliding pill (its slide, its overshoot, its label turning white),
+  which the approved design replaces with a bubble that fills in place; two new cases test that.
+- **F110 passing (2026-12-31): the question bank** (D-084, docs/Content_Pipeline.md §11). Every question of the client's
+  master SQL (38,553; 1,000 papers; 50,528 appearances; 1,221 written) goes into `bank_*` tables with
+  `python -m app.importer bank FILE`. By rule 12,855 are ready with Campus365's own answer, 14,832 ready but "not
+  verified", the rest stored with the reason. Reviewed three times by the reviewer agent (keys of 31 papers belong to
+  other questions; found and kept back). The file is not in git; the copy is on the human's Drive.
+  To tell the client: those 31 papers' keys need fixing in the file; may we use avijatra.com / sattacademy.com questions?
+  For F111: never return `raw` (it calls unverified answers "verified"); clean `stem_html`; no `problems` only.
+- Disk of the dev machine was full (2026-12-31): 8.6 GB of old compiled copies in the session's scratch folder removed.
+  Docker lists 19.9 GB of unused images, left alone (other projects may use them).
+- **The human's decision (2026-12-31):** questions that come only from the two web sites are for practice only, with the
+  words "answer not verified yet", never in a mock's marks or in readiness. Campus365's own papers may become full mocks.
 - Phase: **P1 full app** (P0 and D complete; P1 gate opened by the human on 2026-12-24).
 - Features (2026-12-28): F101-F108 "All papers in" added (D-083, Phase 1 of the publication resources plan; the human
   asked for Phase 1 only). F101-F108 passing (2026-12-29): Phase 1 done; nothing else is ready (F067 waits on F066, blocked). Dry run 2026-12-28 after F104: 85 of 126 sets pass. Earlier (2026-12-27): F090-F100 passing: Redesign 2.0 done. Earlier (2026-12-26): P0 7/7, D 37/37, P1 31/46 passing (with F090-F092 of Redesign 2.0); F090-F100 (Redesign 2.0, D-073) added 2026-12-26. Before: P1 28/35 passing (F050-F054, F059-F063, F065, F073-F089); F081-F087 (admin console) added 2026-12-25, F088-F089 (Import now, import log) 2026-12-26. The human answered the open questions (D-058);
@@ -13,8 +30,7 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   the phone doesn't reach course-service (port 8100 not in the tunnel). See "Known issues".
 
 ## Doing
-- **Redesign 3.0: a design proposal only, waits for the client's approval (2026-12-31). Nothing in the app is built or
-  changed.** The client found the 2.0 look weak ("students don't feel better"). Prototype with all 67 screens, Bangla and
+- **Redesign 3.0 (F109): approved 2026-12-31, being built (state: see Status).** The client found the 2.0 look weak ("students don't feel better"). Prototype with all 67 screens, Bangla and
   English, day and night, a whole working mock (private link): https://claude.ai/artifact/RGahfxroMHGczbeFzmXr8h.
   Its source is in the artifact's own files (`app.css` exact values, `art.js` the bubble drawings, `s-*.js` the screens):
   read them with the claude-artifacts tools, slug `c48840e6-6127-407a-a4bd-042fb5d111b2`.
@@ -23,10 +39,8 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   Type: Baloo Da 2 (titles, numbers, buttons) and Hind Siliguri (reading).
   For the client to decide: "তুমি" in place of "আপনি" in every Bangla string; the student picks the sheet's colour (new);
   a row of question numbers on top of the exam (new); 7 weeks of answers as a bubble calendar (new).
-  The human made the page public on 2026-12-31. A fix is ready but not on the page yet (changing a public page needs the
-  human's yes): opened straight from the gallery, "At the start", "With a figure" and "The last minutes" went on to the
-  wrong question. Fixed `s-exam.js` and `play.js` are in `/tmp/claude-1000/s/108517934721/scratchpad/aid3` (publish_files
-  with shared_live "public" and artifact_title); the way through "Run the app" was right all along.
+  The human made the page public on 2026-12-31. The fix for the exam screens
+  opened from the gallery is on the page (version `1798744064-1f54`).
   **When the human says it is approved:** add the features (D-entry first), build all screens in one go, then check,
   verify and test everything together, not screen by screen (the human's words, 2026-12-31). Baloo Da 2 must be
   downloaded for the app (OFL): ask first. Don't start before the human says so.

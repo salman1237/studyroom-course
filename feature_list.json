@@ -1,7 +1,7 @@
 {
   "$note": "WIP=1. States: not_started -> active -> passing | blocked. Only `python scripts/feature.py verify <ID>` (or a human `approve` for manual items) may set passing; hook-enforced. Size: one session per item. Phase P1 is locked until a human runs `feature.py gate P1 --by <name>` after the client approves the demo.",
   "project": "StudyRoom Admission Course",
-  "updated": "2026-12-29",
+  "updated": "2026-12-31",
   "gates": {
     "P1": {
       "requires_phase": "D",
@@ -2042,6 +2042,69 @@
         "dirty": true,
         "full_check": true
       }
+    },
+    {
+      "id": "F109",
+      "phase": "P1",
+      "module": "design",
+      "app": "mobile",
+      "behavior": "Redesign 3.0, every screen in one go: the OMR answer sheet look (numbers, names and subject pictures written in bubbles, the bottom menu as an answer row, one colour for the sheet, one for the pen, one per subject), Baloo Da 2 with Hind Siliguri, the sheet's colour chosen by the student, a row of question numbers in the exam, the answer sheet as printed, 7 weeks of answers as a bubble calendar, 'tumi' in Bangla; behaviour, marks and answer keys unchanged; every number from data the app already has; EN and BN, light and dark, text scale 2.0; Reduce Motion shows the end state",
+      "fr": "Redesign 3.0 (human-approved 2026-12-31, prototype https://claude.ai/artifact/RGahfxroMHGczbeFzmXr8h)",
+      "verification": "cd apps/mobile && flutter test",
+      "depends_on": [
+        "F100"
+      ],
+      "state": "blocked",
+      "started_at": "2026-12-31T19:08:50",
+      "blocked_reason": "Paused by the human's newer priority: the master SQL's questions first (2026-12-31); code on branch f109-redesign"
+    },
+    {
+      "id": "F110",
+      "phase": "P1",
+      "module": "bank",
+      "app": "backend",
+      "behavior": "The question bank: every question, paper, appearance and written question of the client's master SQL stored in its own tables, exactly as given, with where it came from (Campus365 or a web site), whether Campus365's own publication gives its key and, by rule, whether it can be shown: a missing, disagreeing or misjoined key, missing or equal options, a missing figure or passage or maths that lost its layout is stored but never ready; a template 'explanation' is not stored; a question our papers already have is marked; python -m app.importer bank FILE [--dry-run], safe to run again; our papers, keys and students' attempts untouched",
+      "fr": "Every question of the client's master SQL in our database (human request 2026-12-31, D-084)",
+      "verification": "cd apps/backend && uv run pytest tests/importer/test_bank.py tests/test_migrations.py -q",
+      "depends_on": [
+        "F108"
+      ],
+      "state": "passing",
+      "started_at": "2026-12-31T19:35:12",
+      "evidence": {
+        "verified_at": "2026-12-31T20:12:12",
+        "command": "cd apps/backend && uv run pytest tests/importer/test_bank.py tests/test_migrations.py -q",
+        "commit": "ce68029",
+        "dirty": true,
+        "full_check": true
+      }
+    },
+    {
+      "id": "F111",
+      "phase": "P1",
+      "module": "bank",
+      "app": "backend",
+      "behavior": "Practice from the bank: which universities, subjects and chapters have ready questions, and a set of them with their answers; a question only a web site has says its answer is not verified; nothing here is a mark, a mock or readiness",
+      "fr": "Every question of the client's master SQL in our database (human request 2026-12-31, D-084)",
+      "verification": "cd apps/backend && uv run pytest tests/modules/bank -q",
+      "depends_on": [
+        "F110"
+      ],
+      "state": "not_started"
+    },
+    {
+      "id": "F112",
+      "phase": "P1",
+      "module": "bank",
+      "app": "mobile",
+      "behavior": "Practice from the bank in the app: choose a university, subject or chapter; 'answer not verified yet' on every question only a web site has; never in a mock, a mark or readiness; EN and BN, offline words",
+      "fr": "Every question of the client's master SQL in our database (human request 2026-12-31, D-084)",
+      "verification": "cd apps/mobile && flutter test test/features/bank",
+      "depends_on": [
+        "F111",
+        "F109"
+      ],
+      "state": "not_started"
     }
   ]
 }

@@ -1775,3 +1775,21 @@ it stays refused and goes to the question bank team. The human decided, one ques
     figures ("Yes, push the fix now"); (2) the rest of the phone check handed in three short test attempts on the
     human's own Campus365 account against the live servers, not a test account (Testing_Standards §9), because a review
     needs a finished attempt ("Hand in test attempts on my account"). The human signed in on the check copy themselves.
+
+**D-084 (2026-12-31) Every question of the client's master SQL, in a bank of its own.** The human: "sob questions amar
+database e chai" (I want all the questions in my database), about the file on their Drive.
+  - **A bank beside our papers, not papers.** Many of its papers are incomplete, have no duration, or a doubtful negative
+    mark, and 9,718 of its 38,553 questions are already ours from the publications site with richer content. So the bank
+    has its own tables (F110) and touches no paper, key, attempt or readiness number.
+  - **Everything is stored, not everything is shown.** A question without one clear key, with missing or equal options, a
+    missing picture, lost maths layout or disagreeing answers stays in the database with the reason.
+  - **Questions only a web site has are for practice only, with "answer not verified yet"** (the human's choice, asked
+    2026-12-31): where the file cross-checked such keys, 1,547 of 1,660 agreed. The same words go on a question of a
+    Campus365 paper whose key does not come from Campus365's own publication.
+  - **A key is not trusted because the file says so.** An independent review found over a thousand "verified_gold"
+    questions with another question's key (keys joined by number across sections), checked by eye and by rule; those
+    papers are kept back whole (docs/Content_Pipeline.md §11). The list goes to the file's author.
+  - Open for the client: whether we may use questions taken from avijatra.com and sattacademy.com. Until they confirm,
+    this is a known risk, not a settled matter.
+  - F110-F112 were added to `feature_list.json` by hand as `not_started` (no add command). F109 (Redesign 3.0) is paused
+    on the branch `f109-redesign`, as the bank is the human's newer wish.

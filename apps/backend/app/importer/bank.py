@@ -1,0 +1,439 @@
+"""The client's master SQL → the question bank tables (F110, D-084, docs/Content_Pipeline.md §11).
+
+Every row of the file is stored as given. What the file claims is not taken on trust: a question is ready only when
+none of the rules below finds a reason against it, and its answer counts as verified only when Campus365's own
+publication gives it. When in doubt a question is kept back: a wrong key costs a student marks.
+"""
+
+import html
+import re
+import sqlite3
+import tempfile
+import unicodedata
+from collections import Counter, defaultdict
+from collections.abc import Iterable, Iterator
+from dataclasses import dataclass, field
+from itertools import combinations
+from pathlib import Path
+from typing import Any
+
+from sqlalchemy import delete, func, insert, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.modules.bank.models import BankAppearance, BankExam, BankQuestion, BankWritten
+from app.modules.content.models import QuestionSet, QuestionSetRelease
+
+# The file's subject codes → ours (content/catalog/subjects.json); the ones we have no subject for are `other`.
+SUBJECTS = {
+    "PHY": "physics", "CHE": "chemistry", "HMATH": "math", "MATH": "math", "BIO": "biology", "ENG": "english",
+    "BAN": "bangla", "ICT": "ict", "GK": "gk", "GSCI": "general_science", "ACC": "accounting",
+    "BOM": "business_org_management", "FIN": "finance_banking_insurance", "MKT": "production_management_marketing",
+    "IQ": "analytical_ability", "ECON": "economics", "HIST": "other", "GEO": "other", "STAT": "other", "CIV": "other",
+    "ISLM": "other", "SOC": "other", "PSY": "other", "LOG": "other", "JMS": "other", "PALI": "other", "OTH": "other",
+}  # fmt: skip
+
+LETTERS = ("A", "B", "C", "D")
+_TABLES = (
+    "exams", "subjects", "canonical_questions", "question_appearances", "written_questions", "question_media",
+    "question_cross_checks",
+)  # fmt: skip
+
+# The cross-check of a key against the paper Campus365 itself published.
+PUBLICATION = "gold_drive_publication"
+
+# --- the picture or the text a question speaks of is not there
+_FIGURE = re.compile(r"\[[^\]]*(?:graph|figure|image|diagram|picture)[^\]]*\]", re.IGNORECASE)
+_SHOWN = re.compile(
+    r"\b(?:figure|diagram|graph|picture|image|circuit|table|chart|map)s?\s+(?:below|above|given|shown)\b"
+    r"|\b(?:in|from|on|as shown in|according to|of) the (?:\w+ )?(?:figure|diagram|graph|picture|circuit|chart)\b"
+    r"|\b(?:following|given|adjacent|this) (?:figure|diagram|graph|picture|circuit|chart)\b",
+    re.IGNORECASE,
+)
+_CONTEXT = re.compile(
+    r"\bpassage\b|\bunderlined?\b|\bthe (?:above|following|given) (?:text|paragraph|poem|extract|stanza)\b"
+    r"|\b(?:fill|blank)\b[^.?]{0,12}\(\d+\)|\baccording to the (?:author|text|writer|paragraph)\b"
+    r"|\b(?:this|the) (?:extract|excerpt|paragraph)\b|\bthe author (?:suggests|implies|means|says|thinks|believes)\b"
+    r"|\bin lines? \d+|\bthe author (?:mentions?|refers|suggested|mentioned)\b|\baccording to (?:the )?extract\b"
+    r"|\b(?:in|of) (?:the|this) (?:poem|stanza)\b|\bitalici[sz]ed\b|\bitalics\b"
+    r"|\bbold(?:-faced|ed)?\b (?:word|part|letter)"
+    # Bangla: underlined; the passage above, of the passage (not an article of the constitution)
+    r"|\u09a8\u09bf\u09ae\u09cd\u09a8\u09b0\u09c7\u0996"
+    r"|\u0985\u09a8\u09c1\u099a\u09cd\u099b\u09c7\u09a6\u099f\u09bf"
+    r"|\u0989\u09aa\u09b0\u09c7\u09b0 \u0985\u09a8\u09c1\u099a\u09cd\u099b\u09c7\u09a6",
+    re.IGNORECASE,
+)
+_UNREADABLE = re.compile(r"\[\s*\?+\s*\]|\ufffd")
+
+# --- maths that no longer reads as printed
+# Maths between dollar signs is LaTeX the app can draw; LaTeX without them would be shown as code.
+_LATEX = re.compile(r"\$[^$]*\$")
+_BARE_LATEX = re.compile(r"\\[A-Za-z]+|[A-Za-z0-9)}][_^][{A-Za-z0-9(+-]|\$|[{}]")
+# "C 6 12", "1 3", "x 2": a number on its own right after a letter, a number or a bracket was printed above or below it
+_LOST_SCRIPT = re.compile(r"(?:(?<![^\W_])([A-Za-z\u0370-\u03ff]{1,2}|\d{1,4})|[)}])[ \u00a0]+\d{1,3}(?![^\W_])")
+_SPLIT_DECIMAL = re.compile(r"\d \. \d")
+# "k m s -1", "a b x": one word or product printed as separate letters
+_SPACED_LETTERS = re.compile(r"(?<![^\W_])[A-Za-z\u0370-\u03ff] [B-HJ-Zb-hj-z\u0370-\u03ff](?![^\W_])")
+# "m s-1" printed with a raised -1: a unit, a space, a minus and a digit
+_LOST_POWER = re.compile(r"(?<![^\W_])(?:s|m|L|T|K|g|kg|mol|cm|km|N|J|V|Pa|M) [-\u2212] ?\d(?![^\W_])")
+# "4.13x1016", "1.4x10-7", "ms-1", "3t3 + 5t2": a power printed on the line, glued to its number or unit
+_GLUED_POWER = re.compile(
+    r"[x\u00d7*]\s?10\s?[-\u2212\u2013]?\d"
+    r"|(?<![^\W_])(?:\d+ ?)?(?:k|c|m)?(?:s|m|g|K|N|J|Pa|mol|rad|L|C|V|A)[-\u2212\u2013][1-4](?!\d)"
+    r"|(?<![A-Za-z])[a-z]\d(?!\d)\s*[-+=\u2212\u2013)/]|[-+=\u2212\u2013(]\s*\d*[a-z]\d(?![\w.])"
+)
+_ONLY_POWER = re.compile(r"\s*(?:[\d.]+\s*[x\u00d7]\s*)?10 ?[-\u2212] ?\d{1,2}(?:\s*[A-Za-z]{1,3})?\s*")
+# "1 x", "2 a": a fraction or a product whose sign is gone (not a unit)
+_LOST_BAR = re.compile(r"(?<![^\W_])\d+ [abnpqrtuxyz\u03b8\u03bb\u03c0](?![^\W_])")
+# short English words that may stand before a number
+_WORDS = frozenset({
+    "a", "an", "as", "at", "be", "by", "do", "go", "he", "if", "in", "is", "it", "me", "my", "no", "of", "oh", "on",
+    "or", "pm", "am", "so", "to", "up", "us", "we", "vs", "nd", "rd", "st", "th",
+})  # fmt: skip
+_LONG_WORD = re.compile(r"[^\W\d_]{3,}")
+_SCIENCES = frozenset({"PHY", "CHE", "HMATH", "MATH", "STAT", "IQ"})
+
+# --- explanations that are the makers' own notes, not words for a student
+_NOTES = re.compile(
+    r"\bkeys\.json\b|\bthe sheet\b|\bBook [A-Z]\b|\bown solve\b|\bblind solve|\bprinted key\b"
+    r"|\bheld review\b|\bcheckbox\b|\bS1\b|\bJ[12]\b|\bsolver\b|\bOCR\b"
+    r"|\bagree[sd]?\b",
+    re.IGNORECASE,
+)
+# ... and what they say about the key: two options are right, or none is
+_SEVERAL_KEYS = re.compile(
+    r"\bprinted key\W+[A-E]\s*(?:,|/|&|and)\s*[A-E]\b|^\W*bonus\*?\s*:|\btwo (?:right|correct)\b"
+    r"|\b(?:is|are) (?:also|equally) (?:right|correct)\b"
+    r"|\b(?:right|correct|valid|true) (?:too|as well)\b|\balso (?:right|correct)\b"
+    r"|\b[A-E]\b.{0,12}\band [A-E]\b.{0,12}\bare both\b|\bans\w*\W+[A-E]\s*(?:&|and|,)\s*[A-E]\b"
+    r"|\bboth\W+[A-E]\W+(?:and|&)\W+[A-E] (?:are|is|were)\b|\bnot among the options\b|\bno (?:right|correct) option\b",
+    re.IGNORECASE,
+)
+# ... and where the key came from when Campus365's own paper didn't give it
+_KEY_FROM_ELSEWHERE = re.compile(
+    r"verified_\dsrc|drive_satt|avijatra|satt\s?academy|archive|option-set match"
+    r"|matched exact option|source key|real_mcq|cross-check db",
+    re.IGNORECASE,
+)
+
+# A paper whose sections number their questions alike must not give them the same keys: by chance a quarter are equal.
+_MISJOINED_PAIRS = 5
+_MISJOINED_SHARE = 0.6
+
+
+# Read by eye in the review of 2026-12-31 and wrong in a way no rule can see: both options right, or another one.
+_KEPT_BACK = frozenset({"C365-ADM-014927", "C365-ADM-016731", "C365-ADM-050280"})
+
+
+class BankFileError(ValueError):
+    """The file can't be read as the master SQL."""
+
+
+@dataclass(frozen=True)
+class OurQuestion:
+    """The same question in one of our papers' current releases."""
+
+    options: frozenset[str]
+    answer: str | None
+    held: bool
+
+
+@dataclass
+class BankRows:
+    exams: list[dict[str, Any]] = field(default_factory=list)
+    questions: list[dict[str, Any]] = field(default_factory=list)
+    appearances: list[dict[str, Any]] = field(default_factory=list)
+    written: list[dict[str, Any]] = field(default_factory=list)
+    misjoined: list[str] = field(default_factory=list)
+
+    def summary(self) -> str:
+        ready = Counter(q["verified"] for q in self.questions if not q["problems"])
+        why = Counter(p for q in self.questions for p in q["problems"])
+        lines = [
+            f"papers {len(self.exams)}, questions {len(self.questions)}, appearances {len(self.appearances)}, "
+            f"written {len(self.written)}",
+            f"ready: {ready[True]} with Campus365's own answer, {ready[False]} whose answer is not verified",
+            f"already in our papers: {sum(q['in_papers'] for q in self.questions)}",
+            "stored but not ready: " + ", ".join(f"{k} {n}" for k, n in why.most_common()),
+            f"papers whose keys belong to other questions: {', '.join(self.misjoined) or 'none'}",
+        ]
+        return "\n".join(lines) + "\n"
+
+
+def stem_key(text: str) -> str:
+    """The letters and digits of a text, to find the same question again. Only for comparing (Rule A1)."""
+    plain = html.unescape(re.sub(r"<[^>]+>", "", text))
+    return re.sub(r"[\W_]+", "", unicodedata.normalize("NFKC", plain).casefold())
+
+
+def flattened(text: str) -> bool:
+    """Whether [text] has maths that no longer reads as printed: its layout is lost ("1 3" for a third, "x 2" for a
+    square, "k m s -1") or it is LaTeX code without its dollar signs."""
+    plain = _LATEX.sub(" ; ", text)
+    if any(p.search(plain) for p in (_BARE_LATEX, _SPLIT_DECIMAL, _SPACED_LETTERS, _LOST_POWER, _LOST_BAR)):
+        return True
+    return any((m.group(1) or "").lower() not in _WORDS for m in _LOST_SCRIPT.finditer(plain))
+
+
+def _bare_maths(option: str) -> bool:
+    """A formula or a number without LaTeX and without a word that would show it is prose."""
+    return "$" not in option and not _LONG_WORD.search(option)
+
+
+def problems_of(row: sqlite3.Row, *, code: str, from_mathml: bool) -> list[str]:
+    """Why the question is never shown, from its own row. [from_mathml]: one of its papers wrote its maths as MathML,
+    which the file reduced to plain characters in the options: a lost root ("58" for √58) can't be seen there."""
+    options = [(row[f"option_{letter.lower()}"] or "").strip() for letter in LETTERS]
+    stem = row["stem"] or ""
+    rich = row["stem_rich"] if row["stem_rich"] and "<" in row["stem_rich"] else None
+    texts = (stem, *options)
+    problems = []
+    if row["correct_key"] not in LETTERS or _SEVERAL_KEYS.search(row["explanation_short"] or ""):
+        problems.append("no_answer")  # also a key E: the file has no fifth option
+    if row["verification_status"] in ("held", "needs_key"):
+        problems.append("held")
+    if not all(options):
+        problems.append("option_missing")
+    elif len({" ".join(o.split()) for o in options}) < len(LETTERS):
+        problems.append("options_equal")
+    if any(_UNREADABLE.search(t) for t in texts) or any(set(o) == {"?"} for o in options):
+        problems.append("unreadable")
+    if any(_FIGURE.search(t) for t in texts) or _SHOWN.search(stem):
+        problems.append("figure_missing")
+    if _CONTEXT.search(stem):
+        problems.append("context_missing")
+    rich_words = re.sub(r"<[^>]+>", " ", re.sub(r"<math.*?</math>", " ", rich, flags=re.DOTALL)) if rich else ""
+    if (
+        any(flattened(o) or _ONLY_POWER.fullmatch(o) for o in options)
+        or (
+            code in _SCIENCES
+            and any(_GLUED_POWER.search(_LATEX.sub(" ; ", t)) for t in (*options, *([] if rich else [stem])))
+        )
+        or (flattened(stem) if rich is None else bool(_BARE_LATEX.search(_LATEX.sub(" ", rich_words))))
+        or (from_mathml and code in _SCIENCES and all(_bare_maths(o) for o in options))
+    ):
+        problems.append("maths_flattened")
+    if (row["conflict_details"] or "").strip():
+        problems.append("answers_disagree")
+    return problems
+
+
+def _open(path: Path, directory: Path) -> sqlite3.Connection:
+    """The file run into a new SQLite database of its own: tables and rows only, no other file can be reached."""
+    db = sqlite3.connect(directory / "bank.db")
+    db.row_factory = sqlite3.Row
+    denied = {sqlite3.SQLITE_ATTACH, sqlite3.SQLITE_DETACH, sqlite3.SQLITE_PRAGMA}
+
+    def allow(action: int, _a: str | None, name: str | None, _d: str | None, _t: str | None) -> int:
+        if action in denied or (action == sqlite3.SQLITE_FUNCTION and name == "load_extension"):
+            return sqlite3.SQLITE_DENY
+        return sqlite3.SQLITE_OK
+
+    db.set_authorizer(allow)
+    try:
+        db.executescript(path.read_text(encoding="utf-8"))
+        for table in _TABLES:
+            db.execute(f"SELECT 1 FROM {table} LIMIT 1")  # noqa: S608 (names from _TABLES)
+    except (sqlite3.Error, UnicodeDecodeError) as exc:
+        db.close()
+        raise _not_the_file(path, exc) from exc
+    return db
+
+
+def _not_the_file(path: Path, problem: object) -> BankFileError:
+    return BankFileError(
+        f"ERROR  {path.name} is not the master SQL ({problem})\n"
+        f"WHY    The bank is read from its tables {', '.join(_TABLES)}.\n"
+        "FIX    Give the file as downloaded: python -m app.importer bank PATH.sql --dry-run\n"
+    )
+
+
+def _language(value: str | None) -> str | None:
+    return value.lower() if value else None
+
+
+def read(path: Path, ours: dict[str, list[OurQuestion]]) -> BankRows:
+    """Every row of the file, ready to store. [ours]: our own papers' questions by `stem_key` (see [our_questions])."""
+    with tempfile.TemporaryDirectory() as directory:
+        db = _open(path, Path(directory))
+        try:
+            return _rows(db, ours)
+        except (KeyError, IndexError) as exc:  # a row that names an exam or subject the file doesn't have, or a column
+            raise _not_the_file(path, f"nothing found for {exc}") from exc
+        finally:
+            db.close()
+
+
+def _misjoined(asked: dict[str, dict[int, set[str]]], keys: dict[str, str | None]) -> set[str]:
+    """The papers whose keys were joined by question number alone: their sections start again at 1, and every
+    section's question 6 was given the last section's key."""
+    papers = set()
+    for exam, numbers in asked.items():
+        pairs = equal = 0
+        for questions in numbers.values():
+            known = [keys[q] for q in sorted(questions) if keys[q]]
+            for a, b in combinations(known, 2):
+                pairs += 1
+                equal += a == b
+        if pairs >= _MISJOINED_PAIRS and equal >= _MISJOINED_SHARE * pairs:
+            papers.add(exam)
+    return papers
+
+
+def _against_ours(
+    options: dict[str, str | None], answer: str | None, ours: list[OurQuestion]
+) -> tuple[bool, str | None]:
+    """Whether our papers have this very question (its options too), and the problem if we answer it otherwise."""
+    texts = {letter: stem_key(o or "") for letter, o in options.items()}
+    same = [q for q in ours if q.options == frozenset(texts.values())]
+    if not same:
+        return False, None
+    if any(q.held for q in same):
+        return True, "held"
+    if answer is not None and all(q.answer != texts[answer] for q in same):
+        return True, "differs_from_our_key"
+    return True, None
+
+
+def _rows(db: sqlite3.Connection, ours: dict[str, list[OurQuestion]]) -> BankRows:
+    rows = BankRows()
+    sources: dict[str, str] = {}
+    for e in db.execute("SELECT * FROM exams ORDER BY exam_id"):
+        sources[e["exam_id"]] = "web" if (e["source_file"] or "").startswith("http") else "campus365"
+        rows.exams.append({
+            "id": e["exam_id"], "university": e["university"], "unit": e["unit"], "session": e["session"],
+            "year": e["exam_year"], "exam_type": e["exam_type"], "set_label": e["shift_or_group"],
+            "language": _language(e["version_lang"]), "question_count": e["question_count"],
+            "duration_min": e["duration_min"], "qa_status": e["qa_status"], "source": sources[e["exam_id"]],
+            "source_ref": e["source_file"], "raw": dict(e),
+        })  # fmt: skip
+
+    questions = db.execute("SELECT * FROM canonical_questions ORDER BY canonical_id").fetchall()
+    keys = {q["canonical_id"]: q["correct_key"] for q in questions}
+    exams_of: dict[str, set[str]] = defaultdict(set)
+    asked: dict[str, dict[int, set[str]]] = defaultdict(lambda: defaultdict(set))
+    for a in db.execute("SELECT * FROM question_appearances ORDER BY appearance_id"):
+        exam, question = a["exam_id"], a["canonical_id"]
+        if exam not in sources or question not in keys:
+            raise KeyError(f"appearance {a['appearance_id']}")
+        exams_of[question].add(exam)
+        if a["question_no"] is not None:
+            asked[exam][a["question_no"]].add(question)
+        rows.appearances.append({
+            "id": a["appearance_id"], "question_id": question, "exam_id": exam, "question_no": a["question_no"],
+            "language": _language(a["version_lang"]), "raw": dict(a),
+        })  # fmt: skip
+    misjoined = _misjoined(asked, keys)
+    rows.misjoined = sorted(misjoined)
+    mathml = {
+        exam for q in questions if "<math" in (q["stem_rich"] or "") for exam in exams_of[q["canonical_id"]]
+    }  # fmt: skip
+
+    codes = {s["subject_id"]: s["code"] for s in db.execute("SELECT * FROM subjects")}
+    media: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for m in db.execute("SELECT * FROM question_media ORDER BY media_id"):
+        media[m["canonical_id"]].append(dict(m))
+    checks: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for c in db.execute("SELECT * FROM question_cross_checks ORDER BY check_id"):
+        checks[c["canonical_id"]].append(dict(c))
+    # one explanation on questions with different options belongs to at most one of them
+    explained: dict[str, set[frozenset[str]]] = defaultdict(set)
+    for q in questions:
+        explained[stem_key(q["explanation_short"] or "")].add(
+            frozenset(stem_key(q[f"option_{letter.lower()}"] or "") for letter in LETTERS)
+        )
+
+    for q in questions:
+        qid, code = q["canonical_id"], codes[q["subject_id"]]
+        if code not in SUBJECTS:
+            raise BankFileError(
+                f"ERROR  unknown subject code {code!r} ({qid})\n"
+                "WHY    Every question needs one of our subjects; the importer never guesses one.\n"
+                "FIX    Add it to SUBJECTS in app/importer/bank.py. If its meaning is unclear, ask the human.\n"
+            )
+        options = {letter: q[f"option_{letter.lower()}"] for letter in LETTERS}
+        key = q["correct_key"] if q["correct_key"] in LETTERS else None
+        problems = problems_of(q, code=code, from_mathml=bool(exams_of[qid] & mathml))
+        if media[qid]:
+            problems.append("figure_missing")  # the file names its pictures but doesn't carry them
+        if qid in _KEPT_BACK:
+            problems.append("reviewed")
+        if exams_of[qid] & misjoined:
+            problems.append("key_misjoined")
+        if any(not c["agreed_with_final"] for c in checks[qid]):
+            problems.append("answers_disagree")
+        in_papers, against = _against_ours(options, key, ours.get(stem_key(q["stem"]), []))
+        if against:
+            problems.append(against)
+        explanation = q["explanation_short"] or ""
+        # only words somebody wrote for this question: not the template cards, the makers' notes or another one's text
+        written = (q["explanation_quality"] or "").startswith("rich") and not (
+            _NOTES.search(explanation) or _KEY_FROM_ELSEWHERE.search(explanation)
+        )
+        source = "campus365" if any(sources[e] == "campus365" for e in exams_of[qid]) else "web"
+        rows.questions.append({
+            "id": qid, "source": source, "subject_id": SUBJECTS[code], "subject_code": code,
+            "chapter": None if (q["chapter"] or "").endswith("General") else q["chapter"],
+            "language": _language(q["language"]) or "bn", "stem": q["stem"],
+            "stem_html": q["stem_rich"] if q["stem_rich"] and q["stem_rich"] != q["stem"] else None,
+            "options": options, "answer": key, "key_raw": q["correct_key"], "verification": q["verification_status"],
+            "verified": source == "campus365"
+            and not _KEY_FROM_ELSEWHERE.search(explanation)
+            and any(c["source_name"] == PUBLICATION and c["agreed_with_final"] for c in checks[qid]),
+            "explanation": explanation if written and len(explained[stem_key(explanation)]) == 1 else None,
+            "problems": sorted(set(problems)), "in_papers": in_papers,
+            "raw": {**dict(q), "cross_checks": checks[qid], "media": media[qid]},
+        })  # fmt: skip
+
+    for w in db.execute("SELECT * FROM written_questions ORDER BY written_id"):
+        if w["exam_id"] not in sources:
+            raise KeyError(f"written question {w['written_id']}")
+        rows.written.append({
+            "id": w["written_id"], "exam_id": w["exam_id"], "question_no": w["question_no"], "subject": w["subject"],
+            "text": w["question_text"], "answer": w["solution_or_answer"] or None, "raw": dict(w),
+        })  # fmt: skip
+    return rows
+
+
+async def our_questions(session: AsyncSession) -> dict[str, list[OurQuestion]]:
+    """The questions of every paper's current release, by the `stem_key` of their stem."""
+    bundles = await session.scalars(
+        select(QuestionSetRelease.bundle).join(
+            QuestionSet,
+            (QuestionSet.note_code == QuestionSetRelease.note_code)
+            & (QuestionSet.current_release == QuestionSetRelease.release),
+        )
+    )
+    ours: dict[str, list[OurQuestion]] = defaultdict(list)
+    for bundle in bundles:
+        for q in bundle["questions"]:
+            options = {letter: stem_key(o["html"]) for letter, o in q["options"].items()}
+            ours[stem_key(q["stem"]["html"])].append(
+                OurQuestion(frozenset(options.values()), options.get(q["answer"] or ""), bool(q["held"]))
+            )
+    return ours
+
+
+def _batches(rows: list[dict[str, Any]], size: int = 1000) -> Iterator[Iterable[dict[str, Any]]]:
+    for i in range(0, len(rows), size):
+        yield rows[i : i + size]
+
+
+async def store(session: AsyncSession, rows: BankRows, *, allow_shrink: bool = False) -> None:
+    """Replaces the whole bank in one transaction: a failure leaves the bank as it was. A file with less than half of
+    the questions stored now is refused, unless [allow_shrink]: a cut-off download must not empty the bank."""
+    stored = await session.scalar(select(func.count()).select_from(BankQuestion)) or 0
+    if not rows.questions or (len(rows.questions) * 2 < stored and not allow_shrink):
+        raise BankFileError(
+            f"ERROR  the file has {len(rows.questions)} questions, the bank {stored}; nothing was written\n"
+            "WHY    A load replaces the whole bank, so an incomplete file would empty it.\n"
+            "FIX    Check the file; if it really should shrink the bank, pass --allow-shrink.\n"
+        )
+    for table in (BankWritten, BankAppearance, BankQuestion, BankExam):
+        await session.execute(delete(table))
+    for model, values in (
+        (BankExam, rows.exams), (BankQuestion, rows.questions), (BankAppearance, rows.appearances),
+        (BankWritten, rows.written),
+    ):  # fmt: skip
+        for batch in _batches(values):
+            await session.execute(insert(model), list(batch))
+    await session.commit()
