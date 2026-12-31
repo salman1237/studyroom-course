@@ -22,6 +22,7 @@ class SyncAssetsTest(unittest.TestCase):
         self.write("content/catalog/demo_sets.json", json.dumps({"sets": [{"note_code": "DU_A_2025-26"}]}))
         self.write("content/catalog/subjects.json", '{"subjects": {}}')
         self.write("content/ranked/ranked_sets.json", '{"grace_hours": 24, "sets": ["DU_C_2025-26"]}')
+        self.write("content/catalog/bank_universities.json", '{"universities": {}}')
         self.write("content/bundles/DU_A_2025-26@v1-2026-12-14.json", '{"b": 1}')
         self.write("content/bundles/DU_A_2025-26_EN@v1-2026-12-14.json", '{"twin": 1}')  # not a demo set here
         self.write("content/bundles/DU_B_2025-26@v1-2026-12-14.json", '{"other": 1}')

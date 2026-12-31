@@ -22,7 +22,11 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   `avijatra_admission_raw_papers.zip` (approved too) has not arrived: a Save window may be open in the human's Chrome.
   Ideas, not started: the originals hold questions the SQL merged away by stem ("Choose the correct sentence:"), 85
   pictures, and whole RU / GST papers that could become mocks.
-- Next: F111 (serve `content`, never `raw`), F109 (branch `f109-redesign`), F112.
+- **F111 passing (2026-12-31): practice from the bank on the server:** `/api/v1/bank/universities`, `/subjects`,
+  `/questions` (docs/API_Design.md §2). Reviewed: a ranked-only paper's questions are now left out when asked for
+  (`modules/bank/policy.py`), not by a flag set at load time. For the client to check, names from their file: NU carries
+  Jahangirnagar's short name, RSTU, JGVC, and ACAS beside Agri_Cluster (`content/catalog/bank_universities.json`).
+  Next load drops one more maker's note (C365-ADM-003846). Next: F109 (branch `f109-redesign`), F112.
 - **F110 passing (2026-12-31): the question bank** (D-084, docs/Content_Pipeline.md §11). Every question of the client's
   master SQL (38,553; 1,000 papers; 50,528 appearances; 1,221 written) goes into `bank_*` tables with
   `python -m app.importer bank FILE`. By rule 12,855 are ready with Campus365's own answer, 14,832 ready but "not
@@ -37,6 +41,7 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 - **The human's decision (2026-12-31):** questions that come only from the two web sites are for practice only, with the
   words "answer not verified yet", never in a mock's marks or in readiness. Campus365's own papers may become full mocks.
 - Phase: **P1 full app** (P0 and D complete; P1 gate opened by the human on 2026-12-24).
+- Features (2026-12-31): F110, F113, F111 passing; F109 (redesign) paused on its branch; F112 waits on it.
 - Features (2026-12-28): F101-F108 "All papers in" added (D-083, Phase 1 of the publication resources plan; the human
   asked for Phase 1 only). F101-F108 passing (2026-12-29): Phase 1 done; nothing else is ready (F067 waits on F066, blocked). Dry run 2026-12-28 after F104: 85 of 126 sets pass. Earlier (2026-12-27): F090-F100 passing: Redesign 2.0 done. Earlier (2026-12-26): P0 7/7, D 37/37, P1 31/46 passing (with F090-F092 of Redesign 2.0); F090-F100 (Redesign 2.0, D-073) added 2026-12-26. Before: P1 28/35 passing (F050-F054, F059-F063, F065, F073-F089); F081-F087 (admin console) added 2026-12-25, F088-F089 (Import now, import log) 2026-12-26. The human answered the open questions (D-058);
   F078-F080 added; F055, F056, F057, F058, F064 deferred (blocked as "deferred", not built).

@@ -18,7 +18,7 @@
   |---|---|
   | 400 | `bad_request` |
   | 401 | `auth_required`, `token_invalid` |
-  | 404 | `course_not_found`, `set_not_found`, `release_not_found`, `attempt_not_found`, `university_not_found`, `question_not_found`, `report_not_found` |
+  | 404 | `course_not_found`, `set_not_found`, `release_not_found`, `attempt_not_found`, `university_not_found`, `question_not_found`, `report_not_found`, `bank_university_not_found` |
   | 409 | `attempt_conflict` (same `attempt_id`, different payload) |
   | 422 | `validation_error` (Pydantic details in `details`) |
   | 503 | `identity_unavailable`, `db_unavailable` |
@@ -47,6 +47,9 @@
 | DELETE | `/api/v1/me` | bearer | P1 | F060 | delete my course data: attempts (with answers and corrections) and my learner row; 204, also when there was nothing; 401, 503 |
 | POST | `/api/v1/ranked/{note_code}/start` | bearer | P1 | F050 | start my one ranked mock of a ranked-only paper → `{attempt_id, note_code, release, started_at, ends_at, upload_by, server_time, bundle}` (the bundle without answers; times on the server's clock: `ends_at` = start + duration, `upload_by` = `ends_at` + the grace window, 24 h); 201 new, 200 the same attempt and times when started before and not handed in; 409 `ranked_already_taken` (`details.attempt_id`, `details.note_code`) once handed in, or when started in the other language (a paper and its twin are one ranked mock); 404 `ranked_set_not_found` |
 | POST | `/api/v1/ranked/{note_code}/submit` | bearer | P1 | F050 | hand it in `{attempt_id, release, submitted_at, answers, flags}` (`submitted_at` on the server's clock; kept between the start and the earliest of its receipt and `upload_by`; a retry keeps the first one) → the graded `AttemptResult` (`mode: ranked`) + `on_time` (handed in by `ends_at` + 1 min and received by `upload_by`: it counts as ranked) + `bundle` (the paper with its answers, of the release it was graded on: a correction imported meanwhile moves it, F052; released even if the set was hidden since). The same body again: the stored result; a different one: 409 `attempt_conflict`; 404 `ranked_attempt_not_found` (not my ranked attempt of that paper); 422 another release |
+| GET | `/api/v1/bank/universities` | bearer | P1 | F111 | universities and admission tests with ready questions in the question bank: `{items: [{code, name, questions, verified}], questions}`, most first |
+| GET | `/api/v1/bank/subjects?university=` | bearer | P1 | F111 | subjects and their chapters with ready questions, of one university or all; 404 `bank_university_not_found` |
+| GET | `/api/v1/bank/questions?seed=` | bearer | P1 | F111 | practice questions with answers, shuffled by `seed` (pages of one seed never repeat); filters `university`, `subject`, `chapter`, `language`, `verified_only`; `per_page` ≤ 50. `verified: false` must be shown as "answer not verified yet". Never a mark; nothing is stored; `raw` is never served; with a ranked-only paper listed (F050) every question asked at its university and session, or with the stem of one of its questions, stays out |
 | GET | `/api/v1/guide` | none | P1 | F074 | the whole university admission guide `{universities: [document…], updated_at}` for the app's offline copy; `ETag` (sha256 over ids and content hashes), `If-None-Match` → 304; `Cache-Control: public, max-age=0, must-revalidate` |
 | GET | `/api/v1/universities` | none | P1 | F074 | a page of university summaries sorted by English name; filters `ownership`, `category`, `division`, `q` (name, short name or code, EN or BN); 422 for an unknown value |
 | GET | `/api/v1/universities/{university_id}` | none | P1 | F074 | one university's guide document; 404 `university_not_found` |

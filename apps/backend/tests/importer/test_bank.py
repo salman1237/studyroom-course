@@ -12,6 +12,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 import app.importer.__main__ as cli
+from app.domain.stem_key import stem_key
 from app.importer.bank import (
     PUBLICATION,
     BankFileError,
@@ -19,7 +20,6 @@ from app.importer.bank import (
     flattened,
     our_questions,
     read,
-    stem_key,
     store,
 )
 from app.modules.bank.models import BankAppearance, BankExam, BankQuestion, BankWritten

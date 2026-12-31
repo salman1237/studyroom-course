@@ -483,6 +483,68 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/bank/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Questions
+         * @description Practice questions with their answers, shuffled by `seed`: the pages of one seed never repeat a question. For
+         *     practice only, never a mark. A question whose `verified` is false must be shown with the words that its answer is
+         *     not verified yet. Nothing about the student is stored. 404 `bank_university_not_found`.
+         */
+        get: operations["list_questions_api_v1_bank_questions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bank/subjects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Subjects
+         * @description The subjects and chapters with ready questions, of one university or of all. 404 `bank_university_not_found`.
+         */
+        get: operations["list_subjects_api_v1_bank_subjects_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bank/universities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Universities
+         * @description The universities and admission tests the question bank has ready questions of, the most questions first.
+         */
+        get: operations["list_universities_api_v1_bank_universities_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/courses": {
         parameters: {
             query?: never;
@@ -1198,6 +1260,15 @@ export interface components {
             /** Question Id */
             question_id: string;
         };
+        /** Asked */
+        Asked: {
+            /** Session */
+            session: string;
+            /** Unit */
+            unit: string;
+            /** University */
+            university: string;
+        };
         /** AttemptCounts */
         AttemptCounts: {
             /** Blank */
@@ -1406,6 +1477,125 @@ export interface components {
             practice: number;
             /** Ranked */
             ranked: number;
+        };
+        /** BankChapter */
+        BankChapter: {
+            /**
+             * Name
+             * @description As the bank names it; send it back unchanged
+             */
+            name: string;
+            /** Questions */
+            questions: number;
+        };
+        /** BankQuestionOut */
+        BankQuestionOut: {
+            /**
+             * Accepted
+             * @description Every right option when the paper accepts several, else null
+             */
+            accepted: ("A" | "B" | "C" | "D" | "E")[] | null;
+            /**
+             * Answer
+             * @enum {string}
+             */
+            answer: "A" | "B" | "C" | "D" | "E";
+            /**
+             * Asked
+             * @description Where it was asked, newest first
+             */
+            asked: components["schemas"]["Asked"][];
+            /** Chapter */
+            chapter: string | null;
+            explanation: components["schemas"]["Rich"] | null;
+            /** Id */
+            id: string;
+            /**
+             * Language
+             * @enum {string}
+             */
+            language: "bn" | "en";
+            /**
+             * Options
+             * @description A-D, or A-E
+             */
+            options: {
+                [key: string]: components["schemas"]["Rich"];
+            };
+            passage: components["schemas"]["Rich"] | null;
+            stem: components["schemas"]["Rich"];
+            /** Subject */
+            subject: string;
+            /**
+             * Verified
+             * @description False: say that the answer is not verified yet
+             */
+            verified: boolean;
+        };
+        /** BankQuestions */
+        BankQuestions: {
+            /** Items */
+            items: components["schemas"]["BankQuestionOut"][];
+            /** Page */
+            page: number;
+            /** Per Page */
+            per_page: number;
+            /** Total */
+            total: number;
+        };
+        /** BankSubject */
+        BankSubject: {
+            /**
+             * Chapters
+             * @description Most questions first; a question not sorted into one is in none
+             */
+            chapters: components["schemas"]["BankChapter"][];
+            /**
+             * Id
+             * @example physics
+             */
+            id: string;
+            /** Questions */
+            questions: number;
+            /** Verified */
+            verified: number;
+        };
+        /** BankSubjects */
+        BankSubjects: {
+            /** Items */
+            items: components["schemas"]["BankSubject"][];
+        };
+        /** BankUniversities */
+        BankUniversities: {
+            /**
+             * Items
+             * @description Most questions first
+             */
+            items: components["schemas"]["BankUniversity"][];
+            /**
+             * Questions
+             * @description Ready questions in the whole bank; one asked at two universities counts once
+             */
+            questions: number;
+        };
+        /** BankUniversity */
+        BankUniversity: {
+            /**
+             * Code
+             * @example DU
+             */
+            code: string;
+            name: components["schemas"]["Label"];
+            /**
+             * Questions
+             * @description Ready questions asked there at least once
+             */
+            questions: number;
+            /**
+             * Verified
+             * @description Of those, the ones whose answer is Campus365's own
+             */
+            verified: number;
         };
         /**
          * ClientResult
@@ -2473,6 +2663,16 @@ export interface components {
              * @description A diagram of the whole question, when the source has one
              */
             svg: string | null;
+        };
+        /**
+         * Rich
+         * @description A text as the bundle's rich fields: clean HTML with `<tex>` maths.
+         */
+        Rich: {
+            /** Html */
+            html: string;
+            /** Latex Ok */
+            latex_ok: boolean;
         };
         /** Route */
         Route: {
@@ -4484,6 +4684,168 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    list_questions_api_v1_bank_questions_get: {
+        parameters: {
+            query: {
+                /** @description Any text; one per practice, for its order */
+                seed: string;
+                university?: string | null;
+                subject?: string | null;
+                chapter?: string | null;
+                language?: ("bn" | "en") | null;
+                verified_only?: boolean;
+                page?: number;
+                per_page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankQuestions"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    list_subjects_api_v1_bank_subjects_get: {
+        parameters: {
+            query?: {
+                university?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankSubjects"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    list_universities_api_v1_bank_universities_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankUniversities"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
             /** @description Service Unavailable */

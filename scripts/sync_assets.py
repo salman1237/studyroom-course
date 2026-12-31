@@ -119,6 +119,10 @@ def expected_copies(root: Path) -> dict[Path, Path]:
             "Remove them from ranked_sets.json, or from content/catalog/demo_sets.json.",
         )
     expected[root / "apps" / "backend" / "app" / "domain" / "ranked_sets.json"] = ranked
+    # the names of the question bank's universities (F111)
+    expected[root / "apps" / "backend" / "app" / "domain" / "bank_universities.json"] = (
+        root / "content" / "catalog" / "bank_universities.json"
+    )
     # demo mode lists courses and sets from it (F032): the same titles and twins the importer gives course-service
     expected[assets / "catalog" / "demo_sets.json"] = root / "content" / "catalog" / "demo_sets.json"
     # the subject names (EN and BN) the exam's subject chip and the answer sheet's filter show (F038)

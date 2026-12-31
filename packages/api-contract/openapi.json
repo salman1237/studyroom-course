@@ -916,6 +916,29 @@
         "title": "AnswerOut",
         "type": "object"
       },
+      "Asked": {
+        "properties": {
+          "session": {
+            "title": "Session",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "university": {
+            "title": "University",
+            "type": "string"
+          }
+        },
+        "required": [
+          "university",
+          "unit",
+          "session"
+        ],
+        "title": "Asked",
+        "type": "object"
+      },
       "AttemptCounts": {
         "additionalProperties": false,
         "properties": {
@@ -1393,6 +1416,295 @@
           "ranked"
         ],
         "title": "AttemptsByMode",
+        "type": "object"
+      },
+      "BankChapter": {
+        "properties": {
+          "name": {
+            "description": "As the bank names it; send it back unchanged",
+            "title": "Name",
+            "type": "string"
+          },
+          "questions": {
+            "title": "Questions",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "questions"
+        ],
+        "title": "BankChapter",
+        "type": "object"
+      },
+      "BankQuestionOut": {
+        "properties": {
+          "accepted": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "A",
+                    "B",
+                    "C",
+                    "D",
+                    "E"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Every right option when the paper accepts several, else null",
+            "title": "Accepted"
+          },
+          "answer": {
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E"
+            ],
+            "title": "Answer",
+            "type": "string"
+          },
+          "asked": {
+            "description": "Where it was asked, newest first",
+            "items": {
+              "$ref": "#/components/schemas/Asked"
+            },
+            "title": "Asked",
+            "type": "array"
+          },
+          "chapter": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chapter"
+          },
+          "explanation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Rich"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "language": {
+            "enum": [
+              "bn",
+              "en"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "options": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Rich"
+            },
+            "description": "A-D, or A-E",
+            "propertyNames": {
+              "enum": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E"
+              ]
+            },
+            "title": "Options",
+            "type": "object"
+          },
+          "passage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Rich"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stem": {
+            "$ref": "#/components/schemas/Rich"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          },
+          "verified": {
+            "description": "False: say that the answer is not verified yet",
+            "title": "Verified",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "subject",
+          "chapter",
+          "language",
+          "stem",
+          "passage",
+          "options",
+          "answer",
+          "accepted",
+          "explanation",
+          "verified",
+          "asked"
+        ],
+        "title": "BankQuestionOut",
+        "type": "object"
+      },
+      "BankQuestions": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BankQuestionOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "per_page": {
+            "title": "Per Page",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "per_page",
+          "total"
+        ],
+        "title": "BankQuestions",
+        "type": "object"
+      },
+      "BankSubject": {
+        "properties": {
+          "chapters": {
+            "description": "Most questions first; a question not sorted into one is in none",
+            "items": {
+              "$ref": "#/components/schemas/BankChapter"
+            },
+            "title": "Chapters",
+            "type": "array"
+          },
+          "id": {
+            "examples": [
+              "physics"
+            ],
+            "title": "Id",
+            "type": "string"
+          },
+          "questions": {
+            "title": "Questions",
+            "type": "integer"
+          },
+          "verified": {
+            "title": "Verified",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "questions",
+          "verified",
+          "chapters"
+        ],
+        "title": "BankSubject",
+        "type": "object"
+      },
+      "BankSubjects": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BankSubject"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "BankSubjects",
+        "type": "object"
+      },
+      "BankUniversities": {
+        "properties": {
+          "items": {
+            "description": "Most questions first",
+            "items": {
+              "$ref": "#/components/schemas/BankUniversity"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "questions": {
+            "description": "Ready questions in the whole bank; one asked at two universities counts once",
+            "title": "Questions",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "questions"
+        ],
+        "title": "BankUniversities",
+        "type": "object"
+      },
+      "BankUniversity": {
+        "properties": {
+          "code": {
+            "examples": [
+              "DU"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Label"
+          },
+          "questions": {
+            "description": "Ready questions asked there at least once",
+            "title": "Questions",
+            "type": "integer"
+          },
+          "verified": {
+            "description": "Of those, the ones whose answer is Campus365's own",
+            "title": "Verified",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "questions",
+          "verified"
+        ],
+        "title": "BankUniversity",
         "type": "object"
       },
       "ClientResult": {
@@ -3757,6 +4069,25 @@
           "bonus_reason"
         ],
         "title": "ReportedQuestion",
+        "type": "object"
+      },
+      "Rich": {
+        "description": "A text as the bundle's rich fields: clean HTML with `<tex>` maths.",
+        "properties": {
+          "html": {
+            "title": "Html",
+            "type": "string"
+          },
+          "latex_ok": {
+            "title": "Latex Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "html",
+          "latex_ok"
+        ],
+        "title": "Rich",
         "type": "object"
       },
       "Route": {
@@ -7108,6 +7439,337 @@
         "summary": "Get Attempt",
         "tags": [
           "attempts"
+        ]
+      }
+    },
+    "/api/v1/bank/questions": {
+      "get": {
+        "description": "Practice questions with their answers, shuffled by `seed`: the pages of one seed never repeat a question. For\npractice only, never a mark. A question whose `verified` is false must be shown with the words that its answer is\nnot verified yet. Nothing about the student is stored. 404 `bank_university_not_found`.",
+        "operationId": "list_questions_api_v1_bank_questions_get",
+        "parameters": [
+          {
+            "description": "Any text; one per practice, for its order",
+            "in": "query",
+            "name": "seed",
+            "required": true,
+            "schema": {
+              "description": "Any text; one per practice, for its order",
+              "maxLength": 40,
+              "minLength": 1,
+              "pattern": "^[^\\x00-\\x1f]*$",
+              "title": "Seed",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "university",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 40,
+                  "pattern": "^[^\\x00-\\x1f]*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "examples": [
+                "DU"
+              ],
+              "title": "University"
+            }
+          },
+          {
+            "in": "query",
+            "name": "subject",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 60,
+                  "pattern": "^[^\\x00-\\x1f]*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Subject"
+            }
+          },
+          {
+            "in": "query",
+            "name": "chapter",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "pattern": "^[^\\x00-\\x1f]*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Chapter"
+            }
+          },
+          {
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "bn",
+                    "en"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Language"
+            }
+          },
+          {
+            "in": "query",
+            "name": "verified_only",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Verified Only",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 100000,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "per_page",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Per Page",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankQuestions"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Questions",
+        "tags": [
+          "bank"
+        ]
+      }
+    },
+    "/api/v1/bank/subjects": {
+      "get": {
+        "description": "The subjects and chapters with ready questions, of one university or of all. 404 `bank_university_not_found`.",
+        "operationId": "list_subjects_api_v1_bank_subjects_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "university",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 40,
+                  "pattern": "^[^\\x00-\\x1f]*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "examples": [
+                "DU"
+              ],
+              "title": "University"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankSubjects"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Subjects",
+        "tags": [
+          "bank"
+        ]
+      }
+    },
+    "/api/v1/bank/universities": {
+      "get": {
+        "description": "The universities and admission tests the question bank has ready questions of, the most questions first.",
+        "operationId": "list_universities_api_v1_bank_universities_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankUniversities"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Universities",
+        "tags": [
+          "bank"
         ]
       }
     },

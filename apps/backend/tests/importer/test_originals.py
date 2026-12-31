@@ -10,7 +10,7 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.importer.bank import BankFileError, read, stem_key, store
+from app.importer.bank import BankFileError, read, store
 from app.importer.bank_content import from_html, from_text, misprinted
 from app.importer.originals import read_originals
 from app.modules.bank.models import BankQuestion
@@ -179,7 +179,7 @@ def test_another_zip_is_refused(tmp_path: Path) -> None:
     with zipfile.ZipFile(file, "w") as archive:
         archive.writestr("readme.txt", "hello")
     with pytest.raises(ValueError, match="no paper found"):
-        read_originals(file, stem_key)
+        read_originals(file)
 
 
 def test_a_fifth_option_can_be_the_answer(tmp_path: Path) -> None:

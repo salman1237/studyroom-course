@@ -1,0 +1,209 @@
+{
+  "$note": "Names of the universities and admission tests in the question bank (F111), from the client's master SQL.",
+  "universities": {
+    "ACAS": {
+      "en": "Agricultural Cluster Admission System (ACAS)",
+      "bn": "কৃষি গুচ্ছ ভর্তি পরীক্ষা"
+    },
+    "AFMC": {
+      "en": "Armed Forces Medical College",
+      "bn": "আর্মড ফোর্সেস মেডিকেল কলেজ (এএফএমসি)"
+    },
+    "Agri_Cluster": {
+      "en": "Bangladesh Agricultural Universities Cluster",
+      "bn": "কৃষি গুচ্ছ বিশ্ববিদ্যালয়"
+    },
+    "BMA": {
+      "en": "Bangladesh Military Academy (BMA)",
+      "bn": "বাংলাদেশ মিলিটারি একাডেমি"
+    },
+    "BRUR": {
+      "en": "Begum Rokeya University, Rangpur",
+      "bn": "বেগম রোকেয়া বিশ্ববিদ্যালয় (বেরোবি)"
+    },
+    "BSFMSTU": {
+      "en": "Jamalpur Science & Technology University (BSFMSTU)",
+      "bn": "জামালপুর বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়"
+    },
+    "BSMRAAU": {
+      "en": "Aviation and Aerospace University, Bangladesh (AAUB/BSMRAAU)",
+      "bn": "এভিয়েশন অ্যান্ড অ্যারোস্পেস বিশ্ববিদ্যালয়"
+    },
+    "BSMRAU": {
+      "en": "Gazipur Agricultural University (BSMRAU)",
+      "bn": "গাজীপুর কৃষি বিশ্ববিদ্যালয়"
+    },
+    "BSMRMU": {
+      "en": "Bangladesh Maritime University (BMU/BSMRMU)",
+      "bn": "বাংলাদেশ মেরিটাইম বিশ্ববিদ্যালয়"
+    },
+    "BSMRSTU": {
+      "en": "Gopalganj Science & Technology University (BSMRSTU)",
+      "bn": "গোপালগঞ্জ বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়"
+    },
+    "BSMRU": {
+      "en": "Kishoreganj University (BSMRU)",
+      "bn": "কিশোরগঞ্জ বিশ্ববিদ্যালয়"
+    },
+    "BSc_Nursing": {
+      "en": "BSc in Nursing Admission",
+      "bn": "বিএসসি ইন নার্সিং ভর্তি পরীক্ষা"
+    },
+    "BU": {
+      "en": "University of Barishal",
+      "bn": "বরিশাল বিশ্ববিদ্যালয়"
+    },
+    "BUET": {
+      "en": "Bangladesh University of Engineering and Technology",
+      "bn": "বাংলাদেশ প্রকৌশল বিশ্ববিদ্যালয় (বুয়েট)"
+    },
+    "BUP": {
+      "en": "Bangladesh University of Professionals",
+      "bn": "বাংলাদেশ ইউনিভার্সিটি অব প্রফেশনালস (বিইউপি)"
+    },
+    "BUTEX": {
+      "en": "Bangladesh University of Textiles",
+      "bn": "বাংলাদেশ টেক্সটাইল বিশ্ববিদ্যালয় (বুটেক্স)"
+    },
+    "CKRUET": {
+      "en": "CKRUET Engineering Cluster (CUET+KUET+RUET)",
+      "bn": "প্রকৌশল গুচ্ছ (চুয়েট+কুয়েট+রুয়েট)"
+    },
+    "CU": {
+      "en": "University of Chittagong",
+      "bn": "চট্টগ্রাম বিশ্ববিদ্যালয়"
+    },
+    "CUET": {
+      "en": "Chittagong University of Engineering & Technology",
+      "bn": "চট্টগ্রাম প্রকৌশল ও প্রযুক্তি বিশ্ববিদ্যালয় (চুয়েট)"
+    },
+    "CoU": {
+      "en": "Comilla University",
+      "bn": "কুমিল্লা বিশ্ববিদ্যালয় (কুবি)"
+    },
+    "DU": {
+      "en": "University of Dhaka",
+      "bn": "ঢাকা বিশ্ববিদ্যালয়"
+    },
+    "DU_7_Colleges": {
+      "en": "DU Affiliated 7 Government Colleges",
+      "bn": "ঢাকা বিশ্ববিদ্যালয় অধিভুক্ত ৭ কলেজ"
+    },
+    "Dental_BDS": {
+      "en": "Bangladesh Dental Admission (BDS)",
+      "bn": "ডেন্টাল ভর্তি পরীক্ষা (বিডিএস)"
+    },
+    "Diploma_Nursing": {
+      "en": "Diploma in Nursing & Midwifery Admission",
+      "bn": "ডিপ্লোমা ইন নার্সিং ও মিডওয়াইফারি"
+    },
+    "GST": {
+      "en": "GST (General, Science & Technology) Cluster",
+      "bn": "গুচ্ছ (জিএসটি) বিশ্ববিদ্যালয়"
+    },
+    "HEC": {
+      "en": "Home Economics College (DU Affiliated)",
+      "bn": "গার্হস্থ্য অর্থনীতি কলেজ (ঢাবি অধিভুক্ত)"
+    },
+    "HSTU": {
+      "en": "Hajee Mohammad Danesh Science & Technology University",
+      "bn": "হাজী মোহাম্মদ দানেশ বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়"
+    },
+    "IU": {
+      "en": "Islamic University, Kushtia",
+      "bn": "ইসলামী বিশ্ববিদ্যালয় (ইবি)"
+    },
+    "IUT": {
+      "en": "Islamic University of Technology",
+      "bn": "ইসলামিক ইউনিভার্সিটি অব টেকনোলজি (আইইউটি)"
+    },
+    "JGVC": {
+      "en": "Jatiya Kabi / Govt Veterinary & Allied College (JGVC)",
+      "bn": "ভেটেরিনারি ও অ্যালাইড কলেজ"
+    },
+    "JKKNIU": {
+      "en": "Jatiya Kabi Kazi Nazrul Islam University",
+      "bn": "জাতীয় কবি কাজী নজরুল ইসলাম বিশ্ববিদ্যালয়"
+    },
+    "JU": {
+      "en": "Jahangirnagar University",
+      "bn": "জাহাঙ্গীরনগর বিশ্ববিদ্যালয়"
+    },
+    "JUST": {
+      "en": "Jashore University of Science & Technology",
+      "bn": "যশোর বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয় (যবিপ্রবি)"
+    },
+    "JnU": {
+      "en": "Jagannath University",
+      "bn": "জগন্নাথ বিশ্ববিদ্যালয় (জবি)"
+    },
+    "KU": {
+      "en": "Khulna University",
+      "bn": "খুলনা বিশ্ববিদ্যালয় (খুবি)"
+    },
+    "KUET": {
+      "en": "Khulna University of Engineering & Technology",
+      "bn": "খুলনা প্রকৌশল ও প্রযুক্তি বিশ্ববিদ্যালয় (কুয়েট)"
+    },
+    "MBSTU": {
+      "en": "Mawlana Bhashani Science & Technology University",
+      "bn": "মাওলানা ভাসানী বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়"
+    },
+    "MIST": {
+      "en": "Military Institute of Science and Technology (MIST)",
+      "bn": "মিলিটারি ইনস্টিটিউট অব সায়েন্স অ্যান্ড টেকনোলজি (এমআইএসটি)"
+    },
+    "Medical_MBBS": {
+      "en": "Bangladesh Medical Admission (MBBS)",
+      "bn": "মেডিকেল ভর্তি পরীক্ষা (এমবিবিএস)"
+    },
+    "NITER": {
+      "en": "National Institute of Textile Engineering & Research (NITER)",
+      "bn": "নিটার (ঢাবি অধিভুক্ত)"
+    },
+    "NSTU": {
+      "en": "Noakhali Science & Technology University",
+      "bn": "নোয়াখালী বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয় (নোবিপ্রবি)"
+    },
+    "NU": {
+      "en": "National University, Bangladesh",
+      "bn": "জাতীয় বিশ্ববিদ্যালয় (জাবি)"
+    },
+    "PSTU": {
+      "en": "Patuakhali Science & Technology University (PSTU)",
+      "bn": "পটুয়াখালী বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়"
+    },
+    "PUST": {
+      "en": "Pabna University of Science & Technology",
+      "bn": "পাবনা বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয় (পাবিপ্রবি)"
+    },
+    "RMSTU": {
+      "en": "Rangamati Science & Technology University (RMSTU)",
+      "bn": "রাঙামাটি বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়"
+    },
+    "RSTU": {
+      "en": "Rabindra University / Science & Tech (RSTU)",
+      "bn": "রবীন্দ্র / বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়"
+    },
+    "RU": {
+      "en": "University of Rajshahi",
+      "bn": "রাজশাহী বিশ্ববিদ্যালয়"
+    },
+    "RUET": {
+      "en": "Rajshahi University of Engineering & Technology",
+      "bn": "রাজশাহী প্রকৌশল ও প্রযুক্তি বিশ্ববিদ্যালয় (রুয়েট)"
+    },
+    "SBAU": {
+      "en": "Sher-e-Bangla Agricultural University (SAU/SBAU)",
+      "bn": "শেরেবাংলা কৃষি বিশ্ববিদ্যালয়"
+    },
+    "SUST": {
+      "en": "Shahjalal University of Science and Technology",
+      "bn": "শাহজালাল বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয় (শাবিপ্রবি)"
+    },
+    "TEC": {
+      "en": "Textile Engineering Colleges (BUTEX Affiliated)",
+      "bn": "টেক্সটাইল ইঞ্জিনিয়ারিং কলেজসমূহ"
+    }
+  }
+}

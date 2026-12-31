@@ -2090,9 +2090,15 @@
       "depends_on": [
         "F113"
       ],
-      "state": "blocked",
-      "started_at": "2026-12-31T20:27:31",
-      "blocked_reason": "F113 first: the kept-back questions' keys and maths come back from the original papers, so F111 serves the final data"
+      "state": "passing",
+      "started_at": "2026-12-31T21:16:07",
+      "evidence": {
+        "verified_at": "2026-12-31T21:40:36",
+        "command": "cd apps/backend && uv run pytest tests/modules/bank -q",
+        "commit": "2ba33c9",
+        "dirty": true,
+        "full_check": true
+      }
     },
     {
       "id": "F112",

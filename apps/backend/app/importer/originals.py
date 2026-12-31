@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
 
+from app.domain.stem_key import stem_key
 from app.importer.bank_content import Rich, from_html, from_text
 from app.importer.exam_html import extract_exam_json
 
@@ -59,7 +60,7 @@ def _error(name: str, problem: object) -> OriginalsError:
     )
 
 
-def read_originals(path: Path, stem_key: Any) -> Originals:
+def read_originals(path: Path) -> Originals:
     found: Originals = defaultdict(lambda: defaultdict(list))
     try:
         with zipfile.ZipFile(path) as archive:
@@ -71,7 +72,7 @@ def read_originals(path: Path, stem_key: Any) -> Originals:
                     paper = json.loads(archive.read(name))
                     keys = json.loads(archive.read(name.removesuffix("questions.json") + "keys.json"))
                     source = "zip:" + name.removeprefix(_FOLDER)
-                    for stem, original in _from_json(source, paper, keys, stem_key):
+                    for stem, original in _from_json(source, paper, keys):
                         found[source][stem_key(stem)].append(original)
                 elif name.endswith(".html"):
                     for stem, original in _from_page(name, archive.read(name).decode("utf-8")):
@@ -85,7 +86,7 @@ def read_originals(path: Path, stem_key: Any) -> Originals:
     return found
 
 
-def _from_json(source: str, paper: dict[str, Any], keys: dict[str, Any], stem_key: Any) -> list[tuple[str, Original]]:
+def _from_json(source: str, paper: dict[str, Any], keys: dict[str, Any]) -> list[tuple[str, Original]]:
     rows: dict[tuple[str, int], dict[str, Any]] = {}
     for row in keys["questions"]:
         place = (row["subject"], row["question_number"])

@@ -5,11 +5,9 @@ none of the rules below finds a reason against it, and its answer counts as veri
 publication gives it. When in doubt a question is kept back: a wrong key costs a student marks.
 """
 
-import html
 import re
 import sqlite3
 import tempfile
-import unicodedata
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field, replace
@@ -20,6 +18,7 @@ from typing import Any
 from sqlalchemy import delete, func, insert, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.domain.stem_key import stem_key
 from app.importer.bank_content import Rich, from_html, from_text, misprinted
 from app.importer.originals import Original, Originals, OriginalsError, read_originals
 from app.modules.bank.models import BankAppearance, BankExam, BankQuestion, BankWritten
@@ -96,8 +95,8 @@ _SCIENCES = frozenset({"PHY", "CHE", "HMATH", "MATH", "STAT", "IQ"})
 
 # --- explanations that are the makers' own notes, not words for a student
 _NOTES = re.compile(
-    r"\bkeys\.json\b|\bthe sheet\b|\bBook [A-Z]\b|\bown solve\b|\bblind solve|\bprinted key\b"
-    r"|\bheld review\b|\bcheckbox\b|\bS1\b|\bJ[12]\b|\bsolver\b|\bOCR\b"
+    r"\bkeys\.json\b|\bstem fetched\b|\bSatt page\b|\bthe sheet\b|\bBook [A-Z]\b|\bown solve\b|\bblind solve"
+    r"|\bprinted key\b|\bheld review\b|\bcheckbox\b|\bS1\b|\bJ[12]\b|\bsolver\b|\bOCR\b"
     r"|\bagree[sd]?\b",
     re.IGNORECASE,
 )
@@ -164,12 +163,6 @@ class BankRows:
             f"papers whose keys belong to other questions: {', '.join(self.misjoined) or 'none'}",
         ]
         return "\n".join(lines) + "\n"
-
-
-def stem_key(text: str) -> str:
-    """The letters and digits of a text, to find the same question again. Only for comparing (Rule A1)."""
-    plain = html.unescape(re.sub(r"<[^>]+>", "", text))
-    return re.sub(r"[\W_]+", "", unicodedata.normalize("NFKC", plain).casefold())
 
 
 def flattened(text: str) -> bool:
@@ -262,7 +255,7 @@ def read(path: Path, ours: dict[str, list[OurQuestion]], originals: Path | None 
     """Every row of the file, ready to store. [ours]: our own papers' questions by `stem_key` (see [our_questions]).
     [originals]: the ZIP of Campus365's original papers."""
     try:
-        papers = read_originals(originals, stem_key) if originals else {}
+        papers = read_originals(originals) if originals else {}
     except OriginalsError as exc:
         raise BankFileError(str(exc)) from exc
     with tempfile.TemporaryDirectory() as directory:
