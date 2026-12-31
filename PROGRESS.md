@@ -13,7 +13,9 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 - **F110 passing (2026-12-31): the question bank** (D-084, docs/Content_Pipeline.md §11). Every question of the client's
   master SQL (38,553; 1,000 papers; 50,528 appearances; 1,221 written) goes into `bank_*` tables with
   `python -m app.importer bank FILE`. By rule 12,855 are ready with Campus365's own answer, 14,832 ready but "not
-  verified", the rest stored with the reason. Reviewed three times by the reviewer agent (keys of 31 papers belong to
+  verified", the rest stored with the reason. **Loaded into the live database on 2026-12-31**
+  (counted there: 38,553 questions, 1,000 papers, 50,528 appearances, 1,221 written; 12,855 + 14,830 ready; 8,316 already
+  in our papers; our 121 papers and 9 attempts unchanged). Students see none of it until F111 and F112. Reviewed three times by the reviewer agent (keys of 31 papers belong to
   other questions; found and kept back). The file is not in git; the copy is on the human's Drive.
   To tell the client: those 31 papers' keys need fixing in the file; may we use avijatra.com / sattacademy.com questions?
   For F111: never return `raw` (it calls unverified answers "verified"); clean `stem_html`; no `problems` only.
