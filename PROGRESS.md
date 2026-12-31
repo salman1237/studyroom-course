@@ -23,6 +23,10 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   Type: Baloo Da 2 (titles, numbers, buttons) and Hind Siliguri (reading).
   For the client to decide: "তুমি" in place of "আপনি" in every Bangla string; the student picks the sheet's colour (new);
   a row of question numbers on top of the exam (new); 7 weeks of answers as a bubble calendar (new).
+  The human made the page public on 2026-12-31. A fix is ready but not on the page yet (changing a public page needs the
+  human's yes): opened straight from the gallery, "At the start", "With a figure" and "The last minutes" went on to the
+  wrong question. Fixed `s-exam.js` and `play.js` are in `/tmp/claude-1000/s/108517934721/scratchpad/aid3` (publish_files
+  with shared_live "public" and artifact_title); the way through "Run the app" was right all along.
   **When the human says it is approved:** add the features (D-entry first), build all screens in one go, then check,
   verify and test everything together, not screen by screen (the human's words, 2026-12-31). Baloo Da 2 must be
   downloaded for the app (OFL): ask first. Don't start before the human says so.
