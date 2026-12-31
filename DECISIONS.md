@@ -1789,7 +1789,24 @@ database e chai" (I want all the questions in my database), about the file on th
   - **A key is not trusted because the file says so.** An independent review found over a thousand "verified_gold"
     questions with another question's key (keys joined by number across sections), checked by eye and by rule; those
     papers are kept back whole (docs/Content_Pipeline.md §11). The list goes to the file's author.
-  - Open for the client: whether we may use questions taken from avijatra.com and sattacademy.com. Until they confirm,
-    this is a known risk, not a settled matter.
+  - **Permission (2026-12-31): the human confirmed we may use the avijatra.com and sattacademy.com questions**
+    ("onumoti ase").
   - F110-F112 were added to `feature_list.json` by hand as `not_started` (no add command). F109 (Redesign 3.0) is paused
     on the branch `f109-redesign`, as the bank is the human's newer wish.
+
+**D-085 (2026-12-31) Wrong and missing keys are restored from the original papers, never guessed (F113).** The human: "fix it
+yourself, our system needs all the MCQs". The master SQL lost keys and maths when it was put together; the originals it
+names are in the Drive folder `12_Admission_Database_Pipeline` (downloaded with the human's yes:
+`gold_drive_publications_extracted_snapshot.zip`, 28,123,641 bytes, not in git).
+  - They hold every question under its subject and number with its printed key, Campus365's own checked key and the proof
+    (`keys.json`), clean maths, passages and pictures. The ready
+    questions found there already had the right answer (20 only have their options in another order); the gain is the
+    kept-back ones.
+  - `verified` and `changed` (corrected with a proof) count as Campus365's own key; `solved` (no printed key) is ready but
+    "not verified"; `held` stays kept back. When two originals
+    disagree, or one of them holds the question, it stays kept back. An exam page whose notes say no key was printed
+    counts as `solved`.
+  - **Several right options** (`accepted_keys`): all are stored (`bank_question.accepted`) and any of them is right, the
+    human's rule for papers since F104.
+  - What no original settles stays stored and hidden. No key is solved or guessed by the importer or by the agent.
+  - F113 was added by hand; F111 now depends on it.

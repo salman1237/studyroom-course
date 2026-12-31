@@ -325,6 +325,7 @@ take for marks still come only from §1-§9.
 ```bash
 uv run python -m app.importer bank FILE --dry-run   # read, check, count; no database
 uv run python -m app.importer bank FILE             # replaces the whole bank in one transaction; safe to run again
+uv run python -m app.importer bank FILE --originals ZIP   # the same, with keys and maths from the original papers
 ```
 
 - The file runs in a temporary SQLite database that may not attach another file or set a pragma.
@@ -351,3 +352,19 @@ uv run python -m app.importer bank FILE             # replaces the whole bank in
   notes ("own solve agrees"), not one text shared by different questions.
 - `in_papers`: a current release of ours has the same stem and options (letters and digits compared).
 - A file with less than half of the stored questions is refused (`--allow-shrink`); the load takes the import lock.
+
+### Keys and maths from the original papers (F113, D-085)
+`--originals gold_drive_publications_extracted_snapshot.zip` (Drive, folder `12_Admission_Database_Pipeline`; 28,123,641
+bytes, not in git). Read in memory only (`app/importer/originals.py`): 217 papers as `questions.json` + `keys.json` (one
+row per subject and number: key, state, proof) and 136 offline exam pages, 28,903 questions.
+
+- A bank question takes from an original of **its own papers** (the file each appearance names) with the same stem; the
+  same stem over other options is another question. The key row must repeat the start of its question, or it is not used.
+- `verified`/`changed` → `verified`. `solved` (no printed key) → ready, not verified. `held` in any of them, or two different
+  answers → kept back. Several accepted options → `accepted`, any of them is right. A formula the source itself broke
+  ("10^{-} 5") → `maths_flattened`. The importer never works out a key.
+- `answer`, `options` and `content` then come from the original and `restored_from` names it; `key_raw` and `raw` keep
+  what the SQL said. Its passage comes along. A picture is still missing (`figure_missing`).
+- `content` is what the app draws (`app/importer/bank_content.py`): escaped text or the page's cleaned HTML, `$...$` as
+  `<tex>`, `__words__` underlined, "m^2" raised. A text that can't be drawn as written → `not_drawable`. Every formula of
+  the ready questions was parsed with the app's own renderer on 2026-12-31.

@@ -10,6 +10,16 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   layout (Home next), "tumi" strings, look tests, docs, D-084, one check at the end. For human review (Rule G2): three
   cases of `nav_bar_test.dart` went, they tested the sliding pill (its slide, its overshoot, its label turning white),
   which the approved design replaces with a bubble that fills in place; two new cases test that.
+- **F113 passing (2026-12-31, D-085): the bank's wrong keys and lost maths come back from the original papers** (never
+  guessed): `python -m app.importer bank FILE --originals ZIP`, migration `0016`. The human: "fix it yourself, we need
+  all the MCQs"; they also confirmed we may use the avijatra / sattacademy questions. 107 questions keep several right
+  options (`accepted`). Reviewed twice by the reviewer agent; its last point (the downgrade) is fixed and tested.
+  Live load: see below. Inputs, not in git: `/tmp/claude-1000/s/108517934721/scratchpad/master_sql/master.sql` and
+  `.../gold/gold.zip` (the Drive file `gold_drive_publications_extracted_snapshot.zip`; download again if gone).
+  `avijatra_admission_raw_papers.zip` (approved too) has not arrived: a Save window may be open in the human's Chrome.
+  Ideas, not started: the originals hold questions the SQL merged away by stem ("Choose the correct sentence:"), 85
+  pictures, and whole RU / GST papers that could become mocks.
+- F111 is blocked on F113; then F111 (serve `content`, never `raw`), F109 (branch `f109-redesign`), F112.
 - **F110 passing (2026-12-31): the question bank** (D-084, docs/Content_Pipeline.md §11). Every question of the client's
   master SQL (38,553; 1,000 papers; 50,528 appearances; 1,221 written) goes into `bank_*` tables with
   `python -m app.importer bank FILE`. By rule 12,855 are ready with Campus365's own answer, 14,832 ready but "not

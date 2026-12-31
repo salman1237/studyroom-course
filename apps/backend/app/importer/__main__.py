@@ -5,7 +5,7 @@
     uv run python -m app.importer import --all [--dry-run] [--catalog-file PATH] [--allow-mass-withdrawal]
     uv run python -m app.importer sync [--at HH:MM]    # import --all every day (CATALOG_SYNC_AT, UTC)
     uv run python -m app.importer guide [--check] [--dir PATH] [--replace-panel-edits]   # the admission guide (F074)
-    uv run python -m app.importer bank FILE [--dry-run]    # the client's master SQL → the question bank (F110)
+    uv run python -m app.importer bank FILE [--originals ZIP] [--dry-run]    # the client's master SQL → the bank
 
 Exit codes: 0 every set imported (or checked), 1 at least one set failed, 2 the run could not start.
 """
@@ -342,8 +342,12 @@ def _bank_command(args: argparse.Namespace, stdout: TextIO, stderr: TextIO) -> i
     if not path.is_file():
         stderr.write(f"ERROR  no file {path}\nFIX    Give the path of the master SQL file.\n")
         return 2
+    originals = Path(args.originals) if args.originals else None
+    if originals and not originals.is_file():
+        stderr.write(f"ERROR  no file {originals}\nFIX    Give the path of the originals' ZIP.\n")
+        return 2
     if args.dry_run:
-        stdout.write(bank_file.read(path, {}).summary())
+        stdout.write(bank_file.read(path, {}, originals).summary())
         stdout.write("dry run: nothing written, our own papers not compared\n")
         return 0
     settings = Settings()
@@ -357,7 +361,7 @@ def _bank_command(args: argparse.Namespace, stdout: TextIO, stderr: TextIO) -> i
                     raise _ImportRunningError
                 try:
                     async with create_sessionmaker(engine)() as session:
-                        rows = bank_file.read(path, await bank_file.our_questions(session))
+                        rows = bank_file.read(path, await bank_file.our_questions(session), originals)
                         await bank_file.store(session, rows, allow_shrink=args.allow_shrink)
                         stdout.write(rows.summary())
                 finally:
@@ -428,6 +432,7 @@ def main(
     bank = commands.add_parser("bank", help="load the client's master SQL into the question bank tables")
     bank.add_argument("file", help="the .sql file")
     bank.add_argument("--dry-run", action="store_true", help="read and check the file; write nothing")
+    bank.add_argument("--originals", help="the ZIP of Campus365's original papers: keys and maths come from there")
     bank.add_argument("--allow-shrink", action="store_true", help="accept a file with less than half of the bank")
     args = parser.parse_args(argv)
     if args.command == "guide":

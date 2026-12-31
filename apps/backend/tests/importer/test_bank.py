@@ -35,7 +35,7 @@ CREATE TABLE canonical_questions (canonical_id TEXT PRIMARY KEY, subject_id INTE
   stem TEXT, stem_rich TEXT, option_a TEXT, option_b TEXT, option_c TEXT, option_d TEXT, correct_key TEXT,
   verification_status TEXT, conflict_details TEXT, explanation_short TEXT, explanation_quality TEXT);
 CREATE TABLE question_appearances (appearance_id INTEGER PRIMARY KEY, canonical_id TEXT, exam_id TEXT,
-  question_no INTEGER, version_lang TEXT);
+  question_no INTEGER, version_lang TEXT, source_ref TEXT);
 CREATE TABLE written_questions (written_id INTEGER PRIMARY KEY, exam_id TEXT, question_no INTEGER, subject TEXT,
   question_text TEXT, solution_or_answer TEXT);
 CREATE TABLE question_media (media_id INTEGER PRIMARY KEY, canonical_id TEXT);
@@ -51,7 +51,7 @@ BASE: dict[str, Any] = {
     "subject": 1, "chapter": "Vector", "stem": "Which of these is a vector quantity?", "rich": None,
     "a": "Mass", "b": "Force", "c": "Time", "d": "Work", "key": "B", "status": "verified_gold", "conflict": None,
     "explanation": "Force has a direction.", "quality": "rich_author", "exams": ["RU_B"], "media": False,
-    "no": None, "checks": [(PUBLICATION, 1)],
+    "no": None, "ref": None, "checks": [(PUBLICATION, 1)],
 }  # fmt: skip
 
 
@@ -76,7 +76,7 @@ def master(path: Path, questions: dict[str, dict[str, Any]], *, extra: str = "")
         )  # fmt: skip
         for exam in q["exams"]:
             appearance += 1
-            lines.append(_insert("question_appearances", appearance, qid, exam, q["no"] or number, "BN"))
+            lines.append(_insert("question_appearances", appearance, qid, exam, q["no"] or number, "BN", q["ref"]))
         for name, agreed in q["checks"]:
             check += 1
             lines.append(_insert("question_cross_checks", check, qid, name, agreed))

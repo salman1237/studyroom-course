@@ -167,3 +167,25 @@ def test_0002_refuses_to_downgrade_while_a_question_has_no_answer(empty_db: URL)
         "DELETE FROM university",
     )
     command.downgrade(cfg, "0001")  # an empty database goes down cleanly
+
+
+def test_the_bank_can_go_back_before_it_is_loaded_again(empty_db: URL) -> None:
+    """F113 review: between 0016 and the next load every ready question has no content; a rollback must still work."""
+    cfg = alembic_config(empty_db)
+    command.upgrade(cfg, "0015")
+    execute(
+        empty_db,
+        "INSERT INTO bank_question (id, source, subject_id, subject_code, language, stem, options, answer, "
+        "verification, verified, problems, in_papers, raw) VALUES "
+        "('READY', 'web', 'gk', 'GK', 'bn', 'Q?', '{\"A\": \"1\", \"B\": \"2\"}', 'A', 'x', false, '{}', false, '{}'), "
+        "('HELD', 'web', 'gk', 'GK', 'bn', 'Q?', '{\"A\": \"1\"}', NULL, 'x', false, '{held}', false, '{}')",
+    )
+
+    def problems(conn: Connection) -> dict[str, list[str]]:
+        return {row.id: row.problems for row in conn.execute(text("SELECT id, problems FROM bank_question"))}
+
+    command.upgrade(cfg, "0016")
+    assert run_sync_on(empty_db, problems) == {"READY": ["load_again"], "HELD": ["held"]}
+    execute(empty_db, "UPDATE bank_question SET answer = 'B', accepted = '{A,B}' WHERE id = 'READY'")
+    command.downgrade(cfg, "0015")
+    assert run_sync_on(empty_db, problems) == {"READY": ["no_answer"], "HELD": ["held"]}

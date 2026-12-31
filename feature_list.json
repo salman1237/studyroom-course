@@ -2088,9 +2088,11 @@
       "fr": "Every question of the client's master SQL in our database (human request 2026-12-31, D-084)",
       "verification": "cd apps/backend && uv run pytest tests/modules/bank -q",
       "depends_on": [
-        "F110"
+        "F113"
       ],
-      "state": "not_started"
+      "state": "blocked",
+      "started_at": "2026-12-31T20:27:31",
+      "blocked_reason": "F113 first: the kept-back questions' keys and maths come back from the original papers, so F111 serves the final data"
     },
     {
       "id": "F112",
@@ -2105,6 +2107,27 @@
         "F109"
       ],
       "state": "not_started"
+    },
+    {
+      "id": "F113",
+      "phase": "P1",
+      "module": "bank",
+      "app": "backend",
+      "behavior": "The bank's kept-back questions come back from their original papers: python -m app.importer bank FILE --originals ZIP reads Campus365's own question and key files (per subject and number) and exam pages; a question found in one of its own papers with one verified key takes its stem, options, maths, passage and key from there and says from which file; a key they only solved is ready but not verified; held, disagreeing or unmatched ones stay kept back; never a guessed key; every ready question has its display content (clean HTML and LaTeX) stored for the app",
+      "fr": "Every question of the client's master SQL in our database (human request 2026-12-31, D-084); fix the wrong keys (human request 2026-12-31)",
+      "verification": "cd apps/backend && uv run pytest tests/importer/test_bank.py tests/importer/test_originals.py tests/test_migrations.py -q",
+      "depends_on": [
+        "F110"
+      ],
+      "state": "passing",
+      "started_at": "2026-12-31T20:34:53",
+      "evidence": {
+        "verified_at": "2026-12-31T21:10:29",
+        "command": "cd apps/backend && uv run pytest tests/importer/test_bank.py tests/importer/test_originals.py tests/test_migrations.py -q",
+        "commit": "05a7803",
+        "dirty": true,
+        "full_check": true
+      }
     }
   ]
 }
