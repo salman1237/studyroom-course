@@ -13,6 +13,19 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   the phone doesn't reach course-service (port 8100 not in the tunnel). See "Known issues".
 
 ## Doing
+- **Redesign 3.0: a design proposal only, waits for the client's approval (2026-12-31). Nothing in the app is built or
+  changed.** The client found the 2.0 look weak ("students don't feel better"). Prototype with all 67 screens, Bangla and
+  English, day and night, a whole working mock (private link): https://claude.ai/artifact/RGahfxroMHGczbeFzmXr8h.
+  Its source is in the artifact's own files (`app.css` exact values, `art.js` the bubble drawings, `s-*.js` the screens):
+  read them with the claude-artifacts tools, slug `c48840e6-6127-407a-a4bd-042fb5d111b2`.
+  The idea: an OMR answer sheet. Big numbers, names and subject pictures are written in filled bubbles; the bottom menu is
+  an OMR row; one colour for the sheet, one for the pen (the main action, what is chosen), one for each subject.
+  Type: Baloo Da 2 (titles, numbers, buttons) and Hind Siliguri (reading).
+  For the client to decide: "তুমি" in place of "আপনি" in every Bangla string; the student picks the sheet's colour (new);
+  a row of question numbers on top of the exam (new); 7 weeks of answers as a bubble calendar (new).
+  **When the human says it is approved:** add the features (D-entry first), build all screens in one go, then check,
+  verify and test everything together, not screen by screen (the human's words, 2026-12-31). Baloo Da 2 must be
+  downloaded for the app (OFL): ask first. Don't start before the human says so.
 - **F108 all papers in: passing 2026-12-29.** Live (Dokploy, migration 0014): the sync on each deploy and nightly
   imports 121 of the catalogue's 126 published sets; the 5 refused are exactly the source bugs on the question bank
   team's list (DU_A_2016-17 `<frac>`, DU_A_2017-18 mis-nested `<mn>`, DU_A_2019-20_EN template code, JU_A_2024-25_S2
