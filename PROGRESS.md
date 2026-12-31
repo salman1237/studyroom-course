@@ -14,12 +14,15 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   guessed): `python -m app.importer bank FILE --originals ZIP`, migration `0016`. The human: "fix it yourself, we need
   all the MCQs"; they also confirmed we may use the avijatra / sattacademy questions. 107 questions keep several right
   options (`accepted`). Reviewed twice by the reviewer agent; its last point (the downgrade) is fixed and tested.
-  Live load: see below. Inputs, not in git: `/tmp/claude-1000/s/108517934721/scratchpad/master_sql/master.sql` and
+  **Loaded live on 2026-12-31** and counted there: 38,553 questions, 32,950 ready (16,945 with Campus365's own key, 107
+  with several right options), 5,603 kept back; our 121 papers and 9 attempts unchanged. 25,066 of the ready ones are not
+  in our papers. Next load: `chmod 644` both files first (the container's user must read them; a file it can't read ends
+  in a traceback, to make plain) and the daily sync holds the import lock around 21:00 UTC and after each deploy. Inputs, not in git: `/tmp/claude-1000/s/108517934721/scratchpad/master_sql/master.sql` and
   `.../gold/gold.zip` (the Drive file `gold_drive_publications_extracted_snapshot.zip`; download again if gone).
   `avijatra_admission_raw_papers.zip` (approved too) has not arrived: a Save window may be open in the human's Chrome.
   Ideas, not started: the originals hold questions the SQL merged away by stem ("Choose the correct sentence:"), 85
   pictures, and whole RU / GST papers that could become mocks.
-- F111 is blocked on F113; then F111 (serve `content`, never `raw`), F109 (branch `f109-redesign`), F112.
+- Next: F111 (serve `content`, never `raw`), F109 (branch `f109-redesign`), F112.
 - **F110 passing (2026-12-31): the question bank** (D-084, docs/Content_Pipeline.md §11). Every question of the client's
   master SQL (38,553; 1,000 papers; 50,528 appearances; 1,221 written) goes into `bank_*` tables with
   `python -m app.importer bank FILE`. By rule 12,855 are ready with Campus365's own answer, 14,832 ready but "not
