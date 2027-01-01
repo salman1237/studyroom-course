@@ -19,7 +19,7 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   1.0, night off. Pushed after the live bank was loaded again. **BN to review:** `bankAsked…`, `bankCame…`, `bankTagsMore`, `bankNoneRepeated`, `bankCountUnknown`.
 - **F122 passing (2027-01-01): four mocks of RU 2020-21 (D-093):** A groups 1 and 3, B groups 1 and 2; 80 questions, 1 hour,
   1.25 per right answer, **0.20** off per wrong one. They count 75, 66, 77 and 78 of their 80 questions. Both reviews done, their
-  points applied. To see after the deploy: the import stores 4 new papers and changes none of the others. For the data team:
+  points applied. **Live and checked there (23:24 UTC): the 4 papers with 0.20, the 11,482 older questions unchanged** (the same 5 sets fail as before). For the data team:
   the five keys we hold back, each with why, in `content/catalog/file_papers.json` (`under_review`).
 - **Next: more mocks. The data team's form was checked on 2027-01-01:**
   - *The 50 new papers* are 47 (three come twice), exported from the same master SQL as our bank. By their own sheet most are
@@ -29,6 +29,14 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   - *The rules for our 60 RU and GST papers can't be taken from the form as they are*: every link is a portal's front page, and
     two sessions differ from the news. RU 2020-21 took off **0.20** per wrong answer, not 0.25 (Prothom Alo, 2021-09-21, read:
     80 questions, 1.25 each, 1 hour). RU 2019-20 is said to have had no negative marking (a search excerpt; the page refuses us).
+  - *BUTEX 2024-25 and ACAS 2023-24 can't be mocks as they are (read 2027-01-01).* The form calls their keys "printed, and checked by
+    us", but: BUTEX 10 (parallel vectors, cross product 0, key 2), 14 (k = 1, key -1), 33 (-40 on both scales, key -40 and +40),
+    46 (a lift at 1 m/s², key +40%), 47, 80, 88; ACAS 21 (key gives 0 for one term), 40 (an exponent lost), 88 (the integral is
+    0), 96 are wrong or have no right option as typed; BUTEX 34 and ACAS 30, 44, 70 lost text. ACAS 37 is an accounting question
+    in a science paper. Prothom Alo gives time and total marks (BUTEX 200, two hours; ACAS 100, one hour), no negative marking.
+  - **Noticed: the same wrong keys are live in the bank's practice** (12 of 12 looked up: source `web`, shown as "answer not
+    verified yet"). 16,005 of the 32,938 ready questions are of that kind. No key is changed by us: the human decides whether
+    the app leaves them out unless a student asks for them.
   - *Built:* RU 2020-21 (F122). *One look by the human away:* RU 2022-23 (A groups 1-4,
     B; Dhaka Tribune: 80 questions, 1 hour, one mark off per four wrong) and RU 2021-22 (A groups 1-4, B; one off per five wrong):
     seen only in search excerpts, the pages refuse our fetch. *Not known:* RU 2024-25's negative marking, RU before 2019, GST C 2022-23.
