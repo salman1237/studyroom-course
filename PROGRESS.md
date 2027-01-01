@@ -32,7 +32,8 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   server: the picker with GST and RU, "Another unit", RU A's six papers, a paper's page, the start sheet, a mock with one
   right and one wrong answer: 1.00 out of 91.25, 1.1%, 7 not scored; night and text 2.0 on the result. 0 Flutter errors;
   the copy removed, font 1.0, night off. Not seen on the phone: these pages in Bangla (tests cover them) and RU B and GST C.
-  **For the file's makers:** the twelve questions in `under_review`, each with why. Left: the live load. Noticed: the console's paper list doesn't show the mark per right answer. **BN to review:** `papersOwnMark`, `bankHasMocks…`, `bankChooseUnit`,
+  **For the file's makers:** the twelve questions in `under_review`, each with why. **Live 2027-01-01:** migration 0017 ran, the import
+  stored all eight (121 → 129 published papers; the same 5 refused as before), read back from the live database. Noticed: the console's paper list doesn't show the mark per right answer. **BN to review:** `papersOwnMark`, `bankHasMocks…`, `bankChooseUnit`,
   `bankSomeUnitsBody`, `targetOtherUnit…`, `settingsSources`, and the labels in `content/catalog/file_papers.json`.
 - **F112 done (2027-01-01): practice from the question bank in the app (D-087).** Built with tests
   (`test/features/bank`, 51): `/practice/bank`, `/setup`, `/run`. The reviewer's second pass: PASS; `verify.sh check` OK.
