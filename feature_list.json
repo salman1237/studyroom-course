@@ -2148,6 +2148,40 @@
         "dirty": true,
         "full_check": true
       }
+    },
+    {
+      "id": "F114",
+      "phase": "P1",
+      "module": "onboarding",
+      "app": "mobile",
+      "behavior": "Choose any university or admission test of the question bank as the target: one without papers of ours opens with practice from its questions and the admission dates, says plainly that it has no mocks, and shows no readiness; DU and JU work as before; EN and BN",
+      "fr": "Every university as a target; RU and GST mocks (human request 2027-01-01, D-088)",
+      "verification": "cd apps/mobile && flutter test test/features/onboarding test/features/bank",
+      "depends_on": [
+        "F112"
+      ],
+      "state": "passing",
+      "started_at": "2027-01-01T03:57:18",
+      "evidence": {
+        "verified_at": "2027-01-01T04:42:11",
+        "command": "cd apps/mobile && flutter test test/features/onboarding test/features/bank",
+        "commit": "eb5dbd2",
+        "dirty": true,
+        "full_check": true
+      }
+    },
+    {
+      "id": "F115",
+      "phase": "P1",
+      "module": "content",
+      "app": "backend",
+      "behavior": "Timed mocks for RU and GST from Campus365's own checked files: only papers that are complete, have a clear key per question and have known exam rules (time, marks, negative marking); any other stays practice only, with the reason",
+      "fr": "Every university as a target; RU and GST mocks (human request 2027-01-01, D-088)",
+      "verification": "cd apps/backend && uv run pytest tests/importer -q",
+      "depends_on": [
+        "F114"
+      ],
+      "state": "not_started"
     }
   ]
 }

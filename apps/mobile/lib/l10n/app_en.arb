@@ -24,6 +24,60 @@
   "@back": {
     "description": "Screen reader label of a page's back button."
   },
+  "targetOthers": "Other universities and admission tests",
+  "@targetOthers": {
+    "description": "Target picker: heading over the universities without papers of ours."
+  },
+  "targetOthersHint": "Practice questions only for now. There are no mock exams yet.",
+  "@targetOthersHint": {
+    "description": "Under that heading."
+  },
+  "targetOthersFailed": "The other universities couldn't be loaded. Check the internet and try again.",
+  "@targetOthersFailed": {
+    "description": "Target picker: their list failed."
+  },
+  "bankHomeCount": "{count, plural, one{{count} question to practise} other{{count} questions to practise}}",
+  "@bankHomeCount": {
+    "description": "Home of a target without papers; also read for the number in bubbles.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "bankHomeNoMocks": "It has no mock exams yet, so there is no readiness estimate.",
+  "@bankHomeNoMocks": {
+    "description": "Home of a target without papers."
+  },
+  "bankHomeStart": "Start practising",
+  "@bankHomeStart": {
+    "description": "Home of a target without papers: the button."
+  },
+  "bankHomeGone": "The question bank no longer has this one. Choose a target again.",
+  "@bankHomeGone": {
+    "description": "Home: the chosen university left the question bank."
+  },
+  "bankNoPapersTitle": "There are no past papers here to take as a mock yet",
+  "@bankNoPapersTitle": {
+    "description": "Past papers of a target without papers."
+  },
+  "bankNoProgressTitle": "Nothing to count here yet: there are no mock exams, and question bank practice isn't counted",
+  "@bankNoProgressTitle": {
+    "description": "Progress of a target without papers."
+  },
+  "bankNoPapersBody": "You can practise its questions. For timed mock exams, choose a target with past papers.",
+  "@bankNoPapersBody": {
+    "description": "Under both titles."
+  },
+  "bankPractiseThese": "Practise its questions",
+  "@bankPractiseThese": {
+    "description": "Button to Practice."
+  },
+  "bankOthers": "Questions of other universities",
+  "@bankOthers": {
+    "description": "Practice of a target without papers: opens the whole bank."
+  },
   "bankTitle": "Question bank",
   "@bankTitle": {
     "description": "Title of the question bank (F112) and of its tile on Practice."

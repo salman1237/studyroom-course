@@ -28,6 +28,7 @@ import '../../../core/widgets/sheet_page.dart';
 import '../../../core/widgets/tab_title.dart';
 import '../../exam/data/exam_controller.dart';
 import '../../exam/data/exam_screens_data.dart' show subjectName, subjectNamesProvider;
+import '../../onboarding/data/target_controller.dart';
 import '../../papers/data/catalog.dart';
 import '../../papers/presentation/paper_text.dart';
 import '../../reminders/data/streak_data.dart';
@@ -37,6 +38,7 @@ import '../../universities/domain/guide.dart';
 import '../../universities/presentation/guide_text.dart';
 import '../data/course_home_data.dart';
 import '../domain/home.dart';
+import 'bank_home.dart';
 
 /// Course home (FR-2.2, FR-7.4) in the Redesign 3.0 look (F109): on the student's sheet the one number that matters now,
 /// written in bubbles (the days to the target's exam, how ready the student is, or the minutes left of a running exam)
@@ -46,6 +48,7 @@ class CourseHomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(bankTargetProvider) case final code?) return BankHome(code); // no papers of ours: F114
     final l10n = context.l10n;
     final loaded = ref.watch(courseHomeProvider);
     // The streak is part of the page from its first frame (F059): waiting for its first read (a few ms) means nothing
@@ -57,12 +60,12 @@ class CourseHomeScreen extends ConsumerWidget {
     return switch (home) {
       AsyncData(:final value) => Scaffold(body: SheetPage(child: _Home(value, clock))),
       AsyncError(:final error) => Scaffold(
-        body: TabFrame(title: l10n.homeTitle, trailing: const [_Avatar()], child: _Failed(error)),
+        body: TabFrame(title: l10n.homeTitle, trailing: const [HomeAvatar()], child: _Failed(error)),
       ),
       _ => Scaffold(
         body: TabFrame(
           title: l10n.homeTitle,
-          trailing: const [_Avatar()],
+          trailing: const [HomeAvatar()],
           child: Center(
             child: Semantics(label: l10n.homeLoading, child: const CircularProgressIndicator()),
           ),
@@ -121,7 +124,7 @@ class _Home extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (home.offline) ...[Notice(message: context.l10n.homeOffline), const SizedBox(height: AppSpacing.md)],
-              const _HandInNotice(),
+              const HandInNoticeCard(),
               _CorrectionNotices(home.course),
               const CrashConsentCard(),
             ],
@@ -130,7 +133,7 @@ class _Home extends ConsumerWidget {
         // A course with no papers has nothing to do today: no mission.
         if (home.next is! NoPaper) Padding(padding: side, child: _Mission(home, clock)),
         _Subjects(home.activity.subjects),
-        Padding(padding: side.copyWith(top: 30), child: _Dates(home.course.course.universityCode)),
+        Padding(padding: side.copyWith(top: 30), child: HomeDates(home.course.course.universityCode)),
       ],
     );
   }
@@ -269,7 +272,7 @@ class _HeroState extends ConsumerState<_Hero> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _Header(course: course, target: target),
+                HomeHeader(target: target, targetName: course.title.of(language)),
                 if (both)
                   Semantics(
                     container: true, // one button that says the number, not pooled with the words under it
@@ -324,11 +327,12 @@ class _HeroState extends ConsumerState<_Hero> {
 }
 
 /// The logo, the target (a tap changes it), the streak and the avatar.
-class _Header extends ConsumerWidget {
-  const _Header({required this.course, required this.target});
+class HomeHeader extends ConsumerWidget {
+  const HomeHeader({required this.target, required this.targetName, super.key});
 
-  final CourseSummary course;
+  /// The target in short ("DU Unit A"), and in full for TalkBack.
   final String target;
+  final String targetName;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -343,7 +347,7 @@ class _Header extends ConsumerWidget {
     final change = Semantics(
       container: true,
       button: true,
-      label: l10n.homeChangeTarget(course.title.of(language)),
+      label: l10n.homeChangeTarget(targetName),
       onTap: () => context.push(Routes.target),
       excludeSemantics: true,
       child: InkWell(
@@ -412,7 +416,7 @@ class _Header extends ConsumerWidget {
               ),
             ),
           ),
-        const _Avatar(),
+        const HomeAvatar(),
       ],
     );
     return Padding(
@@ -423,8 +427,8 @@ class _Header extends ConsumerWidget {
 }
 
 /// The student's avatar, which opens Profile (F099): their first letter when Campus365 gave a name, else a person.
-class _Avatar extends ConsumerWidget {
-  const _Avatar();
+class HomeAvatar extends ConsumerWidget {
+  const HomeAvatar({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -458,8 +462,8 @@ class _Avatar extends ConsumerWidget {
 
 /// An exam handed in without the student pressing Submit (its timer ran out while they were away or the app was
 /// closed, or its paper couldn't be read again on reopen): said once, until its result is opened.
-class _HandInNotice extends ConsumerWidget {
-  const _HandInNotice();
+class HandInNoticeCard extends ConsumerWidget {
+  const HandInNoticeCard({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -761,8 +765,8 @@ class _Subjects extends ConsumerWidget {
 }
 
 /// The next admission dates in the guide, the target's university first.
-class _Dates extends ConsumerWidget {
-  const _Dates(this.universityCode);
+class HomeDates extends ConsumerWidget {
+  const HomeDates(this.universityCode, {super.key});
 
   final String universityCode;
 

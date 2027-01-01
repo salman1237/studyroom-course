@@ -13,7 +13,6 @@ import 'package:studyroom_course/core/api/campus365_api.dart';
 import 'package:studyroom_course/core/api/course_api.dart';
 import 'package:studyroom_course/core/db/app_database.dart';
 import 'package:studyroom_course/features/bank/data/bank_controller.dart';
-import 'package:studyroom_course/features/bank/data/bank_repository.dart';
 import 'package:studyroom_course/features/bank/presentation/bank_run_screen.dart';
 import 'package:studyroom_course/features/bank/presentation/bank_screen.dart';
 import 'package:studyroom_course/features/bank/presentation/bank_setup_screen.dart';
@@ -44,7 +43,8 @@ void main() {
       textScale: textScale,
       token: demo ? null : 'test-token',
       database: db,
-      overrides: [bankRepositoryProvider.overrideWithValue(bank), bankSeedProvider.overrideWithValue(() => 'seed')],
+      bank: bank,
+      overrides: [bankSeedProvider.overrideWithValue(() => 'seed')],
     );
     if (demo) {
       await tester.ensureVisible(find.text('Look around first'));

@@ -73,7 +73,7 @@ final courseHomeProvider = FutureProvider.autoDispose<CourseHome>((ref) async {
   // Only an exam starting or being submitted changes this, never the ticking clock of a running one.
   ref.watch(examControllerProvider.select(runningExamOf));
   final examLoaded = ref.watch(examControllerProvider.selectAsync((_) => true));
-  final courseId = await target;
+  final courseId = courseIdOf(await target);
   if (courseId == null) throw StateError('Course home without a target'); // the router never shows it then
   final rules = await rulesLoaded;
   final catalog = await papers.course(courseId);

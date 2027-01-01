@@ -53,6 +53,7 @@ class SyncAssetsTest(unittest.TestCase):
             {
                 "grading/rules.json",
                 "grading/golden_cases.json",
+                "catalog/bank_universities.json",
                 "catalog/demo_sets.json",
                 "catalog/subjects.json",
                 "demo/DU_A_2025-26@v1-2026-12-14.json",
@@ -151,7 +152,7 @@ class SyncAssetsTest(unittest.TestCase):
             self.assertIn(name, err)
         self.assertEqual(self.run_main("sync"), (0, ""))
         self.assertNotIn("demo/DU_A_2025-26@v0-old.json", self.shipped())
-        self.assertEqual(len(self.shipped()), 5)
+        self.assertEqual(len(self.shipped()), 6)
         self.assertFalse((self.assets / "demo/sub").exists())  # emptied folder removed
         self.assertTrue((self.assets / "demo").is_dir())
 

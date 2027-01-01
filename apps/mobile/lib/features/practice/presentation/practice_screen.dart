@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../bank/presentation/bank_target_screens.dart';
+import '../../onboarding/data/target_controller.dart';
 import '../../../app/routes.dart';
 import '../../../app/theme/sheet.dart';
 import '../../../app/theme/tokens.dart';
@@ -50,6 +52,7 @@ class PracticeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(bankTargetProvider) case final code?) return BankPractice(code); // F114
     final l10n = context.l10n;
     final setup = ref.watch(practiceSetupProvider);
     return Scaffold(

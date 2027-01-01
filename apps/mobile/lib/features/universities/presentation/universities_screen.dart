@@ -18,6 +18,7 @@ import '../../../core/widgets/segmented_choice.dart';
 import '../../../core/widgets/sheet_hero.dart';
 import '../../../core/widgets/status_chip.dart';
 import '../../../core/widgets/tab_title.dart';
+import '../../onboarding/data/target_controller.dart';
 import '../../course_home/data/course_home_data.dart';
 import '../data/guide_repository.dart';
 import '../domain/guide.dart';
@@ -135,7 +136,7 @@ class _UniversitiesScreenState extends ConsumerState<UniversitiesScreen> {
     final text = Theme.of(context).textTheme;
     if (entries.isEmpty) return [BubbleMessage(picture: BubblePictures.calendar, title: l10n.uniRoutineEmpty)];
     // The exam of the student's own unit, the first still to come.
-    final course = ref.watch(courseHomeProvider).value?.course.course;
+    final course = ref.watch(bankTargetProvider) == null ? ref.watch(courseHomeProvider).value?.course.course : null;
     final mine = course == null
         ? null
         : entries

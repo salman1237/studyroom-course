@@ -21,15 +21,16 @@ import '../../../core/widgets/nav_row.dart';
 import '../../../core/widgets/page_top.dart';
 import '../../../core/widgets/pill_button.dart';
 import '../../exam/data/exam_screens_data.dart';
+import '../../onboarding/data/target_controller.dart';
 import '../data/bank_repository.dart';
 import '../domain/bank.dart';
 
-/// The university chosen on the bank's page, kept while the app is open.
+/// The university chosen on the bank's page, kept while the app is open and the target stays.
 class BankUniversityChoice extends Notifier<String?> {
   @override
   String? build() {
-    ref.watch(sessionProvider.select((s) => s.value is SignedIn)); // another student starts at all of them
-    return null;
+    ref.watch(sessionProvider.select((s) => s.value is SignedIn)); // another student starts afresh
+    return ref.watch(bankTargetProvider); // the student's own, when it is one of the bank's (F114); else all
   }
 
   void set(String? code) => state = code;
@@ -129,12 +130,10 @@ class _Bank extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final muted = BrandColors.of(context).muted;
     final language = Localizations.localeOf(context).languageCode;
-    final names = ref.watch(subjectNamesProvider).value;
     final picked = ref.watch(bankUniversityChoiceProvider);
     // One the bank no longer lists is no choice: all of them again.
     final chosen = universities.items.where((u) => u.code == picked).firstOrNull;
     final university = chosen?.code;
-    final subjects = ref.watch(bankSubjectsProvider(university));
     final questions = chosen?.questions ?? universities.questions;
     return Scaffold(
       body: SheetPage(
@@ -181,30 +180,7 @@ class _Bank extends ConsumerWidget {
                   const SizedBox(height: 22),
                   Semantics(header: true, child: Text(l10n.practiceDrillHeading, style: text.titleLarge)),
                   const SizedBox(height: AppSpacing.xs),
-                  ...switch (subjects) {
-                    AsyncData(:final value) => [
-                      NavRow(
-                        key: const Key('bank-mixed'),
-                        icon: AppIcons.practice,
-                        title: l10n.bankMixed,
-                        onTap: () => context.push(Routes.bankSetup(university: university)),
-                      ),
-                      for (final s in value) ...[
-                        const Divider(height: 1),
-                        _Subject(
-                          key: ValueKey('bank-subject-${s.id}'),
-                          subject: s.id,
-                          name: subjectName(names, s.id, language),
-                          questions: s.questions,
-                          onTap: () => context.push(Routes.bankSetup(subject: s.id, university: university)),
-                        ),
-                      ],
-                    ],
-                    AsyncError(:final error) when !subjects.isLoading => [
-                      BankProblem(error, onRetry: () => ref.invalidate(bankSubjectsProvider(university))),
-                    ],
-                    _ => const [Padding(padding: EdgeInsets.all(AppSpacing.xl), child: BankLoading())],
-                  },
+                  BankSubjectList(university: university),
                 ],
               ),
             ),
@@ -212,6 +188,50 @@ class _Bank extends ConsumerWidget {
         ),
       ),
     );
+  }
+}
+
+/// All subjects mixed, then every subject with its number of questions; each opens how to practise it. Of one
+/// [university] or of all (null).
+class BankSubjectList extends ConsumerWidget {
+  const BankSubjectList({required this.university, super.key});
+
+  final String? university;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final language = Localizations.localeOf(context).languageCode;
+    final names = ref.watch(subjectNamesProvider).value;
+    final subjects = ref.watch(bankSubjectsProvider(university));
+    return switch (subjects) {
+      AsyncData(:final value) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          NavRow(
+            key: const Key('bank-mixed'),
+            icon: AppIcons.practice,
+            title: l10n.bankMixed,
+            onTap: () => context.push(Routes.bankSetup(university: university)),
+          ),
+          for (final s in value) ...[
+            const Divider(height: 1),
+            _Subject(
+              key: ValueKey('bank-subject-${s.id}'),
+              subject: s.id,
+              name: subjectName(names, s.id, language),
+              questions: s.questions,
+              onTap: () => context.push(Routes.bankSetup(subject: s.id, university: university)),
+            ),
+          ],
+        ],
+      ),
+      AsyncError(:final error) when !subjects.isLoading => BankProblem(
+        error,
+        onRetry: () => ref.invalidate(bankSubjectsProvider(university)),
+      ),
+      _ => const Padding(padding: EdgeInsets.all(AppSpacing.xl), child: BankLoading()),
+    };
   }
 }
 

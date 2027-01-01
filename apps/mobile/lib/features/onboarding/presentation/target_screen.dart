@@ -7,17 +7,21 @@ import '../../../app/theme/icons.dart';
 import '../../../app/theme/sheet.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/api/course_api.dart';
+import '../../../core/auth/session.dart';
 import '../../../core/bubbles/bubble_field.dart';
 import '../../../core/bubbles/bubble_glyphs.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/subjects/subject_look.dart';
 import '../../../core/widgets/bubble_message.dart';
+import '../../../core/widgets/choice_row.dart';
 import '../../../core/widgets/demo_badge.dart';
 import '../../../core/widgets/notice.dart';
 import '../../../core/widgets/option_bubble.dart';
 import '../../../core/widgets/pill_button.dart';
 import '../../../core/widgets/round_icon_button.dart';
 import '../../../core/widgets/sheet_hero.dart';
+import '../../bank/data/bank_repository.dart';
+import '../../bank/presentation/bank_screen.dart' show BankLoading;
 import '../../papers/data/catalog.dart';
 import '../../papers/data/papers_repository.dart';
 import '../../universities/data/guide_repository.dart';
@@ -48,7 +52,7 @@ class _TargetScreenState extends ConsumerState<TargetScreen> {
 
   void _back() => setState(() => _unit != null ? _unit = null : _university = null);
 
-  Future<void> _choose(CourseSummary course) async {
+  Future<void> _choose(String target) async {
     if (_saving) return;
     setState(() => _saving = true);
     // Taken before saving (defensive): the saved target refreshes the router, which may rebuild this page.
@@ -56,7 +60,7 @@ class _TargetScreenState extends ConsumerState<TargetScreen> {
     final messenger = ScaffoldMessenger.of(context);
     final failed = context.l10n.targetSaveFailed;
     try {
-      await ref.read(targetProvider.notifier).choose(course.id);
+      await ref.read(targetProvider.notifier).choose(target);
     } on Object {
       messenger.showSnackBar(SnackBar(content: Text(failed)));
       if (mounted) setState(() => _saving = false);
@@ -173,6 +177,13 @@ class _TargetScreenState extends ConsumerState<TargetScreen> {
               current: currentPlace?.$1.code == u.code,
               onTap: _saving ? null : () => setState(() => _university = u.code),
             ),
+          // The demo has no question bank: it needs an account (F111).
+          if (ref.watch(sessionProvider).value is SignedIn)
+            _Others(
+              except: {for (final u in targets) u.code},
+              current: bankTargetCode(current),
+              onChoose: _saving ? null : (code) => _choose(bankTargetId(code)),
+            ),
         ],
       );
     } else if (unit == null) {
@@ -194,7 +205,7 @@ class _TargetScreenState extends ConsumerState<TargetScreen> {
                   ? null
                   : u.hasLanguageChoice
                   ? () => setState(() => _unit = u.code)
-                  : () => _choose(u.courses.single),
+                  : () => _choose(u.courses.single.id),
             ),
         ],
       );
@@ -207,7 +218,7 @@ class _TargetScreenState extends ConsumerState<TargetScreen> {
             title: _version(context, c),
             line: l10n.targetPaperCount(c.setCount),
             current: c.id == current,
-            onTap: _saving ? null : () => _choose(c),
+            onTap: _saving ? null : () => _choose(c.id),
           ),
       ];
       choices = MediaQuery.textScalerOf(context).scale(1) > 1.35
@@ -352,6 +363,62 @@ class _UniversityCover extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// The universities and admission tests that only the question bank has (F114): practice, no mocks, and it says so. The
+/// ones with the most questions first, as course-service lists them. Their list failing leaves the rest of the picker.
+class _Others extends ConsumerWidget {
+  const _Others({required this.except, required this.current, required this.onChoose});
+
+  /// Those with papers of ours: shown above.
+  final Set<String> except;
+  final String? current;
+  final ValueChanged<String>? onChoose;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final text = Theme.of(context).textTheme;
+    final muted = BrandColors.of(context).muted;
+    final language = Localizations.localeOf(context).languageCode;
+    final all = ref.watch(bankUniversitiesProvider);
+    final others = all.hasError
+        ? null
+        : all.value?.items.where((u) => !except.contains(u.code) && u.questions > 0).toList();
+    if (others != null && others.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: AppSpacing.md),
+        Semantics(header: true, child: Text(l10n.targetOthers, style: text.headlineSmall)),
+        const SizedBox(height: AppSpacing.xs),
+        Text(l10n.targetOthersHint, style: text.bodyMedium?.copyWith(color: muted)),
+        const SizedBox(height: AppSpacing.sm),
+        if (others != null)
+          for (final u in others)
+            ChoiceRow(
+              key: ValueKey('target-bank-${u.code}'),
+              label: u.name.of(language),
+              hint: l10n.bankQuestions(u.questions),
+              selected: u.code == current,
+              onTap: () => onChoose?.call(u.code),
+            )
+        else if (all.hasError && !all.isLoading) ...[
+          Semantics(liveRegion: true, child: Text(l10n.targetOthersFailed, style: text.bodyLarge)),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton(
+              key: const Key('target-others-retry'),
+              style: TextButton.styleFrom(padding: EdgeInsets.zero),
+              onPressed: () => ref.invalidate(bankUniversitiesProvider),
+              child: Text(l10n.tryAgain),
+            ),
+          ),
+        ] else
+          const Padding(padding: EdgeInsets.all(AppSpacing.lg), child: BankLoading()),
+      ],
+    );
+  }
 }
 
 /// A unit as a row with its letter in a large bubble, filled when it is the student's own.

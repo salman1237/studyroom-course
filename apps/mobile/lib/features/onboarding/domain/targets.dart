@@ -3,6 +3,21 @@ library;
 
 import '../../papers/data/catalog.dart';
 
+/// A target the question bank has questions of but we have no papers of (F114) is stored as `bank:<code>` where a course
+/// id stands for the others.
+const _bankPrefix = 'bank:';
+
+String bankTargetId(String code) => '$_bankPrefix$code';
+
+/// The university or admission test of the bank that [targetId] names; null for a course.
+String? bankTargetCode(String? targetId) =>
+    targetId != null && targetId.startsWith(_bankPrefix) ? targetId.substring(_bankPrefix.length) : null;
+
+/// A course was asked for, but the target is one of the bank's: it has no papers, so no course to load.
+class NoCourseForTarget implements Exception {
+  const NoCourseForTarget();
+}
+
 class UnitTargets {
   const UnitTargets(this.code, this.courses);
 

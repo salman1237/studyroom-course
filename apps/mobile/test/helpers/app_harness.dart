@@ -17,6 +17,7 @@ import 'package:studyroom_course/core/db/exam_store.dart';
 import 'package:studyroom_course/core/db/target_store.dart';
 import 'package:studyroom_course/core/widgets/sheet_hero.dart';
 import 'package:studyroom_course/domain/timer.dart';
+import 'package:studyroom_course/features/bank/data/bank_repository.dart';
 import 'package:studyroom_course/features/course_home/data/course_home_data.dart';
 import 'package:studyroom_course/features/exam/data/exam_controller.dart';
 import 'package:studyroom_course/features/onboarding/data/onboarding_controller.dart';
@@ -26,6 +27,7 @@ import 'package:studyroom_course/features/result/data/attempt_sync.dart';
 import 'package:studyroom_course/features/universities/data/guide_repository.dart';
 
 import 'auth_fakes.dart';
+import 'bank_fakes.dart';
 import 'guide_fakes.dart';
 import 'papers_fakes.dart';
 import 'reminder_fakes.dart';
@@ -60,7 +62,7 @@ const testConfig = AppConfig(courseApiBase: 'http://course.test', c365ApiBase: '
 /// [activity] what the student has done (default: what [database] holds); [database] the on-device database (default: a
 /// fresh one in memory); [examClock] the exam timer's clocks, [examStore] its storage, [examTick] how often it ticks;
 /// [uids] the saved Campus365 uid (default: none, so nothing is sent); [courseApi] course-service for the attempts
-/// queue, [syncClock] its clock. [onboarded] false shows the introduction as on a fresh install (read from [database]).
+/// queue, [syncClock] its clock. [bank] the question bank (default: DU and RU in memory). [onboarded] false shows the introduction as on a fresh install (read from [database]).
 Future<void> pumpApp(
   WidgetTester tester, {
   Locale? locale = const Locale('en'),
@@ -83,6 +85,7 @@ Future<void> pumpApp(
   DateTime Function()? syncClock,
   FakeReminderScheduler? reminders,
   GuideRepository? guide,
+  BankRepository? bank,
   List<Override> overrides = const [],
   bool settle = true,
   bool onboarded = true,
@@ -111,6 +114,7 @@ Future<void> pumpApp(
         if (syncClock != null) syncClockProvider.overrideWithValue(syncClock),
         reminderSchedulerProvider.overrideWithValue(reminders ?? FakeReminderScheduler()),
         guideRepositoryProvider.overrideWithValue(guide ?? FakeGuideRepository()),
+        bankRepositoryProvider.overrideWithValue(bank ?? FakeBankRepository()),
         if (onboarded) onboardingProvider.overrideWith(SeenOnboarding.new),
         ...overrides,
       ],

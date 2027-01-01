@@ -1,7 +1,11 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/course_api.dart';
 import '../../../core/auth/session.dart';
+import '../../papers/data/catalog.dart' show CatalogShapeError, Label;
 import '../domain/bank.dart';
 
 /// The question bank on course-service, for a signed-in student (F112). Nothing is kept on the phone: 25,000 questions are
@@ -72,3 +76,17 @@ final bankSubjectsProvider = FutureProvider.autoDispose.family<List<BankSubject>
   (ref, university) => ref.watch(bankRepositoryProvider).subjects(university),
   retry: (_, _) => null,
 );
+
+/// The names of the bank's universities and admission tests, a file in the app, so a chosen one is named offline too.
+final bankNamesProvider = FutureProvider<Map<String, Label>>((ref) async {
+  final text = await rootBundle.loadString('assets/catalog/bank_universities.json', cache: false);
+  final data = jsonDecode(text);
+  if (data is! Map || data['universities'] is! Map) throw const CatalogShapeError('bank_universities');
+  return {
+    for (final e in (data['universities'] as Map).entries)
+      e.key as String: Label.fromJson(e.value, 'bank_universities.${e.key}'),
+  };
+}, retry: (_, _) => null); // a bundled file that fails once fails every time
+
+/// The code as words on screen ("BSc Nursing"), for the small places a name is too long for.
+String bankCodeWords(String code) => code.replaceAll('_', ' ');

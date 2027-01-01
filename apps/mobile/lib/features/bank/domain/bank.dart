@@ -6,6 +6,22 @@ import '../../../core/content/rich_field.dart';
 import '../../exam/domain/exam_paper.dart' show choices;
 import '../../papers/data/catalog.dart' show Label;
 
+/// The bank's codes that the admission guide writes another way: another spelling, or the university's name since it was
+/// renamed. Matched by name (test/features/bank/bank_test.dart reads both lists); a code in neither has no page there.
+const _guideIds = {
+  'JnU': 'JNU',
+  'CoU': 'COU',
+  'BSFMSTU': 'JSTU',
+  'BSMRAAU': 'AAUB',
+  'BSMRAU': 'GAU',
+  'BSMRMU': 'BMARU',
+  'BSMRSTU': 'GSTU',
+  'BSMRU': 'KGU',
+};
+
+/// The guide's id of the bank's [code].
+String guideIdOf(String code) => _guideIds[code] ?? code;
+
 /// A response that isn't what the contract says.
 final class BankShapeError implements Exception {
   const BankShapeError(this.what);

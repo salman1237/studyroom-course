@@ -1863,3 +1863,8 @@ DU and JU only. To build, after F112, as features of their own:
   rules:** most RU files state no time, total or negative marking, and some of GST's don't either; GST A is "answer any two
   of three subjects", which our exam can't do yet. So RU and GST mocks wait for the rules per unit and year from a source
   the human accepts. Nothing is assumed.
+  *Built as F114 (2027-01-01):* the target is stored as `bank:<code>` where a course id stands for the others, so nothing
+  ever asks course-service for it as a course. Listed in the picker under DU and JU for a signed-in student only (the
+  bank needs an account; the demo shows neither). Names come from a file in the app, so Home says which one it is
+  offline. The bank's page opens at the chosen one. Past papers and Progress say there are no mocks and lead to practice
+  or another target. An exam still running from an earlier target comes first on Home.

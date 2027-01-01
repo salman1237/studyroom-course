@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../bank/presentation/bank_target_screens.dart';
+import '../../onboarding/data/target_controller.dart';
 import '../../../app/routes.dart';
 import '../../../app/theme/icons.dart';
 import '../../../app/theme/tokens.dart';
@@ -42,6 +44,7 @@ class ProgressScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(bankTargetProvider) case final code?) return BankProgress(code); // F114
     final l10n = context.l10n;
     final view = ref.watch(progressProvider);
     return Scaffold(

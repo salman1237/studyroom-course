@@ -28,7 +28,7 @@ final progressProvider = FutureProvider.autoDispose<ProgressView>((ref) async {
   final source = ref.watch(courseActivitySourceProvider);
   final rulesLoaded = ref.watch(readinessRulesProvider.future);
   ref.watch(examControllerProvider.select(runningExamOf)); // a hand-in adds a mock
-  final courseId = await target;
+  final courseId = courseIdOf(await target);
   if (courseId == null) throw StateError('Progress without a target'); // the router never shows it then
   final rules = await rulesLoaded;
   final catalog = await papers.course(courseId);

@@ -106,7 +106,7 @@ String paperText({
   });
 }
 
-/// An exam left running on the phone (as if started before the app was closed), ending at [endAt].
+/// An exam left running on the phone (as if started before the app was closed), ending at [endAt]; [drill]: a drill.
 Future<void> seedRunningExam(
   AppDatabase db, {
   String attemptId = 'attempt-1',
@@ -115,21 +115,23 @@ Future<void> seedRunningExam(
   int durationMin = 45,
   String courseId = 'DU-A-bn',
   String? bundle,
-}) => ExamStore(db).create(
-  ExamSessionsCompanion.insert(
+  bool drill = false,
+}) {
+  final exam = ExamSessionsCompanion.insert(
     attemptId: attemptId,
     courseId: courseId,
     noteCode: noteCode,
     release: 'v1-test',
-    mode: 'mock',
+    mode: drill ? 'drill' : 'mock',
     demo: false,
     startedAt: endAt.toUtc().subtract(Duration(minutes: durationMin)),
     endAt: endAt.toUtc(),
     seenMs: 0,
-    status: ExamStatus.running.name,
+    status: ExamStatus.running.name, // the store writes its own
     bundle: bundle ?? paperText(noteCode: noteCode, durationMin: durationMin),
-  ),
-);
+  );
+  return drill ? ExamStore(db).createDrill([exam]) : ExamStore(db).create(exam);
+}
 
 /// The real store, whose first read of the running exam waits for [gate] (the app still reopening a saved exam).
 class GatedExamStore extends ExamStore {

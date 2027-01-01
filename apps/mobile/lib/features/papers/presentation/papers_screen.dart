@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../bank/presentation/bank_target_screens.dart';
 import '../../../app/routes.dart';
 import '../../../app/theme/icons.dart';
 import '../../../app/theme/sheet.dart';
@@ -52,7 +53,7 @@ final papersListProvider = FutureProvider.autoDispose<PapersList>((ref) async {
   final running = ref.watch(examControllerProvider.select(runningExamOf));
   // A paper downloaded or deleted (Downloads, F063) changes which rows say "Saved on this phone".
   ref.watch(bundleRevisionProvider);
-  final courseId = await target;
+  final courseId = courseIdOf(await target);
   if (courseId == null) throw StateError('Past papers without a target'); // the router never shows it then
   final catalog = await papers.course(courseId);
   final stored = await papers.downloaded();
@@ -72,6 +73,7 @@ class PapersScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(bankTargetProvider) case final code?) return BankPapers(code); // F114
     final l10n = context.l10n;
     final list = ref.watch(papersListProvider);
     return Scaffold(

@@ -34,7 +34,7 @@ lib/
 |---|---|---|
 | `/welcome` | Three-step introduction (F091) | once per phone, before the target: before sign-in on a fresh install |
 | `/signin` | Sign in + "Try the demo" | |
-| `/target` | Choose university → unit → language | first run, and from Settings |
+| `/target` | Choose university → unit → language; or, for a signed-in student, one that only the question bank has (F114): stored as `bank:<code>`, its tabs say it has no mocks | first run, and from Settings |
 | `/` | Course home | requires session or demo |
 | `/papers` | Past papers list: search, decade / Bookmarks chips, sort (F093) | |
 | `/papers/:noteCode` | Paper details: facts, subjects, best and last mock, bookmark, Start, Practise (F093) | no bottom bar; from a Past papers row |

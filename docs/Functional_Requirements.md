@@ -20,6 +20,7 @@
 | FR-2.2 | D | **Course home:** target name, the days to the exam or readiness (FR-7.2) as the one big number, "Continue" (an unfinished exam, or the next suggested paper), today's three, the subjects answered and the next admission dates (Redesign 3.0, D-086; the tabs replace the shortcuts). |
 | FR-2.3 | D | Demo targets: **DU Unit-A** (Bangla + English) and one Bangla-only target (DU Unit-B or JU Unit-A), as listed in `content/catalog/demo_sets.json`. |
 | FR-2.4 | P1 | All published targets from the question bank (DU A/B/C/D/FA/IBA, JU A/D/H, then new universities as they publish). |
+| FR-2.5 | P1 | **Any university as the target** (F114, D-088): the universities and admission tests that only the question bank has are listed under the ones with papers, for a signed-in student. Such a target opens with practice from its questions and the admission dates; Past papers and Progress say it has no mocks yet; no readiness is shown. |
 
 ## FR-3 Content: sets, bundles, offline
 | Id | Phase | Requirement |

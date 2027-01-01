@@ -41,7 +41,7 @@ final practiceSetupProvider = FutureProvider.autoDispose<PracticeSetup>((ref) as
   final target = ref.watch(targetProvider.future);
   final papers = ref.watch(papersRepositoryProvider);
   ref.watch(bundleRevisionProvider); // a download or a new release reads the papers again
-  final courseId = await target;
+  final courseId = courseIdOf(await target);
   if (courseId == null) throw StateError('Practice without a target'); // the router never shows it then
   await ref.read(drillControllerProvider.notifier).closeLeftovers();
   final course = (await papers.course(courseId)).value;

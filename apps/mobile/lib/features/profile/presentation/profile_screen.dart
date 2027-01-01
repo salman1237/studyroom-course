@@ -15,6 +15,8 @@ import '../../../core/widgets/page_top.dart';
 import '../../../core/widgets/round_icon_button.dart';
 import '../../../core/widgets/sheet_hero.dart';
 import '../../auth/presentation/sign_out_button.dart';
+import '../../bank/presentation/bank_target_screens.dart';
+import '../../onboarding/data/target_controller.dart';
 import '../../course_home/data/course_home_data.dart';
 import '../../downloads/data/downloads_data.dart';
 import '../../downloads/presentation/downloads_screen.dart' show sizeText;
@@ -98,7 +100,8 @@ class _AdmitCard extends ConsumerWidget {
     final username = session is SignedIn ? session.user?.username.trim() ?? '' : '';
     final name = guest ? l10n.profileDemoName : (username.isEmpty ? l10n.profileAccount : username);
     final account = guest ? l10n.profileDemoAccount : null;
-    final home = ref.watch(courseHomeProvider).value;
+    final bank = ref.watch(bankTargetProvider); // F114: no course, so no mocks to count
+    final home = bank == null ? ref.watch(courseHomeProvider).value : null;
     final course = home?.course.course;
     final exam = course == null
         ? null
@@ -132,6 +135,7 @@ class _AdmitCard extends ConsumerWidget {
               Semantics(container: true, header: true, child: Text(name, style: text.headlineMedium)),
               if (account != null) Text(account, style: body),
               if (course != null) Text(course.title.of(language), style: body),
+              if (bank != null) Text(bankName(ref, bank, language), style: body),
               if (exam != null) Text(l10n.profileExamOn(guideDate(exam, language)), style: body),
             ],
           );

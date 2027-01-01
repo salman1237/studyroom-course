@@ -1,4 +1,7 @@
 // F112: the question bank as the app reads it: nothing broken or guessed is shown, an unknown "verified" is "not yet".
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studyroom_course/features/bank/domain/bank.dart';
 
@@ -103,6 +106,29 @@ void main() {
       ('Vectors (2D)', 'Vectors (2D)', 'Vectors (2D)'),
     ]) {
       expect((chapterName(name, 'bn'), chapterName(name, 'en')), (bn, en), reason: name);
+    }
+  });
+
+  test("every university of the bank that the admission guide has is found there, by the guide's own id", () {
+    Map<String, Object?> read(File f) => jsonDecode(f.readAsStringSync()) as Map<String, Object?>;
+    final bank = read(File('assets/catalog/bank_universities.json'))['universities']! as Map<String, Object?>;
+    final guide = {
+      for (final f in Directory('../../content/universities').listSync().whereType<File>())
+        if (f.path.endsWith('.json')) read(f)['id']! as String: read(f),
+    };
+    // Tests of several universities, colleges and schools the guide has no page of.
+    const none = {
+      'ACAS', 'AFMC', 'Agri_Cluster', 'BMA', 'BSc_Nursing', 'CKRUET', 'DU_7_Colleges', 'Dental_BDS', //
+      'Diploma_Nursing', 'GST', 'HEC', 'IUT', 'JGVC', 'Medical_MBBS', 'NITER', 'RSTU', 'TEC',
+    };
+    expect({
+      for (final code in bank.keys)
+        if (!guide.containsKey(guideIdOf(code))) code,
+    }, none);
+    String words(Object? name) =>
+        ((name! as Map)['en'] as String).toLowerCase().replaceAll('&', 'and').replaceAll(RegExp(r' \(.*\)'), '');
+    for (final code in bank.keys.where((c) => guideIdOf(c) != c)) {
+      expect(words(guide[guideIdOf(code)]!['name']), words(bank[code]), reason: code);
     }
   });
 

@@ -4,10 +4,24 @@ Read at session start. Update at session end (the stop-gate hook enforces it).
 Keep it short: this is a handoff note, not a diary. Move older sessions to "Log" at the bottom.
 
 ## Status
-- **Next after F112 (the human's choice, 2027-01-01, D-088): every university as a target, and RU and GST mocks** from the
-  client's original papers. Not in `feature_list.json` yet: add the features first. Checked 2027-01-01 (D-088): 56 of the 68 papers
-  have keys Campus365 checked, but most state no time, total or negative marking. Mocks wait for those rules per unit and
-  year (asked the human, 2027-01-01); "any university as the target" can be built first.
+- **F114 done (2027-01-01): every university and admission test of the question bank as the target (D-088).** Built
+  with tests (`test/features/onboarding/bank_target_test.dart`). The review found and these are fixed, each with a
+  test: the demo after an expired session opened the old bank target, a dead end (now the picker); eight universities the
+  guide writes another way (JnU, CoU, six renamed ones) didn't get their own dates first; Progress gave a wrong reason;
+  drills left open under the target before weren't closed. The second pass: PASS; `verify.sh check` OK. 
+  **Device check 2027-01-01:** TMRV07P5G / Android 16 (BS88823AA14C0601334), under the shared phone lock, on check copies:
+  the demo (DU as before, the new list not shown); then a copy with a made-up student and sample data and no server (the
+  human was away from the phone, and an agent never signs in with a real password): the picker with all 50 others,
+  Rajshahi's Home, Past papers, Practice, a practice, Progress, Profile, EN and BN, night, text 2.0. 0 Flutter errors, the
+  copy removed, font 1.0, night off. **Not seen on the phone:** the live list in the picker itself (the same call as the
+  bank's own page, seen live for F112). One stray tap of the script opened the human's "JU Verify" app; nothing was typed
+  there, and the scripts now stop when another app is in front.
+  For the client to check: "Jatiya Kabi / Govt Veterinary & Allied College (JGVC)" and "Rabindra University
+  / Science & Tech (RSTU)" are the bank's own names, now seen by students. **BN to review:** the 12 new strings `targetOthers…`, `bankHome…`, `bankNo…`, `bankPractiseThese`,
+  `bankOthers` in `app_bn.arb`.
+- **F115 next, waits for the human: RU and GST mocks (D-088, Q-49).** 56 of the 68 papers have keys Campus365 checked, but
+  most state no time, total or negative marking. Asked the human for the rules per unit and year, 2027-01-01. When RU or GST get papers, a phone
+  that stored `bank:RU` must move to the course (its Home would still say there are no mocks).
 - **F112 done (2027-01-01): practice from the question bank in the app (D-087).** Built with tests
   (`test/features/bank`, 51): `/practice/bank`, `/setup`, `/run`. The reviewer's second pass: PASS; `verify.sh check` OK.
   The first review found and these are fixed, each with a test: a start left behind could open another subject's

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/content/rules_asset.dart';
 import '../../course_home/domain/home.dart';
 import '../../onboarding/data/target_controller.dart';
+import '../../onboarding/domain/targets.dart';
 import '../../papers/data/catalog.dart';
 import '../../papers/data/papers_repository.dart';
 import '../domain/exam_paper.dart';
@@ -52,6 +53,7 @@ final startSheetProvider = FutureProvider.autoDispose.family<StartSheet, String>
   final target = ref.watch(targetProvider.future);
   final papers = ref.watch(papersRepositoryProvider);
   final courseId = await target;
+  if (bankTargetCode(courseId) != null) throw const PaperNotInCourse();
   if (courseId == null) throw StateError('Start sheet without a target'); // the router never shows it then
   final catalog = await papers.course(courseId);
   final set = catalog.value.sets.where((s) => s.noteCode == noteCode).firstOrNull;
