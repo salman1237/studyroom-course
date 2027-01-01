@@ -18,6 +18,18 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   questions: the choice, a question with five tags, EN, BN, night, text 2.0; 0 Flutter errors, no crash; the copy removed, font
   1.0, night off. **Committed, not pushed: push it only after the live bank is loaded again** (until then "Repeated" would
   be empty). **BN to review:** `bankAsked…`, `bankCame…`, `bankTagsMore`, `bankNoneRepeated`, `bankCountUnknown`.
+- **Next: new mocks (no feature started, nothing built). The data team's form was checked on 2027-01-01:**
+  - *The 50 new papers* are 47 (three come twice), exported from the same master SQL as our bank. By their own sheet most are
+    incomplete or mix several shifts, and are renumbered from 1. Seven are whole: BUTEX 2024-25 and ACAS 2023-24 (every
+    question has a key), BUET 2024-25, CUET 2025-26, CKRUET 2023-24 (18, 26 and 31 questions without a key), GST B 2024-25
+    and RU B 2025-26 non-commerce (keys solved by the data team: the human decides). Their exam rules are not checked yet.
+  - *The rules for our 60 RU and GST papers can't be taken from the form as they are*: every link is a portal's front page, and
+    two sessions differ from the news. RU 2020-21 took off **0.20** per wrong answer, not 0.25 (Prothom Alo, 2021-09-21, read:
+    80 questions, 1.25 each, 1 hour). RU 2019-20 is said to have had no negative marking (a search excerpt; the page refuses us).
+  - *Ready to build:* RU 2020-21: A groups 1 and 3, B groups 1 and 2. *One look by the human away:* RU 2022-23 (A groups 1-4,
+    B; Dhaka Tribune: 80 questions, 1 hour, one mark off per four wrong) and RU 2021-22 (A groups 1-4, B; one off per five wrong):
+    seen only in search excerpts, the pages refuse our fetch. *Not known:* RU 2024-25's negative marking, RU before 2019, GST C 2022-23.
+  - RU 2025-26's rules, live since F115 from a private site, are confirmed by Prothom Alo (2025-11-12, `nil7iwkp14`).
 - **Waiting: the live reload for F120.** Migration 0019 is live (19:24 UTC). The load itself (one transaction, the same questions
   and keys as now; `/root/bank_master.sql` and `/root/bank_gold.zip` are on the server from the last load) was blocked by the
   auto mode's check and needs the human's yes.
