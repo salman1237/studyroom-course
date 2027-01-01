@@ -28,6 +28,7 @@ function overview(changes: Partial<AdminOverview> = {}): AdminOverview {
     papers: { live: 56, hidden: 2 },
     students: { total: 1284, active_7d: 312 },
     reports: { open: 7 },
+    account_deletions: { open: 0, oldest_at: null },
     attempts: { timezone: "Asia/Dhaka", days: d },
     imports: {
       last_run: {
@@ -75,6 +76,18 @@ function signedIn(answer: Parameters<typeof fakeApi>[0][string]) {
 }
 
 describe("overview", () => {
+  it("says when students wait for their account to be deleted, and nothing when none do", async () => {
+    signedIn(json(200, overview({ account_deletions: { open: 2, oldest_at: "2026-12-20T04:00:00Z" } })));
+    const { unmount } = renderApp();
+    expect(await screen.findByText(/2 students asked for their accounts to be deleted/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Handle the requests →" })).toHaveAttribute("href", "/students");
+    unmount();
+    signedIn(json(200, overview()));
+    renderApp();
+    await screen.findByText("Open question reports");
+    expect(screen.queryByText(/to be deleted/)).not.toBeInTheDocument();
+  });
+
   it("shows every figure from course-service", async () => {
     const { calls } = signedIn(json(200, overview()));
     renderApp();

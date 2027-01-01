@@ -149,6 +149,7 @@ async def test_an_empty_database_gives_zeros_and_no_runs(http: httpx.AsyncClient
         "papers": {"live": 0, "hidden": 0},
         "students": {"total": 0, "active_7d": 0},
         "reports": {"open": 0},
+        "account_deletions": {"open": 0, "oldest_at": None},
         "attempts": {"timezone": "Asia/Dhaka", "days": empty_days()},
         "imports": {
             "last_run": None,
@@ -213,6 +214,7 @@ async def test_every_figure_is_counted_from_stored_rows(
         "papers": {"live": 2, "hidden": 0},
         "students": {"total": 3, "active_7d": 2},
         "reports": {"open": 2},
+        "account_deletions": {"open": 0, "oldest_at": None},
         "attempts": {"timezone": "Asia/Dhaka", "days": days},
         "imports": {
             "last_run": {

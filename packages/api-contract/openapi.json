@@ -1,6 +1,220 @@
 {
   "components": {
     "schemas": {
+      "AccountDeletion": {
+        "additionalProperties": false,
+        "properties": {
+          "requested_at": {
+            "description": "When it was first asked for: asking again keeps the first date",
+            "format": "date-time",
+            "title": "Requested At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "requested_at"
+        ],
+        "title": "AccountDeletion",
+        "type": "object"
+      },
+      "AccountDeletionCounts": {
+        "additionalProperties": false,
+        "properties": {
+          "oldest_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the oldest open one was asked for",
+            "title": "Oldest At"
+          },
+          "open": {
+            "description": "Requests to delete an account that staff haven't closed yet",
+            "title": "Open",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "open",
+          "oldest_at"
+        ],
+        "title": "AccountDeletionCounts",
+        "type": "object"
+      },
+      "AccountDeletionItem": {
+        "additionalProperties": false,
+        "properties": {
+          "closed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "closed_by_uid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The admin who closed it",
+            "title": "Closed By Uid"
+          },
+          "closed_by_username": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed By Username"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "requested_at": {
+            "format": "date-time",
+            "title": "Requested At",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "app",
+              "web"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "deleted",
+              "withdrawn"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "uid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Campus365 uid while open; null once closed",
+            "title": "Uid"
+          },
+          "uid_hash": {
+            "description": "sha256 of the uid, 16 hex: all that is kept of the student once closed",
+            "title": "Uid Hash",
+            "type": "string"
+          },
+          "username": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Campus365 username while open (null if none); null once closed",
+            "title": "Username"
+          }
+        },
+        "required": [
+          "id",
+          "uid",
+          "username",
+          "uid_hash",
+          "source",
+          "status",
+          "requested_at",
+          "closed_at",
+          "closed_by_uid",
+          "closed_by_username"
+        ],
+        "title": "AccountDeletionItem",
+        "type": "object"
+      },
+      "AccountDeletionPage": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "description": "Open: oldest first. Closed: latest first",
+            "items": {
+              "$ref": "#/components/schemas/AccountDeletionItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "per_page": {
+            "title": "Per Page",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "per_page",
+          "total"
+        ],
+        "title": "AccountDeletionPage",
+        "type": "object"
+      },
+      "AccountDeletionSignIn": {
+        "additionalProperties": false,
+        "description": "The public page's form: the Campus365 sign-in that proves whose account it is. Passed to Campus365 once; never\nstored or logged.",
+        "properties": {
+          "email": {
+            "maxLength": 254,
+            "minLength": 3,
+            "title": "Email",
+            "type": "string"
+          },
+          "password": {
+            "format": "password",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Password",
+            "type": "string",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "AccountDeletionSignIn",
+        "type": "object"
+      },
       "AdminChange": {
         "properties": {
           "action": {
@@ -263,6 +477,9 @@
       "AdminOverview": {
         "additionalProperties": false,
         "properties": {
+          "account_deletions": {
+            "$ref": "#/components/schemas/AccountDeletionCounts"
+          },
           "attempts": {
             "$ref": "#/components/schemas/AttemptsByDay"
           },
@@ -293,6 +510,7 @@
           "papers",
           "students",
           "reports",
+          "account_deletions",
           "attempts",
           "imports"
         ],
@@ -1765,6 +1983,33 @@
           "mark"
         ],
         "title": "ClientResult",
+        "type": "object"
+      },
+      "CloseAccountDeletion": {
+        "additionalProperties": false,
+        "properties": {
+          "confirm": {
+            "description": "The username exactly as stored (the uid if there is none)",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Confirm",
+            "type": "string"
+          },
+          "outcome": {
+            "description": "deleted: Campus365 has deleted the account. withdrawn: the student took the request back",
+            "enum": [
+              "deleted",
+              "withdrawn"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome",
+          "confirm"
+        ],
+        "title": "CloseAccountDeletion",
         "type": "object"
       },
       "CorrectionList": {
@@ -5308,6 +5553,293 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/account-deletion": {
+      "post": {
+        "description": "The same request from the public page, without the app: a Campus365 sign-in proves whose account it is and is\nclosed again at once. The email and password are never stored or logged. 401 `credentials_invalid`; 429\n`too_many_tries` after ten refused sign-ins in a minute; 503\n`identity_unavailable` or `db_unavailable`: nothing was deleted and nothing was asked for.",
+        "operationId": "delete_account_without_the_app_api_v1_account_deletion_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountDeletionSignIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDeletion"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Delete Account Without The App",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/admin/account-deletions": {
+      "get": {
+        "description": "Students' requests to delete their Campus365 account: the open ones, oldest first, or the closed ones, latest\nfirst (without the uid and username, which closing removes).",
+        "operationId": "account_deletions_api_v1_admin_account_deletions_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "open",
+              "enum": [
+                "open",
+                "closed"
+              ],
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "per_page",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Per Page",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDeletionPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Account Deletions",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/account-deletions/{request_id}/close": {
+      "post": {
+        "description": "Close a request: `deleted` once Campus365 has deleted the account (course data made since the request goes too),\nor `withdrawn` when the student took it back. `confirm` must be the username as stored (the uid if none). The uid\nand username are emptied; who closed it and when stay. 404 `account_deletion_not_found`, 409\n`account_deletion_closed`, 422 `confirmation_mismatch`: nothing changes.",
+        "operationId": "close_account_deletion_api_v1_admin_account_deletions__request_id__close_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloseAccountDeletion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDeletionItem"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Close Account Deletion",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/api/v1/admin/courses": {
       "get": {
         "description": "Every stored course with its live and hidden papers and the held questions in their current releases.",
@@ -8185,6 +8717,53 @@
           }
         ],
         "summary": "Get Me",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/account-deletion": {
+      "post": {
+        "description": "Ask for my Campus365 account to be deleted (F118). My course data is deleted now, as with DELETE /me; the account\nis Campus365's, so staff have it deleted there. 202; asked again, the first request and its date stay. The token is\nchecked with Campus365 on every call. 503: nothing was deleted and nothing was asked for.",
+        "operationId": "delete_my_account_api_v1_me_account_deletion_post",
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDeletion"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete My Account",
         "tags": [
           "me"
         ]

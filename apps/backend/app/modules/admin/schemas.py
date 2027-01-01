@@ -2,6 +2,7 @@
 
 import uuid
 from datetime import date, datetime
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -28,6 +29,11 @@ class StudentCounts(_Out):
 
 class ReportCounts(_Out):
     open: int
+
+
+class AccountDeletionCounts(_Out):
+    open: int = Field(description="Requests to delete an account that staff haven't closed yet")
+    oldest_at: datetime | None = Field(description="When the oldest open one was asked for")
 
 
 class AttemptDay(_Out):
@@ -85,6 +91,7 @@ class AdminOverview(_Out):
     papers: PaperCounts
     students: StudentCounts
     reports: ReportCounts
+    account_deletions: AccountDeletionCounts
     attempts: AttemptsByDay
     imports: ImportStatus
 
@@ -366,3 +373,36 @@ class DeletionPage(_Out):
     page: int
     per_page: int
     total: int
+
+
+# --- F118: requests to delete an account ----------------------------------------------------------------------------
+
+
+class AccountDeletionItem(_Out):
+    id: uuid.UUID
+    uid: str | None = Field(description="The Campus365 uid while open; null once closed")
+    username: str | None = Field(description="The Campus365 username while open (null if none); null once closed")
+    uid_hash: str = Field(description="sha256 of the uid, 16 hex: all that is kept of the student once closed")
+    source: Literal["app", "web"]
+    status: Literal["open", "deleted", "withdrawn"]
+    requested_at: datetime
+    closed_at: datetime | None
+    closed_by_uid: str | None = Field(description="The admin who closed it")
+    closed_by_username: str | None
+
+
+class AccountDeletionPage(_Out):
+    items: list[AccountDeletionItem] = Field(description="Open: oldest first. Closed: latest first")
+    page: int
+    per_page: int
+    total: int
+
+
+class CloseAccountDeletion(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    outcome: Literal["deleted", "withdrawn"] = Field(
+        description="deleted: Campus365 has deleted the account. withdrawn: the student took the request back"
+    )
+    confirm: str = Field(
+        min_length=1, max_length=1000, description="The username exactly as stored (the uid if there is none)"
+    )

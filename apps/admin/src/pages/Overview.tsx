@@ -147,6 +147,23 @@ export function Overview() {
         ) : null
       ) : (
         <>
+          {data.account_deletions.open > 0 ? (
+            <p className="warn-line" role="status">
+              <span className="warn-badge">Waiting</span>
+              <span>
+                {data.account_deletions.open === 1
+                  ? "1 student asked for their account to be deleted"
+                  : `${formatNumber(data.account_deletions.open)} students asked for their accounts to be deleted`}
+                {data.account_deletions.oldest_at
+                  ? `, the oldest ${formatDateTime(data.account_deletions.oldest_at)}. `
+                  : ". "}
+                <Link to="/students" className="text-link">
+                  Handle the requests →
+                </Link>
+              </span>
+            </p>
+          ) : null}
+
           <section className="tiles" aria-label="Key figures">
             <Tile label="Courses live" value={data.courses.live}>
               with at least one paper students can open

@@ -107,6 +107,7 @@ function signedIn(routes: Parameters<typeof fakeApi>[0] = {}) {
     "GET /api/v1/admin/students": json(200, PAGE),
     [`GET /api/v1/admin/students/${STUDENT_UID}`]: json(200, detail()),
     "GET /api/v1/admin/deletions": json(200, NO_DELETIONS),
+    "GET /api/v1/admin/account-deletions": json(200, { items: [], page: 1, per_page: 20, total: 0 }),
     ...routes,
   });
 }

@@ -16,7 +16,7 @@ from app.modules.attempts.models import Attempt
 from app.modules.content.models import Question, QuestionSet, QuestionSetRelease
 from app.modules.courses.models import Course
 from app.modules.courses.repo import PUBLISHED, visible_sets
-from app.modules.learners.models import Learner
+from app.modules.learners.models import AccountDeletionRequest, Learner
 from app.modules.reports.models import QuestionReport
 
 DHAKA = "Asia/Dhaka"  # Bangladesh keeps one offset all year (UTC+6); PostgreSQL's tz database names it
@@ -69,6 +69,15 @@ async def open_reports(session: AsyncSession) -> int:
     return await _count(
         session, select(func.count()).select_from(QuestionReport).where(QuestionReport.status == "open")
     )
+
+
+async def open_account_deletions(session: AsyncSession) -> tuple[int, datetime | None]:
+    """How many requests to delete an account wait, and since when the oldest does."""
+    table = AccountDeletionRequest
+    count, oldest = (
+        await session.execute(select(func.count(), func.min(table.requested_at)).where(table.status == "open"))
+    ).one()
+    return int(count), oldest
 
 
 async def attempts_per_day(session: AsyncSession, since: datetime, until: datetime) -> dict[tuple[date, str], int]:

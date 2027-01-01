@@ -7,12 +7,13 @@ from app.modules.bank.models import BankAppearance, BankExam, BankQuestion, Bank
 from app.modules.content.models import Question, QuestionSet, QuestionSetRelease
 from app.modules.corrections.models import AttemptCorrection
 from app.modules.courses.models import Course, University
-from app.modules.learners.models import Learner, LearnerDeletion
+from app.modules.learners.models import AccountDeletionRequest, Learner, LearnerDeletion
 from app.modules.ranked.models import RankedAttempt
 from app.modules.reports.models import QuestionReport
 from app.modules.universities.models import GuideChange, GuideUniversity
 
 __all__ = [
+    "AccountDeletionRequest",
     "Attempt",
     "AttemptAnswer",
     "AttemptCorrection",

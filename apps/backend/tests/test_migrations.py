@@ -18,6 +18,7 @@ from tests.db_utils import alembic_config, engine_for, ensure_database
 
 DB = "course_test_migrations"
 DATA_MODEL_TABLES = {
+    "account_deletion_request",
     "learner",
     "university",
     "course",

@@ -45,6 +45,8 @@
 | POST | `/api/v1/me/corrections/{correction_id}/seen` | bearer | P1 | F052 | the app stored the re-graded result (204) |
 | POST | `/api/v1/reports` | bearer | P1 | F061 | report a question of the release I saw `{note_code, release, question_id, reason, note?}`; `reason` one of `wrong_answer`, `wrong_question`, `typo`, `image`, `other`; `note` ≤ 500 code points (as Postgres `char_length` counts; the app limits the same unit), blank = none → `{report_id, status, created_at}`: 201 new, 200 when it replaced my open report on that question (one open report per learner and question); 404 `question_not_found`; 422 |
 | DELETE | `/api/v1/me` | bearer | P1 | F060 | delete my course data: attempts (with answers and corrections) and my learner row; 204, also when there was nothing; 401, 503 |
+| POST | `/api/v1/me/account-deletion` | bearer (checked now) | P1 | F118 | ask for my Campus365 account to be deleted: my course data goes now, staff get the request; 202 `{requested_at}`; again → the first request stays; 401, 503 |
+| POST | `/api/v1/account-deletion` | none: `{email, password}` of Campus365 | P1 | F118 | the same from the public page `/delete-account`; 202; 401 `credentials_invalid`, 429 `too_many_tries` (ten refused sign-ins in a minute, per process), 503 |
 | POST | `/api/v1/ranked/{note_code}/start` | bearer | P1 | F050 | start my one ranked mock of a ranked-only paper → `{attempt_id, note_code, release, started_at, ends_at, upload_by, server_time, bundle}` (the bundle without answers; times on the server's clock: `ends_at` = start + duration, `upload_by` = `ends_at` + the grace window, 24 h); 201 new, 200 the same attempt and times when started before and not handed in; 409 `ranked_already_taken` (`details.attempt_id`, `details.note_code`) once handed in, or when started in the other language (a paper and its twin are one ranked mock); 404 `ranked_set_not_found` |
 | POST | `/api/v1/ranked/{note_code}/submit` | bearer | P1 | F050 | hand it in `{attempt_id, release, submitted_at, answers, flags}` (`submitted_at` on the server's clock; kept between the start and the earliest of its receipt and `upload_by`; a retry keeps the first one) → the graded `AttemptResult` (`mode: ranked`) + `on_time` (handed in by `ends_at` + 1 min and received by `upload_by`: it counts as ranked) + `bundle` (the paper with its answers, of the release it was graded on: a correction imported meanwhile moves it, F052; released even if the set was hidden since). The same body again: the stored result; a different one: 409 `attempt_conflict`; 404 `ranked_attempt_not_found` (not my ranked attempt of that paper); 422 another release |
 | GET | `/api/v1/bank/universities` | bearer | P1 | F111 | universities and admission tests with ready questions in the question bank: `{items: [{code, name, questions, verified}], questions}`, most first |
@@ -76,6 +78,8 @@
 | GET | `/api/v1/admin/students/{uid}` | console admin | P1 | F085 | one student `{uid, username, first/last_seen_at, staff, attempts{by mode}, courses: [{course, progress}], recent_attempts (latest 20: mode, release, mark, percent, counts, corrected), reports{open,total}, ranked}`; `progress` is exactly GET /api/v1/me/progress for that course (null for a course no longer offered); 404 `student_not_found` |
 | POST | `/api/v1/admin/students/{uid}/deletion` | console admin | P1 | F085 | body `{confirm}` = the username as stored (the uid if none); deletes what DELETE /api/v1/me deletes (attempts with answers and corrections, reports, ranked mocks, the learner row) in one transaction under the learner row's lock; 201 `{id, uid_hash, by_uid, by_username, at, attempts, reports, ranked}` recorded in `learner_deletion`; 404 `student_not_found`, 422 `confirmation_mismatch` (nothing deleted); 503 `db_unavailable` (rolled back) |
 | GET | `/api/v1/admin/deletions?page=&per_page=` | console admin | P1 | F085 | the deletion records, newest first `{items, page, per_page, total}` |
+| GET | `/api/v1/admin/account-deletions?status=open\|closed&page=&per_page=` | console admin | P1 | F118 | requests to delete an account: open (oldest first, with uid and username) or closed (latest first, without) |
+| POST | `/api/v1/admin/account-deletions/{request_id}/close` | console admin | P1 | F118 | `{outcome: deleted\|withdrawn, confirm}`; `confirm` = the username (the uid if none); `deleted` also deletes course data made since; empties uid and username; 404, 409 `account_deletion_closed`, 422 `confirmation_mismatch` |
 | GET | `/api/v1/admin/guide/changes` | guide admin | P1 | F077 | panel saves, newest first `{id, university_id, action, by_uid, by_username, at, before_hash, after_hash}`; `university_id`, `limit` (1-200, 50) |
 
 ## 3. Key schemas
@@ -222,6 +226,13 @@ the next sign-in check or attempt). 401 `auth_required` / `token_invalid`, 503 `
 The learner row is locked first (`SELECT … FOR UPDATE`), so an attempt stored at the same moment waits and then
 starts over. Logged as `course_data_deleted` with the number of attempts only, or `course_data_delete_failed` with
 the error type only.
+
+`POST /api/v1/me/account-deletion` (F118, D-090) → 202 `{requested_at}`. Campus365 has no endpoint that deletes an account,
+so course-service deletes the course data (as `DELETE /me`) and stores a request for staff, both in one transaction: a 503
+means neither happened. `POST /api/v1/account-deletion` is the same without the app (Google Play asks for such a page): the
+body's Campus365 sign-in proves whose account it is, is passed on once, signed out again at once, and never stored or
+logged. One open request per student (a partial unique index). Logged as `account_deletion_requested` and
+`account_deletion_closed` with the uid's hash only. `GET /admin/overview` gives `account_deletions {open, oldest_at}`.
 
 **University guide (F074, FR-21).** A university's document is `apps/backend/app/modules/universities/document.py`: `id`
 (its code, `DU`; private universities `P-NSU`), `name` `{en, bn}`, `short_name` `{en, bn}` (absent when no source gives

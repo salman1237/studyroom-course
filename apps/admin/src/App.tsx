@@ -6,6 +6,7 @@ import { SECTIONS } from "./layout/sections";
 import { Shell } from "./layout/Shell";
 import { Brand } from "./layout/Brand";
 import { Content } from "./pages/Content";
+import { DeleteAccount } from "./pages/DeleteAccount";
 import { NotFound } from "./pages/NotFound";
 import { Overview } from "./pages/Overview";
 import { Guide } from "./pages/Guide";
@@ -34,6 +35,14 @@ function Docs() {
 export function App() {
   const { state } = useAuth();
   const { pathname } = useLocation();
+  // Public, for students (F118): whoever is signed in to the console, and without a sign-in.
+  if (pathname.replace(/\/+$/, "") === "/delete-account") {
+    return (
+      <main className="public">
+        <DeleteAccount />
+      </main>
+    );
+  }
   const docs = SECTIONS.find((section) => section.id === "docs");
   // The API docs are public (F087): they open without signing in.
   if (

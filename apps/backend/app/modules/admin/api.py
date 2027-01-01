@@ -5,7 +5,7 @@ calls these routes from the same origin. Every answer under `/api/v1/admin/` is 
 (`install_no_store`). Neither the email nor the password is stored or logged."""
 
 import uuid
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Path, Query, Request, Response, Security
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -13,14 +13,18 @@ from pydantic import BaseModel, ConfigDict
 
 from app.clients.campus365 import Campus365Client
 from app.core.errors import ErrorEnvelope
+from app.modules.admin.account_deletions import AccountDeletionsServiceDep
 from app.modules.admin.content import ContentServiceDep
 from app.modules.admin.deps import AdminDep, console_admins, refuse_admin
 from app.modules.admin.import_now import ImportNow, StartedBy
 from app.modules.admin.overview import OverviewServiceDep
 from app.modules.admin.schemas import (
+    AccountDeletionItem,
+    AccountDeletionPage,
     AdminCourseDetail,
     AdminCourseList,
     AdminOverview,
+    CloseAccountDeletion,
     DeleteStudentData,
     DeletionPage,
     DeletionRecord,
@@ -205,3 +209,34 @@ async def deletions(
 ) -> DeletionPage:
     """Every deletion of a student's course data done from the console, newest first: who, when and how much."""
     return await service.deletions(page, per_page)
+
+
+# --- F118: requests to delete an account. Campus365 deletes the account itself; course-service can't. ----------------
+
+
+@router.get("/account-deletions", response_model=AccountDeletionPage, responses=_ERRORS)
+async def account_deletions(
+    _admin: AdminDep,
+    service: AccountDeletionsServiceDep,
+    status: Annotated[Literal["open", "closed"], Query()] = "open",
+    page: Annotated[int, Query(ge=1)] = 1,
+    per_page: Annotated[int, Query(ge=1, le=100)] = 20,
+) -> AccountDeletionPage:
+    """Students' requests to delete their Campus365 account: the open ones, oldest first, or the closed ones, latest
+    first (without the uid and username, which closing removes)."""
+    return await service.page(opened=status == "open", page=page, per_page=per_page)
+
+
+@router.post(
+    "/account-deletions/{request_id}/close",
+    response_model=AccountDeletionItem,
+    responses={**_ERRORS_DELETE, 409: {"model": ErrorEnvelope}},
+)
+async def close_account_deletion(
+    request_id: uuid.UUID, body: CloseAccountDeletion, admin: AdminDep, service: AccountDeletionsServiceDep
+) -> AccountDeletionItem:
+    """Close a request: `deleted` once Campus365 has deleted the account (course data made since the request goes too),
+    or `withdrawn` when the student took it back. `confirm` must be the username as stored (the uid if none). The uid
+    and username are emptied; who closed it and when stay. 404 `account_deletion_not_found`, 409
+    `account_deletion_closed`, 422 `confirmation_mismatch`: nothing changes."""
+    return await service.close(request_id, body.outcome, body.confirm, admin)

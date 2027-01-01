@@ -26,6 +26,7 @@ from app.modules.corrections.api import router as corrections_router
 from app.modules.courses.api import router as courses_router
 from app.modules.health.api import router as health_router
 from app.modules.privacy.api import router as privacy_router
+from app.modules.privacy.service import RefusedSignIns
 from app.modules.progress.api import router as progress_router
 from app.modules.ranked.api import router as ranked_router
 from app.modules.reports.api import admin_router as reports_admin_router
@@ -85,6 +86,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.admin_uids = settings.admin_uid_set  # F081, D-068
     app.state.catalog_sync_at = settings.catalog_sync_at  # the console shows the next daily sync (F082)
     app.state.import_now = ImportNow(database_job(settings))  # the console's Import now (F088)
+    app.state.refused_deletion_sign_ins = RefusedSignIns()  # the public page (F118)
     app.state.grading_rules = check_storable(load_rules(GRADING_RULES))  # bad rules stop start-up, never grade wrongly
     app.state.ranked_sets = load_ranked(RANKED_SETS)  # malformed: start-up fails, never "nothing is ranked"
     app.state.readiness_rules = ReadinessRules.from_mapping(json.loads(GRADING_RULES.read_text(encoding="utf-8")))

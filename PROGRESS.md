@@ -6,6 +6,15 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 ## Status
 - **F116-F119, account features (the human's request, 2027-01-01, D-090):** sign-up, password reset, password change, account
   deletion. Google sign-in is the fifth and waits for Campus365 (F064, Q-05).
+- **F118 done (2027-01-01): requests to delete an account (D-090, Q-51).** Campus365 has no endpoint for it, so: the course
+  data goes at once and the request shows in the console (Overview says so; Students → "Account deletion requests"), where
+  staff close it after Campus365 has deleted the account; closing empties the uid and username. Public page without the app,
+  for Google Play: `https://admissionaid.salmandev.io/delete-account`, in English and Bangla. Migration 0018. Tests:
+  `tests/modules/privacy/test_account_deletion.py`, `apps/admin/src/pages/deletion.test.tsx`. The reviewer's points are
+  fixed: no number of days is promised; "nothing was deleted" only when that is certain; ten refused sign-ins a minute is
+  the page's limit (per process); one statement for the request. Found on the way and fixed: the console's confirm box was
+  280 px tall. **For the human: who at Campus365 deletes the accounts, how fast, and a contact for a student who changes
+  their mind (Q-51).** **BN to review:** the Bangla on that page.
 - **F117 done (2027-01-01): change the Campus365 password, in Settings (D-090).** Tests: `change_password_test.dart`. A wrong
   current password is told apart from an ended sign-in. The reviewer's points are fixed: it never says "may have changed"
   after a refusal; the "forgot it" line says to send the mocks first. **Device check 2027-01-01:** TMRV07P5G / Android 16

@@ -4,6 +4,73 @@
  */
 
 export interface paths {
+    "/api/v1/account-deletion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Delete Account Without The App
+         * @description The same request from the public page, without the app: a Campus365 sign-in proves whose account it is and is
+         *     closed again at once. The email and password are never stored or logged. 401 `credentials_invalid`; 429
+         *     `too_many_tries` after ten refused sign-ins in a minute; 503
+         *     `identity_unavailable` or `db_unavailable`: nothing was deleted and nothing was asked for.
+         */
+        post: operations["delete_account_without_the_app_api_v1_account_deletion_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/account-deletions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Account Deletions
+         * @description Students' requests to delete their Campus365 account: the open ones, oldest first, or the closed ones, latest
+         *     first (without the uid and username, which closing removes).
+         */
+        get: operations["account_deletions_api_v1_admin_account_deletions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/account-deletions/{request_id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Close Account Deletion
+         * @description Close a request: `deleted` once Campus365 has deleted the account (course data made since the request goes too),
+         *     or `withdrawn` when the student took it back. `confirm` must be the username as stored (the uid if none). The uid
+         *     and username are emptied; who closed it and when stay. 404 `account_deletion_not_found`, 409
+         *     `account_deletion_closed`, 422 `confirmation_mismatch`: nothing changes.
+         */
+        post: operations["close_account_deletion_api_v1_admin_account_deletions__request_id__close_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/courses": {
         parameters: {
             query?: never;
@@ -671,6 +738,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/account-deletion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Delete My Account
+         * @description Ask for my Campus365 account to be deleted (F118). My course data is deleted now, as with DELETE /me; the account
+         *     is Campus365's, so staff have it deleted there. 202; asked again, the first request and its date stay. The token is
+         *     checked with Campus365 on every call. 503: nothing was deleted and nothing was asked for.
+         */
+        post: operations["delete_my_account_api_v1_me_account_deletion_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/corrections": {
         parameters: {
             query?: never;
@@ -863,6 +952,103 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AccountDeletion */
+        AccountDeletion: {
+            /**
+             * Requested At
+             * Format: date-time
+             * @description When it was first asked for: asking again keeps the first date
+             */
+            requested_at: string;
+        };
+        /** AccountDeletionCounts */
+        AccountDeletionCounts: {
+            /**
+             * Oldest At
+             * @description When the oldest open one was asked for
+             */
+            oldest_at: string | null;
+            /**
+             * Open
+             * @description Requests to delete an account that staff haven't closed yet
+             */
+            open: number;
+        };
+        /** AccountDeletionItem */
+        AccountDeletionItem: {
+            /** Closed At */
+            closed_at: string | null;
+            /**
+             * Closed By Uid
+             * @description The admin who closed it
+             */
+            closed_by_uid: string | null;
+            /** Closed By Username */
+            closed_by_username: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Requested At
+             * Format: date-time
+             */
+            requested_at: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "app" | "web";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "deleted" | "withdrawn";
+            /**
+             * Uid
+             * @description The Campus365 uid while open; null once closed
+             */
+            uid: string | null;
+            /**
+             * Uid Hash
+             * @description sha256 of the uid, 16 hex: all that is kept of the student once closed
+             */
+            uid_hash: string;
+            /**
+             * Username
+             * @description The Campus365 username while open (null if none); null once closed
+             */
+            username: string | null;
+        };
+        /** AccountDeletionPage */
+        AccountDeletionPage: {
+            /**
+             * Items
+             * @description Open: oldest first. Closed: latest first
+             */
+            items: components["schemas"]["AccountDeletionItem"][];
+            /** Page */
+            page: number;
+            /** Per Page */
+            per_page: number;
+            /** Total */
+            total: number;
+        };
+        /**
+         * AccountDeletionSignIn
+         * @description The public page's form: the Campus365 sign-in that proves whose account it is. Passed to Campus365 once; never
+         *     stored or logged.
+         */
+        AccountDeletionSignIn: {
+            /** Email */
+            email: string;
+            /**
+             * Password
+             * Format: password
+             */
+            password: string;
+        };
         /** AdminChange */
         AdminChange: {
             /**
@@ -971,6 +1157,7 @@ export interface components {
         };
         /** AdminOverview */
         AdminOverview: {
+            account_deletions: components["schemas"]["AccountDeletionCounts"];
             attempts: components["schemas"]["AttemptsByDay"];
             courses: components["schemas"]["CourseCounts"];
             /**
@@ -1622,6 +1809,20 @@ export interface components {
              * @example 68.6
              */
             percent?: string | null;
+        };
+        /** CloseAccountDeletion */
+        CloseAccountDeletion: {
+            /**
+             * Confirm
+             * @description The username exactly as stored (the uid if there is none)
+             */
+            confirm: string;
+            /**
+             * Outcome
+             * @description deleted: Campus365 has deleted the account. withdrawn: the student took the request back
+             * @enum {string}
+             */
+            outcome: "deleted" | "withdrawn";
         };
         /** CorrectionList */
         CorrectionList: {
@@ -3138,6 +3339,206 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    delete_account_without_the_app_api_v1_account_deletion_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountDeletionSignIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountDeletion"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    account_deletions_api_v1_admin_account_deletions_get: {
+        parameters: {
+            query?: {
+                status?: "open" | "closed";
+                page?: number;
+                per_page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountDeletionPage"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    close_account_deletion_api_v1_admin_account_deletions__request_id__close_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CloseAccountDeletion"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountDeletionItem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     courses_api_v1_admin_courses_get: {
         parameters: {
             query?: never;
@@ -5137,6 +5538,44 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    delete_my_account_api_v1_me_account_deletion_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountDeletion"];
+                };
             };
             /** @description Unauthorized */
             401: {

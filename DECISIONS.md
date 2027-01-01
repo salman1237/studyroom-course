@@ -1897,3 +1897,10 @@ endpoints directly, and course-service gets no password from the app and makes n
     held while it is sent, so its outcome is always seen.
   - **A wrong current password is told apart from an ended sign-in** by asking `/auth/me` with the same token (F117):
     Campus365 doesn't document which one its 401 means.
+  - **Deleting the account (F118, F119).** Google Play asks every app in which accounts are made for a way to delete them, in
+    the app and on a web page. Campus365's API has none (only its web site's own means), so the request goes to staff:
+    course data is deleted in the same transaction, the request shows in the console with how long it has waited,
+    and closing it empties the username and uid. The public page (`https://admissionaid.salmandev.io/delete-account`) asks
+    for a Campus365 sign-in rather than a name in a form: nobody can ask for someone else's account, and no email has to be
+    stored (Rule B2). So on that page, and only there and in the console, a password passes through course-service.
+  *Revisit when* Campus365 offers an endpoint that deletes an account, or confirms Google sign-in for the app (Q-05).

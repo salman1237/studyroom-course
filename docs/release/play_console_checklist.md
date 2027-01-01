@@ -51,7 +51,8 @@ an agent never signs in to Play Console or handles the key's passwords.
       questions with that in mind; no location sharing; no digital purchases. Expected: Everyone / PEGI 3.
 - [ ] Target audience: 13–15, 16–17, 18+ (not under 13; not designed for children, so not in Families).
 - [ ] Data safety: from `data_safety.md`.
-- [ ] Data deletion: the "Delete your data" link of the published policy.
+- [ ] Data deletion: `https://admissionaid.salmandev.io/delete-account` (F118). Before that, confirm who at Campus365 deletes
+      an account and how fast (Q-51), and fill in {{ACCOUNT_DAYS}} in the policy.
 - [ ] Government app: no. Financial features: none. Health: none. News app: no.
 
 ## 5. Internal testing (human, then the check)
@@ -67,6 +68,14 @@ an agent never signs in to Play Console or handles the key's passwords.
       (a new tool: ask first, Rule G6).
 - [ ] NFR-S5 rate-limit attempt submits per user: not built yet (PROGRESS.md "Noticed").
 - [ ] Database backups for the deployed course-service (D-066): none set up yet.
+
+## 7a. Runbook: a request to delete an account (staff, F118)
+Students ask in the app or on the public page; the course data is deleted at once. Look at the console's Overview: it says
+when someone waits.
+1. Console → Students → "Account deletion requests": the oldest first, with the username, the uid and how long they have waited.
+2. Ask Campus365 to delete the account with that username and uid. Wait for their yes.
+3. "Campus365 has deleted it…", type the username, "Close the request". Course data made since is deleted too, and the
+   username and uid are removed from our side. If the student took it back: "Student took it back…".
 
 ## 7. Runbook: a deletion request by email (staff)
 The policy promises: check the account with Campus365, delete within 30 days, reply. course-service stores no email,

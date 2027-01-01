@@ -32,6 +32,9 @@ export type StudentAttempt = components["schemas"]["StudentAttempt"];
 export type StudentCourseProgress = components["schemas"]["StudentCourseProgress"];
 export type DeletionRecord = components["schemas"]["DeletionRecord"];
 export type DeletionPage = components["schemas"]["DeletionPage"];
+export type AccountDeletionItem = components["schemas"]["AccountDeletionItem"];
+export type AccountDeletionPage = components["schemas"]["AccountDeletionPage"];
+export type AccountDeletionOutcome = components["schemas"]["CloseAccountDeletion"]["outcome"];
 export type GuideRow = components["schemas"]["AdminUniversityRow"];
 export type GuideDocument = components["schemas"]["AdminDocument"];
 export type GuideSaved = components["schemas"]["AdminSaved"];
@@ -162,6 +165,21 @@ export const api = {
       token,
       body: { confirm },
     }),
+  accountDeletions:
+    (status: "open" | "closed", page: number, perPage: number) => (token: string, signal?: AbortSignal) =>
+      request<AccountDeletionPage>(
+        `/admin/account-deletions?status=${status}&page=${page}&per_page=${perPage}`,
+        { token, ...(signal ? { signal } : {}) },
+      ),
+  closeAccountDeletion: (token: string, id: string, outcome: AccountDeletionOutcome, confirm: string) =>
+    request<AccountDeletionItem>(`/admin/account-deletions/${encodeURIComponent(id)}/close`, {
+      method: "POST",
+      token,
+      body: { outcome, confirm },
+    }),
+  /** The public page (no console session): a Campus365 sign-in proves whose account it is. */
+  deleteAccount: (email: string, password: string) =>
+    request<unknown>("/account-deletion", { method: "POST", body: { email, password } }),
   guideUniversities: (token: string, signal?: AbortSignal) =>
     request<GuideRow[]>("/admin/guide/universities", { token, ...(signal ? { signal } : {}) }),
   guideUniversity: (id: string) => (token: string, signal?: AbortSignal) =>

@@ -12,6 +12,7 @@ from app.core.db import SessionDep
 from app.importer.schedule import next_run
 from app.modules.admin import repo
 from app.modules.admin.schemas import (
+    AccountDeletionCounts,
     AdminOverview,
     AttemptDay,
     AttemptsByDay,
@@ -80,6 +81,7 @@ class OverviewService:
         per_day = await repo.attempts_per_day(s, since, until)
         last_full = await repo.last_full_run(s)
         latest = await repo.last_run(s)
+        waiting, oldest = await repo.open_account_deletions(s)
         days = [first + timedelta(days=i) for i in range(DAYS)]
         return AdminOverview(
             generated_at=now,
@@ -87,6 +89,7 @@ class OverviewService:
             papers=PaperCounts(live=await repo.papers_live(s), hidden=await repo.papers_hidden(s)),
             students=StudentCounts(total=total, active_7d=active),
             reports=ReportCounts(open=await repo.open_reports(s)),
+            account_deletions=AccountDeletionCounts(open=waiting, oldest_at=oldest),
             attempts=AttemptsByDay(
                 timezone=repo.DHAKA,
                 days=[

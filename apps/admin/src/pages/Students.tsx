@@ -8,6 +8,7 @@ import { api, type DeletionRecord, type StudentPage } from "../api/client";
 import { useAdminApi } from "../api/useApi";
 import { counted, formatDateTime, formatNumber } from "../lib/format";
 import { LoadView } from "./content/common";
+import { AccountDeletions } from "./students/AccountDeletions";
 import { StudentView } from "./students/StudentView";
 
 export const PER_PAGE = 20;
@@ -287,6 +288,14 @@ export function Students() {
           </button>
         </div>
       </header>
+
+      <AccountDeletions
+        round={round}
+        onClosed={(said) => {
+          setNotice(said);
+          setRound((n) => n + 1);
+        }}
+      />
 
       <SearchForm key={q} q={q} onSearch={search} />
 
