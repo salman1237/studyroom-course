@@ -20,6 +20,8 @@ class Filters:
     chapter: str | None = None
     language: str | None = None
     verified_only: bool = False
+    # "repeated": came in two different tests or more; "once": in one (app/domain/sittings.py); unknown is neither
+    asked: str | None = None
     # a ranked-only paper keeps its answers on the server (policy.py)
     hidden: frozenset[str] = frozenset()
 
@@ -30,7 +32,7 @@ def _ready(filters: Filters) -> list[ColumnElement[bool]]:
         asked_there = (
             select(BankAppearance.question_id)
             .join(BankExam, BankExam.id == BankAppearance.exam_id)
-            .where(BankExam.university == filters.university)
+            .where(BankExam.university == filters.university, BankAppearance.same_question)
         )
         where.append(BankQuestion.id.in_(asked_there))
     if filters.subject is not None:
@@ -41,6 +43,9 @@ def _ready(filters: Filters) -> list[ColumnElement[bool]]:
         where.append(BankQuestion.language == filters.language)
     if filters.verified_only:
         where.append(BankQuestion.verified.is_(True))
+    if filters.asked is not None:
+        again = BankQuestion.times_asked >= 2
+        where.append(again if filters.asked == "repeated" else BankQuestion.times_asked == 1)
     if filters.hidden:
         where.append(BankQuestion.id != all_(cast(array(sorted(filters.hidden)), ARRAY(Text))))
     return where
@@ -49,7 +54,7 @@ def _ready(filters: Filters) -> list[ColumnElement[bool]]:
 # Only what is served is read: the file's own row never even leaves the database.
 _SERVED = (
     BankQuestion.id, BankQuestion.subject_id, BankQuestion.chapter, BankQuestion.language, BankQuestion.content,
-    BankQuestion.answer, BankQuestion.accepted, BankQuestion.verified,
+    BankQuestion.answer, BankQuestion.accepted, BankQuestion.verified, BankQuestion.times_asked,
 )  # fmt: skip
 
 _VERIFIED = func.coalesce(func.sum(cast(BankQuestion.verified, Integer)), 0)
@@ -63,6 +68,7 @@ async def universities(session: AsyncSession, filters: Filters) -> list[tuple[st
     asked = (
         select(BankExam.university, BankAppearance.question_id)
         .join(BankExam, BankExam.id == BankAppearance.exam_id)
+        .where(BankAppearance.same_question)
         .distinct()
         .subquery()
     )
@@ -104,10 +110,11 @@ async def questions(
 
 
 async def asked(session: AsyncSession, ids: Sequence[str]) -> dict[str, list[dict[str, Any]]]:
+    """The different tests each question came in, newest first."""
     rows = await session.execute(
         select(BankAppearance.question_id, BankExam.university, BankExam.unit, BankExam.session)
         .join(BankExam, BankExam.id == BankAppearance.exam_id)
-        .where(BankAppearance.question_id.in_(ids))
+        .where(BankAppearance.question_id.in_(ids), BankAppearance.tagged)
         .distinct()
         .order_by(BankExam.session.desc(), BankExam.university, BankExam.unit)
     )

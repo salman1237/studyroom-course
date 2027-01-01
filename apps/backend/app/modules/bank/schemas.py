@@ -60,7 +60,10 @@ class BankQuestionOut(BaseModel):
     accepted: list[Letter] | None = Field(description="Every right option when the paper accepts several, else null")
     explanation: Rich | None
     verified: bool = Field(description="False: say that the answer is not verified yet")
-    asked: list[Asked] = Field(description="Where it was asked, newest first")
+    asked: list[Asked] = Field(description="The different tests it came in, newest first")
+    times_asked: int = Field(
+        description="How many they are: 2 or more is a repeated question; 0 when none is known for sure"
+    )
 
 
 class BankQuestions(BaseModel):

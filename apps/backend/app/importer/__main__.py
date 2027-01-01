@@ -368,6 +368,11 @@ def _bank_command(args: argparse.Namespace, stdout: TextIO, stderr: TextIO) -> i
         stderr.write(f"ERROR  no file {path}\nFIX    Give the path of the master SQL file.\n")
         return 2
     originals = Path(args.originals) if args.originals else None
+    if originals is None:
+        stderr.write(
+            'WARN   no --originals: keys and maths stay as the file has them, and a question like "Choose the correct '
+            'sentence:" keeps no test at all\n'
+        )
     if originals and not originals.is_file():
         stderr.write(f"ERROR  no file {originals}\nFIX    Give the path of the originals' ZIP.\n")
         return 2

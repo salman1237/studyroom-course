@@ -321,6 +321,45 @@ async def _counts(session: AsyncSession) -> tuple[int, ...]:
     return tuple([await session.scalar(select(func.count()).select_from(m)) or 0 for m in models])
 
 
+async def test_a_load_says_where_each_question_really_came_and_how_often(
+    tmp_path: Path, db_session: AsyncSession
+) -> None:
+    """BASE's stem has words of its own; "Choose the correct one" in two tests proves nothing without their papers."""
+    both = [e["id"] for e in read(master(tmp_path, {"Q1": {}}), {}).exams]
+    rows = read(
+        master(tmp_path, {"Q1": {"exams": both}, "Q2": {"exams": both, "stem": "Choose the correct one"}, "Q3": {}}), {}
+    )
+    await store(db_session, rows)
+    found = await db_session.execute(select(BankQuestion.id, BankQuestion.times_asked))
+    assert dict(found.tuples().all()) == {"Q1": 2, "Q2": 0, "Q3": 1}
+    shown = await db_session.scalars(select(BankAppearance.question_id).where(BankAppearance.same_question))
+    assert sorted(shown) == ["Q1", "Q1", "Q3"]
+    assert "repeated 1, once 1, not known 1" in rows.summary()
+    assert (await _counts(db_session))[2] == 5  # the file's own appearances all stay
+
+
+def test_one_test_listed_under_two_names_is_counted_and_tagged_once(tmp_path: Path) -> None:
+    """Six questions in both papers: the second paper is the first under another name, whatever it is called."""
+    both = [e["id"] for e in read(master(tmp_path, {"Q1": {}}), {}).exams]
+    questions = {f"Q{i}": {"exams": both, "stem": f"What is force number {i}?"} for i in range(1, 7)}
+    far = read(master(tmp_path, questions), {})
+    assert {q["times_asked"] for q in far.questions} == {2}  # years apart: really asked again
+    one_season = "UPDATE exams SET session = '2019-20';"
+    rows = read(master(tmp_path, questions, extra=one_season), {})
+    assert {q["times_asked"] for q in rows.questions} == {1}
+    assert sum(a["tagged"] for a in rows.appearances) == 6
+    assert all(a["same_question"] for a in rows.appearances)  # still practised under both universities
+    assert "listings taken as one test by the questions they share (1;" in rows.summary()
+
+
+def test_a_question_from_another_papers_page_has_no_tag_and_no_university(tmp_path: Path) -> None:
+    other = "https://site.test/medical/all/mcq-questions"
+    rows = read(master(tmp_path, {"Q1": {"ref": other}, "Q2": {}}), {})
+    flags = {a["question_id"]: (a["same_question"], a["tagged"]) for a in rows.appearances}
+    assert flags == {"Q1": (False, False), "Q2": (True, True)}
+    assert {q["id"]: q["times_asked"] for q in rows.questions} == {"Q1": 0, "Q2": 1}
+
+
 async def test_loading_again_replaces_the_bank(tmp_path: Path, db_session: AsyncSession) -> None:
     written = _insert("written_questions", 1, "RU_B", 1, "Physics", "Prove it.", "")
     await store(db_session, read(master(tmp_path, {"Q1": {}, "Q2": {"key": None}}, extra=written), {}))

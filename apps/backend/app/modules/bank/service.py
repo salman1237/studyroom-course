@@ -61,9 +61,9 @@ class BankService:
             questions=await repo.total(self._session, filters),
         )
 
-    async def subjects(self, university: str | None) -> BankSubjects:
+    async def subjects(self, university: str | None, asked: str | None) -> BankSubjects:
         found: dict[str, BankSubject] = {}
-        filters = await self._filters(university=university)
+        filters = await self._filters(university=university, asked=asked)
         for subject, chapter, n, v in await repo.subjects(self._session, filters):
             item = found.setdefault(subject, BankSubject(id=subject, questions=0, verified=0, chapters=[]))
             item.questions += n
@@ -74,20 +74,26 @@ class BankService:
 
     async def questions(
         self, *, university: str | None, subject: str | None, chapter: str | None, language: str | None,
-        verified_only: bool, seed: str, page: int, per_page: int,
+        verified_only: bool, asked: str | None, seed: str, page: int, per_page: int,
     ) -> BankQuestions:  # fmt: skip
         filters = await self._filters(
-            university=university, subject=subject, chapter=chapter, language=language, verified_only=verified_only
+            university=university,
+            subject=subject,
+            chapter=chapter,
+            language=language,
+            verified_only=verified_only,
+            asked=asked,
         )
         rows = await repo.questions(self._session, filters, seed=seed, offset=(page - 1) * per_page, limit=per_page)
-        asked = await repo.asked(self._session, [q.id for q in rows])
+        places = await repo.asked(self._session, [q.id for q in rows])
         return BankQuestions(
             items=[
                 BankQuestionOut.model_validate({
                     "id": q.id, "subject": q.subject_id, "chapter": q.chapter, "language": q.language,
                     "stem": (q.content or {}).get("stem"), "options": (q.content or {}).get("options"),
                     "passage": (q.content or {}).get("passage"), "explanation": (q.content or {}).get("explanation"),
-                    "answer": q.answer, "accepted": q.accepted, "verified": q.verified, "asked": asked.get(q.id, []),
+                    "answer": q.answer, "accepted": q.accepted, "verified": q.verified, "asked": places.get(q.id, []),
+                    "times_asked": q.times_asked,
                 })
                 for q in rows
             ],

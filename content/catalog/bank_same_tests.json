@@ -1,0 +1,17 @@
+{
+ "$note": "Two names of one test that share too few questions in the file for the load to see it (F120, D-092). Each name is university, unit, session.",
+ "pairs": [
+  [
+   "IU T 2017-18",
+   "IUT Engineering 2017-18"
+  ],
+  [
+   "IU T 2020-21",
+   "IUT Engineering 2020-21"
+  ],
+  [
+   "DU HE 2022-23",
+   "HEC General 2022-23"
+  ]
+ ]
+}

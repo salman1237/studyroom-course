@@ -2281,6 +2281,40 @@
         "dirty": true,
         "full_check": true
       }
+    },
+    {
+      "id": "F120",
+      "phase": "P1",
+      "module": "bank",
+      "app": "backend",
+      "behavior": "The question bank knows in how many different admission tests each question came (another set, shift or language of the same test doesn't count), serves only the repeated or only the once-asked ones when asked, and gives each question's tests",
+      "fr": "Unique and repeated questions (the client's request 2027-01-01, D-092)",
+      "verification": "cd apps/backend && uv run pytest tests/modules/bank tests/domain/test_sittings.py tests/importer/test_same_question.py tests/importer/test_web_labels.py tests/importer/test_bank.py tests/test_migrations.py -q",
+      "depends_on": [
+        "F119"
+      ],
+      "state": "passing",
+      "started_at": "2027-01-01T18:50:27",
+      "evidence": {
+        "verified_at": "2027-01-01T19:22:56",
+        "command": "cd apps/backend && uv run pytest tests/modules/bank tests/domain/test_sittings.py tests/importer/test_same_question.py tests/importer/test_web_labels.py tests/importer/test_bank.py tests/test_migrations.py -q",
+        "commit": "9a06f65",
+        "dirty": true,
+        "full_check": true
+      }
+    },
+    {
+      "id": "F121",
+      "phase": "P1",
+      "module": "bank",
+      "app": "mobile",
+      "behavior": "Practise only the questions that came again and again, or only those asked once, by university and subject; every question is tagged with the university, unit and session of each test it came in, and how many times; EN and BN",
+      "fr": "Unique and repeated questions (the client's request 2027-01-01, D-092)",
+      "verification": "cd apps/mobile && flutter test test/features/bank",
+      "depends_on": [
+        "F120"
+      ],
+      "state": "not_started"
     }
   ]
 }

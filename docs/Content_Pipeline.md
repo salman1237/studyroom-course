@@ -369,6 +369,12 @@ row per subject and number: key, state, proof) and 136 offline exam pages, 28,90
   `<tex>`, `__words__` underlined, "m^2" raised. A text that can't be drawn as written → `not_drawable`. Every formula of
   the ready questions was parsed with the app's own renderer on 2026-12-31.
 
+- **In which tests a question came (F120, D-092).** The load marks each appearance `same_question` and `tagged`
+  and counts `times_asked` (`app/importer/same_question.py`, `app/domain/sittings.py`), and prints the listings it took as
+  one test: read the new ones. After a deploy with migration 0019, load the bank again before the app offers the choice:
+  until then every question counts as asked once. It needs `--originals`: without the papers a question like
+  "Choose the correct sentence:" that the SQL names for several tests is shown with none.
+
 ## 12. Papers of our own file (P1, F115, D-089)
 Eight past papers the site hasn't published come from Campus365's own file, `gold_drive_publications_extracted_snapshot.zip`
 (not in git): RU A 2023-24 groups 1-4, RU B 2023-24, RU A 2025-26 groups 1-2, GST C 2020-21. Chosen because each is

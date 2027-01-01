@@ -13,6 +13,10 @@ _LIST_ERRORS: dict[int | str, dict[str, object]] = {401: {"model": ErrorEnvelope
 _ERRORS: dict[int | str, dict[str, object]] = {**_LIST_ERRORS, 404: {"model": ErrorEnvelope}}
 
 _PLAIN = r"^[^\x00-\x1f]*$"  # PostgreSQL text holds no NUL
+AskedAgain = Annotated[
+    Literal["repeated", "once"] | None,
+    Query(description="repeated: came in two different tests or more; once: in one; left out: both"),
+]
 University = Annotated[str | None, Query(max_length=40, pattern=_PLAIN, examples=["DU"])]
 
 
@@ -24,10 +28,11 @@ async def list_universities(_learner: CurrentLearnerDep, service: BankServiceDep
 
 @router.get("/subjects", response_model=BankSubjects, responses=_ERRORS)
 async def list_subjects(
-    _learner: CurrentLearnerDep, service: BankServiceDep, university: University = None
+    _learner: CurrentLearnerDep, service: BankServiceDep, university: University = None, asked: AskedAgain = None
 ) -> BankSubjects:
-    """The subjects and chapters with ready questions, of one university or of all. 404 `bank_university_not_found`."""
-    return await service.subjects(university)
+    """The subjects and chapters with ready questions, of one university or of all, repeated or not.
+    404 `bank_university_not_found`."""
+    return await service.subjects(university, asked)
 
 
 @router.get("/questions", response_model=BankQuestions, responses=_ERRORS)
@@ -42,6 +47,7 @@ async def list_questions(
     chapter: Annotated[str | None, Query(max_length=200, pattern=_PLAIN)] = None,
     language: Literal["bn", "en"] | None = None,
     verified_only: bool = False,
+    asked: AskedAgain = None,
     page: Annotated[int, Query(ge=1, le=100_000)] = 1,
     per_page: Annotated[int, Query(ge=1, le=50)] = 20,
 ) -> BankQuestions:
@@ -50,5 +56,5 @@ async def list_questions(
     not verified yet. Nothing about the student is stored. 404 `bank_university_not_found`."""
     return await service.questions(
         university=university, subject=subject, chapter=chapter, language=language, verified_only=verified_only,
-        seed=seed, page=page, per_page=per_page,
+        asked=asked, seed=seed, page=page, per_page=per_page,
     )  # fmt: skip

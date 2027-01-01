@@ -1717,7 +1717,7 @@
             "type": "string"
           },
           "asked": {
-            "description": "Where it was asked, newest first",
+            "description": "The different tests it came in, newest first",
             "items": {
               "$ref": "#/components/schemas/Asked"
             },
@@ -1791,6 +1791,11 @@
             "title": "Subject",
             "type": "string"
           },
+          "times_asked": {
+            "description": "How many they are: 2 or more is a repeated question; 0 when none is known for sure",
+            "title": "Times Asked",
+            "type": "integer"
+          },
           "verified": {
             "description": "False: say that the answer is not verified yet",
             "title": "Verified",
@@ -1809,7 +1814,8 @@
           "accepted",
           "explanation",
           "verified",
-          "asked"
+          "asked",
+          "times_asked"
         ],
         "title": "BankQuestionOut",
         "type": "object"
@@ -8136,6 +8142,28 @@
             }
           },
           {
+            "description": "repeated: came in two different tests or more; once: in one; left out: both",
+            "in": "query",
+            "name": "asked",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "repeated",
+                    "once"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "repeated: came in two different tests or more; once: in one; left out: both",
+              "title": "Asked"
+            }
+          },
+          {
             "in": "query",
             "name": "page",
             "required": false,
@@ -8225,7 +8253,7 @@
     },
     "/api/v1/bank/subjects": {
       "get": {
-        "description": "The subjects and chapters with ready questions, of one university or of all. 404 `bank_university_not_found`.",
+        "description": "The subjects and chapters with ready questions, of one university or of all, repeated or not.\n404 `bank_university_not_found`.",
         "operationId": "list_subjects_api_v1_bank_subjects_get",
         "parameters": [
           {
@@ -8247,6 +8275,28 @@
                 "DU"
               ],
               "title": "University"
+            }
+          },
+          {
+            "description": "repeated: came in two different tests or more; once: in one; left out: both",
+            "in": "query",
+            "name": "asked",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "repeated",
+                    "once"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "repeated: came in two different tests or more; once: in one; left out: both",
+              "title": "Asked"
             }
           }
         ],

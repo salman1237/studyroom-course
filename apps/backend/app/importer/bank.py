@@ -5,6 +5,7 @@ none of the rules below finds a reason against it, and its answer counts as veri
 publication gives it. When in doubt a question is kept back: a wrong key costs a student marks.
 """
 
+import json
 import re
 import sqlite3
 import tempfile
@@ -18,9 +19,13 @@ from typing import Any
 from sqlalchemy import delete, func, insert, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.domain.sittings import Sitting, different_tests, shared_listings
 from app.domain.stem_key import stem_key
 from app.importer.bank_content import Rich, from_html, from_text, misprinted
 from app.importer.originals import Original, Originals, OriginalsError, read_originals
+from app.importer.paths import bank_same_tests_file
+from app.importer.same_question import SameQuestion
+from app.importer.web_labels import from_another_paper, of_another_unit
 from app.modules.bank.models import BankAppearance, BankExam, BankQuestion, BankWritten
 from app.modules.content.models import QuestionSet, QuestionSetRelease
 
@@ -34,6 +39,7 @@ SUBJECTS = {
 }  # fmt: skip
 
 LETTERS = ("A", "B", "C", "D")
+LOOK_AT_PART = 0.15
 _TABLES = (
     "exams", "subjects", "canonical_questions", "question_appearances", "written_questions", "question_media",
     "question_cross_checks",
@@ -148,11 +154,20 @@ class BankRows:
     appearances: list[dict[str, Any]] = field(default_factory=list)
     written: list[dict[str, Any]] = field(default_factory=list)
     misjoined: list[str] = field(default_factory=list)
+    # listings that are one test under two names, by the questions they share (F120)
+    one_test: dict[frozenset[Sitting], int] = field(default_factory=dict)
+    # and the ones that share less: a human may find a second name or a mixed list there
+    look_at: dict[frozenset[Sitting], int] = field(default_factory=dict)
 
     def summary(self) -> str:
         ready = Counter(q["verified"] for q in self.questions if not q["problems"])
         restored = sum(q["restored_from"] is not None and not q["problems"] for q in self.questions)
         why = Counter(p for q in self.questions for p in q["problems"])
+        times = Counter(
+            "repeated" if q["times_asked"] >= 2 else "once" if q["times_asked"] else "not known"
+            for q in self.questions
+            if not q["problems"]
+        )
         lines = [
             f"papers {len(self.exams)}, questions {len(self.questions)}, appearances {len(self.appearances)}, "
             f"written {len(self.written)}",
@@ -161,8 +176,20 @@ class BankRows:
             f"already in our papers: {sum(q['in_papers'] for q in self.questions)}",
             "stored but not ready: " + ", ".join(f"{k} {n}" for k, n in why.most_common()),
             f"papers whose keys belong to other questions: {', '.join(self.misjoined) or 'none'}",
+            f"ready by the number of tests they came in: repeated {times['repeated']}, once {times['once']}, "
+            f"not known {times['not known']}",
+            f"appearances without a tag: {sum(not a['tagged'] for a in self.appearances)} (another question with the "
+            "same stem, or a second name of the same test)",
+            f"listings taken as one test by the questions they share ({len(self.one_test)}; look at new ones):",
+            *_pairs(self.one_test, " = "),
+            f"listings that share a smaller part, still counted as different tests ({len(self.look_at)}):",
+            *_pairs(self.look_at, " ? "),
         ]
         return "\n".join(lines) + "\n"
+
+
+def _pairs(pairs: dict[frozenset[Sitting], int], sign: str) -> list[str]:
+    return sorted(f"  {sign.join(sorted(' '.join(test) for test in pair))}: {n}" for pair, n in pairs.items())
 
 
 def flattened(text: str) -> bool:
@@ -393,6 +420,8 @@ def _rows(db: sqlite3.Connection, ours: dict[str, list[OurQuestion]], papers: Or
     exams_of: dict[str, set[str]] = defaultdict(set)
     files_of: dict[str, set[str]] = defaultdict(set)
     asked: dict[str, dict[int, set[str]]] = defaultdict(lambda: defaultdict(set))
+    test_of = {e["id"]: Sitting(e["university"], e["unit"], e["session"]) for e in rows.exams}
+    came_in: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for a in db.execute("SELECT * FROM question_appearances ORDER BY appearance_id"):
         exam, question = a["exam_id"], a["canonical_id"]
         if exam not in sources or question not in keys:
@@ -405,6 +434,7 @@ def _rows(db: sqlite3.Connection, ours: dict[str, list[OurQuestion]], papers: Or
             "id": a["appearance_id"], "question_id": question, "exam_id": exam, "question_no": a["question_no"],
             "language": _language(a["version_lang"]), "raw": dict(a),
         })  # fmt: skip
+        came_in[question].append(rows.appearances[-1])
     misjoined = _misjoined(asked, keys)
     rows.misjoined = sorted(misjoined)
     mathml = {
@@ -418,6 +448,24 @@ def _rows(db: sqlite3.Connection, ours: dict[str, list[OurQuestion]], papers: Or
     checks: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for c in db.execute("SELECT * FROM question_cross_checks ORDER BY check_id"):
         checks[c["canonical_id"]].append(dict(c))
+    same = SameQuestion(questions, papers)
+    sources_of = {e["id"]: e["source_ref"] or "" for e in rows.exams}
+    questions_of: dict[Sitting, set[str]] = defaultdict(set)
+    own_papers: dict[Sitting, set[str]] = defaultdict(set)
+    for question, came in came_in.items():
+        for a in came:
+            if from_another_paper(a["raw"]["source_ref"] or "", sources_of[a["exam_id"]]):
+                continue
+            questions_of[test_of[a["exam_id"]]].add(question)
+            if sources[a["exam_id"]] == "campus365":
+                own_papers[test_of[a["exam_id"]]].add(question)
+    rows.one_test = shared_listings(questions_of)
+    rows.look_at = {
+        pair: n for pair, n in shared_listings(questions_of, LOOK_AT_PART).items() if pair not in rows.one_test
+    }
+    named = json.loads(bank_same_tests_file().read_text(encoding="utf-8"))["pairs"]
+    one_test = rows.one_test.keys() | {frozenset(Sitting(*name.split(" ")) for name in pair) for pair in named}
+    size_of = {test: len(found) for test, found in questions_of.items()}
     # one explanation on questions with different options belongs to at most one of them
     explained: dict[str, set[frozenset[str]]] = defaultdict(set)
     for q in questions:
@@ -444,6 +492,21 @@ def _rows(db: sqlite3.Connection, ours: dict[str, list[OurQuestion]], papers: Or
             problems.append("key_misjoined")
         if any(not c["agreed_with_final"] for c in checks[qid]):
             problems.append("answers_disagree")
+        tests = [(test_of[a["exam_id"]], a["raw"]["source_ref"] or "") for a in came_in[qid]]
+        for appearance, is_same in zip(came_in[qid], same.asked_in(q, tests), strict=True):
+            own_page = sources_of[appearance["exam_id"]]
+            appearance["same_question"] = is_same and not from_another_paper(
+                appearance["raw"]["source_ref"] or "", own_page
+            )
+        # a web list's word for the unit, against Campus365's own papers
+        misfiled = {
+            test for test in {test_of[a["exam_id"]] for a in came_in[qid]} if of_another_unit(qid, test, own_papers)
+        }
+        names = different_tests(
+            {test_of[a["exam_id"]] for a in came_in[qid] if a["same_question"]} - misfiled, one_test, size_of
+        )
+        for appearance in came_in[qid]:
+            appearance["tagged"] = appearance["same_question"] and test_of[appearance["exam_id"]] in names
         source = "campus365" if any(sources[e] == "campus365" for e in exams_of[qid]) else "web"
         verified = (
             source == "campus365"
@@ -491,7 +554,7 @@ def _rows(db: sqlite3.Connection, ours: dict[str, list[OurQuestion]], papers: Or
             "key_raw": q["correct_key"], "verification": q["verification_status"],
             "verified": verified,
             "explanation": explanation, "restored_from": original.file if original else None, "content": content,
-            "problems": sorted(set(problems)), "in_papers": in_papers,
+            "problems": sorted(set(problems)), "in_papers": in_papers, "times_asked": len(names),
             "raw": {**dict(q), "cross_checks": checks[qid], "media": media[qid]},
         })  # fmt: skip
 

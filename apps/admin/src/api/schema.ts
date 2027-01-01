@@ -581,7 +581,8 @@ export interface paths {
         };
         /**
          * List Subjects
-         * @description The subjects and chapters with ready questions, of one university or of all. 404 `bank_university_not_found`.
+         * @description The subjects and chapters with ready questions, of one university or of all, repeated or not.
+         *     404 `bank_university_not_found`.
          */
         get: operations["list_subjects_api_v1_bank_subjects_get"];
         put?: never;
@@ -1699,7 +1700,7 @@ export interface components {
             answer: "A" | "B" | "C" | "D" | "E";
             /**
              * Asked
-             * @description Where it was asked, newest first
+             * @description The different tests it came in, newest first
              */
             asked: components["schemas"]["Asked"][];
             /** Chapter */
@@ -1723,6 +1724,11 @@ export interface components {
             stem: components["schemas"]["Rich"];
             /** Subject */
             subject: string;
+            /**
+             * Times Asked
+             * @description How many they are: 2 or more is a repeated question; 0 when none is known for sure
+             */
+            times_asked: number;
             /**
              * Verified
              * @description False: say that the answer is not verified yet
@@ -5129,6 +5135,8 @@ export interface operations {
                 chapter?: string | null;
                 language?: ("bn" | "en") | null;
                 verified_only?: boolean;
+                /** @description repeated: came in two different tests or more; once: in one; left out: both */
+                asked?: ("repeated" | "once") | null;
                 page?: number;
                 per_page?: number;
             };
@@ -5189,6 +5197,8 @@ export interface operations {
         parameters: {
             query?: {
                 university?: string | null;
+                /** @description repeated: came in two different tests or more; once: in one; left out: both */
+                asked?: ("repeated" | "once") | null;
             };
             header?: never;
             path?: never;

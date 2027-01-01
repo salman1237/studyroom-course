@@ -78,7 +78,7 @@ async def bank(db_session: AsyncSession) -> None:
     ])  # fmt: skip
     db_session.add_all(
         [
-            question("Q1"),
+            question("Q1", times_asked=3),
             question("Q2", chapter="Waves", verified=False, source="web"),
             question("Q3", subject_id="bangla", chapter=None, language="en"),
             question("Q4", in_papers=True, answer="B", accepted=["B", "C"]),
@@ -124,7 +124,7 @@ async def test_a_question_with_all_the_app_needs_and_nothing_of_the_files_own_ro
     assert body["items"] == [{
         "id": "Q1", "subject": "physics", "chapter": "Vector", "language": "bn", "stem": rich("Stem Q1"),
         "passage": None, "options": {k: rich(k) for k in "ABCD"}, "answer": "B", "accepted": None,
-        "explanation": None, "verified": True,
+        "explanation": None, "verified": True, "times_asked": 3,
         "asked": [{"university": "DU", "unit": "A", "session": "2024-25"},
                   {"university": "RU", "unit": "A", "session": "2024-25"},
                   {"university": "DU", "unit": "A", "session": "2023-24"}],
@@ -151,6 +151,67 @@ async def test_filters_narrow_together(http: Any, c365: Any, bank: None) -> None
     assert await ids(language="en") == {"Q3"}
     assert await ids(subject="physics", chapter="Waves") == {"Q2"}
     assert await ids(subject="nothing") == set()
+
+
+async def test_only_the_repeated_or_only_the_once_asked_ones(http: Any, c365: Any, bank: None) -> None:
+    async def ids(**params: Any) -> dict[str, int]:
+        return {q["id"]: q["times_asked"] for q in (await get(http, QUESTIONS, seed="s", **params))["items"]}
+
+    assert await ids(asked="repeated") == {"Q1": 3}
+    assert await ids(asked="once") == {"Q2": 1, "Q3": 1, "Q4": 1}
+    assert await ids(asked="once", university="DU", subject="physics") == {"Q4": 1}
+    assert await ids(asked="repeated", university="RU") == {"Q1": 3}  # asked there, and elsewhere too
+    both = {s["id"]: s["questions"] for s in (await get(http, SUBJECTS))["items"]}
+    again = {s["id"]: s["questions"] for s in (await get(http, SUBJECTS, asked="repeated"))["items"]}
+    once = {s["id"]: s["questions"] for s in (await get(http, SUBJECTS, asked="once"))["items"]}
+    assert again == {"physics": 1}
+    assert {s: again.get(s, 0) + once.get(s, 0) for s in both} == both
+    for path in (SUBJECTS, QUESTIONS):
+        response = await http.get(path, params={"seed": "s", "asked": "often"}, headers=AUTH)
+        assert response.status_code == 422
+
+
+async def test_a_question_without_a_known_test_is_neither_repeated_nor_once(
+    http: Any, c365: Any, bank: None, db_session: AsyncSession
+) -> None:
+    db_session.add(question("LOST", times_asked=0))
+    await db_session.flush()
+    found = {k: {q["id"] for q in (await get(http, QUESTIONS, seed="s", **p))["items"]} for k, p in (
+        ("all", {}), ("repeated", {"asked": "repeated"}), ("once", {"asked": "once"})
+    )}  # fmt: skip
+    assert "LOST" in found["all"]
+    assert "LOST" not in found["repeated"] | found["once"]
+
+
+async def test_the_tests_shown_are_the_ones_counted(http: Any, c365: Any, bank: None, db_session: AsyncSession) -> None:
+    """Another set of the same test adds no tag, nor does a second name of it, which the importer leaves untagged."""
+    for i, (exam, session) in enumerate((("DU-2024-25-SET2", "2024-25"), ("DU-2025", "2025")), 100):
+        db_session.add(
+            BankExam(id=exam, university="DU", unit="A", session=session, exam_type="MCQ", source="campus365", raw={})
+        )
+        await db_session.flush()
+        db_session.add(
+            BankAppearance(id=i, question_id="Q4", exam_id=exam, question_no=1, raw={}, tagged=session != "2025")
+        )
+    await db_session.flush()
+    [q4] = [q for q in (await get(http, QUESTIONS, seed="s"))["items"] if q["id"] == "Q4"]
+    assert q4["asked"] == [{"university": "DU", "unit": "A", "session": "2024-25"}]
+    assert q4["times_asked"] == 1
+
+
+async def test_a_test_that_had_another_question_with_the_same_stem_is_never_named(
+    http: Any, c365: Any, bank: None, db_session: AsyncSession
+) -> None:
+    db_session.add(
+        BankAppearance(
+            id=300, question_id="Q4", exam_id="RU-2024-25", question_no=9, raw={}, same_question=False, tagged=False
+        )
+    )
+    await db_session.flush()
+    assert "Q4" not in {q["id"] for q in (await get(http, QUESTIONS, seed="s", university="RU"))["items"]}
+    [q4] = [q for q in (await get(http, QUESTIONS, seed="s"))["items"] if q["id"] == "Q4"]
+    assert [a["university"] for a in q4["asked"]] == ["DU"]
+    assert [(u["code"], u["questions"]) for u in (await get(http, UNIVERSITIES))["items"]] == [("DU", 3), ("RU", 2)]
 
 
 async def test_the_pages_of_one_seed_never_repeat_a_question(http: Any, c365: Any, bank: None) -> None:

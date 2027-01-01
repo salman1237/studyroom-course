@@ -1917,3 +1917,27 @@ Campus365 for the same token a password gives.
   - **No new package**: the app's own channels open the browser and take the answer. Android only for now; on iOS the button
     isn't shown.
   *Revisit when* the Play build has its key (an App Link then saves a tap), or Campus365 takes Google's ID token from the app.
+
+**D-092 (2027-01-01) What "repeated" and "unique" mean in the question bank (F120, F121).** The client asked for practice of
+unique and of repeated MCQs, each tagged with university, year and unit.
+  - **Repeated** = the same question came in two or more different tests: another university, unit or session. Another set,
+    shift or language of one test doesn't count, as in the client's own file (`same_exam_multi_shift`). **Unique** = once.
+  - **A tag must be true (1): the same question.** The client's SQL joins questions by their stem alone: it has "Choose the
+    correct sentence:" in 58 tests, each with other sentences. Compared with Campus365's original papers, 323 such tests had
+    quite other options. So a stem that can't tell the question (no words of its own, or several right answers known for
+    it) counts only where that test's original paper has these very options, compared to the sign
+    (`app/importer/same_question.py`).
+  - **A tag must be true (2): different tests.** The file lists one test under several names: a site's "JU Combined 2019" is
+    JU A 2018-19, JU X 2023-24 is JU B, and CUET, KUET and RUET 2021-22 are the joint CKRUET exam. Two listings of about the
+    same time that share a quarter of the smaller one (five questions at least) are one test, a list of no real unit
+    ("Combined", "General") is none of its own beside a unit of that season (`app/domain/sittings.py`), and three pairs are
+    named in `content/catalog/bank_same_tests.json`. The fuller name is the tag; practice by university still finds the
+    question under each. The load prints every such pair, and the ones that share a little less, for a human to look at.
+  - **A tag must be true (3): a web list's label is no proof.** Three lists held several papers (medical questions under "NU
+    Science"): a question from another paper's page loses that label. And where Campus365's own papers of a test lack a
+    question that its own paper of another unit has, the web list's unit is not believed (a third of the site's "JU A
+    2019-20" are JU D's) (`app/importer/web_labels.py`).
+  - **On the client's v2.3 file** (2027-01-01: the same questions, keys and appearances as the one live), of 32,950 ready:
+    1,278 repeated, 31,620 once, 52 with no test known for sure (in neither choice). Real repeats are lost by these rules, and
+    most tags still rest on the client's file alone, as the ZIP of originals holds only part of the papers.
+  *Revisit when* the client's file says per appearance which options that paper printed.

@@ -7,7 +7,7 @@ site. A row says where it came from and whether it can be shown (`problems` empt
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import CHAR, Boolean, CheckConstraint, ForeignKey, Index, Integer, Text, func
+from sqlalchemy import CHAR, Boolean, CheckConstraint, ForeignKey, Index, Integer, Text, func, text
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -57,6 +57,7 @@ class BankQuestion(Base):
         # what can be shown always has a key
         CheckConstraint("answer IS NOT NULL OR cardinality(problems) > 0", name="no_answer_is_a_problem"),
         CheckConstraint("source = 'campus365' OR NOT verified", name="web_is_not_verified"),
+        CheckConstraint("times_asked >= 0", name="times_asked_non_negative"),
         Index(None, "subject_id", "chapter"),
     )
 
@@ -87,6 +88,8 @@ class BankQuestion(Base):
     accepted: Mapped[list[str] | None] = mapped_column(ARRAY(Text))
     # the original paper its key, options and text were taken from (app/importer/originals.py); null: the file's own
     restored_from: Mapped[str | None] = mapped_column(Text)
+    # in how many different tests it came (app/domain/sittings.py); 0: no test is known for sure
+    times_asked: Mapped[int] = mapped_column(Integer, server_default=text("1"))
     # what the app draws: {stem, options, passage, explanation} as rich fields; null when it can't be drawn
     content: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     # the file's whole row, with its cross-checks and the names of its pictures: nothing it says is lost
@@ -104,6 +107,10 @@ class BankAppearance(Base):
     exam_id: Mapped[str] = mapped_column(ForeignKey("bank_exam.id", ondelete="CASCADE"), index=True)
     question_no: Mapped[int | None] = mapped_column(Integer)
     language: Mapped[str | None] = mapped_column(Text)
+    # false: that test had another question with the same stem (app/importer/same_question.py), so it is not shown there
+    same_question: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
+    # false: not shown as a tag nor counted: another question, or the same test under a second name (F120)
+    tagged: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
     # the file's whole row, so nothing it says is lost
     raw: Mapped[dict[str, Any]] = mapped_column(JSONB)
 

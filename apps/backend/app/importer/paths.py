@@ -44,6 +44,14 @@ def not_scored_file() -> Path:
     return content_dir() / "catalog" / "not_scored.json"
 
 
+def bank_same_tests_file() -> Path:
+    return content_dir() / "catalog" / "bank_same_tests.json"
+
+
+def open_stem_words_file() -> Path:
+    return content_dir() / "catalog" / "open_stem_words.json"
+
+
 def figures_dir() -> Path:
     return content_dir() / "figures"
 

@@ -6,6 +6,17 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 ## Status
 - **F116-F119, account features (the human's request, 2027-01-01, D-090):** sign-up, password reset, password change, account
   deletion, Google sign-in (F064).
+- **The client's v2.3 delivery (mail of 2027-01-01 11:04 to the human's other Gmail; five files in `~/Downloads`, downloaded with
+  their yes):** the master SQL has the same questions, keys and appearances as the bank that is live; new are 714 pictures
+  (`mcqassets.zip`; 353 of our kept-back questions have one), the data team's filled form (50 papers, 4,433 questions,
+  exam rules for 60 RU and GST papers, the 12 doubtful keys, the 5 stuck papers) and 96 university profiles. Order agreed:
+  F120/F121 repeated and unique practice, then the form's papers as mocks, then pictures and profiles. **The 12 RU and GST
+  papers without printed keys were solved by the data team: not "verified", and the human decides before they count.**
+- **F120 passing (2027-01-01): repeated and unique questions on the server (D-092).** Tests: `tests/modules/bank`,
+  `tests/importer/test_same_question.py`, `tests/domain/test_sittings.py`. The reviews found many of the first 2,200
+  "repeated" to be one test under two names or a web list's wrong label: fixed, 1,278 are left. **After the deploy the live bank must be loaded
+  again** (`python -m app.importer bank FILE --originals ZIP`), or every question counts as asked once. The local database
+  `course_f120` on the compose Postgres (a copy of the live data, for checking) can go: an agent may not drop it.
 - **Real APK on the human's phone (2027-01-01, 22:27, their yes): `admission-aid-6e9ac50.apk` in place of the one of
   2026-12-27.** It opens without errors. "Continue with Google" stops with `start-answer`: Campus365 answered 200, but not
   with a Google address that returns to ours: the human confirmed that Campus365's API ignores `redirect_uri` and names its
