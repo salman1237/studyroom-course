@@ -120,6 +120,8 @@ tokens, no personal data). Until then the client treats these as unknown.
 | `POST /auth/login` | _unknown (Q-01a)_ | |
 | `POST /auth/refresh` | _unknown_ | |
 | `GET /study-libraries/leaderboard` | _unknown (Q-04)_ | |
+| `GET /auth/social/login/google` | `{"authorization_url": str}`; Google's `redirect_uri` in it is Campus365's own callback (Q-05) | the human, 2027-01-01 |
+| `GET /auth/social/callback/google` | _unknown (Q-05)_ | |
 
 ## 7. Testing
 - All tests mock Campus365 with `respx` (backend) or a fake `Campus365Client` (mobile). **No test calls the real API.**
