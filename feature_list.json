@@ -1224,8 +1224,15 @@
       "depends_on": [
         "F046"
       ],
-      "state": "active",
-      "started_at": "2027-01-01T15:52:21"
+      "state": "passing",
+      "started_at": "2027-01-01T15:52:21",
+      "evidence": {
+        "verified_at": "2027-01-01T16:15:29",
+        "command": "cd apps/mobile && flutter test test/features/auth/social",
+        "commit": "cd1ffae",
+        "dirty": true,
+        "full_check": true
+      }
     },
     {
       "id": "F065",

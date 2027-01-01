@@ -6,7 +6,8 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 ## Status
 - **F116-F119, account features (the human's request, 2027-01-01, D-090):** sign-up, password reset, password change, account
   deletion, Google sign-in (F064).
-- **F064 done (2027-01-01): "Continue with Google" (D-091, Q-05).** Campus365 allowed our return address (the human, "option
+- **F064 passing (2027-01-01): "Continue with Google" (D-091, Q-05).** (Commit cd1ffae went out before its verification had
+  passed: a test's list of channels lacked the new one; fixed in the next commit, nothing in the app or server was wrong.) Campus365 allowed our return address (the human, "option
   B done"). Google's page opens in the browser; `https://api-studyroom.salmandev.io/auth/google/callback` opens the app
   with the code; only the `state` this phone started counts, once, for 15 minutes. An account without a password sets one
   in Settings. Tests: `test/features/auth/social`, `tests/modules/auth/test_google_return.py`. Reviewed: PASS; its seven

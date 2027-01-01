@@ -60,17 +60,33 @@ void main() {
       final kotlin = read('android/app/src/main/kotlin/app/campus365/admissionaid/MainActivity.kt');
       final kotlinChannels = RegExp(r'binaryMessenger, "([^"]+)"').allMatches(kotlin).map((m) => m[1]).toSet();
       final dartChannels = {
-        for (final file in ['lib/core/platform/exam_clock.dart', 'lib/core/platform/links.dart'])
+        for (final file in [
+          'lib/core/platform/exam_clock.dart',
+          'lib/core/platform/links.dart',
+          'lib/core/platform/auth_return.dart',
+        ])
           ...RegExp(r"MethodChannel\('([^']+)'\)").allMatches(read(file)).map((m) => m[1]),
       };
-      expect(kotlinChannels, {'admissionaid/boot_clock', 'admissionaid/links'});
+      expect(kotlinChannels, {'admissionaid/boot_clock', 'admissionaid/links', 'admissionaid/auth_return'});
       expect(dartChannels, kotlinChannels);
-      // iOS has the links channel only (no boot clock there yet: exam_clock.dart falls back).
+      // iOS has the links channel only (no boot clock there yet: exam_clock.dart falls back; no Google sign-in there yet:
+      // its button isn't offered, F064).
       final swift = read('ios/Runner/AppDelegate.swift');
       final swiftChannels = RegExp(r'FlutterMethodChannel\(name: "([^"]+)"').allMatches(swift).map((m) => m[1]).toSet();
       expect(swiftChannels, {'admissionaid/links'});
       expect(swiftChannels.difference(dartChannels), isEmpty);
       expect(swift, isNot(contains('studyroom')));
+    });
+
+    test("Google's return page, the manifest and the app agree on the link and the package (F064)", () {
+      final page = read('../backend/app/modules/auth/google_return.html');
+      final gradle = read('android/app/build.gradle.kts');
+      final id = RegExp('applicationId = "([^"]+)"').firstMatch(gradle)![1];
+      expect(page, contains('intent://auth/google?'));
+      expect(page, contains('#Intent;scheme=admissionaid;package=$id;end'));
+      final manifest = read('android/app/src/main/AndroidManifest.xml');
+      expect(manifest, contains('android:scheme="admissionaid" android:host="auth"'));
+      expect(manifest, contains('android:name="flutter_deeplinking_enabled" android:value="false"')); // never a route
     });
   });
 
