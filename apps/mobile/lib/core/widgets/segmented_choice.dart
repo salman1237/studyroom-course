@@ -17,39 +17,31 @@ class SegmentOption<T> {
   final Locale? locale;
 }
 
-/// Two to four choices on a grey track, the chosen one on a white raised segment (Redesign 2.0, F090): the app
-/// language, the question language, a chart's period, a university's tabs. It works as a radio group: TalkBack
+/// Two to four choices on a quiet track, the chosen one filled with the pen's ink: the app's
+/// language and light, the leaderboard's period, the Universities tab's two parts. It works as a radio group: TalkBack
 /// hears each option as checked or not, in a group where only one can be. Every segment is at least 48 dp tall,
 /// and a label too long for its segment shrinks just enough to fit on one line, never split or clipped. When side by
 /// side a label would have to shrink below its size at text scale 1.0 (long labels at a large text scale, F097), the
 /// segments stand one under the other instead, each the full width. The segment's colour change takes no time under
 /// Reduce Motion. It measures its width with a [LayoutBuilder], so it can't sit inside a parent that asks for
 /// intrinsic sizes (an [IntrinsicWidth], an [AlertDialog]'s content): give it a fixed or full width there.
-/// [compact]: smaller labels with less room around them, for four short tabs in a row (a university's page, F098).
 class SegmentedChoice<T> extends StatelessWidget {
-  const SegmentedChoice({
-    required this.options,
-    required this.selected,
-    required this.onChanged,
-    this.compact = false,
-    super.key,
-  }) : assert(options.length >= 2 && options.length <= 4, 'two to four options');
+  const SegmentedChoice({required this.options, required this.selected, required this.onChanged, super.key})
+    : assert(options.length >= 2 && options.length <= 4, 'two to four options');
 
   final List<SegmentOption<T>> options;
   final T selected;
   final ValueChanged<T> onChanged;
-  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final brand = BrandColors.of(context);
-    final dark = theme.brightness == Brightness.dark;
-    final track = dark ? brand.border : AppPalette.trackLight;
+    final track = brand.card;
     final duration = AppMotion.of(context, AppDurations.short);
     final scaler = MediaQuery.textScalerOf(context);
-    final style = _Segment.labelStyle(theme, compact: compact);
-    final side = _Segment.sideOf(compact: compact);
+    final style = _Segment.labelStyle(theme);
+    const side = _Segment.side;
     final direction = Directionality.of(context);
     final locale = Localizations.maybeLocaleOf(context);
     List<_Segment> segments() => [
@@ -59,7 +51,6 @@ class SegmentedChoice<T> extends StatelessWidget {
           labelLocale: option.locale,
           selected: option.value == selected,
           duration: duration,
-          compact: compact,
           onTap: () {
             if (option.value != selected) onChanged(option.value);
           },
@@ -67,7 +58,7 @@ class SegmentedChoice<T> extends StatelessWidget {
     ];
     return Container(
       padding: const EdgeInsets.all(AppSpacing.xs),
-      decoration: BoxDecoration(color: track, borderRadius: BorderRadius.circular(AppRadius.md)),
+      decoration: BoxDecoration(color: track, borderRadius: BorderRadius.circular(28)),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final room = constraints.maxWidth / options.length - 2 * side;
@@ -112,7 +103,6 @@ class _Segment extends StatelessWidget {
     required this.selected,
     required this.duration,
     required this.onTap,
-    required this.compact,
     this.labelLocale,
   });
 
@@ -121,12 +111,10 @@ class _Segment extends StatelessWidget {
   final bool selected;
   final Duration duration;
   final VoidCallback onTap;
-  final bool compact;
 
-  static double sideOf({required bool compact}) => compact ? AppSpacing.xs : AppSpacing.sm;
+  static const double side = AppSpacing.sm;
 
-  static TextStyle labelStyle(ThemeData theme, {required bool compact}) =>
-      (compact ? theme.textTheme.labelMedium! : theme.textTheme.labelLarge!).copyWith(fontWeight: FontWeight.w700);
+  static TextStyle labelStyle(ThemeData theme) => theme.textTheme.labelLarge!.copyWith(fontWeight: FontWeight.w700);
 
   @override
   Widget build(BuildContext context) {
@@ -156,22 +144,18 @@ class _Segment extends StatelessWidget {
         duration: duration,
         curve: AppCurves.standard,
         decoration: BoxDecoration(
-          color: selected ? brand.card : Colors.transparent,
-          borderRadius: BorderRadius.circular(AppRadius.sm),
-          boxShadow: selected && theme.brightness == Brightness.light ? brand.cardShadow : const [],
+          color: selected ? theme.colorScheme.primary : Colors.transparent,
+          borderRadius: BorderRadius.circular(24),
         ),
         child: Material(
           type: MaterialType.transparency,
           child: InkWell(
             onTap: onTap,
-            borderRadius: BorderRadius.circular(AppRadius.sm),
+            borderRadius: BorderRadius.circular(24),
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: AppSizes.minTapTarget),
               child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: sideOf(compact: compact),
-                  vertical: AppSpacing.xs,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: side, vertical: AppSpacing.xs),
                 child: Center(
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
@@ -181,10 +165,7 @@ class _Segment extends StatelessWidget {
                       maxLines: 1,
                       softWrap: false,
                       textAlign: TextAlign.center,
-                      style: labelStyle(
-                        theme,
-                        compact: compact,
-                      ).copyWith(color: selected ? scheme.primary : brand.muted),
+                      style: labelStyle(theme).copyWith(color: selected ? scheme.onPrimary : brand.muted),
                     ),
                   ),
                 ),

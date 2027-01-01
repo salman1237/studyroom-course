@@ -3,17 +3,19 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/routes.dart';
+import '../../../app/theme/icons.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/api/course_api.dart';
 import '../../../core/auth/session.dart';
+import '../../../core/bubbles/bubble_glyphs.dart';
 import '../../../core/db/exam_store.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../core/widgets/app_card.dart';
-import '../../../core/widgets/app_top_bar.dart';
-import '../../../core/widgets/gradient_hero.dart';
+import '../../../core/widgets/bubble_message.dart';
+import '../../../core/widgets/foot_bar.dart';
+import '../../../core/widgets/icon_line.dart';
 import '../../../core/widgets/notice.dart';
+import '../../../core/widgets/page_top.dart';
 import '../../../core/widgets/pill_button.dart';
-import '../../../core/widgets/rise.dart';
 import '../../papers/presentation/paper_text.dart';
 import '../../ranked/data/ranked_starter.dart';
 import '../../ranked/domain/ranked_start.dart';
@@ -85,33 +87,32 @@ class _StartSheetScreenState extends ConsumerState<StartSheetScreen> {
     final l10n = context.l10n;
     final sheet = ref.watch(startSheetProvider(widget.noteCode));
     final running = runningExamOf(ref.watch(examControllerProvider));
-    return Scaffold(
-      appBar: AppTopBar(title: l10n.startTitle),
-      body: SafeArea(
-        child: switch (sheet) {
-          AsyncData(:final value) => _Sheet(
-            sheet: value,
-            runningAttemptId: running?.attemptId,
-            starting: _starting,
-            error: running == null ? _error : null, // the running exam's own notice says it once
-            onStart: () => _start(value),
-          ),
-          AsyncError(:final error) => _Failed(
-            message: switch (error) {
-              PaperNotInCourse() || CourseApiNotFound() => l10n.startNotFound,
-              ExamPaperError() => l10n.startUnusable,
-              _ => l10n.startLoadFailed,
-            },
-            // Only a failed load can work the next time; a paper that isn't listed or can't be run stays that way.
-            onRetry: error is PaperNotInCourse || error is ExamPaperError
-                ? null
-                : () => ref.invalidate(startSheetProvider(widget.noteCode)),
-          ),
-          _ => Center(
-            child: Semantics(label: l10n.homeLoading, child: const CircularProgressIndicator()),
-          ),
-        },
-      ),
+    return PageFrame(
+      title: l10n.startTitle,
+      onBack: () => context.canPop() ? context.pop() : context.go(Routes.paper(widget.noteCode)),
+      child: switch (sheet) {
+        AsyncData(:final value) => _Sheet(
+          sheet: value,
+          runningAttemptId: _starting ? null : running?.attemptId, // its own exam: it is on its way there
+          starting: _starting,
+          error: running == null ? _error : null, // the running exam's own notice says it once
+          onStart: () => _start(value),
+        ),
+        AsyncError(:final error) => _Failed(
+          message: switch (error) {
+            PaperNotInCourse() || CourseApiNotFound() => l10n.startNotFound,
+            ExamPaperError() => l10n.startUnusable,
+            _ => l10n.startLoadFailed,
+          },
+          // Only a failed load can work the next time; a paper that isn't listed or can't be run stays that way.
+          onRetry: error is PaperNotInCourse || error is ExamPaperError
+              ? null
+              : () => ref.invalidate(startSheetProvider(widget.noteCode)),
+        ),
+        _ => Center(
+          child: Semantics(label: l10n.homeLoading, child: const CircularProgressIndicator()),
+        ),
+      },
     );
   }
 }
@@ -141,127 +142,97 @@ class _Sheet extends StatelessWidget {
     final language = Localizations.localeOf(context).languageCode;
     final running = runningAttemptId;
     final muted = BrandColors.of(context).muted;
-    // Short, so built whole (a notice under the facts is always there for TalkBack to reach).
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Rise(
-            // The theme read here is the screen's: the words say white themselves (styles from outside the hero keep
-            // their own colour).
-            child: GradientHero(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      paperName(context, set),
-                      style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, color: Colors.white),
-                    ),
+    final answers = AnswerColors.of(context);
+    final negative = negativeMarkingText(context, paper.negativeMarking);
+    return Column(
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, AppSpacing.sm, 20, AppSpacing.xl),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(
+                    l10n.startHeadline(paper.durationMin, paper.questions.length),
+                    style: theme.textTheme.headlineMedium,
                   ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    paper.language == 'bn' ? l10n.targetVersionBn : l10n.targetVersionEn,
-                    style: theme.textTheme.bodyLarge?.copyWith(color: Colors.white),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  '${paperName(context, set)} · ${paper.language == 'bn' ? l10n.targetVersionBn : l10n.targetVersionEn}',
+                  style: theme.textTheme.titleMedium,
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(l10n.startQuiet, style: theme.textTheme.bodyLarge?.copyWith(color: muted)),
+                const SizedBox(height: AppSpacing.md),
+                IconLine(
+                  icon: ranked ? AppIcons.server : AppIcons.timer,
+                  title: l10n.startClockTitle,
+                  body: ranked ? l10n.startRankedClock : l10n.startClockBody,
+                ),
+                IconLine(
+                  icon: AppIcons.blank,
+                  title: negative,
+                  body: l10n.startBlankBody,
+                  color: answers.wrong,
+                  ground: answers.wrongSoft,
+                ),
+                IconLine(
+                  icon: AppIcons.pencil,
+                  title: l10n.startChangeTitle,
+                  body: l10n.startChangeBody,
+                  color: answers.correct,
+                  ground: answers.correctSoft,
+                ),
+                if (paper.heldCount > 0)
+                  IconLine(
+                    icon: AppIcons.info,
+                    title: l10n.papersHeld(paper.heldCount),
+                    color: answers.held,
+                    ground: answers.heldSoft,
                   ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(paper.sourceIn(language), style: theme.textTheme.bodySmall?.copyWith(color: Colors.white)),
+                if (ranked) ...[
+                  IconLine(icon: AppIcons.target, title: l10n.startRankedOnce),
+                  IconLine(
+                    icon: AppIcons.medal,
+                    title: l10n.startRankedAnswers,
+                    body: l10n.startRankedSending,
+                    color: answers.correct,
+                    ground: answers.correctSoft,
+                  ),
                 ],
-              ),
+                const SizedBox(height: AppSpacing.md),
+                Text(paper.sourceIn(language), style: theme.textTheme.bodySmall),
+              ],
             ),
           ),
-          const SizedBox(height: AppSpacing.lg),
-          Rise(
-            delay: Rise.stagger,
-            child: AppCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _Fact(icon: Icons.timer_rounded, text: l10n.startTimed(paper.durationMin)),
-                  _Fact(icon: Icons.format_list_numbered_rounded, text: l10n.startQuestions(paper.questions.length)),
-                  _Fact(icon: Icons.remove_circle_outline, text: negativeMarkingText(context, paper.negativeMarking)),
-                  if (paper.heldCount > 0) _Fact(icon: Icons.info_outline, text: l10n.papersHeld(paper.heldCount)),
-                  if (ranked) _Fact(icon: Icons.military_tech_rounded, text: l10n.startRankedOnce),
-                ],
-              ),
+        ),
+        // Over the button, which stays: why it didn't start must never lie below the fold.
+        if (error != null || running != null)
+          // At a large text size it scrolls in its part of the page, so the button stays.
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.3),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, AppSpacing.sm),
+              child: error != null ? Notice(message: error!, isError: true) : Notice(message: l10n.startRunning),
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
-          Rise(
-            delay: Rise.stagger * 2,
-            child: AppCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (ranked) ...[
-                    Text(l10n.startRankedClock, style: theme.textTheme.bodyMedium?.copyWith(color: muted)),
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(l10n.startRankedAnswers, style: theme.textTheme.bodyMedium?.copyWith(color: muted)),
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(l10n.startRankedSending, style: theme.textTheme.bodyMedium?.copyWith(color: muted)),
-                  ] else
-                    Text(l10n.startRules, style: theme.textTheme.bodyMedium?.copyWith(color: muted)),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(l10n.startClear, style: theme.textTheme.bodyMedium?.copyWith(color: muted)),
-                ],
+        FootBar(
+          children: [
+            if (running != null)
+              PillButton(label: l10n.homeOpenExam, onPressed: () => context.go(Routes.exam(running)))
+            else
+              PillButton(
+                label: ranked ? l10n.startRankedButton : l10n.startButton,
+                loading: starting,
+                loadingLabel: l10n.startStarting,
+                onPressed: onStart,
               ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          if (error case final message?) ...[
-            Notice(message: message, isError: true),
-            const SizedBox(height: AppSpacing.md),
           ],
-          if (running != null) ...[
-            Notice(message: l10n.startRunning),
-            const SizedBox(height: AppSpacing.md),
-            PillButton(label: l10n.homeOpenExam, onPressed: () => context.go(Routes.exam(running))),
-          ] else
-            PillButton(
-              label: ranked ? l10n.startRankedButton : l10n.startButton,
-              icon: Icons.play_arrow_rounded,
-              loading: starting,
-              loadingLabel: l10n.startStarting,
-              onPressed: onStart,
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-/// One fact with its icon in a tinted square; the icon grows with the text.
-class _Fact extends StatelessWidget {
-  const _Fact({required this.icon, required this.text});
-
-  final IconData icon;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final primary = theme.colorScheme.primary;
-    final size = MediaQuery.textScalerOf(context).scale(20);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-      child: Row(
-        children: [
-          ExcludeSemantics(
-            child: Container(
-              padding: const EdgeInsets.all(AppSpacing.sm),
-              decoration: BoxDecoration(
-                color: Color.alphaBlend(primary.withValues(alpha: 0.10), BrandColors.of(context).card),
-                borderRadius: BorderRadius.circular(AppRadius.sm),
-              ),
-              child: Icon(icon, size: size, color: primary),
-            ),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(child: Text(text, style: theme.textTheme.bodyLarge)),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -273,18 +244,17 @@ class _Failed extends StatelessWidget {
   final VoidCallback? onRetry;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.all(AppSpacing.lg),
-    child: Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Notice(message: message, isError: true),
-        if (onRetry case final retry?) ...[
-          const SizedBox(height: AppSpacing.md),
-          PillButton(label: context.l10n.tryAgain, onPressed: retry),
-        ],
-      ],
+  Widget build(BuildContext context) => Center(
+    child: SingleChildScrollView(
+      child: BubbleMessage(
+        picture: BubblePictures.cross,
+        title: message,
+        announce: true,
+        action: switch (onRetry) {
+          final retry? => PillButton(label: context.l10n.tryAgain, expand: false, onPressed: retry),
+          null => null,
+        },
+      ),
     ),
   );
 }

@@ -11,6 +11,7 @@ import '../features/result/data/correction_sync.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'locale.dart';
 import 'router.dart';
+import 'theme/sheet.dart';
 import 'theme/theme.dart';
 
 class App extends ConsumerStatefulWidget {
@@ -48,14 +49,15 @@ class _AppState extends ConsumerState<App> {
 
   @override
   Widget build(BuildContext context) {
+    final sheet = ref.watch(appSheetColorProvider) ?? SheetColor.pencil;
     ref.listen(sessionProvider, (previous, next) {
       if (next.value is SignedIn && previous?.value is! SignedIn) _sync();
     });
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       routerConfig: ref.watch(routerProvider),
-      theme: lightTheme,
-      darkTheme: darkTheme,
+      theme: themeFor(Brightness.light, sheet),
+      darkTheme: themeFor(Brightness.dark, sheet),
       themeMode: ref.watch(appThemeModeProvider) ?? ThemeMode.system,
       locale: ref.watch(appLocaleProvider),
       supportedLocales: AppLocalizations.supportedLocales,

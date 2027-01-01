@@ -42,22 +42,23 @@ lib/
 | `/exam/:attemptId` | Exam | full screen; back asks "Leave exam? The timer keeps running." |
 | `/exam/:attemptId/omr` | OMR sheet (answer sheet) | `?at=<index>` rings the question the exam shows (F094); pops with a question's index, or -1 for Submit exam (the exam asks first) |
 | `/result/:attemptId` | Result | |
-| `/review/:attemptId` | Review | `?filter=wrong&subject=physics` |
+| `/review/:attemptId` | Review | `?filter=wrong&subject=physics`; `?question=<num>` opens at that question (F109) |
 | `/practice` | Subject drill setup | `?subject=physics` (FR-7.3's Practise button) |
 | `/practice/drill` | Subject drill, one question at a time (FR-4.7) | full screen; back asks "End this practice?" and keeps what was answered |
 | `/practice/flashcards` | Flash cards, one card at a time (FR-6.3) | full screen; back asks "End flash cards?" (nothing is saved) |
 | `/progress` | Progress | |
 | `/universities` | Universities: the admission routine and every university (F076) | the fifth tab (Q-33); from course-service's public guide, or the copy stored on this phone |
 | `/universities/:universityId` | A university's page in the guide (F076) | inside the Universities tab; every section with its sources and checked dates |
-| `/leaderboard` | Campus365 Study Room leaderboard | full screen, opened from Progress and the Leaderboard tile on Course home (D-045); hidden in demo mode |
-| `/profile` | Profile | full screen, opened from the avatar on Course home: name, target, numbers, sync, links, sign out (F099, D-082) |
+| `/leaderboard` | Campus365 Study Room leaderboard | full screen, opened from Progress and Profile; hidden in demo mode |
+| `/profile` | Profile | full screen, opened from the avatar on Course home: admit card with the target and numbers, sync, leaderboard, links, sign out (D-086) |
 | `/profile/about` | About | full screen, from Profile: version, sources, disclaimer, licences (F099, D-082) |
 | `/settings` | Settings | full screen, opened from Profile's gear (D-042, D-045, D-082) |
 | `/settings/downloads` | Downloads | full screen, from Profile: stored papers, their size, delete; the target's papers not stored, Download (F063, D-051, D-082) |
 Bottom navigation: **Home · Papers · Practice · Progress · Universities** (the fifth shown as "Unis" in English, F090). Exam, result and review hide the bottom bar.
 
-- Every screen shown while signed in or in demo mode uses `core/widgets/app_top_bar.dart` (`AppTopBar`), which carries
-  the Demo badge (FR-1.2). Exam/result/review screens too.
+- Every screen shown while signed in or in demo mode carries the Demo badge (FR-1.2): through `TabTitle` / `TabFrame` on a
+  tab (also while it loads or fails), `PageTop` / `PageFrame` on a page over the tabs, `GuestBadge` where a screen has a
+  head of its own (target, exam, answer sheet, result, drill, flash cards).
 - Session and redirects: `core/auth/session.dart`, `app/router.dart` (D-028). The sign-in form commits autofill only on
   success. A session without a chosen target is sent to `/target` (`features/onboarding`, D-031); the router refreshes
   only when a target appears, disappears or is being read, never when one replaces another.
@@ -70,35 +71,43 @@ Bottom navigation: **Home · Papers · Practice · Progress · Universities** (t
 - No global mutable singletons.
 
 ## 5. Design system
-The Campus365 web's look (D-045; design canvas https://claude.ai/artifact/R9qZKu2BQcJdPoZx3ZKoFL), refreshed by
-Redesign 2.0 (D-073, F090-F100; canvas https://claude.ai/artifact/JuqegH6P7uhPcXeuykmSSx).
-- Tokens in `app/theme/tokens.dart`: colours light/dark (`AppPalette`, `BrandColors`, `AnswerColors`), spacing
-  4/8/12/16/24/32, radius 12/16/20 (cards)/24/26 (bar)/pill, durations 150 (taps) / 200 / 280 (enter) / 300 /
-  360 (icon lift) / 420 (bar pill) / 600 (fill and count-up) / 640 (flashcard flip) / 1000 ms (a ring filling),
-  curves `AppCurves.standard|spring|enter`.
-- Brand: indigo #4F46E5 -> violet #7C3AED -> fuchsia. Behind white text use `heroGradient` (ends on #C026D3,
-  every stop 4.5:1 with white); `accentGradient` (ends on #D946EF) only behind icons;
-  `BrandColors.navPill` (indigo to violet) behind the bar's white labels. Cool grey ground #F5F7FB,
-  white cards with a #E5E7EB hairline; dark: ground #080C16, cards #0C1322.
-- Fonts: Plus Jakarta Sans (Latin, 800 headlines with negative letter-spacing) with Hind Siliguri as the fallback
-  family for Bangla, both bundled in `assets/fonts/` with their OFL licences (registered for Flutter's licence page
-  in `main.dart`; Settings gets a link to that page in F071); never fetched at run time. Body text has line height 1.5.
-- Shared widgets in `core/widgets`: `GradientHero`, `AppCard`, `PillButton` (52 dp, presses in, spinner while
-  loading), `StatusChip` (icon + words on an opaque 6% tint, so it reads the same on a card or the ground);
-  from F090 `StatTile` (value + label, one TalkBack line, each on one line shrinking to fit), `SegmentedChoice`
-  (2-4 options, a radio group to TalkBack, labels shrink to fit; stacked when a label would shrink below its size at
-  text scale 1.0; `compact:` smaller labels for four short tabs, F098) and `SwitchRow` (one toggled TalkBack node).
-  The bottom bar is `app/nav_bar.dart` (`AppNavBar`): five equal-height tabs; a pill as tall as the tab holds the
-  selected icon and label in white, which turn white only once the pill has nearly arrived; TalkBack hears
-  "Tab n of 5" and the full name for a short label ("Unis" → "Universities").
-- Motion: every movement takes its duration from `AppMotion.of(context, …)`, which is zero under Reduce Motion
-  (the tap ripple is feedback, not movement, and stays).
-  No animation repeats forever (a battery cost, and it would keep tests from settling).
-- Contrast: `test/app/theme_test.dart` checks every text colour on the surface it is used on, tints and overlays
-  included (NFR-A3); add a pair there when a new colour, tint or overlay is used behind or as text.
-- Answer states: correct = green + check icon + "Correct"; wrong = red + cross icon + "Wrong"; blank = grey + dash +
-  "Not answered"; held = amber + info icon + "Under review, not scored".
-- Bangla option letters ক খ গ ঘ for Bangla sets; A B C D for English sets.
+**Redesign 3.0, the OMR answer sheet** (D-086, F109; prototype with every screen:
+https://claude.ai/artifact/RGahfxroMHGczbeFzmXr8h). It replaces the Campus365 web look (D-045) and Redesign 2.0 (D-073).
+- The idea: what the exam hall uses. Big numbers, short names and subject pictures are **written in filled bubbles**
+  (`core/bubbles`: `BubbleField`, `writeBubbles`, `BubblePictures`, `BubbleWall`). Bubbles are decoration:
+  the same thing always stands in words, or in `semanticLabel`.
+- Colours, each with one job: the **sheet** (`SheetColors.hero`) is the one loud ground of a page, in the colour the
+  student chose (`SheetColor`: pencil, rose, mint, sky, coral; Settings); the **pen** (`SheetColors.pen`) is the main
+  action and what is chosen; a **subject** has its own (`SubjectLook.of(id)`, always with its name); a paper or a
+  university has a **cover** (`SheetPalette.cover`). Green, red and amber mean right, wrong and flagged or under review,
+  nothing else. At night the sheet is dark and its colour is in the bubbles.
+- Flat: white paper, quiet panels (`BrandColors.card`), no gradients, no shadows but the bottom bar's, no borders on
+  cards. Tokens in `app/theme/tokens.dart` and `sheet.dart`; the theme for a sheet is `themeFor(brightness, sheet)`.
+- Fonts, bundled with their OFL licences (`main.dart` registers them for the licence page), never fetched at run time:
+  **Baloo Da 2** for titles, numbers and buttons, **Hind Siliguri** for reading, both scripts. No word under 13.
+  Questions and options are read in normal weight, so maths never turns bold.
+- Icons: `AppIcons` (Lucide) only, never `Icons.*`.
+- Pages: a tab opens with `TabTitle` on its sheet; a page over the tabs has `PageTop` (back, title, Demo badge) or
+  `PageFrame`; a page whose head is the sheet sits in `SheetPage` (the strip behind the status bar keeps the colour).
+  An empty, offline or failed page is a `BubbleMessage`, a tab's inside `TabFrame`. What went wrong with an action stands
+  in view beside its button, never below the fold. The main action stands in a `FootBar`.
+- Choices open from below: `showModalBottomSheet(useRootNavigator: true, isScrollControlled: true)`; anything that can't be
+  taken back asks with `askBefore` (`AskSheet`: the words scroll, the buttons stay in reach). No `AlertDialog`.
+- Shared widgets in `core/widgets`: `SheetHero`, `AppCard`, `PillButton` (56 dp; primary, ink on the sheet, danger,
+  secondary), `OptionBubble`, `ChoiceRow`, `CountChoice`, `SegmentedChoice`, `FilterPill`, `SwitchRow`, `NavRow`,
+  `FigureRow`, `StatusChip`, `FillBar`, `StepBubbles`, `RoundIconButton`, `IconLine`. The bottom bar is `AppNavBar`: five
+  bubbles, the open tab's filled with the pen; TalkBack hears "Tab n of 5" and the full name of a short label.
+- Semantics: a label of its own needs `container: true`, else it is pooled with the words beside it. A tap target is
+  at least 48 dp; where one can't be (the answer calendar's days) the whole thing is one adjustable control.
+- Motion: every movement takes its duration from `AppMotion.of(context, …)`, zero under Reduce Motion. A bubble field
+  fills in once; nothing repeats forever (a battery cost, and it would keep tests from settling).
+- Contrast: `test/app/theme_test.dart` checks every text colour on the ground it is used on, for both themes, the five
+  sheets, the covers and the subjects (NFR-A3); add a pair there with a new colour or ground.
+- Answer states (Rule E5, never colour alone): right = green, check, "Right"; wrong = red, cross, "Wrong"; blank = an empty
+  ring, "Blank"; held or not scored = amber, info, its words.
+- Bangla option letters ক খ গ ঘ (ঙ) for Bangla sets; A B C D (E) for English sets. The app says "তুমি" in every string.
+- Large text: words wrap and rows stack; nothing that matters is shrunk or cut. Tests draw a glyph 1 em wide, so a test of
+  what fits loads the real fonts first (`test/helpers/real_fonts.dart`).
 
 ## 6. RichQuestion (stems, options, explanations)
 - Input: the bundle's cleaned HTML subset with `<tex>` maths (Content_Pipeline §3).

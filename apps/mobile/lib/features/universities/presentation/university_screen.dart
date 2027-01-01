@@ -1,18 +1,28 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/routes.dart';
+import '../../../app/theme/icons.dart';
 import '../../../app/theme/motion.dart';
 import '../../../app/theme/tokens.dart';
+import '../../../core/bubbles/bubble_field.dart';
+import '../../../core/bubbles/bubble_glyphs.dart';
 import '../../../core/l10n/digits.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/platform/links.dart';
 import '../../../core/widgets/app_card.dart';
-import '../../../core/widgets/app_top_bar.dart';
-import '../../../core/widgets/gradient_hero.dart';
-import '../../../core/widgets/notice.dart';
+import '../../../core/widgets/bubble_message.dart';
+import '../../../core/widgets/demo_badge.dart';
+import '../../../core/widgets/figure_row.dart';
+import '../../../core/widgets/filter_pill.dart';
+import '../../../core/widgets/icon_line.dart';
+import '../../../core/widgets/option_bubble.dart';
+import '../../../core/widgets/page_top.dart';
 import '../../../core/widgets/pill_button.dart';
-import '../../../core/widgets/rise.dart';
-import '../../../core/widgets/segmented_choice.dart';
+import '../../../core/widgets/round_icon_button.dart';
+import '../../../core/widgets/sheet_hero.dart';
+import '../../../core/widgets/sheet_page.dart';
 import '../../../core/widgets/status_chip.dart';
 import '../data/guide_repository.dart';
 import '../domain/guide.dart';
@@ -33,52 +43,47 @@ class UniversityScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final guide = ref.watch(guideProvider);
     final university = guide.value?.guide.byId(universityId);
-    final language = Localizations.localeOf(context).languageCode;
+    void back() => context.canPop() ? context.pop() : context.go(Routes.universities);
+    Widget plain(Widget body) => SafeArea(
+      child: Column(
+        children: [
+          PageTop(title: l10n.uniTitle, onBack: back),
+          Expanded(
+            child: Center(child: SingleChildScrollView(child: body)),
+          ),
+        ],
+      ),
+    );
     return Scaffold(
-      appBar: AppTopBar(
-        title: university == null ? l10n.uniTitle : (university.shortOf(language) ?? university.name.of(language)),
-      ),
-      body: SafeArea(
-        child: switch (guide) {
-          AsyncData() when university != null => _Page(university),
-          AsyncData() => Center(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.xl),
-              child: Notice(message: l10n.uniNotFound),
-            ),
+      body: switch (guide) {
+        AsyncData() when university != null => SheetPage(
+          color: universityColor(university),
+          child: _Page(university, onBack: back),
+        ),
+        AsyncData() => plain(BubbleMessage(picture: BubblePictures.search, title: l10n.uniNotFound)),
+        AsyncError(:final error) => plain(
+          BubbleMessage(
+            picture: BubblePictures.cloud,
+            announce: true,
+            title: guideLoadFailed(l10n, error),
+            action: PillButton(label: l10n.tryAgain, expand: false, onPressed: () => ref.invalidate(guideProvider)),
           ),
-          AsyncError(:final error) => Center(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.xl),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Notice(message: guideLoadFailed(l10n, error), isError: true),
-                  const SizedBox(height: AppSpacing.lg),
-                  PillButton(label: l10n.tryAgain, onPressed: () => ref.invalidate(guideProvider)),
-                ],
-              ),
-            ),
-          ),
-          _ => const Center(child: CircularProgressIndicator()),
-        },
-      ),
+        ),
+        _ => plain(const CircularProgressIndicator()),
+      },
     );
   }
 }
 
-/// The header chips' and website button's shade over the gradient (F098): darker, so their white words keep 4.5:1
-/// on every stop (a white tint, as in the design, would take the fuchsia end below it).
-const heroChipShade = AppPalette.heroShade;
+enum _Tab { overview, admission, living }
 
-enum _Tab { overview, admission, travel, living }
-
-/// The page in four tabs (F098, Redesign 2.0): Overview (facts, departments, rankings, links), Admission (the units),
-/// Travel (location, how to get there) and Living (halls, living costs). Admission first: what a student comes for.
+/// The page in three parts (Redesign 3.0, F109): at a glance (facts, departments, rankings, links), admission (the
+/// units), and living and travel. Admission first: what a student comes for.
 class _Page extends ConsumerStatefulWidget {
-  const _Page(this.u);
+  const _Page(this.u, {required this.onBack});
 
   final University u;
+  final VoidCallback onBack;
 
   @override
   ConsumerState<_Page> createState() => _PageState();
@@ -93,54 +98,68 @@ class _PageState extends ConsumerState<_Page> {
     final today = GuideDate.of(ref.watch(guideClockProvider)());
     final u = widget.u;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.xxl * 3),
+      padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + AppSpacing.xl),
       children: [
-        Rise(child: _Hero(u)),
-        const SizedBox(height: AppSpacing.lg),
-        Semantics(
-          label: l10n.uniSectionsLabel,
-          container: true,
-          child: SegmentedChoice<_Tab>(
-            key: const Key('uni-sections'),
-            compact: true,
-            options: [
-              SegmentOption(value: _Tab.overview, label: l10n.uniTabOverview),
-              SegmentOption(value: _Tab.admission, label: l10n.uniSectionAdmission),
-              SegmentOption(value: _Tab.travel, label: l10n.uniTabTravel),
-              SegmentOption(value: _Tab.living, label: l10n.uniTabLiving),
-            ],
-            selected: _tab,
-            onChanged: (tab) => setState(() => _tab = tab),
-          ),
-        ),
-        // A short fade between tabs (300 ms, none under Reduce Motion); the page itself rises in once.
-        AnimatedSwitcher(
-          key: const Key('uni-tab-switch'),
-          duration: AppMotion.of(context, AppDurations.medium),
-          switchInCurve: AppCurves.standard,
-          layoutBuilder: (current, previous) => current ?? const SizedBox.shrink(),
+        _Hero(u, onBack: widget.onBack),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
           child: Column(
-            key: ValueKey(_tab),
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: switch (_tab) {
-              _Tab.overview => _overview(context, u),
-              _Tab.admission => [
-                _Section(
-                  sources: const [],
-                  carded: false,
-                  children: u.units.isEmpty
-                      ? null
-                      : [
-                          for (final (i, unit) in u.units.indexed) ...[
-                            if (i > 0) const SizedBox(height: AppSpacing.md),
-                            _UnitCard(u, unit, today),
-                          ],
-                        ],
+            children: [
+              Semantics(
+                label: l10n.uniSectionsLabel,
+                container: true,
+                explicitChildNodes: true,
+                child: Wrap(
+                  key: const Key('uni-sections'),
+                  spacing: AppSpacing.sm,
+                  children: [
+                    for (final tab in _Tab.values)
+                      FilterPill(
+                        label: switch (tab) {
+                          _Tab.overview => l10n.uniTabOverview,
+                          _Tab.admission => l10n.uniSectionAdmission,
+                          _Tab.living => l10n.uniTabLiving,
+                        },
+                        selected: _tab == tab,
+                        onSelected: () => setState(() => _tab = tab),
+                      ),
+                  ],
                 ),
-              ],
-              _Tab.travel => _travel(context, ref, u),
-              _Tab.living => [_living(context, u)],
-            },
+              ),
+              // A short fade between tabs (300 ms, none under Reduce Motion).
+              AnimatedSwitcher(
+                key: const Key('uni-tab-switch'),
+                duration: AppMotion.of(context, AppDurations.medium),
+                switchInCurve: AppCurves.standard,
+                layoutBuilder: (current, previous) => current ?? const SizedBox.shrink(),
+                child: Column(
+                  key: ValueKey(_tab),
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: switch (_tab) {
+                    _Tab.overview => _overview(context, u),
+                    _Tab.admission => [
+                      _Section(
+                        sources: const [],
+                        carded: false,
+                        children: u.units.isEmpty
+                            ? null
+                            : [
+                                for (final (i, unit) in u.units.indexed) ...[
+                                  if (i > 0) const SizedBox(height: AppSpacing.md),
+                                  _UnitCard(u, unit, today),
+                                ],
+                              ],
+                      ),
+                    ],
+                    _Tab.living => [_living(context, u), ..._travel(context, ref, u)],
+                  },
+                ),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              // The facts at the top and in "at a glance" are the profile's: its sources, whichever part is open.
+              SourceLines(u.sourcesOf(u.profile.sources)),
+            ],
           ),
         ),
       ],
@@ -153,18 +172,19 @@ List<Widget> _overview(BuildContext context, University u) {
   final language = Localizations.localeOf(context).languageCode;
   final p = u.profile;
   final links = [
-    if (p.wikipedia case final url?) _LinkRow(icon: Icons.menu_book_rounded, label: l10n.uniWikipedia, uri: url),
+    if (p.website case final url?) _LinkRow(icon: AppIcons.web, label: l10n.uniWebsite, uri: url),
+    if (p.wikipedia case final url?) _LinkRow(icon: AppIcons.book, label: l10n.uniWikipedia, uri: url),
     for (final h in p.helplines) ...[
       if (h.phone case final phone?)
         _LinkRow(
-          icon: Icons.call_rounded,
+          icon: AppIcons.call,
           label: '${h.label.of(language)} · ${localDigits(phone, language)}',
           semantics: l10n.uniCall('${h.label.of(language)}, ${localDigits(phone, language)}'),
           uri: telUri(phone),
         ),
       if (h.email case final email?)
         _LinkRow(
-          icon: Icons.mail_rounded,
+          icon: AppIcons.mail,
           label: '${h.label.of(language)} · $email',
           semantics: l10n.uniEmail('${h.label.of(language)}, $email'),
           uri: mailUri(email),
@@ -172,15 +192,22 @@ List<Widget> _overview(BuildContext context, University u) {
     ],
   ];
   return [
-    _Section(
-      title: l10n.uniFactsTitle,
-      sources: const [], // the profile's sources, under the header with the same facts
-      children: [
-        _FactRow(label: l10n.uniFactType, value: '${l10n.ownership(p.ownership)} · ${l10n.category(p.category)}'),
-        if (p.established case final year?)
-          _FactRow(label: l10n.uniFactEstablished, value: localDigits('$year', language)),
-        if (p.admissionTest case final test?) _FactRow(label: l10n.uniFactTest, value: l10n.admissionTest(test)),
-      ],
+    const SizedBox(height: AppSpacing.lg),
+    FigureRow([
+      if (p.established case final year?) Figure(value: localDigits('$year', language), label: l10n.uniFigureFounded),
+      if (u.units.isNotEmpty)
+        Figure(value: localDigits('${u.units.length}', language), label: l10n.uniFigureUnits(u.units.length)),
+      if (u.halls?.count case final count?)
+        Figure(value: localDigits('$count', language), label: l10n.uniFigureHalls(count)),
+    ]),
+    const SizedBox(height: AppSpacing.md),
+    IconLine(
+      icon: AppIcons.universities,
+      title: '${l10n.ownership(p.ownership)}, ${l10n.category(p.category)}',
+      body: switch (p.admissionTest) {
+        final test? => l10n.admissionTest(test),
+        null => null,
+      },
     ),
     _Section(
       title: l10n.uniSectionDepartments,
@@ -194,19 +221,17 @@ List<Widget> _overview(BuildContext context, University u) {
           ? null
           : [
               for (final r in u.rankings)
-                _IconLine(
-                  icon: Icons.emoji_events_rounded,
-                  text: l10n.uniRanking(r.name, localDigits('${r.year}', language), localDigits(r.rank, language)),
+                _FactRow(
+                  label: '${r.name} ${localDigits('${r.year}', language)}',
+                  value: localDigits(r.rank, language),
                 ),
             ],
     ),
-    // The website is at the top; with nothing else to link, the section is left out rather than "not collected".
-    if (links.isNotEmpty || p.website == null)
-      _Section(
-        title: l10n.uniSectionLinks,
-        sources: const [], // the profile's sources, already under the header
-        children: links.isEmpty ? null : links,
-      ),
+    _Section(
+      title: l10n.uniSectionLinks,
+      sources: const [], // the profile's sources, at the foot of the page
+      children: links.isEmpty ? null : links,
+    ),
   ];
 }
 
@@ -220,10 +245,10 @@ List<Widget> _travel(BuildContext context, WidgetRef ref, University u) {
       children: switch (u.location) {
         null => null,
         final location => [
-          _IconLine(icon: Icons.place_rounded, text: location.address.of(language)),
+          _IconLine(icon: AppIcons.place, text: location.address.of(language)),
           // the district is in English only in the guide: in Bangla, the division alone (D-056)
           _IconLine(
-            icon: Icons.map_rounded,
+            icon: AppIcons.map,
             text: language == 'bn'
                 ? l10n.division(location.division)
                 : '${location.district}, ${l10n.division(location.division)}',
@@ -231,7 +256,7 @@ List<Widget> _travel(BuildContext context, WidgetRef ref, University u) {
           const SizedBox(height: AppSpacing.sm),
           PillButton(
             label: l10n.uniOpenInMaps,
-            icon: Icons.near_me_rounded,
+            icon: AppIcons.navigate,
             tone: PillTone.secondary,
             onPressed: () => openLink(
               context,
@@ -271,16 +296,16 @@ Widget _living(BuildContext context, University u) {
         ? null
         : [
             if (u.halls case final halls?) ...[
-              if (halls.count case final count?) _IconLine(icon: Icons.apartment_rounded, text: l10n.uniHalls(count)),
+              if (halls.count case final count?) _IconLine(icon: AppIcons.building, text: l10n.uniHalls(count)),
               if (halls.capacity case final capacity?)
-                _IconLine(icon: Icons.bed_rounded, text: l10n.uniHallCapacity(capacity)),
+                _IconLine(icon: AppIcons.bed, text: l10n.uniHallCapacity(capacity)),
               if (halls.note case final note?) _Block(Text(note.of(language))),
             ],
             if (u.living case final living?) ...[
               if (u.halls != null) const Divider(height: AppSpacing.lg),
               if (l10n.costRange(living.monthlyMinBdt, living.monthlyMaxBdt) case final cost?)
                 _IconLine(
-                  icon: Icons.payments_rounded,
+                  icon: AppIcons.cost,
                   text: living.monthlyMinBdt != null && living.monthlyMaxBdt != null
                       ? l10n.uniLivingMonthly(living.monthlyMinBdt!, living.monthlyMaxBdt!)
                       : cost,
@@ -294,146 +319,70 @@ Widget _living(BuildContext context, University u) {
   );
 }
 
-/// The name on the brand gradient (F098): the monogram, the name (and in the other language when it differs), what
-/// kind of university, since when and where, and the website.
-class _Hero extends ConsumerWidget {
-  const _Hero(this.u);
+/// The university on its own colour: the short name in bubbles (a building when the guide has none) and the full name,
+/// in the other language too when it differs.
+class _Hero extends StatelessWidget {
+  const _Hero(this.u, {required this.onBack});
 
   final University u;
+  final VoidCallback onBack;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
+  Widget build(BuildContext context) {
     final language = Localizations.localeOf(context).languageCode;
-    final p = u.profile;
     final name = u.name.of(language);
     final other = language == 'bn' ? u.name.en : u.name.bn;
-    final roomy = MediaQuery.textScalerOf(context).scale(1) < 1.6;
-    final short = u.shortOf(language);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        GradientHero(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    final short = u.shortName?.en;
+    return SheetHero(
+      color: universityColor(u),
+      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(34)),
+      padding: const EdgeInsets.only(bottom: 22),
+      child: Builder(
+        builder: (context) {
+          final text = Theme.of(context).textTheme;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                children: [
-                  if (roomy) ...[
-                    // Silent: the app bar above already says the short name.
-                    ExcludeSemantics(child: UniversityMonogram(u, size: 64, onHero: true)),
-                    const SizedBox(width: AppSpacing.md + 2),
-                  ],
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Semantics(
-                          header: true,
-                          container: true, // the name alone is the heading, not the chips with it
-                          child: Text(
-                            name,
-                            style: theme.textTheme.headlineSmall?.copyWith(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ),
-                        if (!roomy && short != null)
-                          _Block(Text(short, style: theme.textTheme.bodyLarge?.copyWith(color: Colors.white))),
-                        // Read in the page's language only: the other script in the wrong voice helps no one.
-                        if (other != name)
-                          ExcludeSemantics(
-                            child: Text(other, style: theme.textTheme.bodyLarge?.copyWith(color: Colors.white)),
-                          ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.md + 2),
-              _Block(
-                Wrap(
-                  key: const Key('uni-hero-chips'),
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.sm,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(10, AppSpacing.xs, 14, AppSpacing.xs),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    _HeroChip(l10n.ownership(p.ownership)),
-                    _HeroChip(l10n.category(p.category)),
-                    if (p.established case final year?) _HeroChip(l10n.uniEstablished(localDigits('$year', language))),
+                    RoundIconButton(
+                      icon: AppIcons.arrowBack,
+                      tooltip: context.l10n.back,
+                      ground: Colors.transparent,
+                      onPressed: onBack,
+                    ),
+                    const GuestBadge(),
                   ],
                 ),
               ),
-              if (p.website case final url?) ...[
-                const SizedBox(height: AppSpacing.md),
-                Semantics(
-                  link: true,
-                  container: true,
-                  child: Material(
-                    color: heroChipShade,
-                    shape: const StadiumBorder(side: BorderSide(color: AppPalette.heroOutline)),
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      onTap: () => openLink(context, ref, url),
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: AppSizes.minTapTarget),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(Icons.language_rounded, size: 18, color: Colors.white),
-                              const SizedBox(width: AppSpacing.sm),
-                              Flexible(
-                                child: Text(
-                                  l10n.uniWebsite,
-                                  style: theme.textTheme.labelLarge?.copyWith(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: AppSpacing.xs),
-                              const Icon(Icons.open_in_new_rounded, size: 16, color: Colors.white),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+              BubbleField(
+                short == null ? placeBubbles(BubblePictures.university, 20, 14) : writeBubbles(short, width: 20),
+                key: const Key('uni-hero-name'),
+                margin: 1,
+                marks: true,
+                animate: true,
+                semanticLabel: short,
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Semantics(header: true, container: true, child: Text(name, style: text.headlineMedium)),
+                    // Read in the page's language only: the other script in the wrong voice helps no one.
+                    if (other != name) ExcludeSemantics(child: Text(other, style: text.bodyLarge)),
+                  ],
                 ),
-              ],
+              ),
             ],
-          ),
-        ),
-        // The header's facts are the profile's: its sources right under them, whichever tab is open.
-        const SizedBox(height: AppSpacing.sm),
-        SourceLines(u.sourcesOf(p.sources)),
-      ],
+          );
+        },
+      ),
     );
   }
-}
-
-class _HeroChip extends StatelessWidget {
-  const _HeroChip(this.label);
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: const ShapeDecoration(
-      color: heroChipShade,
-      shape: StadiumBorder(side: BorderSide(color: AppPalette.heroOutline)),
-    ),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md - 2, vertical: AppSpacing.xs + 1),
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.labelMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
-      ),
-    ),
-  );
 }
 
 /// A titled section (F098: its facts on a card); [title] null when the tab's name says it. [children] null → "Not
@@ -450,29 +399,23 @@ class _Section extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final body = children == null
-        ? AppCard(child: _Note(context.l10n.uniNotCollected))
+        ? _Note(context.l10n.uniNotCollected)
         : carded
-        ? AppCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ...children!,
-                if (sources.isNotEmpty) ...[const SizedBox(height: AppSpacing.sm), SourceLines(sources)],
-              ],
-            ),
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ...children!,
+              if (sources.isNotEmpty) ...[const SizedBox(height: AppSpacing.sm), SourceLines(sources)],
+            ],
           )
         : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children!);
     return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.lg),
+      padding: const EdgeInsets.only(top: AppSpacing.xl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (title case final title?) ...[
-            Semantics(
-              header: true,
-              container: true,
-              child: Text(title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-            ),
+            Semantics(header: true, container: true, child: Text(title, style: theme.textTheme.titleLarge)),
             const SizedBox(height: AppSpacing.sm),
           ],
           body,
@@ -587,11 +530,13 @@ class _UnitCard extends StatelessWidget {
       (final o?, null) => l10n.uniApplyOpens(date(o)),
       _ => null,
     };
+    final brand = BrandColors.of(context);
+    final days = unit.examDate?.daysFrom(today); // to the exam
     final StatusChip? state;
     if (applicationOpen(unit, today)) {
-      state = StatusChip(label: l10n.uniApplyNow, icon: Icons.how_to_reg_rounded, tone: ChipTone.success);
+      state = StatusChip(label: l10n.uniApplyNow, icon: AppIcons.calendarOpen, tone: ChipTone.success);
     } else if (closes != null && closes < today) {
-      state = StatusChip(label: l10n.uniApplyClosed, icon: Icons.event_busy_rounded);
+      state = StatusChip(label: l10n.uniApplyClosed, icon: AppIcons.calendarClosed);
     } else {
       state = null;
     }
@@ -599,34 +544,59 @@ class _UnitCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.xs,
-            crossAxisAlignment: WrapCrossAlignment.center,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Semantics(
-                header: true,
-                container: true,
-                child: Text(
-                  unit.name.of(language),
-                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+              if (unit.id.length <= 4 && MediaQuery.textScalerOf(context).scale(1) < 1.6) ...[
+                DecoratedBox(
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: brand.ground),
+                  child: OptionBubble(label: unit.id, size: 56, fontSize: unit.id.length > 1 ? 16 : 24),
+                ),
+                const SizedBox(width: 14),
+              ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Semantics(
+                      header: true,
+                      container: true,
+                      child: Text(unit.name.of(language), style: theme.textTheme.titleLarge?.copyWith(height: 1.25)),
+                    ),
+                    _Note(l10n.uniSession(localDigits(unit.session, language))),
+                    if (state != null) ...[const SizedBox(height: AppSpacing.xs), _Block(state)],
+                  ],
                 ),
               ),
-              if (state != null) _Block(state),
+              if (days != null && days >= 0) ...[
+                const SizedBox(width: AppSpacing.sm),
+                _Block(
+                  days <= 1
+                      ? Text(l10n.daysUntil(days), style: theme.textTheme.titleMedium)
+                      : Column(
+                          children: [
+                            Text(
+                              localDigits('$days', language),
+                              style: theme.textTheme.headlineSmall?.copyWith(height: 1.2),
+                            ),
+                            Text(l10n.uniDaysWord(days), style: theme.textTheme.bodySmall),
+                          ],
+                        ),
+                ),
+              ],
             ],
           ),
-          _Note(l10n.uniSession(localDigits(unit.session, language))),
           const SizedBox(height: AppSpacing.sm),
-          if (window != null) _IconLine(icon: Icons.event_rounded, text: window, strong: true),
-          if (unit.examDate case final d?) _IconLine(icon: Icons.edit_note_rounded, text: l10n.uniExamOn(date(d))),
+          if (window != null) _IconLine(icon: AppIcons.calendar, text: window, strong: true),
+          if (unit.examDate case final d?) _IconLine(icon: AppIcons.pencil, text: l10n.uniExamOn(date(d))),
           if (unit.examNote case final note?)
             Padding(
               padding: const EdgeInsetsDirectional.only(start: 18 + AppSpacing.sm),
               child: _Note(note.of(language)),
             ),
-          if (unit.seats case final seats?) _IconLine(icon: Icons.event_seat_rounded, text: l10n.uniSeats(seats)),
-          if (unit.applicationFeeBdt case final fee?) _IconLine(icon: Icons.payments_rounded, text: l10n.uniFee(fee)),
-          if (unit.eligibility case final e?) _IconLine(icon: Icons.checklist_rounded, text: e.of(language)),
+          if (unit.seats case final seats?) _IconLine(icon: AppIcons.seat, text: l10n.uniSeats(seats)),
+          if (unit.applicationFeeBdt case final fee?) _IconLine(icon: AppIcons.cost, text: l10n.uniFee(fee)),
+          if (unit.eligibility case final e?) _IconLine(icon: AppIcons.checklist, text: e.of(language)),
           if (unit.circular case final url?) ...[const SizedBox(height: AppSpacing.md), _CircularButton(url)],
           const SizedBox(height: AppSpacing.sm),
           SourceLines(u.sourcesOf(unit.sources)),
@@ -645,7 +615,7 @@ class _CircularButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => PillButton(
     label: context.l10n.uniCircular,
-    icon: Icons.description_rounded,
+    icon: AppIcons.externalLink,
     tone: PillTone.secondary,
     onPressed: () => openLink(context, ref, url),
   );
@@ -669,12 +639,9 @@ class _RouteTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primaryContainer,
-                borderRadius: BorderRadius.circular(AppRadius.sm),
-              ),
+              width: 46,
+              height: 46,
+              decoration: BoxDecoration(color: theme.colorScheme.primaryContainer, shape: BoxShape.circle),
               child: Icon(travelIcon(route.mode), color: theme.colorScheme.onPrimaryContainer, size: 22),
             ),
             const SizedBox(width: AppSpacing.md),
@@ -771,7 +738,7 @@ class _LinkRow extends ConsumerWidget {
               Expanded(
                 child: Text(label, style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.primary)),
               ),
-              Icon(Icons.open_in_new_rounded, size: 18, color: theme.colorScheme.onSurfaceVariant),
+              Icon(AppIcons.externalLink, size: 18, color: theme.colorScheme.onSurfaceVariant),
             ],
           ),
         ),

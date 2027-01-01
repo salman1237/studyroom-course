@@ -13,9 +13,9 @@ import '../../../core/db/exam_store.dart';
 import '../../../core/platform/exam_clock.dart';
 import '../../../domain/grading.dart';
 import '../../../domain/timer.dart';
+import '../../ranked/domain/ranked_start.dart';
 import '../../result/data/attempt_sync.dart';
 import '../../result/data/correction_sync.dart';
-import '../../ranked/domain/ranked_start.dart';
 import '../../result/domain/attempt_payload.dart';
 import '../domain/exam_paper.dart';
 

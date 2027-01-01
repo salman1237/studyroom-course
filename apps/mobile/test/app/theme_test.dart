@@ -1,5 +1,5 @@
-// F047: the Campus365 web's look (D-045). Bundled fonts with their licences, the brand colours, WCAG AA contrast for
-// every text colour on the surface it is used on (NFR-A3), and Reduce Motion.
+// F047, F109: the app's look (Redesign 3.0). Bundled fonts with their licences, the paper, the pen, the five sheets and
+// the subjects' colours, WCAG AA contrast for every text colour on the surface it is used on (NFR-A3), Reduce Motion.
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -10,12 +10,9 @@ import 'package:studyroom_course/app/font_licenses.dart';
 import 'package:studyroom_course/app/theme/motion.dart';
 import 'package:studyroom_course/app/theme/theme.dart';
 import 'package:studyroom_course/app/theme/tokens.dart';
-import 'package:studyroom_course/core/widgets/gradient_hero.dart';
+import 'package:studyroom_course/app/theme/sheet.dart';
+import 'package:studyroom_course/core/subjects/subject_look.dart';
 import 'package:studyroom_course/core/widgets/status_chip.dart';
-import 'package:studyroom_course/features/progress/presentation/progress_screen.dart'
-    show chosenBarColors, otherBarAlpha;
-import 'package:studyroom_course/features/universities/presentation/university_monogram.dart';
-import 'package:studyroom_course/features/universities/presentation/university_screen.dart' show heroChipShade;
 
 double _luminance(Color c) {
   double channel(double v) => v <= 0.03928 ? v / 12.92 : math.pow((v + 0.055) / 1.055, 2.4).toDouble();
@@ -36,80 +33,145 @@ void main() {
 
     test('every declared font file and licence is in the app', () {
       final assets = RegExp(r'asset: (assets/fonts/\S+)').allMatches(pubspec).map((m) => m[1]!).toList();
-      expect(assets, hasLength(10));
+      expect(assets, hasLength(5));
       for (final path in [...assets, ...fontLicenseAssets.values]) {
         expect(File(path).existsSync(), isTrue, reason: path);
         expect(pubspec, contains(path), reason: '$path is bundled');
       }
-      expect(pubspec, contains('family: ${AppFonts.sans}'));
       expect(pubspec, contains('family: ${AppFonts.bangla}'));
+      expect(pubspec, contains('family: ${AppFonts.display}'));
     });
 
     test('both licences are the SIL Open Font License and reach the licence page', () async {
       final entries = await fontLicenses().toList();
-      expect(entries.map((e) => e.packages.single), ['Plus Jakarta Sans', 'Hind Siliguri']);
+      expect(entries.map((e) => e.packages.single), ['Baloo Da 2', 'Hind Siliguri']);
       for (final entry in entries) {
         final text = entry.paragraphs.map((p) => p.text).join('\n');
         expect(text, contains('SIL Open Font License, Version 1.1'));
       }
       registerFontLicenses();
       final registered = await LicenseRegistry.licenses.expand((e) => e.packages).toList();
-      expect(registered, containsAll(['Plus Jakarta Sans', 'Hind Siliguri']));
+      expect(registered, containsAll(['Baloo Da 2', 'Hind Siliguri']));
     });
 
     for (final theme in [lightTheme, darkTheme]) {
-      test('${theme.brightness.name}: Plus Jakarta Sans with Hind Siliguri for Bangla, 800 headlines', () {
-        for (final style in [
-          theme.textTheme.headlineSmall!,
-          theme.textTheme.titleLarge!,
-          theme.textTheme.bodyMedium!,
-          theme.textTheme.labelLarge!,
-        ]) {
-          expect(style.fontFamily, AppFonts.sans);
+      test('${theme.brightness.name}: Baloo Da 2 names and counts, Hind Siliguri reads; nothing under 13', () {
+        final t = theme.textTheme;
+        final titles = [
+          t.displayLarge!,
+          t.displayMedium!,
+          t.displaySmall!,
+          t.headlineLarge!,
+          t.headlineMedium!,
+          t.headlineSmall!,
+          t.titleLarge!,
+          t.titleMedium!,
+          t.titleSmall!,
+          t.labelLarge!,
+          t.labelMedium!,
+          t.labelSmall!,
+        ];
+        final reading = [t.bodyLarge!, t.bodyMedium!, t.bodySmall!];
+        for (final style in titles) {
+          expect(style.fontFamily, AppFonts.display);
           expect(style.fontFamilyFallback, contains(AppFonts.bangla));
+          expect(style.fontWeight!.value, greaterThanOrEqualTo(600));
         }
-        expect(theme.textTheme.headlineSmall!.fontWeight, FontWeight.w800);
-        expect(theme.textTheme.headlineSmall!.letterSpacing, lessThan(0));
-        expect(theme.textTheme.bodyMedium!.height, 1.5);
+        for (final style in reading) {
+          expect(style.fontFamily, AppFonts.bangla);
+          expect(style.height, greaterThanOrEqualTo(1.45), reason: "room for Bangla's marks");
+        }
+        for (final style in [...titles, ...reading]) {
+          expect(style.fontSize, greaterThanOrEqualTo(13));
+        }
       });
     }
   });
 
-  group('brand colours', () {
-    test('light: indigo primary on a cool grey ground with white cards', () {
-      expect(lightTheme.colorScheme.primary, AppPalette.indigo);
+  group('the paper, the pen and the sheet', () {
+    test('light: white paper, quiet panels, the pen as the one main action', () {
+      expect(lightTheme.colorScheme.primary, PenColors.body);
       expect(lightTheme.scaffoldBackgroundColor, AppPalette.groundLight);
-      expect(lightTheme.colorScheme.surface, AppPalette.cardLight);
+      expect(lightTheme.cardTheme.color, AppPalette.cardLight);
       expect(lightTheme.extension<BrandColors>(), BrandColors.light);
       expect(lightTheme.extension<AnswerColors>(), AnswerColors.light);
     });
 
-    test('dark: the web dark theme', () {
+    test('dark: its own ground, panels, inks and pen', () {
       expect(darkTheme.scaffoldBackgroundColor, AppPalette.groundDark);
-      expect(darkTheme.colorScheme.surface, AppPalette.cardDark);
+      expect(darkTheme.cardTheme.color, AppPalette.cardDark);
+      expect(darkTheme.colorScheme.primary, isNot(PenColors.body));
       expect(darkTheme.extension<BrandColors>(), BrandColors.dark);
       expect(darkTheme.extension<AnswerColors>(), AnswerColors.dark);
     });
 
-    test('the hero gradient runs indigo -> violet -> fuchsia', () {
-      final hero = BrandColors.light.heroGradient as LinearGradient;
-      expect(hero.colors, [AppPalette.indigo, AppPalette.violet, AppPalette.fuchsiaDeep]);
-      final accent = BrandColors.light.accentGradient as LinearGradient;
-      expect(accent.colors.last, AppPalette.fuchsia);
+    test('five sheets: loud by day, in the bubbles by night; everything else the same', () {
+      expect(SheetColor.values, hasLength(5));
+      for (final sheet in SheetColor.values) {
+        expect(themeFor(Brightness.light, sheet).extension<SheetColors>()!.hero, sheet.color);
+        final night = themeFor(Brightness.dark, sheet).extension<SheetColors>()!;
+        expect(night.heroDot, sheet.color);
+        expect(_luminance(night.hero), lessThan(0.05));
+        for (final brightness in Brightness.values) {
+          expect(
+            themeFor(brightness, sheet).colorScheme.primary,
+            themeFor(brightness, SheetColor.pencil).colorScheme.primary,
+          );
+        }
+      }
+      expect(SheetColor.byName('sky'), SheetColor.sky);
+      expect(SheetColor.byName('gold'), SheetColor.pencil, reason: "a name the app doesn't know");
+      expect(SheetColor.byName(null), SheetColor.pencil);
+    });
+
+    test("a subject's look by its id in the catalogue; one without its own is general knowledge's", () {
+      expect(SubjectLook.of('physics'), SubjectLook.physics);
+      expect(SubjectLook.of('math'), SubjectLook.maths);
+      expect(SubjectLook.of('english_elective'), SubjectLook.english);
+      expect(SubjectLook.of('economics'), SubjectLook.commerce);
+      expect(SubjectLook.of('analytical_ability'), SubjectLook.reasoning);
+      expect(SubjectLook.of('general_knowledge'), SubjectLook.knowledge);
+      expect(SubjectLook.of('something_new'), SubjectLook.knowledge);
     });
   });
 
   group('contrast 4.5:1 (NFR-A3)', () {
-    test('white text on every stop of the hero gradient', () {
-      for (final stop in (BrandColors.light.heroGradient as LinearGradient).colors) {
-        expect(contrast(Colors.white, stop), greaterThanOrEqualTo(4.5), reason: '$stop');
-        // Under either decorative circle, which lightens the gradient with a little white.
-        for (final alpha in [GradientHero.circleAlphas.$1, GradientHero.circleAlphas.$2]) {
-          final under = Color.alphaBlend(Colors.white.withValues(alpha: alpha), stop);
-          expect(contrast(Colors.white, under), greaterThanOrEqualTo(4.5), reason: '$stop under a $alpha circle');
-        }
+    const looks = {
+      'physics': SubjectLook.physics,
+      'chemistry': SubjectLook.chemistry,
+      'maths': SubjectLook.maths,
+      'biology': SubjectLook.biology,
+      'bangla': SubjectLook.bangla,
+      'english': SubjectLook.english,
+      'knowledge': SubjectLook.knowledge,
+      'ict': SubjectLook.ict,
+      'commerce': SubjectLook.commerce,
+      'reasoning': SubjectLook.reasoning,
+    };
+
+    test('the ink on every cover and every sheet by day', () {
+      for (final cover in [...SheetPalette.covers, for (final sheet in SheetColor.values) sheet.color]) {
+        expect(contrast(SheetPalette.onSheet, cover), greaterThanOrEqualTo(4.5), reason: '$cover');
       }
     });
+
+    for (final sheet in SheetColor.values) {
+      for (final brightness in Brightness.values) {
+        final dark = brightness == Brightness.dark;
+        test('${brightness.name}, the ${sheet.name} sheet: words, bubbles and the red dot of a flag', () {
+          final c = themeFor(brightness, sheet).extension<SheetColors>()!;
+          expect(contrast(c.onHero, c.hero), greaterThanOrEqualTo(4.5), reason: 'words');
+          // Home's streak, and the answer sheet's row of the question on screen: a light ground laid on the sheet.
+          for (final alpha in dark ? [0.1, 0.12] : [0.45, 0.6]) {
+            final ground = Color.alphaBlend(Colors.white.withValues(alpha: alpha), c.hero);
+            expect(contrast(c.onHero, ground), greaterThanOrEqualTo(4.5), reason: 'words on $alpha white');
+            expect(contrast(c.heroDot, ground), greaterThanOrEqualTo(3), reason: 'a filled bubble on $alpha white');
+          }
+          expect(contrast(c.heroDot, c.hero), greaterThanOrEqualTo(3), reason: 'a filled bubble');
+          expect(contrast(c.onPen, c.pen), greaterThanOrEqualTo(4.5), reason: 'the pen');
+        });
+      }
+    }
 
     for (final theme in [lightTheme, darkTheme]) {
       final name = theme.brightness.name;
@@ -123,6 +185,7 @@ void main() {
           'ink': s.onSurface,
           'muted': s.onSurfaceVariant,
           'primary': s.primary,
+          'pen ink': theme.extension<SheetColors>()!.penInk,
           'correct': answers.correct,
           'wrong': answers.wrong,
           'blank': answers.blank,
@@ -141,7 +204,16 @@ void main() {
           'onPrimaryContainer': (s.onPrimaryContainer, s.primaryContainer),
           'onSecondaryContainer': (s.onSecondaryContainer, s.secondaryContainer),
           'onTertiaryContainer': (s.onTertiaryContainer, s.tertiaryContainer),
+          'onTertiary (the Demo badge)': (s.onTertiary, s.tertiary),
           'onError': (s.onError, s.error),
+          'a right answer in its filled bubble': (answers.onFill, answers.correctFill),
+          'a wrong answer in its filled bubble, and a danger button': (answers.onFill, answers.wrongFill),
+          'right on its soft ground': (answers.correct, answers.correctSoft),
+          'wrong on its soft ground': (answers.wrong, answers.wrongSoft),
+          'held and flagged on their soft ground': (answers.held, answers.heldSoft),
+          'an option on right and wrong ground': (brand.ink, answers.correctSoft),
+          'an option on wrong ground': (brand.ink, answers.wrongSoft),
+          "an option on the pen's soft ground": (brand.ink, theme.extension<SheetColors>()!.penSoft),
           'onErrorContainer (Notice)': (s.onErrorContainer, s.errorContainer),
           'snack bar': (theme.snackBarTheme.contentTextStyle!.color!, theme.snackBarTheme.backgroundColor!),
         };
@@ -150,23 +222,17 @@ void main() {
         }
       });
 
-      test('$name: the bottom bar labels', () {
-        // Unselected labels on the bar; the selected one is white on the pill (F090: the next test).
-        expect(contrast(brand.navInactive, brand.navSurface, under: brand.ground), greaterThanOrEqualTo(4.5));
+      test('$name: the bottom bar', () {
+        final sheet = theme.extension<SheetColors>()!;
+        expect(contrast(brand.navInactive, brand.navSurface), greaterThanOrEqualTo(4.5));
+        expect(contrast(sheet.penInk, brand.navSurface), greaterThanOrEqualTo(4.5), reason: "the open tab's name");
+        expect(contrast(brand.ink, brand.navSurface), greaterThanOrEqualTo(3), reason: 'the icons');
+        expect(contrast(sheet.onPen, sheet.pen), greaterThanOrEqualTo(3), reason: "the open tab's icon");
       });
 
-      test('$name: white labels on every stop of the bottom bar\'s pill (F090)', () {
-        final pill = BrandColors.navPill;
-        for (final t in [0.0, 0.25, 0.5, 0.75, 1.0]) {
-          final stop = Color.lerp(pill.colors.first, pill.colors.last, t)!;
-          expect(contrast(Colors.white, stop), greaterThanOrEqualTo(4.5), reason: '$stop');
-        }
-      });
-
-      test('$name: muted words on the segmented control\'s track (F090)', () {
-        final track = theme.brightness == Brightness.dark ? brand.border : AppPalette.trackLight;
-        expect(contrast(brand.muted, track), greaterThanOrEqualTo(4.5));
-        expect(contrast(theme.colorScheme.primary, brand.card), greaterThanOrEqualTo(4.5));
+      test('$name: what can be tapped is outlined at 3:1', () {
+        final sheet = theme.extension<SheetColors>()!;
+        expect(contrast(sheet.control, brand.ground), greaterThanOrEqualTo(3));
       });
 
       testWidgets('$name: chip words on their own background, on a card or on the ground', (tester) async {
@@ -182,188 +248,39 @@ void main() {
             ),
           ),
         );
-        for (final fg in [answers.correct, answers.wrong, answers.held, s.primary, brand.muted]) {
-          final background = StatusChip.backgroundOf(context, fg);
-          expect(background.a, 1, reason: 'opaque, so the surface under the chip does not matter');
-          expect(contrast(fg, background), greaterThanOrEqualTo(4.5), reason: '$name $fg');
+        for (final tone in ChipTone.values) {
+          final ground = StatusChip.groundOf(context, tone);
+          expect(ground.a, 1, reason: 'opaque, so the surface under the chip does not matter');
+          expect(
+            contrast(StatusChip.colorOf(context, tone), ground),
+            greaterThanOrEqualTo(4.5),
+            reason: '$name ${tone.name}',
+          );
         }
       });
 
-      test('$name: the exam and answer sheet colours (F094)', () {
-        final amber = answers.held;
-        final pairs = {
-          'answered cell and tile ink on primary': (s.onPrimary, s.primary),
-          'flagged tile and flag pill: amber on its 12% tint': (
-            amber,
-            Color.alphaBlend(amber.withValues(alpha: .12), brand.card),
+      testWidgets('$name: each subject: its words on the paper, a panel and its own soft ground; ink on that ground', (
+        tester,
+      ) async {
+        late BuildContext context;
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: theme,
+            home: Builder(
+              builder: (c) {
+                context = c;
+                return const SizedBox();
+              },
+            ),
           ),
-          'subject chip: primary on its 10% tint': (
-            s.primary,
-            Color.alphaBlend(s.primary.withValues(alpha: .10), brand.card),
-          ),
-          'timer: primary on its 10% tint': (s.primary, Color.alphaBlend(s.primary.withValues(alpha: .10), brand.card)),
-          'timer, last 5 minutes: error on its 14% tint': (
-            s.error,
-            Color.alphaBlend(s.error.withValues(alpha: .14), brand.card),
-          ),
-          'blank cell letter and legend: muted on a card': (brand.muted, brand.card),
-          'subject tabs: muted on the track': (
-            brand.muted,
-            theme.brightness == Brightness.dark ? brand.border : AppPalette.trackLight,
-          ),
-        };
-        for (final MapEntry(key: what, value: (fg, bg)) in pairs.entries) {
-          expect(contrast(fg, bg), greaterThanOrEqualTo(4.5), reason: '$name $what');
-        }
-        // The header's Submit: white words on the hero gradient (every stop), never the accent one.
-        for (final stop in (brand.heroGradient as LinearGradient).colors) {
-          expect(contrast(Colors.white, stop), greaterThanOrEqualTo(4.5), reason: '$name Submit on $stop');
-        }
-      });
-
-      test('$name: the result and review colours (F095)', () {
-        final pairs = {
-          'review tags: correct on its 12% tint': (
-            answers.correct,
-            Color.alphaBlend(answers.correct.withValues(alpha: .12), brand.card),
-          ),
-          'review tags: wrong on its 12% tint': (
-            answers.wrong,
-            Color.alphaBlend(answers.wrong.withValues(alpha: .12), brand.card),
-          ),
-          'review tags: primary (held or bonus) on its 12% tint': (
-            s.primary,
-            Color.alphaBlend(s.primary.withValues(alpha: .12), brand.card),
-          ),
-          'explanation: primary on the violet end': (
-            s.primary,
-            Color.alphaBlend(AppPalette.violet.withValues(alpha: .08), brand.card),
-          ),
-          'explanation: primary on the indigo end': (
-            s.primary,
-            Color.alphaBlend(s.primary.withValues(alpha: .08), brand.card),
-          ),
-          'result tiles: right on a card': (answers.correct, brand.card),
-          'result tiles: wrong on a card': (answers.wrong, brand.card),
-          'result tiles: not answered on a card': (answers.blank, brand.card),
-          'result tiles: held on a card': (answers.held, brand.card),
-          'result tiles: time on a card': (s.primary, brand.card),
-          'personal best pill': (AppPalette.bestInk, AppPalette.bestFill),
-        };
-        for (final MapEntry(key: what, value: (fg, bg)) in pairs.entries) {
-          expect(contrast(fg, bg), greaterThanOrEqualTo(4.5), reason: '$name $what');
-        }
-        // The result hero's words: white on every stop of the gradient.
-        for (final stop in (brand.heroGradient as LinearGradient).colors) {
-          expect(contrast(Colors.white, stop), greaterThanOrEqualTo(4.5), reason: '$name hero on $stop');
-        }
-      });
-
-      test('$name: progress and the leaderboard (F097)', () {
-        final track = theme.brightness == Brightness.dark ? brand.border : AppPalette.trackLight;
-        final pairs = {
-          "chart: the chosen bar's count on its ink bubble": (brand.ground, brand.ink),
-          "chart: the chosen bar's day in the brand colour": (s.primary, brand.card),
-          'chart and readiness: muted words on a card': (brand.muted, brand.card),
-          'readiness and chart: ink on a card': (brand.ink, brand.card),
-          'segmented choice: the chosen label on its raised segment': (s.primary, brand.card),
-          'segmented choice: the other labels on the track': (brand.muted, track),
-        };
-        for (final MapEntry(key: what, value: (fg, bg)) in pairs.entries) {
-          expect(contrast(fg, bg), greaterThanOrEqualTo(4.5), reason: '$name $what');
-        }
-        // Graphics (3:1): the chosen bar's gradient ends and the other bars, on the card.
-        for (final end in chosenBarColors(dark: theme.brightness == Brightness.dark)) {
-          expect(contrast(end, brand.card), greaterThanOrEqualTo(3), reason: '$name chosen bar $end on the card');
-        }
-        final other = Color.alphaBlend(s.primary.withValues(alpha: otherBarAlpha), brand.card);
-        expect(contrast(other, brand.card), greaterThanOrEqualTo(3), reason: '$name other bars on the card');
-      });
-
-      test('$name: universities (F098)', () {
-        final pairs = {
-          'monogram: the short name on its tint': (s.onPrimaryContainer, s.primaryContainer),
-          'header monogram: the short name on its white square': (UniversityMonogram.heroInk, Colors.white),
-          'rows and facts: muted words on a card': (brand.muted, brand.card),
-          'facts and links: the brand colour on a card': (s.primary, brand.card),
-        };
-        for (final MapEntry(key: what, value: (fg, bg)) in pairs.entries) {
-          expect(contrast(fg, bg), greaterThanOrEqualTo(4.5), reason: '$name $what');
-        }
-        // The header's chips and website button: white words on the shade over every stop of the gradient.
-        for (final stop in (brand.heroGradient as LinearGradient).colors) {
-          final under = Color.alphaBlend(heroChipShade, stop);
-          expect(contrast(Colors.white, under), greaterThanOrEqualTo(4.5), reason: '$name hero chip on $stop');
-        }
-        // Graphics (3:1): a route's mode icon on its tint.
-        expect(contrast(s.onPrimaryContainer, s.primaryContainer), greaterThanOrEqualTo(3), reason: '$name route icon');
-      });
-
-      test('$name: profile, settings, downloads and about (F099)', () {
-        final pairs = {
-          'profile: the letter in indigo on its white disc': (AppPalette.indigo, Colors.white),
-          'rows: the muted line under a title, on a card': (brand.muted, brand.card),
-          'delete my data: the danger colour on a card': (s.error, brand.card),
-          'downloads legend and version: the text colour on a card': (brand.ink, brand.card),
-        };
-        for (final MapEntry(key: what, value: (fg, bg)) in pairs.entries) {
-          expect(contrast(fg, bg), greaterThanOrEqualTo(4.5), reason: '$name $what');
-        }
-        // Graphics (3:1): the storage bar's two parts on the card, and the rows' icons on their squares.
-        final graphics = {
-          'storage bar: the target part': (s.primary, brand.card),
-          'storage bar: the other courses part': (s.tertiary, brand.card),
-          'row icon on its tint': (s.primary, s.primaryContainer),
-          'sync: all sent, on the tint': (answers.correct, s.primaryContainer),
-          'sync: waiting, on the tint': (answers.held, s.primaryContainer),
-          'sync: unknown, on the tint': (answers.blank, s.primaryContainer),
-          'danger icon on its tint': (s.error, s.errorContainer),
-          'not downloaded: the muted icon on its square': (brand.muted, s.surfaceContainerHighest),
-        };
-        for (final MapEntry(key: what, value: (fg, bg)) in graphics.entries) {
-          expect(contrast(fg, bg), greaterThanOrEqualTo(3), reason: '$name $what');
-        }
-      });
-
-      test('$name: the practice hub and flash cards (F096)', () {
-        final recommendedRow = Color.alphaBlend(brand.ground.withValues(alpha: .08), brand.ink);
-        final pairs = {
-          'recommended: the page colour on the ink card': (brand.ground, brand.ink),
-          'recommended: the page colour on a row of it': (brand.ground, recommendedRow),
-          'tiles: the subtitle on a card': (brand.muted, brand.card),
-          'flash card: Question on its 12% tint': (
-            s.primary,
-            Color.alphaBlend(s.primary.withValues(alpha: .12), brand.card),
-          ),
-          'flash card: Answer on its 12% tint': (
-            answers.correct,
-            Color.alphaBlend(answers.correct.withValues(alpha: .12), brand.card),
-          ),
-          'Again on its 10% tint': (answers.wrong, Color.alphaBlend(answers.wrong.withValues(alpha: .10), brand.card)),
-          'Know it on its 10% tint': (
-            answers.correct,
-            Color.alphaBlend(answers.correct.withValues(alpha: .10), brand.card),
-          ),
-        };
-        for (final MapEntry(key: what, value: (fg, bg)) in pairs.entries) {
-          expect(contrast(fg, bg), greaterThanOrEqualTo(4.5), reason: '$name $what');
-        }
-        // Icons (graphics, 3:1): the target on the ink card, the flash cards tile on its 12% tint.
-        final target = theme.brightness == Brightness.dark ? AppPalette.heldLight : AppPalette.bestFill;
-        expect(contrast(target, brand.ink), greaterThanOrEqualTo(3), reason: '$name target icon on the ink card');
-        expect(
-          contrast(s.secondary, Color.alphaBlend(s.secondary.withValues(alpha: .12), brand.card)),
-          greaterThanOrEqualTo(3),
-          reason: '$name flash cards icon on its tint',
         );
-      });
-
-      test('$name: answer words on a 10% tint of themselves (review and drill tags), on a card or the ground', () {
-        for (final fg in [answers.correct, answers.wrong, answers.held, answers.blank]) {
-          for (final MapEntry(key: surface, value: bg) in surfaces.entries) {
-            final tint = Color.alphaBlend(fg.withValues(alpha: 0.1), bg);
-            expect(contrast(fg, tint), greaterThanOrEqualTo(4.5), reason: '$name $fg on $surface');
+        for (final MapEntry(key: subject, value: look) in looks.entries) {
+          final c = look.colors(context);
+          for (final ground in [brand.ground, brand.card, c.soft]) {
+            expect(contrast(c.text, ground), greaterThanOrEqualTo(4.5), reason: '$name $subject on $ground');
           }
+          expect(contrast(brand.ink, c.soft), greaterThanOrEqualTo(4.5), reason: '$name ink on $subject');
+          expect(contrast(brand.ground, c.text), greaterThanOrEqualTo(4.5), reason: '$name $subject filled bubble');
         }
       });
     }

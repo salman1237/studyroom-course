@@ -3,31 +3,31 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/auth/session.dart';
-import '../features/downloads/presentation/downloads_screen.dart';
 import '../features/auth/presentation/launch_screen.dart';
 import '../features/auth/presentation/sign_in_screen.dart';
 import '../features/course_home/presentation/course_home_screen.dart';
+import '../features/downloads/presentation/downloads_screen.dart';
 import '../features/exam/presentation/answer_sheet_screen.dart';
 import '../features/exam/presentation/exam_screen.dart';
 import '../features/exam/presentation/start_sheet_screen.dart';
-import '../features/review/presentation/review_screen.dart';
-import '../features/result/presentation/result_screen.dart';
+import '../features/flashcards/presentation/flashcards_screen.dart';
+import '../features/leaderboard/presentation/leaderboard_screen.dart';
 import '../features/onboarding/data/onboarding_controller.dart';
 import '../features/onboarding/data/target_controller.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/onboarding/presentation/target_screen.dart';
 import '../features/papers/presentation/paper_details_screen.dart';
 import '../features/papers/presentation/papers_screen.dart';
-import '../features/universities/presentation/universities_screen.dart';
-import '../features/universities/presentation/university_screen.dart';
-import '../features/leaderboard/presentation/leaderboard_screen.dart';
-import '../features/flashcards/presentation/flashcards_screen.dart';
 import '../features/practice/presentation/drill_screen.dart';
 import '../features/practice/presentation/practice_screen.dart';
-import '../features/progress/presentation/progress_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
+import '../features/progress/presentation/progress_screen.dart';
+import '../features/result/presentation/result_screen.dart';
+import '../features/review/presentation/review_screen.dart';
 import '../features/settings/presentation/about_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
+import '../features/universities/presentation/universities_screen.dart';
+import '../features/universities/presentation/university_screen.dart';
 import 'routes.dart';
 import 'shell.dart';
 
@@ -116,6 +116,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           attemptId: state.pathParameters['attemptId']!,
           filter: ReviewScreen.filterFrom(state.uri.queryParameters['filter']),
           subject: state.uri.queryParameters['subject'],
+          question: int.tryParse(state.uri.queryParameters['question'] ?? ''),
         ),
       ),
       GoRoute(path: Routes.drill, builder: (context, state) => const DrillScreen()),

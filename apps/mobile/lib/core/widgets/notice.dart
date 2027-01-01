@@ -1,9 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/theme/icons.dart';
 import '../../app/theme/tokens.dart';
 
 /// An error (icon + words, Rule E5) or an information line, read out by screen readers when it appears. A rounded
-/// tinted box with a hairline border (D-045).
+/// tinted box.
 class Notice extends StatelessWidget {
   const Notice({required this.message, this.isError = false, super.key});
 
@@ -18,17 +19,13 @@ class Notice extends StatelessWidget {
     return Semantics(
       liveRegion: true,
       child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: background,
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          border: Border.all(color: foreground.withValues(alpha: 0.18)),
-        ),
+        decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(AppRadius.card)),
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: const EdgeInsets.all(AppSpacing.lg),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(isError ? Icons.error_outline : Icons.info_outline, color: foreground),
+              Icon(isError ? AppIcons.error : AppIcons.info, color: foreground),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Text(message, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: foreground)),

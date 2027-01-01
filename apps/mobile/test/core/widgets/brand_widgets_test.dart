@@ -1,12 +1,14 @@
-// F047: the shared widgets of the new look (D-045): pill button, card, gradient hero, status chip.
+// F047, F109: the shared widgets of the look: pill button, panel, sheet, status chip.
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:studyroom_course/app/theme/icons.dart';
+import 'package:studyroom_course/app/theme/sheet.dart';
 import 'package:studyroom_course/app/theme/theme.dart';
 import 'package:studyroom_course/app/theme/tokens.dart';
 import 'package:studyroom_course/core/widgets/app_card.dart';
-import 'package:studyroom_course/core/widgets/gradient_hero.dart';
 import 'package:studyroom_course/core/widgets/pill_button.dart';
+import 'package:studyroom_course/core/widgets/sheet_hero.dart';
 import 'package:studyroom_course/core/widgets/status_chip.dart';
 
 Future<void> pump(WidgetTester tester, Widget child, {ThemeData? theme, double textScale = 1}) => tester.pumpWidget(
@@ -32,18 +34,41 @@ Color? _colorOf(WidgetTester tester, String text) {
 
 void main() {
   group('PillButton', () {
-    testWidgets('primary: gradient, white words, at least 52 dp, calls back', (tester) async {
+    Color? fillOf(WidgetTester tester) =>
+        tester.widget<FilledButton>(find.byType(FilledButton)).style?.backgroundColor?.resolve(const {});
+
+    testWidgets("primary: the pen's ink, flat, at least 56 dp, calls back", (tester) async {
       var taps = 0;
-      await pump(tester, PillButton(label: 'Start the mock', icon: Icons.play_arrow_rounded, onPressed: () => taps++));
+      await pump(tester, PillButton(label: 'Start the mock', icon: AppIcons.arrowForward, onPressed: () => taps++));
       expect(tester.getSize(find.byType(PillButton)).height, greaterThanOrEqualTo(AppSizes.buttonHeight));
-      expect(_colorOf(tester, 'Start the mock'), Colors.white);
-      final box = tester.widget<DecoratedBox>(
-        find.descendant(of: find.byType(PillButton), matching: find.byType(DecoratedBox)).first,
-      );
-      expect((box.decoration as BoxDecoration).gradient, BrandColors.light.heroGradient);
+      final sheet = lightTheme.extension<SheetColors>()!;
+      expect(_colorOf(tester, 'Start the mock'), sheet.onPen);
+      expect(fillOf(tester), sheet.pen);
       await tester.tap(find.text('Start the mock'));
       await tester.pumpAndSettle();
       expect(taps, 1);
+    });
+
+    testWidgets("ink: the dark ink on a sheet by day and on a cover at night; the sheet's own colour on a dark sheet", (
+      tester,
+    ) async {
+      Widget on({Color? cover}) => SheetHero(
+        color: cover,
+        child: PillButton(label: 'Go', tone: PillTone.ink, onPressed: () {}),
+      );
+      await pump(tester, on());
+      expect((fillOf(tester), _colorOf(tester, 'Go')), (SheetPalette.onSheet, Colors.white));
+      await pump(tester, on(), theme: darkTheme);
+      await tester.pumpAndSettle();
+      expect((fillOf(tester), _colorOf(tester, 'Go')), (SheetColor.pencil.color, SheetPalette.onSheet));
+      await pump(tester, on(cover: SheetPalette.covers[1]), theme: darkTheme);
+      await tester.pumpAndSettle();
+      expect((fillOf(tester), _colorOf(tester, 'Go')), (SheetPalette.onSheet, Colors.white));
+    });
+
+    testWidgets('danger: the wrong-answer red with its own words', (tester) async {
+      await pump(tester, PillButton(label: 'Delete', tone: PillTone.danger, onPressed: () {}));
+      expect((fillOf(tester), _colorOf(tester, 'Delete')), (AnswerColors.light.wrongFill, AnswerColors.light.onFill));
     });
 
     testWidgets('presses in while held', (tester) async {
@@ -73,22 +98,13 @@ void main() {
       });
     }
 
-    testWidgets('disabled: no gradient, no tap, TalkBack hears it is disabled', (tester) async {
+    testWidgets('disabled: grey, no tap, TalkBack hears it is disabled', (tester) async {
       final handle = tester.ensureSemantics();
-      await pump(tester, const PillButton(label: 'Submit', onPressed: null));
-      expect(
-        find.descendant(
-          of: find.byType(PillButton),
-          matching: find.byWidgetPredicate(
-            (w) =>
-                w is DecoratedBox && w.decoration is BoxDecoration && (w.decoration as BoxDecoration).gradient != null,
-          ),
-        ),
-        findsNothing,
-      );
+      await pump(tester, const PillButton(label: 'Hand in', onPressed: null));
+      expect(_colorOf(tester, 'Hand in'), lightTheme.colorScheme.onSurfaceVariant);
       expect(
         tester.getSemantics(find.byType(FilledButton)),
-        matchesSemantics(label: 'Submit', isButton: true, hasEnabledState: true, isEnabled: false, isFocusable: false),
+        matchesSemantics(label: 'Hand in', isButton: true, hasEnabledState: true, isEnabled: false, isFocusable: false),
       );
       handle.dispose();
     });
@@ -102,9 +118,10 @@ void main() {
       expect(taps, 0);
     });
 
-    testWidgets('secondary: card colour with brand words', (tester) async {
+    testWidgets('secondary: an outline round plain words', (tester) async {
       await pump(tester, PillButton(label: 'Review', tone: PillTone.secondary, onPressed: () {}));
-      expect(_colorOf(tester, 'Review'), lightTheme.colorScheme.primary);
+      expect(find.byType(OutlinedButton), findsOneWidget);
+      expect(_colorOf(tester, 'Review'), BrandColors.light.ink);
     });
 
     testWidgets('a long label wraps at text scale 2.0 on 360 dp without overflow', (tester) async {
@@ -115,7 +132,7 @@ void main() {
         tester,
         PillButton(
           label: 'পরীক্ষা শুরু করো, সময় চলবে ১ ঘণ্টা ৩০ মিনিট',
-          icon: Icons.play_arrow_rounded,
+          icon: AppIcons.arrowForward,
           onPressed: () {},
         ),
         textScale: 2,
@@ -134,47 +151,59 @@ void main() {
       expect(find.descendant(of: find.byType(AppCard), matching: find.byType(InkWell)), findsOneWidget);
     });
 
-    testWidgets('a plain card has no ripple and uses the card colour and border', (tester) async {
-      await pump(tester, const AppCard(child: Text('Plain')), theme: darkTheme);
-      expect(find.descendant(of: find.byType(AppCard), matching: find.byType(InkWell)), findsNothing);
-      final material = tester.widget<Material>(
-        find.descendant(of: find.byType(AppCard), matching: find.byType(Material)).first,
-      );
-      expect(material.color, BrandColors.dark.card);
-      expect((material.shape! as RoundedRectangleBorder).side.color, BrandColors.dark.border);
-    });
+    testWidgets(
+      'a plain card is a flat panel: no ripple, no border, no shadow; the chosen one has the pen\'s outline',
+      (tester) async {
+        await pump(tester, const AppCard(child: Text('Plain')), theme: darkTheme);
+        expect(find.descendant(of: find.byType(AppCard), matching: find.byType(InkWell)), findsNothing);
+        final material = tester.widget<Material>(
+          find.descendant(of: find.byType(AppCard), matching: find.byType(Material)).first,
+        );
+        expect(material.color, BrandColors.dark.card);
+        expect((material.shape! as RoundedRectangleBorder).side, BorderSide.none);
+        expect(material.elevation, 0);
+        await pump(tester, const AppCard(highlighted: true, child: Text('Chosen')));
+        await tester.pumpAndSettle(); // the theme changes over
+        final chosen = tester.widget<Material>(
+          find.descendant(of: find.byType(AppCard), matching: find.byType(Material)).first,
+        );
+        expect((chosen.shape! as RoundedRectangleBorder).side.color, lightTheme.extension<SheetColors>()!.pen);
+      },
+    );
   });
 
-  group('GradientHero', () {
-    testWidgets('text inside is white, theme styles too', (tester) async {
-      await pump(
-        tester,
-        GradientHero(
-          child: Builder(
-            builder: (context) => Column(
-              children: [
-                const Text('Plain words'),
-                Text('Readiness 62%', style: Theme.of(context).textTheme.headlineSmall),
-              ],
+  group('SheetHero', () {
+    for (final (name, theme, cover, ground, ink) in [
+      ('by day', lightTheme, null, SheetColor.pencil.color, SheetPalette.onSheet),
+      ('by night', darkTheme, null, darkTheme.extension<SheetColors>()!.hero, Colors.white),
+      ('a cover by night', darkTheme, SheetPalette.covers[1], SheetPalette.covers[1], SheetPalette.onSheet),
+    ]) {
+      testWidgets("$name: the sheet's ground with its own ink, in theme styles and icons too", (tester) async {
+        await pump(
+          tester,
+          SheetHero(
+            color: cover,
+            child: Builder(
+              builder: (context) => Column(
+                children: [
+                  const Text('Plain words'),
+                  Text('62%', style: Theme.of(context).textTheme.headlineSmall),
+                  const Icon(AppIcons.check),
+                ],
+              ),
             ),
           ),
-        ),
-      );
-      expect(_colorOf(tester, 'Plain words'), Colors.white);
-      expect(_colorOf(tester, 'Readiness 62%'), Colors.white);
-      final box = tester.widget<DecoratedBox>(
-        find.descendant(of: find.byType(GradientHero), matching: find.byType(DecoratedBox)).first,
-      );
-      expect((box.decoration as BoxDecoration).gradient, BrandColors.light.heroGradient);
-    });
-
-    testWidgets('the decorative circles are hidden from TalkBack', (tester) async {
-      final handle = tester.ensureSemantics();
-      await pump(tester, const GradientHero(child: Text('Hello')));
-      expect(find.bySemanticsLabel('Hello'), findsOneWidget);
-      expect(find.descendant(of: find.byType(GradientHero), matching: find.byType(ExcludeSemantics)), findsNWidgets(2));
-      handle.dispose();
-    });
+          theme: theme,
+        );
+        expect(_colorOf(tester, 'Plain words'), ink);
+        expect(_colorOf(tester, '62%'), ink);
+        expect(IconTheme.of(tester.element(find.byIcon(AppIcons.check))).color, ink);
+        final sheet = tester.widget<Material>(
+          find.descendant(of: find.byType(SheetHero), matching: find.byType(Material)).first,
+        );
+        expect(sheet.color, ground);
+      });
+    }
   });
 
   group('StatusChip', () {
@@ -182,14 +211,14 @@ void main() {
       (ChipTone.success, AppPalette.correctLight),
       (ChipTone.danger, AppPalette.wrongLight),
       (ChipTone.warning, AppPalette.heldLight),
-      (ChipTone.brand, AppPalette.indigo),
+      (ChipTone.brand, lightTheme.colorScheme.onPrimaryContainer),
       (ChipTone.neutral, AppPalette.mutedLight),
     ]) {
       testWidgets('${tone.name}: icon and words in the tone colour', (tester) async {
-        await pump(tester, StatusChip(label: 'Correct', icon: Icons.check_rounded, tone: tone));
-        expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+        await pump(tester, StatusChip(label: 'Correct', icon: AppIcons.check, tone: tone));
+        expect(find.byIcon(AppIcons.check), findsOneWidget);
         expect(_colorOf(tester, 'Correct'), expected);
-        expect(tester.widget<Icon>(find.byIcon(Icons.check_rounded)).color, expected);
+        expect(tester.widget<Icon>(find.byIcon(AppIcons.check)).color, expected);
       });
     }
   });

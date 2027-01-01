@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/theme/icons.dart';
 import '../../app/theme/tokens.dart';
 import '../l10n/l10n.dart';
 import '../widgets/app_card.dart';
@@ -50,13 +51,7 @@ class _CrashConsentCardState extends ConsumerState<CrashConsentCard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Semantics(
-              header: true,
-              child: Text(
-                l10n.crashConsentTitle,
-                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-              ),
-            ),
+            Semantics(header: true, child: Text(l10n.crashConsentTitle, style: theme.textTheme.titleLarge)),
             const SizedBox(height: AppSpacing.xs),
             Text(l10n.crashConsentBody, style: theme.textTheme.bodyMedium?.copyWith(color: muted)),
             const SizedBox(height: AppSpacing.md),
@@ -116,6 +111,7 @@ class _CrashReportsSettingState extends ConsumerState<CrashReportsSetting> {
     final on = ref.watch(crashConsentProvider).value ?? false;
     return SwitchRow(
       key: const Key('crash-reports-switch'),
+      icon: AppIcons.bug,
       title: l10n.settingsCrashReportsSwitch,
       hint: l10n.settingsCrashReportsHelp,
       value: on,

@@ -9,6 +9,7 @@ import 'package:studyroom_course/app/router.dart';
 import 'package:studyroom_course/app/routes.dart';
 import 'package:studyroom_course/core/api/course_api.dart';
 import 'package:studyroom_course/core/auth/session.dart';
+import 'package:studyroom_course/core/bubbles/bubble_field.dart';
 import 'package:studyroom_course/core/db/app_database.dart';
 import 'package:studyroom_course/core/db/exam_store.dart';
 import 'package:studyroom_course/features/practice/data/drill_controller.dart';
@@ -63,7 +64,7 @@ void main() {
       overrides: [drillRandomProvider.overrideWithValue(() => Random(5))],
     );
     if (demo) {
-      final tryDemo = find.text(locale.languageCode == 'bn' ? 'ডেমো চালু করুন' : 'Try the demo');
+      final tryDemo = find.text(locale.languageCode == 'bn' ? 'আগে একটু ঘুরে দেখি' : 'Look around first');
       await tester.ensureVisible(tryDemo);
       await tester.tap(tryDemo);
       await tester.pumpAndSettle();
@@ -95,12 +96,14 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// The hub's "Fix my mistakes" tile (F096): a tap starts a session when there is something to fix.
+  /// The hub's "Fix mistakes" tile: a tap opens its sheet when there is something to fix; Start there starts it.
   final tile = find.byKey(const ValueKey('hub-mistakes'));
 
   Future<void> tapTile(WidgetTester tester) async {
     await reveal(tester, tile);
     await tester.tap(tile);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('mistakes-start')));
     await tester.pumpAndSettle();
   }
 
@@ -108,8 +111,8 @@ void main() {
 
   testWidgets('nothing yet: says what will appear here, with nothing to start', (tester) async {
     await open(tester);
-    await reveal(tester, find.text('Fix my mistakes'));
-    expect(find.text('Nothing to fix yet. Questions you get wrong or leave blank will appear here.'), findsOneWidget);
+    await reveal(tester, find.text('Fix mistakes'));
+    expect(find.text('Nothing to fix. Questions you get wrong or leave blank come here.'), findsOneWidget);
     expect(tester.getSemantics(tile), isSemantics(isButton: true, isEnabled: false, hasTapAction: false));
     await tester.tap(tile, warnIfMissed: false);
     await tester.pumpAndSettle();
@@ -119,14 +122,21 @@ void main() {
   testWidgets('after a mock: its wrong and blank questions (never a held or bonus one), in Bangla too', (tester) async {
     // q1 wrong, q2 blank, q3 right, q4 held, q5 bonus
     await open(tester, seed: () => handedIn({'q1': 'B', 'q3': 'C', 'q4': 'A', 'q5': 'A'}));
-    await reveal(tester, find.text('2 questions to fix'));
-    expect(find.text('Up to 20 at a time, oldest first.'), findsOneWidget);
+    await reveal(tester, find.text('2 are waiting'));
     expect(tester.getSemantics(tile), isSemantics(isButton: true, isEnabled: true, hasTapAction: true));
+    await reveal(tester, tile);
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Oldest first, up to 20 at a time'), findsOneWidget);
     await open(tester, locale: const Locale('bn'), seed: () => handedIn({'q1': 'B', 'q3': 'C', 'q4': 'A', 'q5': 'A'}));
-    await reveal(tester, find.text('ভুলগুলো ঠিক করুন'));
-    expect(find.text('২টি প্রশ্ন ঠিক করার বাকি'), findsOneWidget);
-    expect(find.text('একবারে সর্বোচ্চ ২০টি, পুরোনোগুলো আগে।'), findsOneWidget);
+    await reveal(tester, find.text('ভুল ঠিক করো'));
+    expect(find.text('২টা জমে আছে'), findsOneWidget);
     expect(tester.getSemantics(tile), isSemantics(isButton: true, isEnabled: true, hasTapAction: true));
+    await reveal(tester, tile);
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+    expect(find.byWidgetPredicate((w) => w is BubbleField && w.semanticLabel == '২'), findsOneWidget);
+    expect(find.textContaining('একবারে সর্বোচ্চ ২০টা'), findsOneWidget);
   });
 
   testWidgets('a session asks only the mistakes; one answered right leaves the list, one got wrong stays', (
@@ -137,15 +147,16 @@ void main() {
     expect(find.text('Question 1 of 2'), findsOneWidget);
     expect(showing('q1'), isTrue, reason: 'the oldest first: q1 before q2 in the same mock');
     await tapOption(tester, 'A'); // right now
-    await tapText(tester, 'Next question');
+    await tapText(tester, 'Next');
     expect(showing('q2'), isTrue);
     await tapOption(tester, 'A'); // wrong again
-    await tapText(tester, 'See summary');
+    await tapText(tester, 'Finish');
     expect(find.text('Practice done'), findsOneWidget);
-    expect(find.text('Fix my mistakes'), findsOneWidget, reason: 'the summary names the session');
-    expect(find.text('Right: 1'), findsOneWidget);
-    await tapText(tester, 'Back to Practice');
-    await reveal(tester, find.text('1 question to fix'));
+    expect(find.bySemanticsLabel('Right: 1'), findsOneWidget);
+    await reveal(tester, find.text('Fix mistakes'));
+    expect(find.text('Fix mistakes'), findsOneWidget, reason: 'the summary names the session');
+    await tapText(tester, 'Done');
+    await reveal(tester, find.text('1 is waiting'));
     // The answers were saved and closed as drill sessions (sent like any drill).
     final drills = await tester.runAsync(() => ExamStore(db).submittedDrills('DU-A-bn', demo: false));
     expect(drills!.single.mode, 'drill');
@@ -159,11 +170,11 @@ void main() {
   });
 
   testWidgets('a quick tap on both start buttons opens one drill, not two', (tester) async {
-    tester.view.physicalSize = const Size(800, 2000); // tall, so the tile and Start practice show at once
+    tester.view.physicalSize = const Size(800, 2000); // tall, so both tiles show at once
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await open(tester, seed: () => handedIn({'q1': 'B', 'q3': 'C'}));
-    final subject = find.text('Start practice');
+    final subject = find.byKey(const ValueKey('hub-quick'));
     await reveal(tester, subject);
     expect(subject.hitTestable(), findsOneWidget, reason: 'both buttons on screen at once');
     expect(tile.hitTestable(), findsOneWidget);
@@ -175,13 +186,13 @@ void main() {
 
   testWidgets('a drill closed by a sign-out does not leave the start buttons stuck', (tester) async {
     await open(tester);
-    await tapText(tester, 'Start practice');
+    await tapText(tester, 'Quick quiz');
     expect(find.byType(DrillScreen), findsOneWidget);
     final container = ProviderScope.containerOf(tester.element(find.byType(Scaffold).first));
     await tester.runAsync(() => container.read(sessionProvider.notifier).signOut());
     await tester.pumpAndSettle();
     expect(find.byType(DrillScreen, skipOffstage: false), findsNothing, reason: 'the redirect removed it, no pop');
-    final tryDemo = find.text('Try the demo');
+    final tryDemo = find.text('Look around first');
     await tester.ensureVisible(tryDemo);
     await tester.tap(tryDemo);
     await tester.pumpAndSettle();
@@ -190,8 +201,8 @@ void main() {
     await tapText(tester, 'Bangla version');
     container.read(routerProvider).go(Routes.practice);
     await tester.pumpAndSettle();
-    await tapText(tester, 'Start practice');
-    expect(find.byType(DrillScreen), findsOneWidget, reason: 'Start practice works again');
+    await tapText(tester, 'Quick quiz');
+    expect(find.byType(DrillScreen), findsOneWidget, reason: 'the quick quiz starts again');
   });
 
   testWidgets('a later mock that answers them right empties the list', (tester) async {
@@ -202,15 +213,15 @@ void main() {
         await handedIn({'q1': 'A', 'q2': 'B', 'q3': 'C'}, minutes: 60, id: 'm2');
       },
     );
-    await reveal(tester, find.text('Nothing to fix yet. Questions you get wrong or leave blank will appear here.'));
+    await reveal(tester, find.text('Nothing to fix. Questions you get wrong or leave blank come here.'));
   });
 
   testWidgets("the demo counts only the demo's own attempts", (tester) async {
     await open(tester, demo: true, seed: () => handedIn({'q1': 'B', 'q3': 'C'})); // a signed-in student's mock
-    await reveal(tester, find.text('Fix my mistakes'));
-    expect(find.text('Nothing to fix yet. Questions you get wrong or leave blank will appear here.'), findsOneWidget);
+    await reveal(tester, find.text('Fix mistakes'));
+    expect(find.text('Nothing to fix. Questions you get wrong or leave blank come here.'), findsOneWidget);
     await open(tester, demo: true, seed: () => handedIn({'q1': 'B', 'q3': 'C'}, demo: true));
-    await reveal(tester, find.text('2 questions to fix'));
+    await reveal(tester, find.text('2 are waiting'));
   });
 
   group('text scale 2.0 on a 360×690 phone', () {
@@ -226,6 +237,13 @@ void main() {
         expect(tile.hitTestable(), findsOneWidget);
         await tester.tap(tile);
         await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        final start = find.byKey(const ValueKey('mistakes-start'));
+        await tester.ensureVisible(start);
+        await tester.pumpAndSettle();
+        await tester.tap(start);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
         expect(find.byType(DrillScreen), findsOneWidget, reason: 'the tile can be reached and started');
       });
     }

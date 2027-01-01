@@ -3,19 +3,23 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/routes.dart';
+import '../../../app/theme/icons.dart';
+import '../../../app/theme/sheet.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/api/course_api.dart';
+import '../../../core/bubbles/bubble_glyphs.dart';
 import '../../../core/db/bundle_revision.dart';
 import '../../../core/l10n/digits.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../l10n/generated/app_localizations.dart';
-import '../../../core/widgets/app_card.dart';
-import '../../../core/widgets/app_top_bar.dart';
+import '../../../core/widgets/bubble_message.dart';
+import '../../../core/widgets/choice_row.dart';
+import '../../../core/widgets/filter_pill.dart';
 import '../../../core/widgets/notice.dart';
 import '../../../core/widgets/pill_button.dart';
-import '../../../core/widgets/rise.dart';
-import '../../../core/widgets/status_chip.dart';
-import '../../../domain/exact.dart';
+import '../../../core/widgets/round_icon_button.dart';
+import '../../../core/widgets/sheet_hero.dart';
+import '../../../core/widgets/tab_title.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import '../../course_home/data/course_home_data.dart';
 import '../../exam/data/exam_controller.dart';
 import '../../exam/data/exam_screens_data.dart';
@@ -24,6 +28,7 @@ import '../data/catalog.dart';
 import '../data/papers_repository.dart';
 import '../data/saved_papers.dart';
 import '../domain/paper_rows.dart';
+import 'paper_cover.dart';
 import 'paper_text.dart';
 
 /// The chosen course's papers, with what is stored on this phone.
@@ -59,9 +64,9 @@ final papersListProvider = FutureProvider.autoDispose<PapersList>((ref) async {
   );
 }, retry: (_, _) => null);
 
-/// Past papers (FR-3.1, FR-3.2, FR-3.4): year, set label, language, counts, duration, negative marking, best score,
-/// downloaded state, an "Updated" badge and the source line; search, chips and sort (F093). A row opens the paper's
-/// details (F093), whose Start opens the start sheet (F038).
+/// Past papers (FR-3.1, FR-3.2) as a shelf of covers (Redesign 3.0, F109): each with its year in bubbles, its set,
+/// size, best score or that its mock runs, its bookmark, and whether it is on this phone; search, chips and sort (F093).
+/// A cover opens the paper's page, which has the rest (its marking, held questions, twin and source line).
 class PapersScreen extends ConsumerWidget {
   const PapersScreen({super.key});
 
@@ -70,8 +75,8 @@ class PapersScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final list = ref.watch(papersListProvider);
     return Scaffold(
-      appBar: AppTopBar(title: l10n.papersTitle),
       body: SafeArea(
+        bottom: false,
         child: switch (list) {
           // Read again (pull to refresh, a paper downloaded, a mock started or handed in): the list stays on screen
           // meanwhile, so the search, chip and sort the student set are kept.
@@ -79,15 +84,26 @@ class PapersScreen extends ConsumerWidget {
             onRefresh: () => ref.refresh(papersListProvider.future),
             child: _List(value),
           ),
-          AsyncError(:final error) => _Failed(error),
-          _ => Center(
-            child: Semantics(label: l10n.papersLoading, child: const CircularProgressIndicator()),
+          AsyncError(:final error) => _headed(l10n.papersTitle, _Failed(error)),
+          _ => _headed(
+            l10n.papersTitle,
+            Center(
+              child: Semantics(label: l10n.papersLoading, child: const CircularProgressIndicator()),
+            ),
           ),
         },
       ),
     );
   }
 }
+
+/// The tab's title over what stands in for the list.
+Widget _headed(String title, Widget child) => Column(
+  children: [
+    Padding(padding: const EdgeInsets.fromLTRB(20, AppSpacing.sm, 20, 0), child: TabTitle(title)),
+    Expanded(child: child),
+  ],
+);
 
 class _Failed extends ConsumerWidget {
   const _Failed(this.error);
@@ -100,24 +116,19 @@ class _Failed extends ConsumerWidget {
     final gone = error is CourseApiNotFound; // the chosen course is no longer served: choose again
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Notice(
-              message: switch (error) {
-                CourseApiNotFound() => l10n.homeTargetGone,
-                CourseApiUnavailable() => l10n.papersLoadFailedOffline,
-                _ => l10n.papersLoadFailed,
-              },
-              isError: true,
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            PillButton(
-              label: gone ? l10n.homeChooseTarget : l10n.tryAgain,
-              onPressed: gone ? () => context.push(Routes.target) : () => ref.invalidate(papersListProvider),
-            ),
-          ],
+        child: BubbleMessage(
+          picture: error is CourseApiUnavailable ? BubblePictures.cloud : BubblePictures.cross,
+          announce: true,
+          title: switch (error) {
+            CourseApiNotFound() => l10n.homeTargetGone,
+            CourseApiUnavailable() => l10n.papersLoadFailedOffline,
+            _ => l10n.papersLoadFailed,
+          },
+          action: PillButton(
+            label: gone ? l10n.homeChooseTarget : l10n.tryAgain,
+            expand: false,
+            onPressed: gone ? () => context.push(Routes.target) : () => ref.invalidate(papersListProvider),
+          ),
         ),
       ),
     );
@@ -139,6 +150,7 @@ class _ListState extends ConsumerState<_List> {
   final _search = TextEditingController();
   PaperFilter _filter = const AllPapers();
   PaperSort _sort = PaperSort.newest;
+  bool _searching = false;
 
   @override
   void dispose() {
@@ -150,6 +162,38 @@ class _ListState extends ConsumerState<_List> {
     _search.clear();
     _filter = const AllPapers();
   });
+
+  Future<void> _chooseSort() async {
+    final l10n = context.l10n;
+    final picked = await showModalBottomSheet<PaperSort>(
+      context: context,
+      isScrollControlled: true, // large text
+      useRootNavigator: true, // over the tabs
+      builder: (context) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, AppSpacing.lg),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(l10n.papersSortTitle, style: Theme.of(context).textTheme.headlineMedium),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              for (final sort in PaperSort.values)
+                ChoiceRow(
+                  label: _sortLabel(l10n, sort),
+                  selected: sort == _sort,
+                  onTap: () => Navigator.of(context).pop(sort),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (picked != null && mounted) setState(() => _sort = picked);
+  }
 
   /// What the student can read on a row, in both languages, so a search in either finds it: the paper's name, its
   /// academic year, set label and version (the version's words from both ARB files).
@@ -188,145 +232,138 @@ class _ListState extends ConsumerState<_List> {
     );
     final narrowed = filter != const AllPapers() || _search.text.trim().isNotEmpty;
     final muted = BrandColors.of(context).muted;
+    final order = {for (final (i, row) in list.rows.indexed) row.set.noteCode: i};
+    const side = 20.0;
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(), // pull to refresh even when the list is short
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: const EdgeInsets.fromLTRB(side, AppSpacing.sm, side, AppSpacing.xl),
       children: [
-        if (list.offline) ...[Notice(message: l10n.papersOffline), const SizedBox(height: AppSpacing.md)],
-        Semantics(header: true, child: Text(list.course.title.of(language), style: theme.textTheme.titleLarge)),
-        const SizedBox(height: AppSpacing.xs),
-        Text(l10n.targetPaperCount(list.rows.length), style: theme.textTheme.bodyMedium?.copyWith(color: muted)),
+        TabTitle(
+          l10n.papersTitle,
+          trailing: [
+            if (list.rows.isNotEmpty) ...[
+              RoundIconButton(
+                key: const Key('papers-search-open'),
+                icon: _searching ? AppIcons.close : AppIcons.search,
+                tooltip: _searching ? l10n.papersSearchClear : l10n.papersSearchOpen,
+                onPressed: () => setState(() {
+                  _searching = !_searching;
+                  if (!_searching) _search.clear();
+                }),
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              RoundIconButton(
+                key: const Key('papers-sort'),
+                icon: AppIcons.sort,
+                tooltip: '${l10n.papersSortTooltip}: ${_sortLabel(l10n, _sort)}',
+                onPressed: _chooseSort,
+              ),
+            ],
+          ],
+        ),
+        if (list.offline) ...[const SizedBox(height: AppSpacing.md), Notice(message: l10n.papersOffline)],
         if (list.rows.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.lg),
-          TextField(
-            key: const Key('papers-search'),
-            controller: _search,
-            onChanged: (_) => setState(() {}),
-            textInputAction: TextInputAction.search,
-            decoration: InputDecoration(
-              hintText: l10n.papersSearchHint,
-              prefixIcon: const Icon(Icons.search_rounded),
-              suffixIcon: _search.text.isEmpty
-                  ? null
-                  : IconButton(
-                      tooltip: l10n.papersSearchClear,
-                      icon: const Icon(Icons.close_rounded),
-                      onPressed: () => setState(_search.clear),
-                    ),
+          if (_searching) ...[
+            const SizedBox(height: AppSpacing.md),
+            TextField(
+              key: const Key('papers-search'),
+              controller: _search,
+              autofocus: true,
+              onChanged: (_) => setState(() {}),
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(hintText: l10n.papersSearchHint, prefixIcon: const Icon(AppIcons.search)),
             ),
-          ),
+          ],
           const SizedBox(height: AppSpacing.md),
           Wrap(
             spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
+            runSpacing: AppSpacing.xs,
             children: [
-              _FilterChip(
+              FilterPill(
                 key: const Key('papers-filter-all'),
                 label: l10n.papersFilterAll,
                 selected: filter is AllPapers,
                 onSelected: () => setState(() => _filter = const AllPapers()),
               ),
               for (final decade in decades)
-                _FilterChip(
+                FilterPill(
                   key: Key('papers-filter-$decade'),
                   label: l10n.papersDecade(localDigits('$decade', language)),
                   selected: filter == DecadePapers(decade),
                   onSelected: () => setState(() => _filter = DecadePapers(decade)),
                 ),
-              _FilterChip(
+              FilterPill(
                 key: const Key('papers-filter-bookmarks'),
                 label: l10n.papersFilterBookmarks,
-                icon: Icons.bookmark_rounded,
+                icon: AppIcons.bookmark,
                 selected: filter is SavedPapers,
                 onSelected: () => setState(() => _filter = const SavedPapers()),
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.sm),
-          // Side by side when both fit, the sort under the count at a large text size.
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: AppSpacing.sm,
-            children: [
-              Semantics(
-                liveRegion: true,
-                child: Text(
-                  l10n.papersShown(rows.length, list.rows.length),
-                  style: theme.textTheme.bodyMedium?.copyWith(color: muted),
-                ),
-              ),
-              PopupMenuButton<PaperSort>(
-                key: const Key('papers-sort'),
-                tooltip: l10n.papersSortTooltip,
-                initialValue: _sort,
-                onSelected: (sort) => setState(() => _sort = sort),
-                itemBuilder: (context) => [
-                  for (final sort in PaperSort.values)
-                    CheckedPopupMenuItem(value: sort, checked: sort == _sort, child: Text(_sortLabel(l10n, sort))),
-                ],
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: AppSizes.minTapTarget),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.swap_vert_rounded, color: theme.colorScheme.primary),
-                        const SizedBox(width: AppSpacing.xs),
-                        Flexible(
-                          child: Text(
-                            _sortLabel(l10n, _sort),
-                            style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
         ],
         const SizedBox(height: AppSpacing.md),
+        Semantics(
+          liveRegion: true,
+          child: Text(
+            l10n.papersCount(list.course.title.of(language), rows.length),
+            style: theme.textTheme.bodyMedium?.copyWith(color: muted),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
         if (list.rows.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
-            child: Text(l10n.papersNone, textAlign: TextAlign.center, style: theme.textTheme.bodyLarge),
-          )
+          BubbleMessage(picture: BubblePictures.search, title: l10n.papersNone)
         else if (rows.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
-            child: Column(
-              children: [
-                Text(
-                  filter is SavedPapers && saved.isEmpty ? l10n.papersNoBookmarks : l10n.papersNoMatch,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyLarge,
-                ),
-                if (narrowed) ...[
-                  const SizedBox(height: AppSpacing.md),
-                  PillButton(
+          BubbleMessage(
+            picture: filter is SavedPapers && saved.isEmpty ? BubblePictures.bookmark : BubblePictures.search,
+            title: filter is SavedPapers && saved.isEmpty ? l10n.papersNoBookmarksTitle : l10n.papersNoMatchTitle,
+            body: filter is SavedPapers && saved.isEmpty ? l10n.papersNoBookmarks : l10n.papersNoMatch,
+            action: narrowed
+                ? PillButton(
                     key: const Key('papers-show-all'),
                     label: l10n.papersShowAll,
                     expand: false,
                     tone: PillTone.secondary,
                     onPressed: _showAll,
-                  ),
-                ],
-              ],
-            ),
-          ),
-        for (final (i, row) in rows.indexed)
-          Padding(
-            key: ValueKey(row.set.noteCode),
-            padding: const EdgeInsets.only(bottom: AppSpacing.md),
-            child: Rise(
-              delay: Rise.stagger * i,
-              child: _PaperCard(row, list.course, showUpdated: !list.offline),
-            ),
-          ),
+                  )
+                : null,
+          )
+        else
+          _Shelf([
+            for (final row in rows)
+              _Cover(
+                row,
+                key: ValueKey(row.set.noteCode),
+                index: order[row.set.noteCode]!,
+                kept: saved.contains(row.set.noteCode),
+                fresh: !list.offline,
+              ),
+          ]),
       ],
+    );
+  }
+}
+
+/// Two covers across, one with large text, more on a wide screen; rows as tall as their tallest cover.
+class _Shelf extends StatelessWidget {
+  const _Shelf(this.covers);
+
+  final List<Widget> covers;
+
+  @override
+  Widget build(BuildContext context) {
+    final scale = MediaQuery.textScalerOf(context).scale(1);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const gap = 14.0;
+        final columns = (constraints.maxWidth / (150 * scale.clamp(1.0, 2.0))).floor().clamp(1, 4);
+        final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
+        return Wrap(
+          spacing: gap,
+          runSpacing: 22,
+          children: [for (final cover in covers) SizedBox(width: width, child: cover)],
+        );
+      },
     );
   }
 }
@@ -339,241 +376,161 @@ String _sortLabel(AppLocalizations l10n, PaperSort sort) => switch (sort) {
   PaperSort.oldest => l10n.papersSortOldest,
 };
 
-class _FilterChip extends StatelessWidget {
-  const _FilterChip({required this.label, required this.selected, required this.onSelected, this.icon, super.key});
+/// One paper: its cover, name and size. TalkBack hears it as one button with everything the cover shows.
+class _Cover extends StatelessWidget {
+  const _Cover(this.row, {required this.index, required this.kept, required this.fresh, super.key});
 
-  final String label;
-  final bool selected;
-  final VoidCallback onSelected;
-  final IconData? icon;
+  final PaperRow row;
 
-  @override
-  Widget build(BuildContext context) => ChoiceChip(
-    label: Text(label),
-    avatar: icon == null || selected ? null : Icon(icon, size: 18),
-    selected: selected,
-    onSelected: (_) => onSelected(),
-    materialTapTargetSize: MaterialTapTargetSize.padded, // at least 48 dp tall to tap
-  );
-}
+  /// Its place among the course's papers, newest first: its cover's colour, the same on its own page.
+  final int index;
+  final bool kept;
 
-/// The academic year in a tinted square ("2025" over "–26"): decoration, the card's name says it. Left out at a large
-/// text size, where the words need the room.
-class _YearBlock extends StatelessWidget {
-  const _YearBlock(this.academicYear);
-
-  final String academicYear;
+  /// Not a stored list shown offline: such a list may be older than a paper downloaded since, and claim a newer
+  /// version that the phone already has.
+  final bool fresh;
 
   @override
   Widget build(BuildContext context) {
-    final match = RegExp(r'^(\d{4})-(\d{2,4})$').firstMatch(academicYear.trim());
-    if (match == null) return const SizedBox.shrink();
+    final l10n = context.l10n;
+    final text = Theme.of(context).textTheme;
+    final brand = BrandColors.of(context);
     final language = Localizations.localeOf(context).languageCode;
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return ExcludeSemantics(
-      child: Padding(
-        padding: const EdgeInsetsDirectional.only(end: AppSpacing.md),
-        child: SizedBox(
-          width: 60,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: scheme.primaryContainer,
-              borderRadius: BorderRadius.circular(AppRadius.md),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm, horizontal: AppSpacing.xs),
-              child: MediaQuery.withNoTextScaling(
-                child: Column(
-                  children: [
-                    Text(
-                      localDigits(match.group(1)!, language),
-                      style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: scheme.primary),
+    final set = row.set;
+    final percent = switch (row.best) {
+      final best? => localDigits(best.halfUp(1).format(1), language),
+      null => null,
+    };
+    final updated = fresh && row.updated;
+    final facts = l10n.homePaperFacts(set.questionCount, set.durationMin);
+    // A ranked mock is started on course-service (F050): a stored copy (without answers) can't start it.
+    final (IconData icon, String stored) = switch (row) {
+      _ when set.ranked => (AppIcons.wifi, l10n.papersRankedOnline),
+      _ when updated => (AppIcons.history, l10n.papersUpdatedNote),
+      PaperRow(downloaded: true) => (AppIcons.downloaded, l10n.papersDownloaded),
+      _ => (AppIcons.download, fresh ? l10n.papersNotDownloaded : l10n.papersNeedsInternet),
+    };
+    final spoken = [
+      paperName(context, set),
+      set.language == 'bn' ? l10n.targetVersionBn : l10n.targetVersionEn,
+      facts,
+      if (row.status == PaperStatus.inProgress) l10n.papersStatusInProgress,
+      if (percent != null) l10n.papersBest(percent) else l10n.papersNotTaken,
+      if (set.ranked) l10n.papersRankedNote,
+      if (kept) l10n.papersFilterBookmarks,
+      stored,
+    ].join(', ');
+    void open() => context.push(Routes.paper(set.noteCode));
+    return Semantics(
+      container: true,
+      button: true,
+      label: spoken,
+      onTap: open,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: open,
+        borderRadius: BorderRadius.circular(24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SheetHero(
+              color: SheetPalette.cover(index),
+              borderRadius: BorderRadius.circular(24),
+              padding: const EdgeInsets.only(top: AppSpacing.md, bottom: AppSpacing.md),
+              child: Column(
+                children: [
+                  CoverYear(set.academicYear),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(14, AppSpacing.sm, 14, 0),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 30),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: switch (row) {
+                                PaperRow(running: true) => _Badge(
+                                  l10n.papersStatusInProgress,
+                                  icon: AppIcons.timer,
+                                  dark: true,
+                                ),
+                                _ when set.ranked => _Badge(l10n.papersRanked, icon: AppIcons.medal),
+                                _ when percent != null => _Badge(l10n.papersPercent(percent), icon: AppIcons.check),
+                                _ => null,
+                              },
+                            ),
+                          ),
+                          if (kept) const Icon(AppIcons.bookmark, size: 22),
+                        ],
+                      ),
                     ),
-                    Text(
-                      '–${localDigits(match.group(2)!, language)}',
-                      style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700, color: scheme.primary),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
-          ),
+            const SizedBox(height: 9),
+            Text(paperYear(context, set), style: text.titleMedium),
+            Text(facts, style: text.bodyMedium?.copyWith(color: brand.muted)),
+            const SizedBox(height: 2),
+            Row(
+              children: [
+                Icon(icon, size: MediaQuery.textScalerOf(context).scale(15), color: brand.muted),
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  child: Text(
+                    // The short form; TalkBack hears it in full.
+                    switch (row) {
+                      _ when set.ranked => stored,
+                      _ when updated => l10n.papersUpdated,
+                      PaperRow(downloaded: true) => l10n.papersOnPhone,
+                      _ => fresh ? l10n.papersOpenToGet : stored,
+                    },
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.bodySmall,
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-class _PaperCard extends StatelessWidget {
-  const _PaperCard(this.row, this.course, {required this.showUpdated});
+/// A few words on a cover, white or in the ink.
+class _Badge extends StatelessWidget {
+  const _Badge(this.label, {required this.icon, this.dark = false});
 
-  final PaperRow row;
-  final CourseSummary course;
-
-  /// Not on a stored list shown offline: it may be older than a paper downloaded since, and claim a newer version
-  /// that the phone already has.
-  final bool showUpdated;
+  final String label;
+  final IconData icon;
+  final bool dark;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final language = Localizations.localeOf(context).languageCode;
-    final set = row.set;
-    final year = set.yearLabel.of(language);
-    final name = paperName(context, set);
-    final negative = row.negativeMarking;
-    final best = row.best;
-    final counts = [
-      if (set.ranked) l10n.papersRankedNote,
-      l10n.homePaperFacts(set.questionCount, set.durationMin),
-      if (set.heldCount > 0) l10n.papersHeld(set.heldCount),
-      if (set.bonusCount > 0) l10n.papersBonus(set.bonusCount),
-    ];
-    final twin = set.twinNoteCode == null ? null : (set.language == 'bn' ? l10n.papersTwinEn : l10n.papersTwinBn);
-    final brand = BrandColors.of(context);
-    final quiet = theme.textTheme.bodyMedium?.copyWith(color: brand.muted);
-    final updated = showUpdated && row.updated;
-    return AppCard(
-      onTap: () => context.push(Routes.paper(set.noteCode)),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (MediaQuery.textScalerOf(context).scale(1) < 1.6) _YearBlock(set.academicYear),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Wrap(
-                        spacing: AppSpacing.sm,
-                        runSpacing: AppSpacing.xs,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          Semantics(
-                            header: true,
-                            child: Text(
-                              name,
-                              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-                            ),
-                          ),
-                          if (row.status == PaperStatus.inProgress)
-                            StatusChip(
-                              label: l10n.papersStatusInProgress,
-                              icon: Icons.play_circle_rounded,
-                              tone: ChipTone.brand,
-                            ),
-                          if (row.status == PaperStatus.done)
-                            StatusChip(
-                              label: l10n.papersStatusDone,
-                              icon: Icons.check_circle_rounded,
-                              tone: ChipTone.success,
-                            ),
-                          if (set.ranked)
-                            // The note under the name says it in full for screen readers.
-                            ExcludeSemantics(
-                              child: StatusChip(
-                                label: l10n.papersRanked,
-                                icon: Icons.military_tech_rounded,
-                                tone: ChipTone.warning,
-                              ),
-                            ),
-                          if (updated)
-                            // The note under the facts says it in full for screen readers.
-                            ExcludeSemantics(
-                              child: StatusChip(
-                                label: l10n.papersUpdated,
-                                icon: Icons.new_releases_rounded,
-                                tone: ChipTone.brand,
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    ExcludeSemantics(
-                      child: Container(
-                        width: 32,
-                        height: 32,
-                        decoration: BoxDecoration(shape: BoxShape.circle, gradient: brand.heroGradient),
-                        child: const Icon(Icons.arrow_forward_rounded, size: 18, color: Colors.white),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(set.language == 'bn' ? l10n.targetVersionBn : l10n.targetVersionEn, style: quiet),
-                for (final line in counts) Text(line, style: quiet),
-                // Always readable: SetSummary refuses any other negative mark.
-                if (negative != null)
-                  Text(
-                    negative == Exact.zero
-                        ? l10n.papersNoNegative
-                        : l10n.papersNegative(shortDecimal(negative, language)),
-                    style: quiet,
-                  ),
-                if (twin != null) Text(twin, style: quiet),
-                const SizedBox(height: AppSpacing.md),
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.sm,
-                  children: [
-                    StatusChip(
-                      icon: best == null ? Icons.remove : Icons.emoji_events_rounded,
-                      tone: best == null ? ChipTone.neutral : ChipTone.success,
-                      label: best == null
-                          ? l10n.papersNotTaken
-                          : l10n.papersBest(localDigits(best.halfUp(1).format(1), language)),
-                    ),
-                    // A ranked mock is started on course-service (F050): a stored copy (without answers) can't start it.
-                    if (set.ranked)
-                      StatusChip(icon: Icons.wifi_rounded, tone: ChipTone.neutral, label: l10n.papersRankedOnline)
-                    else
-                      StatusChip(
-                        icon: row.downloaded ? Icons.offline_pin_rounded : Icons.cloud_download_outlined,
-                        tone: row.downloaded ? ChipTone.brand : ChipTone.neutral,
-                        label: row.downloaded
-                            ? l10n.papersDownloaded
-                            : (showUpdated ? l10n.papersNotDownloaded : l10n.papersNeedsInternet),
-                      ),
-                  ],
-                ),
-                if (updated) _Fact(icon: Icons.update, text: l10n.papersUpdatedNote),
-                const SizedBox(height: AppSpacing.md),
-                Text(
-                  l10n.papersSource(course.title.of(language), year),
-                  style: theme.textTheme.bodySmall?.copyWith(color: brand.muted),
-                ),
-              ],
+    final (ground, ink) = dark ? (SheetPalette.onSheet, Colors.white) : (Colors.white, SheetPalette.onSheet);
+    return DecoratedBox(
+      decoration: ShapeDecoration(color: ground, shape: const StadiumBorder()),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: MediaQuery.textScalerOf(context).scale(16), color: ink),
+            const SizedBox(width: 5),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(color: ink),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
-}
-
-class _Fact extends StatelessWidget {
-  const _Fact({required this.icon, required this.text});
-
-  final IconData icon;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: AppSpacing.xs),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Grows with the text, so it still reads as a sign next to large text (the phone check at 2.0).
-        ExcludeSemantics(child: Icon(icon, size: MediaQuery.textScalerOf(context).scale(20))),
-        const SizedBox(width: AppSpacing.sm),
-        Expanded(child: Text(text)),
-      ],
-    ),
-  );
 }

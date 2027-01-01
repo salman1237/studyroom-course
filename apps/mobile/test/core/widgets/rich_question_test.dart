@@ -4,9 +4,9 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/rendering.dart' show ShaderMaskLayer;
 import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:flutter/rendering.dart' show ShaderMaskLayer;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyroom_course/core/content/rich_field.dart';

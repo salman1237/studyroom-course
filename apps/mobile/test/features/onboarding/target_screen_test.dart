@@ -9,8 +9,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:studyroom_course/app/nav_bar.dart';
 import 'package:studyroom_course/app/router.dart';
 import 'package:studyroom_course/app/routes.dart';
+import 'package:studyroom_course/app/theme/icons.dart';
 import 'package:studyroom_course/core/api/course_api.dart';
+import 'package:studyroom_course/core/widgets/bubble_message.dart';
 import 'package:studyroom_course/core/widgets/demo_badge.dart';
+import 'package:studyroom_course/features/course_home/presentation/course_home_screen.dart';
 import 'package:studyroom_course/features/onboarding/presentation/target_screen.dart';
 import 'package:studyroom_course/features/papers/data/catalog.dart';
 
@@ -29,7 +32,8 @@ Future<void> tapText(WidgetTester tester, String text) async {
   await tester.pumpAndSettle();
 }
 
-Finder appBar(String title) => screenTitle(title);
+/// A version to choose: its name and how many papers it has.
+Finder tile(String version, String papers) => find.bySemanticsLabel(RegExp('^$version\n$papers'));
 
 void main() {
   late MemoryTargetStore target;
@@ -51,26 +55,28 @@ void main() {
     ) async {
       await pumpFirstRun(tester);
       expect(find.byType(TargetScreen), findsOneWidget);
-      expect(appBar('Choose your target'), findsOneWidget);
-      expect(find.text('Which university are you preparing for?'), findsOneWidget);
+      expect(screenTitle('Where do you want to study?'), findsOneWidget);
+      expect(find.bySemanticsLabel('Step 1 of 3'), findsOneWidget);
       expect(find.byType(AppNavBar), findsNothing);
     });
 
     testWidgets('DU → Unit A → English version: saved, then Course home', (tester) async {
       await pumpFirstRun(tester);
       await tapText(tester, 'DU');
-      expect(find.text('Which unit?'), findsOneWidget);
+      expect(screenTitle('Which DU unit?'), findsOneWidget);
+      expect(find.bySemanticsLabel('Step 2 of 3'), findsOneWidget);
       expect(find.text('Unit A'), findsOneWidget);
       expect(find.text('Bangla and English versions'), findsOneWidget);
       expect(find.text('Unit B'), findsOneWidget);
-      expect(find.text('Bangla version · 1 past paper'), findsOneWidget);
+      expect(find.text('Bangla version · 1 paper'), findsOneWidget);
       await tapText(tester, 'Unit A');
-      expect(find.text('Which version?'), findsOneWidget);
-      expect(find.text('DU Unit-A (Science), Bangla version · 2 past papers'), findsOneWidget);
-      expect(find.text('DU Unit-A (Science), English version · 1 past paper'), findsOneWidget);
+      expect(screenTitle('In which version?'), findsOneWidget);
+      expect(find.bySemanticsLabel('Step 3 of 3'), findsOneWidget);
+      expect(tile('Bangla version', '2 papers'), findsOneWidget);
+      expect(tile('English version', '1 paper'), findsOneWidget);
       await tapText(tester, 'English version');
       expect(target.courseId, 'DU-A-en');
-      expect(appBar('Course home'), findsOneWidget);
+      expect(find.byType(CourseHomeScreen), findsOneWidget);
       expect(find.byType(AppNavBar), findsOneWidget);
     });
 
@@ -79,7 +85,7 @@ void main() {
       await tapText(tester, 'DU');
       await tapText(tester, 'Unit B');
       expect(target.courseId, 'DU-B-bn');
-      expect(appBar('Course home'), findsOneWidget);
+      expect(find.byType(CourseHomeScreen), findsOneWidget);
     });
 
     testWidgets('back goes up one step (button and system back), never out of the picker', (tester) async {
@@ -88,40 +94,41 @@ void main() {
       await tapText(tester, 'Unit A');
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
-      expect(find.text('Which unit?'), findsOneWidget);
+      expect(find.text('Which DU unit?'), findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      expect(find.text('Which university are you preparing for?'), findsOneWidget);
+      expect(find.text('Where do you want to study?'), findsOneWidget);
       expect(find.byTooltip('Back'), findsNothing);
       expect(target.writes, 0);
     });
 
     testWidgets('the demo asks too, with the Demo badge', (tester) async {
       await pumpFirstRun(tester, token: null);
-      await tapText(tester, 'Try the demo');
+      await tapText(tester, 'Look around first');
       expect(find.byType(TargetScreen), findsOneWidget);
       expect(find.byType(DemoBadge), findsOneWidget);
       await tapText(tester, 'DU');
       await tapText(tester, 'Unit A');
       await tapText(tester, 'Bangla version');
       expect(target.courseId, 'DU-A-bn');
-      expect(appBar('Course home'), findsOneWidget);
+      expect(find.byType(CourseHomeScreen), findsOneWidget);
     });
 
     testWidgets('Bangla: headings, unit names and counts with Bangla digits', (tester) async {
       await pumpFirstRun(tester, locale: const Locale('bn'));
-      expect(appBar('আপনার লক্ষ্য বেছে নিন'), findsOneWidget);
-      expect(find.text('কোন বিশ্ববিদ্যালয়ের জন্য প্রস্তুতি নিচ্ছেন?'), findsOneWidget);
+      expect(find.bySemanticsLabel('ধাপ ১, মোট ৩'), findsOneWidget);
+      expect(find.text('কোথায় পড়তে চাও?'), findsOneWidget);
       await tapText(tester, 'DU');
+      expect(find.text('DU-এর কোন ইউনিট?'), findsOneWidget);
       expect(find.text('A ইউনিট'), findsOneWidget);
       expect(find.text('বাংলা ও ইংরেজি ভার্সন'), findsOneWidget);
-      expect(find.text('বাংলা ভার্সন · ১টি বিগত প্রশ্নপত্র'), findsOneWidget);
+      expect(find.text('বাংলা ভার্সন · ১টা প্রশ্নপত্র'), findsOneWidget);
       await tapText(tester, 'A ইউনিট');
-      expect(find.text('কোন ভার্সন?'), findsOneWidget);
-      expect(find.text('ঢাবি ক ইউনিট (বিজ্ঞান), বাংলা ভার্সন · ২টি বিগত প্রশ্নপত্র'), findsOneWidget);
+      expect(find.text('কোন ভার্সনে পরীক্ষা দেবে?'), findsOneWidget);
+      expect(tile('বাংলা ভার্সন', '২টা প্রশ্নপত্র'), findsOneWidget);
       await tapText(tester, 'ইংরেজি ভার্সন');
       expect(target.courseId, 'DU-A-en');
-      expect(appBar('কোর্স হোম'), findsOneWidget);
+      expect(find.byType(CourseHomeScreen), findsOneWidget);
     });
   });
 
@@ -144,8 +151,8 @@ void main() {
     testWidgets('offline with nothing stored: says so; Try again loads it', (tester) async {
       papers.failWith = const CourseApiUnavailable('courses');
       await pumpFirstRun(tester);
-      expect(find.text("Can't load the targets without internet. Connect and try again."), findsOneWidget);
-      expect(find.byIcon(Icons.error_outline), findsOneWidget);
+      expect(find.text("The list needs internet the first time. Connect and try again."), findsOneWidget);
+      expect(find.byType(BubbleMessage), findsOneWidget);
       papers.failWith = null;
       await tapText(tester, 'Try again');
       expect(find.text('DU'), findsOneWidget);
@@ -155,7 +162,7 @@ void main() {
     testWidgets('any other failure: a general message', (tester) async {
       papers.failWith = const CourseApiRequestError('courses', 500);
       await pumpFirstRun(tester);
-      expect(find.text("The targets couldn't be loaded. Please try again."), findsOneWidget);
+      expect(find.text("The list couldn't be loaded. Try again."), findsOneWidget);
     });
 
     testWidgets('offline with a stored list: the list, with a notice', (tester) async {
@@ -176,7 +183,7 @@ void main() {
       await pumpFirstRun(tester);
       await tapText(tester, 'DU');
       await tapText(tester, 'Unit B');
-      expect(find.text("Your choice couldn't be saved. Please try again."), findsOneWidget);
+      expect(find.text("Your choice couldn't be saved. Try again."), findsOneWidget);
       expect(find.byType(TargetScreen), findsOneWidget);
       expect(target.courseId, isNull);
     });
@@ -200,18 +207,18 @@ void main() {
       final semantics = tester.ensureSemantics();
       target.courseId = 'DU-A-bn';
       await pumpFirstRun(tester);
-      expect(appBar('Course home'), findsOneWidget);
+      expect(find.byType(CourseHomeScreen), findsOneWidget);
       router(tester).push(Routes.target);
       await tester.pumpAndSettle();
-      expect(find.byIcon(Icons.check_circle), findsOneWidget);
-      expect(find.bySemanticsLabel(RegExp('Current target')), findsOneWidget); // on DU
+      expect(find.byIcon(AppIcons.check), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(r'DU[\s\S]*Current')), findsOneWidget);
       await tapText(tester, 'DU');
-      expect(find.bySemanticsLabel(RegExp('Current target')), findsOneWidget); // on Unit A
+      expect(find.bySemanticsLabel(RegExp(r'Unit A[\s\S]*Current')), findsOneWidget);
       await tapText(tester, 'Unit A');
-      expect(find.bySemanticsLabel(RegExp('Current target')), findsOneWidget); // on the Bangla version
+      expect(find.bySemanticsLabel(RegExp(r'Bangla version[\s\S]*Current')), findsOneWidget);
       await tapText(tester, 'English version');
       expect(target.courseId, 'DU-A-en');
-      expect(appBar('Course home'), findsOneWidget);
+      expect(find.byType(CourseHomeScreen), findsOneWidget);
       semantics.dispose();
     });
 
@@ -229,20 +236,20 @@ void main() {
       expect(router(tester).location, Routes.papers);
     });
 
-    testWidgets('one back button: from step 2 the app bar back steps up, never out of the picker', (tester) async {
+    testWidgets('one back button: from step 2 it steps up, never out of the picker', (tester) async {
       target.courseId = 'DU-A-bn';
       await pumpFirstRun(tester);
       router(tester).push(Routes.target);
       await tester.pumpAndSettle();
       await tapText(tester, 'DU');
-      expect(find.byType(BackButtonIcon), findsOneWidget);
+      expect(find.byTooltip('Back'), findsOneWidget);
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
-      expect(find.text('Which university are you preparing for?'), findsOneWidget);
-      expect(find.byType(BackButtonIcon), findsOneWidget); // now the app bar's own: leaves the picker
+      expect(find.text('Where do you want to study?'), findsOneWidget);
+      expect(find.byTooltip('Back'), findsOneWidget); // now it leaves the picker
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
-      expect(appBar('Course home'), findsOneWidget);
+      expect(find.byType(CourseHomeScreen), findsOneWidget);
       expect(target.writes, 0);
     });
   });
@@ -258,12 +265,12 @@ void main() {
       await tester.tap(find.text('Unit A'));
       await tester.pump();
       expect(target.writes, 1);
-      expect(tester.widget<ListTile>(find.widgetWithText(ListTile, 'Unit A')).enabled, isFalse);
+      expect(tester.widget<InkWell>(find.byKey(const ValueKey('target-unit-A'))).onTap, isNull);
       expect(find.byType(LinearProgressIndicator), findsOneWidget);
       target.holdWrite!.complete();
       await tester.pumpAndSettle();
       expect((target.courseId, target.writes), ('DU-B-bn', 1));
-      expect(appBar('Course home'), findsOneWidget);
+      expect(find.byType(CourseHomeScreen), findsOneWidget);
     });
 
     testWidgets('a choice left from the demo is forgotten when a student signs in: they choose their own', (

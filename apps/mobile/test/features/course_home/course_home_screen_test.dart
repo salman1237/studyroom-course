@@ -7,22 +7,23 @@ import 'dart:ui' show AccessibilityFeatures;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:studyroom_course/features/exam/data/exam_controller.dart'
-    show HandIn, HandInReason, handInNoticeProvider;
 import 'package:studyroom_course/app/router.dart';
+import 'package:studyroom_course/app/theme/icons.dart';
+import 'package:studyroom_course/app/theme/sheet.dart';
 import 'package:studyroom_course/app/theme/tokens.dart';
-import 'package:studyroom_course/core/widgets/app_card.dart';
-import 'package:studyroom_course/core/widgets/gradient_hero.dart';
-import 'package:studyroom_course/core/widgets/readiness_ring.dart';
 import 'package:studyroom_course/core/api/course_api.dart';
+import 'package:studyroom_course/core/bubbles/bubble_field.dart';
+import 'package:studyroom_course/core/db/app_database.dart';
 import 'package:studyroom_course/core/widgets/demo_badge.dart';
+import 'package:studyroom_course/core/widgets/sheet_hero.dart';
 import 'package:studyroom_course/domain/exact.dart';
 import 'package:studyroom_course/features/course_home/domain/home.dart';
 import 'package:studyroom_course/features/course_home/presentation/course_home_screen.dart';
+import 'package:studyroom_course/features/exam/data/exam_controller.dart'
+    show HandIn, HandInReason, handInNoticeProvider;
 import 'package:studyroom_course/features/onboarding/presentation/target_screen.dart';
-import 'package:studyroom_course/features/result/presentation/result_screen.dart';
-import 'package:studyroom_course/core/db/app_database.dart';
 import 'package:studyroom_course/features/profile/presentation/profile_screen.dart';
+import 'package:studyroom_course/features/result/presentation/result_screen.dart';
 
 import '../../helpers/activity_fakes.dart';
 import '../../helpers/app_harness.dart';
@@ -41,14 +42,11 @@ CourseActivity twoMocks() => CourseActivity(
   minutesLast7Days: 150,
 );
 
-Finder ring(String label) => find.bySemanticsLabel(label);
+/// What the number on the sheet says (TalkBack reads it; its bubbles are drawn).
+Finder figure(String label) => find.bySemanticsLabel(label);
 
-/// A shortcut tile on Course home (not the bottom bar's tab of the same name).
-Finder shortcut(String label) =>
-    find.descendant(of: find.byKey(const Key('home-shortcuts')), matching: find.widgetWithText(InkWell, label));
-
-double ringFraction(WidgetTester tester) =>
-    (tester.widget<CustomPaint>(find.byKey(const Key('readiness-ring'))).painter! as ReadinessRingPainter).fraction;
+/// The one thing to do next, on the sheet.
+final nextButton = find.byKey(const Key('home-next'));
 
 Future<void> scrollTo(WidgetTester tester, Finder finder) async {
   if (finder.evaluate().isEmpty) {
@@ -126,116 +124,104 @@ void main() {
   }
 
   group('a new student', () {
-    testWidgets('sees the target, readiness "—" (never 0) and the first step: take your first mock', (tester) async {
+    testWidgets('sees the target, that readiness is not known yet (never 0) and the first step', (tester) async {
       await pumpHome(tester);
       expect(find.byType(CourseHomeScreen), findsOneWidget);
-      expect(find.text('DU Unit-A (Science), Bangla version'), findsOneWidget);
-      expect(find.text('—'), findsOneWidget);
+      expect(find.text('DU Unit A'), findsOneWidget);
+      expect(find.bySemanticsLabel('DU Unit-A (Science), Bangla version. Change your target'), findsOneWidget);
       expect(find.text('0'), findsNothing);
-      expect(find.text('Readiness (estimate)'), findsOneWidget);
-      expect(find.text('Appears after your first mock.'), findsOneWidget);
-      expect(ring('Readiness estimate: not yet. It appears after your first mock.'), findsOneWidget);
-      expect(find.text('Take your first mock'), findsOneWidget);
+      expect(figure('Readiness estimate: not yet. It appears after your first mock.'), findsOneWidget);
+      expect(find.text('Fill your first bubble'), findsOneWidget);
       expect(
         find.text('A real past paper, timed like the exam. Your readiness estimate starts from it.'),
         findsOneWidget,
       );
-      expect(find.text('2025–26 admission test'), findsOneWidget); // the newest paper
-      expect(find.text('60 questions · 45 min'), findsOneWidget);
+      expect(find.descendant(of: nextButton, matching: find.text('Take your first mock')), findsOneWidget);
+      expect(find.text('2025–26 admission test · 60 questions · 45 min'), findsOneWidget); // the newest paper
       expect(activity.reads, ['DU-A-bn']);
     });
 
     testWidgets('in Bangla, with Bangla digits', (tester) async {
       await pumpHome(tester, locale: const Locale('bn'));
-      expect(find.text('ঢাবি ক ইউনিট (বিজ্ঞান), বাংলা ভার্সন'), findsOneWidget);
-      expect(find.text('—'), findsOneWidget);
-      expect(find.text('প্রস্তুতি (আনুমানিক)'), findsOneWidget);
-      expect(find.text('প্রথম মক টেস্টের পর দেখা যাবে।'), findsOneWidget);
-      expect(find.text('আপনার প্রথম মক টেস্ট দিন'), findsOneWidget);
-      expect(find.text('২০২৫–২৬ ভর্তি পরীক্ষা'), findsOneWidget);
-      expect(find.text('৬০টি প্রশ্ন · ৪৫ মিনিট'), findsOneWidget);
-      expect(find.text('এই প্রশ্নপত্রটি শুরু করুন'), findsOneWidget);
+      expect(find.text('DU A ইউনিট'), findsOneWidget);
+      expect(find.bySemanticsLabel('ঢাবি ক ইউনিট (বিজ্ঞান), বাংলা ভার্সন। লক্ষ্য বদলাও'), findsOneWidget);
+      expect(find.text('প্রথম বৃত্তটা ভরাট করো'), findsOneWidget);
+      expect(find.descendant(of: nextButton, matching: find.text('প্রথম মক দাও')), findsOneWidget);
+      expect(find.text('২০২৫–২৬ ভর্তি পরীক্ষা · ৬০টি প্রশ্ন · ৪৫ মিনিট'), findsOneWidget);
     });
   });
 
   group('after mocks', () {
-    testWidgets('the ring shows the estimate out of 100, and the next paper not taken yet', (tester) async {
+    testWidgets('the sheet shows the estimate out of 100, and the next paper not taken yet', (tester) async {
       activity.value = twoMocks();
       await pumpHome(tester);
-      expect(find.text('56'), findsOneWidget);
-      expect(find.text('out of 100'), findsOneWidget);
-      expect(find.text('—'), findsNothing);
-      expect(find.text('Appears after your first mock.'), findsNothing);
-      expect(ring('Readiness estimate: 56 out of 100'), findsOneWidget);
-      expect(ringFraction(tester), closeTo(0.56, 1e-9));
+      expect(figure('Readiness estimate: 56 out of 100'), findsOneWidget);
+      expect(find.text('ready, out of 100'), findsOneWidget);
+      expect(find.text('An estimate from your mocks and practice.'), findsOneWidget);
       expect(find.text('Take your first mock'), findsNothing);
-      expect(find.text('Suggested next paper'), findsOneWidget);
-      expect(find.text('2024–25 admission test'), findsOneWidget);
+      expect(find.descendant(of: nextButton, matching: find.text("Today's paper, 2024–25")), findsOneWidget);
     });
 
     testWidgets('in Bangla the estimate has Bangla digits', (tester) async {
       activity.value = twoMocks();
       await pumpHome(tester, locale: const Locale('bn'));
-      expect(find.text('৫৬'), findsOneWidget);
-      expect(find.text('১০০-এর মধ্যে'), findsOneWidget);
-      expect(find.text('পরবর্তী প্রস্তাবিত প্রশ্নপত্র'), findsOneWidget);
-      expect(find.text('২০২৪–২৫ ভর্তি পরীক্ষা'), findsOneWidget);
+      expect(figure('প্রস্তুতির অনুমান: ১০০-এর মধ্যে ৫৬'), findsOneWidget);
+      expect(find.text('প্রস্তুতি, ১০০-তে'), findsOneWidget);
+      expect(find.descendant(of: nextButton, matching: find.text('আজকের প্রশ্নপত্র ২০২৪–২৫')), findsOneWidget);
     });
 
     testWidgets('a paper with a set label is named with it', (tester) async {
       papers.sets['DU-A-bn'] = [testSet('DU_A_2025-26_X', '2025-26', setLabel: 'Set X', questions: 80)];
       await pumpHome(tester);
-      expect(find.text('2025–26 admission test (Set X)'), findsOneWidget);
-      expect(find.text('80 questions · 45 min'), findsOneWidget);
+      expect(find.text('2025–26 admission test (Set X) · 80 questions · 45 min'), findsOneWidget);
     });
   });
 
   group('a running exam', () {
-    testWidgets('comes first: Continue your exam, the paper and the minutes left', (tester) async {
+    testWidgets('comes first: the minutes left, the paper and the way back', (tester) async {
       await pumpHome(tester, running: ('DU_A_2024-25', const Duration(minutes: 12, seconds: 30)));
-      expect(find.text('Continue your exam'), findsOneWidget);
-      expect(find.text('2024–25 admission test'), findsOneWidget);
-      expect(find.text('13 minutes left'), findsOneWidget);
-      expect(find.text('Open the exam'), findsOneWidget);
+      expect(figure('13 minutes left'), findsOneWidget);
+      expect(find.text('minutes left'), findsOneWidget);
+      expect(find.text("2024–25 admission test is running. The clock hasn't stopped."), findsOneWidget);
+      expect(find.text('Back to the exam'), findsOneWidget);
       expect(find.text('Take your first mock'), findsNothing);
     });
 
     testWidgets('the minutes left count down on a Home left open, then say time is up', (tester) async {
       await pumpHome(tester, running: ('DU_A_2024-25', const Duration(minutes: 2)));
-      expect(find.text('2 minutes left'), findsOneWidget);
+      expect(figure('2 minutes left'), findsOneWidget);
       clockNow = now.add(const Duration(minutes: 1, seconds: 30));
       await tester.pump(const Duration(seconds: 5));
-      expect(find.text('1 minute left'), findsOneWidget);
+      expect(figure('1 minute left'), findsOneWidget);
       clockNow = now.add(const Duration(minutes: 2));
       await tester.pump(const Duration(seconds: 5));
-      expect(find.text('Time is up. Your saved answers will be submitted.'), findsOneWidget);
+      expect(find.text('Time is up. Your saved answers will be handed in.'), findsOneWidget);
     });
 
     testWidgets('Open the exam goes to that exam', (tester) async {
       await pumpHome(tester, running: ('DU_A_2024-25', const Duration(minutes: 30)));
-      final button = find.widgetWithText(FilledButton, 'Open the exam');
+      final button = find.widgetWithText(FilledButton, 'Back to the exam');
       await scrollTo(tester, button);
       await tester.tap(button);
       await tester.pumpAndSettle();
       final router = ProviderScope.containerOf(tester.element(find.byType(Scaffold).first)).read(routerProvider);
       expect(router.state.uri.path, '/exam/attempt-1');
-      expect(find.text('Question 1 of 5'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('Question 1 of 5')), findsOneWidget);
     });
 
     testWidgets('in Bangla', (tester) async {
       await pumpHome(tester, locale: const Locale('bn'), running: ('DU_A_2024-25', const Duration(minutes: 1)));
-      expect(find.text('আপনার পরীক্ষা চালিয়ে যান'), findsOneWidget);
-      expect(find.text('১ মিনিট বাকি'), findsOneWidget);
-      expect(find.text('পরীক্ষা খুলুন'), findsOneWidget);
+      expect(figure('১ মিনিট বাকি'), findsOneWidget);
+      expect(find.text('পরীক্ষায় ফিরে যাও'), findsOneWidget);
     });
 
     testWidgets('one minute left is singular; one past its end time was handed in when the app opened', (tester) async {
       await pumpHome(tester, running: ('DU_A_2024-25', const Duration(seconds: 20)));
-      expect(find.text('1 minute left'), findsOneWidget);
+      expect(figure('1 minute left'), findsOneWidget);
       await pumpHome(tester, running: ('DU_A_2024-25', const Duration(minutes: -3)));
-      expect(find.text('Continue your exam'), findsNothing);
+      expect(find.text('Back to the exam'), findsNothing);
       expect(find.text('Take your first mock'), findsOneWidget);
-      expect(find.text("Time's up. Your answers were submitted."), findsOneWidget); // told once, with its result
+      expect(find.text("Time is up. Your answers were handed in."), findsOneWidget); // told once, with its result
       expect(find.text('See your result'), findsOneWidget);
     });
 
@@ -243,8 +229,8 @@ void main() {
       tester,
     ) async {
       for (final (locale, words) in const [
-        (Locale('en'), "Your exam was submitted: its paper couldn't be opened again on this phone."),
-        (Locale('bn'), 'আপনার পরীক্ষা জমা দেওয়া হয়েছে: এর প্রশ্নপত্র এই ফোনে আর খোলা যায়নি।'),
+        (Locale('en'), "Your exam was handed in: its paper couldn't be opened again on this phone."),
+        (Locale('bn'), 'তোমার পরীক্ষা জমা হয়ে গেছে: এর প্রশ্নপত্র এই ফোনে আর খোলা যায়নি।'),
       ]) {
         await pumpHome(tester, locale: locale);
         ProviderScope.containerOf(tester.element(find.byType(CourseHomeScreen)))
@@ -252,7 +238,7 @@ void main() {
             .set(const HandIn('a1', HandInReason.unreadable));
         await tester.pumpAndSettle();
         expect(find.text(words), findsOneWidget, reason: locale.languageCode);
-        expect(find.text("Time's up. Your answers were submitted."), findsNothing);
+        expect(find.text("Time is up. Your answers were handed in."), findsNothing);
       }
       // Whoever comes next doesn't see it: sign out, then the demo.
       await pumpHome(tester);
@@ -260,94 +246,64 @@ void main() {
       c.read(handInNoticeProvider.notifier).set(const HandIn('a1', HandInReason.timeUp));
       await tester.pumpAndSettle();
       expect(find.text('See your result'), findsOneWidget);
-      await tester.tap(find.byTooltip('Sign out'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
+      await tapSignOut(tester);
+      await tester.tap(find.byKey(const ValueKey('ask-yes')));
       await tester.pumpAndSettle();
       expect(c.read(handInNoticeProvider), isNull);
-      await tester.tap(find.text('Try the demo'));
+      await tester.tap(find.text('Look around first'));
       await tester.pumpAndSettle();
       expect(find.text('See your result'), findsNothing);
     });
 
     testWidgets('from another course (target changed mid-exam): still offered, without a paper name', (tester) async {
       await pumpHome(tester, running: ('DU_B_2025-26', const Duration(minutes: 30)));
-      expect(find.text('Continue your exam'), findsOneWidget);
-      expect(find.text('30 minutes left'), findsOneWidget);
+      expect(find.text('Back to the exam'), findsOneWidget);
+      expect(find.text("Your exam is running. The clock hasn't stopped."), findsOneWidget);
+      expect(figure('30 minutes left'), findsOneWidget);
       expect(find.textContaining('admission test'), findsNothing);
     });
   });
 
   group('the new look', () {
-    testWidgets('the target and the ring sit on the brand gradient; the ring fills once', (tester) async {
+    testWidgets('the number fills in once, on the sheet; under Reduce Motion it is there on its first frame', (
+      tester,
+    ) async {
       activity.value = twoMocks();
-      await pumpHome(tester);
-      final hero = find.ancestor(
-        of: find.text('DU Unit-A (Science), Bangla version'),
-        matching: find.byType(GradientHero),
-      );
-      expect(hero, findsOneWidget);
-      expect(find.descendant(of: hero, matching: find.byKey(const Key('readiness-ring'))), findsOneWidget);
-      expect(find.text('YOUR TARGET'), findsOneWidget);
-      expectWhiteOnHero(tester);
-      activity.value = CourseActivity.none; // the empty ring's words too
-      await pumpHome(tester, locale: const Locale('bn'));
-      expectWhiteOnHero(tester);
-      activity.value = twoMocks();
-      // Shown afresh: the ring starts empty and fills to the estimate, then stops.
-      await tester.pumpWidget(const SizedBox());
-      await pumpApp(
-        tester,
-        target: MemoryTargetStore('DU-A-bn'),
-        papers: papers,
-        activity: activity,
-        clock: () => clockNow,
-        settle: false,
-      );
-      for (var i = 0; i < 40 && find.byKey(const Key('readiness-ring')).evaluate().isEmpty; i++) {
-        await tester.pump(const Duration(milliseconds: 10));
+      CustomPainter painter() => tester
+          .widget<CustomPaint>(
+            find.descendant(
+              of: find.byWidgetPredicate((w) => w is BubbleField && w.semanticLabel != null),
+              matching: find.byType(CustomPaint),
+            ),
+          )
+          .painter!;
+      double progress() => (painter() as BubblePainter).progress;
+      Future<void> first({required bool reduced}) async {
+        await tester.pumpWidget(const SizedBox());
+        if (reduced) tester.platformDispatcher.accessibilityFeaturesTestValue = _ReducedMotion();
+        addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+        await pumpApp(
+          tester,
+          target: MemoryTargetStore('DU-A-bn'),
+          papers: papers,
+          activity: activity,
+          clock: () => clockNow,
+          settle: false,
+        );
+        for (var i = 0; i < 40 && figure('Readiness estimate: 56 out of 100').evaluate().isEmpty; i++) {
+          await tester.pump(const Duration(milliseconds: 10));
+        }
       }
-      expect(ringFraction(tester), lessThan(0.56));
+
+      await first(reduced: false);
+      expect(progress(), lessThan(1));
       await tester.pumpAndSettle();
-      expect(ringFraction(tester), closeTo(0.56, 1e-9));
+      expect(progress(), 1);
       expect(tester.hasRunningAnimations, isFalse);
-    });
-
-    testWidgets('Reduce Motion: the ring is full on its first frame', (tester) async {
-      tester.platformDispatcher.accessibilityFeaturesTestValue = _ReducedMotion();
-      addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
-      activity.value = twoMocks();
-      await pumpApp(
-        tester,
-        target: MemoryTargetStore('DU-A-bn'),
-        papers: papers,
-        activity: activity,
-        clock: () => clockNow,
-        settle: false,
-      );
-      for (var i = 0; i < 40 && find.byKey(const Key('readiness-ring')).evaluate().isEmpty; i++) {
-        await tester.pump(const Duration(milliseconds: 10));
-      }
+      await first(reduced: true);
       await tester.pump();
-      expect(ringFraction(tester), closeTo(0.56, 1e-9));
+      expect(progress(), 1);
     });
-
-    for (final (hour, en, bn) in const [
-      (7, 'Good morning', 'শুভ সকাল'),
-      (14, 'Good afternoon', 'শুভ অপরাহ্ন'),
-      (20, 'Good evening', 'শুভ সন্ধ্যা'),
-      (2, 'Good evening', 'শুভ সন্ধ্যা'),
-    ]) {
-      // F092: with the Campus365 username when signed in (D-073); without one (the demo) the greeting alone.
-      testWidgets('at $hour:00 the greeting says "$en", with the username', (tester) async {
-        final local = DateTime(2026, 12, 23, hour);
-        clockNow = local;
-        await pumpHome(tester);
-        expect(find.text('$en, test-student'), findsOneWidget);
-        await pumpHome(tester, locale: const Locale('bn'));
-        expect(find.text('$bn, test-student'), findsOneWidget);
-      });
-    }
 
     testWidgets("the avatar shows the student's first letter and opens Profile", (tester) async {
       await pumpHome(tester);
@@ -363,86 +319,49 @@ void main() {
       expect(find.byType(ProfileScreen), findsOneWidget);
     });
 
-    testWidgets('signed in: a Leaderboard tile; demo mode: none (nothing to show there)', (tester) async {
-      await pumpHome(tester);
-      await scrollTo(tester, shortcut('Leaderboard'));
-      expect(shortcut('Leaderboard'), findsOneWidget);
-      await tester.tap(shortcut('Leaderboard'));
-      await tester.pumpAndSettle();
-      expect(find.widgetWithText(AppBar, 'Leaderboard'), findsOneWidget);
-      await tester.pumpWidget(const SizedBox()); // a fresh app for the demo
-      await pumpApp(
-        tester,
-        token: null,
-        target: MemoryTargetStore('DU-A-bn'),
-        papers: papers,
-        activity: activity,
-        clock: () => clockNow,
-      );
-      await tester.ensureVisible(find.text('Try the demo'));
+    testWidgets('demo mode: the avatar shows a person, no letter', (tester) async {
+      await pumpHome(tester, token: null);
+      await tester.ensureVisible(find.text('Look around first'));
       await tester.pump();
-      await tester.tap(find.text('Try the demo'));
+      await tester.tap(find.text('Look around first'));
       await tester.pumpAndSettle();
-      expect(
-        find.descendant(of: find.byTooltip('Profile'), matching: find.byIcon(Icons.person_rounded)),
-        findsOneWidget,
-      );
-      await scrollTo(tester, shortcut('Progress'));
-      expect(shortcut('Leaderboard'), findsNothing);
+      expect(find.descendant(of: find.byTooltip('Profile'), matching: find.byIcon(AppIcons.person)), findsOneWidget);
     });
 
     for (final brightness in Brightness.values) {
-      testWidgets('${brightness.name}: the cards use the brand card colour', (tester) async {
+      testWidgets("${brightness.name}: the sheet has the student's colour, the page the paper's", (tester) async {
         tester.platformDispatcher.platformBrightnessTestValue = brightness;
         addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
         await pumpHome(tester);
-        final card = tester.widget<Material>(
-          find
-              .descendant(
-                of: find.ancestor(of: find.text('Take your first mock'), matching: find.byType(AppCard)),
-                matching: find.byType(Material),
-              )
-              .first,
+        final sheet = SheetColors.of(brightness, SheetColor.pencil);
+        final hero = tester.widget<Material>(
+          find.descendant(of: find.byType(SheetHero), matching: find.byType(Material)).first,
         );
-        expect(card.color, brightness == Brightness.dark ? AppPalette.cardDark : AppPalette.cardLight);
+        expect(hero.color, sheet.hero);
+        expect(
+          Theme.of(tester.element(find.byType(CourseHomeScreen))).scaffoldBackgroundColor,
+          brightness == Brightness.dark ? AppPalette.groundDark : AppPalette.groundLight,
+        );
       });
     }
   });
 
   group('going places', () {
-    testWidgets('the shortcuts open Past papers, Practice and Progress', (tester) async {
-      for (final (label, title) in [
-        ('Past papers', 'Past papers'),
-        ('Practice', 'Practice'),
-        ('Progress', 'Progress'),
-      ]) {
-        await pumpHome(tester);
-        final tile = shortcut(label);
-        await scrollTo(tester, tile);
-        await tester.tap(tile);
-        await tester.pumpAndSettle();
-        expect(find.byType(CourseHomeScreen), findsNothing, reason: label);
-        expect(find.widgetWithText(AppBar, title), findsOneWidget, reason: label);
-      }
+    testWidgets('the target opens the picker', (tester) async {
+      await pumpHome(tester);
+      await tester.tap(find.byKey(const Key('home-target')));
+      await tester.pumpAndSettle();
+      expect(find.byType(TargetScreen), findsOneWidget);
     });
 
     testWidgets("the first step opens the suggested paper's start sheet", (tester) async {
       papers.bundles['DU_A_2025-26'] = paperText(noteCode: 'DU_A_2025-26', language: 'bn');
       await pumpHome(tester);
-      await scrollTo(tester, find.widgetWithText(FilledButton, 'Start this paper'));
-      await tester.tap(find.widgetWithText(FilledButton, 'Start this paper'));
+      await scrollTo(tester, nextButton);
+      await tester.tap(nextButton);
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(AppBar, 'Start a mock'), findsOneWidget);
-      expect(find.text('2025–26 admission test'), findsOneWidget);
-    });
-
-    testWidgets('shortcut tiles are at least 48 dp tall', (tester) async {
-      await pumpHome(tester);
-      for (final label in ['Past papers', 'Practice', 'Progress']) {
-        final tile = shortcut(label);
-        await scrollTo(tester, tile);
-        expect(tester.getSize(tile).height, greaterThanOrEqualTo(48), reason: label);
-      }
+      expect(find.text('Start a mock'), findsOneWidget);
+      expect(find.textContaining('2025–26 admission test'), findsOneWidget);
     });
   });
 
@@ -477,7 +396,7 @@ void main() {
     testWidgets('offline with nothing stored: says so; Try again loads it once back online', (tester) async {
       papers.courseFailWith = const CourseApiUnavailable('course');
       await pumpHome(tester);
-      expect(find.text("Can't load your course without internet. Connect and try again."), findsOneWidget);
+      expect(find.text("Your course needs internet the first time. Connect and try again."), findsOneWidget);
       papers.courseFailWith = null;
       await tester.tap(find.widgetWithText(FilledButton, 'Try again'));
       await tester.pumpAndSettle();
@@ -487,16 +406,16 @@ void main() {
     testWidgets('any other failure: a general error with Try again, in Bangla too', (tester) async {
       papers.courseFailWith = StateError('boom');
       await pumpHome(tester);
-      expect(find.text("Your course couldn't be loaded. Please try again."), findsOneWidget);
+      expect(find.text("Your course couldn't be loaded. Try again."), findsOneWidget);
       await pumpHome(tester, locale: const Locale('bn'));
-      expect(find.text('আপনার কোর্স আনা যায়নি। আবার চেষ্টা করুন।'), findsOneWidget);
-      expect(find.widgetWithText(FilledButton, 'আবার চেষ্টা করুন'), findsOneWidget);
+      expect(find.text('তোমার কোর্স আনা যায়নি। আবার চেষ্টা করো।'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'আবার চেষ্টা করো'), findsOneWidget);
     });
 
     testWidgets('a target no longer offered: choose another, which opens the picker', (tester) async {
       papers.sets.remove('DU-A-bn'); // still listed, but its course is not served
       await pumpHome(tester);
-      expect(find.text('Your target is no longer offered. Please choose another.'), findsOneWidget);
+      expect(find.text('Your target is no longer offered. Choose another one.'), findsOneWidget);
       await tester.tap(find.widgetWithText(FilledButton, 'Choose a target'));
       await tester.pumpAndSettle();
       expect(find.byType(TargetScreen), findsOneWidget);
@@ -507,7 +426,7 @@ void main() {
       await pumpHome(tester);
       expect(find.text('This course has no past papers yet.'), findsOneWidget);
       expect(find.byType(FilledButton), findsNothing);
-      expect(find.text('—'), findsOneWidget);
+      expect(figure('Readiness estimate: not yet. It appears after your first mock.'), findsOneWidget);
     });
 
     testWidgets('demo mode: the Demo badge, and the same home', (tester) async {
@@ -519,9 +438,9 @@ void main() {
         activity: activity,
         clock: () => now,
       );
-      await tester.ensureVisible(find.text('Try the demo')); // below the brand header on a short screen
+      await tester.ensureVisible(find.text('Look around first')); // below the brand header on a short screen
       await tester.pump();
-      await tester.tap(find.text('Try the demo'));
+      await tester.tap(find.text('Look around first'));
       await tester.pumpAndSettle();
       expect(find.byType(DemoBadge), findsOneWidget);
       expect(find.text('Take your first mock'), findsOneWidget);
@@ -537,11 +456,11 @@ void main() {
       );
       await pumpHome(tester, locale: const Locale('bn'), corrected: [('DU_A_2025-26', '40.00', '-1.25')]);
       expect(
-        find.text('২০২৫–২৬ ভর্তি পরীক্ষা: উত্তরমালা সংশোধন করা হয়েছে। আপনার নম্বর ৪০.০০ থেকে −১.২৫ হয়েছে।'),
+        find.text('২০২৫–২৬ ভর্তি পরীক্ষা: একটা উত্তর ঠিক করা হয়েছে। তোমার নম্বর ৪০.০০ থেকে −১.২৫ হয়েছে।'),
         findsOneWidget,
       );
-      expect(find.text('ফলাফল দেখুন'), findsOneWidget);
-      expect(find.text('বন্ধ করুন'), findsOneWidget);
+      expect(find.text('ফলাফল দেখো'), findsOneWidget);
+      expect(find.text('সরাও'), findsOneWidget);
       await pumpHome(tester, corrected: [('DU_A_2025-26', '40.00', '41.25')]);
       await tester.tap(find.text('See your result'));
       await tester.pumpAndSettle();
@@ -568,9 +487,9 @@ void main() {
       await pumpHome(tester, target: 'DU-B-bn', corrected: [('DU_B_2025-26', '40.00', '41.25')]);
       expect(find.textContaining('was corrected'), findsOneWidget);
       await pumpHome(tester, token: null, corrected: [('DU_A_2025-26', '40.00', '41.25')]);
-      await tester.ensureVisible(find.text('Try the demo'));
+      await tester.ensureVisible(find.text('Look around first'));
       await tester.pump();
-      await tester.tap(find.text('Try the demo'));
+      await tester.tap(find.text('Look around first'));
       await tester.pumpAndSettle();
       expect(find.byType(CourseHomeScreen), findsOneWidget);
       expect(find.textContaining('was corrected'), findsNothing);
@@ -596,14 +515,14 @@ void main() {
             activity.value = value;
             await pumpHome(tester, locale: locale, textScale: 2, running: running);
             expect(tester.takeException(), isNull);
-            final last = shortcut(locale.languageCode == 'bn' ? 'অগ্রগতি' : 'Progress');
+            final last = find.byKey(const Key('home-all-dates'));
             await scrollTo(tester, last);
             expect(tester.takeException(), isNull);
             expect(last.hitTestable(), findsOneWidget);
           }
           await pumpHome(tester, locale: locale, textScale: 2, corrected: [('DU_A_2025-26', '-12.25', '100.00')]);
           expect(tester.takeException(), isNull);
-          final dismiss = find.text(locale.languageCode == 'bn' ? 'বন্ধ করুন' : 'Dismiss');
+          final dismiss = find.text(locale.languageCode == 'bn' ? 'সরাও' : 'Dismiss');
           await scrollTo(tester, dismiss);
           expect(dismiss.hitTestable(), findsOneWidget);
           activity.value = CourseActivity.none;
@@ -615,6 +534,7 @@ void main() {
           expect(tester.takeException(), isNull);
           final title = locale.languageCode == 'bn' ? 'কোর্স হোম' : 'Course home';
           expect(screenTitle(title), findsOneWidget, reason: 'named when failed too');
+          await scrollTo(tester, find.byType(FilledButton));
           expect(find.byType(FilledButton).hitTestable(), findsOneWidget);
         });
       }

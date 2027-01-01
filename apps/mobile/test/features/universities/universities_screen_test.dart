@@ -9,11 +9,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:studyroom_course/app/app.dart';
 import 'package:studyroom_course/app/nav_bar.dart';
 import 'package:studyroom_course/app/router.dart';
+import 'package:studyroom_course/app/theme/icons.dart';
 import 'package:studyroom_course/core/api/course_api.dart';
 import 'package:studyroom_course/core/platform/links.dart';
-import 'package:studyroom_course/core/widgets/app_card.dart';
 import 'package:studyroom_course/core/widgets/filter_pill.dart';
-import 'package:studyroom_course/core/widgets/gradient_hero.dart';
+import 'package:studyroom_course/core/widgets/sheet_hero.dart';
 import 'package:studyroom_course/core/widgets/status_chip.dart';
 import 'package:studyroom_course/features/universities/data/guide_repository.dart';
 import 'package:studyroom_course/features/universities/domain/guide.dart';
@@ -35,23 +35,6 @@ class FakeLinkOpener implements LinkOpener {
 }
 
 final today = DateTime(2026, 12, 12, 9);
-
-Map<String, Object?> unit(
-  String id, {
-  String? opens,
-  String? closes,
-  String? exam,
-  Map<String, Object?> extra = const {},
-}) => {
-  'id': id,
-  'name': {'en': 'Unit $id', 'bn': 'ইউনিট $id'},
-  'session': '2026-27',
-  'application_opens': ?opens,
-  'application_closes': ?closes,
-  'exam_date': ?exam,
-  'sources': ['circ'],
-  ...extra,
-};
 
 /// Two universities with made-up facts: a full page (DU) and a sparse private one (P-NSU).
 Map<String, Object?> sample() => guideJson([
@@ -162,6 +145,9 @@ Map<String, Object?> sample() => guideJson([
   ),
 ]);
 
+/// A line of the routine, by what TalkBack hears.
+Finder row(String label) => find.bySemanticsLabel(label);
+
 Finder pill(String label) => find.widgetWithText(FilterPill, label);
 
 Finder navLabel(String label) => find.descendant(of: find.byType(AppNavBar), matching: find.text(label));
@@ -200,10 +186,6 @@ Future<void> section(WidgetTester tester, String label) async {
   await tester.pumpAndSettle();
 }
 
-/// [label] among the chips on the page's gradient header.
-Finder heroChip(String label) =>
-    find.descendant(of: find.byKey(const Key('uni-hero-chips')), matching: find.text(label));
-
 void main() {
   group('admission routine', () {
     testWidgets('upcoming dates by date, with what happens and how many days are left (en)', (tester) async {
@@ -212,24 +194,56 @@ void main() {
       expect(find.text('December 2026'), findsOneWidget);
       expect(find.text('January 2027'), findsOneWidget);
       expect(find.text('Last day to apply'), findsOneWidget); // DU A, 20 Dec; B's deadline has passed
-      expect(find.text('Exam'), findsOneWidget);
+      expect(find.text('Your exam'), findsOneWidget); // DU A, 26 Dec: the target's own
       expect(find.text('Applications open'), findsNothing, reason: 'the opening has passed');
-      expect(find.text('20 December 2026 · 8 days to go'), findsOneWidget);
-      expect(find.text('26 December 2026 · 14 days to go'), findsOneWidget);
-      // in date order
-      final deadline = tester.getTopLeft(find.text('20 December 2026 · 8 days to go')).dy;
-      final exam = tester.getTopLeft(find.text('26 December 2026 · 14 days to go')).dy;
-      expect(deadline, lessThan(exam));
-      await scrollTo(tester, find.text('9 January 2027 · 28 days to go'));
+      final deadline = row('Last day to apply, University of Dhaka, Unit A, 20 December 2026, 8 days to go');
+      final exam = row('Your exam, University of Dhaka, Unit A, 26 December 2026, 14 days to go');
+      expect(deadline, findsOneWidget);
+      expect(tester.getTopLeft(deadline).dy, lessThan(tester.getTopLeft(exam).dy), reason: 'in date order');
+      expect(find.descendant(of: deadline, matching: find.text('20')), findsOneWidget);
+      expect(find.descendant(of: deadline, matching: find.text('8')), findsOneWidget);
+      expect(find.descendant(of: deadline, matching: find.text('DU · Unit A')), findsOneWidget);
+      await scrollTo(tester, row('Exam, University of Dhaka, Unit B, 9 January 2027, 28 days to go'));
+    });
+
+    testWidgets('one line for a day, a kind and a university: "All units", or the units named', (tester) async {
+      await openTab(
+        tester,
+        guide: FakeGuideRepository.of(
+          guideJson([
+            university(
+              'DU',
+              extra: {
+                'sources': [source('s1'), source('circ')],
+                'units': [
+                  unit('A', closes: '2026-12-20', exam: '2026-12-26'),
+                  unit('B', closes: '2026-12-20', exam: '2026-12-26'),
+                  unit('C', closes: '2026-12-20', exam: '2026-12-28'),
+                ],
+              },
+            ),
+          ]),
+        ),
+      );
+      expect(find.text('DU · All units'), findsOneWidget, reason: 'the same last day for all three');
+      expect(find.text('DU · Unit A, Unit B'), findsOneWidget);
+      expect(find.text('DU · Unit C'), findsOneWidget);
+    });
+
+    testWidgets("the exam of the student's own unit stands on their sheet and says so; no other does", (tester) async {
+      await openTab(tester); // the target is DU Unit A
+      final mine = find.byKey(const Key('uni-your-exam'));
+      expect(mine, findsOneWidget);
+      expect(find.descendant(of: mine, matching: find.text('Your exam')), findsOneWidget);
+      expect(find.descendant(of: mine, matching: find.text('26')), findsOneWidget);
     });
 
     testWidgets('Bangla: Bangla months and digits', (tester) async {
       await openTab(tester, locale: const Locale('bn'));
-      expect(find.text('ভর্তির তারিখ'), findsOneWidget);
+      expect(find.text('তারিখ'), findsOneWidget);
       expect(find.text('আবেদনের শেষ দিন'), findsOneWidget);
-      expect(find.textContaining('২০ ডিসেম্বর ২০২৬'), findsOneWidget);
-      expect(find.textContaining('৮ দিন পর'), findsOneWidget);
-      expect(find.text('ঢাকা বিশ্ববিদ্যালয়'), findsWidgets);
+      expect(row('আবেদনের শেষ দিন, ঢাকা বিশ্ববিদ্যালয়, ইউনিট A, ২০ ডিসেম্বর ২০২৬, ৮ দিন পর'), findsOneWidget);
+      expect(find.text('ঢাবি · ইউনিট A'), findsWidgets);
     });
 
     testWidgets('a date today says Today, tomorrow says Tomorrow', (tester) async {
@@ -247,22 +261,22 @@ void main() {
           ]),
         ),
       );
-      expect(find.textContaining('· Today'), findsOneWidget);
-      expect(find.textContaining('· Tomorrow'), findsOneWidget);
+      expect(find.text('Today'), findsOneWidget);
+      expect(find.text('Tomorrow'), findsOneWidget);
     });
 
     testWidgets('tapping a date opens that university', (tester) async {
       await openTab(tester);
-      await tester.tap(find.text('20 December 2026 · 8 days to go'));
+      await tester.tap(find.text('Last day to apply'));
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(AppBar, 'DU'), findsOneWidget);
+      expect(find.bySemanticsLabel('DU'), findsOneWidget, reason: 'its short name in bubbles');
       expect(find.text('Admission'), findsOneWidget);
       expect(find.text('Unit A'), findsOneWidget, reason: 'it opens on the Admission tab');
     });
 
     testWidgets('nothing upcoming → says so', (tester) async {
       await openTab(tester, guide: FakeGuideRepository.of(guideJson([university('DU')])));
-      expect(find.text('No upcoming application or exam dates in the guide yet.'), findsOneWidget);
+      expect(find.text('No coming application or exam dates in the guide yet.'), findsOneWidget);
     });
   });
 
@@ -274,8 +288,9 @@ void main() {
       expect(find.text('2 universities'), findsOneWidget);
       expect(find.text('North South University'), findsOneWidget);
       expect(find.text('NSU'), findsOneWidget);
-      expect(find.text('2 units'), findsOneWidget);
-      expect(find.text('No units listed yet'), findsOneWidget);
+      expect(find.text('Public · General · Dhaka · 2 units'), findsOneWidget);
+      expect(find.text('Private · General'), findsOneWidget, reason: 'no units or place listed: left out');
+      expect(pill('All (2)'), findsOneWidget);
 
       await tester.enterText(find.byType(TextField), 'ঢাকা');
       await tester.pumpAndSettle();
@@ -284,39 +299,47 @@ void main() {
       await tester.enterText(find.byType(TextField), '');
       await tester.pumpAndSettle();
 
-      await tester.tap(pill('Private'));
+      await tester.tap(pill('Private (1)'));
       await tester.pumpAndSettle();
       expect(find.text('1 university'), findsOneWidget);
       expect(find.text('University of Dhaka'), findsNothing);
-      await tester.tap(pill('All'));
+      await tester.tap(pill('All (2)'));
       await tester.pumpAndSettle();
 
-      await tester.tap(pill('Division'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Dhaka').last);
-      await tester.pumpAndSettle();
-      expect(find.text('1 university'), findsOneWidget, reason: 'NSU has no location yet');
+      Future<void> filter(String choice) async {
+        await tester.tap(find.byKey(const Key('uni-filter')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: pill(choice)));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Show'));
+        await tester.pumpAndSettle();
+      }
+
+      IconButton button() => tester.widget<IconButton>(
+        find.descendant(of: find.byKey(const Key('uni-filter')), matching: find.byType(IconButton)),
+      );
+      expect(button().isSelected, isFalse);
+      await filter('Dhaka');
+      expect(find.text('1 university · Dhaka'), findsOneWidget, reason: 'NSU has no location yet');
+      expect(button().isSelected, isTrue);
       expect(find.text('University of Dhaka'), findsOneWidget);
 
-      await tester.tap(pill('Type'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Engineering'));
-      await tester.pumpAndSettle();
-      expect(find.text('0 universities'), findsOneWidget);
+      await filter('Engineering');
+      expect(find.text('0 universities · Engineering · Dhaka'), findsOneWidget);
       expect(find.text('No university matches.'), findsOneWidget);
       await tester.tap(find.text('Clear search and filters'));
       await tester.pumpAndSettle();
       expect(find.text('2 universities'), findsOneWidget);
-      expect(pill('Division'), findsOneWidget, reason: 'the pill is back to its name');
+      expect(button().isSelected, isFalse);
     });
 
     testWidgets('Bangla labels', (tester) async {
       await openTab(tester, locale: const Locale('bn'));
       await tester.tap(find.text('সব বিশ্ববিদ্যালয়'));
       await tester.pumpAndSettle();
-      expect(find.text('২টি বিশ্ববিদ্যালয়'), findsOneWidget);
-      expect(find.text('সরকারি'), findsWidgets);
-      expect(find.text('বেসরকারি'), findsWidgets);
+      expect(find.text('২টা বিশ্ববিদ্যালয়'), findsOneWidget);
+      expect(pill('সরকারি (১)'), findsOneWidget);
+      expect(pill('বেসরকারি (১)'), findsOneWidget);
       expect(find.text('ঢাবি'), findsOneWidget);
     });
   });
@@ -342,7 +365,7 @@ void main() {
     testWidgets('no network and nothing stored: an error with Try again, which downloads again', (tester) async {
       final repo = FakeGuideRepository(() async => throw const CourseApiUnavailable('guide'));
       await openTab(tester, guide: repo);
-      expect(find.text("Can't load the university guide without internet. Connect and try again."), findsOneWidget);
+      expect(find.text("The guide needs internet the first time. Connect and try again."), findsOneWidget);
       repo.onLoad = () async => GuideCopy(Guide.parse(sample()));
       await tester.tap(find.text('Try again'));
       await tester.pumpAndSettle();
@@ -352,7 +375,7 @@ void main() {
 
   testWidgets('course-service answering with something else: not blamed on the internet', (tester) async {
     await openTab(tester, guide: FakeGuideRepository(() async => throw const CourseApiNotFound('guide', 404)));
-    expect(find.text("Couldn't load the university guide right now. Try again later."), findsOneWidget);
+    expect(find.text("The guide can't be loaded right now. Try again later."), findsOneWidget);
     expect(find.textContaining('without internet'), findsNothing);
   });
 
@@ -368,15 +391,6 @@ void main() {
 
     testWidgets('overview, units with window state, sources with checked dates (en)', (tester) async {
       await openDu(tester);
-      for (final chip in ['Public', 'General', 'Established 1921']) {
-        expect(heroChip(chip), findsOneWidget, reason: chip);
-      }
-      expect(
-        heroChip('Dhaka'),
-        findsNothing,
-        reason: "the division is the location's: on the Travel tab, with its source",
-      );
-      expect(find.text('Source: Wikipedia article · checked 20 December 2026'), findsOneWidget, reason: 'the header');
       expect(find.text('GPA 3.5 in SSC and HSC'), findsOneWidget);
       expect(find.text('11:00 to 12:30'), findsOneWidget);
       expect(find.text('Applications open now'), findsOneWidget); // A: 1-20 Dec
@@ -389,9 +403,12 @@ void main() {
       expect(find.text('Apply by 5 December 2026'), findsOneWidget);
 
       await section(tester, 'Overview');
+      expect(find.text('Public, General'), findsOneWidget);
       expect(find.text('Own admission test'), findsOneWidget);
-      expect(find.text('Public · General'), findsOneWidget);
-      expect(find.text('1921'), findsOneWidget);
+      for (final figure in ['1921, founded', '2, units', '20, halls']) {
+        expect(find.bySemanticsLabel(figure), findsOneWidget, reason: figure);
+      }
+      await scrollTo(tester, find.text('Source: Wikipedia article · checked 20 December 2026')); // the profile's
       expect(
         find.text('10'),
         findsNothing,
@@ -401,7 +418,7 @@ void main() {
 
     testWidgets('location opens the maps app at the university; travel shows approximate costs', (tester) async {
       final links = await openDu(tester);
-      await section(tester, 'Travel');
+      await section(tester, 'Living and travel');
       await scrollTo(tester, find.text('Open in Maps'));
       expect(find.text('Nilkhet Road, Dhaka'), findsOneWidget);
       await tester.tap(find.text('Open in Maps'));
@@ -416,21 +433,20 @@ void main() {
 
     testWidgets('halls, departments (8 then all), rankings, links and the helpline', (tester) async {
       final links = await openDu(tester);
-      await section(tester, 'Living');
-      await scrollTo(tester, find.text('20 residential halls'));
+      await section(tester, 'Living and travel');
+      await scrollTo(tester, find.text('20 halls of residence'));
       await section(tester, 'Overview');
-      await scrollTo(tester, find.text('Show all 10'));
+      await scrollTo(tester, find.text('Show all (10)'));
       expect(find.text('•  Department 8'), findsOneWidget);
       expect(find.text('•  Department 9'), findsNothing);
-      await tester.tap(find.text('Show all 10'));
+      await tester.tap(find.text('Show all (10)'));
       await tester.pumpAndSettle();
       expect(find.text('•  Department 10'), findsOneWidget);
-      await scrollTo(tester, find.text('QS World University Rankings 2026: 554'));
+      await scrollTo(tester, find.text('QS World University Rankings 2026'));
+      expect(find.text('554'), findsOneWidget);
       await scrollTo(tester, find.text('Admissions office · +880 2-5500000'));
       await tester.tap(find.text('Admissions office · +880 2-5500000'));
       await tester.tap(find.text('Admissions office · test@example.com'));
-      await tester.drag(find.byType(Scrollable).first, const Offset(0, 20000)); // the website is at the top
-      await tester.pumpAndSettle();
       await tester.tap(find.text('Website'));
       await tester.pumpAndSettle();
       expect(links.opened.map((u) => u.toString()), [
@@ -443,14 +459,14 @@ void main() {
     testWidgets('each section shows its own source; living costs; Wikipedia and the circular open', (tester) async {
       final links = await openDu(tester);
       for (final (tab, fact, line) in [
-        ('Travel', 'Nilkhet Road, Dhaka', 'Source: Campus map page · checked 1 December 2026'),
-        ('Travel', 'Dhaka, Dhaka', 'Source: Campus map page · checked 1 December 2026'),
-        ('Travel', 'About ৳40 – ৳60', 'Source: Bus fare chart · checked 2 December 2026'),
-        ('Living', '20 residential halls', 'Source: Halls page · checked 3 December 2026'),
-        ('Living', 'About ৳6,000 – ৳9,000 a month', 'Source: Living cost report · checked 4 December 2026'),
-        ('Living', 'A mess near campus', 'Source: Living cost report · checked 4 December 2026'),
+        ('Living and travel', 'Nilkhet Road, Dhaka', 'Source: Campus map page · checked 1 December 2026'),
+        ('Living and travel', 'Dhaka, Dhaka', 'Source: Campus map page · checked 1 December 2026'),
+        ('Living and travel', 'About ৳40 – ৳60', 'Source: Bus fare chart · checked 2 December 2026'),
+        ('Living and travel', '20 halls of residence', 'Source: Halls page · checked 3 December 2026'),
+        ('Living and travel', 'About ৳6,000 – ৳9,000 a month', 'Source: Living cost report · checked 4 December 2026'),
+        ('Living and travel', 'A mess near campus', 'Source: Living cost report · checked 4 December 2026'),
         ('Overview', '•  Department 1', 'Source: Departments page · checked 5 December 2026'),
-        ('Overview', 'QS World University Rankings 2026: 554', 'Source: Ranking table · checked 6 December 2026'),
+        ('Overview', 'QS World University Rankings 2026', 'Source: Ranking table · checked 6 December 2026'),
       ]) {
         await section(tester, tab);
         await scrollTo(tester, find.text(fact));
@@ -489,26 +505,28 @@ void main() {
       addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
       final links = await openDu(tester);
       links.answer = false;
-      await section(tester, 'Travel');
+      await section(tester, 'Living and travel');
       await scrollTo(tester, find.text('Open in Maps'));
       await tester.tap(find.text('Open in Maps'));
       await tester.pumpAndSettle();
-      expect(find.text("Couldn't open a maps app on this phone. The address was copied."), findsOneWidget);
+      expect(find.text("No maps app on this phone could be opened. The address is copied."), findsOneWidget);
       expect(copied, 'Nilkhet Road, Dhaka (23.734, 90.3929)');
     });
 
-    testWidgets('a section without sourced facts says "Not yet collected"', (tester) async {
+    testWidgets('a section without sourced facts says "Not collected yet"', (tester) async {
       await openTab(tester);
       await tester.tap(find.text('All universities'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('North South University'));
       await tester.pumpAndSettle();
-      expect(heroChip('Private'), findsOneWidget);
-      expect(heroChip('General'), findsOneWidget);
-      expect(find.text('Not yet collected.'), findsOneWidget, reason: 'no units');
-      for (final (tab, sections) in [('Overview', 3), ('Travel', 2), ('Living', 1)]) {
+      expect(find.text('Not collected yet. It appears here once it is checked.'), findsOneWidget, reason: 'no units');
+      for (final (tab, sections) in [('Overview', 3), ('Living and travel', 3)]) {
         await section(tester, tab);
-        expect(find.text('Not yet collected.'), findsNWidgets(sections), reason: tab);
+        expect(
+          find.text('Not collected yet. It appears here once it is checked.'),
+          findsNWidgets(sections),
+          reason: tab,
+        );
       }
       expect(find.text('Open in Maps'), findsNothing);
     });
@@ -526,21 +544,18 @@ void main() {
       await scrollTo(tester, find.text('Admissions office · +880 2-5500000'));
       await tester.tap(find.text('Admissions office · +880 2-5500000'));
       await tester.pumpAndSettle();
-      expect(find.text("Couldn't open it on this phone. The link was copied."), findsOneWidget);
+      expect(find.text("It couldn't be opened on this phone. The link is copied."), findsOneWidget);
       expect(copied, '+88025500000');
     });
 
     testWidgets('Bangla: Bangla labels, digits and dates', (tester) async {
       await openDu(tester, locale: const Locale('bn'));
-      for (final chip in ['সরকারি', 'সাধারণ', 'প্রতিষ্ঠা ১৯২১']) {
-        expect(heroChip(chip), findsOneWidget, reason: chip);
-      }
       expect(find.text('এখন আবেদন চলছে'), findsOneWidget);
-      expect(find.text('১,৮০০টি আসন'), findsOneWidget);
+      expect(find.text('১,৮০০টা আসন'), findsOneWidget);
       expect(find.text('আবেদন ফি ৳১,০০০'), findsOneWidget);
       expect(find.text('পরীক্ষা ২৬ ডিসেম্বর ২০২৬'), findsOneWidget);
-      expect(find.text('সূত্র: Wikipedia article · যাচাই ২০ ডিসেম্বর ২০২৬'), findsOneWidget);
-      await section(tester, 'যাতায়াত');
+      await scrollTo(tester, find.text('সূত্র: Wikipedia article · যাচাই ২০ ডিসেম্বর ২০২৬'));
+      await section(tester, 'থাকা ও যাতায়াত');
       await scrollTo(tester, find.text('নীলক্ষেত রোড, ঢাকা'));
       expect(find.text('ঢাকা'), findsWidgets);
       expect(find.text('Dhaka, ঢাকা'), findsNothing, reason: 'the district is English only: the division alone');
@@ -602,36 +617,31 @@ void main() {
 
     Finder monogram(String short) => find.descendant(of: find.byType(UniversityMonogram), matching: find.text(short));
 
-    testWidgets('Admission dates and All universities as a segmented choice; rows with the monogram', (tester) async {
+    testWidgets('Admission dates and All universities as a segmented choice; rows with the seal', (tester) async {
       final semantics = tester.ensureSemantics();
       await openTab(tester);
       final tabs = find.byKey(const Key('uni-tabs'));
-      expect(find.descendant(of: tabs, matching: find.text('Admission dates')), findsOneWidget);
+      expect(find.descendant(of: tabs, matching: find.text('Dates')), findsOneWidget);
       expect(find.byType(FilterPill), findsNothing, reason: 'the routine has no filters');
-      // The routine's rows: the short name in its square, the kind as a chip, the date in words.
-      expect(monogram('DU'), findsNWidgets(2), reason: "DU A's last day and its exam");
-      expect(find.widgetWithText(StatusChip, 'Last day to apply'), findsOneWidget);
-      expect(find.widgetWithText(StatusChip, 'Exam'), findsOneWidget);
+      // The routine's rows: the short name in its seal (its own colour), read as one line.
+      expect(monogram('DU'), findsNWidgets(3), reason: "DU A's last day and its exam, B's exam");
       expect(
-        find.semantics.byLabel(RegExp('^DU\nUniversity of Dhaka\nUnit A\nLast day to apply')),
+        find.semantics.byLabel('Last day to apply, University of Dhaka, Unit A, 20 December 2026, 8 days to go'),
         findsOneWidget,
-        reason: 'one card read as one: short name, name, unit, what happens',
       );
 
       await tester.tap(find.descendant(of: tabs, matching: find.text('All universities')));
       await tester.pumpAndSettle();
       expect(monogram('DU'), findsOneWidget);
       expect(monogram('NSU'), findsOneWidget);
-      expect(find.text('Public · General · Dhaka · Established 1921'), findsOneWidget);
-      expect(find.text('Private · General'), findsOneWidget, reason: 'no location or year: left out, not made up');
       // DU's Unit A takes applications on 12 December (1 to 20 December); NSU lists no units.
       expect(find.widgetWithText(StatusChip, 'Applications open now'), findsOneWidget);
-      final duCard = find.ancestor(of: find.text('University of Dhaka'), matching: find.byType(AppCard));
+      final duCard = find.byKey(const ValueKey('DU'));
       expect(find.descendant(of: duCard, matching: find.text('Applications open now')), findsOneWidget);
       semantics.dispose();
     });
 
-    testWidgets('no short name: a building in the square, no letters made up', (tester) async {
+    testWidgets('no short name: a building in the seal, no letters made up', (tester) async {
       final plain = university('X1', en: 'Example University');
       plain.remove('short_name');
       await openTab(tester, guide: FakeGuideRepository.of(guideJson([plain])));
@@ -639,11 +649,11 @@ void main() {
       await tester.pumpAndSettle();
       final square = find.byType(UniversityMonogram);
       expect(square, findsOneWidget);
-      expect(find.descendant(of: square, matching: find.byIcon(Icons.account_balance_rounded)), findsOneWidget);
+      expect(find.descendant(of: square, matching: find.byIcon(AppIcons.universities)), findsOneWidget);
       expect(find.descendant(of: square, matching: find.byType(Text)), findsNothing);
     });
 
-    testWidgets('large text: no square; the short name under the name instead', (tester) async {
+    testWidgets('large text: no seal; the short name under the name instead', (tester) async {
       final semantics = tester.ensureSemantics();
       await openTab(tester, textScale: 2);
       await tester.tap(find.text('All universities'));
@@ -653,24 +663,25 @@ void main() {
       await scrollTo(tester, find.text('University of Dhaka'));
       await tester.tap(find.text('University of Dhaka'));
       await tester.pumpAndSettle();
-      expect(find.byType(UniversityMonogram), findsNothing, reason: "nor on the page's header");
-      final hero = find.byType(GradientHero);
-      expect(find.descendant(of: hero, matching: find.text('DU')), findsOneWidget);
-      // The website is its own link, not read with the short name above it.
-      expect(tester.getSemantics(find.text('Website')), isSemantics(label: 'Website', isLink: true));
-      expect(tester.getSemantics(find.descendant(of: hero, matching: find.text('DU'))).label, 'DU');
+      expect(find.bySemanticsLabel('DU'), findsOneWidget, reason: "the page's head writes it in bubbles");
       semantics.dispose();
     });
 
-    testWidgets("the page: the header's square, names in both languages, chips and the website", (tester) async {
+    testWidgets("the page: its short name in bubbles on its own colour, names in both languages, three parts", (
+      tester,
+    ) async {
       final semantics = tester.ensureSemantics();
-      final links = await openTab(tester);
+      await openTab(tester);
       await tester.tap(find.text('All universities'));
       await tester.pumpAndSettle();
+      final seal = tester.widget<UniversityMonogram>(
+        find.descendant(of: find.byKey(const ValueKey('DU')), matching: find.byType(UniversityMonogram)),
+      );
       await tester.tap(find.text('University of Dhaka'));
       await tester.pumpAndSettle();
-      final hero = find.byType(GradientHero);
-      expect(find.descendant(of: hero, matching: find.byType(UniversityMonogram)), findsOneWidget);
+      final hero = find.byType(SheetHero);
+      expect(tester.widget<SheetHero>(hero).color, universityColor(seal.university), reason: 'as in the list');
+      expect(find.semantics.byLabel('DU'), findsOneWidget);
       expect(find.descendant(of: hero, matching: find.text('ঢাকা বিশ্ববিদ্যালয়')), findsOneWidget);
       expect(
         find.semantics.byLabel('ঢাকা বিশ্ববিদ্যালয়'),
@@ -682,25 +693,18 @@ void main() {
         isSemantics(label: 'University of Dhaka', isHeader: true),
         reason: 'the name on its own, as the heading',
       );
-      // Admission is open first, the choice named for TalkBack.
-      expect(tester.getSemantics(find.bySemanticsLabel('Admission')), isSemantics(isChecked: true));
-      expect(tester.getSemantics(find.bySemanticsLabel('Overview')), isSemantics(isChecked: false));
+      // Admission is open first.
+      ChoiceChip part(String label) => tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, label));
+      expect(part('Admission').selected, isTrue);
+      expect(part('Overview').selected, isFalse);
       expect(find.semantics.byLabel('Sections'), findsOneWidget);
-      expect(find.semantics.byLabel('DU'), findsOneWidget, reason: "the app bar's; the header's square is silent");
       expect(find.text('Unit A'), findsOneWidget);
-      // The website on the header: a link at least 48 dp tall.
-      final website = find.ancestor(of: find.text('Website'), matching: find.byType(InkWell));
-      expect(tester.getSize(website).height, greaterThanOrEqualTo(48));
-      await tester.tap(find.text('Website'));
-      await tester.pumpAndSettle();
-      expect(links.opened.single.toString(), 'https://example.ac.bd/du');
       // Each tab holds its own facts only.
-      await section(tester, 'Travel');
+      await section(tester, 'Living and travel');
       expect(find.text('Unit A'), findsNothing);
       expect(find.text('Nilkhet Road, Dhaka'), findsOneWidget);
-      await section(tester, 'Living');
-      expect(find.text('20 residential halls'), findsOneWidget);
-      expect(find.text('Nilkhet Road, Dhaka'), findsNothing);
+      await section(tester, 'Living and travel');
+      expect(find.text('20 halls of residence'), findsOneWidget);
       expect(tester.getSemantics(find.text('Halls and living')), isSemantics(isHeader: true));
       await section(tester, 'Admission');
       await scrollTo(tester, find.text('Official circular'));
@@ -711,36 +715,6 @@ void main() {
       semantics.dispose();
     });
 
-    for (final locale in const [Locale('en'), Locale('bn')]) {
-      // The test font draws every glyph 1 em wide: at 600 dp the compact labels fit side by side, where the full-size
-      // ones (14 instead of 12) would stand one under the other. The real fonts at 360 dp are checked on the phone.
-      testWidgets('compact: the four tabs side by side at text scale 1.0 (${locale.languageCode})', (tester) async {
-        tester.view.physicalSize = const Size(600, 900);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        final bn = locale.languageCode == 'bn';
-        await openTab(tester, locale: locale);
-        await tester.tap(find.text(bn ? 'সব বিশ্ববিদ্যালয়' : 'All universities'));
-        await tester.pumpAndSettle();
-        await scrollTo(tester, find.text(bn ? 'ঢাকা বিশ্ববিদ্যালয়' : 'University of Dhaka'));
-        await tester.tap(find.text(bn ? 'ঢাকা বিশ্ববিদ্যালয়' : 'University of Dhaka'));
-        await tester.pumpAndSettle();
-        final tabs = find.byKey(const Key('uni-sections'));
-        await scrollTo(tester, tabs);
-        expect(find.descendant(of: tabs, matching: find.byKey(const Key('segments-stacked'))), findsNothing);
-        final labels = bn ? ['এক নজরে', 'ভর্তি', 'যাতায়াত', 'আবাসন'] : ['Overview', 'Admission', 'Travel', 'Living'];
-        final top = tester.getTopLeft(find.descendant(of: tabs, matching: find.text(labels.first))).dy;
-        for (final label in labels) {
-          final text = find.descendant(of: tabs, matching: find.text(label));
-          expect(tester.getTopLeft(text).dy, moreOrLessEquals(top, epsilon: 1), reason: '$label in the one row');
-          // never shrunk below its own size
-          final box = find.ancestor(of: text, matching: find.byType(FittedBox));
-          expect(tester.getSize(text).width, lessThanOrEqualTo(tester.getSize(box).width + 0.5), reason: label);
-          expect(tester.getSize(box).height, moreOrLessEquals(tester.getSize(text).height, epsilon: 0.5));
-        }
-      });
-    }
-
     testWidgets('TalkBack: each fact on its own, never pooled with the cards around it', (tester) async {
       final semantics = tester.ensureSemantics();
       await openTab(tester);
@@ -749,47 +723,52 @@ void main() {
       await tester.tap(find.text('University of Dhaka'));
       await tester.pumpAndSettle();
       String said(Finder finder) => tester.getSemantics(finder).label;
-      expect(said(heroChip('Public')), 'Public\nGeneral\nEstablished 1921', reason: 'the chips together');
       expect(tester.getSemantics(find.text('Unit A')), isSemantics(label: 'Unit A', isHeader: true));
       expect(said(find.text('Applications open now')), 'Applications open now');
       expect(said(find.text('Apply 1 December 2026 – 20 December 2026')), 'Apply 1 December 2026 – 20 December 2026');
       expect(said(find.text('1,800 seats')), '1,800 seats');
-      await section(tester, 'Travel');
+      await section(tester, 'Living and travel');
       expect(said(find.text('Nilkhet Road, Dhaka')), 'Nilkhet Road, Dhaka');
       expect(tester.getSemantics(find.text('Location')), isSemantics(label: 'Location', isHeader: true));
-      await scrollTo(tester, find.text('Costs are approximate and change; they were checked on the dates shown.'));
+      await scrollTo(
+        tester,
+        find.text('Costs are approximate and change; they were checked on the dates shown.').first,
+      );
       expect(
-        said(find.text('Costs are approximate and change; they were checked on the dates shown.')),
+        said(find.text('Costs are approximate and change; they were checked on the dates shown.').first),
         'Costs are approximate and change; they were checked on the dates shown.',
       );
-      await section(tester, 'Living');
+      await section(tester, 'Living and travel');
       expect(said(find.text('A mess near campus')), 'A mess near campus');
       semantics.dispose();
 
       // A university with little collected: each "not yet collected" is read on its own, under its heading.
       final semantics2 = tester.ensureSemantics();
-      await tester.pageBack();
+      await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('North South University'));
       await tester.pumpAndSettle();
       await section(tester, 'Overview');
-      final notes = find.text('Not yet collected.');
+      final notes = find.text('Not collected yet. It appears here once it is checked.');
       expect(notes, findsNWidgets(3));
       for (final note in notes.evaluate()) {
-        expect(tester.getSemantics(find.byWidget(note.widget)).label, 'Not yet collected.');
+        expect(
+          tester.getSemantics(find.byWidget(note.widget)).label,
+          'Not collected yet. It appears here once it is checked.',
+        );
       }
       semantics2.dispose();
     });
 
-    testWidgets('the website alone: on the header, and no empty links section', (tester) async {
+    testWidgets('the website stands first among the links', (tester) async {
       await openTab(tester, guide: FakeGuideRepository.of(guideJson([university('DU', en: 'University of Dhaka')])));
       await tester.tap(find.text('All universities'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('University of Dhaka'));
       await tester.pumpAndSettle();
-      expect(find.text('Website'), findsOneWidget);
       await section(tester, 'Overview');
-      expect(find.text('Links and helpline'), findsNothing);
+      await scrollTo(tester, find.text('Links and helpline'));
+      expect(find.text('Website'), findsOneWidget);
       expect(find.text('Departments'), findsOneWidget, reason: 'the other sections are still there');
     });
 
@@ -802,7 +781,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('University of Dhaka'));
       await tester.pumpAndSettle();
-      for (final tab in ['Overview', 'Admission', 'Travel', 'Living']) {
+      for (final tab in ['Overview', 'Admission', 'Living and travel']) {
         await section(tester, tab);
         expect(tester.takeException(), isNull, reason: tab);
       }
@@ -816,7 +795,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('University of Dhaka'));
       await tester.pumpAndSettle();
-      await tester.tap(find.descendant(of: find.byKey(const Key('uni-sections')), matching: find.text('Travel')));
+      await tester.tap(
+        find.descendant(of: find.byKey(const Key('uni-sections')), matching: find.text('Living and travel')),
+      );
       await tester.pump();
       expect(fadeOf(tester, 'Nilkhet Road, Dhaka').opacity.value, 1);
       expect(find.text('Unit A'), findsNothing, reason: 'the Admission tab is gone at once');
@@ -828,7 +809,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('University of Dhaka'));
       await tester.pumpAndSettle();
-      await tester.tap(find.descendant(of: find.byKey(const Key('uni-sections')), matching: find.text('Travel')));
+      await tester.tap(
+        find.descendant(of: find.byKey(const Key('uni-sections')), matching: find.text('Living and travel')),
+      );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
       expect(fadeOf(tester, 'Nilkhet Road, Dhaka').opacity.value, lessThan(1));
@@ -874,7 +857,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull, reason: 'page');
         for (final tab
-            in bn ? ['এক নজরে', 'ভর্তি', 'যাতায়াত', 'আবাসন'] : ['Overview', 'Admission', 'Travel', 'Living']) {
+            in bn ? ['এক নজরে', 'ভর্তি', 'থাকা ও যাতায়াত'] : ['Overview', 'Admission', 'Living and travel']) {
           await section(tester, tab);
           expect(tester.takeException(), isNull, reason: tab);
           await scrollThrough(tester, 'page, $tab');

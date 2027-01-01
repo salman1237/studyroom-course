@@ -2,19 +2,26 @@ import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/motion.dart';
+import '../../app/theme/sheet.dart';
 import '../../app/theme/tokens.dart';
 
 enum PillTone {
-  /// The screen's main action: the brand gradient with white text (a [FilledButton]).
+  /// The screen's main action, in the pen's ink (a [FilledButton]).
   primary,
 
-  /// A second action: the card colour with a border and brand-coloured text (an [OutlinedButton]).
+  /// The main action on the sheet: the ink itself, as the pen would not show there (a [FilledButton]).
+  ink,
+
+  /// Deletes or leaves something for good (a [FilledButton] in the danger colour; its words say what).
+  danger,
+
+  /// A second action: an outline round plain words (an [OutlinedButton]).
   secondary,
 }
 
-/// The web's pill button (D-045): at least 52 dp tall, it presses in a little (150 ms) and shows a spinner while
+/// The app's button: a flat pill at least 56 dp tall, it presses in a little (120 ms) and shows a spinner while
 /// [loading]. Built on Material's [FilledButton] / [OutlinedButton], so focus, semantics and keyboard behave as
-/// theirs; the gradient is drawn behind a transparent [FilledButton]. Not tappable when [onPressed] is null or while
+/// theirs. Not tappable when [onPressed] is null or while
 /// loading; only a null [onPressed] greys it out (loading looks busy, not disabled).
 class PillButton extends StatefulWidget {
   const PillButton({
@@ -86,16 +93,25 @@ class _PillButtonState extends State<PillButton> {
 
   @override
   Widget build(BuildContext context) {
-    final brand = BrandColors.of(context);
     final scheme = Theme.of(context).colorScheme;
-    final primary = widget.tone == PillTone.primary;
+    final sheet = SheetColors.read(context);
+    final night = Theme.of(context).brightness == Brightness.dark;
+    final primary = widget.tone != PillTone.secondary;
+    // On a dark sheet the ink button takes the sheet's own colour, with the dark ink on it.
+    final (fill, onFill) = switch (widget.tone) {
+      PillTone.ink when night && sheet.hero != sheet.mist => (SheetPalette.onSheet, Colors.white),
+      PillTone.ink when night => (sheet.heroDot, SheetPalette.onSheet),
+      PillTone.ink => (SheetPalette.onSheet, Colors.white),
+      PillTone.danger => (AnswerColors.of(context).wrongFill, AnswerColors.of(context).onFill),
+      _ => (sheet.pen, sheet.onPen),
+    };
     final looksEnabled = widget.onPressed != null;
     final onPressed = widget.loading ? null : widget.onPressed;
     final foreground = !looksEnabled
-        ? scheme.onSurface.withValues(alpha: 0.5)
+        ? scheme.onSurfaceVariant
         : primary
-        ? Colors.white
-        : scheme.primary;
+        ? onFill
+        : DefaultTextStyle.of(context).style.color ?? scheme.onSurface;
     final label = widget.loading ? (widget.loadingLabel ?? widget.label) : widget.label;
     final leading = widget.loading
         ? SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2.4, color: foreground))
@@ -110,9 +126,8 @@ class _PillButtonState extends State<PillButton> {
         Flexible(child: Text(label, textAlign: TextAlign.center)),
       ],
     );
-    final textStyle = Theme.of(context).textTheme.labelLarge!.copyWith(fontSize: 15);
-    // The theme's outlined-button border (a little stronger than a card's hairline).
-    final outline = Theme.of(context).outlinedButtonTheme.style?.side?.resolve(const {})?.color ?? brand.border;
+    final textStyle = Theme.of(context).textTheme.labelLarge!
+        .copyWith(fontSize: widget.dense ? 17 : 19, fontWeight: FontWeight.w700, height: 1.2);
     final padding = EdgeInsets.symmetric(
       horizontal: PillButton.sidePadding(dense: widget.dense),
       vertical: AppSpacing.md,
@@ -123,8 +138,8 @@ class _PillButtonState extends State<PillButton> {
             onPressed: onPressed,
             statesController: _states,
             style: FilledButton.styleFrom(
-              backgroundColor: Colors.transparent,
-              disabledBackgroundColor: looksEnabled ? Colors.transparent : scheme.surfaceContainerHighest,
+              backgroundColor: fill,
+              disabledBackgroundColor: looksEnabled ? fill : scheme.surfaceContainerHighest,
               foregroundColor: foreground,
               disabledForegroundColor: foreground,
               shadowColor: Colors.transparent,
@@ -140,15 +155,13 @@ class _PillButtonState extends State<PillButton> {
             onPressed: onPressed,
             statesController: _states,
             style: OutlinedButton.styleFrom(
-              backgroundColor: brand.card,
-              disabledBackgroundColor: brand.card,
               foregroundColor: foreground,
               disabledForegroundColor: foreground,
               minimumSize: minimumSize,
               padding: padding,
               textStyle: textStyle,
               shape: const StadiumBorder(),
-              side: BorderSide(color: outline, width: 1.5),
+              side: BorderSide(color: looksEnabled ? sheet.control : sheet.ring, width: 1.7),
             ),
             child: content,
           );
@@ -156,15 +169,7 @@ class _PillButtonState extends State<PillButton> {
       scale: _pressed ? 0.97 : 1,
       duration: AppMotion.of(context, AppDurations.tap),
       curve: AppCurves.standard,
-      // Always the same tree, so enabling or disabling never rebuilds the button (its focus and ink survive).
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: primary && looksEnabled ? brand.heroGradient : null,
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-          boxShadow: primary && looksEnabled ? brand.glow : null,
-        ),
-        child: button,
-      ),
+      child: button,
     );
   }
 }

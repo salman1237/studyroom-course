@@ -2,21 +2,21 @@
 // EN and BN; empty, error, a damaged copy; text scale 2.0 on a 360×690 phone. No network.
 import 'dart:async';
 import 'dart:convert';
-import 'dart:ui' show AccessibilityFeatures;
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:studyroom_course/app/router.dart';
+import 'package:studyroom_course/app/theme/icons.dart';
 import 'package:studyroom_course/core/api/course_api.dart';
 import 'package:studyroom_course/core/db/app_database.dart';
-import 'package:studyroom_course/core/widgets/app_card.dart';
-import 'package:studyroom_course/features/papers/data/catalog.dart';
+import 'package:studyroom_course/core/db/bundle_revision.dart';
+import 'package:studyroom_course/core/subjects/subject_look.dart';
 import 'package:studyroom_course/features/downloads/data/downloads_data.dart';
 import 'package:studyroom_course/features/downloads/presentation/downloads_screen.dart';
+import 'package:studyroom_course/features/papers/data/catalog.dart';
 import 'package:studyroom_course/features/review/presentation/review_screen.dart';
-import 'package:studyroom_course/app/router.dart';
-import 'package:studyroom_course/core/db/bundle_revision.dart';
 
 import '../../helpers/app_harness.dart';
 import '../../helpers/exam_fakes.dart';
@@ -71,13 +71,13 @@ void main() {
     await seed(tester);
     await pumpApp(tester, database: db, papers: _allStored());
     await openProfile(tester);
-    final summary = find.text('2 papers · 226 KB on this phone'); // 98 524 + 126 977 bytes, rounded up
+    final summary = find.text('2 papers · 226 KB'); // 98 524 + 126 977 bytes, rounded up
     await tester.scrollUntilVisible(summary, 200, scrollable: find.byType(Scrollable).last);
     expect(summary, findsOneWidget);
-    await tester.tap(find.text('Downloaded papers'));
+    await tester.tap(find.text('Downloads'));
     await tester.pumpAndSettle();
     expect(find.text('Downloads'), findsOneWidget);
-    expect(find.text('2 papers · 226 KB on this phone'), findsOneWidget);
+    expect(find.text('2 papers · 226 KB'), findsOneWidget);
     expect(find.textContaining('downloads again when you open it online'), findsOneWidget);
     final first = tester.getTopLeft(find.text('2025–26 admission test'));
     final second = tester.getTopLeft(find.text('2024–25 admission test'));
@@ -86,19 +86,19 @@ void main() {
     expect(find.textContaining('· Bangla version'), findsOneWidget);
     expect(find.text('99 KB'), findsOneWidget);
     expect(find.text('127 KB'), findsOneWidget);
-    expect(find.text('Ready offline'), findsNWidgets(2));
+    expect(find.text('Works offline'), findsNWidgets(2));
     expect(find.byTooltip('Delete 2025–26 admission test'), findsOneWidget);
   });
 
-  testWidgets('Delete asks first; Cancel keeps it', (tester) async {
+  testWidgets('Delete asks first; Keep it keeps it', (tester) async {
     await seed(tester);
     await open(tester);
     await tester.tap(find.byTooltip('Delete 2025–26 admission test'));
     await tester.pumpAndSettle();
     expect(find.text('Delete this download?'), findsOneWidget);
-    expect(find.textContaining('Fix my mistakes use only downloaded papers'), findsOneWidget);
-    expect(find.textContaining('Your results and reviews stay'), findsWidgets);
-    await tester.tap(find.text('Cancel'));
+    expect(find.textContaining('2025–26 admission test only leaves this phone. Your results stay'), findsOneWidget);
+    expect(find.textContaining('Practice and Fix mistakes use only the papers on this phone'), findsOneWidget);
+    await tester.tap(find.text('Keep it'));
     await tester.pumpAndSettle();
     expect(await tester.runAsync(stored), 2);
   });
@@ -117,17 +117,17 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
       await tester.pumpAndSettle();
-      expect(find.text('2025–26 admission test was deleted from this phone.'), findsOneWidget);
+      expect(find.text('2025–26 admission test is deleted from this phone.'), findsOneWidget);
       expect(await tester.runAsync(() async => (await db.storedReleases()).keys.toList()), ['DU_A_2024-25']);
       expect(find.text('2025–26 admission test'), findsNothing);
-      expect(find.text('1 paper · 127 KB on this phone'), findsOneWidget);
+      expect(find.text('1 paper · 127 KB'), findsOneWidget);
       expect(container.read(bundleRevisionProvider), greaterThan(revision), reason: 'practice reads its papers again');
       final exams = await tester.runAsync(() => db.select(db.examSessions).get());
       expect(exams!.single.attemptId, 'a1', reason: 'an exam keeps its own copy of the paper it ran (D-030)');
     },
   );
 
-  testWidgets('Past papers stops saying "Saved on this phone" for a deleted paper (FR-3.2)', (tester) async {
+  testWidgets('Past papers stops saying "On this phone" for a deleted paper (FR-3.2)', (tester) async {
     await tester.runAsync(
       () => db.saveBundle(
         noteCode: 'DU_A_2025-26',
@@ -138,7 +138,7 @@ void main() {
       ),
     );
     await pumpApp(tester, database: db, papers: _StoredPapers(db));
-    const saved = 'Saved on this phone, works offline';
+    const saved = 'On this phone';
     await tester.tap(find.text('Papers'));
     await tester.pumpAndSettle();
     expect(find.text(saved), findsOneWidget);
@@ -198,7 +198,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
     await tester.pumpAndSettle();
-    expect(find.text("Couldn't delete the download. Try again."), findsOneWidget);
+    expect(find.text("The download couldn't be deleted. Try again."), findsOneWidget);
     expect(find.text('2025–26 admission test'), findsOneWidget);
   });
 
@@ -235,8 +235,8 @@ void main() {
 
   testWidgets('nothing downloaded: says how a paper gets here', (tester) async {
     await open(tester);
-    expect(find.text('0 papers · 0 KB on this phone'), findsOneWidget);
-    expect(find.textContaining('No papers are downloaded on this phone yet'), findsOneWidget);
+    expect(find.text('0 papers · 0 KB'), findsOneWidget);
+    expect(find.textContaining('No papers on this phone yet'), findsOneWidget);
   });
 
   testWidgets("a damaged copy is listed by its code and can be deleted", (tester) async {
@@ -276,45 +276,49 @@ void main() {
     await seed(tester);
     await open(tester, locale: const Locale('bn'));
     expect(find.text('ডাউনলোড'), findsOneWidget);
-    expect(find.text('২টি প্রশ্নপত্র · এই ফোনে ২২৬ কেবি'), findsOneWidget);
+    expect(find.text('২টা প্রশ্নপত্র · ২২৬ কেবি'), findsOneWidget);
     expect(find.text('২০২৫–২৬ ভর্তি পরীক্ষা'), findsOneWidget);
     expect(find.textContaining('ইংরেজি ভার্সন'), findsOneWidget);
     expect(find.text('৯৯ কেবি'), findsOneWidget);
-    await tester.tap(find.byTooltip('২০২৫–২৬ ভর্তি পরীক্ষা মুছুন'));
+    await tester.tap(find.byTooltip('২০২৫–২৬ ভর্তি পরীক্ষা মোছো'));
     await tester.pumpAndSettle();
-    expect(find.text('এই ডাউনলোড মুছবেন?'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, 'মুছুন'));
+    expect(find.text('এই ডাউনলোড মুছে ফেলবে?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'মুছে ফেলো'));
     await tester.pumpAndSettle();
-    expect(find.text('২০২৫–২৬ ভর্তি পরীক্ষা এই ফোন থেকে মুছে ফেলা হয়েছে।'), findsOneWidget);
+    expect(find.text('২০২৫–২৬ ভর্তি পরীক্ষা এই ফোন থেকে মুছে গেছে।'), findsOneWidget);
   });
 
   group('the new look (F099)', () {
-    Finder stored(String text) => find.descendant(of: find.byType(DownloadsScreen), matching: find.text(text));
+    /// The storage bar: [target] bubbles of the target's papers, then [other] of other courses', and no more.
+    void expectBar(WidgetTester tester, {required int target, required int other}) {
+      final context = tester.element(find.byType(DownloadsScreen));
+      final bar = find.descendant(of: find.byKey(const Key('downloads-bar')), matching: find.byType(CustomPaint));
+      final bubbles = paints;
+      for (var i = 0; i < target; i++) {
+        bubbles.circle(color: Theme.of(context).colorScheme.primary);
+      }
+      for (var i = 0; i < other; i++) {
+        bubbles.circle(color: SubjectLook.chemistry.colors(context).fill);
+      }
+      expect(bar, bubbles);
+      expect(bar, paintsExactlyCountTimes(#drawCircle, target + other));
+    }
 
     testWidgets('the storage card splits the papers between the target and other courses, in words too', (
       tester,
     ) async {
       await seed(tester); // the target's (DU-A-bn) 2024–25 paper, 127 KB; DU-A-en's 2025–26, 99 KB
       await open(tester);
-      expect(find.text('Saved for offline'), findsOneWidget);
+      expect(find.text('2 papers · 226 KB'), findsOneWidget);
       expect(find.byKey(const Key('downloads-bar')), findsOneWidget);
       expect(find.text('Your target 127 KB'), findsOneWidget);
       expect(find.text('Other courses 99 KB'), findsOneWidget);
       // the bar is drawn only: its words say the same
-      final handle = tester.ensureSemantics();
-      expect(
-        find.descendant(of: find.byKey(const Key('downloads-bar')), matching: find.byType(ColoredBox)),
-        findsNWidgets(2),
-      );
       expect(
         find.ancestor(of: find.byKey(const Key('downloads-bar')), matching: find.byType(ExcludeSemantics)),
         findsWidgets,
       );
-      handle.dispose();
-      final bar = tester.widgetList<Expanded>(
-        find.descendant(of: find.byKey(const Key('downloads-bar')), matching: find.byType(Expanded)),
-      );
-      expect([for (final part in bar) part.flex], [563, 436]); // 126 977 and 98 524 of 225 501 bytes, in thousandths
+      expectBar(tester, target: 8, other: 6); // 126 977 and 98 524 of 225 501 bytes, in 14 bubbles
     });
 
     testWidgets('everything stored is the target\'s: one part, no "other courses"', (tester) async {
@@ -340,9 +344,10 @@ void main() {
     testWidgets('each stored paper says Ready offline, with an icon, beside its size', (tester) async {
       await seed(tester);
       await open(tester);
-      final row = find.ancestor(of: stored('2024–25 admission test'), matching: find.byType(AppCard)).first;
-      expect(find.descendant(of: row, matching: find.text('Ready offline')), findsOneWidget);
-      expect(find.descendant(of: row, matching: find.byIcon(Icons.offline_pin_rounded)), findsWidgets);
+      final row = find.byKey(const ValueKey(('download', 'DU_A_2024-25')));
+      expect(find.descendant(of: row, matching: find.text('2024–25 admission test')), findsOneWidget);
+      expect(find.descendant(of: row, matching: find.text('Works offline')), findsOneWidget);
+      expect(find.descendant(of: row, matching: find.byIcon(AppIcons.downloaded)), findsWidgets);
       expect(find.descendant(of: row, matching: find.text('127 KB')), findsOneWidget);
     });
 
@@ -361,7 +366,7 @@ void main() {
       await tester.tap(get);
       await tester.pumpAndSettle();
       expect(papers.bundleCalls, 1);
-      expect(find.text('2025–26 admission test is saved for offline.'), findsOneWidget);
+      expect(find.text('2025–26 admission test is on this phone now.'), findsOneWidget);
       expect(await tester.runAsync(() async => (await db.storedReleases()).keys.toList()), ['DU_A_2025-26']);
       expect(find.byTooltip('Download 2025–26 admission test'), findsNothing);
       // in the stored list now (the test bundle carries no year, so it is listed by its code)
@@ -385,7 +390,7 @@ void main() {
       papers.gate!.complete();
       await tester.pumpAndSettle();
       expect(papers.bundleCalls, 1);
-      expect(find.text("Couldn't download it. Check the internet and try again."), findsOneWidget);
+      expect(find.text("It couldn't be downloaded. Check your internet and try again."), findsOneWidget);
       expect(get, findsOneWidget);
       expect(await tester.runAsync(stored0), isEmpty);
     });
@@ -393,12 +398,12 @@ void main() {
     testWidgets('demo: every paper is in the app, so none is offered for download', (tester) async {
       // nothing marked stored: only the demo itself keeps the download list away (it downloads nothing)
       await pumpApp(tester, token: null, database: db, papers: FakePapersRepository());
-      await tester.ensureVisible(find.text('Try the demo'));
-      await tester.tap(find.text('Try the demo'));
+      await tester.ensureVisible(find.text('Look around first'));
+      await tester.tap(find.text('Look around first'));
       await tester.pumpAndSettle();
       await openDownloads(tester);
       expect(find.text('Not downloaded yet'), findsNothing);
-      expect(find.byIcon(Icons.download_rounded), findsNothing);
+      expect(find.byIcon(AppIcons.download), findsNothing);
     });
 
     testWidgets('a ranked-only paper\'s copy never says Ready offline: it starts online', (tester) async {
@@ -431,7 +436,7 @@ void main() {
           reason: code,
         );
         expect(
-          find.descendant(of: row, matching: find.text('Ready offline')),
+          find.descendant(of: row, matching: find.text('Works offline')),
           findsNothing,
           reason: code,
         );
@@ -444,8 +449,8 @@ void main() {
       final row = find.byKey(const ValueKey(('download', 'BROKEN')));
       await tester.scrollUntilVisible(row, 200, scrollable: find.byType(Scrollable).last);
       expect(find.descendant(of: row, matching: find.text("Can't be read: delete it")), findsOneWidget);
-      expect(find.descendant(of: row, matching: find.text('Ready offline')), findsNothing);
-      expect(find.text('Ready offline'), findsNWidgets(2), reason: 'the two readable copies still do');
+      expect(find.descendant(of: row, matching: find.text('Works offline')), findsNothing);
+      expect(find.text('Works offline'), findsNWidgets(2), reason: 'the two readable copies still do');
     });
 
     testWidgets('a copy that is JSON but has no questions can\'t be read either', (tester) async {
@@ -461,7 +466,7 @@ void main() {
       await open(tester);
       final row = find.byKey(const ValueKey(('download', 'NOQ')));
       expect(find.descendant(of: row, matching: find.text("Can't be read: delete it")), findsOneWidget);
-      expect(find.descendant(of: row, matching: find.text('Ready offline')), findsNothing);
+      expect(find.descendant(of: row, matching: find.text('Works offline')), findsNothing);
     });
 
     for (final (error, words) in [
@@ -487,14 +492,10 @@ void main() {
       await seed(tester);
       await open(tester, textScale: 2, papers: _Downloading(db));
       expect(Theme.of(tester.element(find.byType(DownloadsScreen))).brightness, Brightness.dark);
-      final colors = tester
-          .widgetList<ColoredBox>(
-            find.descendant(of: find.byKey(const Key('downloads-bar')), matching: find.byType(ColoredBox)),
-          )
-          .map((b) => b.color)
-          .toList();
-      final scheme = Theme.of(tester.element(find.byType(DownloadsScreen))).colorScheme;
-      expect(colors, [scheme.primary, scheme.tertiary]); // the dark theme's own steps
+      final width = tester.getSize(find.byKey(const Key('downloads-bar'))).width;
+      final bubbles = (width / 22).floor();
+      final mine = (bubbles * 126977 / 225501).round();
+      expectBar(tester, target: mine, other: bubbles - mine); // the dark theme's own steps
       await tester.scrollUntilVisible(
         find.byTooltip('Download 2025–26 admission test'),
         200,
@@ -503,44 +504,16 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    for (final reduced in [false, true]) {
-      testWidgets(reduced ? 'Reduce Motion: the storage card is there at once' : 'the storage card rises in', (
-        tester,
-      ) async {
-        if (reduced) {
-          tester.platformDispatcher.accessibilityFeaturesTestValue = _ReducedMotion();
-          addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
-        }
-        await pumpApp(tester, database: db, papers: _allStored());
-        await openProfile(tester);
-        final row = find.text('Downloaded papers');
-        await tester.scrollUntilVisible(row, 200, scrollable: find.byType(Scrollable).last);
-        await tester.pumpAndSettle();
-        await tester.tap(row);
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 100));
-        final fade = tester.widget<FadeTransition>(
-          find.ancestor(of: find.byKey(const Key('downloads-storage')), matching: find.byType(FadeTransition)).first,
-        );
-        if (reduced) {
-          expect(fade.opacity.value, 1);
-        } else {
-          expect(fade.opacity.value, lessThan(1));
-        }
-        await tester.pumpAndSettle();
-      });
-    }
-
     testWidgets('Bangla: the card, the legend, the headings and the Download label', (tester) async {
       await seed(tester);
       await open(tester, locale: const Locale('bn'), papers: _Downloading(db));
-      expect(find.text('অফলাইনের জন্য রাখা'), findsOneWidget);
-      expect(find.text('আপনার লক্ষ্য ১২৭ কেবি'), findsOneWidget);
+      expect(find.text('২টা প্রশ্নপত্র · ২২৬ কেবি'), findsOneWidget);
+      expect(find.text('তোমার লক্ষ্য ১২৭ কেবি'), findsOneWidget);
       expect(find.text('অন্য কোর্স ৯৯ কেবি'), findsOneWidget);
-      expect(find.text('এই ফোনে'), findsOneWidget);
-      expect(find.text('অফলাইনে চলবে'), findsNWidgets(2));
-      await tester.scrollUntilVisible(find.text('এখনো ডাউনলোড হয়নি'), 150, scrollable: find.byType(Scrollable).last);
-      expect(find.byTooltip('২০২৫–২৬ ভর্তি পরীক্ষা ডাউনলোড করুন'), findsOneWidget);
+      expect(find.text('ফোনে আছে'), findsOneWidget);
+      expect(find.text('ইন্টারনেট ছাড়াও চলবে'), findsNWidgets(2));
+      await tester.scrollUntilVisible(find.text('এখনো নামানো হয়নি'), 150, scrollable: find.byType(Scrollable).last);
+      expect(find.byTooltip('২০২৫–২৬ ভর্তি পরীক্ষা নামাও'), findsOneWidget);
     });
 
     for (final locale in const [Locale('en'), Locale('bn')]) {
@@ -554,7 +527,7 @@ void main() {
         await open(tester, locale: locale, textScale: 2, papers: _Downloading(db));
         expect(tester.takeException(), isNull);
         final bnUi = locale.languageCode == 'bn';
-        final get = find.byTooltip(bnUi ? '২০২৫–২৬ ভর্তি পরীক্ষা ডাউনলোড করুন' : 'Download 2025–26 admission test');
+        final get = find.byTooltip(bnUi ? '২০২৫–২৬ ভর্তি পরীক্ষা নামাও' : 'Download 2025–26 admission test');
         await tester.scrollUntilVisible(get, 200, scrollable: find.byType(Scrollable).last);
         await tester.pumpAndSettle();
         expect(get.hitTestable(), findsOneWidget);
@@ -574,7 +547,7 @@ void main() {
         await open(tester, locale: locale, textScale: 2);
         expect(tester.takeException(), isNull);
         final bnUi = locale.languageCode == 'bn';
-        final delete = find.byTooltip(bnUi ? '২০২৫–২৬ ভর্তি পরীক্ষা মুছুন' : 'Delete 2025–26 admission test');
+        final delete = find.byTooltip(bnUi ? '২০২৫–২৬ ভর্তি পরীক্ষা মোছো' : 'Delete 2025–26 admission test');
         // below the summary at this size: the list scrolls
         await tester.scrollUntilVisible(delete, 200, scrollable: find.byType(Scrollable).last);
         await tester.pumpAndSettle();
@@ -582,7 +555,7 @@ void main() {
         expect(tester.getSize(delete).height, greaterThanOrEqualTo(48));
         await tester.tap(delete);
         await tester.pumpAndSettle();
-        final confirm = find.widgetWithText(FilledButton, bnUi ? 'মুছুন' : 'Delete');
+        final confirm = find.widgetWithText(FilledButton, bnUi ? 'মুছে ফেলো' : 'Delete');
         await tester.ensureVisible(confirm);
         await tester.pumpAndSettle();
         expect(confirm.hitTestable(), findsOneWidget);
@@ -643,12 +616,4 @@ class _StoredPapers extends FakePapersRepository {
 
   @override
   Future<Map<String, String>> downloaded() => db.storedReleases();
-}
-
-class _ReducedMotion implements AccessibilityFeatures {
-  @override
-  bool get disableAnimations => true;
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => false;
 }

@@ -1,5 +1,6 @@
 // F060: Delete my course data in Settings (FR-9.3): only when signed in; asks first; deletes on course-service, then on
 // this phone; a failure deletes nothing on the phone. EN and BN, text scale 2.0. No real server.
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyroom_course/core/api/campus365_api.dart';
@@ -8,7 +9,6 @@ import 'package:studyroom_course/core/auth/session.dart';
 import 'package:studyroom_course/core/db/app_database.dart';
 import 'package:studyroom_course/core/db/exam_store.dart';
 import 'package:studyroom_course/features/settings/presentation/settings_screen.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../helpers/app_harness.dart';
 import '../../helpers/auth_fakes.dart';
@@ -56,7 +56,7 @@ void main() {
     );
     final bn = locale?.languageCode == 'bn';
     if (demo) {
-      final tryDemo = find.text(bn ? 'ডেমো চালু করুন' : 'Try the demo');
+      final tryDemo = find.text(bn ? 'আগে একটু ঘুরে দেখি' : 'Look around first');
       await tester.ensureVisible(tryDemo);
       await tester.tap(tryDemo);
       await tester.pumpAndSettle();
@@ -69,7 +69,7 @@ void main() {
 
   Future<void> tapText(WidgetTester tester, String text) async {
     final f = find.text(text);
-    await tester.scrollUntilVisible(f, 200, scrollable: find.byType(Scrollable).last);
+    await tester.scrollUntilVisible(f, 200, scrollable: find.byType(Scrollable).first);
     await tester.pumpAndSettle();
     await tester.tap(f);
     await tester.pumpAndSettle();
@@ -77,13 +77,13 @@ void main() {
 
   Future<int> exams() async => (await sessions(db)).length;
 
-  testWidgets('asks first; "Cancel" deletes nothing', (tester) async {
+  testWidgets('asks first; "No, keep it" deletes nothing', (tester) async {
     await open(tester);
     await tapText(tester, 'Delete my course data');
-    expect(find.text('Delete your course data?'), findsOneWidget);
-    expect(find.textContaining("can't be undone"), findsOneWidget);
+    expect(find.text('Delete all your course data?'), findsOneWidget);
+    expect(find.textContaining('for good'), findsOneWidget);
     expect(find.textContaining('Campus365 account'), findsOneWidget);
-    await tester.tap(find.text('Cancel'));
+    await tester.tap(find.text('No, keep it'));
     await tester.pumpAndSettle();
     expect(api.deletes, isEmpty);
     expect(await tester.runAsync(() => exams()), 1);
@@ -94,11 +94,11 @@ void main() {
   ) async {
     await open(tester);
     await tapText(tester, 'Delete my course data');
-    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete everything'));
     await tester.pumpAndSettle();
     expect(api.deletes, ['test-token']);
     expect(await tester.runAsync(() => exams()), 0, reason: "the phone's exams are gone too");
-    expect(find.text('Your course data was deleted.'), findsOneWidget);
+    expect(find.text('Your course data is deleted.'), findsOneWidget);
     expect(find.byType(SettingsScreen), findsOneWidget);
     final session = ProviderScope.containerOf(tester.element(find.byType(SettingsScreen))).read(sessionProvider);
     expect(session.value, isA<SignedIn>());
@@ -108,7 +108,7 @@ void main() {
     api.onDeleteMe = () async => throw const CourseApiUnavailable('delete_me');
     await open(tester);
     await tapText(tester, 'Delete my course data');
-    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete everything'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Nothing was deleted'), findsOneWidget);
     expect(await tester.runAsync(() => exams()), 1);
@@ -116,7 +116,7 @@ void main() {
 
   Future<void> confirm(WidgetTester tester) async {
     await tapText(tester, 'Delete my course data');
-    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete everything'));
     await tester.pumpAndSettle();
   }
 
@@ -134,7 +134,7 @@ void main() {
     await open(tester);
     await confirm(tester);
     expect(api.deletes, ['test-token', 'fresh-token']);
-    expect(find.text('Your course data was deleted.'), findsOneWidget);
+    expect(find.text('Your course data is deleted.'), findsOneWidget);
     expect(await tester.runAsync(() => exams()), 0);
     expect(session(tester), isA<SignedIn>());
   });
@@ -166,7 +166,7 @@ void main() {
     api.onDeleteMe = () async => throw const CourseApiUnauthorized('delete_me', 401);
     await open(tester);
     await confirm(tester);
-    expect(find.textContaining("Couldn't reach Campus365 to renew your sign-in"), findsOneWidget);
+    expect(find.textContaining("Campus365 couldn't be reached to renew your sign-in"), findsOneWidget);
     expect(session(tester), isA<SignedIn>());
     expect(await tester.runAsync(() => exams()), 1);
   });
@@ -177,7 +177,10 @@ void main() {
     api.onDeleteMe = () async => throw const CourseApiNotFound('delete_me', 404);
     await open(tester);
     await confirm(tester);
-    expect(find.text('The course server refused the request. Nothing was deleted. Try again later.'), findsOneWidget);
+    expect(
+      find.text("The course server didn't accept the request. Nothing was deleted. Try again later."),
+      findsOneWidget,
+    );
     expect(await tester.runAsync(() => exams()), 1);
   });
 
@@ -185,7 +188,7 @@ void main() {
     await open(tester, examStore: _BrokenStore(db));
     await confirm(tester);
     expect(api.deletes, ['test-token'], reason: 'the server got its delete');
-    expect(find.text("Deleted on the course server, but this phone couldn't be cleared. Try again."), findsOneWidget);
+    expect(find.text("Deleted from the course server, but not from this phone. Try again."), findsOneWidget);
     expect(session(tester), isA<SignedIn>());
   });
 
@@ -196,11 +199,11 @@ void main() {
 
   testWidgets('Bangla', (tester) async {
     await open(tester, locale: const Locale('bn'));
-    await tapText(tester, 'আমার কোর্সের তথ্য মুছুন');
-    expect(find.text('আপনার কোর্সের তথ্য মুছে ফেলবেন?'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, 'মুছুন'));
+    await tapText(tester, 'আমার কোর্সের তথ্য মোছো');
+    expect(find.text('সব কোর্সের তথ্য মুছে ফেলবে?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'সব মুছে ফেলো'));
     await tester.pumpAndSettle();
-    expect(find.text('আপনার কোর্সের তথ্য মুছে ফেলা হয়েছে।'), findsOneWidget);
+    expect(find.text('তোমার কোর্সের তথ্য মুছে গেছে।'), findsOneWidget);
   });
 
   group('text scale 2.0 on a 360×690 phone', () {
@@ -211,9 +214,9 @@ void main() {
         addTearDown(tester.view.reset);
         final bn = locale.languageCode == 'bn';
         await open(tester, locale: locale, textScale: 2);
-        await tapText(tester, bn ? 'আমার কোর্সের তথ্য মুছুন' : 'Delete my course data');
+        await tapText(tester, bn ? 'আমার কোর্সের তথ্য মোছো' : 'Delete my course data');
         expect(tester.takeException(), isNull);
-        final delete = find.widgetWithText(FilledButton, bn ? 'মুছুন' : 'Delete');
+        final delete = find.widgetWithText(FilledButton, bn ? 'সব মুছে ফেলো' : 'Delete everything');
         await tester.ensureVisible(delete);
         await tester.pumpAndSettle();
         expect(delete.hitTestable(), findsOneWidget);

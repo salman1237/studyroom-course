@@ -606,3 +606,25 @@ bool applicationOpen(AdmissionUnit unit, GuideDate today) {
   final (opens, closes) = (unit.applicationOpens, unit.applicationCloses);
   return opens != null && closes != null && opens <= today && today <= closes;
 }
+
+/// The [routine]'s entries of one day, one kind and one university together, in the routine's order: "DU, applications
+/// open, all units" is one line, not six.
+List<List<RoutineEntry>> routineDays(List<RoutineEntry> routine) {
+  final groups = <(GuideDate, RoutineKind, String), List<RoutineEntry>>{};
+  for (final e in routine) {
+    groups.putIfAbsent((e.date, e.kind, e.university.id), () => []).add(e);
+  }
+  return groups.values.toList();
+}
+
+/// The exam date of one unit (a student's target), when [universities] have one that hasn't passed on [today].
+GuideDate? unitExam(Iterable<University> universities, String universityCode, String unitCode, GuideDate today) {
+  final dates = [
+    for (final u in universities)
+      if (u.id == universityCode)
+        for (final unit in u.units)
+          if (unit.id == unitCode)
+            if (unit.examDate case final date? when today <= date) date,
+  ]..sort();
+  return dates.firstOrNull;
+}

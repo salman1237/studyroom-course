@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/db/app_database.dart';
+import 'theme/sheet.dart';
 
 /// A choice from Settings kept on the phone (a drift preference, Data_Model §2) and applied at once, without a restart
 /// (FR-9.1). `null` follows the phone. The saved value is read once at launch; a choice made before it arrives wins.
@@ -83,6 +84,19 @@ class AppThemeMode extends SavedChoice<ThemeMode> {
 }
 
 final appThemeModeProvider = NotifierProvider<AppThemeMode, ThemeMode?>(AppThemeMode.new);
+
+/// The colour of the sheet chosen in Settings (F109); `null` is pencil yellow.
+class AppSheetColor extends SavedChoice<SheetColor> {
+  AppSheetColor() : super(Preference.sheetColor);
+
+  @override
+  SheetColor? parse(String saved) => SheetColor.byName(saved);
+
+  @override
+  String format(SheetColor value) => value.name;
+}
+
+final appSheetColorProvider = NotifierProvider<AppSheetColor, SheetColor?>(AppSheetColor.new);
 
 /// The first device language the app supports (by language code), else English. Flutter's default would fall back to
 /// the first supported locale, which gen-l10n sorts as Bangla.

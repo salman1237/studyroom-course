@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/theme/icons.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/api/course_api.dart';
 import '../../../core/l10n/digits.dart';
@@ -98,12 +99,12 @@ String guideLoadFailed(AppLocalizations l10n, Object error) =>
     error is CourseApiUnavailable ? l10n.uniLoadFailed : l10n.uniLoadFailedOther;
 
 IconData travelIcon(TravelMode mode) => switch (mode) {
-  TravelMode.bus => Icons.directions_bus_rounded,
-  TravelMode.train => Icons.train_rounded,
-  TravelMode.launch => Icons.directions_boat_rounded,
-  TravelMode.air => Icons.flight_rounded,
-  TravelMode.metro => Icons.subway_rounded,
-  TravelMode.local => Icons.electric_rickshaw_rounded,
+  TravelMode.bus => AppIcons.bus,
+  TravelMode.train => AppIcons.train,
+  TravelMode.launch => AppIcons.boat,
+  TravelMode.air => AppIcons.plane,
+  TravelMode.metro => AppIcons.metro,
+  TravelMode.local => AppIcons.rickshaw,
 };
 
 /// Opens [uri] outside the app; when nothing on the phone can, says so and copies [copy] (default: the link, or the
@@ -157,7 +158,7 @@ class _SourceLinesState extends ConsumerState<SourceLines> {
                   padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
                   child: Row(
                     children: [
-                      Icon(Icons.link_rounded, size: 16, color: theme.colorScheme.primary),
+                      Icon(AppIcons.link, size: 16, color: theme.colorScheme.primary),
                       const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: Text(l10n.uniSource(source.title, guideDate(source.checked, language)), style: style),

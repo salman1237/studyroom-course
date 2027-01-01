@@ -13,7 +13,7 @@ import 'package:studyroom_course/app/router.dart';
 import 'package:studyroom_course/app/routes.dart';
 import 'package:studyroom_course/core/auth/session.dart';
 import 'package:studyroom_course/core/db/app_database.dart';
-import 'package:studyroom_course/core/widgets/pill_button.dart';
+import 'package:studyroom_course/app/theme/sheet.dart';
 import 'package:studyroom_course/features/auth/presentation/sign_in_screen.dart';
 import 'package:studyroom_course/features/onboarding/data/onboarding_controller.dart';
 import 'package:studyroom_course/features/onboarding/presentation/onboarding_screen.dart';
@@ -22,6 +22,7 @@ import 'package:studyroom_course/features/onboarding/presentation/target_screen.
 import '../../helpers/app_harness.dart';
 import '../../helpers/auth_fakes.dart';
 import '../../helpers/papers_fakes.dart';
+import '../../helpers/real_fonts.dart';
 
 class _ReducedMotion implements AccessibilityFeatures {
   @override
@@ -56,15 +57,16 @@ class _BrokenPrefs extends AppDatabase {
   }
 }
 
-const _en = [
-  'Real past papers, the way they were set',
-  'Timed mocks that feel like the hall',
-  'See where you stand, and where to go',
-];
-const _bn = [
-  'আসল বিগত প্রশ্ন, ঠিক যেভাবে পরীক্ষায় এসেছিল',
-  'পরীক্ষার হলের মতো সময় ধরে মক টেস্ট',
-  'কোথায় আছেন আর কোন দিকে যাবেন, দেখুন',
+const _en = ['Real questions, just as they were set', 'Just like the exam hall', 'See for yourself what is weak'];
+const _bn = ['আসল প্রশ্ন, যেভাবে এসেছিল', 'হলের মতোই পরীক্ষা', 'কোথায় দুর্বল, নিজেই দেখো'];
+
+/// Which of the three step bubbles are filled.
+List<bool> _filled(WidgetTester tester) => [
+  for (var i = 0; i < 3; i++)
+    switch (tester.widget<AnimatedContainer>(find.byKey(ValueKey('onboarding-dot-$i'))).decoration) {
+      BoxDecoration(:final color) => color == SheetPalette.onSheet,
+      _ => false,
+    },
 ];
 
 void _phone(WidgetTester tester) {
@@ -110,7 +112,7 @@ void main() {
       expect(find.text(_en[0]), findsOneWidget);
       expect(find.text('Skip'), findsOneWidget);
       expect(find.text('Next'), findsOneWidget);
-      expect(find.text('Get started'), findsNothing);
+      expect(find.text("Let's start"), findsNothing);
       expect(find.byType(AppNavBar), findsNothing);
       expect(find.byType(SignInScreen), findsNothing);
     });
@@ -124,7 +126,7 @@ void main() {
       await tapNext(tester);
       expect(find.text(_en[2]), findsOneWidget);
       expect(find.text('Next'), findsNothing);
-      await tester.tap(find.text('Get started'));
+      await tester.tap(find.text("Let's start"));
       await tester.pumpAndSettle();
       expect(find.byType(SignInScreen), findsOneWidget);
       expect(find.byType(OnboardingScreen), findsNothing);
@@ -160,12 +162,13 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('the current dot is the long one', (tester) async {
+    testWidgets('the steps are bubbles, filled up to the current one', (tester) async {
       await pumpFresh(tester);
-      double width(int i) => tester.getSize(find.byKey(ValueKey('onboarding-dot-$i'))).width;
-      expect([width(0), width(1), width(2)], [36, 16, 16]); // 28 and 8, each with 4 dp either side
+      expect(_filled(tester), [true, false, false]);
       await tapNext(tester);
-      expect([width(0), width(1), width(2)], [16, 36, 16]);
+      expect(_filled(tester), [true, true, false]);
+      await tapNext(tester);
+      expect(_filled(tester), [true, true, true]);
     });
   });
 
@@ -245,15 +248,15 @@ void main() {
     final semantics = tester.ensureSemantics();
     await pumpFresh(tester, locale: const Locale('bn'));
     expect(find.text(_bn[0]), findsOneWidget);
-    expect(find.text('এড়িয়ে যান'), findsOneWidget);
+    expect(find.text('বাদ দাও'), findsOneWidget);
     expect(find.bySemanticsLabel('ধাপ ১ / ৩'), findsOneWidget);
-    await tester.tap(find.text('পরবর্তী'));
+    await tester.tap(find.text('এরপর'));
     await tester.pumpAndSettle();
     expect(find.text(_bn[1]), findsOneWidget);
-    await tester.tap(find.text('পরবর্তী'));
+    await tester.tap(find.text('এরপর'));
     await tester.pumpAndSettle();
     expect(find.text(_bn[2]), findsOneWidget);
-    expect(find.text('শুরু করুন'), findsOneWidget);
+    expect(find.text('চলো শুরু করি'), findsOneWidget);
     semantics.dispose();
   });
 
@@ -262,12 +265,13 @@ void main() {
       testWidgets('${brightness.name}, text scale 2.0 on 360 dp (${locale.languageCode}): every step, no overflow', (
         tester,
       ) async {
+        await tester.runAsync(loadRealFonts); // what fits depends on the glyphs' real widths
         _phone(tester);
         tester.platformDispatcher.platformBrightnessTestValue = brightness;
         addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
         await pumpFresh(tester, locale: locale, textScale: 2);
         final titles = locale.languageCode == 'bn' ? _bn : _en;
-        final next = locale.languageCode == 'bn' ? 'পরবর্তী' : 'Next';
+        final next = locale.languageCode == 'bn' ? 'এরপর' : 'Next';
         for (var i = 0; i < 3; i++) {
           expect(tester.takeException(), isNull, reason: 'step ${i + 1}');
           expect(find.text(titles[i]), findsOneWidget);
@@ -283,7 +287,7 @@ void main() {
           }
         }
         // the button stays a full tap target at the bottom of the screen
-        final button = tester.getRect(find.byType(PillButton));
+        final button = tester.getRect(find.byKey(const ValueKey('onboarding-next')));
         expect(button.height, greaterThanOrEqualTo(48));
         expect(button.bottom, lessThanOrEqualTo(690));
       });
@@ -298,8 +302,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(find.text(_en[1]), findsOneWidget);
-    expect(tester.getSize(find.byKey(const ValueKey('onboarding-dot-1'))).width, 36); // 28 + its margins
-    expect(tester.getSize(find.byKey(const ValueKey('onboarding-dot-0'))).width, 16); // already short again
+    expect(_filled(tester), [true, true, false]);
   });
 
   group('redirect', () {

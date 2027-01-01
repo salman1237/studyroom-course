@@ -9,6 +9,7 @@ import 'package:html/dom.dart' as dom;
 import 'package:html/parser.dart' as html;
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/theme/icons.dart';
 import '../../app/theme/tokens.dart';
 import '../content/rich_field.dart';
 import '../content/svg_markers.dart';
@@ -72,7 +73,7 @@ class _RichQuestionState extends State<RichQuestion> {
           const SizedBox(height: AppSpacing.xs),
           Row(
             children: [
-              Icon(Icons.info_outline, size: 16, color: theme.colorScheme.onSurfaceVariant),
+              Icon(AppIcons.info, size: 16, color: theme.colorScheme.onSurfaceVariant),
               const SizedBox(width: AppSpacing.xs),
               Expanded(
                 child: Text(
@@ -814,7 +815,7 @@ class _Diagram extends StatelessWidget {
               end: AppSpacing.sm,
               child: SafeArea(
                 child: IconButton.filledTonal(
-                  icon: const Icon(Icons.close),
+                  icon: const Icon(AppIcons.close),
                   tooltip: l10n.close,
                   onPressed: () => Navigator.of(context).pop(),
                 ),
@@ -837,7 +838,7 @@ class _FigureNotShown extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.broken_image_outlined, color: theme.colorScheme.error),
+        Icon(AppIcons.brokenImage, color: theme.colorScheme.error),
         const SizedBox(width: AppSpacing.xs),
         Flexible(
           child: Text(

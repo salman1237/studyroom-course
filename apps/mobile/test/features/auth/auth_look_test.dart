@@ -1,21 +1,25 @@
-// F048: launch, sign in, the target picker and the sign-out dialog in the Campus365 web's look (D-045): the brand
-// header, pill buttons, the one-shot rise (none under Reduce Motion), card choices with a step bar, and the danger
-// sign-out button; EN and BN, light and dark, text scale 2.0 on a 360 dp phone.
+// F048, F109: the look of launch, sign in, the target picker and the sign-out question: the sheet with its bubbles, the
+// pen's button, 365 filling in once (at once under Reduce Motion), covers, letters and pictures to choose from, the
+// danger-coloured Sign out; EN and BN, light and dark, text scale 2.0 on a 360 dp phone.
 import 'dart:async';
 import 'dart:ui' show AccessibilityFeatures;
 
 import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyroom_course/app/router.dart';
 import 'package:studyroom_course/app/routes.dart';
 import 'package:studyroom_course/app/theme/tokens.dart';
 import 'package:studyroom_course/core/api/campus365_api.dart';
-import 'package:studyroom_course/core/widgets/app_card.dart';
-import 'package:studyroom_course/core/widgets/brand_header.dart';
+import 'package:studyroom_course/core/widgets/brand_badge.dart';
 import 'package:studyroom_course/core/widgets/pill_button.dart';
-import 'package:studyroom_course/core/widgets/rise.dart';
+import 'package:studyroom_course/core/widgets/option_bubble.dart';
+import 'package:studyroom_course/core/widgets/sheet_hero.dart';
+import 'package:studyroom_course/core/bubbles/bubble_field.dart';
+import 'package:studyroom_course/core/bubbles/bubble_wall.dart';
+import 'package:studyroom_course/app/theme/sheet.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../helpers/app_harness.dart';
 import '../../helpers/auth_fakes.dart';
@@ -28,13 +32,6 @@ class _ReducedMotion implements AccessibilityFeatures {
   @override
   dynamic noSuchMethod(Invocation invocation) => false;
 }
-
-Finder _gradientAround(Finder child) => find.ancestor(
-  of: child,
-  matching: find.byWidgetPredicate(
-    (w) => w is DecoratedBox && w.decoration is BoxDecoration && (w.decoration as BoxDecoration).gradient != null,
-  ),
-);
 
 void _darkMode(WidgetTester tester) {
   tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
@@ -56,50 +53,40 @@ void main() {
     tokens = MemoryTokenStore();
   });
 
+  /// How far the 365 on the sheet has filled in, 0..1.
+  double progress(WidgetTester tester) => tester
+      .widgetList<CustomPaint>(find.descendant(of: find.byType(BubbleField), matching: find.byType(CustomPaint)))
+      .map((p) => p.painter)
+      .whereType<BubblePainter>()
+      .first
+      .progress;
+
   Future<void> pumpSignedOut(WidgetTester tester, {Locale locale = const Locale('en'), double textScale = 1}) =>
       pumpApp(tester, locale: locale, api: api, tokens: tokens, textScale: textScale);
 
   group('sign in', () {
-    for (final (locale, eyebrow, tagline, title) in const [
-      (
-        Locale('en'),
-        'Campus365 · University admission prep',
-        'Real past papers, timed like the exam.',
-        'Admission Aid',
-      ),
-      (
-        Locale('bn'),
-        'Campus365 · বিশ্ববিদ্যালয় ভর্তি প্রস্তুতি',
-        'আসল বিগত প্রশ্ন, পরীক্ষার মতোই সময় ধরে।',
-        'Admission Aid',
-      ),
+    for (final (locale, title, line) in const [
+      (Locale('en'), 'Come on in', 'With your Campus365 account'),
+      (Locale('bn'), 'ঢুকে পড়ো', 'তোমার Campus365 অ্যাকাউন্ট দিয়ে'),
     ]) {
-      testWidgets('the brand header (${locale.languageCode}): eyebrow, the title as a heading, the tagline', (
+      testWidgets('the sheet (${locale.languageCode}): 365 in bubbles, a heading and whose account it is', (
         tester,
       ) async {
         final semantics = tester.ensureSemantics();
         await pumpSignedOut(tester, locale: locale);
-        expect(find.byType(BrandHeader), findsOneWidget);
-        expect(find.text(eyebrow), findsOneWidget);
-        expect(find.text(tagline), findsOneWidget);
+        final sheet = find.byType(SheetHero);
+        expect(find.descendant(of: sheet, matching: find.byType(BubbleField)), findsOneWidget);
+        expect(find.descendant(of: sheet, matching: find.text(line)), findsOneWidget);
         expect(tester.getSemantics(find.text(title)), matchesSemantics(label: title, isHeader: true));
-        expect(_gradientAround(find.text(title)), findsWidgets);
         semantics.dispose();
       });
     }
 
-    testWidgets('the header turns the status bar icons white', (tester) async {
+    testWidgets('Sign in is filled with the pen; looking around first is outlined', (tester) async {
       await pumpSignedOut(tester);
-      final region = tester.widget<AnnotatedRegion<SystemUiOverlayStyle>>(
-        find.descendant(of: find.byType(BrandHeader), matching: find.byType(AnnotatedRegion<SystemUiOverlayStyle>)),
-      );
-      expect(region.value, SystemUiOverlayStyle.light);
-    });
-
-    testWidgets('Sign in is the gradient pill; Try the demo the outlined one', (tester) async {
-      await pumpSignedOut(tester);
-      expect(_gradientAround(find.widgetWithText(FilledButton, 'Sign in')), findsWidgets);
-      expect(_gradientAround(find.widgetWithText(OutlinedButton, 'Try the demo')), findsNothing);
+      final pen = tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Sign in')).style;
+      expect(pen?.backgroundColor?.resolve({}), PenColors.body);
+      expect(find.widgetWithText(OutlinedButton, 'Look around first'), findsOneWidget);
       for (final button in [find.byType(FilledButton), find.byType(OutlinedButton)]) {
         expect(tester.getSize(button).height, greaterThanOrEqualTo(AppSizes.buttonHeight));
         expect(tester.widget<ButtonStyleButton>(button).style?.shape?.resolve({}), isA<StadiumBorder>());
@@ -121,75 +108,64 @@ void main() {
         find.descendant(of: find.byType(FilledButton), matching: find.byType(CircularProgressIndicator)),
         findsOne,
       );
-      expect(_gradientAround(find.byType(FilledButton)), findsWidgets);
+      final busy = tester.widget<FilledButton>(find.byType(FilledButton)).style;
+      expect(busy?.backgroundColor?.resolve({WidgetState.disabled}), PenColors.body);
       await tester.tap(find.byType(FilledButton));
       login.complete('test-token');
       await tester.pumpAndSettle();
       expect(api.calls.where((c) => c == 'login'), hasLength(1));
     });
 
-    List<double> riseOpacities(WidgetTester tester) => [
-      for (final e in find.descendant(of: find.byType(Rise), matching: find.byType(FadeTransition)).evaluate())
-        (e.widget as FadeTransition).opacity.value,
-    ];
-
-    testWidgets('the form rises in once; it can be typed in and TalkBack reads it while rising', (tester) async {
+    testWidgets('365 fills in once; meanwhile the fields take input and TalkBack reads the buttons', (tester) async {
       final semantics = tester.ensureSemantics();
       await pumpApp(tester, api: api, tokens: tokens, settle: false);
-      await tester.pump();
+      for (var i = 0; i < 20 && find.byType(TextFormField).evaluate().isEmpty; i++) {
+        await tester.pump(const Duration(milliseconds: 10));
+      }
       await tester.pump(const Duration(milliseconds: 100));
-      final opacities = riseOpacities(tester);
-      expect(opacities, isNotEmpty);
-      expect(opacities.any((o) => o < 1), isTrue, reason: 'still rising');
-      // Mid-rise: the fields take input, and the buttons are already in the semantics tree.
+      expect(progress(tester), lessThan(1), reason: 'still filling');
       await tester.enterText(find.widgetWithText(TextFormField, 'Email'), testEmail);
       await tester.pump();
       expect(find.text(testEmail), findsOneWidget);
-      expect(find.bySemanticsLabel('Try the demo'), findsOneWidget);
-      expect(find.bySemanticsLabel('Sign in'), findsOneWidget);
+      expect(find.bySemanticsLabel('Look around first'), findsOneWidget);
       await tester.pumpAndSettle();
-      expect(riseOpacities(tester).every((o) => o == 1), isTrue);
-      expect(tester.hasRunningAnimations, isFalse, reason: 'nothing keeps animating');
+      expect(progress(tester), 1);
       semantics.dispose();
     });
 
-    testWidgets('Reduce Motion: everything is in place on the first frame', (tester) async {
+    testWidgets('Reduce Motion: 365 is written on the first frame', (tester) async {
       tester.platformDispatcher.accessibilityFeaturesTestValue = _ReducedMotion();
       addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
       await pumpApp(tester, api: api, tokens: tokens, settle: false);
-      // Wait for the sign-in screen itself (the launch check runs first), then read its first frame.
-      for (var i = 0; i < 20 && find.byType(Rise).evaluate().isEmpty; i++) {
+      for (var i = 0; i < 20 && find.byType(TextFormField).evaluate().isEmpty; i++) {
         await tester.pump(const Duration(milliseconds: 10));
       }
-      final opacities = riseOpacities(tester);
-      expect(opacities, isNotEmpty);
-      expect(opacities.every((o) => o == 1), isTrue);
-      for (final e in find.descendant(of: find.byType(Rise), matching: find.byType(Transform)).evaluate()) {
-        expect((e.widget as Transform).transform.getTranslation().y, 0);
-      }
+      expect(progress(tester), 1);
     });
 
     for (final (brightness, icons) in const [
-      (Brightness.light, SystemUiOverlayStyle.dark),
-      (Brightness.dark, SystemUiOverlayStyle.light),
+      (Brightness.light, Brightness.dark),
+      (Brightness.dark, Brightness.light),
     ]) {
-      testWidgets('${brightness.name}: scrolled, a ground strip behind the status bar with icons that read on it', (
-        tester,
-      ) async {
-        tester.platformDispatcher.platformBrightnessTestValue = brightness;
-        addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
-        _phone(tester);
-        tester.view.padding = const FakeViewPadding(top: 24);
-        await pumpSignedOut(tester, textScale: 2);
-        SystemUiOverlayStyle? statusBar() => tester.layers.first.find<SystemUiOverlayStyle>(const Offset(180, 12));
-        expect(statusBar(), SystemUiOverlayStyle.light, reason: 'on the gradient header');
-        await tester.drag(find.byType(Scrollable).first, const Offset(0, -400));
-        await tester.pumpAndSettle();
-        expect(statusBar(), icons, reason: 'on the ground');
-        await tester.drag(find.byType(Scrollable).first, const Offset(0, 2000));
-        await tester.pumpAndSettle();
-        expect(statusBar(), SystemUiOverlayStyle.light, reason: 'back on the header');
-      });
+      testWidgets(
+        '${brightness.name}: the status bar icons read on the sheet, and on the strip that stays when scrolled',
+        (tester) async {
+          tester.platformDispatcher.platformBrightnessTestValue = brightness;
+          addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+          _phone(tester);
+          tester.view.padding = const FakeViewPadding(top: 24);
+          await pumpSignedOut(tester, textScale: 2);
+          Brightness? statusBar() =>
+              tester.layers.first.find<SystemUiOverlayStyle>(const Offset(180, 12))?.statusBarIconBrightness;
+          expect(statusBar(), icons, reason: 'on the sheet');
+          await tester.drag(find.byType(Scrollable).first, const Offset(0, -400));
+          await tester.pumpAndSettle();
+          expect(statusBar(), icons, reason: 'scrolled');
+          await tester.drag(find.byType(Scrollable).first, const Offset(0, 2000));
+          await tester.pumpAndSettle();
+          expect(statusBar(), icons, reason: 'back on the sheet');
+        },
+      );
     }
 
     for (final locale in const [Locale('en'), Locale('bn')]) {
@@ -204,7 +180,7 @@ void main() {
           find.descendant(of: find.byType(Scaffold).first, matching: find.byType(Material)).first,
         );
         expect(material.color, AppPalette.groundDark);
-        expect(Theme.of(tester.element(find.byType(BrandHeader))).brightness, Brightness.dark);
+        expect(Theme.of(tester.element(find.byType(SheetHero))).brightness, Brightness.dark);
         await tester.drag(find.byType(Scrollable).first, const Offset(0, -2000));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
@@ -213,16 +189,15 @@ void main() {
   });
 
   group('launch', () {
-    testWidgets('the brand gradient with the badge, the title and a white spinner', (tester) async {
+    testWidgets("the student's sheet covered in bubbles, with the logo and the app's name", (tester) async {
       final me = Completer<Campus365User>();
       api.meByToken = {'test-token': () => me.future};
       tokens.token = 'test-token';
       await pumpAppNoSettle(tester, api: api, tokens: tokens);
       expect(find.bySemanticsLabel('Checking your sign-in'), findsOneWidget);
       expect(find.byType(BrandBadge), findsOneWidget);
-      expect(_gradientAround(find.text('Admission Aid')), findsOneWidget);
-      final spinner = tester.widget<CircularProgressIndicator>(find.byType(CircularProgressIndicator));
-      expect(spinner.color, Colors.white);
+      expect(find.byType(BubbleWall), findsOneWidget);
+      expect(find.descendant(of: find.byType(SheetHero), matching: find.text('Admission Aid')), findsOneWidget);
       me.complete(testUser);
       await tester.pumpAndSettle();
     });
@@ -237,11 +212,6 @@ void main() {
       papers = FakePapersRepository();
     });
 
-    int filledSteps(WidgetTester tester) => find
-        .byWidgetPredicate((w) => w is AnimatedContainer && (w.decoration as BoxDecoration?)?.gradient != null)
-        .evaluate()
-        .length;
-
     Future<void> tapText(WidgetTester tester, String text) async {
       await tester.ensureVisible(find.text(text));
       await tester.pump();
@@ -249,30 +219,47 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('each choice is a card with an icon; the step bar fills as you go', (tester) async {
+    testWidgets('a university is a cover with its name in bubbles, a unit its letter, a version its picture', (
+      tester,
+    ) async {
       await pumpApp(tester, target: target, papers: papers);
-      expect(find.ancestor(of: find.text('DU'), matching: find.byType(AppCard)), findsOneWidget);
-      expect(find.byIcon(Icons.account_balance_rounded), findsWidgets);
-      expect(filledSteps(tester), 1);
+      final cover = find.byKey(const ValueKey('target-DU'));
+      expect(
+        find.descendant(
+          of: cover,
+          matching: find.byWidgetPredicate(
+            (w) => w is BubbleField && listEquals(w.rows, writeBubbles('DU', width: 24)),
+          ),
+        ),
+        findsOneWidget,
+      );
       await tapText(tester, 'DU');
-      expect(find.byIcon(Icons.layers_rounded), findsWidgets);
-      expect(filledSteps(tester), 2);
+      final unit = find.byKey(const ValueKey('target-unit-A'));
+      expect(tester.widget<OptionBubble>(find.descendant(of: unit, matching: find.byType(OptionBubble))).label, 'A');
       await tapText(tester, 'Unit A');
-      expect(find.byIcon(Icons.translate_rounded), findsWidgets);
-      expect(filledSteps(tester), 3);
+      expect(find.byType(BubbleField), findsNWidgets(2), reason: 'one picture for each version');
     });
 
-    testWidgets('the current target is the highlighted card, with a labelled check', (tester) async {
+    testWidgets("the student's own target: said in words on the cover, the unit's bubble filled, the version marked", (
+      tester,
+    ) async {
       target.courseId = 'DU-A-bn';
       await pumpApp(tester, target: target, papers: papers);
-      await tester.pumpAndSettle();
-      // From Course home, the picker opened again (as Settings → Change target does).
+      // From Course home, the picker opened again (as Profile's Change target does).
       final container = ProviderScope.containerOf(tester.element(find.byType(Scaffold).first));
       unawaited(container.read(routerProvider).push(Routes.target));
       await tester.pumpAndSettle();
-      final du = tester.widget<AppCard>(find.ancestor(of: find.text('DU'), matching: find.byType(AppCard)));
-      expect(du.highlighted, isTrue);
-      expect(find.bySemanticsLabel(RegExp('Current target')), findsOneWidget);
+      final cover = find.byKey(const ValueKey('target-DU'));
+      expect(find.descendant(of: cover, matching: find.text('Current')), findsOneWidget);
+      await tester.tap(cover);
+      await tester.pumpAndSettle();
+      bool filled(String unit) => tester
+          .widget<OptionBubble>(
+            find.descendant(of: find.byKey(ValueKey('target-unit-$unit')), matching: find.byType(OptionBubble)),
+          )
+          .filled;
+      expect((filled('A'), filled('B')), (true, false));
+      expect(find.text('Current'), findsOneWidget);
     });
 
     for (final locale in const [Locale('en'), Locale('bn')]) {
@@ -291,63 +278,33 @@ void main() {
     }
   });
 
-  group('sign-out dialog', () {
+  group('sign-out question', () {
     for (final locale in const [Locale('en'), Locale('bn')]) {
-      testWidgets('an icon and the danger-coloured Sign out (${locale.languageCode}, dark, text x2.0)', (tester) async {
+      testWidgets('a sheet with a danger-coloured Sign out (${locale.languageCode}, dark, text x2.0)', (tester) async {
         _darkMode(tester);
         _phone(tester);
         tokens.token = 'test-token';
         await pumpSignedOut(tester, locale: locale, textScale: 2);
-        final label = locale.languageCode == 'bn' ? 'সাইন আউট' : 'Sign out';
-        await tester.tap(find.byTooltip(label));
-        await tester.pumpAndSettle();
+        final bn = locale.languageCode == 'bn';
+        await tapSignOut(tester, bn: bn);
         expect(tester.takeException(), isNull);
-        expect(find.descendant(of: find.byType(AlertDialog), matching: find.byIcon(Icons.logout_rounded)), findsOne);
-        final button = tester.widget<FilledButton>(
-          find.descendant(of: find.byType(AlertDialog), matching: find.byType(FilledButton)),
-        );
-        final scheme = Theme.of(tester.element(find.byType(AlertDialog))).colorScheme;
-        expect(button.style?.backgroundColor?.resolve({}), scheme.error);
-        expect(button.style?.foregroundColor?.resolve({}), scheme.onError);
+        final yes = find.byKey(const ValueKey('ask-yes'));
+        final button = tester.widget<FilledButton>(find.descendant(of: yes, matching: find.byType(FilledButton)));
+        expect(button.style?.backgroundColor?.resolve({}), AnswerColors.dark.wrongFill);
+        expect(button.style?.foregroundColor?.resolve({}), AnswerColors.dark.onFill);
+        expect(find.descendant(of: yes, matching: find.text(bn ? 'সাইন আউট' : 'Sign out')), findsOneWidget);
+        for (final answer in [yes, find.byKey(const ValueKey('ask-no'))]) {
+          expect(answer.hitTestable(), findsOneWidget, reason: 'in reach without scrolling');
+          expect(tester.getSize(answer).height, greaterThanOrEqualTo(48));
+        }
       });
     }
   });
 
-  group('Redesign 2.0 (F091)', () {
-    double logoScale(WidgetTester tester) => tester
-        .widget<Transform>(
-          find.descendant(of: find.byKey(const ValueKey('launch-logo')), matching: find.byType(Transform)).first,
-        )
-        .transform
-        .storage[0]; // the x scale (z stays 1)
-
-    testWidgets('launch: the logo pops in with the spring and settles at full size', (tester) async {
-      final me = Completer<Campus365User>();
-      api.meByToken = {'test-token': () => me.future};
-      tokens.token = 'test-token';
-      await pumpAppNoSettle(tester, api: api, tokens: tokens);
-      expect(logoScale(tester), lessThan(1));
-      await tester.pump(AppDurations.lift);
-      expect(logoScale(tester), closeTo(1, 0.001));
-      me.complete(testUser);
-      await tester.pumpAndSettle();
-    });
-
-    testWidgets('launch, Reduce Motion: the logo is at full size on the first frame', (tester) async {
-      tester.platformDispatcher.accessibilityFeaturesTestValue = _ReducedMotion();
-      addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
-      final me = Completer<Campus365User>();
-      api.meByToken = {'test-token': () => me.future};
-      tokens.token = 'test-token';
-      await pumpAppNoSettle(tester, api: api, tokens: tokens);
-      expect(logoScale(tester), closeTo(1, 0.001));
-      me.complete(testUser);
-      await tester.pumpAndSettle();
-    });
-
+  group('words that help', () {
     for (final (locale, note) in const [
-      (Locale('en'), 'Your password goes only to Campus365. Admission Aid never stores it.'),
-      (Locale('bn'), 'আপনার পাসওয়ার্ড শুধু Campus365-এ যায়। Admission Aid এটি কখনো সংরক্ষণ করে না।'),
+      (Locale('en'), 'Your password goes only to Campus365. It is not kept here.'),
+      (Locale('bn'), 'পাসওয়ার্ড শুধু Campus365-এ যায়, এখানে রাখা হয় না।'),
     ]) {
       testWidgets('sign in (${locale.languageCode}): where the password goes, under the button', (tester) async {
         await pumpSignedOut(tester, locale: locale);
@@ -358,35 +315,24 @@ void main() {
     }
 
     for (final (locale, hint) in const [
-      (Locale('en'), 'You can change it any time in Settings.'),
-      (Locale('bn'), 'সেটিংস থেকে যেকোনো সময় বদলাতে পারবেন।'),
+      (Locale('en'), 'You can change it at any time'),
+      (Locale('bn'), 'পরে যেকোনো সময় বদলাতে পারবে'),
     ]) {
-      testWidgets(
-        'target (${locale.languageCode}): the hint on first run only; the current card has a gradient badge',
-        (tester) async {
-          final target = MemoryTargetStore();
-          await pumpApp(tester, locale: locale, target: target, papers: FakePapersRepository());
-          expect(find.text(hint), findsOneWidget); // first run
-          await tester.tap(find.text('DU'));
-          await tester.pumpAndSettle();
-          expect(find.text(hint), findsOneWidget); // every step of it
-          target.courseId = 'DU-A-bn';
-          await tester.pumpWidget(const SizedBox());
-          await pumpApp(tester, locale: locale, target: target, papers: FakePapersRepository());
-          final container = ProviderScope.containerOf(tester.element(find.byType(Scaffold).first));
-          unawaited(container.read(routerProvider).push(Routes.target));
-          await tester.pumpAndSettle();
-          expect(find.text(hint), findsNothing); // opened again from Course home, as Settings does
-          final badge = find.descendant(
-            of: find.ancestor(of: find.text('DU'), matching: find.byType(AppCard)),
-            matching: find.byWidgetPredicate(
-              (w) => w is AnimatedContainer && (w.decoration as BoxDecoration?)?.gradient != null,
-            ),
-          );
-          expect(badge, findsOneWidget);
-          expect(tester.getSize(badge), const Size(48, 48));
-        },
-      );
+      testWidgets('target (${locale.languageCode}): the hint on first run only', (tester) async {
+        final target = MemoryTargetStore();
+        await pumpApp(tester, locale: locale, target: target, papers: FakePapersRepository());
+        expect(find.text(hint), findsOneWidget); // first run
+        await tester.tap(find.text('DU'));
+        await tester.pumpAndSettle();
+        expect(find.text(hint), findsOneWidget); // every step of it
+        target.courseId = 'DU-A-bn';
+        await tester.pumpWidget(const SizedBox());
+        await pumpApp(tester, locale: locale, target: target, papers: FakePapersRepository());
+        final container = ProviderScope.containerOf(tester.element(find.byType(Scaffold).first));
+        unawaited(container.read(routerProvider).push(Routes.target));
+        await tester.pumpAndSettle();
+        expect(find.text(hint), findsNothing); // opened again from Course home, as Settings does
+      });
     }
   });
 }

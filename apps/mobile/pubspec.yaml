@@ -44,6 +44,7 @@ dependencies:
   go_router: ^18.2.1
   html: ^0.15.8
   intl: ^0.20.3
+  lucide_icons_flutter: ^4.0.5
   material_ui: ^1.1.0
   sentry_flutter: ^10.10.0
   timezone: ^0.11.2
@@ -82,25 +83,16 @@ flutter:
     # The Campus365 logo, from the official brand kit (02-Vector-SVG-Outlined/Campus365_Icon_Color.svg), F073.
     - assets/brand/campus365_icon.svg
     # Font licences, shipped with the fonts and registered for the licence page (D-045; Settings links to it in F071).
-    - assets/fonts/OFL-PlusJakartaSans.txt
     - assets/fonts/OFL-HindSiliguri.txt
+    - assets/fonts/OFL-BalooDa2.txt
 
   # Bundled, never fetched at run time (offline; no request to a font server). SIL OFL 1.1 (D-045).
-  # Latin: Plus Jakarta Sans, as on the Campus365 web. Bangla: Hind Siliguri (the theme's fallback family).
+  # Redesign 3.0 (F109): Baloo Da 2 for titles, Hind Siliguri for reading, both in Latin and Bangla.
   fonts:
-    - family: PlusJakartaSans
+    # Titles, numbers and buttons in both scripts (Redesign 3.0, F109): one variable file, weights 400-800.
+    - family: BalooDa2
       fonts:
-        - asset: assets/fonts/PlusJakartaSans-Regular.ttf
-        - asset: assets/fonts/PlusJakartaSans-Italic.ttf
-          style: italic
-        - asset: assets/fonts/PlusJakartaSans-Medium.ttf
-          weight: 500
-        - asset: assets/fonts/PlusJakartaSans-SemiBold.ttf
-          weight: 600
-        - asset: assets/fonts/PlusJakartaSans-Bold.ttf
-          weight: 700
-        - asset: assets/fonts/PlusJakartaSans-ExtraBold.ttf
-          weight: 800
+        - asset: assets/fonts/BalooDa2-Variable.ttf
     - family: HindSiliguri
       fonts:
         - asset: assets/fonts/HindSiliguri-Regular.ttf

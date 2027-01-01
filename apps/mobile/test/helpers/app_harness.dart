@@ -1,10 +1,9 @@
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
-import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:studyroom_course/core/widgets/gradient_hero.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyroom_course/app/app.dart';
 import 'package:studyroom_course/app/locale.dart';
@@ -16,6 +15,7 @@ import 'package:studyroom_course/core/config/app_config.dart';
 import 'package:studyroom_course/core/db/app_database.dart';
 import 'package:studyroom_course/core/db/exam_store.dart';
 import 'package:studyroom_course/core/db/target_store.dart';
+import 'package:studyroom_course/core/widgets/sheet_hero.dart';
 import 'package:studyroom_course/domain/timer.dart';
 import 'package:studyroom_course/features/course_home/data/course_home_data.dart';
 import 'package:studyroom_course/features/exam/data/exam_controller.dart';
@@ -87,6 +87,7 @@ Future<void> pumpApp(
   bool settle = true,
   bool onboarded = true,
 }) async {
+  usePhone(tester);
   tester.platformDispatcher.textScaleFactorTestValue = textScale;
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   await tester.pumpWidget(
@@ -127,6 +128,7 @@ Future<void> pumpAppNoSettle(
   Locale locale = const Locale('en'),
   double textScale = 1,
 }) async {
+  usePhone(tester);
   tester.platformDispatcher.textScaleFactorTestValue = textScale;
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   await tester.pumpWidget(
@@ -168,7 +170,7 @@ Finder screenTitle(String title) => find.byElementPredicate((element) {
 /// inside [whiteBoxes] (a white pill on the hero) sit on white instead, so they must not be white.
 void expectWhiteOnHero(WidgetTester tester, {Finder? whiteBoxes}) {
   final words = tester.renderObjectList<RenderParagraph>(
-    find.descendant(of: find.byType(GradientHero), matching: find.byType(RichText)),
+    find.descendant(of: find.byType(SheetHero), matching: find.byType(RichText)),
   );
   final onWhite = whiteBoxes == null
       ? <RenderParagraph>{}
@@ -186,9 +188,28 @@ void expectWhiteOnHero(WidgetTester tester, {Finder? whiteBoxes}) {
   }
 }
 
+/// A phone's width, tall enough to show a whole page at once, unless the test has set its own size (the test default,
+/// 800×600, hides what lies under the first screenful and is no phone).
+void usePhone(WidgetTester tester, {double height = 1800}) {
+  if (tester.view.physicalSize != const Size(2400, 1800)) return;
+  tester.view.physicalSize = Size(400, height);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+}
+
 /// Course home → Profile (its avatar, F099). [bn]: the app is in Bangla.
 Future<void> openProfile(WidgetTester tester, {bool bn = false}) async {
   await tester.tap(find.byTooltip(bn ? 'প্রোফাইল' : 'Profile'));
+  await tester.pumpAndSettle();
+}
+
+/// Course home → Profile → "Sign out" (or "Leave the demo"), which asks first unless in the demo.
+Future<void> tapSignOut(WidgetTester tester, {bool bn = false}) async {
+  await openProfile(tester, bn: bn);
+  final row = find.byKey(const Key('sign-out'));
+  await tester.scrollUntilVisible(row, 200, scrollable: find.byType(Scrollable).last);
+  await tester.pumpAndSettle();
+  await tester.tap(row);
   await tester.pumpAndSettle();
 }
 
@@ -202,7 +223,7 @@ Future<void> openSettings(WidgetTester tester, {bool bn = false}) async {
 /// Course home → Profile → Downloaded papers (F099). [bn]: the app is in Bangla.
 Future<void> openDownloads(WidgetTester tester, {bool bn = false}) async {
   await openProfile(tester, bn: bn);
-  final row = find.text(bn ? 'ডাউনলোড করা প্রশ্নপত্র' : 'Downloaded papers');
+  final row = find.text(bn ? 'ডাউনলোড' : 'Downloads');
   await tester.scrollUntilVisible(row, 200, scrollable: find.byType(Scrollable).last);
   await tester.pumpAndSettle();
   await tester.tap(row);

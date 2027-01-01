@@ -113,6 +113,10 @@ enum Preference {
   /// The papers the student saved from their details (F093): a JSON list of note codes; none: nothing saved. Private
   /// (which papers a student keeps): cleared at sign-out.
   savedPapers,
+
+  /// The colour of the student's sheet chosen in Settings (a `SheetColor` name, F109); none: pencil yellow. A setting
+  /// of this phone, kept at sign-out (not private).
+  sheetColor,
 }
 
 /// A mock as started on this phone (Exam_Engine_Spec §3, FR-4.4/4.5). Private: wiped at sign-out (Rule B6). At most

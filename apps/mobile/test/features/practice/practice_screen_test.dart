@@ -1,23 +1,26 @@
 import 'dart:convert';
-
 // F041: the practice setup and the subject drill screens (FR-6.1, FR-4.7, Rule E5).
 import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:material_ui/material_ui.dart';
 import 'package:studyroom_course/app/router.dart';
 import 'package:studyroom_course/app/routes.dart';
+import 'package:studyroom_course/app/theme/icons.dart';
 import 'package:studyroom_course/app/theme/tokens.dart';
 import 'package:studyroom_course/core/api/course_api.dart';
 import 'package:studyroom_course/core/db/app_database.dart';
 import 'package:studyroom_course/core/db/exam_store.dart';
+import 'package:studyroom_course/core/subjects/subject_look.dart';
 import 'package:studyroom_course/core/widgets/answer_parts.dart';
-import 'package:studyroom_course/core/widgets/app_card.dart';
+import 'package:studyroom_course/core/widgets/ask_sheet.dart';
+import 'package:studyroom_course/core/widgets/option_bubble.dart';
+import 'package:studyroom_course/core/widgets/pill_button.dart';
 import 'package:studyroom_course/core/widgets/rich_question.dart';
-import 'package:studyroom_course/core/widgets/status_chip.dart';
+import 'package:studyroom_course/core/widgets/sheet_hero.dart';
+import 'package:studyroom_course/core/widgets/step_bubbles.dart';
 import 'package:studyroom_course/features/course_home/data/course_home_data.dart';
 import 'package:studyroom_course/features/course_home/domain/home.dart';
 import 'package:studyroom_course/features/practice/data/drill_controller.dart';
@@ -71,6 +74,7 @@ void main() {
     ExamStore Function(AppDatabase db)? store,
     List<Override> extra = const [],
   }) async {
+    usePhone(tester);
     db = memoryDatabase();
     papers = repo ?? downloaded(language: locale.languageCode);
     await pumpApp(
@@ -85,7 +89,7 @@ void main() {
       overrides: [drillRandomProvider.overrideWithValue(() => Random(5)), ...extra],
     );
     if (demo) {
-      final tryDemo = find.text(locale.languageCode == 'bn' ? 'ডেমো চালু করুন' : 'Try the demo');
+      final tryDemo = find.text(locale.languageCode == 'bn' ? 'আগে একটু ঘুরে দেখি' : 'Look around first');
       await tester.ensureVisible(tryDemo);
       await tester.tap(tryDemo);
       await tester.pumpAndSettle();
@@ -114,6 +118,23 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Starts a drill of 10 in [subject]: its tile, then Start in its sheet.
+  Future<void> startDrill(WidgetTester tester, {String subject = 'physics'}) async {
+    final tile = find.byKey(ValueKey('practice-subject-$subject'));
+    await reveal(tester, tile);
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+    final start = find.descendant(of: find.byType(BottomSheet), matching: find.byType(PillButton));
+    await tester.ensureVisible(start);
+    await tester.pumpAndSettle();
+    await tester.tap(start);
+    await tester.pumpAndSettle();
+  }
+
+  /// [line] on [subject]'s tile.
+  Finder tileLine(String subject, String line) =>
+      find.descendant(of: find.byKey(ValueKey('practice-subject-$subject')), matching: find.text(line));
+
   /// The question shown, q1 or q2 (its stem is "Question <id>"; shown at the top of a new question).
   String shown(WidgetTester tester) {
     final ids = [
@@ -136,21 +157,23 @@ void main() {
       tester,
     ) async {
       await open(tester);
-      expect(find.text('Subject drill'), findsOneWidget);
-      expect(find.widgetWithText(ChoiceChip, 'Physics (2)'), findsOneWidget);
-      expect(find.widgetWithText(ChoiceChip, 'Chemistry (1)'), findsOneWidget);
+      expect(find.text('By subject'), findsOneWidget);
+      expect(tileLine('physics', '2 questions'), findsOneWidget);
+      expect(tileLine('chemistry', '1 question'), findsOneWidget);
       expect(find.textContaining('Mathematics'), findsNothing); // its only question is a bonus without a key
-      for (final n in ['10', '20', '30']) {
-        expect(find.widgetWithText(ChoiceChip, n), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('practice-subject-physics')));
+      await tester.pumpAndSettle();
+      for (final n in [10, 20, 30]) {
+        final choice = find.byKey(ValueKey('count-$n'));
+        expect(tester.getSemantics(choice), isSemantics(label: '$n', isChecked: n == 10, hasTapAction: true));
       }
-      expect(tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Physics (2)')).selected, isTrue);
-      expect(find.text('2 questions in this subject are on this phone, so the drill will have 2.'), findsOneWidget);
+      expect(find.text('This subject has 2 questions on this phone, so that is what you get.'), findsOneWidget);
     });
 
     testWidgets('a set not downloaded is not drawn from', (tester) async {
       final repo = downloaded()..bundles['DU_A_2024-25'] = paperText(noteCode: 'DU_A_2024-25'); // listed, not stored
       await open(tester, repo: repo);
-      expect(find.widgetWithText(ChoiceChip, 'Physics (2)'), findsOneWidget);
+      expect(tileLine('physics', '2 questions'), findsOneWidget);
     });
 
     testWidgets('a ranked paper (F050) is never drawn from, even downloaded with its answers', (tester) async {
@@ -162,7 +185,7 @@ void main() {
           questions: [for (var i = 1; i <= 6; i++) ('r$i', 'physics', 'A', false, false)],
         );
       await open(tester, repo: repo);
-      expect(find.widgetWithText(ChoiceChip, 'Physics (2)'), findsOneWidget, reason: 'its 6 physics are not counted');
+      expect(tileLine('physics', '2 questions'), findsOneWidget, reason: 'its 6 physics are not counted');
     });
 
     testWidgets('a paper served without its answers is never drawn from', (tester) async {
@@ -170,13 +193,13 @@ void main() {
         ..stored['DU_A_2024-25'] = 'v1-test'
         ..bundles['DU_A_2024-25'] = withheldPaperOf(paperText(noteCode: 'DU_A_2024-25'));
       await open(tester, repo: repo);
-      expect(find.widgetWithText(ChoiceChip, 'Physics (2)'), findsOneWidget);
+      expect(tileLine('physics', '2 questions'), findsOneWidget);
     });
 
     testWidgets('nothing downloaded: says so, with a way to Past papers', (tester) async {
       await open(tester, repo: downloaded(any: false));
       expect(find.textContaining('There are no papers on this phone yet.'), findsOneWidget);
-      expect(find.text('Start practice'), findsNothing);
+      expect(find.byKey(const ValueKey('hub-quick')), findsNothing);
       await tapText(tester, 'Go to Past papers');
       expect(find.text('Past papers'), findsWidgets);
     });
@@ -202,7 +225,7 @@ void main() {
       }
 
       await store('v1-test', paperText(noteCode: 'DU_A_2025-26')); // opened from Past papers
-      expect(find.widgetWithText(ChoiceChip, 'Physics (2)'), findsOneWidget);
+      expect(tileLine('physics', '2 questions'), findsOneWidget);
       // A correction: q2 now held (never drawn, never shown with a key).
       await store(
         'v2-test',
@@ -212,8 +235,8 @@ void main() {
           questions: const [('q1', 'physics', 'A', false, false), ('q2', 'physics', null, true, false)],
         ),
       );
-      expect(find.widgetWithText(ChoiceChip, 'Physics (1)'), findsOneWidget);
-      await tapText(tester, 'Start practice');
+      expect(tileLine('physics', '1 question'), findsOneWidget);
+      await startDrill(tester);
       expect(find.text('Question 1 of 1'), findsOneWidget);
     });
 
@@ -229,7 +252,7 @@ void main() {
         );
       final repo = older();
       await open(tester, repo: repo);
-      expect(find.widgetWithText(ChoiceChip, 'Physics (1)'), findsOneWidget); // q2 held in the new release
+      expect(tileLine('physics', '1 question'), findsOneWidget); // q2 held in the new release
       expect(repo.bundleCalls, 1);
       // The server still answers an older release than it lists: fetched once, not again at every read.
       repo.bundles['DU_A_2025-26'] = paperText(noteCode: 'DU_A_2025-26', release: 'v0-old');
@@ -239,7 +262,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(repo.bundleCalls, 1);
       await open(tester, repo: older()..bundleFailWith = const CourseApiUnavailable('bundle'));
-      expect(find.widgetWithText(ChoiceChip, 'Physics (2)'), findsOneWidget); // offline: the copy on the phone
+      expect(tileLine('physics', '2 questions'), findsOneWidget); // offline: the copy on the phone
     });
 
     testWidgets('sign-out warns that practice answers not sent would be lost (not counted as mocks)', (tester) async {
@@ -250,30 +273,49 @@ void main() {
         )
         ..stored['DU_A_2024-25'] = 'v1-test';
       await open(tester, repo: repo);
-      await tapText(tester, 'Start practice');
+      await startDrill(tester);
       for (var i = 0; i < 3; i++) {
         await tapOption(tester, 'D');
-        await tapText(tester, i == 2 ? 'See summary' : 'Next question');
+        await tapText(tester, i == 2 ? 'Finish' : 'Next');
       }
       expect(await tester.runAsync(() => db.select(db.syncQueue).get()), hasLength(2)); // one per set
-      await tapText(tester, 'Back to Practice');
-      await tester.tap(find.text('Home').last); // sign-out is on Course home
+      await tapText(tester, 'Done');
+      await tester.tap(find.text('Home').last);
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Sign out'));
+      await openProfile(tester); // sign-out is on Profile
+      final signOut = find.byKey(const Key('sign-out'));
+      await tester.ensureVisible(signOut);
       await tester.pumpAndSettle();
-      final dialog = find.byType(AlertDialog);
+      await tester.tap(signOut);
+      await tester.pumpAndSettle();
+      final dialog = find.byType(AskSheet);
       expect(
         find.descendant(of: dialog, matching: find.textContaining("Practice answers that haven't been sent yet")),
         findsOneWidget,
       );
       expect(find.descendant(of: dialog, matching: find.textContaining('mock')), findsNothing); // not counted as mocks
-      await tester.tap(find.text('Cancel'));
+      await tester.tap(find.text('Stay'));
       await tester.pumpAndSettle();
     });
 
-    testWidgets('?subject= preselects a subject', (tester) async {
+    testWidgets("?subject= opens that subject's sheet, each time it is asked; an unknown one opens none", (
+      tester,
+    ) async {
+      Finder inSheet(String text) => find.descendant(of: find.byType(BottomSheet), matching: find.text(text));
       await open(tester, location: Routes.practiceIn('chemistry'));
-      expect(tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Chemistry (1)')).selected, isTrue);
+      expect(inSheet('Chemistry'), findsOneWidget);
+      await tester.tapAt(const Offset(10, 10)); // the scrim
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsNothing);
+      final router = ProviderScope.containerOf(tester.element(find.byType(Scaffold).first)).read(routerProvider);
+      router.go(Routes.practiceIn('chemistry')); // again, from Progress
+      await tester.pumpAndSettle();
+      expect(inSheet('Chemistry'), findsOneWidget);
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+      router.go(Routes.practiceIn('astrology'));
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsNothing);
     });
 
     testWidgets("the course can't be read: an error with Try again", (tester) async {
@@ -282,7 +324,7 @@ void main() {
       expect(find.text("Practice couldn't be opened. Try again."), findsOneWidget);
       repo.courseFailWith = null;
       await tapText(tester, 'Try again');
-      expect(find.text('Subject drill'), findsOneWidget);
+      expect(find.text('By subject'), findsOneWidget);
     });
   });
 
@@ -293,7 +335,7 @@ void main() {
         q['svg'] = '<svg xmlns="http://www.w3.org/2000/svg"></svg>';
       }
       await open(tester, repo: downloaded()..bundles['DU_A_2025-26'] = jsonEncode(paper));
-      await tapText(tester, 'Start practice');
+      await startDrill(tester);
       expect(find.text("A figure in this question can't be shown."), findsOneWidget);
     });
 
@@ -301,65 +343,68 @@ void main() {
       tester,
     ) async {
       await open(tester);
-      await tapText(tester, 'Start practice');
+      await startDrill(tester);
       expect(find.text('Question 1 of 2'), findsOneWidget);
       expect(find.text('From: Test University admission test DU_A_2025-26'), findsOneWidget); // Rule A4
-      expect(find.text('Next question'), findsNothing);
+      expect(find.text('Next'), findsNothing);
       final id = shown(tester);
       final key = id == 'q1' ? 'A' : 'B';
       await tapOption(tester, key);
       expect(label('Right'), findsOneWidget);
       expect(label('Option $key, Your answer, Correct answer'), findsOneWidget);
       expect(find.text('Explanation'), findsOneWidget);
-      await tapText(tester, 'Next question');
+      await tapText(tester, 'Next');
       expect(find.text('Question 2 of 2'), findsOneWidget);
       expect(label('Right'), findsNothing);
     });
 
     testWidgets('wrong: "Wrong", your option and the correct one; summary counts; back to Practice', (tester) async {
       await open(tester);
-      await tapText(tester, 'Start practice');
+      await startDrill(tester);
       await tapOption(tester, 'D'); // wrong on either
-      expect(label('Wrong'), findsOneWidget);
-      expect(label('Option D, Your answer'), findsOneWidget);
       final key = shown(tester) == 'q1' ? 'A' : 'B';
+      expect(label('Wrong. It is $key'), findsOneWidget);
+      expect(label('Option D, Your answer'), findsOneWidget);
       expect(label('Option $key, Correct answer'), findsOneWidget);
-      await tapText(tester, 'Next question');
+      await tapText(tester, 'Next');
       final key2Id = shown(tester);
       await tapText(tester, 'Skip');
-      expect(label('Skipped'), findsOneWidget);
       final key2 = key2Id == 'q1' ? 'A' : 'B';
+      expect(label('Skipped. It is $key2'), findsOneWidget);
       await reveal(tester, label('Option $key2, Correct answer')); // skipped: the answer is still shown
       expect(find.bySemanticsLabel(RegExp('Your answer')), findsNothing);
-      await tapText(tester, 'See summary');
+      await tapText(tester, 'Finish');
       expect(find.text('Practice done'), findsOneWidget);
       expect(label('Right: 0'), findsOneWidget);
-      expect(label('Wrong: 1'), findsOneWidget);
-      expect(label('Skipped: 1'), findsOneWidget);
-      expect(find.text('2 of 2 questions done'), findsOneWidget);
-      await tapText(tester, 'Back to Practice');
+      expect(find.text('right out of 2'), findsOneWidget);
+      for (final count in ['0, Right', '1, Wrong', '1, Skipped']) {
+        await reveal(tester, label(count));
+        expect(label(count), findsOneWidget);
+      }
+      await tapText(tester, 'Done');
       expect(find.text('Practice done'), findsNothing);
-      await reveal(tester, find.text('Subject drill')); // the list keeps its scroll position
-      expect(find.text('Subject drill'), findsOneWidget);
+      await reveal(tester, find.text('By subject')); // the list keeps its scroll position
+      expect(find.text('By subject'), findsOneWidget);
     });
 
-    testWidgets('leaving early asks; "Keep practising" stays; "End practice" keeps what was answered', (tester) async {
+    testWidgets('leaving early asks; "Keep going" stays; "End" keeps what was answered', (tester) async {
       await open(tester);
-      await tapText(tester, 'Start practice');
+      await startDrill(tester);
       await tapOption(tester, 'A');
-      await tester.tap(find.byTooltip('End practice'));
+      await tester.tap(find.byTooltip('End'));
       await tester.pumpAndSettle();
       expect(find.text('End this practice?'), findsOneWidget);
-      await tapText(tester, 'Keep practising');
+      await tapText(tester, 'Keep going');
       expect(find.text('Question 1 of 2'), findsOneWidget);
       final back = find.byType(BackButtonListener);
       expect(back, findsNothing);
       await tester.binding.handlePopRoute(); // the system back
       await tester.pumpAndSettle();
       expect(find.text('End this practice?'), findsOneWidget);
-      await tapText(tester, 'End practice');
+      await tapText(tester, 'End');
       expect(find.text('Practice done'), findsOneWidget);
-      expect(find.text('1 of 2 questions done'), findsOneWidget);
+      expect(find.text('right out of 1'), findsOneWidget);
+      await reveal(tester, find.text('1 of 2 questions done'));
       final rows = await tester.runAsync(() => db.select(db.examSessions).get());
       expect(rows!.single.status, ExamStatus.submitted.name);
       expect(await tester.runAsync(() => db.select(db.syncQueue).get()), hasLength(1));
@@ -367,36 +412,36 @@ void main() {
 
     testWidgets("an answer that can't be saved: said, and not shown as answered", (tester) async {
       await open(tester, store: _BrokenStore.new);
-      await tapText(tester, 'Start practice');
+      await startDrill(tester);
       await tapOption(tester, 'A');
       expect(find.text("Your answer couldn't be saved. Try again."), findsOneWidget);
       expect(label('Right'), findsNothing);
-      expect(find.text('Next question'), findsNothing);
+      expect(find.text('Next'), findsNothing);
     });
 
     testWidgets('the drill screen opened with no drill: says so, with a way back', (tester) async {
       await open(tester, location: Routes.drill);
       expect(find.text("This practice isn't open any more."), findsOneWidget);
       await tapText(tester, 'Back to Practice');
-      expect(find.text('Subject drill'), findsOneWidget);
+      expect(find.text('By subject'), findsOneWidget);
     });
   });
 
   group('in Bangla', () {
     testWidgets("Bangla digits, the paper's letters and words", (tester) async {
       await open(tester, locale: const Locale('bn'));
-      expect(find.text('বিষয়ভিত্তিক অনুশীলন'), findsOneWidget);
-      expect(find.widgetWithText(ChoiceChip, 'পদার্থবিজ্ঞান (২)'), findsOneWidget);
-      expect(find.widgetWithText(ChoiceChip, '১০'), findsOneWidget);
-      await tapText(tester, 'অনুশীলন শুরু করুন');
+      expect(find.text('বিষয় ধরে'), findsOneWidget);
+      expect(tileLine('physics', 'পদার্থবিজ্ঞান'), findsOneWidget);
+      expect(tileLine('physics', '২টা প্রশ্ন'), findsOneWidget);
+      await startDrill(tester);
       expect(find.text('প্রশ্ন ১/২'), findsOneWidget);
       await tapOption(tester, 'ঘ', word: 'অপশন');
-      expect(label('ভুল'), findsOneWidget);
-      await tapText(tester, 'পরের প্রশ্ন');
-      await tapText(tester, 'বাদ দিন');
-      await tapText(tester, 'সারাংশ দেখুন');
-      expect(label('ভুল: ১'), findsOneWidget);
-      expect(find.text('২টির মধ্যে ২টি প্রশ্ন শেষ'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('^ভুল। উত্তর |^ভুল. উত্তর ')), findsOneWidget);
+      await tapText(tester, 'পরেরটা');
+      await tapText(tester, 'বাদ দাও');
+      await tapText(tester, 'শেষ');
+      expect(find.text('২টার মধ্যে ঠিক'), findsOneWidget);
+      await reveal(tester, label('১, ভুল'));
     });
   });
 
@@ -409,12 +454,12 @@ void main() {
       await open(tester, locale: locale, textScale: 2, demo: true);
       expect(tester.takeException(), isNull);
       expect(find.text(bn ? 'ডেমো' : 'Demo'), findsOneWidget);
-      await tapText(tester, bn ? 'অনুশীলন শুরু করুন' : 'Start practice');
+      await startDrill(tester);
       expect(tester.takeException(), isNull);
       await tapOption(tester, bn ? 'ক' : 'A', word: bn ? 'অপশন' : 'Option');
-      await tapText(tester, bn ? 'পরের প্রশ্ন' : 'Next question');
+      await tapText(tester, bn ? 'পরেরটা' : 'Next');
       await tapOption(tester, bn ? 'ক' : 'A', word: bn ? 'অপশন' : 'Option');
-      await tapText(tester, bn ? 'সারাংশ দেখুন' : 'See summary');
+      await tapText(tester, bn ? 'শেষ' : 'Finish');
       expect(find.text(bn ? 'অনুশীলন শেষ' : 'Practice done'), findsOneWidget);
       expect(tester.takeException(), isNull);
       expect(await tester.runAsync(() => db.select(db.syncQueue).get()), isEmpty); // the demo sends nothing
@@ -423,8 +468,10 @@ void main() {
 
   group('the new look (F070)', () {
     /// The circle round [letter]'s option: its fill (null when outlined).
-    Color? fill(WidgetTester tester, String letter) =>
-        tester.widget<AnswerLetter>(find.byWidgetPredicate((w) => w is AnswerLetter && w.letter == letter)).color;
+    Color? fill(WidgetTester tester, String letter) {
+      final bubble = tester.widget<OptionBubble>(find.byWidgetPredicate((w) => w is OptionBubble && w.label == letter));
+      return bubble.filled ? bubble.fill : null;
+    }
 
     double contrast(Color a, Color b) {
       final (l1, l2) = (a.computeLuminance(), b.computeLuminance());
@@ -432,36 +479,22 @@ void main() {
     }
 
     for (final brightness in Brightness.values) {
-      testWidgets('setup: white words on the quick quiz\'s gradient, subject and count as pills (${brightness.name})', (
+      testWidgets("the quick quiz on the student's sheet, a subject in its own colour (${brightness.name})", (
         tester,
       ) async {
         tester.platformDispatcher.platformBrightnessTestValue = brightness;
         addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
         await open(tester);
         final quick = find.byKey(const ValueKey('hub-quick'));
-        // The words (an icon draws its glyph as text too, not as a Text).
-        final words = tester.renderObjectList<RenderParagraph>(
-          find.descendant(
-            of: find.descendant(of: quick, matching: find.byType(Text)),
-            matching: find.byType(RichText),
-          ),
-        );
-        // Three questions here can be drilled: the quiz says up to 3, not 10.
-        expect(words.map((w) => w.text.toPlainText()), ['Quick quiz', 'Up to 3 questions from all subjects']);
-        for (final word in words) {
-          expect(word.text.style?.color, Colors.white, reason: word.text.toPlainText());
-        }
-        final box = tester.widget<DecoratedBox>(find.descendant(of: quick, matching: find.byType(DecoratedBox)).first);
+        // Three questions here can be drilled: the quiz says 3, not 10.
         expect(
-          (box.decoration as BoxDecoration).gradient,
-          BrandColors.of(tester.element(quick)).heroGradient,
-          reason: 'white keeps 4.5:1 on every stop of the hero gradient (theme test)',
+          tester.getSemantics(quick),
+          isSemantics(label: 'Quick quiz, 3 questions, all subjects mixed', isButton: true, hasTapAction: true),
         );
-        final physics = tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Physics (2)'));
-        expect(physics.selected, isTrue);
-        expect(physics.showCheckmark, isFalse);
-        final primary = Theme.of(tester.element(find.byType(ChoiceChip).first)).colorScheme.primary;
-        expect(physics.color!.resolve({WidgetState.selected}), primary);
+        expect(find.descendant(of: quick, matching: find.byType(SheetHero)), findsOneWidget);
+        final physics = find.byKey(const ValueKey('practice-subject-physics'));
+        final ground = tester.widget<Material>(find.descendant(of: physics, matching: find.byType(Material)).first);
+        expect(ground.color, SubjectLook.physics.colors(tester.element(physics)).soft);
         expect(tester.takeException(), isNull);
       });
 
@@ -471,53 +504,39 @@ void main() {
         tester.platformDispatcher.platformBrightnessTestValue = brightness;
         addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
         await open(tester);
-        await tapText(tester, 'Start practice');
+        await startDrill(tester);
         for (final letter in ['A', 'B', 'C', 'D']) {
           expect(fill(tester, letter), isNull, reason: letter);
         }
         final key = shown(tester) == 'q1' ? 'A' : 'B';
         await tapOption(tester, 'D');
         final colors = brightness == Brightness.dark ? AnswerColors.dark : AnswerColors.light;
-        expect(fill(tester, 'D'), colors.wrong);
-        expect(fill(tester, key), colors.correct);
+        expect(fill(tester, 'D'), colors.wrongFill);
+        expect(fill(tester, key), colors.correctFill);
         expect(fill(tester, 'C'), isNull);
         for (final letter in ['D', key]) {
-          final ink = tester
-              .widget<Text>(
-                find.descendant(
-                  of: find.byWidgetPredicate((w) => w is AnswerLetter && w.letter == letter),
-                  matching: find.text(letter),
-                ),
-              )
-              .style!
-              .color!;
-          expect(contrast(ink, fill(tester, letter)!), greaterThanOrEqualTo(4.5), reason: letter);
+          expect(contrast(colors.onFill, fill(tester, letter)!), greaterThanOrEqualTo(4.5), reason: letter);
         }
       });
     }
 
-    testWidgets('drill: the outcome is a chip read out at once; the explanation in its box; the bar moves on', (
+    testWidgets('drill: the outcome at the foot, read out at once; the explanation in its box; a bubble filled', (
       tester,
     ) async {
       await open(tester);
-      await tapText(tester, 'Start practice');
-      double bar() => tester
-          .widget<FractionallySizedBox>(
-            find.descendant(
-              of: find.byKey(const ValueKey('drill-progress')),
-              matching: find.byType(FractionallySizedBox),
-            ),
-          )
-          .widthFactor!;
-      expect(bar(), 0);
+      await startDrill(tester);
+      List<Color?> steps() => tester.widget<StepBubbles>(find.byKey(const ValueKey('drill-progress'))).colors;
+      expect(steps(), [null, null]);
       await tapOption(tester, 'D');
-      expect(bar(), 0.5); // one of two done
-      final chip = tester.widget<StatusChip>(find.byType(StatusChip));
-      expect((chip.label, chip.tone, chip.icon), ('Wrong', ChipTone.danger, Icons.cancel));
-      final live = tester.widget<Semantics>(
-        find.ancestor(of: find.byType(StatusChip), matching: find.byType(Semantics)).first,
+      expect(steps(), [AnswerColors.light.wrongFill, null]); // one of two done, wrong
+      final foot = find.byKey(const ValueKey('drill-outcome'));
+      expect(tester.widget<Semantics>(foot).properties.liveRegion, isTrue);
+      expect(find.descendant(of: foot, matching: find.byIcon(AppIcons.close)), findsOneWidget);
+      expect(
+        find.descendant(of: foot, matching: find.text('Wrong')),
+        findsOneWidget,
+        reason: 'the word too (E5)',
       );
-      expect(live.properties.liveRegion, isTrue);
       await reveal(tester, find.byType(ExplanationBox));
       expect(find.descendant(of: find.byType(ExplanationBox), matching: find.text('Explanation')), findsOneWidget);
       for (final text in tester.widgetList<RichQuestion>(find.byType(RichQuestion))) {
@@ -525,29 +544,12 @@ void main() {
       }
     });
 
-    for (final brightness in Brightness.values) {
-      testWidgets('the subject pill shows on the grey ground, and its words read (${brightness.name})', (tester) async {
-        tester.platformDispatcher.platformBrightnessTestValue = brightness;
-        addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
-        await open(tester);
-        await tapText(tester, 'Start practice');
-        final pill = find.byType(SubjectPill);
-        final context = tester.element(pill);
-        final brand = BrandColors.of(context);
-        final background = SubjectPill.backgroundOf(context);
-        final box = tester.widget<DecoratedBox>(find.descendant(of: pill, matching: find.byType(DecoratedBox)).first);
-        expect((box.decoration as BoxDecoration).color, background);
-        expect(background, isNot(brand.ground));
-        expect(contrast(brand.muted, background), greaterThanOrEqualTo(4.5));
-      });
-    }
-
     testWidgets('a question with no explanation says so, in the explanation box', (tester) async {
       final repo = FakePapersRepository()
         ..stored['DU_A_2025-26'] = 'v1-test'
         ..bundles['DU_A_2025-26'] = paperText(noteCode: 'DU_A_2025-26');
       await open(tester, repo: repo);
-      await tapText(tester, 'Start practice');
+      await startDrill(tester);
       await tapOption(tester, 'D');
       await reveal(tester, find.byType(ExplanationBox));
       expect(
@@ -559,22 +561,52 @@ void main() {
       );
     });
 
-    testWidgets('summary: on the hero, the counts as cards', (tester) async {
+    testWidgets('"Once more" starts another drill in the same subject; one paper practised has none', (tester) async {
       await open(tester);
-      await tapText(tester, 'Start practice');
+      await startDrill(tester);
       await tapOption(tester, 'D');
-      await tapText(tester, 'Next question');
+      await tapText(tester, 'Next');
       await tapText(tester, 'Skip');
-      await tapText(tester, 'See summary');
-      expectWhiteOnHero(tester);
-      for (final count in ['Right: 0', 'Wrong: 1', 'Skipped: 1']) {
-        expect(
-          find.ancestor(of: find.text(count), matching: find.byType(AppCard)),
-          findsOneWidget,
-          reason: count,
-        );
-      }
+      await tapText(tester, 'Finish');
+      expect(find.text('No problem, this is how you learn. Once more?'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('drill-more')));
+      await tester.pumpAndSettle();
+      expect(find.text('Question 1 of 2'), findsOneWidget);
+      final drill = ProviderScope.containerOf(tester.element(find.byType(DrillScreen))).read(drillControllerProvider)!;
+      expect((drill.subject, drill.count, drill.finished), ('physics', 10, false));
+      // Both drills are kept, each as its own session.
+      expect(await tester.runAsync(() => db.select(db.examSessions).get()), hasLength(2));
     });
+
+    for (final (what, leave, stays) in [
+      ('Done', (WidgetTester tester) => tester.tap(find.byKey(const ValueKey('drill-back'))), true),
+      ("the system's back", (WidgetTester tester) => tester.binding.handlePopRoute(), false),
+    ]) {
+      testWidgets('"Once more" and $what in the same breath: no drill is left open without a screen', (tester) async {
+        await open(tester);
+        await startDrill(tester);
+        await tapOption(tester, 'D');
+        await tapText(tester, 'Next');
+        await tapText(tester, 'Skip');
+        await tapText(tester, 'Finish');
+        await tester.tap(find.byKey(const ValueKey('drill-more')));
+        await leave(tester);
+        await tester.pumpAndSettle();
+        expect(find.byType(DrillScreen), stays ? findsOneWidget : findsNothing);
+        if (stays) {
+          expect(find.text('Question 1 of 2'), findsOneWidget);
+          await tester.binding.handlePopRoute();
+          await tester.pumpAndSettle();
+          await tapText(tester, 'End');
+          await tester.tap(find.byKey(const ValueKey('drill-back')));
+          await tester.pumpAndSettle();
+        }
+        // Practice still starts one.
+        await startDrill(tester);
+        expect(find.byType(DrillScreen), findsOneWidget);
+        expect(find.text('Question 1 of 2'), findsOneWidget);
+      });
+    }
 
     testWidgets('dark mode at text scale 2.0 on 360×690: setup and an answered question fit', (tester) async {
       tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
@@ -584,9 +616,9 @@ void main() {
       addTearDown(tester.view.reset);
       await open(tester, textScale: 2);
       expect(tester.takeException(), isNull);
-      await tapText(tester, 'Start practice');
+      await startDrill(tester);
       await tapOption(tester, 'D');
-      await reveal(tester, find.text('Next question'));
+      await reveal(tester, find.text('Next'));
       expect(tester.takeException(), isNull);
     });
   });
@@ -602,52 +634,41 @@ void main() {
           extra: [courseActivitySourceProvider.overrideWithValue(FakeActivity(CourseActivity(subjects: subjects)))],
         );
 
-    final recommended = find.byKey(const ValueKey('hub-recommended'));
+    double top(WidgetTester tester, String subject) =>
+        tester.getTopLeft(find.byKey(ValueKey('practice-subject-$subject'))).dx +
+        tester.getTopLeft(find.byKey(ValueKey('practice-subject-$subject'))).dy * 1000;
 
-    testWidgets('recommends the weakest subjects this phone can drill, with the share right; a tap drills 10', (
+    testWidgets('the weakest subjects this phone can drill come first, with the share right; a tap offers 10', (
       tester,
     ) async {
       await withActivity(tester, [
-        tally('chemistry', 6, 6), // 50 %
-        tally('physics', 3, 7), // 30 %: the weakest
+        tally('physics', 6, 6), // 50 %
+        tally('chemistry', 3, 7), // 30 %: the weakest
         tally('math', 0, 10), // 0 %, but no math question can be drilled here (q5 is a bonus without a key)
       ]);
-      expect(recommended, findsOneWidget);
-      expect(find.text('Recommended for you'), findsOneWidget);
-      expect(find.text('Your weakest subjects, from your answers in mocks and drills'), findsOneWidget);
-      final physics = find.byKey(const ValueKey('recommended-physics'));
-      final chemistry = find.byKey(const ValueKey('recommended-chemistry'));
-      expect(find.byKey(const ValueKey('recommended-math')), findsNothing);
-      expect(tester.getTopLeft(physics).dy, lessThan(tester.getTopLeft(chemistry).dy), reason: 'the weakest first');
-      expect(find.descendant(of: physics, matching: find.text('30.0%')), findsOneWidget);
-      expect(find.descendant(of: chemistry, matching: find.text('50.0%')), findsOneWidget);
-      expect(
-        tester.getSemantics(physics),
-        // Two physics questions on this phone: a drill of 10 has 2, and says so.
-        isSemantics(label: 'Physics: 30.0% right. Practise 2 questions', isButton: true, hasTapAction: true),
-      );
-      final bar = tester.widget<FractionallySizedBox>(
-        find.descendant(of: physics, matching: find.byType(FractionallySizedBox)),
-      );
-      expect(bar.widthFactor, closeTo(0.30, 1e-9));
-      await tester.tap(physics);
-      await tester.pumpAndSettle();
-      expect(find.byType(DrillScreen), findsOneWidget);
+      expect(find.text('Your weakest subjects come first'), findsOneWidget);
+      expect(find.byKey(const ValueKey('practice-subject-math')), findsNothing);
+      expect(top(tester, 'chemistry'), lessThan(top(tester, 'physics')), reason: 'the weakest first');
+      expect(tileLine('chemistry', '30% right'), findsOneWidget);
+      expect(tileLine('physics', '50% right'), findsOneWidget);
+      await startDrill(tester, subject: 'chemistry');
       final drill = ProviderScope.containerOf(tester.element(find.byType(DrillScreen))).read(drillControllerProvider)!;
-      expect((drill.subject, drill.count, drill.quick), ('physics', 10, false));
+      expect((drill.subject, drill.count, drill.quick), ('chemistry', 10, false));
     });
 
-    testWidgets('no subject with 10 answers yet: no recommendation, nothing invented', (tester) async {
-      await withActivity(tester, [tally('physics', 0, 9)]);
-      expect(recommended, findsNothing);
+    testWidgets("no subject with 10 answers yet: the papers' order, and nothing said about weak ones", (tester) async {
+      await withActivity(tester, [tally('chemistry', 0, 9)]);
+      expect(find.text('Your weakest subjects come first'), findsNothing);
+      expect(top(tester, 'physics'), lessThan(top(tester, 'chemistry')));
       await withActivity(tester, const []);
-      expect(recommended, findsNothing);
+      expect(find.text('Your weakest subjects come first'), findsNothing);
+      expect(tileLine('physics', '2 questions'), findsOneWidget);
     });
 
     testWidgets('Bangla: the share in Bangla digits', (tester) async {
       await withActivity(tester, [tally('physics', 3, 7)], locale: const Locale('bn'));
-      expect(find.text('আপনার জন্য সুপারিশ'), findsOneWidget);
-      expect(find.descendant(of: recommended, matching: find.text('৩০.০%')), findsOneWidget);
+      expect(find.text('দুর্বল বিষয়গুলো আগে'), findsOneWidget);
+      expect(tileLine('physics', '৩০% সঠিক'), findsOneWidget);
     });
 
     testWidgets('quick quiz: 10 at most from every subject, never answered first; named on the summary', (
@@ -661,35 +682,24 @@ void main() {
       // Every drillable question here: q1, q2 (physics) and q3 (chemistry); never the held q4 or the keyless q5.
       expect({for (final q in drill.questions) q.question.id}, {'q1', 'q2', 'q3'});
       expect(find.text('Question 1 of 3'), findsOneWidget);
-      final end = find.byTooltip('End practice');
+      final end = find.byTooltip('End');
       await tester.tap(end);
       await tester.pumpAndSettle();
-      await tapText(tester, 'End practice');
+      await tapText(tester, 'End');
+      await reveal(tester, find.text('Quick quiz'));
       expect(find.text('Quick quiz'), findsOneWidget, reason: 'the summary names it');
     });
 
-    testWidgets('mock exam opens Past papers', (tester) async {
-      await open(tester);
-      await tester.tap(find.byKey(const ValueKey('hub-mock')));
-      await tester.pumpAndSettle();
-      expect(
-        ProviderScope.containerOf(tester.element(find.byType(Scaffold).first)).read(routerProvider).state.uri.path,
-        Routes.papers,
-      );
-    });
-
-    testWidgets('the tiles: two side by side on a phone, a gradient first; one under another at text 2.0', (
-      tester,
-    ) async {
+    testWidgets('the tiles: the quiz across, then two side by side; one under another at text 2.0', (tester) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await open(tester);
       Rect at(String key) => tester.getRect(find.byKey(ValueKey(key)));
-      expect(at('hub-flash').top, at('hub-quick').top);
-      expect(at('hub-mistakes').top, at('hub-mock').top);
-      expect(at('hub-mock').top, greaterThan(at('hub-quick').bottom));
-      expect(at('hub-quick').height, at('hub-flash').height, reason: 'a row as tall as its tallest tile');
+      expect(at('hub-quick').width, greaterThan(at('hub-flash').width * 2));
+      expect(at('hub-mistakes').top, at('hub-flash').top);
+      expect(at('hub-flash').top, greaterThan(at('hub-quick').bottom));
+      expect(at('hub-mistakes').height, at('hub-flash').height, reason: 'a row as tall as its tallest tile');
       for (final locale in const [Locale('en'), Locale('bn')]) {
         for (final brightness in Brightness.values) {
           tester.platformDispatcher.platformBrightnessTestValue = brightness;
@@ -697,10 +707,16 @@ void main() {
           tester.view.physicalSize = const Size(360, 690);
           await open(tester, locale: locale, textScale: 2);
           expect(tester.takeException(), isNull, reason: '${locale.languageCode} ${brightness.name}');
+          final across = at('hub-quick').width;
           await reveal(tester, find.byKey(const ValueKey('hub-flash')));
-          expect(at('hub-flash').top, greaterThan(at('hub-quick').bottom), reason: 'one under another');
-          expect(at('hub-flash').width, at('hub-quick').width);
-          for (final key in ['hub-quick', 'hub-flash', 'hub-mock', 'hub-mistakes', 'hub-drill']) {
+          expect(at('hub-flash').width, across, reason: 'one under another');
+          for (final key in [
+            'hub-quick',
+            'hub-mistakes',
+            'hub-flash',
+            'practice-subject-physics',
+            'practice-subject-chemistry',
+          ]) {
             await reveal(tester, find.byKey(ValueKey(key)));
             expect(tester.takeException(), isNull, reason: key);
           }

@@ -4,18 +4,26 @@ import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/routes.dart';
-import '../../../app/theme/motion.dart';
+import '../../../app/theme/icons.dart';
+import '../../../app/theme/sheet.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/api/course_api.dart';
+import '../../../core/auth/session.dart';
+import '../../../core/bubbles/bubble_glyphs.dart';
 import '../../../core/l10n/digits.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../core/widgets/app_card.dart';
-import '../../../core/widgets/app_top_bar.dart';
-import '../../../core/widgets/gradient_hero.dart';
+import '../../../core/subjects/subject_look.dart';
+import '../../../core/widgets/bubble_message.dart';
+import '../../../core/widgets/demo_badge.dart';
+import '../../../core/widgets/figure_row.dart';
+import '../../../core/widgets/foot_bar.dart';
+import '../../../core/widgets/icon_line.dart';
 import '../../../core/widgets/notice.dart';
+import '../../../core/widgets/page_top.dart';
 import '../../../core/widgets/pill_button.dart';
-import '../../../core/widgets/rise.dart';
-import '../../../core/widgets/stat_tile.dart';
+import '../../../core/widgets/round_icon_button.dart';
+import '../../../core/widgets/sheet_hero.dart';
+import '../../../core/widgets/sheet_page.dart';
 import '../../../domain/exact.dart';
 import '../../course_home/domain/home.dart' show RunningExam;
 import '../../exam/data/exam_controller.dart';
@@ -25,17 +33,22 @@ import '../../practice/data/drill_controller.dart';
 import '../data/catalog.dart';
 import '../data/saved_papers.dart';
 import '../domain/paper_rows.dart';
+import 'paper_cover.dart';
 import 'paper_text.dart';
 import 'papers_screen.dart';
+import 'subject_bubbles.dart';
 
 /// A paper's details: the paper as the exam will run it (its bundle, downloaded now if needed), the course it is in
 /// and its row of Past papers (best and last mark).
 class PaperDetails {
-  const PaperDetails({required this.course, required this.row, required this.sheet});
+  const PaperDetails({required this.course, required this.row, required this.sheet, this.index = 0});
 
   final CourseSummary course;
   final PaperRow row;
   final StartSheet sheet;
+
+  /// Its place among the course's papers, newest first: its cover's colour, as on the shelf.
+  final int index;
 
   SetSummary get set => sheet.set;
   ExamPaper get paper => sheet.paper;
@@ -49,9 +62,9 @@ final paperDetailsProvider = FutureProvider.autoDispose.family<PaperDetails, Str
   final list = ref.watch(papersListProvider.future);
   final details = await sheet;
   final papers = await list;
-  final row = papers.rows.where((r) => r.set.noteCode == noteCode).firstOrNull;
-  if (row == null) throw const PaperNotInCourse();
-  return PaperDetails(course: papers.course, row: row, sheet: details);
+  final index = papers.rows.indexWhere((r) => r.set.noteCode == noteCode);
+  if (index < 0) throw const PaperNotInCourse();
+  return PaperDetails(course: papers.course, row: papers.rows[index], sheet: details, index: index);
 }, retry: (_, _) => null);
 
 /// subject → how many of [paper]'s questions are in it, in the order subjects first appear.
@@ -63,7 +76,7 @@ Map<String, int> paperSubjects(ExamPaper paper) {
   return counts;
 }
 
-/// Paper details (F093, Redesign 2.0): the paper's facts from the bundle the exam will run (as the start sheet shows
+/// Paper details (F093, Redesign 3.0) under the paper's own cover: the paper's facts from the bundle the exam will run (as the start sheet shows
 /// them), its subjects, the best and last mock handed in on this phone, a bookmark, then Start (the start sheet: its
 /// rules, then the timer) or Practise (every question, untimed, with the answer after each).
 class PaperDetailsScreen extends ConsumerStatefulWidget {
@@ -107,42 +120,43 @@ class _PaperDetailsScreenState extends ConsumerState<PaperDetailsScreen> {
     final l10n = context.l10n;
     final details = ref.watch(paperDetailsProvider(widget.noteCode));
     final running = runningExamOf(ref.watch(examControllerProvider));
-    return Scaffold(
-      appBar: AppTopBar(title: l10n.paperDetailsTitle),
-      body: SafeArea(
-        child: switch (details) {
-          // Read again (the list below reloads, a paper downloaded): what is shown stays meanwhile, no spinner.
-          AsyncValue(:final value?) when !details.hasError => _Body(
-            details: value,
-            running: running,
-            practising: _practising,
-            practiseFailed: _practiseFailed,
-            onPractise: () => _practise(value),
-          ),
-          AsyncError(:final error) => _Failed(
-            message: switch (error) {
-              PaperNotInCourse() || CourseApiNotFound() => l10n.startNotFound,
-              ExamPaperError() => l10n.startUnusable,
-              _ => l10n.startLoadFailed,
-            },
-            // Only a failed load can work the next time; a paper that isn't listed or can't be run stays that way.
-            onRetry: error is PaperNotInCourse || error is ExamPaperError
-                ? null
-                : () => ref
-                    ..invalidate(startSheetProvider(widget.noteCode))
-                    ..invalidate(papersListProvider),
-          ),
-          _ => Center(
-            child: Semantics(label: l10n.paperLoading, child: const CircularProgressIndicator()),
-          ),
-        },
-      ),
+    // Read again (the list reloads, a paper downloaded): what is shown stays meanwhile, no spinner.
+    if (details case AsyncValue(:final value?) when !details.hasError) {
+      return _Page(
+        details: value,
+        running: running,
+        practising: _practising,
+        practiseFailed: _practiseFailed,
+        onPractise: () => _practise(value),
+      );
+    }
+    return PageFrame(
+      title: l10n.paperDetailsTitle,
+      onBack: () => context.canPop() ? context.pop() : context.go(Routes.papers),
+      child: switch (details) {
+        AsyncError(:final error) => _Failed(
+          message: switch (error) {
+            PaperNotInCourse() || CourseApiNotFound() => l10n.startNotFound,
+            ExamPaperError() => l10n.startUnusable,
+            _ => l10n.startLoadFailed,
+          },
+          // Only a failed load can work the next time; a paper that isn't listed or can't be run stays that way.
+          onRetry: error is PaperNotInCourse || error is ExamPaperError
+              ? null
+              : () => ref
+                  ..invalidate(startSheetProvider(widget.noteCode))
+                  ..invalidate(papersListProvider),
+        ),
+        _ => Center(
+          child: Semantics(label: l10n.paperLoading, child: const CircularProgressIndicator()),
+        ),
+      },
     );
   }
 }
 
-class _Body extends StatelessWidget {
-  const _Body({
+class _Page extends ConsumerWidget {
+  const _Page({
     required this.details,
     required this.running,
     required this.practising,
@@ -157,53 +171,79 @@ class _Body extends StatelessWidget {
   final VoidCallback onPractise;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final set = details.set;
     final mine = running?.noteCode == set.noteCode ? running : null; // this paper's mock is running: open it
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Rise(child: _Hero(details)),
-          const SizedBox(height: AppSpacing.lg),
-          Rise(delay: Rise.stagger, child: _Facts(details.paper)),
-          const SizedBox(height: AppSpacing.lg),
-          Rise(delay: Rise.stagger * 2, child: _Subjects(details.paper)),
-          const SizedBox(height: AppSpacing.md),
-          Rise(delay: Rise.stagger * 3, child: _Marks(details.row)),
-          const SizedBox(height: AppSpacing.xl),
-          if (practiseFailed) ...[
-            Notice(message: l10n.paperPractiseFailed, isError: true),
-            const SizedBox(height: AppSpacing.md),
+    return Scaffold(
+      body: SheetPage(
+        color: SheetPalette.cover(details.index),
+        child: ListView(
+          padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+          children: [
+            _Hero(details),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 22, 20, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (practiseFailed) ...[
+                    Notice(message: l10n.paperPractiseFailed, isError: true),
+                    const SizedBox(height: AppSpacing.md),
+                  ],
+                  _Facts(details.paper),
+                  const SizedBox(height: 30),
+                  _Subjects(details.paper),
+                  const SizedBox(height: 30),
+                  _Marks(details.row),
+                  const SizedBox(height: AppSpacing.xl),
+                  // What the covers on Past papers have no room for.
+                  if ([
+                        if (details.set.bonusCount > 0) l10n.papersBonus(details.set.bonusCount),
+                        if (details.set.twinNoteCode != null)
+                          details.set.language == 'bn' ? l10n.papersTwinEn : l10n.papersTwinBn,
+                      ]
+                      case final more when more.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                      child: Text(more.join(' · '), style: Theme.of(context).textTheme.bodyMedium),
+                    ),
+                  Text(
+                    details.paper.sourceIn(Localizations.localeOf(context).languageCode),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+              ),
+            ),
           ],
+        ),
+      ),
+      bottomNavigationBar: FootBar(
+        children: [
           if (mine != null)
             PillButton(
               key: const Key('paper-open-exam'),
               label: l10n.homeOpenExam,
-              icon: Icons.play_arrow_rounded,
               onPressed: () => context.go(Routes.exam(mine.attemptId)),
             )
-          else
+          else ...[
+            // A ranked paper's answers stay on course-service (F050) and it is never practised; nor is a paper whose
+            // mock is running, so its answers can't be looked up mid-exam.
+            if (!set.ranked)
+              PillButton(
+                key: const Key('paper-practise'),
+                label: l10n.paperPractise,
+                tone: PillTone.secondary,
+                dense: true,
+                loading: practising,
+                loadingLabel: l10n.paperPractiseOpening,
+                onPressed: onPractise,
+              ),
             PillButton(
               key: const Key('paper-start'),
               label: set.ranked ? l10n.startRankedButton : l10n.paperStartTimed,
-              icon: Icons.timer_rounded,
+              dense: true,
               onPressed: () => context.push(Routes.startPaper(set.noteCode)),
-            ),
-          // A ranked paper's answers stay on course-service (F050) and it is never practised; nor is a paper whose mock
-          // is running, so its answers can't be looked up mid-exam.
-          if (!set.ranked && mine == null) ...[
-            const SizedBox(height: AppSpacing.md),
-            PillButton(
-              key: const Key('paper-practise'),
-              label: l10n.paperPractise,
-              icon: Icons.school_rounded,
-              tone: PillTone.secondary,
-              loading: practising,
-              loadingLabel: l10n.paperPractiseOpening,
-              onPressed: onPractise,
             ),
           ],
         ],
@@ -212,6 +252,7 @@ class _Body extends StatelessWidget {
   }
 }
 
+/// The paper's cover as the head of its page: back, the bookmark, the year in bubbles, its name and target.
 class _Hero extends ConsumerWidget {
   const _Hero(this.details);
 
@@ -235,61 +276,73 @@ class _Hero extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     final language = Localizations.localeOf(context).languageCode;
-    final paper = details.paper;
-    final saved = ref.watch(savedPapersProvider).value?.contains(details.set.noteCode) ?? false;
-    final version = paper.language == 'bn' ? l10n.targetVersionBn : l10n.targetVersionEn;
-    // The theme read here is the screen's: the words say white themselves (styles from outside the hero keep their
-    // own colour).
-    return GradientHero(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
+    final set = details.set;
+    final saved = ref.watch(savedPapersProvider).value?.contains(set.noteCode) ?? false;
+    final guest = ref.watch(sessionProvider).value is GuestSession;
+    const quiet = Color(0x73FFFFFF);
+    return SheetHero(
+      color: SheetPalette.cover(details.index),
+      padding: EdgeInsets.zero,
+      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(AppRadius.lg)),
+      child: Builder(
+        builder: (context) {
+          final text = Theme.of(context).textTheme;
+          return SafeArea(
+            bottom: false,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  details.course.title.of(language),
-                  style: theme.textTheme.labelLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Semantics(
-                  header: true,
-                  child: Text(
-                    paperName(context, details.set),
-                    style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, color: Colors.white),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(10, AppSpacing.xs, 14, AppSpacing.xs),
+                  child: Row(
+                    children: [
+                      RoundIconButton(
+                        icon: AppIcons.arrowBack,
+                        tooltip: context.l10n.back,
+                        ground: Colors.transparent,
+                        onPressed: () => context.canPop() ? context.pop() : context.go(Routes.papers),
+                      ),
+                      const Spacer(),
+                      if (guest)
+                        const Padding(
+                          padding: EdgeInsets.only(right: AppSpacing.sm),
+                          child: DemoBadge(),
+                        ),
+                      IconButton(
+                        key: const Key('paper-bookmark'),
+                        isSelected: saved,
+                        tooltip: saved ? l10n.paperUnbookmark : l10n.paperBookmark,
+                        onPressed: () => _toggle(context, ref, saved),
+                        style: IconButton.styleFrom(
+                          minimumSize: const Size.square(AppSizes.minTapTarget),
+                          backgroundColor: saved ? SheetPalette.onSheet : quiet,
+                          foregroundColor: saved ? Colors.white : SheetPalette.onSheet,
+                        ),
+                        icon: const Icon(AppIcons.bookmark, size: 22),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(version, style: theme.textTheme.bodyLarge?.copyWith(color: Colors.white)),
-                const SizedBox(height: AppSpacing.sm),
-                Text(paper.sourceIn(language), style: theme.textTheme.bodySmall?.copyWith(color: Colors.white)),
+                CoverYear(set.academicYear, height: 12, animate: true),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, AppSpacing.sm, 20, 22),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Semantics(header: true, child: Text(paperName(context, set), style: text.headlineMedium)),
+                      const SizedBox(height: 2),
+                      Text(
+                        details.course.title.of(language), // it names the version too
+                        style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          AnimatedScale(
-            scale: saved ? 1.08 : 1,
-            duration: AppMotion.of(context, AppDurations.lift),
-            curve: AppCurves.spring,
-            child: IconButton(
-              key: const Key('paper-bookmark'),
-              isSelected: saved,
-              tooltip: saved ? l10n.paperUnbookmark : l10n.paperBookmark,
-              onPressed: () => _toggle(context, ref, saved),
-              style: IconButton.styleFrom(
-                foregroundColor: Colors.white,
-                backgroundColor: Colors.white.withValues(alpha: saved ? 0.34 : 0.16),
-                minimumSize: const Size.square(AppSizes.minTapTarget),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-              ),
-              icon: const Icon(Icons.bookmark_border_rounded, color: Colors.white),
-              selectedIcon: const Icon(Icons.bookmark_rounded, color: Colors.white),
-            ),
-          ),
-        ],
+          );
+        },
       ),
     );
   }
@@ -308,35 +361,26 @@ class _Facts extends StatelessWidget {
     final language = Localizations.localeOf(context).languageCode;
     final number = NumberFormat.decimalPattern(language);
     final negative = paper.negativeMarking;
-    return StatTileWrap(
-      balanced: true,
-      tiles: [
-        StatTile(
-          key: const Key('paper-fact-questions'),
-          icon: Icons.format_list_numbered_rounded,
-          value: number.format(paper.questions.length),
-          label: l10n.paperFactQuestions,
-        ),
-        StatTile(
-          key: const Key('paper-fact-minutes'),
-          icon: Icons.timer_rounded,
-          value: number.format(paper.durationMin),
-          label: l10n.paperFactMinutes,
-        ),
-        StatTile(
-          key: const Key('paper-fact-scored'),
-          icon: Icons.task_alt_rounded,
-          value: number.format(paper.questions.length - paper.heldCount), // held questions are never scored
-          label: l10n.paperFactCounted,
-        ),
-        StatTile(
-          key: const Key('paper-fact-negative'),
-          icon: Icons.remove_circle_outline,
-          value: negative == Exact.zero ? localDigits('0', language) : '−${shortDecimal(negative, language)}',
-          label: l10n.paperFactNegative,
-        ),
-      ],
-    );
+    final counted = paper.questions.length - paper.heldCount; // held questions are never scored
+    return FigureRow([
+      Figure(
+        key: const Key('paper-fact-questions'),
+        value: number.format(paper.questions.length),
+        label: l10n.paperFactQuestions,
+      ),
+      Figure(
+        key: const Key('paper-fact-minutes'),
+        value: number.format(paper.durationMin),
+        label: l10n.paperFactMinutes,
+      ),
+      if (paper.heldCount > 0)
+        Figure(key: const Key('paper-fact-scored'), value: number.format(counted), label: l10n.paperFactCounted),
+      Figure(
+        key: const Key('paper-fact-negative'),
+        value: negative == Exact.zero ? localDigits('0', language) : '\u2212${shortDecimal(negative, language)}',
+        label: l10n.paperFactWrong,
+      ),
+    ]);
   }
 }
 
@@ -348,44 +392,57 @@ class _Subjects extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
+    final text = Theme.of(context).textTheme;
     final language = Localizations.localeOf(context).languageCode;
     final names = ref.watch(subjectNamesProvider).value;
     final number = NumberFormat.decimalPattern(language);
-    return AppCard(
+    final counts = paperSubjects(paper);
+    return Column(
       key: const Key('paper-subjects'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Semantics(
-            header: true,
-            child: Text(
-              l10n.paperSubjectsTitle,
-              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          for (final MapEntry(key: subject, value: count) in paperSubjects(paper).entries)
-            Semantics(
-              container: true,
-              excludeSemantics: true,
-              label: '${subjectName(names, subject, language)}, ${l10n.startQuestions(count)}',
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-                child: Row(
-                  children: [
-                    Expanded(child: Text(subjectName(names, subject, language), style: theme.textTheme.bodyLarge)),
-                    const SizedBox(width: AppSpacing.sm),
-                    Text(
-                      number.format(count),
-                      style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(header: true, child: Text(l10n.paperInside, style: text.titleLarge)),
+        const SizedBox(height: AppSpacing.md),
+        SubjectBubbles(counts),
+        const SizedBox(height: 14),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final columns = MediaQuery.textScalerOf(context).scale(1) > 1.35 ? 1 : 2;
+            final width = (constraints.maxWidth - 18 * (columns - 1)) / columns;
+            return Wrap(
+              spacing: 18,
+              runSpacing: 9,
+              children: [
+                for (final MapEntry(key: subject, value: count) in counts.entries)
+                  SizedBox(
+                    width: width,
+                    child: Semantics(
+                      container: true,
+                      excludeSemantics: true,
+                      label: '${subjectName(names, subject, language)}, ${l10n.startQuestions(count)}',
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 13,
+                            height: 13,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: SubjectLook.of(subject).colors(context).fill,
+                            ),
+                          ),
+                          const SizedBox(width: 9),
+                          Expanded(child: Text(subjectName(names, subject, language), style: text.bodyLarge)),
+                          const SizedBox(width: AppSpacing.sm),
+                          Text(number.format(count), style: text.titleMedium),
+                        ],
+                      ),
                     ),
-                  ],
-                ),
-              ),
-            ),
-        ],
-      ),
+                  ),
+              ],
+            );
+          },
+        ),
+      ],
     );
   }
 }
@@ -404,18 +461,16 @@ class _Marks extends StatelessWidget {
     final language = Localizations.localeOf(context).languageCode;
     final best = row.best;
     final last = row.last;
+    final heading = Semantics(header: true, child: Text(l10n.paperYourMarks, style: theme.textTheme.titleLarge));
     if (best == null || last == null) {
-      return AppCard(
+      return Column(
         key: const Key('paper-not-taken'),
-        child: Row(
-          children: [
-            ExcludeSemantics(
-              child: Icon(Icons.emoji_events_outlined, size: MediaQuery.textScalerOf(context).scale(24)),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(child: Text(l10n.paperNotTaken, style: theme.textTheme.bodyLarge)),
-          ],
-        ),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          heading,
+          const SizedBox(height: AppSpacing.sm),
+          Text(l10n.paperNotTaken, style: theme.textTheme.bodyLarge?.copyWith(color: BrandColors.of(context).muted)),
+        ],
       );
     }
     String percent(Exact value) => l10n.paperPercent(localDigits(value.halfUp(1).format(1), language));
@@ -423,42 +478,36 @@ class _Marks extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        StatTileWrap(
-          balanced: true,
-          tiles: [
-            StatTile(
-              key: const Key('paper-best'),
-              icon: Icons.emoji_events_rounded,
-              value: percent(best),
-              label: l10n.paperBestTitle,
-            ),
-            StatTile(
-              key: const Key('paper-last'),
-              icon: Icons.history_rounded,
-              value: percent(last.percent),
-              label: l10n.paperLastTitle,
-              hint: l10n.paperOpensResult,
-              onTap: open,
-            ),
-          ],
-        ),
+        heading,
         const SizedBox(height: AppSpacing.sm),
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: AppSpacing.sm,
-          children: [
-            Text(
-              l10n.paperAttempts(row.taken),
-              style: theme.textTheme.bodyMedium?.copyWith(color: BrandColors.of(context).muted),
+        IconLine(
+          key: const Key('paper-best'),
+          icon: AppIcons.trophy,
+          title: '${l10n.paperBestTitle}: ${percent(best)}',
+          body: l10n.paperAttempts(row.taken),
+        ),
+        MergeSemantics(
+          key: const Key('paper-last'),
+          child: Semantics(
+            button: true,
+            hint: l10n.paperOpensResult,
+            child: InkWell(
+              onTap: open,
+              borderRadius: BorderRadius.circular(AppRadius.card),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: IconLine(
+                      icon: AppIcons.history,
+                      title: '${l10n.paperLastTitle}: ${percent(last.percent)}',
+                      body: l10n.paperSeeResult,
+                    ),
+                  ),
+                  ExcludeSemantics(child: Icon(AppIcons.chevronRight, color: BrandColors.of(context).muted)),
+                ],
+              ),
             ),
-            TextButton.icon(
-              key: const Key('paper-see-result'),
-              onPressed: open,
-              icon: const Icon(Icons.arrow_forward_rounded),
-              label: Text(l10n.paperSeeResult),
-            ),
-          ],
+          ),
         ),
       ],
     );
@@ -472,18 +521,17 @@ class _Failed extends StatelessWidget {
   final VoidCallback? onRetry;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.all(AppSpacing.lg),
-    child: Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Notice(message: message, isError: true),
-        if (onRetry case final retry?) ...[
-          const SizedBox(height: AppSpacing.md),
-          PillButton(label: context.l10n.tryAgain, onPressed: retry),
-        ],
-      ],
+  Widget build(BuildContext context) => Center(
+    child: SingleChildScrollView(
+      child: BubbleMessage(
+        picture: BubblePictures.cross,
+        title: message,
+        announce: true,
+        action: switch (onRetry) {
+          final retry? => PillButton(label: context.l10n.tryAgain, expand: false, onPressed: retry),
+          null => null,
+        },
+      ),
     ),
   );
 }

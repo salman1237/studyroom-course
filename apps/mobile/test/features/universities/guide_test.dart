@@ -439,6 +439,55 @@ void main() {
       expect(applicationOpen(onlyClose, today), isFalse, reason: 'an unknown opening is never "open now"');
     });
 
+    test('one line for a day, a kind and a university, in the routine\'s order; nothing lost', () {
+      final many = Guide.parse(
+        guideJson([
+          university(
+            'DU',
+            extra: {
+              'units': [
+                unit('A', closes: '2026-12-20', exam: '2026-12-26'),
+                unit('B', closes: '2026-12-20', exam: '2026-12-26'),
+                unit('C', closes: '2026-12-20', exam: '2026-12-20'),
+              ],
+            },
+          ),
+          university(
+            'RU',
+            extra: {
+              'units': [unit('A', closes: '2026-12-20')],
+            },
+          ),
+        ]),
+      ).universities;
+      final routine = admissionRoutine(many, today);
+      final days = routineDays(routine);
+      expect(
+        [
+          for (final d in days)
+            '${d.first.date} ${d.first.kind.name} ${d.first.university.id} ${[for (final e in d) e.unit.id].join()}',
+        ],
+        [
+          '2026-12-20 exam DU C',
+          '2026-12-20 applicationCloses DU ABC',
+          '2026-12-20 applicationCloses RU A',
+          '2026-12-26 exam DU AB',
+        ],
+      );
+      expect(days.expand((d) => d), hasLength(routine.length));
+      expect(routineDays(const []), isEmpty);
+    });
+
+    test("a unit's exam: today or later, the next one; none for another unit, an unknown one or a passed date", () {
+      GuideDate? exam(String university, String unit, [GuideDate on = today]) => unitExam(guide, university, unit, on);
+      expect(exam('DU', 'A'), const GuideDate(2026, 12, 12), reason: 'today still counts');
+      expect(exam('DU', 'A', const GuideDate(2026, 12, 13)), isNull, reason: 'passed');
+      expect(exam('RU', 'A'), const GuideDate(2027, 2, 20));
+      expect(exam('DU', 'C'), isNull, reason: 'the guide has no date for it');
+      expect(exam('DU', 'Z'), isNull);
+      expect(exam('XX', 'A'), isNull);
+    });
+
     test('days between dates count calendar days across months and years', () {
       expect(const GuideDate(2027, 1, 1).daysFrom(const GuideDate(2026, 12, 31)), 1);
       expect(const GuideDate(2027, 3, 1).daysFrom(const GuideDate(2027, 2, 1)), 28);

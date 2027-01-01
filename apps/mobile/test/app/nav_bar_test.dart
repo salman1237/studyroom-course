@@ -1,10 +1,11 @@
-// F047: the floating bottom bar (D-045). The bubble springs to the tapped tab, Reduce Motion moves it without
-// animating, the selected tab says so to TalkBack, every tab is at least 48 dp, and Bangla at text scale 2.0 on a
+// F047: the floating bottom bar, a row of the answer sheet (F109). The ink fills the tapped tab's bubble, at once under
+// Reduce Motion; the selected tab says so to TalkBack, every tab is at least 48 dp, and Bangla at text scale 2.0 on a
 // 360 dp phone shows every label whole without overflow.
-import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyroom_course/app/nav_bar.dart';
+import 'package:studyroom_course/app/theme/icons.dart';
+import 'package:studyroom_course/app/theme/sheet.dart';
 import 'package:studyroom_course/app/theme/theme.dart';
 import 'package:studyroom_course/app/theme/tokens.dart';
 import 'package:studyroom_course/l10n/generated/app_localizations.dart';
@@ -43,8 +44,8 @@ class _HostState extends State<_Host> {
       destinations: [
         for (final label in widget.labels)
           AppNavDestination(
-            icon: Icons.circle_outlined,
-            selectedIcon: Icons.circle,
+            icon: AppIcons.home,
+            selectedIcon: AppIcons.home,
             label: label,
             semanticLabel: widget.spoken[label],
           ),
@@ -97,46 +98,33 @@ void main() {
     expect(picked, [2]);
   });
 
-  testWidgets('the bubble sits under the selected tab and springs to the tapped one', (tester) async {
+  testWidgets('the filled bubble is the selected tab\'s, and the ink fills the tapped one from its middle', (
+    tester,
+  ) async {
     await pumpBar(tester);
+    expect(_bubble, findsOneWidget);
     expect(_bubbleCentre(tester), moreOrLessEquals(_tabCentre(tester, 0), epsilon: 0.5));
 
     await tester.tap(find.text('Progress'));
     await tester.pump();
-    await tester.pump(AppDurations.navSpring ~/ 3);
-    final midway = _bubbleCentre(tester);
-    expect(midway, greaterThan(_tabCentre(tester, 0)));
-    expect(midway, lessThan(_tabCentre(tester, 3)));
+    await tester.pump(AppDurations.navSpring ~/ 8);
+    expect(_bubble, findsOneWidget);
+    expect(_bubbleCentre(tester), moreOrLessEquals(_tabCentre(tester, 3), epsilon: 0.5));
+    final growing = tester.getRect(_bubble).width;
 
     await tester.pumpAndSettle();
     expect(_bubbleCentre(tester), moreOrLessEquals(_tabCentre(tester, 3), epsilon: 0.5));
+    expect(tester.getRect(_bubble).width, greaterThan(growing));
+    expect(tester.getRect(_bubble).width, 42);
   });
 
-  testWidgets('the bubble overshoots a little before it settles (the spring)', (tester) async {
-    await pumpBar(tester);
-    await tester.tap(find.text('Papers'));
-    await tester.pump();
-    final target = _tabCentre(tester, 1);
-    var furthest = 0.0;
-    for (var t = 0; t < 30; t++) {
-      await tester.pump(const Duration(milliseconds: 16));
-      furthest = furthest > _bubbleCentre(tester) ? furthest : _bubbleCentre(tester);
-    }
-    expect(furthest, greaterThan(target + 1));
-    await tester.pumpAndSettle();
-    expect(_bubbleCentre(tester), moreOrLessEquals(target, epsilon: 0.5));
-  });
-
-  testWidgets('Reduce Motion: the bubble is under the tapped tab on the next frame', (tester) async {
+  testWidgets('Reduce Motion: the tapped bubble is full on the next frame', (tester) async {
     await pumpBar(tester, reduceMotion: true);
     await tester.tap(find.text('Progress'));
     await tester.pump();
     await tester.pump();
     expect(_bubbleCentre(tester), moreOrLessEquals(_tabCentre(tester, 3), epsilon: 0.5));
-    // The bubble does not move between frames (the tap's ripple may still fade: that is feedback, not motion).
-    final placed = _bubbleCentre(tester);
-    await tester.pump(const Duration(milliseconds: 50));
-    expect(_bubbleCentre(tester), placed);
+    expect(tester.getRect(_bubble).width, 42);
   });
 
   testWidgets('TalkBack hears which tab is selected', (tester) async {
@@ -185,40 +173,37 @@ void main() {
         for (var i = 0; i < 4; i++) {
           await tester.tap(find.text(labels[i]));
           await tester.pumpAndSettle();
-          final icon = find.descendant(of: _tabs.at(i), matching: find.byIcon(Icons.circle));
+          final icon = find.descendant(of: _tabs.at(i), matching: find.byIcon(AppIcons.home));
           expect(icon, findsOneWidget);
           final iconRect = tester.getRect(icon);
           final labelRect = tester.getRect(find.text(labels[i]));
           final bubble = tester.getRect(_bubble);
-          // F090: the pill is as tall as the tab and centred on it, and holds the icon and the label whole.
           expect(iconRect.center.dx, moreOrLessEquals(bubble.center.dx, epsilon: 1), reason: labels[i]);
-          for (final rect in [iconRect, labelRect]) {
-            expect(
-              bubble.inflate(0.5).contains(rect.topLeft) && bubble.inflate(0.5).contains(rect.bottomRight),
-              isTrue,
-              reason: labels[i],
-            );
-          }
+          expect(bubble.contains(iconRect.topLeft) && bubble.contains(iconRect.bottomRight), isTrue, reason: labels[i]);
+          expect(labelRect.top, greaterThanOrEqualTo(bubble.bottom), reason: 'the name stands under the bubble');
         }
       });
     }
   }
 
-  testWidgets('the selected tab\'s label is white and bold on the pill; the others are not', (tester) async {
-    await pumpBar(tester);
-    await tester.tap(find.text('Practice'));
-    await tester.pumpAndSettle();
-    TextStyle styleOf(String label) => tester
-        .widget<AnimatedDefaultTextStyle>(
-          find.ancestor(of: find.text(label), matching: find.byType(AnimatedDefaultTextStyle)).first,
-        )
-        .style;
-    expect(styleOf('Practice').color, Colors.white);
-    expect(styleOf('Practice').fontWeight, FontWeight.w800);
-    expect(styleOf('Papers').color, BrandColors.light.navInactive);
-    final pill = tester.widget<DecoratedBox>(find.descendant(of: _bubble, matching: find.byType(DecoratedBox)));
-    expect((pill.decoration as BoxDecoration).gradient, BrandColors.navPill);
-  });
+  for (final theme in [lightTheme, darkTheme]) {
+    testWidgets('${theme.brightness.name}: the pen fills the open tab\'s bubble and writes its name', (tester) async {
+      await pumpBar(tester, theme: theme);
+      await tester.tap(find.text('Practice'));
+      await tester.pumpAndSettle();
+      final sheet = theme.extension<SheetColors>()!;
+      final brand = theme.extension<BrandColors>()!;
+      expect(tester.widget<Text>(find.text('Practice')).style!.color, sheet.penInk);
+      expect(tester.widget<Text>(find.text('Papers')).style!.color, brand.navInactive);
+      expect((tester.widget<DecoratedBox>(_bubble).decoration as BoxDecoration).color, sheet.pen);
+      final icon = find.descendant(of: _tabs.at(2), matching: find.byIcon(AppIcons.home));
+      expect(tester.widget<Icon>(icon).color, sheet.onPen);
+      final bar = tester.widget<DecoratedBox>(
+        find.descendant(of: find.byType(AppNavBar), matching: find.byType(DecoratedBox)).first,
+      );
+      expect((bar.decoration as BoxDecoration).color, brand.navSurface);
+    });
+  }
 
   testWidgets('every tab is at least 48 dp both ways', (tester) async {
     await pumpBar(tester);
@@ -250,25 +235,10 @@ void main() {
     });
   }
 
-  testWidgets('dark theme: the dark bar surface and labels', (tester) async {
-    await pumpBar(tester, theme: darkTheme);
-    final bar = tester.widget<DecoratedBox>(
-      find.descendant(of: find.byType(AppNavBar), matching: find.byType(DecoratedBox)).first,
-    );
-    expect((bar.decoration as BoxDecoration).color, BrandColors.dark.navSurface);
-    final label = tester.widget<Text>(find.text('Papers'));
-    final style = tester
-        .widget<AnimatedDefaultTextStyle>(
-          find.ancestor(of: find.byWidget(label), matching: find.byType(AnimatedDefaultTextStyle)).first,
-        )
-        .style;
-    expect(style.color, BrandColors.dark.navInactive);
-  });
-
   group('five tabs, as the app shows them (F090)', () {
     for (final (locale, labels) in const [(Locale('en'), _en5), (Locale('bn'), _bn5)]) {
       for (final scale in const [1.0, 2.0]) {
-        testWidgets('the pill fills each tab and holds its icon and label (${locale.languageCode}, text x$scale)', (
+        testWidgets('the bubble holds the icon and the name is whole under it (${locale.languageCode}, text x$scale)', (
           tester,
         ) async {
           tester.view.physicalSize = const Size(360, 690);
@@ -283,15 +253,13 @@ void main() {
             final tab = tester.getRect(_tabs.at(i));
             final pill = tester.getRect(_bubble);
             expect(tab.width, greaterThanOrEqualTo(AppSizes.minTapTarget), reason: labels[i]);
-            expect(pill.height, moreOrLessEquals(tab.height - 12, epsilon: 1), reason: labels[i]);
-            expect(pill.center.dy, moreOrLessEquals(tab.center.dy, epsilon: 1), reason: labels[i]);
             expect(pill.center.dx, moreOrLessEquals(tab.center.dx, epsilon: 1), reason: labels[i]);
-            final icon = tester.getRect(find.descendant(of: _tabs.at(i), matching: find.byIcon(Icons.circle)));
+            final icon = tester.getRect(find.descendant(of: _tabs.at(i), matching: find.byIcon(AppIcons.home)));
             final label = tester.getRect(find.text(labels[i]));
-            for (final rect in [icon, label]) {
-              expect(pill.inflate(0.5).contains(rect.topLeft), isTrue, reason: labels[i]);
-              expect(pill.inflate(0.5).contains(rect.bottomRight), isTrue, reason: labels[i]);
-            }
+            expect(pill.contains(icon.topLeft) && pill.contains(icon.bottomRight), isTrue, reason: labels[i]);
+            expect(label.top, greaterThanOrEqualTo(pill.bottom), reason: labels[i]);
+            expect(label.left, greaterThanOrEqualTo(tab.left), reason: labels[i]);
+            expect(label.right, lessThanOrEqualTo(tab.right), reason: labels[i]);
           }
         });
       }
@@ -305,26 +273,6 @@ void main() {
         isSemantics(label: 'Universities', hint: 'Tab 5 of 5', isButton: true, isSelected: false),
       );
       handle.dispose();
-    });
-
-    testWidgets('a label turns white only when the pill is under it, and grey as soon as it leaves', (tester) async {
-      await pumpBar(tester, labels: _en5);
-      Color? colourOf(String label) => tester
-          .widget<AnimatedDefaultTextStyle>(
-            find.ancestor(of: find.text(label), matching: find.byType(AnimatedDefaultTextStyle)).first,
-          )
-          .style
-          .color;
-      await tester.tap(find.text('Unis'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 60));
-      final home = tester.renderObject<RenderParagraph>(find.text('Home')).text.style!.color;
-      final unis = tester.renderObject<RenderParagraph>(find.text('Unis')).text.style!.color;
-      expect(home, BrandColors.light.navInactive, reason: 'Home goes grey as the pill leaves');
-      expect(unis, BrandColors.light.navInactive, reason: 'Unis stays grey until the pill arrives');
-      await tester.pumpAndSettle();
-      expect(colourOf('Unis'), Colors.white);
-      expect(tester.renderObject<RenderParagraph>(find.text('Unis')).text.style!.color, Colors.white);
     });
   });
 }

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyroom_course/app/nav_bar.dart';
 import 'package:studyroom_course/app/shell.dart';
+import 'package:studyroom_course/features/course_home/presentation/course_home_screen.dart';
 import 'package:studyroom_course/app/theme/tokens.dart';
 
 import 'helpers/app_harness.dart';
@@ -28,23 +29,20 @@ void main() {
     for (final label in _en) {
       expect(navLabel(label), findsOneWidget);
     }
-    expect(screenTitle('Course home'), findsOneWidget);
+    expect(find.byType(CourseHomeScreen), findsOneWidget);
   });
 
   testWidgets('each tab opens its screen', (tester) async {
     await pumpApp(tester);
-    const titles = {
-      'Papers': 'Past papers',
-      'Practice': 'Practice',
-      'Progress': 'Progress',
-      'Unis': 'Universities',
-      'Home': 'Course home',
-    };
+    const titles = {'Papers': 'Past papers', 'Practice': 'Practice', 'Progress': 'Progress', 'Unis': 'Universities'};
     for (final entry in titles.entries) {
       await tester.tap(navLabel(entry.key));
       await tester.pumpAndSettle();
       expect(screenTitle(entry.value), findsOneWidget, reason: entry.key);
     }
+    await tester.tap(navLabel('Home'));
+    await tester.pumpAndSettle();
+    expect(find.byType(CourseHomeScreen), findsOneWidget);
   });
 
   testWidgets('system back on another tab returns to Home instead of leaving the app', (tester) async {
@@ -54,7 +52,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      expect(screenTitle('Course home'), findsOneWidget, reason: tab);
+      expect(find.byType(CourseHomeScreen), findsOneWidget, reason: tab);
     }
   });
 
@@ -76,10 +74,10 @@ void main() {
     for (final label in _bn) {
       expect(navLabel(label), findsOneWidget);
     }
-    expect(screenTitle('কোর্স হোম'), findsOneWidget);
+    expect(find.byType(CourseHomeScreen), findsOneWidget);
     await tester.tap(navLabel('প্রশ্নপত্র'));
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(AppBar, 'বিগত প্রশ্নপত্র'), findsOneWidget);
+    expect(screenTitle('প্রশ্নপত্র'), findsOneWidget);
     expect(find.text('Home'), findsNothing);
   });
 

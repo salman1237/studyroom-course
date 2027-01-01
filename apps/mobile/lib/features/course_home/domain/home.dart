@@ -82,8 +82,12 @@ class SubjectTally {
   int get answered => right + wrong;
 
   /// Share answered right, 0–100, rounded half-up to 1 decimal as course-service reports it; null before an answer.
-  Exact? get percent =>
-      answered == 0 ? null : Exact.fraction(BigInt.from(right * 100), BigInt.from(answered)).halfUp(1);
+  Exact? get percent => _share?.halfUp(1);
+
+  /// The same as a whole number, rounded once from the counts (rounding [percent] again would turn 49.45 into 50).
+  Exact? get wholePercent => _share?.halfUp(0);
+
+  Exact? get _share => answered == 0 ? null : Exact.fraction(BigInt.from(right * 100), BigInt.from(answered));
 
   @override
   bool operator ==(Object other) =>

@@ -1,22 +1,25 @@
-// F094: Redesign 2.0 exam and answer sheet, in the whole app (router, the real exam controller over an in-memory
-// database, a fake clock): the header and bottom row, the flag pill, Clear my answer, the chosen card's lift; the
-// answer sheet's counts, subject tabs, grid (the current question ringed), blank note and Submit exam. EN and BN,
-// light and dark, text scale 2.0. Exam behaviour is covered by exam_screens_test.dart and is unchanged.
+// F094, F109: the look of the exam and the answer sheet, in the whole app (router, the real exam controller over an
+// in-memory database, a fake clock): the header, the question numbers and the bottom row, the flag, Clear my answer,
+// the bubble that fills; the answer sheet as printed (counts, rows in two columns, the current question) and Hand in.
+// EN and BN, light and dark, text scale 2.0. Exam behaviour is covered by exam_screens_test.dart and is unchanged.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' show AccessibilityFeatures;
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
-import 'package:flutter/semantics.dart' show SemanticsNode;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyroom_course/app/router.dart';
 import 'package:studyroom_course/app/routes.dart';
+import 'package:studyroom_course/app/theme/icons.dart';
+import 'package:studyroom_course/app/theme/sheet.dart';
 import 'package:studyroom_course/app/theme/tokens.dart';
 import 'package:studyroom_course/core/db/app_database.dart';
 import 'package:studyroom_course/core/db/exam_store.dart';
+import 'package:studyroom_course/core/l10n/digits.dart';
+import 'package:studyroom_course/core/widgets/option_bubble.dart';
 import 'package:studyroom_course/features/exam/presentation/answer_sheet_screen.dart';
 import 'package:studyroom_course/features/exam/presentation/exam_screen.dart';
 import 'package:studyroom_course/features/result/presentation/result_screen.dart';
@@ -24,6 +27,7 @@ import 'package:studyroom_course/features/result/presentation/result_screen.dart
 import '../../../helpers/app_harness.dart';
 import '../../../helpers/exam_fakes.dart';
 import '../../../helpers/papers_fakes.dart';
+import '../../../helpers/real_fonts.dart';
 
 final now = DateTime.utc(2026, 12, 23, 10);
 
@@ -87,6 +91,7 @@ void main() {
   }
 
   // An option reads its letter (", chosen" when chosen), then its text; in either app language.
+  const letters = ['ক', 'খ', 'গ', 'ঘ'];
   Finder option(String letter) => find.bySemanticsLabel(RegExp('^(Option|অপশন) $letter[,\n]'));
 
   Future<void> choose(WidgetTester tester, String letter) async {
@@ -107,7 +112,7 @@ void main() {
   }
 
   group('exam', () {
-    testWidgets('header: Leave, the time, Submit and "0 / 5" (read as words); bottom: Previous, the sheet, Next', (
+    testWidgets('header: Leave, the time and Hand in over the question numbers; bottom: Previous, the sheet, Next', (
       tester,
     ) async {
       await pump(tester);
@@ -116,41 +121,79 @@ void main() {
       expect(find.descendant(of: header, matching: find.byTooltip('Leave')), findsOneWidget);
       expect(find.descendant(of: header, matching: find.text('45:00')), findsOneWidget);
       expect(find.descendant(of: header, matching: find.byKey(const ValueKey('exam-submit'))), findsOneWidget);
-      expect(find.descendant(of: header, matching: find.text('0 / 5')), findsOneWidget);
-      expect(find.descendant(of: header, matching: find.bySemanticsLabel('0 of 5 answered')), findsOneWidget);
       final footer = find.byKey(const Key('exam-footer'));
-      for (final f in [find.text('Previous'), find.byTooltip('Answer sheet'), find.text('Next')]) {
+      for (final f in [find.byTooltip('Previous'), find.byTooltip('Answer sheet'), find.text('Next')]) {
         expect(find.descendant(of: footer, matching: f), findsOneWidget);
       }
-      // The header's Submit is a full 48 dp target, and asks first.
+      // The header's Hand in is a full 48 dp target, and asks first.
       expect(tester.getSize(find.byKey(const ValueKey('exam-submit'))).height, greaterThanOrEqualTo(48));
       await tester.tap(find.byKey(const ValueKey('exam-submit')));
       await tester.pumpAndSettle();
-      expect(find.text('Submit your answers?'), findsOneWidget);
-      await tester.tap(find.text('Keep answering'));
+      expect(find.byKey(const Key('exam-submit-confirm')), findsOneWidget);
+      expect(await tester.runAsync(() => ExamStore(db).running()), isNotNull);
+      await tester.tapAt(const Offset(200, 20)); // beside the sheet: back to the exam, nothing handed in
       await tester.pumpAndSettle();
-      await choose(tester, 'খ');
-      expect(find.text('1 / 5'), findsOneWidget);
-      expect(find.bySemanticsLabel('1 of 5 answered'), findsOneWidget);
+      expect(find.byKey(const Key('exam-submit-confirm')), findsNothing);
+      expect(await tester.runAsync(() => ExamStore(db).running()), isNotNull);
     });
 
-    testWidgets('the flag pill: plain "Flag for later", then amber "Flagged" with a filled flag, saved', (
+    testWidgets('the question numbers: filled once answered, a dot when flagged, the one on screen selected', (
       tester,
     ) async {
+      final semantics = tester.ensureSemantics();
+      await pump(tester);
+      await start(tester);
+      Finder number(int i) =>
+          find.descendant(of: find.byKey(ValueKey('exam-number-$i')), matching: find.byType(OptionBubble));
+      bool filled(int i) => tester.widget<OptionBubble>(number(i)).filled;
+      expect([for (var i = 0; i < 5; i++) filled(i)], [false, false, false, false, false]);
+      await choose(tester, 'খ');
+      expect([for (var i = 0; i < 5; i++) filled(i)], [true, false, false, false, false]);
+      await tester.tap(find.byKey(const ValueKey('exam-flag')));
+      await tester.pumpAndSettle();
+      await next(tester);
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Question 1, answered, flagged')),
+        isSemantics(isSelected: false, isButton: true),
+      );
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Question 2, not answered')),
+        isSemantics(isSelected: true, isButton: true),
+      );
+      for (var i = 0; i < 5; i++) {
+        expect(tester.getSize(find.byKey(ValueKey('exam-number-$i'))).shortestSide, greaterThanOrEqualTo(48));
+      }
+      semantics.dispose();
+    });
+
+    testWidgets('how many are answered, in words, as they are answered and cleared (FR-4.2)', (tester) async {
+      await pump(tester);
+      await start(tester);
+      expect(find.text('0 of 5 answered'), findsOneWidget);
+      await choose(tester, 'খ');
+      expect(find.text('1 of 5 answered'), findsOneWidget);
+      await next(tester);
+      expect(find.text('1 of 5 answered'), findsOneWidget);
+      await pump(tester, locale: const Locale('bn'));
+      await start(tester);
+      expect(find.text('৫টার মধ্যে ০টার উত্তর দিয়েছো'), findsOneWidget);
+    });
+
+    testWidgets('the flag pill: plain "Flag", then amber "Flagged" with a filled flag, saved', (tester) async {
       await pump(tester);
       await start(tester);
       final flag = find.byKey(const ValueKey('exam-flag'));
-      expect(find.descendant(of: flag, matching: find.byIcon(Icons.outlined_flag_rounded)), findsOneWidget);
+      expect(find.descendant(of: flag, matching: find.byIcon(AppIcons.flag)), findsOneWidget);
       expect(tester.getSize(flag).height, greaterThanOrEqualTo(48));
       await tester.tap(flag);
       await tester.pumpAndSettle();
       expect(find.descendant(of: flag, matching: find.text('Flagged')), findsOneWidget);
-      expect(find.descendant(of: flag, matching: find.byIcon(Icons.flag_rounded)), findsOneWidget);
+      expect(find.descendant(of: flag, matching: find.byIcon(AppIcons.flag)), findsOneWidget);
       // Amber (the theme's "held" colour), in the icon and the words, never colour alone.
       final held = (Theme.of(tester.element(flag)).extension<AnswerColors>() ?? AnswerColors.light).held;
       Color? ink(Finder f) =>
           tester.widget<RichText>(find.descendant(of: f, matching: find.byType(RichText)).first).text.style?.color;
-      expect(ink(find.byIcon(Icons.flag_rounded)), held);
+      expect(ink(find.byIcon(AppIcons.flag)), held);
       expect(ink(find.descendant(of: flag, matching: find.text('Flagged'))), held);
       expect((await saved(tester))['q1'], (null, true));
     });
@@ -171,14 +214,14 @@ void main() {
       expect((await saved(tester))['q1'], (null, true));
       expect(find.bySemanticsLabel(RegExp('^Option গ, chosen')), findsNothing);
       expect(find.byKey(const ValueKey('exam-clear')), findsNothing);
-      expect(find.bySemanticsLabel('0 of 5 answered'), findsOneWidget);
+      expect(find.bySemanticsLabel('Question 1, not answered, flagged'), findsOneWidget);
     });
 
     for (final reduced in [false, true]) {
       testWidgets(
         reduced
-            ? 'Reduce Motion: the chosen card is lifted at once'
-            : 'the chosen card lifts a little on a spring; the others stay flat',
+            ? 'Reduce Motion: the chosen bubble is full at once'
+            : 'the chosen bubble fills from its middle, in 200 ms',
         (tester) async {
           if (reduced) {
             tester.platformDispatcher.accessibilityFeaturesTestValue = _ReducedMotion();
@@ -186,22 +229,25 @@ void main() {
           }
           await pump(tester);
           await start(tester);
-          AnimatedScale scale(String choice) =>
-              tester.widget<AnimatedScale>(find.byKey(ValueKey('option-scale-$choice')));
+          AnimatedScale fill(String letter) => tester.widget<AnimatedScale>(
+            find.descendant(
+              of: find.descendant(of: option(letter), matching: find.byType(OptionBubble)),
+              matching: find.byType(AnimatedScale),
+            ),
+          );
           await reveal(tester, option('ঘ'));
-          expect([for (final c in 'ABCD'.split('')) scale(c).scale], [1, 1, 1, 1]);
+          expect([for (final l in letters) fill(l).scale], [0, 0, 0, 0]);
           await choose(tester, 'খ');
-          expect(scale('B').scale, 1.015);
-          expect([scale('A').scale, scale('C').scale, scale('D').scale], [1, 1, 1]);
-          expect(scale('B').duration, reduced ? Duration.zero : const Duration(milliseconds: 360));
+          expect([for (final l in letters) fill(l).scale], [0, 1, 0, 0]);
+          expect(fill('খ').duration, reduced ? Duration.zero : const Duration(milliseconds: 200));
         },
       );
     }
 
     testWidgets('demo mode: the Demo badge on the exam and on the answer sheet (FR-1.2)', (tester) async {
       await pump(tester, demo: true);
-      await reveal(tester, find.text('Try the demo'));
-      await tester.tap(find.text('Try the demo'));
+      await reveal(tester, find.text('Look around first'));
+      await tester.tap(find.text('Look around first'));
       await tester.pumpAndSettle();
       await start(tester);
       expect(find.text('Demo'), findsOneWidget);
@@ -223,7 +269,11 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('the time; the three counts from the exam; the current question ringed and selected', (tester) async {
+    Finder row(int number) => find.byKey(ValueKey('omr-row-$number'));
+
+    testWidgets('the time; the counts from the exam; the current question on light ground and selected', (
+      tester,
+    ) async {
       await pump(tester);
       await start(tester);
       await answerSome(tester);
@@ -233,135 +283,58 @@ void main() {
       await openSheet(tester);
       expect(find.bySemanticsLabel('Time left: 35:00'), findsOneWidget);
       expect(find.text('35:00'), findsOneWidget);
-      for (final (key, text, label) in [
-        ('omr-count-answered', '2', '2 Answered'),
-        ('omr-count-flagged', '2', '2 Flagged'),
-        ('omr-count-blank', '3', '3 Not answered'),
-      ]) {
-        expect(
-          find.descendant(of: find.byKey(Key(key)), matching: find.text(text)),
-          findsOneWidget,
-          reason: key,
-        );
-        expect(find.bySemanticsLabel(label), findsOneWidget);
-      }
-      // q3 is where the exam is: ringed (the only ring), and TalkBack hears it as selected.
+      expect(find.text('2 filled, 3 empty, 2 flagged'), findsOneWidget);
+      // q3 is where the exam is: the only row on light ground, and TalkBack hears it as selected.
       final current = find.byKey(const ValueKey('omr-current'));
       expect(current, findsOneWidget);
-      expect(
-        find.ancestor(of: current, matching: find.bySemanticsLabel('Question 3, answered, flagged')),
-        findsOneWidget,
-      );
+      expect(find.descendant(of: current, matching: row(3)), findsOneWidget);
       expect(
         tester.getSemantics(find.bySemanticsLabel('Question 3, answered, flagged')),
         isSemantics(isSelected: true),
       );
       expect(tester.getSemantics(find.bySemanticsLabel('Question 1, answered')), isSemantics(isSelected: false));
-      // Flagged questions carry the amber dot: q2 and q3.
+      // Flagged questions carry the dot: q2 and q3.
       expect(find.byKey(const ValueKey('omr-flag-dot')), findsNWidgets(2));
-      expect(find.text('3 questions are still blank. A blank answer loses no marks.'), findsOneWidget);
+      for (final n in [2, 3]) {
+        expect(find.descendant(of: row(n), matching: find.byKey(const ValueKey('omr-flag-dot'))), findsOneWidget);
+      }
+      expect(find.text('A blank costs nothing'), findsOneWidget);
     });
 
-    testWidgets('cells fill their column, all the same width, at least 48 dp', (tester) async {
-      await pump(tester);
-      await start(tester);
-      await openSheet(tester);
-      final cells = find.bySemanticsLabel(RegExp(r'^Question \d,'));
-      expect(cells, findsNWidgets(5));
-      final widths = {for (final e in cells.evaluate()) (e.renderObject! as RenderBox).size.width.round()};
-      expect(widths, hasLength(1));
-      expect(widths.single, greaterThan(48)); // never shrunk to its number
-      // The number and the dash fill the cell: the cell's Material is as wide as its column (less the ring).
-      final material = find.descendant(of: cells.first, matching: find.byType(Material)).first;
-      expect(tester.getSize(material).width, closeTo(widths.single - 8, 1));
-    });
-
-    testWidgets('subject tabs: one selected; a tab narrows the grid; All subjects brings back all', (tester) async {
-      await pump(tester);
-      await start(tester);
-      await openSheet(tester);
-      SemanticsNode tab(String key) => tester.getSemantics(find.byKey(ValueKey('omr-tab-$key')));
-      expect(tab('all'), isSemantics(isSelected: true, isButton: true));
-      expect(tab('physics'), isSemantics(isSelected: false, isButton: true));
-      expect(tester.getSize(find.byKey(const ValueKey('omr-tab-chemistry'))).height, greaterThanOrEqualTo(48));
-      await tester.tap(find.text('Chemistry'));
-      await tester.pumpAndSettle();
-      expect(tab('chemistry'), isSemantics(isSelected: true, isButton: true));
-      expect(find.bySemanticsLabel(RegExp(r'^Question [34],')), findsNWidgets(2));
-      expect(find.bySemanticsLabel(RegExp(r'^Question [125],')), findsNothing);
-      await tester.tap(find.text('All subjects'));
-      await tester.pumpAndSettle();
-      expect(find.bySemanticsLabel(RegExp(r'^Question \d,')), findsNWidgets(5));
-    });
-
-    testWidgets('on a 360 dp phone the tabs are one row; a tab cut off at the edge scrolls into view when tapped', (
+    testWidgets('as printed: each row its number and its bubbles, the chosen one filled and without its letter', (
       tester,
     ) async {
-      tester.view.physicalSize = const Size(360, 690);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
       await pump(tester);
       await start(tester);
+      await answerSome(tester);
       await openSheet(tester);
-      final track = tester.getRect(find.byKey(const ValueKey('omr-tabs')));
-      final keys = ['all', 'physics', 'chemistry', 'math'];
-      final tops = {for (final k in keys) tester.getRect(find.byKey(ValueKey('omr-tab-$k'))).top.round()};
-      expect(tops, hasLength(1), reason: 'one row');
-      final cut = keys.firstWhere((k) => tester.getRect(find.byKey(ValueKey('omr-tab-$k'))).right > track.right + 0.5);
-      var before = tester.getRect(find.byKey(ValueKey('omr-tab-$cut')));
-      if (before.left > track.right - 30) {
-        // Wholly past the edge: drag it half into view first.
-        await tester.drag(find.byKey(const ValueKey('omr-tabs')), Offset(-(before.left - track.right + 40), 0));
-        await tester.pumpAndSettle();
-        before = tester.getRect(find.byKey(ValueKey('omr-tab-$cut')));
+      Finder on(int n, String text) => find.descendant(of: row(n), matching: find.text(text));
+      for (final (n, chosen) in [(1, 'খ'), (2, null), (3, 'ক'), (4, null), (5, null)]) {
+        expect(on(n, '$n'), findsOneWidget);
+        for (final letter in letters) {
+          expect(on(n, letter), letter == chosen ? findsNothing : findsOneWidget, reason: '$n $letter');
+        }
       }
-      expect(before.left, lessThan(track.right - 10));
-      expect(before.right, greaterThan(track.right + 0.5), reason: 'still cut off at the end');
-      final listTop = tester.getRect(find.byKey(const Key('omr-count-answered'))).top;
-      await tester.tapAt(Offset(before.left + 10, before.center.dy)); // its visible part
-      await tester.pumpAndSettle();
-      final after = tester.getRect(find.byKey(ValueKey('omr-tab-$cut')));
-      expect(after.right, lessThanOrEqualTo(track.right + 0.5), reason: '$cut fully in view');
-      expect(tester.getSemantics(find.byKey(ValueKey('omr-tab-$cut'))), isSemantics(isSelected: true, isButton: true));
-      expect(tester.getRect(find.byKey(const Key('omr-count-answered'))).top, listTop, reason: 'the page did not jump');
-      expect(tester.takeException(), isNull);
     });
 
-    testWidgets('on a 360 dp phone a tab cut off at the start (the row scrolled to its end) scrolls back into view', (
+    testWidgets('two columns on a phone, the first half of the paper in the left one; every row at least 48 dp', (
       tester,
     ) async {
-      tester.view.physicalSize = const Size(360, 690);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
       await pump(tester);
       await start(tester);
       await openSheet(tester);
-      final row = find.byKey(const ValueKey('omr-tabs'));
-      final track = tester.getRect(row);
-      await tester.drag(row, const Offset(-2000, 0)); // to the row's end
-      await tester.pumpAndSettle();
-      final keys = ['all', 'physics', 'chemistry', 'math'];
-      final cut = keys.lastWhere((k) => tester.getRect(find.byKey(ValueKey('omr-tab-$k'))).left < track.left - 0.5);
-      var before = tester.getRect(find.byKey(ValueKey('omr-tab-$cut')));
-      if (before.right < track.left + 30) {
-        // Wholly past the start: drag it half into view first.
-        await tester.drag(row, Offset(track.left - before.right + 40, 0));
-        await tester.pumpAndSettle();
-        before = tester.getRect(find.byKey(ValueKey('omr-tab-$cut')));
+      final rects = [for (var n = 1; n <= 5; n++) tester.getRect(row(n))];
+      expect({for (final r in rects) r.width.round()}, hasLength(1));
+      for (final r in rects) {
+        expect(r.height, greaterThanOrEqualTo(48));
       }
-      expect(before.right, greaterThan(track.left + 10));
-      expect(before.left, lessThan(track.left - 0.5), reason: 'still cut off at the start');
-      final listTop = tester.getRect(find.byKey(const Key('omr-count-answered'))).top;
-      await tester.tapAt(Offset(before.right - 10, before.center.dy)); // its visible part
-      await tester.pumpAndSettle();
-      final after = tester.getRect(find.byKey(ValueKey('omr-tab-$cut')));
-      expect(after.left, greaterThanOrEqualTo(track.left - 0.5), reason: '$cut fully in view');
-      expect(after.right, lessThanOrEqualTo(track.right + 0.5));
-      expect(tester.getRect(find.byKey(const Key('omr-count-answered'))).top, listTop, reason: 'the page did not move');
-      expect(tester.takeException(), isNull);
+      expect([rects[1].left, rects[2].left], [rects[0].left, rects[0].left], reason: '1 to 3 on the left');
+      expect(rects[3].left, greaterThan(rects[0].right), reason: '4 and 5 on the right');
+      expect(rects[4].left, rects[3].left);
+      expect(rects[3].top, rects[0].top);
     });
 
-    testWidgets('Submit exam asks first: Keep answering stays on the exam; Submit hands in and opens the result', (
+    testWidgets('Hand in asks first: the empty ones can be looked at; Hand in hands in and opens the result', (
       tester,
     ) async {
       await pump(tester);
@@ -370,22 +343,22 @@ void main() {
       await openSheet(tester);
       await tester.tap(find.byKey(const ValueKey('omr-submit')));
       await tester.pumpAndSettle();
-      expect(find.text('Submit your answers?'), findsOneWidget);
-      expect(find.text('4 questions are not answered.'), findsOneWidget);
-      await tester.tap(find.text('Keep answering'));
+      expect(find.text('questions still empty'), findsOneWidget);
+      expect(find.bySemanticsLabel('4 questions are not answered.'), findsOneWidget);
+      expect(find.text("After handing in you can't change anything."), findsOneWidget);
+      await tester.tap(find.text('Show me the empty ones'));
       await tester.pumpAndSettle();
-      expect(find.byType(ExamScreen), findsOneWidget);
+      expect(find.byType(AnswerSheetScreen), findsOneWidget);
       expect(await tester.runAsync(() => ExamStore(db).running()), isNotNull);
-      await openSheet(tester);
       await tester.tap(find.byKey(const ValueKey('omr-submit')));
       await tester.pumpAndSettle();
-      await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.byType(FilledButton)));
+      await tester.tap(find.byKey(const Key('exam-submit-confirm')));
       await tester.pumpAndSettle();
       expect(find.byType(ResultScreen), findsOneWidget);
       expect(await tester.runAsync(() => ExamStore(db).running()), isNull);
     });
 
-    testWidgets('every question answered: the note says so; back returns to the same question', (tester) async {
+    testWidgets('every question answered: no word about blanks; back returns to the same question', (tester) async {
       await pump(tester);
       await start(tester);
       for (var i = 0; i < 5; i++) {
@@ -393,11 +366,11 @@ void main() {
         if (i < 4) await next(tester);
       }
       await openSheet(tester);
-      expect(find.text('Every question is answered.'), findsOneWidget);
-      expect(find.bySemanticsLabel('0 Not answered'), findsOneWidget);
+      expect(find.text('5 filled, 0 empty, 0 flagged'), findsOneWidget);
+      expect(find.text('A blank costs nothing'), findsNothing);
       await tester.tap(find.byTooltip('Back to the question'));
       await tester.pumpAndSettle();
-      expect(find.text('Question 5 of 5'), findsOneWidget);
+      expect(find.bySemanticsLabel('Mathematics, Question 5 of 5'), findsOneWidget);
     });
 
     testWidgets('the last 5 minutes: the time turns red here too', (tester) async {
@@ -408,14 +381,14 @@ void main() {
       await tester.pump();
       await openSheet(tester);
       final time = tester.widget<Text>(find.text('04:00'));
-      expect(time.style?.color, Theme.of(tester.element(find.text('04:00'))).colorScheme.error);
+      expect(time.style?.color, AnswerColors.light.wrong, reason: 'on its own white ground, in either theme');
       expect(
-        find.descendant(of: find.byKey(const ValueKey('omr-timer')), matching: find.byIcon(Icons.timer_rounded)),
+        find.descendant(of: find.byKey(const ValueKey('omr-timer')), matching: find.byIcon(AppIcons.timer)),
         findsOneWidget,
       );
     });
 
-    testWidgets('in Bangla: digits, names and the note', (tester) async {
+    testWidgets('in Bangla: digits, counts and the note', (tester) async {
       await pump(tester, locale: const Locale('bn'));
       await start(tester);
       await choose(tester, 'খ');
@@ -423,41 +396,37 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('উত্তরপত্র'), findsOneWidget);
       expect(find.text('৪৫:০০'), findsOneWidget);
-      expect(find.descendant(of: find.byKey(const Key('omr-count-blank')), matching: find.text('৪')), findsOneWidget);
-      expect(find.text('৪টি প্রশ্নের উত্তর এখনও দেওয়া হয়নি। উত্তর না দিলে কোনো নম্বর কাটা যায় না।'), findsOneWidget);
-      expect(find.text('এই প্রশ্ন'), findsOneWidget);
-      expect(find.text('পরীক্ষা জমা দিন'), findsOneWidget);
+      expect(find.text('১টা ভরাট, ৪টা খালি, ০টায় চিহ্ন'), findsOneWidget);
+      expect(find.text('খালি রাখলে নম্বর কাটে না'), findsOneWidget);
+      expect(find.descendant(of: row(4), matching: find.text('৪')), findsOneWidget);
+      expect(find.text('জমা দাও'), findsOneWidget);
     });
   });
 
   group('what the sheet says is true', () {
-    test('"A blank answer loses no marks" holds for the rules the app grades with (a rule change breaks this)', () {
+    test('"A blank costs nothing" holds for the rules the app grades with (a rule change breaks this)', () {
       final rules = jsonDecode(File('assets/grading/rules.json').readAsStringSync()) as Map<String, Object?>;
-      expect(rules['blank_mark'], '0', reason: 'change omrBlankNote in both ARB files with the rule');
+      expect(rules['blank_mark'], '0', reason: 'change omrBlankFree in both ARB files with the rule');
       final en = jsonDecode(File('lib/l10n/app_en.arb').readAsStringSync()) as Map<String, Object?>;
-      expect(en['omrBlankNote'], contains('A blank answer loses no marks.'));
+      expect(en['omrBlankFree'], 'A blank costs nothing');
     });
 
-    testWidgets('dark: an answered cell and the Answered tile are in the theme\'s ink for the primary colour', (
-      tester,
-    ) async {
+    testWidgets("dark: a filled bubble is the sheet's own colour, the empty ones' letters white", (tester) async {
       tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
       addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
       await pump(tester);
       await start(tester);
       await choose(tester, 'খ');
       await openSheet(tester);
-      final scheme = Theme.of(tester.element(find.byType(AnswerSheetScreen))).colorScheme;
-      final cell = find.bySemanticsLabel('Question 1, answered');
-      for (final text in ['1', 'খ']) {
-        expect(
-          tester.widget<Text>(find.descendant(of: cell, matching: find.text(text))).style?.color,
-          scheme.onPrimary,
-        );
+      final row = find.byKey(const ValueKey('omr-row-1'));
+      final bubbles = tester
+          .widgetList<Container>(find.descendant(of: row, matching: find.byType(Container)))
+          .map((c) => c.decoration)
+          .whereType<BoxDecoration>();
+      expect([for (final b in bubbles) b.color], [null, SheetColor.pencil.color, null, null]);
+      for (final letter in ['ক', 'গ', 'ঘ']) {
+        expect(tester.widget<Text>(find.descendant(of: row, matching: find.text(letter))).style?.color, Colors.white);
       }
-      final tile = find.byKey(const Key('omr-count-answered'));
-      expect(tester.widget<Text>(find.descendant(of: tile, matching: find.text('1'))).style?.color, scheme.onPrimary);
-      expect(scheme.onPrimary, isNot(Colors.white), reason: 'white on the dark theme\'s indigo is 2.98:1');
     });
   });
 
@@ -478,6 +447,7 @@ void main() {
         tester.view.physicalSize = const Size(360, 690);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
+        await tester.runAsync(loadRealFonts); // whether a number fits its room depends on the glyphs' real widths
         renumber();
         await pump(tester, locale: locale, textScale: 2);
         await start(tester);
@@ -495,7 +465,6 @@ void main() {
           );
           expect({for (final box in lines) box.top.round()}, hasLength(1), reason: '$n on one line');
           expect(paragraph.didExceedMaxLines, isFalse);
-          // Shown whole: laid out as wide as the number needs (never clipped by its one-line setting).
           expect(
             paragraph.size.width,
             greaterThanOrEqualTo(paragraph.getMaxIntrinsicWidth(double.infinity) - 0.5),
@@ -508,6 +477,68 @@ void main() {
           expect(drawn.left, greaterThanOrEqualTo(inside.left), reason: n);
           expect(drawn.right, lessThanOrEqualTo(inside.right), reason: n);
         }
+      });
+    }
+
+    for (final locale in const [Locale('en'), Locale('bn')]) {
+      for (final scale in const [1.0, 1.15, 1.3, 2.0]) {
+        testWidgets('every number up to 180 is whole beside its bubbles (${locale.languageCode}, text x$scale)', (
+          tester,
+        ) async {
+          await tester.runAsync(loadRealFonts);
+          tester.view.physicalSize = const Size(360, 9000); // every row built at once
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          final paper = jsonDecode(papers.bundles['DU_A_2025-26']!) as Map<String, Object?>;
+          final questions = (paper['questions'] as List).cast<Map<String, Object?>>();
+          paper['questions'] = [
+            for (var n = 1; n <= 180; n++) {...questions[(n - 1) % 5], 'id': 'n$n', 'num': n},
+          ];
+          papers.bundles['DU_A_2025-26'] = jsonEncode(paper);
+          await pump(tester, locale: locale, textScale: scale);
+          await start(tester);
+          await tester.tap(find.byKey(const ValueKey('exam-sheet')));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+          for (var n = 1; n <= 180; n++) {
+            final row = find.byKey(ValueKey('omr-row-$n'));
+            final number = tester.renderObject<RenderParagraph>(
+              find.descendant(of: row, matching: find.byType(RichText)).first,
+            );
+            final text = locale.languageCode == 'bn' ? localDigits('$n', 'bn') : '$n';
+            expect(number.text.toPlainText(), text);
+            expect(
+              number.size.width,
+              greaterThanOrEqualTo(number.getMaxIntrinsicWidth(double.infinity)),
+              reason: '$text is cut',
+            );
+          }
+          // two columns as printed on the narrowest phone, at the usual text size
+          final columns = {
+            for (final n in [1, 180]) tester.getTopLeft(find.byKey(ValueKey('omr-row-$n'))).dx,
+          };
+          if (scale == 1.0) expect(columns, hasLength(2));
+        });
+      }
+    }
+
+    for (final width in const [320.0, 360.0, 393.0]) {
+      testWidgets('five options at text scale 2.0 on a $width dp phone: every bubble whole (F105)', (tester) async {
+        tester.view.physicalSize = Size(width, 690);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final paper = jsonDecode(papers.bundles['DU_A_2025-26']!) as Map<String, Object?>;
+        final options = ((paper['questions'] as List).first as Map<String, Object?>)['options'] as Map<String, Object?>;
+        options['E'] = options['A'];
+        papers.bundles['DU_A_2025-26'] = jsonEncode(paper);
+        await pump(tester, locale: const Locale('bn'), textScale: 2);
+        await start(tester);
+        await tester.tap(find.byKey(const ValueKey('exam-sheet')));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        final last = find.descendant(of: find.byKey(const ValueKey('omr-row-1')), matching: find.text('ঙ'));
+        await reveal(tester, last);
+        expect(tester.getRect(last).right, lessThan(width));
       });
     }
 
@@ -525,39 +556,17 @@ void main() {
       expect(tester.getRect(flag).right, lessThanOrEqualTo(360));
       await tester.tap(flag);
       await tester.pumpAndSettle();
-      expect(find.text('চিহ্নিত'), findsOneWidget);
+      expect(find.text('পরে দেখবো'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });
 
   group('the bottom row on real phone widths', () {
-    // Tests lay text out in the test font (every glyph one em wide), not the phone's fonts, so the widths below are
-    // not the phone's: "Previous" needs 176 dp beside its arrow and padding, "আগের" 116 dp at text 1.0. These pin which
-    // way each case goes, so the measuring can't silently always pick the arrow (or never).
-    for (final (width, bn, scale, word) in const [
-      (800.0, false, 1.0, true),
-      (360.0, false, 1.0, false),
-      (392.0, true, 1.0, true),
-      (360.0, true, 1.3, false),
-    ]) {
-      testWidgets('Previous is the word $word at $width dp (${bn ? 'bn' : 'en'}, $scale)', (tester) async {
-        tester.view.physicalSize = Size(width, 780);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        await pump(tester, locale: Locale(bn ? 'bn' : 'en'), textScale: scale);
-        await start(tester);
-        final footer = find.byKey(const Key('exam-footer'));
-        final label = bn ? 'আগের' : 'Previous';
-        expect(find.descendant(of: footer, matching: find.text(label)), word ? findsOneWidget : findsNothing);
-        expect(find.descendant(of: footer, matching: find.byTooltip(label)), word ? findsNothing : findsOneWidget);
-      });
-    }
-
     for (final width in [360.0, 392.0, 411.0]) {
       for (final locale in const [Locale('en'), Locale('bn')]) {
         for (final scale in [1.0, 1.15, 1.3]) {
           testWidgets(
-            'Previous is one whole word or the round arrow, never split ($width dp, ${locale.languageCode}, $scale)',
+            'Previous is the round arrow; Next and Hand in stay on one line ($width dp, ${locale.languageCode}, $scale)',
             (tester) async {
               tester.view.physicalSize = Size(width, 780);
               tester.view.devicePixelRatio = 1;
@@ -565,20 +574,11 @@ void main() {
               final bn = locale.languageCode == 'bn';
               await pump(tester, locale: locale, textScale: scale);
               await start(tester);
-              await tester.tap(find.text(bn ? 'পরের' : 'Next')); // Previous on
+              await tester.tap(find.text(bn ? 'পরেরটা' : 'Next')); // Previous on
               await tester.pumpAndSettle();
               final footer = find.byKey(const Key('exam-footer'));
-              final word = find.descendant(of: footer, matching: find.text(bn ? 'আগের' : 'Previous'));
-              if (word.evaluate().isEmpty) {
-                expect(find.descendant(of: footer, matching: find.byTooltip(bn ? 'আগের' : 'Previous')), findsOneWidget);
-              } else {
-                final paragraph = tester.renderObject<RenderParagraph>(word);
-                final lines = paragraph.getBoxesForSelection(
-                  TextSelection(baseOffset: 0, extentOffset: paragraph.text.toPlainText().length),
-                );
-                expect({for (final box in lines) box.top.round()}, hasLength(1), reason: 'one line');
-              }
-              for (final label in [bn ? 'পরের' : 'Next']) {
+              expect(find.descendant(of: footer, matching: find.byTooltip(bn ? 'আগেরটা' : 'Previous')), findsOneWidget);
+              for (final label in [bn ? 'পরেরটা' : 'Next']) {
                 final paragraph = tester.renderObject<RenderParagraph>(
                   find.descendant(of: footer, matching: find.text(label)),
                 );
@@ -589,11 +589,11 @@ void main() {
               }
               // The last question: Submit takes Next's place, on one line too.
               for (var i = 0; i < 3; i++) {
-                await tester.tap(find.text(bn ? 'পরের' : 'Next'));
+                await tester.tap(find.text(bn ? 'পরেরটা' : 'Next'));
                 await tester.pumpAndSettle();
               }
               final submit = tester.renderObject<RenderParagraph>(
-                find.descendant(of: footer, matching: find.text(bn ? 'জমা দিন' : 'Submit')),
+                find.descendant(of: footer, matching: find.text(bn ? 'জমা দাও' : 'Hand in')),
               );
               final submitLines = submit.getBoxesForSelection(
                 TextSelection(baseOffset: 0, extentOffset: submit.text.toPlainText().length),
@@ -632,17 +632,15 @@ void main() {
           await tester.tap(find.byKey(const ValueKey('exam-sheet')));
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
-          // The counts stack (no word split), the title is whole, the time and Submit exam are in reach.
-          final answered = tester.getRect(find.byKey(const Key('omr-count-answered')));
-          final blank = tester.getRect(find.byKey(const Key('omr-count-blank')));
-          expect(blank.top, greaterThan(answered.bottom - 1), reason: 'one under another at 2.0');
+          // One column at this size; the title is whole, the time and Hand in are in reach.
+          final first = tester.getRect(find.byKey(const ValueKey('omr-row-1')));
+          expect(tester.getRect(find.byKey(const ValueKey('omr-row-5'))).left, first.left);
           expect(find.text(bn ? 'উত্তরপত্র' : 'Answer sheet').hitTestable(), findsOneWidget);
           expect(find.text(bn ? '৪৫:০০' : '45:00').hitTestable(), findsOneWidget);
           expect(find.byKey(const ValueKey('omr-submit')).hitTestable(), findsOneWidget);
           final last = find.bySemanticsLabel(RegExp(bn ? '^প্রশ্ন ৫' : r'^Question 5,'));
           await reveal(tester, last);
           expect(last.hitTestable(), findsOneWidget);
-          await reveal(tester, find.text(bn ? 'এই প্রশ্ন' : 'This question'));
           expect(tester.takeException(), isNull);
         });
       }

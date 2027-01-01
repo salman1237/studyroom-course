@@ -53,3 +53,21 @@ Map<String, Object?> guideJson(List<Map<String, Object?>> universities) => {
 };
 
 String guideText(List<Map<String, Object?>> universities) => jsonEncode(guideJson(universities));
+
+/// A unit of a university's guide, its facts from the source `circ`.
+Map<String, Object?> unit(
+  String id, {
+  String? opens,
+  String? closes,
+  String? exam,
+  Map<String, Object?> extra = const {},
+}) => {
+  'id': id,
+  'name': {'en': 'Unit $id', 'bn': 'ইউনিট $id'},
+  'session': '2026-27',
+  'application_opens': ?opens,
+  'application_closes': ?closes,
+  'exam_date': ?exam,
+  'sources': ['circ'],
+  ...extra,
+};

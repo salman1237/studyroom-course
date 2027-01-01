@@ -1,8 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/theme/icons.dart';
 import '../../app/theme/tokens.dart';
 
-/// A row in a card's list (Redesign 2.0, F099): an icon on a tinted square, a title, an optional line under it, and a
+/// A row of a list (Redesign 3.0): an icon on a tinted circle, a title, an optional line under it, and a
 /// chevron when it opens something. With [onTap] TalkBack reads it as one button ("Downloaded papers, 2 papers ·
 /// 226 KB on this phone"); without, as one line of words. At least 56 dp tall, so the whole row is the tap target.
 class NavRow extends StatelessWidget {
@@ -25,7 +26,7 @@ class NavRow extends StatelessWidget {
   /// Null: a line of words, not a button (no chevron).
   final VoidCallback? onTap;
 
-  /// The icon's colour and its square's fill; the primary colours by default.
+  /// The icon's colour and its circle's fill; the primary colours by default.
   final Color? iconColor;
   final Color? tint;
 
@@ -43,33 +44,27 @@ class NavRow extends StatelessWidget {
     final row = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: AppSizes.minTapTarget + 8),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
+        padding: const EdgeInsets.symmetric(vertical: 9),
         child: Row(
           children: [
             ExcludeSemantics(
               child: Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: tint ?? scheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
-                ),
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(color: tint ?? scheme.primaryContainer, shape: BoxShape.circle),
                 child: Icon(icon, size: 22, color: iconColor ?? scheme.primary),
               ),
             ),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    title,
-                    style: theme.textTheme.titleSmall!.copyWith(fontWeight: FontWeight.w700, color: titleColor),
-                  ),
+                  Text(title, style: theme.textTheme.titleMedium!.copyWith(color: titleColor)),
                   if (subtitle case final subtitle?) ...[
                     const SizedBox(height: 2),
-                    Text(subtitle, style: theme.textTheme.bodySmall!.copyWith(color: brand.muted)),
+                    Text(subtitle, style: theme.textTheme.bodyMedium!.copyWith(color: brand.muted, height: 1.35)),
                   ],
                 ],
               ),
@@ -79,7 +74,7 @@ class NavRow extends StatelessWidget {
               trailing,
             ] else if (onTap != null) ...[
               const SizedBox(width: AppSpacing.sm),
-              ExcludeSemantics(child: Icon(Icons.chevron_right_rounded, color: brand.muted)),
+              ExcludeSemantics(child: Icon(AppIcons.chevronRight, color: brand.muted)),
             ],
           ],
         ),

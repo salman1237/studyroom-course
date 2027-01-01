@@ -8,6 +8,7 @@ import 'package:studyroom_course/core/db/app_database.dart';
 import 'package:studyroom_course/core/widgets/switch_row.dart';
 
 import '../../helpers/app_harness.dart';
+import '../../helpers/real_fonts.dart';
 import '../../helpers/crash_fakes.dart';
 
 void main() {
@@ -37,23 +38,23 @@ void main() {
   group('Course home asks', () {
     testWidgets('on the first launch, and nothing is sent until the student says yes', (tester) async {
       await app(tester);
-      expect(find.text('Help us fix crashes?'), findsOneWidget);
+      expect(find.text('May the app tell us when it breaks?'), findsOneWidget);
       expect(find.textContaining('Never your name, email, phone number or answers'), findsOneWidget);
       expect(reporter.starts, 0);
-      await show(tester, find.text('Send reports'));
-      await tester.tap(find.text('Send reports'));
+      await show(tester, find.text('Yes, tell you'));
+      await tester.tap(find.text('Yes, tell you'));
       await tester.pumpAndSettle();
       expect(reporter.running, isTrue);
       expect(await db.preference(Preference.crashReports), 'on');
-      expect(find.text('Help us fix crashes?'), findsNothing, reason: 'answered: not asked again');
+      expect(find.text('May the app tell us when it breaks?'), findsNothing, reason: 'answered: not asked again');
     });
 
     testWidgets('"No thanks" is kept and never sends', (tester) async {
       await app(tester);
-      await show(tester, find.text('No thanks'));
-      await tester.tap(find.text('No thanks'));
+      await show(tester, find.text('No, thanks'));
+      await tester.tap(find.text('No, thanks'));
       await tester.pumpAndSettle();
-      expect(find.text('Help us fix crashes?'), findsNothing);
+      expect(find.text('May the app tell us when it breaks?'), findsNothing);
       expect(reporter.starts, 0);
       expect(await db.preference(Preference.crashReports), 'off');
     });
@@ -61,27 +62,26 @@ void main() {
     testWidgets('not asked again once answered, and a yes starts reporting at launch', (tester) async {
       await db.setPreference(Preference.crashReports, 'on');
       await app(tester);
-      expect(find.text('Help us fix crashes?'), findsNothing);
+      expect(find.text('May the app tell us when it breaks?'), findsNothing);
       expect(reporter.starts, 1);
     });
 
     testWidgets('never asked in a build that can\'t send reports (no DSN)', (tester) async {
       reporter = FakeCrashReporter(configured: false);
       await app(tester);
-      expect(find.text('Help us fix crashes?'), findsNothing);
+      expect(find.text('May the app tell us when it breaks?'), findsNothing);
       await openSettings(tester);
-      // the reminder's card is drawn, and it has no crash reports switch under it
-      await show(tester, find.text('Daily study reminder'));
-      expect(find.text('Preferences'), findsOneWidget);
+      // the reminder is there, and it has no crash reports switch under it
+      await show(tester, find.text('Daily reminder'));
       expect(find.byType(CrashReportsSetting), findsNothing);
-      expect(find.text('Send crash reports'), findsNothing);
+      expect(find.text('Crash reports'), findsNothing);
     });
 
     testWidgets('in Bangla', (tester) async {
       await app(tester, locale: const Locale('bn'));
-      expect(find.text('অ্যাপের ক্র্যাশ ঠিক করতে সাহায্য করবেন?'), findsOneWidget);
-      await show(tester, find.text('রিপোর্ট পাঠান'));
-      expect(find.text('না, ধন্যবাদ'), findsOneWidget);
+      expect(find.text('অ্যাপ আটকে গেলে আমাদের জানাবে?'), findsOneWidget);
+      await show(tester, find.text('হ্যাঁ, জানাও'));
+      expect(find.text('না, থাক'), findsOneWidget);
     });
 
     for (final locale in const [Locale('en'), Locale('bn')]) {
@@ -94,14 +94,14 @@ void main() {
         await app(tester, locale: locale, textScale: 2);
         expect(tester.takeException(), isNull);
         final bn = locale.languageCode == 'bn';
-        final no = find.text(bn ? 'না, ধন্যবাদ' : 'No thanks');
+        final no = find.text(bn ? 'না, থাক' : 'No, thanks');
         await show(tester, no);
         expect(tester.takeException(), isNull);
         expect(
           tester.getSize(find.ancestor(of: no, matching: find.byType(OutlinedButton))).height,
           greaterThanOrEqualTo(48),
         );
-        final yes = find.text(bn ? 'রিপোর্ট পাঠান' : 'Send reports');
+        final yes = find.text(bn ? 'হ্যাঁ, জানাও' : 'Yes, tell you');
         expect(
           tester.getSize(find.ancestor(of: yes, matching: find.byType(FilledButton))).height,
           greaterThanOrEqualTo(48),
@@ -117,9 +117,8 @@ void main() {
     testWidgets('shows the answer and changes it both ways', (tester) async {
       await app(tester);
       await openSettings(tester);
-      final row = find.text('Send crash reports');
+      final row = find.text('Crash reports');
       await show(tester, row);
-      expect(find.text('Preferences'), findsOneWidget); // under the Preferences heading (F099)
       final toggle = find.ancestor(of: row, matching: find.byType(SwitchRow));
       expect(tester.widget<SwitchRow>(toggle).value, isFalse, reason: 'not asked yet: off');
       await tester.tap(row);
@@ -137,9 +136,10 @@ void main() {
       tester.view.physicalSize = const Size(360, 690);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
+      await tester.runAsync(loadRealFonts); // whether the row is whole on screen depends on the glyphs' real widths
       await app(tester, locale: const Locale('bn'), textScale: 2);
       await openSettings(tester, bn: true);
-      final row = find.text('ক্র্যাশ রিপোর্ট পাঠান');
+      final row = find.text('সমস্যার রিপোর্ট');
       await show(tester, row);
       expect(tester.takeException(), isNull);
       final toggle = find.ancestor(of: row, matching: find.byType(SwitchRow));

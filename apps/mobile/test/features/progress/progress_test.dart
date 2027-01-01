@@ -7,6 +7,7 @@ import 'package:studyroom_course/domain/exact.dart';
 import 'package:studyroom_course/domain/readiness.dart';
 import 'package:studyroom_course/features/course_home/domain/home.dart';
 import 'package:studyroom_course/features/progress/domain/progress.dart';
+import 'package:studyroom_course/features/progress/presentation/answer_calendar.dart';
 
 import '../../helpers/papers_fakes.dart';
 
@@ -213,6 +214,13 @@ void main() {
     });
   });
 
+  test('a whole percent is rounded once from the counts, never from the one-decimal percent', () {
+    final t = tally('physics', 45, 46); // 45 of 91: 49.45%
+    expect((t.percent!.format(1), t.wholePercent!.format(0)), ('49.5', '49'));
+    expect(tally('physics', 1, 1).wholePercent!.format(0), '50');
+    expect(const SubjectTally(subject: 'physics').wholePercent, isNull);
+  });
+
   test('a new student: nothing done (FR-7.4)', () {
     final progress = Progress(activity: CourseActivity.none, sets: sets, rules: rules);
     expect(progress.isEmpty, isTrue);
@@ -220,66 +228,57 @@ void main() {
     expect(progress.weakest, isNull);
   });
 
-  group('the questions-answered chart (F097)', () {
-    final today = DateTime(2026, 12, 26, 10); // a Saturday, local
+  group('seven weeks of answers (F109)', () {
+    final today = DateTime(2026, 12, 23, 10); // a Wednesday, local
     DateTime day(int d, [int hour = 12]) => DateTime(2026, 12, d, hour);
-    List<int> counts(List<AnsweredBar> bars) => [for (final b in bars) b.count];
+    Map<DateTime, int> filled(List<AnsweredDay> days) => {
+      for (final d in days)
+        if (d.count > 0) d.day: d.count,
+    };
 
-    test('7 days: one bar a local day, today last; older ones left out; a later time counts today', () {
-      final bars = answeredChart(
-        [
-          (at: day(26, 9), count: 5),
-          (at: DateTime(2026, 12, 26, 23, 59), count: 1),
-          (at: day(25, 0), count: 3), // just after midnight: yesterday
-          (at: DateTime(2026, 12, 24, 23, 59, 59), count: 7),
-          (at: day(20), count: 2), // 6 days ago: the first bar
-          (at: day(19), count: 9), // 7 days ago: outside
-          (at: day(27), count: 4), // after today (the clock moved back): today
-        ],
-        today,
-        ChartPeriod.days,
-      );
-      expect(bars, hasLength(chartBars));
-      expect(counts(bars), [2, 0, 0, 0, 7, 3, 10]);
-      for (var i = 0; i < 7; i++) {
-        expect(bars[i].first, DateTime.utc(2026, 12, 20 + i));
-        expect(bars[i].last, bars[i].first);
+    test('whole weeks from Saturday to Friday, the last one up to today', () {
+      final days = answeredCalendar(const [], today);
+      expect(days, hasLength(6 * 7 + 5)); // Saturday to Wednesday
+      expect(days.first.day, DateTime.utc(2026, 11, 7));
+      expect(days.last.day, DateTime.utc(2026, 12, 23));
+      for (var i = 0; i < days.length; i++) {
+        expect(days[i].day, DateTime.utc(2026, 11, 7 + i), reason: 'every day once, in order');
+        if (i % 7 == 0) expect(days[i].day.weekday, DateTime.saturday);
       }
+      expect(filled(days), isEmpty, reason: 'nothing answered: nothing made up');
+      expect(answeredCalendar(const [], day(25)), hasLength(49), reason: 'a Friday ends its week');
+      expect(answeredCalendar(const [], day(26)), hasLength(43), reason: 'a Saturday starts one');
     });
 
-    test('7 weeks: 7 days a bar, the newest ending today; 49 days and older left out', () {
-      final bars = answeredChart(
-        [
-          (at: day(20), count: 1), // 6 days ago: this week
-          (at: day(19), count: 2), // 7 days ago: the week before
-          (at: DateTime(2026, 11, 8, 12), count: 4), // 48 days ago: the oldest week
-          (at: DateTime(2026, 11, 7, 12), count: 8), // 49 days ago: outside
-          (at: day(26), count: 16),
-        ],
-        today,
-        ChartPeriod.weeks,
-      );
-      expect(counts(bars), [4, 0, 0, 0, 0, 2, 17]);
-      expect((bars.last.first, bars.last.last), (DateTime.utc(2026, 12, 20), DateTime.utc(2026, 12, 26)));
-      expect((bars[5].first, bars[5].last), (DateTime.utc(2026, 12, 13), DateTime.utc(2026, 12, 19)));
-      expect((bars.first.first, bars.first.last), (DateTime.utc(2026, 11, 8), DateTime.utc(2026, 11, 14)));
+    test('each hand-in on its local day; before the first week left out; a later time counts today', () {
+      final days = answeredCalendar([
+        (at: day(23, 9), count: 5),
+        (at: DateTime(2026, 12, 23, 23, 59), count: 1),
+        (at: day(22, 0), count: 3), // just after midnight
+        (at: DateTime(2026, 12, 21, 23, 59, 59), count: 7),
+        (at: DateTime(2026, 11, 7, 0), count: 2), // the first day there is
+        (at: DateTime(2026, 11, 6, 23, 59), count: 9), // the day before it
+        (at: day(27), count: 4), // after today (the clock moved back)
+      ], today);
+      expect(filled(days), {
+        DateTime.utc(2026, 12, 23): 10,
+        DateTime.utc(2026, 12, 22): 3,
+        DateTime.utc(2026, 12, 21): 7,
+        DateTime.utc(2026, 11, 7): 2,
+      });
     });
 
-    test('nothing answered: every bar 0, never invented', () {
-      for (final period in ChartPeriod.values) {
-        expect(counts(answeredChart(const [], today, period)), List.filled(chartBars, 0));
-      }
+    test('across a year end', () {
+      final days = answeredCalendar([(at: DateTime(2026, 12, 31, 8), count: 3)], DateTime(2027, 1, 2, 9));
+      expect(filled(days), {DateTime.utc(2026, 12, 31): 3});
+      expect(days.last.day, DateTime.utc(2027, 1, 2));
     });
 
-    test('across a month and a year end', () {
-      final bars = answeredChart(
-        [(at: DateTime(2026, 12, 31, 8), count: 3)],
-        DateTime(2027, 1, 2, 9),
-        ChartPeriod.days,
-      );
-      expect(counts(bars), [0, 0, 0, 0, 3, 0, 0]);
-      expect(bars.first.first, DateTime.utc(2026, 12, 27));
-      expect(bars.last.first, DateTime.utc(2027, 1, 2));
+    test('a bubble: empty without answers, never less than a third with one, full from 80', () {
+      expect(dayFill(0), 0);
+      expect(dayFill(1), greaterThan(0.3));
+      expect(dayFill(40), greaterThan(dayFill(20)));
+      expect((dayFill(fullDay), dayFill(400)), (1, 1));
     });
   });
 }

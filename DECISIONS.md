@@ -1810,3 +1810,22 @@ names are in the Drive folder `12_Admission_Database_Pipeline` (downloaded with 
     human's rule for papers since F104.
   - What no original settles stays stored and hidden. No key is solved or guessed by the importer or by the agent.
   - F113 was added by hand; F111 now depends on it.
+
+**D-086 (2026-12-31) Redesign 3.0, the OMR answer sheet, replaces Redesign 2.0 (F109).** The client found the 2.0 look weak
+and approved a new one after a prototype of every screen, with the words that all screens are built in one go and checked
+together once. The look is the exam hall's own answer sheet: numbers, short names and subject pictures written in filled
+bubbles, one loud colour (the student's sheet, five to choose from), one colour for the pen (the main action and what is
+chosen), one for each subject; flat, Baloo Da 2 and Hind Siliguri; choices in sheets from below; "তুমি" in every Bangla
+string. `docs/Mobile_Guidelines.md` §5 has the rules. *New for the student:* the sheet's colour (kept on the phone), a row
+of question numbers over the exam, the answer sheet as printed (rows in two columns), every question of a result as a
+bubble that opens its answer, and seven weeks of answers as a calendar, and "Once more" at the end of a
+drill. *Gone, as in the approved design:* the gradients,
+rings and confetti, the counting-up mark, the 7-day / 7-week bar chart, Home's stat tiles and greeting, the answer
+sheet's subject tabs, "Keep answering" as a button (a tap beside the sheet does it), the words under Home's streak,
+Practice's recommended block and its tile to Past papers, the result's second button home (the cross at its top does it),
+the facts on a paper's card in the list that its own page says. Home's subjects are every subject answered, the weakest
+first, without the ten answers Progress still asks before it names one as the weakest.
+*Unchanged:* marking, answer keys, what is stored and sent, which questions are practised. *Different from the prototype:* a
+wrong question in the result's map has a cross beside its red (Rule E5: some students can't tell red from green).
+The icons come from
+`lucide_icons_flutter`, a new package the human agreed to keep (2027-01-01). *Revisit if:* students say the bubbles are hard to read, or a sheet's colour fails on a real phone.

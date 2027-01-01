@@ -1,8 +1,8 @@
 // F045, the L3 gate (Testing_Standards §1, NFR-R1, NFR-R2): the whole app on an emulator or the phone, through its
 // screens, with the real router, assets, rules, clocks and drift on Android.
 //
-//  1. Demo: Try the demo → target → Papers → start a real past paper → answer right, answer wrong, flag → the app is
-//     closed and opened again over the same database → Continue your exam: the same attempt, answers, flag and end
+//  1. Demo: Look around first → target → Papers → start a real past paper → answer right, answer wrong, flag → the app is
+//     closed and opened again over the same database → Back to the exam: the same attempt, answers, flag and end
 //     time kept, the timer still running → Submit →
 //     result (counted from the paper's own answer key) → Review with its filters. Nothing is sent.
 //  2. Signed in, against the local stack (`infra/docker-compose.e2e.yml`: course-service with a fake Campus365 that
@@ -116,35 +116,32 @@ void main() {
     final tokens = MemoryTokenStore(), uids = MemoryTokenStore();
 
     await launch(tester, config: config, c365: c365, tokens: tokens, uids: uids);
-    await tapText(tester, 'Try the demo');
+    await tapText(tester, 'Look around first');
     await chooseTarget(tester, unit: 'Unit A', version: 'English version');
-    await openPaper(tester, '2025–26 admission test');
+    await openPaper(tester, '2025–26');
     expect(find.byType(ExamScreen), findsOneWidget);
-    expect(find.text('Question 1 of ${questions.length}'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Question 1 of ${questions.length}\$')), findsOneWidget);
 
-    await tester.tap(find.bySemanticsLabel(RegExp('^Option $right')).first);
-    await settle(tester);
+    await tapOption(tester, right);
     await tapText(tester, 'Next');
-    await tester.tap(find.bySemanticsLabel(RegExp('^Option $wrong')).first);
-    await settle(tester);
+    await tapOption(tester, wrong);
     await tapText(tester, 'Next');
-    await tapText(tester, 'Flag for later');
+    await tapText(tester, 'Flag');
     expect(find.text('2 of ${questions.length} answered'), findsOneWidget);
     final before = (await ExamStore(open!).running())!;
     final leftBefore = _timeLeft(tester);
 
     // Closed and opened again: a new app over the same file. The demo session itself is not kept (FR-1.2).
     await launch(tester, config: config, c365: c365, tokens: tokens, uids: uids);
-    await tapText(tester, 'Try the demo');
-    expect(find.text('Continue your exam'), findsOneWidget);
-    await tapText(tester, 'Open the exam');
+    await tapText(tester, 'Look around first');
+    await tapText(tester, 'Back to the exam');
     expect(find.byType(ExamScreen), findsOneWidget);
     expect(find.text('2 of ${questions.length} answered'), findsOneWidget);
     final after = (await ExamStore(open!).running())!;
     expect(after.attemptId, before.attemptId, reason: 'the same attempt, restored from the database file');
     expect(after.endAt, before.endAt, reason: 'reopening never moves the end time (NFR-R2)');
     expect(_timeLeft(tester), lessThanOrEqualTo(leftBefore), reason: 'the timer kept running');
-    expect(find.text('Question 1 of ${questions.length}'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Question 1 of ${questions.length}\$')), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('^Option $right, chosen')), findsOneWidget);
     await tapText(tester, 'Next');
     expect(find.bySemanticsLabel(RegExp('^Option $wrong, chosen')), findsOneWidget);
@@ -154,27 +151,26 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('exam-submit')));
     await settle(tester);
-    await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.byType(FilledButton)));
+    await tester.tap(find.byKey(const Key('exam-submit-confirm')));
     await settle(tester);
     expect(find.byType(ResultScreen), findsOneWidget);
     final negative = bundle['negative_marking']! as num;
     final perCorrect = await _markPerCorrect();
     expect(find.bySemanticsLabel(_markLabel(perCorrect - negative)), findsOneWidget);
-    expect(find.text('$counted questions counted'), findsOneWidget);
-    expect(find.bySemanticsLabel('Right: 1'), findsOneWidget);
-    expect(find.bySemanticsLabel('Wrong: 1'), findsOneWidget);
-    expect(find.bySemanticsLabel('Not answered: ${counted - 2}'), findsOneWidget);
-    expect(find.bySemanticsLabel('Under review, not scored: $held'), findsOneWidget);
+    expect(find.textContaining(' out of $counted · took '), findsOneWidget);
+    expect(find.bySemanticsLabel('1, Right'), findsOneWidget);
+    expect(find.bySemanticsLabel('1, Wrong'), findsOneWidget);
+    expect(find.bySemanticsLabel('${counted - 2}, Blank'), findsOneWidget);
+    expect(find.bySemanticsLabel('$held, Not scored'), held > 0 ? findsOneWidget : findsNothing);
     await reveal(tester, find.text('Demo: kept on this phone only.'));
 
-    await reveal(tester, find.text('Review answers'));
-    await tapText(tester, 'Review answers');
+    await tapText(tester, 'See what went wrong');
     expect(find.byType(ReviewScreen), findsOneWidget);
     expect(find.text('Wrong (1)'), findsOneWidget);
     expect(find.text('Flagged (1)'), findsOneWidget);
-    expect(find.text('Not answered (${counted - 2})'), findsOneWidget);
-    await tapText(tester, 'Wrong (1)');
-    expect(find.text('Question 2'), findsOneWidget);
+    expect(find.text('Blank (${counted - 2})'), findsOneWidget);
+    expect(find.byKey(const ValueKey('review-question-2')), findsOneWidget, reason: 'the wrong one, and only it');
+    expect(find.byKey(const ValueKey('review-question-1')), findsNothing);
     // The option's own text follows its label in the same semantics node.
     expect(find.bySemanticsLabel(RegExp('^Option $wrong, Your answer\\b')), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp("^Option ${second['answer']}, Correct answer\\b")), findsOneWidget);
@@ -203,22 +199,21 @@ void main() {
       await tapText(tester, 'Sign in');
       expect(tokens.token, _e2eToken);
       await chooseTarget(tester, unit: 'Unit A', version: 'English version');
-      await openPaper(tester, '2025–26 admission test');
+      await openPaper(tester, '2025–26');
       expect(find.byType(ExamScreen), findsOneWidget);
-      await tester.tap(find.bySemanticsLabel(RegExp('^Option A')).first);
-      await settle(tester);
+      await tapOption(tester, 'A');
       await tester.tap(find.byKey(const ValueKey('exam-submit')));
       await settle(tester);
-      await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.byType(FilledButton)));
+      await tester.tap(find.byKey(const Key('exam-submit-confirm')));
       await settle(tester);
       expect(find.byType(ResultScreen), findsOneWidget);
       await reveal(tester, find.text('Checked by the server.'));
-      expect(find.bySemanticsLabel('Right: ${rightFirst ? 1 : 0}'), findsOneWidget);
-      expect(find.bySemanticsLabel('Wrong: ${rightFirst ? 0 : 1}'), findsOneWidget);
+      expect(find.bySemanticsLabel('${rightFirst ? 1 : 0}, Right'), findsOneWidget);
+      expect(find.bySemanticsLabel('${rightFirst ? 0 : 1}, Wrong'), findsOneWidget);
       final negative = (await DemoPapersRepository().bundle('DU_A_2025-26_EN')).decode()['negative_marking']! as num;
       final mark = rightFirst ? await _markPerCorrect() : -negative;
       await tester.scrollUntilVisible(
-        find.text('Mark'),
+        find.byKey(const ValueKey('result-mark')),
         -150,
         scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first,
       );
@@ -288,6 +283,15 @@ Future<void> settle(WidgetTester tester, {Duration timeout = const Duration(seco
   fail('the screen is still loading after ${timeout.inSeconds} s; it shows: ${_texts(tester)}');
 }
 
+/// Taps an option, scrolled into view first (a long question pushes it under the foot).
+Future<void> tapOption(WidgetTester tester, String letter) async {
+  final option = find.bySemanticsLabel(RegExp('^Option $letter')).first;
+  await tester.ensureVisible(option);
+  await settle(tester);
+  await tester.tap(option);
+  await settle(tester);
+}
+
 Future<void> tapText(WidgetTester tester, String text) async {
   final finder = find.text(text);
   expect(
@@ -319,7 +323,8 @@ Future<void> reveal(WidgetTester tester, Finder finder) async {
 }
 
 Future<void> chooseTarget(WidgetTester tester, {required String unit, required String version}) async {
-  await tapText(tester, 'DU');
+  await tester.tap(find.byKey(const ValueKey('target-DU')));
+  await settle(tester);
   await tapText(tester, unit);
   await tapText(tester, version);
 }
@@ -328,7 +333,8 @@ Future<void> chooseTarget(WidgetTester tester, {required String unit, required S
 Future<void> openPaper(WidgetTester tester, String name) async {
   await tapText(tester, 'Papers');
   await tapText(tester, name);
-  await tapText(tester, 'Start timed exam'); // the paper's details (F093), then its start sheet
+  await tester.tap(find.byKey(const Key('paper-start'))); // the paper's details (F093), then its start sheet
+  await settle(tester);
   await tapText(tester, 'Start');
 }
 

@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 
 /// The bundled fonts' SIL Open Font Licences (D-045), shown on the licence page beside the packages' licences.
 const fontLicenseAssets = {
-  'Plus Jakarta Sans': 'assets/fonts/OFL-PlusJakartaSans.txt',
+  'Baloo Da 2': 'assets/fonts/OFL-BalooDa2.txt',
   'Hind Siliguri': 'assets/fonts/OFL-HindSiliguri.txt',
 };
 

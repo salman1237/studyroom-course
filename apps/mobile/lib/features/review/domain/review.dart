@@ -13,6 +13,10 @@ final class ReviewItem {
   final bool flagged;
   final Outcome outcome;
 
+  /// How it is marked to the eye: a bonus question gave everyone the mark, so it is never shown as right or wrong, also
+  /// when it has a key (the engine's [outcome] then still says which, for the counts).
+  Outcome get shown => question.bonus && outcome != Outcome.held ? Outcome.bonus : outcome;
+
   /// The options shown as correct: the key, or every one it names (F104); none on a held or bonus question (D-018,
   /// Q-14).
   List<String> get correctOptions => question.held || question.bonus

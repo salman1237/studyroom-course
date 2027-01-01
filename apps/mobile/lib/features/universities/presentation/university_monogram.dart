@@ -1,50 +1,43 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../app/theme/tokens.dart';
+import '../../../app/theme/icons.dart';
+import '../../../app/theme/sheet.dart';
 import '../domain/guide.dart';
 
-/// A university's short name (DU, BUET, or its Bangla form) in a tinted rounded square (F098, Redesign 2.0); a building when the
-/// guide has no short name (none is made up). A screen reader hears the short name, never the icon.
+/// The university's own colour, always the same one: a cover colour picked by its id. It says nothing by itself.
+Color universityColor(University university) =>
+    SheetPalette.cover(university.id.codeUnits.fold(0, (sum, c) => sum * 31 + c & 0xFFFF));
+
+/// A university's short name (DU, BUET, or its Bangla form) in a round seal of its colour (Redesign 3.0); a building
+/// when the guide has no short name (none is made up). A screen reader hears the short name, never the icon.
 class UniversityMonogram extends StatelessWidget {
-  const UniversityMonogram(this.university, {this.size = 52, this.onHero = false, super.key});
+  const UniversityMonogram(this.university, {this.size = 50, super.key});
 
   final University university;
   final double size;
 
-  /// On the gradient: a white square with the brand's indigo, as the Campus365 logo tile.
-  final bool onHero;
-
-  /// The short name's colour on the white square: 6.3:1 on white.
-  static const heroInk = AppPalette.indigo;
-
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final language = Localizations.localeOf(context).languageCode;
-    final short = university.shortOf(language);
-    final (fill, ink) = onHero ? (Colors.white, heroInk) : (scheme.primaryContainer, scheme.onPrimaryContainer);
+    final short = university.shortOf(Localizations.localeOf(context).languageCode);
     return Container(
       width: size,
       height: size,
-      padding: const EdgeInsets.all(AppSpacing.xs + 2),
-      decoration: BoxDecoration(
-        color: fill,
-        borderRadius: BorderRadius.circular(onHero ? AppRadius.card : AppRadius.md),
-      ),
+      padding: EdgeInsets.all(size * 0.11),
+      decoration: BoxDecoration(color: universityColor(university), shape: BoxShape.circle),
       alignment: Alignment.center,
       child: short == null
-          ? Icon(Icons.account_balance_rounded, color: ink, size: size * 0.46)
+          ? Icon(AppIcons.universities, color: SheetPalette.onSheet, size: size * 0.46)
           : FittedBox(
               fit: BoxFit.scaleDown,
               child: MediaQuery.withNoTextScaling(
                 child: Text(
                   short,
                   maxLines: 1,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: ink,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: SheetPalette.onSheet,
+                    height: 1.2,
                     fontWeight: FontWeight.w800,
-                    fontSize: size * (short.length > 3 ? 0.26 : 0.32),
+                    fontSize: size * (short.length > 3 ? 0.28 : 0.36),
                   ),
                 ),
               ),

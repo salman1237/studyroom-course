@@ -2,12 +2,11 @@
 // "See why" on the readiness hero and the quick links (weakest subject, next admission date), every number from what
 // the phone already has; EN and BN, light and dark, text scale 2.0 on a 360 dp phone, Reduce Motion.
 
-import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter/rendering.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:studyroom_course/app/routes.dart';
+import 'package:studyroom_course/core/subjects/subject_tile.dart';
 import 'package:studyroom_course/domain/exact.dart';
 import 'package:studyroom_course/features/course_home/domain/home.dart';
 import 'package:studyroom_course/features/exam/presentation/start_sheet_screen.dart';
@@ -17,6 +16,7 @@ import 'package:studyroom_course/features/reminders/data/streak_data.dart';
 import 'package:studyroom_course/features/reminders/domain/streak.dart';
 import 'package:studyroom_course/features/universities/presentation/guide_text.dart';
 import 'package:studyroom_course/features/universities/presentation/universities_screen.dart';
+import 'package:studyroom_course/features/universities/presentation/university_screen.dart';
 
 import '../../helpers/activity_fakes.dart';
 import '../../helpers/app_harness.dart';
@@ -59,7 +59,8 @@ CourseActivity busy({bool drillToday = false}) => CourseActivity(
 );
 
 /// The guide: DU's Unit A opens applications on 5 January 2027 and JU's exam is on 28 December 2026 (sooner).
-FakeGuideRepository guide() => FakeGuideRepository.of(
+/// [duExam]: also the date of DU Unit A's exam (the test target's own).
+FakeGuideRepository guide({String? duExam}) => FakeGuideRepository.of(
   guideJson([
     university(
       'DU',
@@ -71,6 +72,7 @@ FakeGuideRepository guide() => FakeGuideRepository.of(
             'name': {'en': 'Unit A', 'bn': 'ইউনিট A'},
             'session': '2026-27',
             'application_opens': '2027-01-05',
+            'exam_date': ?duExam,
             'sources': ['circ'],
           },
         ],
@@ -108,9 +110,6 @@ Future<void> _scrollTo(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
-String _location(WidgetTester tester) =>
-    GoRouter.of(tester.element(find.byType(Scaffold).first)).routerDelegate.currentConfiguration.uri.toString();
-
 void main() {
   late FakeActivity activity;
 
@@ -122,6 +121,8 @@ void main() {
     double textScale = 1,
     Streak streak = const Streak(days: 6, studiedToday: true),
     String? token = 'test-token',
+    String? duExam,
+    DateTime? today,
   }) => pumpApp(
     tester,
     locale: locale,
@@ -130,33 +131,65 @@ void main() {
     papers: FakePapersRepository(),
     activity: activity,
     clock: () => now,
-    guide: guide(),
+    guide: guide(duExam: duExam),
     overrides: <Override>[
       streakProvider.overrideWith((ref) => Stream.value(streak)),
-      guideClockProvider.overrideWithValue(() => DateTime(2026, 12, 23, 10)),
+      guideClockProvider.overrideWithValue(() => today ?? DateTime(2026, 12, 23, 10)),
     ],
   );
 
-  group('stat tiles', () {
-    testWidgets('a new student: no row of zeros, the first step says what to do', (tester) async {
+  final exam = find.byKey(const Key('home-figure'));
+
+  group('the number on the sheet', () {
+    testWidgets('with no exam date for the target: the readiness, and nothing to switch', (tester) async {
+      activity.value = busy();
+      await pumpHome(tester); // the guide has only DU Unit A's application date
+      expect(find.bySemanticsLabel('Readiness estimate: 56 out of 100'), findsOneWidget);
+      expect(exam, findsNothing);
+    });
+
+    for (final locale in const [Locale('en'), Locale('bn')]) {
+      testWidgets("the days to the target's exam first; a tap shows the readiness, another the days "
+          '(${locale.languageCode})', (tester) async {
+        final bn = locale.languageCode == 'bn';
+        activity.value = busy();
+        await pumpHome(tester, locale: locale, duExam: '2026-12-28');
+        expect(find.bySemanticsLabel(RegExp(bn ? 'পরীক্ষার আর ৫ দিন' : '5 days to the exam')), findsOneWidget);
+        expect(find.text(bn ? 'DU A ইউনিট · ২৮ ডিসেম্বর ২০২৬' : 'DU Unit A · 28 December 2026'), findsOneWidget);
+        await tester.tap(exam);
+        await tester.pumpAndSettle();
+        expect(
+          find.bySemanticsLabel(
+            RegExp(bn ? 'প্রস্তুতির অনুমান: ১০০-এর মধ্যে ৫৬' : 'Readiness estimate: 56 out of 100'),
+          ),
+          findsOneWidget,
+        );
+        expect(find.byKey(const Key('home-see-why')), findsOneWidget);
+        await tester.tap(exam);
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('home-see-why')), findsNothing);
+      });
+    }
+
+    testWidgets("an exam date that has passed isn't counted", (tester) async {
+      activity.value = busy();
+      await pumpHome(tester, duExam: '2026-12-28', today: DateTime(2026, 12, 29, 10));
+      expect(exam, findsNothing);
+      expect(find.bySemanticsLabel('Readiness estimate: 56 out of 100'), findsOneWidget);
+    });
+
+    testWidgets('on the day itself: the exam is today', (tester) async {
+      activity.value = busy();
+      await pumpHome(tester, duExam: '2026-12-28', today: DateTime(2026, 12, 28, 7));
+      expect(find.text('The exam is today'), findsOneWidget);
+    });
+  });
+
+  group('the streak in the header', () {
+    testWidgets('with its days, and it opens Progress; none at 0 or when it cannot be read', (tester) async {
       await pumpHome(tester, streak: Streak.none);
-      expect(find.byKey(const Key('home-stat-answered')), findsNothing);
-      expect(find.byKey(const Key('home-stat-mocks')), findsNothing);
-      expect(find.byKey(const Key('home-stat-streak')), findsNothing);
-      expect(find.text('Take your first mock'), findsOneWidget);
-    });
-
-    testWidgets('the streak, the answers in this course and the mocks taken, as stored', (tester) async {
-      activity.value = busy();
-      await pumpHome(tester);
-      await _scrollTo(tester, find.byKey(const Key('home-stat-mocks')));
-      expect(find.bySemanticsLabel('6, Day streak'), findsOneWidget);
-      expect(find.bySemanticsLabel('42, Answered'), findsOneWidget); // 15 + 15 + 12, blanks and held not counted
-      expect(find.bySemanticsLabel('2, Mocks taken'), findsOneWidget);
-    });
-
-    testWidgets('a streak that cannot be read leaves its tile away; the others stay', (tester) async {
-      activity.value = busy();
+      expect(find.byKey(const Key('home-streak')), findsNothing);
+      await tester.pumpWidget(const SizedBox());
       await pumpApp(
         tester,
         papers: FakePapersRepository(),
@@ -165,103 +198,38 @@ void main() {
         guide: guide(),
         overrides: [streakProvider.overrideWith((ref) => Stream<Streak>.error(StateError('unreadable')))],
       );
-      await _scrollTo(tester, find.byKey(const Key('home-stat-mocks')));
-      expect(find.byKey(const Key('home-stat-streak')), findsNothing);
-      expect(find.byKey(const Key('home-stat-answered')), findsOneWidget);
-    });
-
-    testWidgets('Answered opens Progress', (tester) async {
-      activity.value = busy();
+      expect(find.byKey(const Key('home-streak')), findsNothing);
+      expect(find.byKey(const Key('home-next')), findsOneWidget, reason: 'the page is there all the same');
+      await tester.pumpWidget(const SizedBox());
       await pumpHome(tester);
-      await _scrollTo(tester, find.byKey(const Key('home-stat-answered')));
-      await tester.tap(find.byKey(const Key('home-stat-answered')));
+      expect(find.bySemanticsLabel('6 days in a row'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('home-streak')));
       await tester.pumpAndSettle();
       expect(find.byType(ProgressScreen), findsOneWidget);
     });
 
-    testWidgets('Bangla: Bangla digits and labels', (tester) async {
-      activity.value = busy();
+    testWidgets('Bangla: Bangla digits and words', (tester) async {
       await pumpHome(tester, locale: const Locale('bn'));
-      await _scrollTo(tester, find.byKey(const Key('home-stat-mocks')));
-      expect(find.bySemanticsLabel('৬, টানা দিন'), findsOneWidget);
-      expect(find.bySemanticsLabel('৪২, উত্তর দেওয়া'), findsOneWidget);
-      expect(find.bySemanticsLabel('২, দেওয়া মক'), findsOneWidget);
-    });
-
-    void expectNothingShrunk(WidgetTester tester) {
-      for (final key in const ['home-stat-streak', 'home-stat-answered', 'home-stat-mocks']) {
-        final texts = find.descendant(of: find.byKey(Key(key)), matching: find.byType(Text));
-        expect(texts, findsNWidgets(2), reason: key);
-        for (final text in texts.evaluate()) {
-          final paragraph = text.renderObject! as RenderParagraph;
-          final shown = tester.getRect(find.byWidget(text.widget)).width;
-          expect(
-            shown,
-            greaterThanOrEqualTo(paragraph.size.width - 0.5),
-            reason: '$key: ${(text.widget as Text).data}',
-          );
-        }
-      }
-    }
-
-    double top(WidgetTester tester, String key) => tester.getRect(find.byKey(Key(key))).top;
-
-    testWidgets('a wide screen: all three side by side', (tester) async {
-      activity.value = busy();
-      await pumpHome(tester); // the test surface is 800 dp wide
-      await _scrollTo(tester, find.byKey(const Key('home-stat-mocks')));
-      expect(top(tester, 'home-stat-streak'), top(tester, 'home-stat-mocks'));
-      expect(top(tester, 'home-stat-answered'), top(tester, 'home-stat-mocks'));
-      expectNothingShrunk(tester);
-    });
-
-    for (final locale in const [Locale('en'), Locale('bn')]) {
-      for (final scale in const [1.0, 1.3, 2.0]) {
-        testWidgets(
-          'a 360 dp phone at text scale $scale (${locale.languageCode}): as many across as fit, none shrunk',
-          (tester) async {
-            _phone(tester);
-            activity.value = busy();
-            await pumpHome(tester, locale: locale, textScale: scale);
-            await _scrollTo(tester, find.byKey(const Key('home-stat-mocks')));
-            expectNothingShrunk(tester);
-            expect(tester.takeException(), isNull);
-            final width = tester.getRect(find.byKey(const Key('home-stat-streak'))).width;
-            expect(tester.getRect(find.byKey(const Key('home-stat-mocks'))).width, width); // one size for all three
-          },
-        );
-      }
-    }
-
-    testWidgets('at text scale 2.0 on 360 dp: one tile a row', (tester) async {
-      _phone(tester);
-      activity.value = busy();
-      await pumpHome(tester, textScale: 2);
-      await _scrollTo(tester, find.byKey(const Key('home-stat-mocks')));
-      final streak = tester.getRect(find.byKey(const Key('home-stat-streak')));
-      final answered = tester.getRect(find.byKey(const Key('home-stat-answered')));
-      final mocks = tester.getRect(find.byKey(const Key('home-stat-mocks')));
-      expect(answered.top, greaterThan(streak.bottom));
-      expect(mocks.top, greaterThan(answered.bottom));
+      expect(find.bySemanticsLabel('টানা ৬ দিন'), findsOneWidget);
     });
   });
 
   group("today's mission", () {
     Finder item(String text) => find.bySemanticsLabel(text);
 
-    testWidgets('nothing today: 0 of 3; Start opens Practice', (tester) async {
+    testWidgets('nothing today: 0 of 3; answering opens Practice', (tester) async {
       await pumpHome(tester, streak: Streak.none);
       await _scrollTo(tester, find.byKey(const Key('home-mission')));
       expect(find.text('0 of 3 done'), findsOneWidget);
       expect(item('Answer a question: not yet'), findsOneWidget);
       expect(item('Take a timed mock: not yet'), findsOneWidget);
       expect(item('Drill a subject: not yet'), findsOneWidget);
-      await tester.tap(find.descendant(of: find.byKey(const Key('home-mission')), matching: find.text('Start')));
+      await tester.tap(item('Answer a question: not yet'));
       await tester.pumpAndSettle();
       expect(find.byType(PracticeScreen), findsOneWidget);
     });
 
-    testWidgets('answered today, no mock yet: 1 of 3; Start opens the next paper', (tester) async {
+    testWidgets('answered today, no mock yet: 1 of 3; the mock opens the next paper', (tester) async {
       activity.value = CourseActivity(
         mocks: [_mock('DU_A_2025-26', '60', DateTime(2026, 12, 20, 9))],
         subjects: const [SubjectTally(subject: 'physics', right: 3, wrong: 1)],
@@ -271,7 +239,7 @@ void main() {
       expect(find.text('1 of 3 done'), findsOneWidget);
       expect(item('Answer a question: done'), findsOneWidget);
       expect(item('Take a timed mock: not yet'), findsOneWidget);
-      await tester.tap(find.descendant(of: find.byKey(const Key('home-mission')), matching: find.text('Start')));
+      await tester.tap(item('Take a timed mock: not yet'));
       await tester.pumpAndSettle();
       expect(find.byType(StartSheetScreen), findsOneWidget);
       // the paper Continue suggests (the newest one without a mock), not another
@@ -280,33 +248,32 @@ void main() {
       expect(expected.set.noteCode, isNot('DU_A_2025-26')); // the one already taken
     });
 
-    testWidgets('a mock today, the drill left: 2 of 3; Start opens Practice', (tester) async {
+    testWidgets('a mock today, the drill left: 2 of 3; the drill opens Practice', (tester) async {
       activity.value = busy();
       await pumpHome(tester);
       await _scrollTo(tester, find.byKey(const Key('home-mission')));
       expect(find.text('2 of 3 done'), findsOneWidget);
       expect(item('Take a timed mock: done'), findsOneWidget);
       expect(item('Drill a subject: not yet'), findsOneWidget); // yesterday's drill doesn't count today
-      await tester.tap(find.descendant(of: find.byKey(const Key('home-mission')), matching: find.text('Start')));
+      await tester.tap(item('Drill a subject: not yet'));
       await tester.pumpAndSettle();
       expect(find.byType(PracticeScreen), findsOneWidget);
     });
 
-    testWidgets('all three: well done, no Start', (tester) async {
+    testWidgets('all three: well done', (tester) async {
       activity.value = busy(drillToday: true);
       await pumpHome(tester);
       await _scrollTo(tester, find.byKey(const Key('home-mission')));
       expect(find.text('3 of 3 done'), findsOneWidget);
       expect(find.text('All done for today. Well done!'), findsOneWidget);
-      expect(find.descendant(of: find.byKey(const Key('home-mission')), matching: find.text('Start')), findsNothing);
     });
 
     testWidgets('Bangla: the count with Bangla digits', (tester) async {
       activity.value = busy();
       await pumpHome(tester, locale: const Locale('bn'));
       await _scrollTo(tester, find.byKey(const Key('home-mission')));
-      expect(find.text('৩টির মধ্যে ২টি শেষ'), findsOneWidget);
-      expect(item('সময় ধরে একটি মক দিন: শেষ'), findsOneWidget);
+      expect(find.text('৩টার মধ্যে ২টা শেষ'), findsOneWidget);
+      expect(item('সময় ধরে একটা মক দাও: শেষ'), findsOneWidget);
     });
   });
 
@@ -322,44 +289,86 @@ void main() {
       expect(find.byType(ProgressScreen), findsOneWidget);
     });
 
-    testWidgets('the weakest subject (once it has 10 answers) opens Practice on it', (tester) async {
+    testWidgets('the subjects answered so far, the weakest first, each with its share; a tap opens Practice on it', (
+      tester,
+    ) async {
       activity.value = busy();
       await pumpHome(tester);
-      final weak = find.byKey(const Key('home-link-weak'));
-      await _scrollTo(tester, weak);
-      expect(find.descendant(of: weak, matching: find.text('Fix weak spots')), findsOneWidget);
-      expect(find.descendant(of: weak, matching: find.text('Physics')), findsOneWidget);
-      await tester.tap(weak);
-      await tester.pumpAndSettle();
-      expect(_location(tester), Routes.practiceIn('physics'));
-    });
-
-    testWidgets('no subject has 10 answers yet: no weak-spot link', (tester) async {
-      activity.value = CourseActivity(
-        mocks: [_mock('DU_A_2025-26', '60', DateTime(2026, 12, 20, 9))],
-        subjects: const [SubjectTally(subject: 'physics', right: 3, wrong: 6)],
+      final subjects = find.byKey(const Key('home-subjects'));
+      await _scrollTo(tester, subjects);
+      final tiles = tester.widgetList<SubjectTile>(find.descendant(of: subjects, matching: find.byType(SubjectTile)));
+      expect(
+        [for (final t in tiles) (t.subject, t.line)],
+        [('physics', '33% right'), ('math', '67% right'), ('chemistry', '80% right')],
       );
-      await pumpHome(tester);
-      await _scrollTo(tester, find.byKey(const Key('home-link-dates')));
-      expect(find.byKey(const Key('home-link-weak')), findsNothing);
+      await tester.tap(find.descendant(of: subjects, matching: find.text('Physics')));
+      await tester.pumpAndSettle();
+      expect(find.byType(PracticeScreen), findsOneWidget);
     });
 
-    testWidgets("the next date of the target's university first (DU), and it opens Universities", (tester) async {
+    testWidgets('nothing answered yet: no subjects', (tester) async {
+      await pumpHome(tester, streak: Streak.none);
+      await _scrollTo(tester, find.byKey(const Key('home-link-dates')));
+      expect(find.byKey(const Key('home-subjects')), findsNothing);
+    });
+
+    testWidgets("the next date of the target's university first (DU); it opens the university, All dates the list", (
+      tester,
+    ) async {
       await pumpHome(tester, streak: Streak.none);
       final dates = find.byKey(const Key('home-link-dates'));
       await _scrollTo(tester, dates);
       // JU's exam is sooner, but the target is DU's Unit A
-      expect(find.descendant(of: dates, matching: find.text('Applications open: DU, 5 January 2027')), findsOneWidget);
-      await tester.tap(dates);
+      final du = find.descendant(of: dates, matching: find.text('Applications open: DU'));
+      final ju = find.descendant(of: dates, matching: find.text('Exam: JU'));
+      expect(tester.getTopLeft(du).dy, lessThan(tester.getTopLeft(ju).dy));
+      expect(find.descendant(of: dates, matching: find.text('5 January 2027 · in 13 days')), findsOneWidget);
+      await tester.tap(du);
+      await tester.pumpAndSettle();
+      expect(tester.widget<UniversityScreen>(find.byType(UniversityScreen)).universityId, 'DU');
+      await tester.pumpWidget(const SizedBox());
+      await pumpHome(tester, streak: Streak.none);
+      await _scrollTo(tester, find.byKey(const Key('home-all-dates')));
+      await tester.tap(find.byKey(const Key('home-all-dates')));
       await tester.pumpAndSettle();
       expect(find.byType(UniversitiesScreen), findsOneWidget);
+    });
+
+    testWidgets("a university's units that share a day are one line, so two different dates are shown", (tester) async {
+      await pumpApp(
+        tester,
+        papers: FakePapersRepository(),
+        activity: activity,
+        clock: () => now,
+        guide: FakeGuideRepository.of(
+          guideJson([
+            university(
+              'BUP',
+              extra: {
+                'sources': [source('s1'), source('circ')],
+                'units': [
+                  for (final id in ['A', 'B', 'C']) unit(id, closes: '2027-01-05', exam: '2027-01-16'),
+                ],
+              },
+            ),
+          ]),
+        ),
+        overrides: [
+          streakProvider.overrideWith((ref) => Stream.value(Streak.none)),
+          guideClockProvider.overrideWithValue(() => DateTime(2026, 12, 23, 10)),
+        ],
+      );
+      final dates = find.byKey(const Key('home-link-dates'));
+      await _scrollTo(tester, dates);
+      expect(find.descendant(of: dates, matching: find.text('Last day to apply: BUP')), findsOneWidget);
+      expect(find.descendant(of: dates, matching: find.text('Exam: BUP')), findsOneWidget);
     });
 
     testWidgets('Bangla: the date in Bangla', (tester) async {
       await pumpHome(tester, locale: const Locale('bn'), streak: Streak.none);
       final dates = find.byKey(const Key('home-link-dates'));
       await _scrollTo(tester, dates);
-      expect(find.descendant(of: dates, matching: find.text('আবেদন শুরু: DU, ৫ জানুয়ারী ২০২৭')), findsOneWidget);
+      expect(find.descendant(of: dates, matching: find.textContaining('৫ জানুয়ারী ২০২৭ · ১৩ দিন পর')), findsOneWidget);
     });
 
     testWidgets('no upcoming date (or no guide yet): the link still leads to the dates', (tester) async {
@@ -379,41 +388,25 @@ void main() {
     });
   });
 
-  testWidgets('the demo (no username): the greeting alone', (tester) async {
-    await pumpHome(tester, token: null, streak: Streak.none);
-    await tester.ensureVisible(find.text('Try the demo'));
-    await tester.pump();
-    await tester.tap(find.text('Try the demo'));
+  testWidgets('TalkBack can use the target, the streak and the big number: each one button with its own words', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    activity.value = busy();
+    await pumpHome(tester, duExam: '2027-01-02');
+    for (final (key, label) in [
+      ('home-target', 'DU Unit-A (Science), Bangla version. Change your target'),
+      ('home-streak', '6 days in a row'),
+      ('home-figure', '10 days to the exam'),
+    ]) {
+      final node = tester.getSemantics(find.byKey(Key(key)));
+      expect(node, isSemantics(label: label, isButton: true, hasTapAction: true), reason: key);
+    }
+    tester.semantics.tap(find.semantics.byLabel('10 days to the exam'));
     await tester.pumpAndSettle();
-    expect(find.text('Good morning'), findsOneWidget); // 10:00 on the phone's clock
-    expect(find.textContaining('Good morning,'), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('^Readiness estimate: ')), findsOneWidget);
+    semantics.dispose();
   });
-
-  for (final (hour, en, bn) in const [(14, 'Good afternoon', 'শুভ অপরাহ্ন'), (20, 'Good evening', 'শুভ সন্ধ্যা')]) {
-    testWidgets('the demo at $hour:00: "$en" / "$bn", without a name', (tester) async {
-      for (final locale in const [Locale('en'), Locale('bn')]) {
-        await tester.pumpWidget(const SizedBox());
-        await pumpApp(
-          tester,
-          locale: locale,
-          token: null,
-          papers: FakePapersRepository(),
-          activity: activity,
-          clock: () => DateTime(2026, 12, 23, hour),
-          guide: guide(),
-          overrides: [streakProvider.overrideWith((ref) => Stream.value(Streak.none))],
-        );
-        final demo = locale.languageCode == 'bn' ? 'ডেমো চালু করুন' : 'Try the demo';
-        await tester.ensureVisible(find.text(demo));
-        await tester.pump();
-        await tester.tap(find.text(demo));
-        await tester.pumpAndSettle();
-        final greeting = locale.languageCode == 'bn' ? bn : en;
-        expect(find.text(greeting), findsOneWidget, reason: locale.languageCode);
-        expect(find.textContaining('$greeting,'), findsNothing);
-      }
-    });
-  }
 
   for (final locale in const [Locale('en'), Locale('bn')]) {
     for (final brightness in Brightness.values) {
@@ -425,7 +418,7 @@ void main() {
           addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
           activity.value = busy();
           await pumpHome(tester, locale: locale, textScale: 2);
-          for (final key in const ['home-stat-mocks', 'home-mission', 'home-link-weak', 'home-link-dates']) {
+          for (final key in const ['home-mission', 'home-link-dates', 'home-all-dates']) {
             await _scrollTo(tester, find.byKey(Key(key)));
             expect(tester.takeException(), isNull, reason: key);
             final rect = tester.getRect(find.byKey(Key(key)));
@@ -443,9 +436,10 @@ void main() {
     activity.value = busy();
     await pumpHome(tester);
     await _scrollTo(tester, find.byKey(const Key('home-mission')));
-    final switcher = tester.widget<AnimatedSwitcher>(
-      find.descendant(of: find.byKey(const Key('home-mission')), matching: find.byType(AnimatedSwitcher)).first,
-    );
-    expect(switcher.duration, Duration.zero);
+    for (final bubble in tester.widgetList<AnimatedContainer>(
+      find.descendant(of: find.byKey(const Key('home-mission')), matching: find.byType(AnimatedContainer)),
+    )) {
+      expect(bubble.duration, Duration.zero);
+    }
   });
 }

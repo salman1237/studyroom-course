@@ -3,14 +3,15 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyroom_course/core/api/campus365_api.dart';
-import 'package:studyroom_course/core/widgets/brand_header.dart';
+import 'package:flutter/foundation.dart';
+import 'package:studyroom_course/core/bubbles/bubble_field.dart';
+import 'package:studyroom_course/core/widgets/brand_badge.dart';
 
 import '../../helpers/app_harness.dart';
 import '../../helpers/auth_fakes.dart';
@@ -301,35 +302,27 @@ void main() {
           (w.bytesLoader as SvgAssetLoader).assetName == logoAsset,
     );
 
-    for (final (locale, eyebrow) in const [
-      (Locale('en'), 'Campus365 · University admission prep'),
-      (Locale('bn'), 'Campus365 · বিশ্ববিদ্যালয় ভর্তি প্রস্তুতি'),
-    ]) {
-      testWidgets('sign in (${locale.languageCode}): the logo, "$eyebrow" and Admission Aid as the heading', (
-        tester,
-      ) async {
-        final semantics = tester.ensureSemantics();
+    for (final locale in const [Locale('en'), Locale('bn')]) {
+      testWidgets("sign in (${locale.languageCode}): Campus365's 365 in bubbles and named in words; nothing of the old "
+          'name', (tester) async {
         await pumpApp(tester, locale: locale, api: api, tokens: tokens);
-        expect(find.descendant(of: find.byType(BrandHeader), matching: logo()), findsOneWidget);
-        expect(find.text(eyebrow), findsOneWidget);
-        expect(
-          tester.getSemantics(find.text('Admission Aid')),
-          matchesSemantics(label: 'Admission Aid', isHeader: true),
+        final written = find.byWidgetPredicate(
+          (w) => w is BubbleField && listEquals(w.rows, writeBubbles('365', width: 26)),
         );
+        expect(written, findsOneWidget);
+        expect(find.textContaining('Campus365'), findsWidgets);
         expect(find.textContaining('StudyRoom'), findsNothing);
         expect(find.textContaining('স্টাডিরুম'), findsNothing);
         expect(tester.widget<Title>(find.byType(Title)).title, 'Admission Aid', reason: 'the task switcher name');
-        semantics.dispose();
       });
 
-      testWidgets('launch (${locale.languageCode}): the logo, the name and what it is', (tester) async {
+      testWidgets('launch (${locale.languageCode}): the logo and the name', (tester) async {
         final me = Completer<Campus365User>();
         api.meByToken = {'test-token': () => me.future};
         tokens.token = 'test-token';
         await pumpAppNoSettle(tester, locale: locale, api: api, tokens: tokens);
         expect(find.descendant(of: find.byType(BrandBadge), matching: logo()), findsOneWidget);
         expect(find.text('Admission Aid'), findsOneWidget);
-        expect(find.text(eyebrow), findsOneWidget);
         me.complete(testUser);
         await tester.pumpAndSettle();
       });
@@ -342,7 +335,7 @@ void main() {
         api.meByToken = {'test-token': () => me.future};
         tokens.token = 'test-token';
         await pumpAppNoSettle(tester, locale: locale, api: api, tokens: tokens, textScale: 2);
-        expect(find.text(eyebrow), findsOneWidget);
+        expect(find.text('Admission Aid'), findsOneWidget);
         expect(tester.takeException(), isNull);
         me.complete(testUser);
         await tester.pumpAndSettle();

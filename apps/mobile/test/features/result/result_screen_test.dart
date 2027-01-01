@@ -5,22 +5,25 @@ import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:studyroom_course/core/api/course_api.dart';
+import 'package:studyroom_course/core/bubbles/bubble_field.dart';
+import 'package:studyroom_course/core/widgets/fill_bar.dart';
+import 'package:studyroom_course/app/theme/sheet.dart';
 import 'package:studyroom_course/app/router.dart';
 import 'package:studyroom_course/app/routes.dart';
+import 'package:studyroom_course/app/theme/icons.dart';
 import 'package:studyroom_course/app/theme/tokens.dart';
+import 'package:studyroom_course/core/api/course_api.dart';
 import 'package:studyroom_course/core/db/app_database.dart';
 import 'package:studyroom_course/core/db/exam_store.dart';
-import 'package:studyroom_course/core/widgets/gradient_hero.dart';
-import 'package:studyroom_course/domain/exact.dart';
+import 'package:studyroom_course/core/widgets/sheet_hero.dart';
 import 'package:studyroom_course/features/course_home/presentation/course_home_screen.dart';
 import 'package:studyroom_course/features/result/data/attempt_sync.dart';
 import 'package:studyroom_course/features/result/domain/attempt_result.dart' show SubjectLine;
 import 'package:studyroom_course/features/result/presentation/result_screen.dart';
 
 import '../../helpers/app_harness.dart';
-import '../../helpers/sync_fakes.dart';
 import '../../helpers/exam_fakes.dart';
+import '../../helpers/sync_fakes.dart';
 
 void main() {
   final t0 = DateTime.utc(2026, 12, 20, 9);
@@ -56,13 +59,20 @@ void main() {
       courseApi: courseApi ?? (FakeCourseApi()..onSubmit = (_) async => throw const CourseApiUnavailable('attempts')),
     );
     if (demo) {
-      final tryDemo = find.text(locale.languageCode == 'bn' ? 'ডেমো চালু করুন' : 'Try the demo');
+      final tryDemo = find.text(locale.languageCode == 'bn' ? 'আগে একটু ঘুরে দেখি' : 'Look around first');
       await tester.ensureVisible(tryDemo);
       await tester.tap(tryDemo);
       await tester.pumpAndSettle();
     }
     container(tester).read(routerProvider).go(Routes.result(attemptId));
     await tester.pumpAndSettle();
+  }
+
+  /// The mark written in bubbles on the sheet, and what TalkBack says for it.
+  void expectMark(WidgetTester tester, String mark, String said) {
+    final field = find.byKey(const ValueKey('result-mark'));
+    expect(tester.widget<BubbleField>(field).rows, writeBubbles(mark, width: 20));
+    expect(find.bySemanticsLabel(said), findsOneWidget);
   }
 
   Future<void> reveal(WidgetTester tester, Finder finder) async {
@@ -95,47 +105,42 @@ void main() {
       await open(tester, () => one());
       expect(find.byType(ResultScreen), findsOneWidget);
       expect(find.text('Result'), findsOneWidget);
-      expect(find.text('61.75'), findsOneWidget);
-      expect(find.text('68.6%'), findsOneWidget);
-      expect(find.bySemanticsLabel('Mark 61.75, 68.6%'), findsOneWidget);
-      expect(find.text('90 questions counted'), findsOneWidget);
-      for (final (label, count) in [('Right', 66), ('Wrong', 17), ('Not answered', 7), ('Not scored', 0)]) {
-        expect(find.bySemanticsLabel('$label: $count'), findsOneWidget, reason: label);
+      expectMark(tester, '61.75', 'Mark 61.75, 68.6%');
+      expect(find.text('You got 68.6%'), findsOneWidget);
+      expect(find.text('61.75 out of 90 · took 43:00'), findsOneWidget);
+      for (final (label, count) in [('Right', 66), ('Wrong', 17), ('Blank', 7)]) {
+        expect(find.bySemanticsLabel('$count, $label'), findsOneWidget, reason: label);
       }
-      expect(find.byIcon(Icons.check_circle), findsOneWidget);
-      expect(find.byIcon(Icons.cancel), findsOneWidget);
-      expect(find.text('Bonus'), findsNothing); // only when a paper has bonus questions
-      expect(find.bySemanticsLabel('Time taken: 43:00'), findsOneWidget); // the time tile (F095)
-      expect(find.text('43:00'), findsOneWidget);
+      // only when a paper has any
+      expect(find.text('Bonus'), findsNothing);
+      expect(find.text('Not scored'), findsNothing);
       expect(find.text('Your first attempt at this paper.'), findsOneWidget);
-      // The status is on the hero, with the mark.
       expect(find.text("Not sent yet. It will be sent when you're online."), findsOneWidget);
       await reveal(tester, find.text('Chemistry'));
       expect(find.text('Physics'), findsOneWidget);
       // A subject's row is heard as one line (F095): its name, mark and counts; the counts are written under its bar.
-      expect(find.bySemanticsLabel('Physics, Mark 11.50 · 12 right, 2 wrong, 1 not answered'), findsOneWidget);
-      expect(find.text('12 right, 2 wrong, 1 not answered'), findsOneWidget);
-      expect(find.text("Time's up. Your answers were submitted."), findsNothing);
+      expect(find.bySemanticsLabel('Physics, Mark 11.50: 12 right, 2 wrong, 1 blank'), findsOneWidget);
+      expect(find.text('12 right, 2 wrong, 1 blank'), findsOneWidget);
+      expect(find.text("Time is up. Your answers were handed in."), findsNothing);
     });
 
     testWidgets('in Bangla: Bangla digits and subject names', (tester) async {
       await open(tester, () => one(), locale: const Locale('bn'));
       expect(find.text('ফলাফল'), findsOneWidget);
-      expect(find.text('৯০টি প্রশ্ন গণনা করা হয়েছে'), findsOneWidget); // the count too, not "90টি"
-      expect(find.text('৬১.৭৫'), findsOneWidget);
-      expect(find.text('৬৮.৬%'), findsOneWidget);
-      expect(find.bySemanticsLabel('সময় লেগেছে: ৪৩:০০'), findsOneWidget);
-      expect(find.bySemanticsLabel('সঠিক: ৬৬'), findsOneWidget);
+      expectMark(tester, '৬১.৭৫', 'নম্বর ৬১.৭৫, ৬৮.৬%');
+      expect(find.text('৬৮.৬% পেয়েছো'), findsOneWidget);
+      expect(find.text('৯০ নম্বরে ৬১.৭৫ · সময় লেগেছে ৪৩:০০'), findsOneWidget);
+      expect(find.bySemanticsLabel('৬৬, সঠিক'), findsOneWidget);
       await reveal(tester, find.text('রসায়ন'));
       expect(find.text('পদার্থবিজ্ঞান'), findsOneWidget);
-      expect(
-        find.bySemanticsLabel('পদার্থবিজ্ঞান, নম্বর ১১.৫০ · ১২টি সঠিক, ২টি ভুল, ১টির উত্তর দেওয়া হয়নি'),
-        findsOneWidget,
-      );
-      expect(find.text('১২টি সঠিক, ২টি ভুল, ১টির উত্তর দেওয়া হয়নি'), findsOneWidget);
+      expect(find.bySemanticsLabel('পদার্থবিজ্ঞান, নম্বর ১১.৫০: ১২টা সঠিক, ২টা ভুল, ১টা খালি'), findsOneWidget);
+      expect(find.text('১২টা সঠিক, ২টা ভুল, ১টা খালি'), findsOneWidget);
     });
 
-    for (final (locale, mark) in const [(Locale('en'), '\u22120.75'), (Locale('bn'), '\u2212০.৭৫')]) {
+    for (final (locale, mark, said) in const [
+      (Locale('en'), '\u22120.75', 'Mark \u22120.75, 0.0%'),
+      (Locale('bn'), '\u2212০.৭৫', 'নম্বর \u2212০.৭৫, ০.০%'),
+    ]) {
       testWidgets('a negative mark has a real minus sign, as the negative marking line has (${locale.languageCode})', (
         tester,
       ) async {
@@ -146,20 +151,21 @@ void main() {
           ),
           locale: locale,
         );
-        expect(find.text(mark), findsOneWidget);
+        expectMark(tester, mark, said);
+        expect(find.textContaining(mark), findsOneWidget); // and in words under it
         expect(find.textContaining('-0'), findsNothing);
       });
     }
 
     testWidgets('bonus questions are counted when the paper has them', (tester) async {
       await open(tester, () => one(result: resultText(bonus: 1, held: 2)));
-      expect(find.bySemanticsLabel('Bonus: 1'), findsOneWidget);
-      expect(find.bySemanticsLabel('Not scored: 2'), findsOneWidget);
+      expect(find.bySemanticsLabel('1, Bonus'), findsOneWidget);
+      expect(find.bySemanticsLabel('2, Not scored'), findsOneWidget);
     });
 
     testWidgets('handed in by the timer: it says so', (tester) async {
       await open(tester, () => one(timeUp: true));
-      expect(find.text("Time's up. Your answers were submitted."), findsOneWidget);
+      expect(find.text("Time is up. Your answers were handed in."), findsOneWidget);
     });
   });
 
@@ -213,8 +219,8 @@ void main() {
       expect(find.text('Change since last time: \u22121.25'), findsOneWidget);
       expect(find.text('Updated paper: corrected since your last attempt'), findsOneWidget);
       // The arrow says what the words say: down.
-      expect(find.byIcon(Icons.trending_down), findsOneWidget);
-      expect(find.byIcon(Icons.trending_up), findsNothing);
+      expect(find.byIcon(AppIcons.trendDown), findsOneWidget);
+      expect(find.byIcon(AppIcons.trendUp), findsNothing);
     });
 
     testWidgets('an earlier attempt without a result is skipped', (tester) async {
@@ -229,29 +235,28 @@ void main() {
   group('the server result', () {
     testWidgets('replaces the phone\'s while the screen is open, shown as it is', (tester) async {
       await open(tester, () => one());
-      expect(find.text('61.75'), findsOneWidget);
+      expectMark(tester, '61.75', 'Mark 61.75, 68.6%');
       await tester.runAsync(() => ExamStore(db).storeServerResult('a2', resultText(mark: '61.50', percent: '68.3')));
       container(tester).read(syncRevisionProvider.notifier).bump();
       await tester.pumpAndSettle();
-      expect(find.text('61.50'), findsOneWidget);
-      expect(find.text('61.75'), findsNothing);
+      expectMark(tester, '61.50', 'Mark 61.50, 68.3%');
+      expect(find.textContaining('61.75'), findsNothing);
       await reveal(tester, find.text('Checked by the server.'));
     });
 
     testWidgets('handed in ungraded: the mark comes when the server has checked it', (tester) async {
       await open(tester, () => seedSubmittedExam(db, attemptId: 'a2', startedAt: t0));
-      expect(
-        find.text('Your answers are saved. Your mark will appear once the server has checked them.'),
-        findsOneWidget,
-      );
-      expect(find.text('Mark'), findsNothing);
+      expect(find.text('Once the server has marked them, your result and the answers appear here.'), findsOneWidget);
+      expect(find.text('Your answers are safe'), findsOneWidget);
+      expect(find.byKey(const ValueKey('result-mark')), findsNothing);
+      expect(find.textContaining('out of'), findsNothing);
     });
 
     for (final (code, line) in const [
       ('unavailable', "Not sent yet. It will be sent when you're online."),
       (
         'unauthorized',
-        "Not sent yet: the server didn't accept your sign-in. It will be tried again the next time you open the app.",
+        "Not sent yet: the server didn't accept your sign-in. It is tried again the next time you open the app.",
       ),
       ('http_422', "Not sent yet: the server didn't accept it. It will be tried again later."),
       ('conflict', "Not sent yet: the server didn't accept it. It will be tried again later."),
@@ -285,7 +290,7 @@ void main() {
       await open(tester, () async {}, attemptId: 'missing');
       expect(find.text("This result isn't on this phone."), findsOneWidget);
       expect(find.text('Try again'), findsNothing);
-      await tester.tap(find.text('Back to Course home'));
+      await tester.tap(find.text('Go to Home'));
       await tester.pumpAndSettle();
       expect(find.byType(CourseHomeScreen), findsOneWidget);
     });
@@ -307,7 +312,7 @@ void main() {
 
     testWidgets('back and close go home', (tester) async {
       await open(tester, () => one());
-      await tester.tap(find.byTooltip('Back to Course home'));
+      await tester.tap(find.byTooltip('Go to Home'));
       await tester.pumpAndSettle();
       expect(find.byType(CourseHomeScreen), findsOneWidget);
       container(tester).read(routerProvider).go(Routes.result('a2'));
@@ -333,84 +338,47 @@ void main() {
           demo: true,
         );
         expect(tester.takeException(), isNull);
-        // The title is whole, not cut beside the close button and the Demo badge (on the phone "আপনার ফলাফল" was).
-        final title = find.text(locale.languageCode == 'bn' ? 'ফলাফল' : 'Result');
+        // The title is whole, not cut beside the close button and the Demo badge.
+        final bn = locale.languageCode == 'bn';
+        final title = find.text(bn ? 'ফলাফল' : 'Result');
         expect(title, findsOneWidget);
-        expect(find.descendant(of: find.byType(AppBar), matching: title), findsNothing);
         expect(tester.renderObject<RenderParagraph>(title).didExceedMaxLines, isFalse);
-        expect(find.text(locale.languageCode == 'bn' ? 'ডেমো' : 'Demo'), findsOneWidget);
-        // Beside "Review answers", the way home is the secondary pill.
-        final home = find.widgetWithText(
-          OutlinedButton,
-          locale.languageCode == 'bn' ? 'কোর্স হোমে ফিরুন' : 'Back to Course home',
-        );
-        await reveal(tester, home);
-        expect(tester.takeException(), isNull);
-        await tester.tap(home);
+        expect(find.text(bn ? 'ডেমো' : 'Demo'), findsOneWidget);
+        expect(find.text(bn ? 'ভুলগুলো দেখো' : 'See what went wrong').hitTestable(), findsOneWidget);
+        final down = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first;
+        for (var i = 0; i < 20; i++) {
+          await tester.drag(down, const Offset(0, -300));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+        }
+        await tester.drag(down, const Offset(0, 20000));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip(bn ? 'হোমে যাও' : 'Go to Home'));
         await tester.pumpAndSettle();
         expect(find.byType(CourseHomeScreen), findsOneWidget);
       });
     }
   });
 
-  group('the new look (F069)', () {
-    test('a counting mark is the reported mark scaled exactly, at its places, and the mark itself at the end', () {
-      expect(countingMark('61.75', 0), '0.00');
-      expect(countingMark('61.75', 0.5), '30.88'); // 30.875, half up
-      expect(countingMark('61.75', 0.999), '61.69');
-      expect(countingMark('61.75', 1), '61.75');
-      expect(countingMark('-1.25', 0.5), '-0.63');
-      expect(countingMark('-0.25', 0.001), '0.00'); // rounds to zero: no sign
-      expect(countingMark('58', 0.5), '29');
-      expect(countingMark('not a mark', 0.5), 'not a mark');
-    });
-
+  group('the look (F109)', () {
     test("a subject's bar is its right answers among those counted", () {
       expect(subjectFill(const SubjectLine(mark: '11.50', right: 12, wrong: 2, blank: 1)), 0.8);
       expect(subjectFill(const SubjectLine(mark: '0.00', right: 0, wrong: 0, blank: 0)), 0);
     });
 
-    Future<void> pumpMark(WidgetTester tester, String mark) => tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(body: CountingMark(mark: mark)),
-      ),
-    );
+    double progress(WidgetTester tester) =>
+        (tester
+                    .widget<CustomPaint>(
+                      find.descendant(
+                        of: find.byKey(const ValueKey('result-mark')),
+                        matching: find.byType(CustomPaint),
+                      ),
+                    )
+                    .painter!
+                as BubblePainter)
+            .progress;
 
-    testWidgets('the mark counts up from zero once, then stands as reported', (tester) async {
-      await pumpMark(tester, '61.75');
-      expect(find.text('0.00'), findsOneWidget);
-      await tester.pump(const Duration(milliseconds: 150));
-      final midway = Exact.tryParse(tester.widget<Text>(find.byType(Text)).data)!;
-      expect(midway > Exact.zero && midway < Exact.tryParse('61.75')!, isTrue, reason: '$midway');
-      await tester.pumpAndSettle();
-      expect(find.text('61.75'), findsOneWidget);
-      // The server's mark arriving: in place at once, no counting again.
-      await pumpMark(tester, '61.50');
-      expect(find.text('61.50'), findsOneWidget);
-      expect(tester.hasRunningAnimations, isFalse);
-    });
-
-    testWidgets('a negative mark counts down with a real minus sign', (tester) async {
-      await pumpMark(tester, '-3.25');
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(tester.widget<Text>(find.byType(Text)).data, startsWith('\u2212'));
-      await tester.pumpAndSettle();
-      expect(find.text('\u22123.25'), findsOneWidget);
-    });
-
-    testWidgets('Reduce Motion: the mark is there at once, and the bars are full at once', (tester) async {
-      tester.platformDispatcher.accessibilityFeaturesTestValue = _ReducedMotion();
-      addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
-      await pumpMark(tester, '61.75');
-      expect(find.text('61.75'), findsOneWidget);
-      expect(tester.hasRunningAnimations, isFalse);
-      await open(tester, () => one());
-      await reveal(tester, find.byKey(const ValueKey('subject-bar-physics')));
-      final bar = tester.widget<TweenAnimationBuilder<double>>(find.byKey(const ValueKey('subject-bar-physics')));
-      expect(bar.duration, Duration.zero);
-    });
-
-    testWidgets('the mark is said whole while it counts', (tester) async {
+    Future<void> openFast(WidgetTester tester) async {
       db = memoryDatabase();
       await tester.runAsync(() => one());
       await pumpApp(
@@ -419,24 +387,34 @@ void main() {
         courseApi: FakeCourseApi()..onSubmit = (_) async => throw const CourseApiUnavailable('attempts'),
       );
       container(tester).read(routerProvider).go(Routes.result('a2'));
-      for (var i = 0; i < 20 && find.byType(CountingMark).evaluate().isEmpty; i++) {
+      for (var i = 0; i < 20 && find.byKey(const ValueKey('result-mark')).evaluate().isEmpty; i++) {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 5)));
         await tester.pump();
       }
-      expect(find.byType(CountingMark), findsOneWidget);
-      // Past the page's first frame, still counting: TalkBack reads the node the counting digits belong to, the
-      // whole mark, never a step on the way.
+    }
+
+    testWidgets('the mark fills in once, and is the reported mark, said whole, all the while', (tester) async {
+      await openFast(tester);
       await tester.pump(const Duration(milliseconds: 50));
-      final digits = find.descendant(of: find.byType(CountingMark), matching: find.byType(Text));
-      expect(tester.widget<Text>(digits).data, isNot('61.75'));
-      expect(tester.getSemantics(find.byType(CountingMark)).label, 'Mark 61.75, 68.6%');
+      expect(progress(tester), lessThan(1));
+      expectMark(tester, '61.75', 'Mark 61.75, 68.6%'); // never another number on the way
       await tester.pumpAndSettle();
-      expect(find.text('61.75'), findsOneWidget);
+      expect(progress(tester), 1);
+      expect(tester.hasRunningAnimations, isFalse);
     });
 
-    testWidgets("the server's mark arriving while the result is read again: no spinner, no counting again", (
-      tester,
-    ) async {
+    testWidgets('Reduce Motion: the mark is there at once, and the bars are full at once', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue = _ReducedMotion();
+      addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      await openFast(tester);
+      expect(progress(tester), 1);
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const ValueKey('subject-bar-physics')));
+      final bar = tester.widget<TweenAnimationBuilder<double>>(find.byKey(const ValueKey('subject-bar-physics')));
+      expect(bar.duration, Duration.zero);
+    });
+
+    testWidgets("the server's mark arriving while the result is read again: no spinner, no flicker", (tester) async {
       db = memoryDatabase();
       final store = _SlowResults(db);
       await tester.runAsync(() => one());
@@ -448,8 +426,7 @@ void main() {
       );
       container(tester).read(routerProvider).go(Routes.result('a2'));
       await tester.pumpAndSettle();
-      expect(find.text('61.75'), findsOneWidget);
-      final mark = tester.state(find.byType(CountingMark));
+      expectMark(tester, '61.75', 'Mark 61.75, 68.6%');
       await tester.runAsync(() => store.storeServerResult('a2', resultText(mark: '61.50', percent: '68.3')));
       store.slow = true; // the phone's database answering more slowly than a frame
       container(tester).read(syncRevisionProvider.notifier).bump();
@@ -457,26 +434,24 @@ void main() {
       for (var frame = 0; frame < 12; frame++) {
         await tester.pump(const Duration(milliseconds: 16));
         expect(find.byType(CircularProgressIndicator), findsNothing, reason: 'frame $frame');
-        shown.add(
-          tester.widget<Text>(find.descendant(of: find.byType(CountingMark), matching: find.byType(Text))).data,
-        );
+        shown.add(tester.widget<Text>(find.textContaining('out of')).data);
       }
       await tester.pumpAndSettle();
-      expect(shown.toSet().difference({'61.75', '61.50'}), isEmpty, reason: '$shown');
-      expect(find.text('61.50'), findsOneWidget);
-      expect(tester.state(find.byType(CountingMark)), same(mark));
+      expect(
+        shown.toSet().difference({'61.75 out of 90 · took 43:00', '61.50 out of 90 · took 43:00'}),
+        isEmpty,
+        reason: '$shown',
+      );
+      expectMark(tester, '61.50', 'Mark 61.50, 68.3%');
     });
 
     testWidgets('the by-subject bars fill to each subject\'s share of right answers', (tester) async {
       await open(tester, () => one());
       double fill(String subject) => tester
-          .widget<FractionallySizedBox>(
-            find.descendant(
-              of: find.byKey(ValueKey('subject-bar-$subject')),
-              matching: find.byType(FractionallySizedBox),
-            ),
+          .widget<FillBarTrack>(
+            find.descendant(of: find.byKey(ValueKey('subject-bar-$subject')), matching: find.byType(FillBarTrack)),
           )
-          .widthFactor!;
+          .value;
       await reveal(tester, find.byKey(const ValueKey('subject-bar-chemistry')));
       expect(fill('physics'), closeTo(12 / 15, 1e-9));
       expect(fill('chemistry'), closeTo(10 / 15, 1e-9));
@@ -486,48 +461,43 @@ void main() {
     });
 
     for (final brightness in Brightness.values) {
-      testWidgets('the hero is white words on the gradient, the status a white pill (${brightness.name})', (
-        tester,
-      ) async {
+      testWidgets("the mark on the student's sheet, every word in its ink (${brightness.name})", (tester) async {
         tester.platformDispatcher.platformBrightnessTestValue = brightness;
         addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
         await open(tester, () => one(source: 'server'));
-        expect(
-          find.descendant(of: find.byType(GradientHero), matching: find.text('Checked by the server.')),
-          findsOneWidget,
-        );
-        expectWhiteOnHero(tester, whiteBoxes: find.byKey(const ValueKey('result-status-pill')));
-        final status = tester.renderObject<RenderParagraph>(find.text('Checked by the server.'));
-        expect(status.text.style?.color, AnswerColors.light.correct); // the pill is white in dark mode too
+        final ink = SheetColors.of(brightness, SheetColor.pencil).onHero;
+        final hero = find.byType(SheetHero).first;
+        expect(find.descendant(of: hero, matching: find.text('You got 68.6%')), findsOneWidget);
+        for (final word in tester.renderObjectList<RenderParagraph>(
+          find.descendant(of: hero, matching: find.byWidgetPredicate((w) => w is RichText && !_isIcon(w))),
+        )) {
+          expect(word.text.style?.color, ink, reason: word.text.toPlainText());
+        }
+        expect(find.text('Checked by the server.'), findsOneWidget);
       });
     }
 
-    testWidgets('the counts are tiles on one card, the rows kept even (F095); one to a row at text scale 2.0', (
-      tester,
-    ) async {
+    testWidgets('the counts side by side; two across at text scale 2.0 when there are more than two', (tester) async {
       await open(tester, () => one());
-      Rect tile(String label) => tester.getRect(find.bySemanticsLabel(label));
-      // Five tiles fit four to a row on this 800 dp screen: two even rows of three and two, not four and one.
-      expect(tile('Right: 66').top, tile('Wrong: 17').top);
-      expect(tile('Not answered: 7').top, tile('Right: 66').top);
-      expect(tile('Not scored: 0').top, greaterThan(tile('Right: 66').bottom));
-      expect(tile('Time taken: 43:00').top, tile('Not scored: 0').top);
+      Rect figure(String label) => tester.getRect(find.bySemanticsLabel(label));
+      expect(figure('17, Wrong').top, figure('66, Right').top);
+      expect(figure('7, Blank').top, figure('66, Right').top);
       await tester.pumpWidget(const SizedBox());
       tester.view.physicalSize = const Size(360, 690);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await open(tester, () => one(), textScale: 2);
-      await reveal(tester, find.bySemanticsLabel('Wrong: 17'));
-      expect(tile('Wrong: 17').top, greaterThan(tile('Right: 66').bottom - 1));
-      expect(tile('Wrong: 17').left, tile('Right: 66').left);
+      await reveal(tester, find.bySemanticsLabel('7, Blank'));
+      expect(figure('17, Wrong').top, figure('66, Right').top);
+      expect(figure('7, Blank').top, greaterThan(figure('66, Right').bottom - 1));
     });
   });
 
   test('the arrow beside the change follows its sign', () {
-    expect(changeIcon('61.75', '58.00'), Icons.trending_up);
-    expect(changeIcon('61.75', '63.00'), Icons.trending_down);
-    expect(changeIcon('58.00', '58'), Icons.trending_flat);
-    expect(changeIcon('-1.00', '-2.50'), Icons.trending_up);
+    expect(changeIcon('61.75', '58.00'), AppIcons.trendUp);
+    expect(changeIcon('61.75', '63.00'), AppIcons.trendDown);
+    expect(changeIcon('58.00', '58'), AppIcons.trendFlat);
+    expect(changeIcon('-1.00', '-2.50'), AppIcons.trendUp);
   });
 
   test('the change since last time: at the mark\'s places, with its sign', () {
@@ -536,6 +506,9 @@ void main() {
     expect(markChange('58.00', '58'), '0.00');
   });
 }
+
+/// An icon is drawn as text too, in its own colour.
+bool _isIcon(RichText text) => text.text.style?.fontFamily?.contains('Lucide') ?? false;
 
 class _ReducedMotion implements AccessibilityFeatures {
   @override

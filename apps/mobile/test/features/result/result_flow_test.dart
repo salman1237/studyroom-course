@@ -72,7 +72,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('exam-submit')));
     await tester.pumpAndSettle();
-    await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.byType(FilledButton)));
+    await tester.tap(find.byKey(const Key('exam-submit-confirm')));
     await tester.pumpAndSettle();
   }
 
@@ -178,9 +178,9 @@ void main() {
       uids: MemoryTokenStore(testUid),
       courseApi: api,
     );
-    await tester.ensureVisible(find.text('Try the demo')); // below the brand header on a short screen
+    await tester.ensureVisible(find.text('Look around first')); // below the brand header on a short screen
     await tester.pump();
-    await tester.tap(find.text('Try the demo'));
+    await tester.tap(find.text('Look around first'));
     await tester.pumpAndSettle();
     await takeMock(tester);
     expect(find.byType(ResultScreen), findsOneWidget);
@@ -201,11 +201,11 @@ void main() {
     );
     await pumpApp(tester, database: db, papers: papers, uids: MemoryTokenStore(testUid), courseApi: api);
     // round(0.6 × 68.6 + 0.3 × 0 coverage + 0.1 × 43 min / 300 × 100) = round(42.59) = 43
-    expect(find.text('43'), findsOneWidget);
-    expect(find.text('Appears after your first mock.'), findsNothing);
+    expect(find.bySemanticsLabel('Readiness estimate: 43 out of 100'), findsOneWidget);
+    expect(find.text('Shown after your first mock.'), findsNothing);
     await tester.tap(find.text('Papers'));
     await tester.pumpAndSettle();
-    expect(find.text('Best: 68.6%'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Best: 68.6%')), findsWidgets);
   });
 
   testWidgets('sign-out says when submitted mocks have not been sent yet (they would be lost)', (tester) async {
@@ -215,18 +215,16 @@ void main() {
     );
     api.onSubmit = (_) async => throw const CourseApiUnavailable('attempts');
     await pumpApp(tester, database: db, papers: papers, uids: MemoryTokenStore(testUid), courseApi: api);
-    await tester.tap(find.byTooltip('Sign out'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining("1 mock hasn't been sent yet and will be lost."), findsOneWidget);
-    await tester.tap(find.text('Cancel'));
+    await tapSignOut(tester);
+    expect(find.textContaining("1 mock hasn't been sent yet and would be lost."), findsOneWidget);
+    await tester.tap(find.text('Stay'));
     await tester.pumpAndSettle();
   });
 
   testWidgets('sign-out with nothing waiting: the usual words only', (tester) async {
     await pump(tester);
-    await tester.tap(find.byTooltip('Sign out'));
-    await tester.pumpAndSettle();
-    expect(find.text('Your answers and progress on this phone will be removed.'), findsOneWidget);
+    await tapSignOut(tester);
+    expect(find.text('The answers and progress kept on this phone are removed.'), findsOneWidget);
     expect(find.textContaining('sent yet'), findsNothing);
   });
 
@@ -235,9 +233,8 @@ void main() {
     final spy = SpyPrivateData(tokens);
     await pumpApp(tester, tokens: tokens, privateData: spy, papers: papers, courseApi: api);
     expect(spy.confirmedAsUids, [testUid]);
-    await tester.tap(find.byTooltip('Sign out'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
+    await tapSignOut(tester);
+    await tester.tap(find.byKey(const ValueKey('ask-yes')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).at(0), testEmail);
     await tester.enterText(find.byType(TextField).at(1), testPassword);

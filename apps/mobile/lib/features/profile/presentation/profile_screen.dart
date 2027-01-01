@@ -4,89 +4,78 @@ import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/routes.dart';
+import '../../../app/theme/icons.dart';
+import '../../../app/theme/sheet.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/auth/session.dart';
-import '../../../core/l10n/digits.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../core/widgets/app_card.dart';
-import '../../../core/widgets/app_top_bar.dart';
-import '../../../core/widgets/gradient_hero.dart';
+import '../../../core/widgets/brand_badge.dart';
 import '../../../core/widgets/nav_row.dart';
-import '../../../core/widgets/rise.dart';
-import '../../../core/widgets/stat_tile.dart';
+import '../../../core/widgets/page_top.dart';
+import '../../../core/widgets/round_icon_button.dart';
+import '../../../core/widgets/sheet_hero.dart';
 import '../../auth/presentation/sign_out_button.dart';
 import '../../course_home/data/course_home_data.dart';
 import '../../downloads/data/downloads_data.dart';
 import '../../downloads/presentation/downloads_screen.dart' show sizeText;
 import '../../leaderboard/data/leaderboard_data.dart';
 import '../../reminders/data/streak_data.dart';
+import '../../universities/data/guide_repository.dart';
+import '../../universities/domain/guide.dart';
+import '../../universities/presentation/guide_text.dart';
 import '../data/profile_data.dart';
 
-/// Profile (Redesign 2.0, F099), opened from Course home's avatar: the student's Campus365 username and target on
-/// the brand card; the mocks taken, the weekly Study Room rank and the day streak, each only once the phone has it;
-/// whether every mock has reached the account; Downloads, Change target and About; sign out (or leave the demo).
-/// Settings is the gear in the bar. Every number is one the app already has: nothing is made up or estimated.
+/// Profile (Redesign 3.0, F109), opened from Course home's avatar: the student's admit card (their Campus365 username,
+/// target, exam date and three numbers), then the ways on: change target, downloads, whether every mock has reached
+/// the account, the leaderboard, about, sign out (or leave the demo). Settings is the gear at the top. Every number is
+/// one the app already has: nothing is made up or estimated.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    const line = Divider(height: 1);
     return Scaffold(
-      appBar: AppTopBar(
-        title: null,
-        actions: [
-          IconButton(
-            tooltip: l10n.settingsTitle,
-            icon: const Icon(Icons.settings_outlined),
-            onPressed: () => context.push(Routes.settings),
-          ),
-        ],
-      ),
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.xl),
+        bottom: false,
+        child: Column(
           children: [
-            // the title in the body: beside the Demo badge at text scale 2.0 an app bar title is cut to a few letters
-            Semantics(
-              header: true,
-              child: Text(
-                l10n.profileTitle,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            const Rise(child: _Card()),
-            const SizedBox(height: AppSpacing.md),
-            const Rise(delay: Rise.stagger, child: _Stats()),
-            const SizedBox(height: AppSpacing.lg),
-            Rise(
-              delay: Rise.stagger * 2,
-              child: AppCard(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-                child: Column(
-                  children: [
-                    const _Sync(),
-                    const Divider(height: 1),
-                    const _DownloadsRow(),
-                    const Divider(height: 1),
-                    NavRow(
-                      icon: Icons.swap_horiz_rounded,
-                      title: l10n.settingsTargetChange,
-                      onTap: () => context.push(Routes.target),
-                    ),
-                    const Divider(height: 1),
-                    NavRow(
-                      icon: Icons.info_outline_rounded,
-                      title: l10n.profileAbout,
-                      onTap: () => context.push(Routes.about),
-                    ),
-                  ],
+            PageTop(
+              title: l10n.profileTitle,
+              onBack: () => context.canPop() ? context.pop() : context.go(Routes.home),
+              trailing: [
+                RoundIconButton(
+                  icon: AppIcons.settings,
+                  tooltip: l10n.settingsTitle,
+                  ground: Colors.transparent,
+                  onPressed: () => context.push(Routes.settings),
                 ),
+              ],
+            ),
+            Expanded(
+              child: ListView(
+                padding: EdgeInsets.fromLTRB(20, AppSpacing.xs, 20, MediaQuery.paddingOf(context).bottom + 24),
+                children: [
+                  const _AdmitCard(),
+                  const SizedBox(height: 14),
+                  NavRow(
+                    icon: AppIcons.target,
+                    title: l10n.settingsTargetChange,
+                    onTap: () => context.push(Routes.target),
+                  ),
+                  line,
+                  const _DownloadsRow(),
+                  line,
+                  const _Sync(),
+                  line,
+                  const _LeaderboardRow(),
+                  NavRow(icon: AppIcons.info, title: l10n.settingsAbout, onTap: () => context.push(Routes.about)),
+                  line,
+                  const SignOutButton(),
+                ],
               ),
             ),
-            const SizedBox(height: AppSpacing.xl),
-            const SignOutButton.pill(),
           ],
         ),
       ),
@@ -94,123 +83,183 @@ class ProfileScreen extends ConsumerWidget {
   }
 }
 
-/// The username's first letter in a white disc, the username, what account it is and the target, on the gradient.
-/// In the demo: "Demo", not signed in. Signed in offline at launch Campus365 gave no name: "Campus365 account".
-class _Card extends ConsumerWidget {
-  const _Card();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final session = ref.watch(sessionProvider).value;
-    final guest = session is GuestSession;
-    final username = session is SignedIn ? session.user?.username.trim() ?? '' : '';
-    final name = guest ? l10n.profileDemoName : (username.isEmpty ? l10n.profileAccount : username);
-    final account = guest ? l10n.profileDemoAccount : (username.isEmpty ? null : l10n.profileAccount);
-    final course = ref
-        .watch(courseHomeProvider)
-        .value
-        ?.course
-        .course
-        .title
-        .of(Localizations.localeOf(context).languageCode);
-    final large = MediaQuery.textScalerOf(context).scale(1) >= 1.6;
-    // white on the gradient (every stop keeps 4.5:1): these styles come from the page's theme, not the hero's
-    final onHero = theme.textTheme.apply(bodyColor: Colors.white, displayColor: Colors.white);
-    final words = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Semantics(
-          container: true,
-          header: true,
-          child: Text(name, style: onHero.titleLarge!.copyWith(fontWeight: FontWeight.w800)),
-        ),
-        if (account != null) ...[const SizedBox(height: 2), Text(account, style: onHero.bodyMedium)],
-        if (course != null) ...[
-          const SizedBox(height: AppSpacing.xs),
-          Text(l10n.profileTarget(course), style: onHero.bodyMedium!.copyWith(fontWeight: FontWeight.w700)),
-        ],
-      ],
-    );
-    return GradientHero(
-      key: const Key('profile-card'),
-      child: large
-          ? words // at a large text size the words need the whole width; the letter only repeats the name
-          : Row(
-              children: [
-                ExcludeSemantics(child: _Initial(guest || username.isEmpty ? null : username)),
-                const SizedBox(width: AppSpacing.lg),
-                Expanded(child: words),
-              ],
-            ),
-    );
-  }
-}
-
-/// The username's first letter (a person when there is none) in a white disc, the brand's indigo on it.
-class _Initial extends StatelessWidget {
-  const _Initial(this.username);
-
-  final String? username;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: 64,
-    height: 64,
-    alignment: Alignment.center,
-    decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-    child: switch (username) {
-      final name? => Text(
-        name.characters.first.toUpperCase(),
-        textScaler: TextScaler.noScaling, // inside a fixed disc; the name beside it carries the meaning
-        style: Theme.of(context).textTheme.headlineSmall!
-            .copyWith(color: AppPalette.indigo, fontWeight: FontWeight.w800),
-      ),
-      null => const Icon(Icons.person_rounded, size: 34, color: AppPalette.indigo),
-    },
-  );
-}
-
-/// The mocks taken in this course (as on Course home), the weekly Study Room rank (signed in and ranked) and the day
-/// streak, each left out until the phone has it.
-class _Stats extends ConsumerWidget {
-  const _Stats();
+/// The student as an exam admit card on their sheet, with the scanner's marks at its edge: the username's first letter,
+/// the username, the target and its exam date, and the mocks, answers and day streak, each once the phone has it. In
+/// the demo: "Demo", not signed in. Signed in offline at launch Campus365 gave no name: "Campus365 account".
+class _AdmitCard extends ConsumerWidget {
+  const _AdmitCard();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final language = Localizations.localeOf(context).languageCode;
-    final signedIn = ref.watch(sessionProvider).value is SignedIn;
-    final mocks = ref.watch(courseHomeProvider).value?.activity.mocksSubmittedAt.length;
-    final rank = signedIn ? ref.watch(leaderboardProvider(LeaderboardTimeframe.weekly)).value?.currentUser?.rank : null;
+    final session = ref.watch(sessionProvider).value;
+    final guest = session is GuestSession;
+    final username = session is SignedIn ? session.user?.username.trim() ?? '' : '';
+    final name = guest ? l10n.profileDemoName : (username.isEmpty ? l10n.profileAccount : username);
+    final account = guest ? l10n.profileDemoAccount : null;
+    final home = ref.watch(courseHomeProvider).value;
+    final course = home?.course.course;
+    final exam = course == null
+        ? null
+        : unitExam(
+            ref.watch(guideProvider).value?.guide.universities ?? const [],
+            course.universityCode,
+            course.unitCode,
+            GuideDate.of(ref.watch(guideClockProvider)()),
+          );
     final streak = ref.watch(streakProvider).value;
-    final answers = Theme.of(context).extension<AnswerColors>() ?? AnswerColors.light;
-    return StatTileWrap(
-      tiles: [
-        if (mocks != null)
-          StatTile(
-            key: const Key('profile-stat-mocks'),
-            icon: Icons.description_rounded,
-            value: NumberFormat.decimalPattern(language).format(mocks),
-            label: l10n.homeStatMocks,
-          ),
-        if (rank != null)
-          StatTile(
-            key: const Key('profile-stat-rank'),
-            icon: Icons.leaderboard_rounded,
-            value: l10n.profileRank(rank),
-            label: l10n.profileStatRank,
-            onTap: () => context.push(Routes.leaderboard),
-          ),
-        if (streak != null)
-          StatTile(
-            key: const Key('profile-stat-streak'),
-            icon: Icons.local_fire_department_rounded,
-            iconColor: answers.held,
-            value: localDigits('${streak.days}', language),
-            label: l10n.homeStatStreak,
-          ),
+    final number = NumberFormat.decimalPattern(language);
+    final numbers = [
+      if (home != null) ...[
+        ('mocks', home.activity.mocksSubmittedAt.length, l10n.profileStatMocks),
+        ('answers', home.activity.answered, l10n.profileStatAnswers),
+      ],
+      if (streak != null) ('streak', streak.days, l10n.profileStatStreak),
+    ];
+    final large = MediaQuery.textScalerOf(context).scale(1) >= 1.6;
+    return SheetHero(
+      key: const Key('profile-card'),
+      borderRadius: BorderRadius.circular(30),
+      padding: EdgeInsets.zero,
+      child: Builder(
+        builder: (context) {
+          final text = Theme.of(context).textTheme;
+          final body = text.bodyLarge?.copyWith(fontWeight: FontWeight.w500, height: 1.35);
+          final words = Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Semantics(container: true, header: true, child: Text(name, style: text.headlineMedium)),
+              if (account != null) Text(account, style: body),
+              if (course != null) Text(course.title.of(language), style: body),
+              if (exam != null) Text(l10n.profileExamOn(guideDate(exam, language)), style: body),
+            ],
+          );
+          return CustomPaint(
+            painter: _EdgeMarks(SheetColors.read(context).heroDot),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(26, 18, 18, 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(child: Text(l10n.profileAdmitCard, style: text.titleMedium)),
+                      const ExcludeSemantics(child: BrandBadge(size: 34, round: true)),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  if (large)
+                    words // at a large text size the words need the whole width; the letter only repeats the name
+                  else
+                    Row(
+                      children: [
+                        ExcludeSemantics(child: _Photo(guest || username.isEmpty ? null : username)),
+                        const SizedBox(width: AppSpacing.lg),
+                        Expanded(child: words),
+                      ],
+                    ),
+                  if (numbers.isNotEmpty) ...[
+                    const SizedBox(height: 18),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        for (final (key, value, label) in numbers)
+                          Expanded(
+                            child: Semantics(
+                              key: Key('profile-stat-$key'),
+                              container: true,
+                              label: '${number.format(value)}, $label',
+                              excludeSemantics: true,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: AlignmentDirectional.centerStart,
+                                    child: Text(number.format(value), style: text.headlineMedium),
+                                  ),
+                                  Text(label, style: text.bodySmall?.copyWith(fontWeight: FontWeight.w500)),
+                                ],
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// The scanner's marks down the card's left edge.
+class _EdgeMarks extends CustomPainter {
+  const _EdgeMarks(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = color;
+    for (var y = 18.0; y + 8 < size.height - 12; y += 18) {
+      canvas.drawRect(Rect.fromLTWH(0, y, 9, 8), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_EdgeMarks old) => old.color != color;
+}
+
+/// Where an admit card has the photo: the username's first letter (a person when there is none), in the pen's ink.
+class _Photo extends StatelessWidget {
+  const _Photo(this.username);
+
+  final String? username;
+
+  @override
+  Widget build(BuildContext context) {
+    final sheet = SheetColors.read(context);
+    return Container(
+      width: 84,
+      height: 96,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(color: sheet.pen, borderRadius: BorderRadius.circular(20)),
+      child: switch (username) {
+        final name? => Text(
+          name.characters.first.toUpperCase(),
+          textScaler: TextScaler.noScaling, // inside a fixed frame; the name beside it carries the meaning
+          style: Theme.of(context).textTheme.displaySmall?.copyWith(fontSize: 40, height: 1.2, color: sheet.onPen),
+        ),
+        null => Icon(AppIcons.person, size: 40, color: sheet.onPen),
+      },
+    );
+  }
+}
+
+/// The Study Room leaderboard (FR-8.1, signed in only), with this week's place once Campus365 gives one.
+class _LeaderboardRow extends ConsumerWidget {
+  const _LeaderboardRow();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(sessionProvider).value is! SignedIn) return const SizedBox.shrink();
+    final l10n = context.l10n;
+    final rank = ref.watch(leaderboardProvider(LeaderboardTimeframe.weekly)).value?.currentUser?.rank;
+    return Column(
+      children: [
+        NavRow(
+          key: const Key('profile-leaderboard'),
+          icon: AppIcons.trophy,
+          title: l10n.leaderboardTitle,
+          subtitle: rank == null ? null : l10n.profileRankThisWeek(rank),
+          onTap: () => context.push(Routes.leaderboard),
+        ),
+        const Divider(height: 1),
       ],
     );
   }
@@ -226,23 +275,28 @@ class _Sync extends ConsumerWidget {
     final l10n = context.l10n;
     final answers = Theme.of(context).extension<AnswerColors>() ?? AnswerColors.light;
     if (ref.watch(sessionProvider).value is! SignedIn) {
-      return NavRow(icon: Icons.phone_android_rounded, title: l10n.profileSync, subtitle: l10n.profileSyncDemo);
+      return NavRow(icon: AppIcons.phone, title: l10n.profileSync, subtitle: l10n.profileSyncDemo);
     }
     final unsent = ref.watch(unsentProvider);
     final (icon, color, line) = switch (unsent) {
-      AsyncData(value: (mocks: 0, practice: false)) => (Icons.cloud_done_rounded, answers.correct, l10n.profileSynced),
+      AsyncData(value: (mocks: 0, practice: false)) => (AppIcons.cloudDone, answers.correct, l10n.profileSynced),
       AsyncData(value: (:final mocks, :final practice)) => (
-        Icons.cloud_upload_rounded,
+        AppIcons.cloudUpload,
         answers.held,
         [if (mocks > 0) l10n.profileUnsent(mocks), if (practice) l10n.profileUnsentPractice].join(' '),
       ),
-      AsyncError() => (Icons.cloud_off_rounded, answers.blank, l10n.profileSyncUnknown),
-      _ => (Icons.cloud_queue_rounded, null, null),
+      AsyncError() => (AppIcons.cloudOff, answers.blank, l10n.profileSyncUnknown),
+      _ => (AppIcons.cloud, null, null),
     };
     return NavRow(
       key: const Key('profile-sync'),
       icon: icon,
       iconColor: color,
+      tint: color == answers.correct
+          ? answers.correctSoft
+          : color == answers.held
+          ? answers.heldSoft
+          : null,
       title: l10n.profileSync,
       subtitle: line,
     );
@@ -258,7 +312,7 @@ class _DownloadsRow extends ConsumerWidget {
     final l10n = context.l10n;
     final downloads = ref.watch(downloadsProvider).value;
     return NavRow(
-      icon: Icons.download_done_rounded,
+      icon: AppIcons.downloaded,
       title: l10n.settingsDownloads,
       subtitle: downloads == null
           ? null

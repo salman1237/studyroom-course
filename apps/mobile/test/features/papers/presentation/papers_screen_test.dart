@@ -5,8 +5,8 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:studyroom_course/core/widgets/app_card.dart';
 import 'package:studyroom_course/app/nav_bar.dart';
+import 'package:studyroom_course/app/theme/icons.dart';
 import 'package:studyroom_course/core/api/course_api.dart';
 import 'package:studyroom_course/features/course_home/domain/home.dart';
 import 'package:studyroom_course/features/onboarding/presentation/target_screen.dart';
@@ -25,9 +25,17 @@ Future<void> scrollTo(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
-Finder card(String title) => find.ancestor(of: find.text(title), matching: find.byType(AppCard));
+/// A paper's cover.
+Finder cover(String noteCode) => find.byKey(ValueKey(noteCode));
 
-Finder inCard(String title, String text) => find.descendant(of: card(title), matching: find.text(text));
+/// What TalkBack hears on a cover: everything it shows, in one button.
+String spoken(WidgetTester tester, String noteCode) => tester
+    .widget<Semantics>(find.descendant(of: cover(noteCode), matching: find.byType(Semantics)).first)
+    .properties
+    .label!;
+
+const du26 = 'DU_A_2025-26';
+const du25 = 'DU_A_2024-25';
 
 void main() {
   late FakePapersRepository papers;
@@ -59,115 +67,87 @@ void main() {
   }
 
   group('each paper', () {
-    testWidgets('year, language, counts, duration, negative marking, not taken, not saved, source line', (
-      tester,
-    ) async {
+    testWidgets('year, version, size, not taken, not on the phone; the course and how many papers', (tester) async {
       await pumpPapers(tester);
-      expect(find.widgetWithText(AppBar, 'Past papers'), findsOneWidget);
-      expect(find.text('DU Unit-A (Science), Bangla version'), findsOneWidget);
-      expect(find.text('2 past papers'), findsOneWidget);
-      const title = '2025–26 admission test';
-      expect(inCard(title, 'Bangla version'), findsOneWidget);
-      expect(inCard(title, '60 questions · 45 min'), findsOneWidget);
-      expect(inCard(title, '2 questions not scored'), findsOneWidget);
-      expect(inCard(title, '−0.25 for each wrong answer'), findsOneWidget);
-      expect(inCard(title, 'Not taken yet'), findsOneWidget);
-      expect(inCard(title, 'Downloads when you open it'), findsOneWidget);
-      expect(inCard(title, 'Past admission test, DU Unit-A (Science), Bangla version, 2025–26'), findsOneWidget);
+      expect(find.text('Past papers'), findsOneWidget);
+      expect(find.text('DU Unit-A (Science), Bangla version · 2 papers'), findsOneWidget);
+      expect(find.descendant(of: cover(du26), matching: find.text('2025–26')), findsOneWidget);
+      expect(find.descendant(of: cover(du26), matching: find.text('60 questions · 45 min')), findsOneWidget);
+      expect(find.descendant(of: cover(du26), matching: find.text('Downloads when opened')), findsOneWidget);
+      expect(
+        spoken(tester, du26),
+        '2025–26 admission test, Bangla version, 60 questions · 45 min, Not taken yet, Downloads when you open it',
+      );
       expect(find.textContaining('fficial'), findsNothing); // Rule A4
       expect(find.text('Updated'), findsNothing);
     });
 
     testWidgets('newest first, as course-service lists them', (tester) async {
       await pumpPapers(tester);
-      await scrollTo(tester, find.text('2024–25 admission test'));
-      final order = tester
-          .widgetList<Text>(find.textContaining('admission test'))
-          .map((t) => t.data)
-          .where((d) => d != null && !d.startsWith('Past'))
-          .toList();
-      expect(order, ['2025–26 admission test', '2024–25 admission test']);
+      final covers = [
+        for (final code in [du26, du25]) tester.getTopLeft(cover(code)),
+      ];
+      expect(covers[0].dy, covers[1].dy, reason: 'side by side');
+      expect(covers[0].dx, lessThan(covers[1].dx));
     });
 
     testWidgets('best score from the mocks of that paper; saved on this phone', (tester) async {
       activity.value = CourseActivity(
         // The best in the middle: neither the first nor the last mock is the best.
-        mocks: [
-          testMock('DU_A_2025-26', '40.5', 1),
-          testMock('DU_A_2025-26', '62.5', 2),
-          testMock('DU_A_2025-26', '50', 3),
-        ],
+        mocks: [testMock(du26, '40.5', 1), testMock(du26, '62.5', 2), testMock(du26, '50', 3)],
       );
-      papers.stored = {'DU_A_2025-26': 'v1-2026-12-14'};
+      papers.stored = {du26: 'v1-2026-12-14'};
       await pumpPapers(tester);
-      const title = '2025–26 admission test';
-      expect(inCard(title, 'Best: 62.5%'), findsOneWidget);
-      expect(inCard(title, 'Saved on this phone, works offline'), findsOneWidget);
-      await scrollTo(tester, find.text('2024–25 admission test'));
-      expect(inCard('2024–25 admission test', 'Not taken yet'), findsOneWidget);
-      expect(inCard('2024–25 admission test', 'Downloads when you open it'), findsOneWidget);
+      expect(find.descendant(of: cover(du26), matching: find.text('62.5%')), findsOneWidget);
+      expect(find.descendant(of: cover(du26), matching: find.text('On this phone')), findsOneWidget);
+      expect(spoken(tester, du26), contains('Best: 62.5%, Saved on this phone, works offline'));
+      expect(spoken(tester, du25), contains('Not taken yet, Downloads when you open it'));
     });
 
     testWidgets('Updated: the saved copy is an older release than the listed one', (tester) async {
-      papers.stored = {'DU_A_2025-26': 'v0-2026-12-01', 'DU_A_2024-25': 'v1-2026-12-14'};
+      papers.stored = {du26: 'v0-2026-12-01', du25: 'v1-2026-12-14'};
       await pumpPapers(tester);
       expect(find.text('Updated'), findsOneWidget);
-      expect(inCard('2025–26 admission test', 'Updated'), findsOneWidget);
+      expect(find.descendant(of: cover(du26), matching: find.text('Updated')), findsOneWidget);
       expect(
-        inCard('2025–26 admission test', 'A newer version of this paper is available. It downloads when you open it.'),
-        findsOneWidget,
+        spoken(tester, du26),
+        contains('A newer version of this paper is available. It downloads when you open it.'),
       );
-      expect(inCard('2025–26 admission test', 'Saved on this phone, works offline'), findsOneWidget);
     });
 
-    testWidgets('no Updated badge on a stored list offline: it may be older than the saved paper', (tester) async {
+    testWidgets('no Updated on a stored list offline: it may be older than the saved paper', (tester) async {
       papers.offline = true;
-      papers.stored = {'DU_A_2025-26': 'v2-2026-12-20'}; // downloaded after the stored list was fetched
+      papers.stored = {du26: 'v2-2026-12-20'}; // downloaded after the stored list was fetched
       await pumpPapers(tester);
       expect(find.text('Updated'), findsNothing);
-      expect(inCard('2025–26 admission test', 'Saved on this phone, works offline'), findsOneWidget);
+      expect(spoken(tester, du26), contains('Saved on this phone, works offline'));
     });
 
-    testWidgets('set label, bonus questions, no negative marking, another release, English twin', (tester) async {
-      papers.sets['DU-A-bn'] = [
-        testSet('JU_A_1', '2023-24', setLabel: 'Set B', held: 0, bonus: 1, negative: '0.00', twin: 'JU_A_1_EN'),
-        testSet('JU_A_2', '2022-23', negative: '0.20'),
-      ];
+    testWidgets('a set label; an English course', (tester) async {
+      papers.sets['DU-A-bn'] = [testSet('JU_A_1', '2023-24', setLabel: 'Set B')];
       await pumpPapers(tester);
-      const title = '2023–24 admission test (Set B)';
-      expect(find.text(title), findsOneWidget);
-      expect(inCard(title, '1 bonus question'), findsOneWidget);
-      expect(inCard(title, 'No negative marking'), findsOneWidget);
-      expect(inCard(title, 'Also available in English'), findsOneWidget);
-      expect(find.descendant(of: card(title), matching: find.textContaining('under review')), findsNothing);
-      await scrollTo(tester, find.text('2022–23 admission test'));
-      expect(inCard('2022–23 admission test', '−0.2 for each wrong answer'), findsOneWidget);
-    });
-
-    testWidgets('an English course: English version, Bangla twin', (tester) async {
-      papers.sets['DU-A-en'] = [testSet('DU_A_2025-26_EN', '2025-26', language: 'en', twin: 'DU_A_2025-26')];
+      expect(find.descendant(of: cover('JU_A_1'), matching: find.text('2023–24 (Set B)')), findsOneWidget);
+      papers.sets['DU-A-en'] = [testSet('DU_A_2025-26_EN', '2025-26', language: 'en')];
       await pumpPapers(tester, target: 'DU-A-en');
-      expect(inCard('2025–26 admission test', 'English version'), findsOneWidget);
-      expect(inCard('2025–26 admission test', 'Also available in Bangla'), findsOneWidget);
+      expect(spoken(tester, 'DU_A_2025-26_EN'), startsWith('2025–26 admission test, English version'));
     });
   });
 
   group('in Bangla', () {
     testWidgets('every fact in Bangla, with Bangla digits', (tester) async {
-      activity.value = CourseActivity(mocks: [testMock('DU_A_2025-26', '62.5', 2)]);
-      papers.stored = {'DU_A_2025-26': 'v0-2026-12-01'};
+      activity.value = CourseActivity(mocks: [testMock(du26, '62.5', 2)]);
+      papers.stored = {du26: 'v0-2026-12-01'};
       await pumpPapers(tester, locale: const Locale('bn'));
-      expect(find.widgetWithText(AppBar, 'বিগত প্রশ্নপত্র'), findsOneWidget);
-      expect(find.text('২টি বিগত প্রশ্নপত্র'), findsOneWidget);
-      const title = '২০২৫–২৬ ভর্তি পরীক্ষা';
-      expect(inCard(title, 'বাংলা ভার্সন'), findsOneWidget);
-      expect(inCard(title, '৬০টি প্রশ্ন · ৪৫ মিনিট'), findsOneWidget);
-      expect(inCard(title, '২টি প্রশ্নের নম্বর গণনা হবে না'), findsOneWidget);
-      expect(inCard(title, 'প্রতিটি ভুল উত্তরে −০.২৫'), findsOneWidget);
-      expect(inCard(title, 'সেরা: ৬২.৫%'), findsOneWidget);
-      expect(inCard(title, 'হালনাগাদ'), findsOneWidget);
-      expect(inCard(title, 'এই ফোনে সংরক্ষিত, অফলাইনেও চলবে'), findsOneWidget);
-      expect(inCard(title, 'বিগত ভর্তি পরীক্ষা, ঢাবি ক ইউনিট (বিজ্ঞান), বাংলা ভার্সন, ২০২৫–২৬'), findsOneWidget);
+      expect(find.text('প্রশ্নপত্র'), findsWidgets);
+      expect(find.text('ঢাবি ক ইউনিট (বিজ্ঞান), বাংলা ভার্সন · ২টা'), findsOneWidget);
+      expect(find.descendant(of: cover(du26), matching: find.text('২০২৫–২৬')), findsOneWidget);
+      expect(find.descendant(of: cover(du26), matching: find.text('৬২.৫%')), findsOneWidget);
+      expect(find.descendant(of: cover(du26), matching: find.text('হালনাগাদ')), findsOneWidget);
+      expect(
+        spoken(tester, du26),
+        '২০২৫–২৬ ভর্তি পরীক্ষা, বাংলা ভার্সন, ৬০টি প্রশ্ন · ৪৫ মিনিট, সেরা: ৬২.৫%, '
+        'এই প্রশ্নপত্রের নতুন সংস্করণ আছে। খুললে ডাউনলোড হবে।',
+      );
     });
   });
 
@@ -186,7 +166,7 @@ void main() {
       expect(find.bySemanticsLabel('Loading past papers'), findsOneWidget);
       papers.detailPending!.complete();
       await tester.pumpAndSettle();
-      expect(find.text('2025–26 admission test'), findsOneWidget);
+      expect(cover(du26), findsOneWidget);
     });
 
     testWidgets('pull to refresh fetches the list again', (tester) async {
@@ -204,44 +184,40 @@ void main() {
       papers.offline = true;
       await pumpPapers(tester);
       expect(find.text("You're offline. This is the list saved on this phone."), findsOneWidget);
-      expect(find.text('2025–26 admission test'), findsOneWidget);
+      expect(cover(du26), findsOneWidget);
     });
 
     testWidgets('offline, a paper not on the phone says it needs internet (opening it would fail)', (tester) async {
       papers.offline = true;
       papers.stored = {'DU_A_2025-26': 'v1-2026-12-14'};
       await pumpPapers(tester);
-      expect(inCard('2025–26 admission test', 'Saved on this phone, works offline'), findsOneWidget);
-      await scrollTo(tester, find.text('2024–25 admission test'));
-      expect(
-        inCard('2024–25 admission test', 'Not on this phone yet. Connect to the internet to download it.'),
-        findsOneWidget,
-      );
+      expect(spoken(tester, du26), contains('Saved on this phone, works offline'));
+      expect(spoken(tester, du25), contains('Not on this phone yet. Connect once and it downloads.'));
       expect(find.text('Downloads when you open it'), findsNothing);
     });
 
     testWidgets('offline with nothing stored, then Try again once back', (tester) async {
       papers.courseFailWith = const CourseApiUnavailable('course');
       await pumpPapers(tester);
-      expect(find.text("Can't load the past papers without internet. Connect and try again."), findsOneWidget);
+      expect(find.text("The papers need internet the first time. Connect and try again."), findsOneWidget);
       papers.courseFailWith = null;
       await tester.tap(find.widgetWithText(FilledButton, 'Try again'));
       await tester.pumpAndSettle();
-      expect(find.text('2025–26 admission test'), findsOneWidget);
+      expect(cover(du26), findsOneWidget);
     });
 
     testWidgets('any other failure: a general error, in Bangla too', (tester) async {
       papers.courseFailWith = StateError('boom');
       await pumpPapers(tester);
-      expect(find.text("The past papers couldn't be loaded. Please try again."), findsOneWidget);
+      expect(find.text("The papers couldn't be loaded. Try again."), findsOneWidget);
       await pumpPapers(tester, locale: const Locale('bn'));
-      expect(find.text('বিগত প্রশ্নপত্র আনা যায়নি। আবার চেষ্টা করুন।'), findsOneWidget);
+      expect(find.text('প্রশ্নপত্র আনা যায়নি। আবার চেষ্টা করো।'), findsOneWidget);
     });
 
     testWidgets('a target no longer offered: choose another, which opens the picker', (tester) async {
       papers.sets.remove('DU-A-bn');
       await pumpPapers(tester);
-      expect(find.text('Your target is no longer offered. Please choose another.'), findsOneWidget);
+      expect(find.text('Your target is no longer offered. Choose another one.'), findsOneWidget);
       await tester.tap(find.widgetWithText(FilledButton, 'Choose a target'));
       await tester.pumpAndSettle();
       expect(find.byType(TargetScreen), findsOneWidget);
@@ -251,18 +227,16 @@ void main() {
       papers.sets['DU-A-bn'] = [];
       await pumpPapers(tester);
       expect(find.text('This course has no past papers yet.'), findsOneWidget);
-      expect(find.text('0 past papers'), findsOneWidget);
+      expect(find.textContaining('0 papers'), findsOneWidget);
     });
   });
 
-  testWidgets('the fact icons grow with the text', (tester) async {
-    double iconSize(IconData icon) => tester.widget<Icon>(find.byIcon(icon).first).size!;
+  testWidgets("the line's icon grows with the text", (tester) async {
+    double iconSize() => tester.widget<Icon>(find.byIcon(AppIcons.download).first).size!;
     await pumpPapers(tester);
-    expect(iconSize(Icons.remove), 16);
+    expect(iconSize(), 15);
     await pumpPapers(tester, textScale: 2);
-    await scrollTo(tester, find.byIcon(Icons.remove)); // under the search and filters at this text size
-    expect(iconSize(Icons.remove), 32);
-    expect(iconSize(Icons.cloud_download_outlined), 32);
+    expect(iconSize(), 30);
   });
 
   group('text scale 2.0 on a 360×690 phone', () {
@@ -280,12 +254,13 @@ void main() {
             activity.value = CourseActivity(mocks: [testMock('DU_A_2025-26', '62.5', 2)]);
             await pumpPapers(tester, locale: locale, textScale: 2);
             expect(tester.takeException(), isNull);
-            final last = find.text(locale.languageCode == 'bn' ? '২০২৪–২৫ ভর্তি পরীক্ষা' : '2024–25 admission test');
+            final last = cover(du25);
             await scrollTo(tester, last);
             expect(tester.takeException(), isNull);
             papers.courseFailWith = const CourseApiUnavailable('course');
             await pumpPapers(tester, locale: locale, textScale: 2);
             expect(tester.takeException(), isNull);
+            await scrollTo(tester, find.byType(FilledButton));
             expect(find.byType(FilledButton).hitTestable(), findsOneWidget);
           },
         );

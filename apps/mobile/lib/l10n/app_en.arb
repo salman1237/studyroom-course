@@ -20,6 +20,10 @@
   "@navProgress": {
     "description": "Bottom navigation: progress tab."
   },
+  "back": "Back",
+  "@back": {
+    "description": "Screen reader label of a page's back button."
+  },
   "homeTitle": "Course home",
   "@homeTitle": {
     "description": "Title of the course home screen."
@@ -36,15 +40,11 @@
   "@progressTitle": {
     "description": "Title of the progress screen."
   },
-  "sectionComingSoon": "This section is being built for the demo.",
-  "@sectionComingSoon": {
-    "description": "Placeholder body for screens that are not built yet."
-  },
   "launchChecking": "Checking your sign-in",
   "@launchChecking": {
     "description": "Screen reader label while the stored sign-in is checked at launch."
   },
-  "signInSubtitle": "Sign in with your Campus365 account",
+  "signInSubtitle": "With your Campus365 account",
   "@signInSubtitle": {
     "description": "Sign-in screen subtitle."
   },
@@ -64,15 +64,15 @@
   "@hidePassword": {
     "description": "Tooltip: hide the typed password."
   },
-  "emailRequired": "Enter your email.",
+  "emailRequired": "Type your email.",
   "@emailRequired": {
     "description": "Validation: email field empty."
   },
-  "emailInvalid": "Enter a valid email address.",
+  "emailInvalid": "Type a valid email address.",
   "@emailInvalid": {
     "description": "Validation: not an email, or longer than 40 characters."
   },
-  "passwordRequired": "Enter your password.",
+  "passwordRequired": "Type your password.",
   "@passwordRequired": {
     "description": "Validation: password field empty."
   },
@@ -88,15 +88,15 @@
   "@signingIn": {
     "description": "Screen reader label while signing in."
   },
-  "signInWrongCredentials": "Email or password is incorrect.",
+  "signInWrongCredentials": "Email or password doesn't match.",
   "@signInWrongCredentials": {
     "description": "Campus365 refused the email and password."
   },
-  "signInUnavailable": "Can't reach Campus365. Check your internet connection and try again.",
+  "signInUnavailable": "Campus365 can't be reached. Check your internet and try again.",
   "@signInUnavailable": {
     "description": "Campus365 timed out, is down or there is no internet."
   },
-  "signInFailed": "Sign-in didn't work. Please try again later.",
+  "signInFailed": "Sign-in didn't work. Try again later.",
   "@signInFailed": {
     "description": "Any other sign-in failure (no detail shown)."
   },
@@ -104,15 +104,11 @@
   "@signInAgain": {
     "description": "The stored sign-in expired and could not be refreshed."
   },
-  "orDivider": "or",
-  "@orDivider": {
-    "description": "Between Sign in and Try the demo."
-  },
-  "tryDemo": "Try the demo",
+  "tryDemo": "Look around first",
   "@tryDemo": {
     "description": "Button: enter guest demo mode."
   },
-  "tryDemoNote": "Sample past papers on this phone only. Nothing is saved to an account.",
+  "tryDemoNote": "Sample papers on this phone only. Nothing is saved to an account.",
   "@tryDemoNote": {
     "description": "Under the Try the demo button."
   },
@@ -136,7 +132,7 @@
   "@signOutConfirmTitle": {
     "description": "Sign-out confirmation title."
   },
-  "signOutConfirmBody": "Your answers and progress on this phone will be removed.",
+  "signOutConfirmBody": "The answers and progress kept on this phone are removed.",
   "@signOutConfirmBody": {
     "description": "Sign-out confirmation body (Rule B6)."
   },
@@ -144,27 +140,19 @@
   "@cancel": {
     "description": "Generic cancel button."
   },
-  "signInServerBusy": "Campus365 isn't responding right now. Please try again in a few minutes.",
+  "signInServerBusy": "Campus365 isn't answering right now. Try again in a few minutes.",
   "@signInServerBusy": {
     "description": "Campus365 answered 408/429/5xx (overloaded or down)."
   },
-  "signOutIncomplete": "You're signed out, but some data couldn't be removed from this phone. Please sign in and out again.",
+  "signOutIncomplete": "You're signed out, but some data couldn't be removed from this phone. Sign in and sign out again.",
   "@signOutIncomplete": {
     "description": "Sign out ended the session but the wipe failed."
   },
-  "targetTitle": "Choose your target",
-  "@targetTitle": {
-    "description": "Target picker screen title (FR-2.1)."
-  },
-  "targetChooseUniversity": "Which university are you preparing for?",
+  "targetChooseUniversity": "Where do you want to study?",
   "@targetChooseUniversity": {
     "description": "Step 1 heading."
   },
-  "targetChooseUnit": "Which unit?",
-  "@targetChooseUnit": {
-    "description": "Step 2 heading."
-  },
-  "targetChooseVersion": "Which version?",
+  "targetChooseVersion": "In which version?",
   "@targetChooseVersion": {
     "description": "Step 3 heading: Bangla or English version of the unit."
   },
@@ -190,7 +178,7 @@
   "@targetBothVersions": {
     "description": "Unit subtitle when both versions exist."
   },
-  "targetPaperCount": "{count, plural, one{{count} past paper} other{{count} past papers}}",
+  "targetPaperCount": "{count, plural, one{{count} paper} other{{count} papers}}",
   "@targetPaperCount": {
     "description": "Number of past papers in a course.",
     "placeholders": {
@@ -200,7 +188,7 @@
       }
     }
   },
-  "targetCurrent": "Current target",
+  "targetCurrent": "Current",
   "@targetCurrent": {
     "description": "Semantics label for the currently chosen target's check mark."
   },
@@ -212,11 +200,11 @@
   "@targetOffline": {
     "description": "Banner when the stored course list is shown."
   },
-  "targetLoadFailedOffline": "Can't load the targets without internet. Connect and try again.",
+  "targetLoadFailedOffline": "The list needs internet the first time. Connect and try again.",
   "@targetLoadFailedOffline": {
     "description": "Error when offline and nothing is stored."
   },
-  "targetLoadFailed": "The targets couldn't be loaded. Please try again.",
+  "targetLoadFailed": "The list couldn't be loaded. Try again.",
   "@targetLoadFailed": {
     "description": "Generic load error."
   },
@@ -224,7 +212,7 @@
   "@targetNone": {
     "description": "Empty state: no course has past papers."
   },
-  "targetSaveFailed": "Your choice couldn't be saved. Please try again.",
+  "targetSaveFailed": "Your choice couldn't be saved. Try again.",
   "@targetSaveFailed": {
     "description": "Snack bar when saving the target fails."
   },
@@ -268,11 +256,7 @@
   "@homeReadinessLabel": {
     "description": "Caption under the readiness ring. Always says it is an estimate (FR-7.2)."
   },
-  "homeReadinessOutOf": "out of 100",
-  "@homeReadinessOutOf": {
-    "description": "Small text under the readiness number in the ring."
-  },
-  "homeReadinessEmpty": "Appears after your first mock.",
+  "homeReadinessEmpty": "Shown after your first mock.",
   "@homeReadinessEmpty": {
     "description": "Under the ring before the first mock, when the ring shows a dash."
   },
@@ -298,10 +282,6 @@
   "@homeFirstStepBody": {
     "description": "Body of the first-step card."
   },
-  "homeContinueExam": "Continue your exam",
-  "@homeContinueExam": {
-    "description": "Card title when an exam is running."
-  },
   "homeMinutesLeft": "{count, plural, one{{count} minute left} other{{count} minutes left}}",
   "@homeMinutesLeft": {
     "description": "Time left in the running exam.",
@@ -312,17 +292,13 @@
       }
     }
   },
-  "homeTimeUp": "Time is up. Your saved answers will be submitted.",
+  "homeTimeUp": "Time is up. Your saved answers will be handed in.",
   "@homeTimeUp": {
     "description": "When the running exam's end time has passed: the app submits the saved answers by itself (Exam_Engine_Spec §1)."
   },
-  "homeOpenExam": "Open the exam",
+  "homeOpenExam": "Back to the exam",
   "@homeOpenExam": {
     "description": "Button on the running-exam card."
-  },
-  "homeNextPaper": "Suggested next paper",
-  "@homeNextPaper": {
-    "description": "Card title for the suggested paper."
   },
   "homePaperFacts": "{questions} questions · {minutes} min",
   "@homePaperFacts": {
@@ -342,10 +318,6 @@
   "@homeNoPapers": {
     "description": "Card when the course has no paper."
   },
-  "homeShortcuts": "Go to",
-  "@homeShortcuts": {
-    "description": "Heading over the shortcuts to Past papers, Practice and Progress."
-  },
   "homeLoading": "Loading your course",
   "@homeLoading": {
     "description": "Semantics label while Course home loads."
@@ -354,15 +326,15 @@
   "@homeOffline": {
     "description": "Banner when the stored copy of the course is shown."
   },
-  "homeLoadFailedOffline": "Can't load your course without internet. Connect and try again.",
+  "homeLoadFailedOffline": "Your course needs internet the first time. Connect and try again.",
   "@homeLoadFailedOffline": {
     "description": "Error when offline and nothing is stored."
   },
-  "homeLoadFailed": "Your course couldn't be loaded. Please try again.",
+  "homeLoadFailed": "Your course couldn't be loaded. Try again.",
   "@homeLoadFailed": {
     "description": "Generic load error."
   },
-  "homeTargetGone": "Your target is no longer offered. Please choose another.",
+  "homeTargetGone": "Your target is no longer offered. Choose another one.",
   "@homeTargetGone": {
     "description": "When the chosen course is no longer served."
   },
@@ -394,16 +366,6 @@
   "papersHeld": "{count, plural, one{{count} question not scored} other{{count} questions not scored}}",
   "@papersHeld": {
     "description": "Questions in a paper shown but never scored: under review (held), or incomplete in the source (F106).",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
-  "papersBonus": "{count, plural, one{{count} bonus question} other{{count} bonus questions}}",
-  "@papersBonus": {
-    "description": "Bonus questions in a paper (everyone gets the mark).",
     "placeholders": {
       "count": {
         "type": "int",
@@ -453,26 +415,6 @@
   "@papersUpdatedNote": {
     "description": "Explains the Updated badge; also its screen-reader text."
   },
-  "papersSource": "Past admission test, {course}, {year}",
-  "@papersSource": {
-    "description": "Source line of a paper (FR-3.4). Never say official (Rule A4).",
-    "placeholders": {
-      "course": {
-        "type": "String"
-      },
-      "year": {
-        "type": "String"
-      }
-    }
-  },
-  "papersTwinEn": "Also available in English",
-  "@papersTwinEn": {
-    "description": "The paper has an English version in another course."
-  },
-  "papersTwinBn": "Also available in Bangla",
-  "@papersTwinBn": {
-    "description": "The paper has a Bangla version in another course."
-  },
   "papersLoading": "Loading past papers",
   "@papersLoading": {
     "description": "Semantics label while the list loads."
@@ -481,11 +423,11 @@
   "@papersOffline": {
     "description": "Banner when the stored copy of the list is shown."
   },
-  "papersLoadFailedOffline": "Can't load the past papers without internet. Connect and try again.",
+  "papersLoadFailedOffline": "The papers need internet the first time. Connect and try again.",
   "@papersLoadFailedOffline": {
     "description": "Error when offline and nothing is stored."
   },
-  "papersLoadFailed": "The past papers couldn't be loaded. Please try again.",
+  "papersLoadFailed": "The papers couldn't be loaded. Try again.",
   "@papersLoadFailed": {
     "description": "Generic load error."
   },
@@ -493,23 +435,13 @@
   "@papersNone": {
     "description": "Empty list."
   },
-  "papersNeedsInternet": "Not on this phone yet. Connect to the internet to download it.",
+  "papersNeedsInternet": "Not on this phone yet. Connect once and it downloads.",
   "@papersNeedsInternet": {
     "description": "Offline, on the stored list: a paper that is not downloaded can't be opened until online."
   },
   "startTitle": "Start a mock",
   "@startTitle": {
     "description": "Start sheet title."
-  },
-  "startTimed": "Timed like the real exam: {minutes} min",
-  "@startTimed": {
-    "description": "Start sheet: duration.",
-    "placeholders": {
-      "minutes": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
   },
   "startQuestions": "{count, plural, one{{count} question} other{{count} questions}}",
   "@startQuestions": {
@@ -521,14 +453,6 @@
       }
     }
   },
-  "startRules": "The timer starts when you tap Start and keeps running if you leave the app. When it reaches zero, your answers are submitted.",
-  "@startRules": {
-    "description": "Start sheet: how the timer works (FR-4.4)."
-  },
-  "startClear": "Tap an option to choose it, tap it again to clear it. Your answers are saved as you go.",
-  "@startClear": {
-    "description": "Start sheet: answering."
-  },
   "startButton": "Start",
   "@startButton": {
     "description": "Start sheet button: starts the timer."
@@ -537,7 +461,7 @@
   "@startRunning": {
     "description": "Start sheet when another exam is running (one at a time)."
   },
-  "startLoadFailed": "This paper couldn't be opened. Please try again.",
+  "startLoadFailed": "This paper couldn't be opened. Try again.",
   "@startLoadFailed": {
     "description": "Start sheet: the paper or its bundle couldn't be loaded."
   },
@@ -545,7 +469,7 @@
   "@startNotFound": {
     "description": "Start sheet: the note code is not in the chosen course."
   },
-  "startUnusable": "This paper has a problem and can't be started. Please choose another paper.",
+  "startUnusable": "This paper has a problem and can't be started. Choose another paper.",
   "@startUnusable": {
     "description": "Start sheet: the paper is on the phone but the exam can't run it (a malformed question or marking). Retrying won't help."
   },
@@ -558,20 +482,6 @@
     "description": "Exam screen title.",
     "placeholders": {
       "number": {
-        "type": "int",
-        "format": "decimalPattern"
-      },
-      "total": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
-  "examAnswered": "{answered} of {total} answered",
-  "@examAnswered": {
-    "description": "Exam screen: answered count.",
-    "placeholders": {
-      "answered": {
         "type": "int",
         "format": "decimalPattern"
       },
@@ -599,7 +509,23 @@
       }
     }
   },
-  "examFlag": "Flag for later",
+  "examAnswered": "{answered} of {total} answered",
+  "@examAnswered": {
+    "description": "Exam screen: answered count, its numbers already in the language's digits.",
+    "placeholders": {
+      "answered": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "uniLoading": "Loading the universities",
+  "@uniLoading": {
+    "description": "Screen reader label while the university guide loads."
+  },
+  "examFlag": "Flag",
   "@examFlag": {
     "description": "Flag button."
   },
@@ -619,15 +545,15 @@
   "@examAnswerSheet": {
     "description": "Opens the OMR sheet."
   },
-  "examSubmit": "Submit",
+  "examSubmit": "Hand in",
   "@examSubmit": {
     "description": "Submit button."
   },
-  "examLeaveTitle": "Leave the exam?",
+  "examLeaveTitle": "Leaving for a moment?",
   "@examLeaveTitle": {
     "description": "Back from the exam."
   },
-  "examLeaveBody": "The timer keeps running. You can come back from Course home.",
+  "examLeaveBody": "The clock keeps running. You can come back from Home at any time, your answers stay.",
   "@examLeaveBody": {
     "description": "Back from the exam: explanation."
   },
@@ -635,13 +561,9 @@
   "@examLeave": {
     "description": "Confirms leaving the exam."
   },
-  "examStay": "Stay",
+  "examStay": "Stay in the exam",
   "@examStay": {
     "description": "Cancels leaving the exam."
-  },
-  "examSubmitTitle": "Submit your answers?",
-  "@examSubmitTitle": {
-    "description": "Submit confirmation title (FR-4.6)."
   },
   "examSubmitBlank": "{count, plural, one{{count} question is not answered.} other{{count} questions are not answered.}}",
   "@examSubmitBlank": {
@@ -653,23 +575,15 @@
       }
     }
   },
-  "examSubmitAllAnswered": "Every question is answered.",
-  "@examSubmitAllAnswered": {
-    "description": "Submit confirmation when nothing is blank."
-  },
-  "examSubmitNote": "You can't change your answers after submitting.",
+  "examSubmitNote": "After handing in you can't change anything.",
   "@examSubmitNote": {
     "description": "Submit confirmation note."
   },
-  "examKeepAnswering": "Keep answering",
-  "@examKeepAnswering": {
-    "description": "Cancels submitting."
-  },
-  "examTimeUpSubmitted": "Time's up. Your answers were submitted.",
+  "examTimeUpSubmitted": "Time is up. Your answers were handed in.",
   "@examTimeUpSubmitted": {
     "description": "After the timer submitted the exam."
   },
-  "examSaveFailed": "That answer couldn't be saved. Please tap again.",
+  "examSaveFailed": "That answer couldn't be saved. Tap again.",
   "@examSaveFailed": {
     "description": "A tap whose save failed (nothing changed on screen)."
   },
@@ -677,7 +591,7 @@
   "@examNotRunning": {
     "description": "The exam route for an attempt that is not the running exam."
   },
-  "examBackHome": "Back to Course home",
+  "examBackHome": "Go to Home",
   "@examBackHome": {
     "description": "Button back to Course home."
   },
@@ -688,22 +602,6 @@
   "omrTitle": "Answer sheet",
   "@omrTitle": {
     "description": "OMR sheet title."
-  },
-  "omrAllSubjects": "All subjects",
-  "@omrAllSubjects": {
-    "description": "OMR filter: every subject."
-  },
-  "omrLegendAnswered": "Answered",
-  "@omrLegendAnswered": {
-    "description": "OMR legend."
-  },
-  "omrLegendFlagged": "Flagged",
-  "@omrLegendFlagged": {
-    "description": "OMR legend."
-  },
-  "omrLegendBlank": "Not answered",
-  "@omrLegendBlank": {
-    "description": "OMR legend."
   },
   "omrCell": "Question {number}, {state}",
   "@omrCell": {
@@ -742,15 +640,11 @@
   "@examLettersEnglish": {
     "description": "The option letters printed on a English paper, exactly 5 (A-E; a four-option question uses the first 4, F105), comma-separated. Not a translation: the same in every language."
   },
-  "homeStartPaper": "Start this paper",
-  "@homeStartPaper": {
-    "description": "Course home: opens the suggested paper's start sheet"
-  },
-  "examSubmitFailed": "Your answers couldn't be submitted. Please try again.",
+  "examSubmitFailed": "Your answers couldn't be handed in. Try again.",
   "@examSubmitFailed": {
     "description": "Exam: submitting failed (storage error); answers are kept"
   },
-  "examOpenFailed": "The exam couldn't be opened. Please try again.",
+  "examOpenFailed": "The exam couldn't be opened. Try again.",
   "@examOpenFailed": {
     "description": "Exam: the saved exam couldn't be read"
   },
@@ -775,7 +669,7 @@
   "@resultLoading": {
     "description": "Result screen: spinner label"
   },
-  "resultLoadFailed": "Your result couldn't be opened. Please try again.",
+  "resultLoadFailed": "Your result couldn't be opened. Try again.",
   "@resultLoadFailed": {
     "description": "Result screen: the stored result couldn't be read"
   },
@@ -801,16 +695,6 @@
       }
     }
   },
-  "resultCounted": "{count, plural, one{{count} question counted} other{{count} questions counted}}",
-  "@resultCounted": {
-    "description": "Result screen: questions that count towards the mark (held ones don't)",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "resultRight": "Right",
   "@resultRight": {
     "description": "Result screen: count of right answers (with a check icon)"
@@ -819,7 +703,7 @@
   "@resultWrong": {
     "description": "Result screen: count of wrong answers (with a cross icon)"
   },
-  "resultBlank": "Not answered",
+  "resultBlank": "Blank",
   "@resultBlank": {
     "description": "Result screen: count of blank questions"
   },
@@ -830,27 +714,6 @@
   "resultBonus": "Bonus",
   "@resultBonus": {
     "description": "Result screen: count of bonus questions (marks for everyone)"
-  },
-  "resultCountLabel": "{label}: {count}",
-  "@resultCountLabel": {
-    "description": "Result screen: screen-reader label of one count, e.g. 'Right: 66'",
-    "placeholders": {
-      "label": {
-        "type": "String"
-      },
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "resultTimeTaken": "Time taken: {time}",
-  "@resultTimeTaken": {
-    "description": "Result screen: e.g. 'Time taken: 43:00'",
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
   },
   "resultFirstAttempt": "Your first attempt at this paper.",
   "@resultFirstAttempt": {
@@ -885,7 +748,7 @@
   "@resultBySubject": {
     "description": "Result screen: heading of the per-subject list"
   },
-  "resultSubjectLine": "Mark {mark} · {right} right, {wrong} wrong, {blank} not answered",
+  "resultSubjectLine": "Mark {mark}: {right} right, {wrong} wrong, {blank} blank",
   "@resultSubjectLine": {
     "description": "Result screen: one subject's line",
     "placeholders": {
@@ -915,7 +778,7 @@
   "@resultDemo": {
     "description": "Result screen: a demo attempt (never sent)"
   },
-  "resultNotMarked": "Your answers are saved. Your mark will appear once the server has checked them.",
+  "resultNotMarked": "Once the server has marked them, your result and the answers appear here.",
   "@resultNotMarked": {
     "description": "Result screen: handed in without a result on the phone; course-service will mark it"
   },
@@ -927,7 +790,7 @@
   "@homeSeeResult": {
     "description": "Course home: opens the result of an exam handed in by its timer"
   },
-  "signOutUnsent": "{count, plural, one{{count} mock hasn't been sent yet and will be lost.} other{{count} mocks haven't been sent yet and will be lost.}}",
+  "signOutUnsent": "{count, plural, one{{count} mock hasn't been sent yet and would be lost.} other{{count} mocks haven't been sent yet and would be lost.}}",
   "@signOutUnsent": {
     "description": "Sign-out dialog: queued attempts would be wiped",
     "placeholders": {
@@ -937,7 +800,7 @@
       }
     }
   },
-  "resultWaitingSignIn": "Not sent yet: the server didn't accept your sign-in. It will be tried again the next time you open the app.",
+  "resultWaitingSignIn": "Not sent yet: the server didn't accept your sign-in. It is tried again the next time you open the app.",
   "@resultWaitingSignIn": {
     "description": "Result screen: queued, course-service refused the token"
   },
@@ -945,15 +808,15 @@
   "@resultRefused": {
     "description": "Result screen: queued, course-service refused the attempt (retried at the longest wait)"
   },
-  "homeHandedInUnreadable": "Your exam was submitted: its paper couldn't be opened again on this phone.",
+  "homeHandedInUnreadable": "Your exam was handed in: its paper couldn't be opened again on this phone.",
   "@homeHandedInUnreadable": {
     "description": "Course home: an exam handed in on reopen because its paper could not be read any more"
   },
-  "reviewTitle": "Review answers",
+  "reviewTitle": "Your answers",
   "@reviewTitle": {
     "description": "Review screen heading (FR-5.2)"
   },
-  "reviewOpen": "Review answers",
+  "reviewOpen": "See the answers",
   "@reviewOpen": {
     "description": "Result screen: opens the review"
   },
@@ -991,7 +854,7 @@
       }
     }
   },
-  "reviewFilterBlank": "Not answered ({count})",
+  "reviewFilterBlank": "Blank ({count})",
   "@reviewFilterBlank": {
     "description": "Review filter: blank",
     "placeholders": {
@@ -1013,11 +876,11 @@
   "@reviewSubjectAll": {
     "description": "Review: subject filter, every subject"
   },
-  "reviewNone": "No questions match this filter.",
+  "reviewNone": "No question falls into this part.",
   "@reviewNone": {
     "description": "Review: a filter keeps nothing"
   },
-  "reviewShowAll": "Show all questions",
+  "reviewShowAll": "See all questions",
   "@reviewShowAll": {
     "description": "Review: clears the filters"
   },
@@ -1038,7 +901,7 @@
   "@reviewWrong": {
     "description": "Review: outcome word (with red and a cross icon)"
   },
-  "reviewBonus": "Bonus question: everyone gets the mark",
+  "reviewBonus": "Bonus: everyone gets the mark",
   "@reviewBonus": {
     "description": "Review: a bonus question (Exam_Engine_Spec §2)"
   },
@@ -1051,7 +914,7 @@
       }
     }
   },
-  "reviewHeldNote": "No answer is shown as correct while this question is under review.",
+  "reviewHeldNote": "No answer is shown as correct until the check is done.",
   "@reviewHeldNote": {
     "description": "Review: a held question has no answer key"
   },
@@ -1063,7 +926,7 @@
   "@reviewCorrectAnswer": {
     "description": "Review: tag on the keyed option"
   },
-  "reviewNotAnswered": "You didn't answer this question.",
+  "reviewNotAnswered": "You left this one blank.",
   "@reviewNotAnswered": {
     "description": "Review: a blank question"
   },
@@ -1079,7 +942,7 @@
   "@reviewNoExplanation": {
     "description": "Review: no explanation in the bundle"
   },
-  "reviewHeldExplanation": "The explanation is hidden while this question is under review.",
+  "reviewHeldExplanation": "The explanation is hidden until the check is done.",
   "@reviewHeldExplanation": {
     "description": "Review: shown instead of a held question's explanation, which can name the disputed answer."
   },
@@ -1107,11 +970,11 @@
   "@practiceLoadFailed": {
     "description": "Practice: the course or the papers on this phone couldn't be read."
   },
-  "practiceDrillHeading": "Subject drill",
+  "practiceDrillHeading": "By subject",
   "@practiceDrillHeading": {
     "description": "Practice: heading of the subject drill setup."
   },
-  "practiceDrillIntro": "Questions from the papers on this phone, the ones you haven't answered yet first. After each answer you see the correct answer and the explanation. Not timed and not a mock.",
+  "practiceDrillIntro": "No timer. You see the answer and the explanation after each question; the ones you haven't answered yet come first.",
   "@practiceDrillIntro": {
     "description": "Practice: what a subject drill is (FR-6.1, FR-4.7)."
   },
@@ -1123,36 +986,11 @@
   "@practiceGoToPapers": {
     "description": "Practice: button to the Papers tab when nothing is downloaded."
   },
-  "practiceSubjectLabel": "Subject",
-  "@practiceSubjectLabel": {
-    "description": "Practice: heading above the subject choices."
-  },
-  "practiceSubjectChip": "{subject} ({count})",
-  "@practiceSubjectChip": {
-    "description": "Practice: a subject choice with how many of its questions are on this phone.",
-    "placeholders": {
-      "subject": {
-        "type": "String"
-      },
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "practiceCountLabel": "Number of questions",
+  "practiceCountLabel": "How many questions?",
   "@practiceCountLabel": {
     "description": "Practice: heading above the 10/20/30 choices."
   },
-  "practiceCountChip": "{count}",
-  "@practiceCountChip": {
-    "description": "Practice: a question count choice (10, 20 or 30), in the display language's digits.",
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "practiceOnlyAvailable": "{count, plural, one{{count} question in this subject is on this phone, so the drill will have {count}.} other{{count} questions in this subject are on this phone, so the drill will have {count}.}}",
+  "practiceOnlyAvailable": "{count, plural, one{This subject has {count} question on this phone, so that is what you get.} other{This subject has {count} questions on this phone, so that is what you get.}}",
   "@practiceOnlyAvailable": {
     "description": "Practice: the chosen subject has fewer questions than the chosen count.",
     "placeholders": {
@@ -1162,7 +1000,7 @@
       }
     }
   },
-  "practiceStart": "Start practice",
+  "practiceStart": "Start",
   "@practiceStart": {
     "description": "Practice: starts the drill."
   },
@@ -1199,15 +1037,15 @@
   "@drillSkipped": {
     "description": "Drill: outcome of a skipped question."
   },
-  "drillNext": "Next question",
+  "drillNext": "Next",
   "@drillNext": {
     "description": "Drill: button after an answer."
   },
-  "drillSeeSummary": "See summary",
+  "drillSeeSummary": "Finish",
   "@drillSeeSummary": {
     "description": "Drill: button after the last answer."
   },
-  "drillEnd": "End practice",
+  "drillEnd": "End",
   "@drillEnd": {
     "description": "Drill: leaves the drill (after asking)."
   },
@@ -1219,7 +1057,7 @@
   "@drillEndBody": {
     "description": "Drill: confirmation text when leaving early."
   },
-  "drillKeepGoing": "Keep practising",
+  "drillKeepGoing": "Keep going",
   "@drillKeepGoing": {
     "description": "Drill: stay in the drill."
   },
@@ -1234,24 +1072,6 @@
   "drillSummaryRight": "Right: {count}",
   "@drillSummaryRight": {
     "description": "Drill summary: answers right.",
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "drillSummaryWrong": "Wrong: {count}",
-  "@drillSummaryWrong": {
-    "description": "Drill summary: answers wrong.",
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "drillSummarySkipped": "Skipped: {count}",
-  "@drillSummarySkipped": {
-    "description": "Drill summary: questions skipped.",
     "placeholders": {
       "count": {
         "type": "String"
@@ -1286,67 +1106,13 @@
   "@progressLoading": {
     "description": "Progress screen: loading."
   },
-  "progressReadinessNote": "An estimate from your own mocks and practice on this phone. It does not predict your admission result.",
+  "progressReadinessNote": "An estimate from your own mocks and practice on this phone. Not a forecast of your admission result.",
   "@progressReadinessNote": {
     "description": "Progress: under the readiness estimate (FR-7.2: always called an estimate)."
   },
-  "progressRecentAverage": "Mock average (latest {count}): {percent}%",
-  "@progressRecentAverage": {
-    "description": "Progress: readiness input A, the mean percent of the latest mocks (at most 3).",
-    "placeholders": {
-      "count": {
-        "type": "String"
-      },
-      "percent": {
-        "type": "String"
-      }
-    }
-  },
-  "progressCoverage": "Questions answered right at least once: {percent}%",
-  "@progressCoverage": {
-    "description": "Progress: readiness input C, coverage.",
-    "placeholders": {
-      "percent": {
-        "type": "String"
-      }
-    }
-  },
-  "progressMinutes": "Minutes studied in the last 7 days: {minutes}",
-  "@progressMinutes": {
-    "description": "Progress: minutes studied in mocks and practice in the last 7 days.",
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
-  "progressWeakestTitle": "Practise next",
+  "progressWeakestTitle": "Your weakest",
   "@progressWeakestTitle": {
     "description": "Progress: heading of the weakest-subject card (FR-7.3)."
-  },
-  "progressWeakestBody": "{subject} is your weakest subject so far: {percent}% right of {answered} answers.",
-  "@progressWeakestBody": {
-    "description": "Progress: the weakest subject (only after at least 10 answers in it).",
-    "placeholders": {
-      "subject": {
-        "type": "String"
-      },
-      "percent": {
-        "type": "String"
-      },
-      "answered": {
-        "type": "String"
-      }
-    }
-  },
-  "progressPractise": "Practise {subject}",
-  "@progressPractise": {
-    "description": "Progress: button that opens a drill in the weakest subject.",
-    "placeholders": {
-      "subject": {
-        "type": "String"
-      }
-    }
   },
   "progressWeakestNotYet": "Your weakest subject is shown here once a subject has {count} answers.",
   "@progressWeakestNotYet": {
@@ -1357,19 +1123,19 @@
       }
     }
   },
-  "progressSubjectsTitle": "Accuracy by subject",
+  "progressSubjectsTitle": "By subject",
   "@progressSubjectsTitle": {
     "description": "Progress: heading of the per-subject list."
   },
-  "progressSubjectsNote": "From every mock and practice answer on this phone. Questions not answered and questions under review don't count.",
+  "progressSubjectsNote": "From every mock and practice answer on this phone. Blanks and questions under review don't count.",
   "@progressSubjectsNote": {
     "description": "Progress: under the per-subject list."
   },
-  "progressMocksTitle": "Mocks",
+  "progressMocksTitle": "Mock by mock",
   "@progressMocksTitle": {
     "description": "Progress: heading of the mocks section."
   },
-  "progressMockCount": "{count, plural, one{{count} mock taken} other{{count} mocks taken}}",
+  "progressMockCount": "{count, plural, one{{count} mock} other{{count} mocks}}",
   "@progressMockCount": {
     "description": "Progress: number of mocks (in the course, or of one paper).",
     "placeholders": {
@@ -1397,7 +1163,7 @@
       }
     }
   },
-  "progressSeeLast": "See last result",
+  "progressSeeLast": "See the last result",
   "@progressSeeLast": {
     "description": "Progress: opens the result of a paper's latest mock."
   },
@@ -1409,7 +1175,7 @@
   "@progressNoMocksYet": {
     "description": "Progress: practice answers exist but no mock yet."
   },
-  "progressEmptyBody": "After your first mock or practice, this page shows your accuracy by subject, your best and last marks, and your readiness estimate.",
+  "progressEmptyBody": "After one mock you see how ready you are, your weak subjects and your best mark.",
   "@progressEmptyBody": {
     "description": "Progress: a new student with nothing done yet (FR-7.4)."
   },
@@ -1434,7 +1200,7 @@
       }
     }
   },
-  "progressSubjectsNone": "No answers yet: only questions not answered or under review so far.",
+  "progressSubjectsNone": "No answers yet: only blanks or questions under review so far.",
   "@progressSubjectsNone": {
     "description": "Progress: mocks exist but none had an answer that counts."
   },
@@ -1442,11 +1208,11 @@
   "@leaderboardTitle": {
     "description": "Leaderboard screen title."
   },
-  "leaderboardWeekly": "Weekly",
+  "leaderboardWeekly": "Week",
   "@leaderboardWeekly": {
     "description": "Leaderboard tab."
   },
-  "leaderboardMonthly": "Monthly",
+  "leaderboardMonthly": "Month",
   "@leaderboardMonthly": {
     "description": "Leaderboard tab."
   },
@@ -1454,7 +1220,7 @@
   "@leaderboardAllTime": {
     "description": "Leaderboard tab."
   },
-  "leaderboardSource": "Shared with Campus365 Study Room.",
+  "leaderboardSource": "The same leaderboard as Campus365 Study Room",
   "@leaderboardSource": {
     "description": "Leaderboard: where the board comes from."
   },
@@ -1466,7 +1232,7 @@
   "@leaderboardSignIn": {
     "description": "Leaderboard in demo mode or signed out."
   },
-  "leaderboardOffline": "Can't load the leaderboard without internet. Connect and try again.",
+  "leaderboardOffline": "The leaderboard needs internet. Connect and try again.",
   "@leaderboardOffline": {
     "description": "Leaderboard: Campus365 can't be reached."
   },
@@ -1478,39 +1244,9 @@
   "@leaderboardEmpty": {
     "description": "Leaderboard: an empty board."
   },
-  "leaderboardPoints": "{points} points",
-  "@leaderboardPoints": {
-    "description": "Leaderboard: a row's points.",
-    "placeholders": {
-      "points": {
-        "type": "String"
-      }
-    }
-  },
-  "leaderboardRank": "#{rank}",
-  "@leaderboardRank": {
-    "description": "Leaderboard: a row's rank.",
-    "placeholders": {
-      "rank": {
-        "type": "String"
-      }
-    }
-  },
   "leaderboardYou": "You",
   "@leaderboardYou": {
     "description": "Leaderboard: marks the student's own row."
-  },
-  "leaderboardYourPlace": "Your place: #{rank} · {points} points",
-  "@leaderboardYourPlace": {
-    "description": "Leaderboard: the student's own rank and points.",
-    "placeholders": {
-      "rank": {
-        "type": "String"
-      },
-      "points": {
-        "type": "String"
-      }
-    }
   },
   "leaderboardNotRanked": "You're not on this leaderboard yet.",
   "@leaderboardNotRanked": {
@@ -1553,17 +1289,13 @@
       }
     }
   },
-  "leaderboardOpen": "Campus365 Study Room leaderboard",
+  "leaderboardOpen": "Leaderboard",
   "@leaderboardOpen": {
     "description": "Progress: the card that opens the leaderboard."
   },
-  "leaderboardOpenBody": "See where you stand among Campus365 Study Room students.",
-  "@leaderboardOpenBody": {
-    "description": "Progress: under the leaderboard card's title."
-  },
   "settingsTitle": "Settings",
   "settingsLanguage": "Language",
-  "settingsLanguageSystem": "Same as the phone",
+  "settingsLanguageSystem": "Like phone",
   "settingsLanguageEnglish": "English",
   "@settingsLanguageEnglish": {
     "description": "The language's own name, the same in both languages."
@@ -1572,14 +1304,12 @@
   "@settingsLanguageBangla": {
     "description": "The language's own name, the same in both languages."
   },
-  "settingsTheme": "Theme",
-  "settingsThemeSystem": "Same as the phone",
-  "settingsThemeLight": "Light",
-  "settingsThemeDark": "Dark",
-  "settingsTarget": "Your target",
+  "settingsTheme": "Light",
+  "settingsThemeSystem": "Like phone",
+  "settingsThemeLight": "Day",
+  "settingsThemeDark": "Night",
   "settingsTargetChange": "Change target",
-  "settingsAccount": "Account",
-  "settingsAbout": "About",
+  "settingsAbout": "About the app",
   "settingsVersion": "Version {version} (build {build})",
   "@settingsVersion": {
     "placeholders": {
@@ -1591,39 +1321,15 @@
       }
     }
   },
-  "settingsDisclaimerTitle": "Disclaimer",
-  "settingsDisclaimer": "Admission Aid is made by Campus365. Campus365 is not affiliated with the University of Dhaka or any other university. Readiness is an estimate from your practice on this phone, not a prediction of your admission test result.",
-  "settingsSourcesTitle": "Sources",
+  "settingsDisclaimerTitle": "Please note",
+  "settingsDisclaimer": "Admission Aid is made by Campus365. Campus365 is not affiliated with the University of Dhaka or any other university. Readiness is an estimate from your practice on this phone, not a forecast of your admission result.",
+  "settingsSourcesTitle": "Where the questions come from",
   "settingsSources": "The questions are real past admission test papers from the Campus365 question bank (publications.campus365.pro). Each paper's own source line is shown with its questions. Answer keys are checked by Campus365; questions under review are not scored.",
   "settingsLicences": "Open-source licences",
   "@settingsLicences": {
     "description": "Settings, About: opens the licences of the fonts and packages the app uses."
   },
-  "settingsSaveFailed": "Couldn't save this setting on the phone. It applies until the app closes.",
-  "brandEyebrow": "Campus365 · University admission prep",
-  "@brandEyebrow": {
-    "description": "Small line with the app name in the brand header and on launch: what Admission Aid is, by whom (Q-34)."
-  },
-  "signInTagline": "Real past papers, timed like the exam.",
-  "@signInTagline": {
-    "description": "Under the app title on the sign-in screen."
-  },
-  "homeGreetingMorning": "Good morning",
-  "@homeGreetingMorning": {
-    "description": "Course home greeting, 04:00-11:59"
-  },
-  "homeGreetingAfternoon": "Good afternoon",
-  "@homeGreetingAfternoon": {
-    "description": "Course home greeting, 12:00-16:59"
-  },
-  "homeGreetingEvening": "Good evening",
-  "@homeGreetingEvening": {
-    "description": "Course home greeting, 17:00-03:59"
-  },
-  "homeYourTarget": "YOUR TARGET",
-  "@homeYourTarget": {
-    "description": "Course home: small label above the chosen target, on the gradient card"
-  },
+  "settingsSaveFailed": "This setting couldn't be saved on the phone. It stays on until the app closes.",
   "homeCorrectionNotice": "{paper}: the answer key was corrected. Your mark changed from {oldMark} to {newMark}.",
   "@homeCorrectionNotice": {
     "description": "Course home: the answer key of a past paper the student took was corrected and their mock was re-graded (F052)",
@@ -1655,11 +1361,11 @@
   "@homeCorrectionDismiss": {
     "description": "Course home: closes the corrected-mark notice"
   },
-  "mistakesTitle": "Fix my mistakes",
+  "mistakesTitle": "Fix mistakes",
   "@mistakesTitle": {
     "description": "Practice: heading of the Fix my mistakes card, and the name of such a session in the drill summary (FR-6.2)"
   },
-  "mistakesCount": "{count, plural, one{{count} question to fix} other{{count} questions to fix}}",
+  "mistakesCount": "{count, plural, one{{count} is waiting} other{{count} are waiting}}",
   "@mistakesCount": {
     "description": "Practice: how many questions are waiting to be fixed",
     "placeholders": {
@@ -1669,19 +1375,9 @@
       }
     }
   },
-  "mistakesNone": "Nothing to fix yet. Questions you get wrong or leave blank will appear here.",
+  "mistakesNone": "Nothing to fix. Questions you get wrong or leave blank come here.",
   "@mistakesNone": {
     "description": "Practice: no question is waiting to be fixed"
-  },
-  "mistakesAtATime": "Up to {count} at a time, oldest first.",
-  "@mistakesAtATime": {
-    "description": "Practice: how many mistakes one session asks, and in which order",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
   },
   "flashStart": "Flash cards",
   "@flashStart": {
@@ -1699,15 +1395,15 @@
       }
     }
   },
-  "flashShowAnswer": "Show answer",
+  "flashShowAnswer": "Show the answer",
   "@flashShowAnswer": {
     "description": "Flash cards: turns the card to its answer"
   },
-  "flashKnowIt": "Know it",
+  "flashKnowIt": "I know it",
   "@flashKnowIt": {
     "description": "Flash cards: the card leaves the deck"
   },
-  "flashAgain": "Again",
+  "flashAgain": "See again",
   "@flashAgain": {
     "description": "Flash cards: the card goes to the back of the deck"
   },
@@ -1715,7 +1411,7 @@
   "@flashSwipeHint": {
     "description": "Flash cards: how swiping works"
   },
-  "flashDoneTitle": "Deck done",
+  "flashDoneTitle": "Cards done",
   "@flashDoneTitle": {
     "description": "Flash cards: summary heading"
   },
@@ -1740,15 +1436,15 @@
       }
     }
   },
-  "flashNotSaved": "Flash cards are for you only: they aren't saved and don't change your progress.",
+  "flashNotSaved": "Cards are only for you: they aren't saved and don't change your progress.",
   "@flashNotSaved": {
     "description": "Flash cards summary: nothing is saved"
   },
-  "flashEndTitle": "End flash cards?",
+  "flashEndTitle": "End the cards?",
   "@flashEndTitle": {
     "description": "Flash cards: leave dialog title"
   },
-  "flashEndBody": "Flash cards aren't saved.",
+  "flashEndBody": "Cards aren't saved.",
   "@flashEndBody": {
     "description": "Flash cards: leave dialog body"
   },
@@ -1756,11 +1452,11 @@
   "@flashKeepGoing": {
     "description": "Flash cards: stay"
   },
-  "flashEnd": "End flash cards",
+  "flashEnd": "End",
   "@flashEnd": {
     "description": "Flash cards: leave"
   },
-  "flashGone": "These flash cards aren't open any more.",
+  "flashGone": "These cards aren't open any more.",
   "@flashGone": {
     "description": "Flash cards: the deck is gone"
   },
@@ -1768,15 +1464,15 @@
   "@settingsDeleteData": {
     "description": "Settings → Account: deletes the student's course data"
   },
-  "deleteDataTitle": "Delete your course data?",
+  "deleteDataTitle": "Delete all your course data?",
   "@deleteDataTitle": {
     "description": "Delete my course data: dialog title"
   },
-  "deleteDataBody": "Your mocks, practice, answers, marks and progress are deleted from the course server and from this phone. Your Campus365 account isn't touched, and you stay signed in. This can't be undone.",
+  "deleteDataBody": "Your mocks, practice, answers, marks and progress are deleted from the server and this phone, for good. Your Campus365 account stays as it is, and you stay signed in.",
   "@deleteDataBody": {
     "description": "Delete my course data: what is deleted"
   },
-  "deleteDataConfirm": "Delete",
+  "deleteDataConfirm": "Delete everything",
   "@deleteDataConfirm": {
     "description": "Delete my course data: confirm button"
   },
@@ -1784,11 +1480,11 @@
   "@deleteDataWorking": {
     "description": "Delete my course data: screen reader label while it runs"
   },
-  "deleteDataDone": "Your course data was deleted.",
+  "deleteDataDone": "Your course data is deleted.",
   "@deleteDataDone": {
     "description": "Delete my course data: done"
   },
-  "deleteDataOffline": "Couldn't reach the course server. Nothing was deleted. Try again when you're online.",
+  "deleteDataOffline": "The course server couldn't be reached. Nothing was deleted. Try again when you're online.",
   "@deleteDataOffline": {
     "description": "Delete my course data: the course server could not be reached; nothing was deleted"
   },
@@ -1796,19 +1492,19 @@
   "@deleteDataSignedOut": {
     "description": "Delete my course data: token refused"
   },
-  "deleteDataPhoneFailed": "Deleted on the course server, but this phone couldn't be cleared. Try again.",
+  "deleteDataPhoneFailed": "Deleted from the course server, but not from this phone. Try again.",
   "@deleteDataPhoneFailed": {
     "description": "Delete my course data: the phone wipe failed"
   },
-  "deleteDataRefused": "The course server refused the request. Nothing was deleted. Try again later.",
+  "deleteDataRefused": "The course server didn't accept the request. Nothing was deleted. Try again later.",
   "@deleteDataRefused": {
     "description": "Delete my course data: refused for another reason"
   },
-  "deleteDataNoCampus365": "Couldn't reach Campus365 to renew your sign-in. Nothing was deleted. Try again when you're online.",
+  "deleteDataNoCampus365": "Campus365 couldn't be reached to renew your sign-in. Nothing was deleted. Try again when you're online.",
   "@deleteDataNoCampus365": {
     "description": "Delete my course data: Campus365 unreachable while renewing the sign-in; nothing was deleted"
   },
-  "settingsDownloads": "Downloaded papers",
+  "settingsDownloads": "Downloads",
   "@settingsDownloads": {
     "description": "Settings row opening the Downloads screen"
   },
@@ -1816,7 +1512,7 @@
   "@downloadsTitle": {
     "description": "Downloads screen title"
   },
-  "downloadsSummary": "{count, plural, one{{count} paper} other{{count} papers}} · {size} on this phone",
+  "downloadsSummary": "{count, plural, one{{count} paper} other{{count} papers}} · {size}",
   "@downloadsSummary": {
     "description": "Downloads: how many papers and how much storage in all",
     "placeholders": {
@@ -1829,7 +1525,7 @@
       }
     }
   },
-  "downloadsNote": "A deleted paper downloads again when you open it online. Your results and reviews stay.",
+  "downloadsNote": "They work without internet. A deleted paper downloads again when you open it online; your results stay.",
   "@downloadsNote": {
     "description": "Downloads: what deleting means"
   },
@@ -1851,7 +1547,7 @@
       }
     }
   },
-  "downloadsEmpty": "No papers are downloaded on this phone yet. A paper downloads when you open it in Past papers.",
+  "downloadsEmpty": "No papers on this phone yet. A paper downloads the first time you open it.",
   "@downloadsEmpty": {
     "description": "Downloads: nothing stored"
   },
@@ -1876,7 +1572,7 @@
   "@downloadsDeleteTitle": {
     "description": "Downloads: confirm dialog title"
   },
-  "downloadsDeleteBody": "{paper} will be removed from this phone. Practice and Fix my mistakes use only downloaded papers. Your results and reviews stay, and you can download it again when you're online.",
+  "downloadsDeleteBody": "{paper} only leaves this phone. Your results stay, and you can download it again. Practice and Fix mistakes use only the papers on this phone.",
   "@downloadsDeleteBody": {
     "description": "Downloads: confirm dialog body",
     "placeholders": {
@@ -1889,7 +1585,7 @@
   "@downloadsDeleteConfirm": {
     "description": "Downloads: confirm dialog button"
   },
-  "downloadsDeleted": "{paper} was deleted from this phone.",
+  "downloadsDeleted": "{paper} is deleted from this phone.",
   "@downloadsDeleted": {
     "description": "Downloads: snack bar after a delete",
     "placeholders": {
@@ -1898,7 +1594,7 @@
       }
     }
   },
-  "downloadsDeleteFailed": "Couldn't delete the download. Try again.",
+  "downloadsDeleteFailed": "The download couldn't be deleted. Try again.",
   "@downloadsDeleteFailed": {
     "description": "Downloads: a delete that failed"
   },
@@ -1911,7 +1607,7 @@
       }
     }
   },
-  "reminderDaily": "Daily study reminder",
+  "reminderDaily": "Daily reminder",
   "@reminderDaily": {
     "description": "Settings: the reminder switch"
   },
@@ -1928,11 +1624,11 @@
       }
     }
   },
-  "reminderTime": "Time",
+  "reminderTime": "Change the time",
   "@reminderTime": {
     "description": "Settings: the row that changes the reminder's time"
   },
-  "reminderSet": "You'll be reminded every day at {time}.",
+  "reminderSet": "We will remind you every day at {time}.",
   "@reminderSet": {
     "description": "Snack bar: the reminder is on",
     "placeholders": {
@@ -1941,7 +1637,7 @@
       }
     }
   },
-  "reminderDenied": "Notifications are off for this app. Turn them on in your phone's settings, then try again.",
+  "reminderDenied": "Notifications are off for this app. Turn them on in the phone's settings and try again.",
   "@reminderDenied": {
     "description": "Snack bar: the phone refused notifications"
   },
@@ -1949,7 +1645,7 @@
   "@reminderBlocked": {
     "description": "Settings, under the reminder switch: the reminder is on but the phone no longer lets this app notify"
   },
-  "reminderFailed": "Couldn't change the reminder. Try again.",
+  "reminderFailed": "The reminder couldn't be changed. Try again.",
   "@reminderFailed": {
     "description": "Snack bar: the reminder couldn't be changed"
   },
@@ -1957,7 +1653,7 @@
   "@reminderTitle": {
     "description": "The reminder notification's title"
   },
-  "reminderBody": "A few questions today keep your streak going.",
+  "reminderBody": "A few answers today keep your streak going.",
   "@reminderBody": {
     "description": "The reminder notification's text"
   },
@@ -1969,7 +1665,7 @@
   "@reminderChannelDescription": {
     "description": "Android notification channel description"
   },
-  "streakDays": "{count, plural, one{{count}-day streak} other{{count}-day streak}}",
+  "streakDays": "{count, plural, one{{count} day in a row} other{{count} days in a row}}",
   "@streakDays": {
     "description": "Course home: days in a row with an answered question",
     "placeholders": {
@@ -1978,22 +1674,6 @@
         "format": "decimalPattern"
       }
     }
-  },
-  "streakDone": "Today counts.",
-  "@streakDone": {
-    "description": "Course home: today already has an answer"
-  },
-  "streakKeep": "Answer a question today to keep it going.",
-  "@streakKeep": {
-    "description": "Course home: a streak that needs today's answer"
-  },
-  "streakStart": "Answer a question today to start a streak.",
-  "@streakStart": {
-    "description": "Course home: no streak yet"
-  },
-  "streakNone": "No streak yet",
-  "@streakNone": {
-    "description": "Course home: the streak card's heading with no streak"
   },
   "navUniversities": "Universities",
   "@navUniversities": {
@@ -2007,7 +1687,7 @@
   "@uniTitle": {
     "description": "Universities tab: screen title."
   },
-  "uniTabRoutine": "Admission dates",
+  "uniTabRoutine": "Dates",
   "@uniTabRoutine": {
     "description": "Universities tab: the view with upcoming dates."
   },
@@ -2024,7 +1704,7 @@
       }
     }
   },
-  "uniLoadFailed": "Can't load the university guide without internet. Connect and try again.",
+  "uniLoadFailed": "The guide needs internet the first time. Connect and try again.",
   "@uniLoadFailed": {
     "description": "No guide stored and no network."
   },
@@ -2032,11 +1712,11 @@
   "@uniEmpty": {
     "description": "The guide is empty."
   },
-  "uniRoutineIntro": "Upcoming application windows and exam dates, by date. Always confirm in the official circular.",
+  "uniRoutineIntro": "Compare with the official circular before you apply. The sources are on each university's page.",
   "@uniRoutineIntro": {
     "description": "Routine: the line above the dates."
   },
-  "uniRoutineEmpty": "No upcoming application or exam dates in the guide yet.",
+  "uniRoutineEmpty": "No coming application or exam dates in the guide yet.",
   "@uniRoutineEmpty": {
     "description": "Routine: nothing upcoming."
   },
@@ -2070,7 +1750,7 @@
       }
     }
   },
-  "uniSearchHint": "Search by name or short name",
+  "uniSearchHint": "Type a name, such as JU",
   "@uniSearchHint": {
     "description": "List: the search field."
   },
@@ -2086,21 +1766,13 @@
   "@uniPrivate": {
     "description": "Ownership: private."
   },
-  "uniFilterCategory": "Type",
+  "uniFilterCategory": "Which kind?",
   "@uniFilterCategory": {
     "description": "List: the category filter's button."
   },
-  "uniFilterDivision": "Division",
+  "uniFilterDivision": "Which division?",
   "@uniFilterDivision": {
     "description": "List: the division filter's button."
-  },
-  "uniFilterAnyCategory": "Any type",
-  "@uniFilterAnyCategory": {
-    "description": "Category filter: no filter."
-  },
-  "uniFilterAnyDivision": "Any division",
-  "@uniFilterAnyDivision": {
-    "description": "Division filter: no filter."
   },
   "uniCount": "{count, plural, one{{count} university} other{{count} universities}}",
   "@uniCount": {
@@ -2129,10 +1801,6 @@
         "format": "decimalPattern"
       }
     }
-  },
-  "uniNoUnits": "No units listed yet",
-  "@uniNoUnits": {
-    "description": "List: no units with admission facts."
   },
   "uniCatGeneral": "General",
   "@uniCatGeneral": {
@@ -2214,20 +1882,11 @@
   "@uniTestNone": {
     "description": "Admission test kind."
   },
-  "uniEstablished": "Established {year}",
-  "@uniEstablished": {
-    "description": "University page: year founded.",
-    "placeholders": {
-      "year": {
-        "type": "String"
-      }
-    }
-  },
   "uniNotFound": "This university isn't in the guide.",
   "@uniNotFound": {
     "description": "University page: unknown id."
   },
-  "uniNotCollected": "Not yet collected.",
+  "uniNotCollected": "Not collected yet. It appears here once it is checked.",
   "@uniNotCollected": {
     "description": "A section with no sourced facts (Q-36)."
   },
@@ -2343,7 +2002,7 @@
   "@uniOpenInMaps": {
     "description": "Location: opens the phone's maps app."
   },
-  "uniHalls": "{count, plural, one{{count} residential hall} other{{count} residential halls}}",
+  "uniHalls": "{count, plural, one{{count} hall of residence} other{{count} halls of residence}}",
   "@uniHalls": {
     "description": "Halls: how many.",
     "placeholders": {
@@ -2448,21 +2107,6 @@
       }
     }
   },
-  "uniRanking": "{name} {year}: {rank}",
-  "@uniRanking": {
-    "description": "Ranking line.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "year": {
-        "type": "String"
-      },
-      "rank": {
-        "type": "String"
-      }
-    }
-  },
   "uniWebsite": "Website",
   "@uniWebsite": {
     "description": "Links: the university's website."
@@ -2501,15 +2145,15 @@
       }
     }
   },
-  "uniAddressCopied": "Couldn't open a maps app on this phone. The address was copied.",
+  "uniAddressCopied": "No maps app on this phone could be opened. The address is copied.",
   "@uniAddressCopied": {
     "description": "Snack bar when no maps app opens the university's pin; the address and coordinates were copied."
   },
-  "uniLinkFailed": "Couldn't open it on this phone. The link was copied.",
+  "uniLinkFailed": "It couldn't be opened on this phone. The link is copied.",
   "@uniLinkFailed": {
     "description": "Snack bar when no app opens a link."
   },
-  "uniShowAllDepartments": "Show all {count}",
+  "uniShowAllDepartments": "Show all ({count})",
   "@uniShowAllDepartments": {
     "description": "Departments: expands the list.",
     "placeholders": {
@@ -2519,7 +2163,7 @@
       }
     }
   },
-  "uniShowAllSources": "{count, plural, one{{count} source: show it} other{{count} sources: show all}}",
+  "uniShowAllSources": "{count, plural, one{{count} source: show all} other{{count} sources: show all}}",
   "@uniShowAllSources": {
     "description": "Under a section: shows its remaining sources.",
     "placeholders": {
@@ -2529,11 +2173,11 @@
       }
     }
   },
-  "uniLoadFailedOther": "Couldn't load the university guide right now. Try again later.",
+  "uniLoadFailedOther": "The guide can't be loaded right now. Try again later.",
   "@uniLoadFailedOther": {
     "description": "course-service answered, but not with the guide (not an internet problem)."
   },
-  "reportQuestion": "Report this question",
+  "reportQuestion": "Something wrong? Tell us",
   "@reportQuestion": {
     "description": "Review: under a question, opens the report sheet (F061)"
   },
@@ -2550,7 +2194,7 @@
       }
     }
   },
-  "reportHint": "The Campus365 team checks every report. If the answer is corrected, your result is updated with the next version of the paper.",
+  "reportHint": "The Campus365 team reads every report. If the answer is corrected, your result is updated with the paper's next version.",
   "@reportHint": {
     "description": "Report sheet: what happens to a report"
   },
@@ -2578,19 +2222,19 @@
   "@reportNoteLabel": {
     "description": "Report sheet: the note field"
   },
-  "reportSend": "Send report",
+  "reportSend": "Send",
   "@reportSend": {
     "description": "Report sheet: the send button"
   },
-  "reportSending": "Sending the report",
+  "reportSending": "Sending",
   "@reportSending": {
     "description": "Report sheet: screen reader label while sending"
   },
-  "reportSent": "Thanks. Your report was sent to the Campus365 team.",
+  "reportSent": "Thank you. Your report went to the Campus365 team.",
   "@reportSent": {
     "description": "Snackbar after a report was stored"
   },
-  "reportOffline": "Couldn't send the report. Check your internet connection and try again.",
+  "reportOffline": "The report couldn't be sent. Check your internet and try again.",
   "@reportOffline": {
     "description": "Report sheet: course-service unreachable"
   },
@@ -2650,7 +2294,7 @@
   "@startRankedGone": {
     "description": "Start sheet: course-service no longer ranks this paper"
   },
-  "resultRankedWaiting": "Ranked mock: your answers are saved. The server marks them; your mark and the answers appear once they are sent.",
+  "resultRankedWaiting": "Ranked mock: the server marks it. Once your answers are sent, your mark and the correct answers appear here.",
   "@resultRankedWaiting": {
     "description": "Result screen: a ranked mock handed in, not marked yet"
   },
@@ -2666,59 +2310,47 @@
   "@reviewRankedWithheld": {
     "description": "Review opened before a ranked mock is marked"
   },
-  "crashConsentTitle": "Help us fix crashes?",
+  "crashConsentTitle": "May the app tell us when it breaks?",
   "@crashConsentTitle": {"description": "Course home card asking for crash-report consent (F062)"},
-  "crashConsentBody": "If the app crashes, it can send us a report of what went wrong, with the app and Android versions. Never your name, email, phone number or answers. You can change this in Settings.",
+  "crashConsentBody": "Only what went wrong is sent, with the app's and Android's version. Never your name, email, phone number or answers. You can change this in Settings.",
   "@crashConsentBody": {"description": "What a crash report holds and never holds"},
-  "crashConsentYes": "Send reports",
+  "crashConsentYes": "Yes, tell you",
   "@crashConsentYes": {"description": "Consent card: yes"},
-  "crashConsentNo": "No thanks",
+  "crashConsentNo": "No, thanks",
   "@crashConsentNo": {"description": "Consent card: no"},
-  "crashConsentFailed": "Couldn't save this choice. Try again.",
+  "crashConsentFailed": "Your choice couldn't be saved. Try again.",
   "@crashConsentFailed": {"description": "Snack bar when the answer can't be saved"},
-  "settingsCrashReportsSwitch": "Send crash reports",
+  "settingsCrashReportsSwitch": "Crash reports",
   "@settingsCrashReportsSwitch": {"description": "Settings switch"},
-  "settingsCrashReportsHelp": "What went wrong and the app and Android versions. Never your name, email, phone number or answers.",
+  "settingsCrashReportsHelp": "Only what went wrong. Never your name, email, phone number or answers.",
   "@settingsCrashReportsHelp": {"description": "Under the switch"},
   "onboardingSkip": "Skip",
   "@onboardingSkip": {"description": "Top right of the introduction: leaves it"},
   "onboardingNext": "Next",
   "@onboardingNext": {"description": "Button: the next step of the introduction"},
-  "onboardingStart": "Get started",
+  "onboardingStart": "Let's start",
   "@onboardingStart": {"description": "Button on the last step: leaves the introduction"},
-  "onboardingPapersTitle": "Real past papers, the way they were set",
+  "onboardingPapersTitle": "Real questions, just as they were set",
   "@onboardingPapersTitle": {"description": "Introduction step 1 heading"},
-  "onboardingPapersBody": "Every question, option and answer comes straight from the Campus365 question bank. Nothing retyped.",
+  "onboardingPapersBody": "Past DU and JU papers from the Campus365 question bank, with answers and explanations.",
   "@onboardingPapersBody": {"description": "Introduction step 1"},
-  "onboardingMocksTitle": "Timed mocks that feel like the hall",
+  "onboardingMocksTitle": "Just like the exam hall",
   "@onboardingMocksTitle": {"description": "Introduction step 2 heading"},
-  "onboardingMocksBody": "The real time limit, negative marking and an OMR-style answer sheet. It keeps working offline and syncs later.",
+  "onboardingMocksBody": "The same time, the same negative marks, the same OMR. Works without internet.",
   "@onboardingMocksBody": {"description": "Introduction step 2"},
-  "onboardingProgressTitle": "See where you stand, and where to go",
+  "onboardingProgressTitle": "See for yourself what is weak",
   "@onboardingProgressTitle": {"description": "Introduction step 3 heading"},
-  "onboardingProgressBody": "Track each subject, fix your weak spots, and read every university's admission guide in one place.",
+  "onboardingProgressBody": "Every answer fills a bubble on your sheet. One look tells you what to brush up.",
   "@onboardingProgressBody": {"description": "Introduction step 3"},
-  "signInPrivacy": "Your password goes only to Campus365. Admission Aid never stores it.",
+  "signInPrivacy": "Your password goes only to Campus365. It is not kept here.",
   "@signInPrivacy": {"description": "Under the Sign in button"},
-  "targetChangeLater": "You can change it any time in Settings.",
+  "targetChangeLater": "You can change it at any time",
   "@targetChangeLater": {"description": "Under the target picker's heading"},
   "onboardingStep": "Step {step} of {total}",
   "@onboardingStep": {"description": "Read by TalkBack for the introduction's dots", "placeholders": {"step": {"type": "int", "format": "decimalPattern"}, "total": {"type": "int", "format": "decimalPattern"}}},
-  "homeGreetingMorningNamed": "Good morning, {name}",
-  "@homeGreetingMorningNamed": {"description": "Course home greeting with the Campus365 username", "placeholders": {"name": {"type": "String"}}},
-  "homeGreetingAfternoonNamed": "Good afternoon, {name}",
-  "@homeGreetingAfternoonNamed": {"description": "Course home greeting with the Campus365 username", "placeholders": {"name": {"type": "String"}}},
-  "homeGreetingEveningNamed": "Good evening, {name}",
-  "@homeGreetingEveningNamed": {"description": "Course home greeting with the Campus365 username", "placeholders": {"name": {"type": "String"}}},
   "homeSeeWhy": "See why",
   "@homeSeeWhy": {"description": "Link on the readiness hero to Progress"},
-  "homeStatStreak": "Day streak",
-  "@homeStatStreak": {"description": "Stat tile label under the streak's days"},
-  "homeStatAnswered": "Answered",
-  "@homeStatAnswered": {"description": "Stat tile label: questions answered in this course (mocks and drills)"},
-  "homeStatMocks": "Mocks taken",
-  "@homeStatMocks": {"description": "Stat tile label: mocks submitted in this course"},
-  "homeMissionTitle": "Today's mission",
+  "homeMissionTitle": "Today's three",
   "@homeMissionTitle": {"description": "Card heading: three things to do today"},
   "homeMissionProgress": "{done} of {total} done",
   "@homeMissionProgress": {"description": "How much of today's mission is done", "placeholders": {"done": {"type": "int", "format": "decimalPattern"}, "total": {"type": "int", "format": "decimalPattern"}}},
@@ -2732,16 +2364,10 @@
   "@homeMissionItemDone": {"description": "Read by TalkBack for a finished mission item", "placeholders": {"item": {"type": "String"}}},
   "homeMissionItemToDo": "{item}: not yet",
   "@homeMissionItemToDo": {"description": "Read by TalkBack for a mission item still to do", "placeholders": {"item": {"type": "String"}}},
-  "homeMissionStart": "Start",
-  "@homeMissionStart": {"description": "Mission button: opens the first item still to do"},
   "homeMissionAllDone": "All done for today. Well done!",
   "@homeMissionAllDone": {"description": "Mission card when all three are done"},
-  "homeWeakTitle": "Fix weak spots",
-  "@homeWeakTitle": {"description": "Quick link to practise the weakest subject"},
   "homeDatesTitle": "Admission dates",
   "@homeDatesTitle": {"description": "Quick link to the admission routine"},
-  "homeDatesNext": "{kind}: {university}, {date}",
-  "@homeDatesNext": {"description": "The next admission date, e.g. Application opens: DU, 12 January 2027", "placeholders": {"kind": {"type": "String"}, "university": {"type": "String"}, "date": {"type": "String"}}},
   "homeDatesNone": "Application and exam dates for every university",
   "@homeDatesNone": {"description": "Admission dates link when no date is upcoming or the guide isn't loaded"},
   "papersSearchHint": "Search papers",
@@ -2760,8 +2386,6 @@
   "@papersSortOldest": {"description": "Past papers (F093): sort order, the oldest academic year first."},
   "papersSortTooltip": "Sort papers",
   "@papersSortTooltip": {"description": "Past papers (F093): the sort menu button's tooltip."},
-  "papersShown": "Showing {shown} of {total}",
-  "@papersShown": {"description": "Past papers (F093): how many papers the search and filter leave, read out when it changes.", "placeholders": {"shown": {"type": "int", "format": "decimalPattern"}, "total": {"type": "int", "format": "decimalPattern"}}},
   "papersNoMatch": "No papers match. Try another search or filter.",
   "@papersNoMatch": {"description": "Past papers (F093): the search and filter leave no paper."},
   "papersNoBookmarks": "No bookmarks yet. Open a paper and tap the bookmark to keep it here.",
@@ -2770,8 +2394,6 @@
   "@papersShowAll": {"description": "Past papers (F093): button that clears the search and the filter."},
   "papersStatusInProgress": "In progress",
   "@papersStatusInProgress": {"description": "Past papers (F093): badge on a paper whose timed mock is running on this phone."},
-  "papersStatusDone": "Done",
-  "@papersStatusDone": {"description": "Past papers (F093): badge on a paper the student has handed in at least once."},
   "paperDetailsTitle": "Paper details",
   "@paperDetailsTitle": {"description": "Paper details (F093): the top bar title."},
   "paperBookmark": "Bookmark this paper",
@@ -2790,10 +2412,6 @@
   "@paperFactMinutes": {"description": "Paper details (F093): fact tile label under the duration."},
   "paperFactCounted": "Scored",
   "@paperFactCounted": {"description": "Paper details (F093): fact tile label under the number of questions that count toward the mark (questions under review are not scored)."},
-  "paperFactNegative": "Per wrong",
-  "@paperFactNegative": {"description": "Paper details (F093): fact tile label under the mark taken off for each wrong answer."},
-  "paperSubjectsTitle": "Subjects in this paper",
-  "@paperSubjectsTitle": {"description": "Paper details (F093): heading of the list of subjects with their question counts."},
   "paperBestTitle": "Your best",
   "@paperBestTitle": {"description": "Paper details (F093): label of the best mock percent on this paper."},
   "paperLastTitle": "Last attempt",
@@ -2806,9 +2424,9 @@
   "@paperSeeResult": {"description": "Paper details (F093): opens the last attempt's result."},
   "paperNotTaken": "Not taken yet. Your best and last marks show here after your first mock.",
   "@paperNotTaken": {"description": "Paper details (F093): no mock of this paper handed in yet."},
-  "paperStartTimed": "Start timed exam",
+  "paperStartTimed": "Start mock",
   "@paperStartTimed": {"description": "Paper details (F093): opens the start sheet (its rules, then Start)."},
-  "paperPractise": "Practise without a timer",
+  "paperPractise": "No timer",
   "@paperPractise": {"description": "Paper details (F093): practise every question of this paper one at a time, with the answer after each."},
   "paperPractiseFailed": "Couldn't open practice for this paper. Try again.",
   "@paperPractiseFailed": {"description": "Paper details (F093): the untimed practice could not start."},
@@ -2824,86 +2442,34 @@
   "@examClearAnswer": {"description": "Exam: under the options of an answered question; leaves it blank."},
   "omrBack": "Back to the question",
   "@omrBack": {"description": "Answer sheet: the back button's name (tooltip and TalkBack)."},
-  "omrLegendCurrent": "This question",
-  "@omrLegendCurrent": {"description": "Answer sheet legend: the ring around the question the exam is showing."},
-  "omrCount": "{count} {what}",
-  "@omrCount": {"description": "Answer sheet: what TalkBack reads for one of the three count tiles, e.g. '5 Flagged'.", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}, "what": {"type": "String"}}},
-  "omrBlankNote": "{count, plural, one{{count} question is still blank. A blank answer loses no marks.} other{{count} questions are still blank. A blank answer loses no marks.}}",
-  "@omrBlankNote": {"description": "Answer sheet: above Submit exam, while some questions are blank (blank_mark is 0 in the grading rules).", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
-  "omrSubmit": "Submit exam",
+  "omrSubmit": "Hand in",
   "@omrSubmit": {"description": "Answer sheet: the bottom button; asks first, as Submit on the exam does."},
-  "examAnsweredShort": "{answered} / {total}",
-  "@examAnsweredShort": {"description": "Exam header, beside the answered bar: answered out of all; TalkBack reads examAnswered instead.", "placeholders": {"answered": {"type": "int", "format": "decimalPattern"}, "total": {"type": "int", "format": "decimalPattern"}}},
-  "resultPersonalBest": "New personal best",
+  "resultPersonalBest": "New best",
   "@resultPersonalBest": {"description": "Result screen: pill when this mark beats every earlier attempt of the same paper"},
-  "resultTimeTile": "Time taken",
-  "@resultTimeTile": {"description": "Result screen: the time-taken tile's words, under the time"},
-  "resultSubjectCounts": "{right} right, {wrong} wrong, {blank} not answered",
+  "resultSubjectCounts": "{right} right, {wrong} wrong, {blank} blank",
   "@resultSubjectCounts": {"description": "Result screen: a subject's counts under its bar", "placeholders": {"right": {"type": "String"}, "wrong": {"type": "String"}, "blank": {"type": "String"}}},
-  "practiceRecommendedTitle": "Recommended for you",
-  "@practiceRecommendedTitle": {"description": "Practice hub (F096): the card naming the student's weakest subjects"},
-  "practiceRecommendedFrom": "Your weakest subjects, from your answers in mocks and drills",
-  "@practiceRecommendedFrom": {"description": "Practice hub (F096): where the recommended subjects come from"},
-  "practiceRecommendedRow": "{subject}: {percent}% right. Practise {count} questions",
-  "@practiceRecommendedRow": {"description": "Practice hub (F096): what TalkBack reads for one recommended subject; a tap starts a drill in it", "placeholders": {"subject": {"type": "String"}, "percent": {"type": "String"}, "count": {"type": "String"}}},
   "practicePercent": "{percent}%",
   "@practicePercent": {"description": "Practice hub (F096): a recommended subject's share answered right", "placeholders": {"percent": {"type": "String"}}},
   "practiceQuickTitle": "Quick quiz",
   "@practiceQuickTitle": {"description": "Practice hub (F096): a short drill mixing every subject; also the drill summary's name for it"},
-  "practiceQuickSubtitle": "Up to {count} questions from all subjects",
+  "practiceQuickSubtitle": "{count} questions, all subjects mixed",
   "@practiceQuickSubtitle": {"description": "Practice hub (F096): what the quick quiz is", "placeholders": {"count": {"type": "String"}}},
   "practiceFlashSubtitle": "The question on the front, the answer on the back",
   "@practiceFlashSubtitle": {"description": "Practice hub (F096): what flash cards are"},
-  "practiceMockTitle": "Mock exam",
-  "@practiceMockTitle": {"description": "Practice hub (F096): opens Past papers to take a timed paper"},
-  "practiceMockSubtitle": "A full timed paper",
-  "@practiceMockSubtitle": {"description": "Practice hub (F096): what a mock exam is"},
-  "flashCountLabel": "Number of cards",
+  "flashCountLabel": "How many cards?",
   "@flashCountLabel": {"description": "Flash cards picker (F096): how many cards"},
-  "flashBegin": "Start flash cards",
+  "flashBegin": "Start",
   "@flashBegin": {"description": "Flash cards picker (F096): the button that opens the deck"},
-  "flashFront": "Question",
-  "@flashFront": {"description": "Flash cards (F096): the label on a card's front"},
-  "flashBack": "Answer",
-  "@flashBack": {"description": "Flash cards (F096): the label on a card's back"},
-  "progressAnsweredTitle": "Questions answered",
-  "@progressAnsweredTitle": {"description": "Progress (F097): heading of the questions-answered chart."},
-  "progressPeriodDays": "7 days",
-  "@progressPeriodDays": {"description": "Progress (F097): chart period choice, one bar a day."},
-  "progressPeriodWeeks": "7 weeks",
-  "@progressPeriodWeeks": {"description": "Progress (F097): chart period choice, one bar a week."},
-  "progressAnsweredInDays": "in the last 7 days",
-  "@progressAnsweredInDays": {"description": "Progress (F097): beside the total of the 7-day chart."},
-  "progressAnsweredInWeeks": "in the last 7 weeks",
-  "@progressAnsweredInWeeks": {"description": "Progress (F097): beside the total of the 7-week chart."},
-  "progressAnsweredNone": "No questions answered in this time yet.",
-  "@progressAnsweredNone": {"description": "Progress (F097): the chart's period has no answers."},
-  "progressAnsweredNote": "The 7 days are today and the 6 days before it; each week is 7 days, the newest ending today. Each mock or practice counts on the day it was handed in. Questions not answered and questions under review don't count.",
-  "@progressAnsweredNote": {"description": "Progress (F097): note under the chart."},
   "progressBarDay": "{day}: {count, plural, one{{count} question answered} other{{count} questions answered}}",
   "@progressBarDay": {"description": "Progress (F097): read out for one day's bar.", "placeholders": {"day": {"type": "String"}, "count": {"type": "int", "format": "decimalPattern"}}},
-  "progressBarWeek": "{first} to {last}: {count, plural, one{{count} question answered} other{{count} questions answered}}",
-  "@progressBarWeek": {"description": "Progress (F097): read out for one week's bar.", "placeholders": {"first": {"type": "String"}, "last": {"type": "String"}, "count": {"type": "int", "format": "decimalPattern"}}},
-  "progressChartPeriod": "Chart period",
-  "@progressChartPeriod": {"description": "Progress (F097): read out for the 7 days / 7 weeks choice."},
   "progressSubjectCounts": "{right} right of {answered, plural, one{{answered} answer} other{{answered} answers}}",
   "@progressSubjectCounts": {"description": "Progress (F097): under a subject's bar.", "placeholders": {"right": {"type": "int", "format": "decimalPattern"}, "answered": {"type": "int", "format": "decimalPattern"}}},
   "uniSectionsLabel": "Sections",
   "@uniSectionsLabel": {"description": "Screen-reader name of the choice between a university page's tabs (F098)"},
   "uniTabOverview": "Overview",
   "@uniTabOverview": {"description": "University page tab: the facts, departments, rankings and links (F098)"},
-  "uniTabTravel": "Travel",
-  "@uniTabTravel": {"description": "University page tab: location and how to get there (F098)"},
-  "uniTabLiving": "Living",
+  "uniTabLiving": "Living and travel",
   "@uniTabLiving": {"description": "University page tab: halls and living costs (F098)"},
-  "uniFactsTitle": "About",
-  "@uniFactsTitle": {"description": "University page, Overview: title of the card of basic facts (F098)"},
-  "uniFactType": "Type",
-  "@uniFactType": {"description": "University page, Overview: row label, e.g. Public · General (F098)"},
-  "uniFactEstablished": "Established",
-  "@uniFactEstablished": {"description": "University page, Overview: row label for the founding year (F098)"},
-  "uniFactTest": "Admission test",
-  "@uniFactTest": {"description": "University page, Overview: row label for which admission test (F098)"},
   "profileTitle": "Profile",
   "@profileTitle": {"description": "Profile screen title, and Course home's avatar button"},
   "profileAccount": "Campus365 account",
@@ -2912,43 +2478,31 @@
   "@profileDemoName": {"description": "Profile card: the name shown in demo mode"},
   "profileDemoAccount": "Trying the demo, not signed in",
   "@profileDemoAccount": {"description": "Profile card in demo mode"},
-  "profileTarget": "Target: {course}",
-  "@profileTarget": {"description": "Profile card: the chosen course", "placeholders": {"course": {"type": "String"}}},
-  "profileStatRank": "Study Room rank this week",
-  "@profileStatRank": {"description": "Profile stat: the student's weekly Study Room leaderboard rank"},
-  "profileRank": "#{rank}",
-  "@profileRank": {"description": "Profile stat value: a leaderboard rank", "placeholders": {"rank": {"type": "int", "format": "decimalPattern"}}},
-  "profileSync": "Sync and backup",
+  "profileSync": "Your account",
   "@profileSync": {"description": "Profile row title: whether mocks have reached the student's account"},
-  "profileSynced": "Every mock is saved to your account",
+  "profileSynced": "Every mock is saved in your account",
   "@profileSynced": {"description": "Profile sync row: nothing waits to be sent"},
   "profileUnsent": "{count, plural, one{{count} mock hasn't been sent to your account yet.} other{{count} mocks haven't been sent to your account yet.}}",
   "@profileUnsent": {"description": "Profile sync row: queued attempts", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
   "profileUnsentPractice": "Practice answers haven't been sent yet either.",
   "@profileUnsentPractice": {"description": "Profile sync row: practice answers not yet sent"},
-  "profileSyncDemo": "In the demo your answers stay on this phone. Sign in to save them to your account.",
+  "profileSyncDemo": "In the demo your answers stay on this phone. Sign in to keep them in an account.",
   "@profileSyncDemo": {"description": "Profile sync row in demo mode"},
   "profileSyncUnknown": "Couldn't check what waits to be sent.",
   "@profileSyncUnknown": {"description": "Profile sync row: the queue can't be read"},
-  "profileAbout": "About Admission Aid",
-  "@profileAbout": {"description": "Profile row: opens About"},
   "aboutBy": "{version} · by Campus365",
   "@aboutBy": {"description": "About: the version and who makes the app", "placeholders": {"version": {"type": "String"}}},
-  "aboutTagline": "Real past papers, timed mocks and a guide to the universities, so every student in Bangladesh can prepare well.",
+  "aboutTagline": "Real papers, timed mocks and news of every university in one place, so that every student in Bangladesh can prepare well.",
   "@aboutTagline": {"description": "About: what the app is for"},
   "aboutMadeFor": "Made for students in Bangladesh",
   "@aboutMadeFor": {"description": "About: the closing line"},
-  "settingsPreferences": "Preferences",
-  "@settingsPreferences": {"description": "Settings heading: the reminder and crash report switches"},
-  "downloadsSaved": "Saved for offline",
-  "@downloadsSaved": {"description": "Downloads: the storage card's title"},
   "downloadsShareTarget": "Your target {size}",
   "@downloadsShareTarget": {"description": "Downloads storage bar legend: papers of the chosen course", "placeholders": {"size": {"type": "String"}}},
   "downloadsShareOther": "Other courses {size}",
   "@downloadsShareOther": {"description": "Downloads storage bar legend: papers of other courses", "placeholders": {"size": {"type": "String"}}},
   "downloadsOnPhone": "On this phone",
   "@downloadsOnPhone": {"description": "Downloads heading: the stored papers"},
-  "downloadsReady": "Ready offline",
+  "downloadsReady": "Works offline",
   "@downloadsReady": {"description": "Downloads row chip: the paper is stored"},
   "downloadsMissing": "Not downloaded yet",
   "@downloadsMissing": {"description": "Downloads heading: the target's papers not on this phone"},
@@ -2958,9 +2512,9 @@
   "@downloadsGet": {"description": "Downloads: the download button's label", "placeholders": {"paper": {"type": "String"}}},
   "downloadsGetting": "Downloading",
   "@downloadsGetting": {"description": "Downloads row: a download is running"},
-  "downloadsGot": "{paper} is saved for offline.",
+  "downloadsGot": "{paper} is on this phone now.",
   "@downloadsGot": {"description": "Downloads snack bar: a download finished", "placeholders": {"paper": {"type": "String"}}},
-  "downloadsGetFailed": "Couldn't download it. Check the internet and try again.",
+  "downloadsGetFailed": "It couldn't be downloaded. Check your internet and try again.",
   "@downloadsGetFailed": {"description": "Downloads snack bar: a download failed"},
   "downloadsRankedOnline": "Ranked mock: starts online",
   "@downloadsRankedOnline": {"description": "Downloads row chip: a ranked-only paper, which never starts from the stored copy"},
@@ -2991,5 +2545,676 @@
   "resultNotScoredTile": "Not scored",
   "@resultNotScoredTile": {
     "description": "Result screen tile: questions not scored (under review, or incomplete in the source, F106)"
+  },
+  "homeDaysToExam": "{count, plural, one{day to the exam} other{days to the exam}}",
+  "@homeDaysToExam": {
+    "description": "Under the big number of days on Home",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeDaysSemantics": "{count, plural, =0{The exam is today} one{{count} day to the exam} other{{count} days to the exam}}",
+  "@homeDaysSemantics": {
+    "description": "What TalkBack says for the number drawn in bubbles",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "homeExamToday": "The exam is today",
+  "@homeExamToday": {
+    "description": "Home, on the day of the exam"
+  },
+  "homeExamWhen": "{target} · {date}",
+  "@homeExamWhen": {
+    "description": "Under the countdown: the target and its exam date",
+    "placeholders": {
+      "target": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "homeReadyTitle": "ready, out of 100",
+  "@homeReadyTitle": {
+    "description": "Under the big readiness number on Home"
+  },
+  "homeReadyFrom": "An estimate from your mocks and practice.",
+  "@homeReadyFrom": {
+    "description": "Under the readiness number"
+  },
+  "homeShowReadiness": "Shows how ready you are",
+  "@homeShowReadiness": {
+    "description": "TalkBack hint on the countdown"
+  },
+  "homeShowDays": "Shows the days to the exam",
+  "@homeShowDays": {
+    "description": "TalkBack hint on the readiness number"
+  },
+  "homeFirstBubble": "Fill your first bubble",
+  "@homeFirstBubble": {
+    "description": "Home of a new student"
+  },
+  "homeMinutesTitle": "{count, plural, one{minute left} other{minutes left}}",
+  "@homeMinutesTitle": {
+    "description": "Under the big number of minutes of a running exam",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeRunning": "Your exam is running. The clock hasn't stopped.",
+  "@homeRunning": {
+    "description": "Home while an exam runs"
+  },
+  "homeRunningPaper": "{paper} is running. The clock hasn't stopped.",
+  "@homeRunningPaper": {
+    "description": "Home while an exam runs, with its paper",
+    "placeholders": {
+      "paper": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTodaysPaper": "Today's paper, {year}",
+  "@homeTodaysPaper": {
+    "description": "Button to the suggested paper",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSubjects": "Brush up a subject",
+  "@homeSubjects": {
+    "description": "Home: the student's subjects, the weakest first"
+  },
+  "homeSubjectRight": "{percent}% right",
+  "@homeSubjectRight": {
+    "description": "Share of a subject's answers that were right",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "homeChangeTarget": "{target}. Change your target",
+  "@homeChangeTarget": {
+    "description": "TalkBack: the target in Home's header, a button",
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "homeInDays": "{count, plural, =0{today} one{in {count} day} other{in {count} days}}",
+  "@homeInDays": {
+    "description": "How far off an admission date is",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "homeAllDates": "All dates",
+  "@homeAllDates": {
+    "description": "Opens the admission dates of every university"
+  },
+  "homeUnitShort": "{university} Unit {unit}",
+  "@homeUnitShort": {
+    "description": "The target in Home's header",
+    "placeholders": {
+      "university": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "papersSearchOpen": "Search papers",
+  "@papersSearchOpen": {
+    "description": "Papers: opens the search field"
+  },
+  "papersSortTitle": "Which first?",
+  "@papersSortTitle": {
+    "description": "Heading of the sort sheet"
+  },
+  "papersNoBookmarksTitle": "Nothing kept yet",
+  "@papersNoBookmarksTitle": {
+    "description": "Bookmarks, empty"
+  },
+  "papersNoMatchTitle": "No match",
+  "@papersNoMatchTitle": {
+    "description": "Papers search without a result"
+  },
+  "papersCount": "{course} · {count, plural, one{{count} paper} other{{count} papers}}",
+  "@papersCount": {
+    "description": "Above the shelf of papers: the target and how many papers are shown",
+    "placeholders": {
+      "course": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "papersPercent": "{percent}%",
+  "@papersPercent": {
+    "description": "The best percent on a paper's cover",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "paperInside": "What is in it",
+  "@paperInside": {
+    "description": "Paper details: the subjects"
+  },
+  "paperYourMarks": "Your marks",
+  "@paperYourMarks": {
+    "description": "Paper details: best and last mock"
+  },
+  "paperFactWrong": "if wrong",
+  "@paperFactWrong": {
+    "description": "Paper details: the negative mark's label"
+  },
+  "startHeadline": "{minutes} minutes, {questions} questions",
+  "@startHeadline": {
+    "description": "Start sheet headline",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "questions": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "startQuiet": "Just like the real exam. Sit somewhere quiet.",
+  "@startQuiet": {
+    "description": "Start sheet, under the headline"
+  },
+  "startClockTitle": "The clock never stops",
+  "@startClockTitle": {
+    "description": "Start sheet rule"
+  },
+  "startClockBody": "Not even when you close the app. It hands in by itself.",
+  "@startClockBody": {
+    "description": "Start sheet rule"
+  },
+  "startBlankBody": "A blank costs nothing.",
+  "@startBlankBody": {
+    "description": "Start sheet rule, under the negative marking"
+  },
+  "startChangeTitle": "You can change your mind",
+  "@startChangeTitle": {
+    "description": "Start sheet rule"
+  },
+  "startChangeBody": "Tap again to empty the bubble.",
+  "@startChangeBody": {
+    "description": "Start sheet rule"
+  },
+  "papersOnPhone": "On this phone",
+  "@papersOnPhone": {
+    "description": "Under a cover: the paper is stored on the phone"
+  },
+  "papersOpenToGet": "Downloads when opened",
+  "@papersOpenToGet": {
+    "description": "Under a cover: the paper is not on the phone yet"
+  },
+  "examNumbers": "Question numbers",
+  "@examNumbers": {
+    "description": "TalkBack: the row of question numbers"
+  },
+  "examStillEmpty": "{count, plural, one{question still empty} other{questions still empty}}",
+  "@examStillEmpty": {
+    "description": "Under the big number when handing in",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "examAllFilled": "Every bubble is filled!",
+  "@examAllFilled": {
+    "description": "Handing in with no blank"
+  },
+  "examShowEmpty": "Show me the empty ones",
+  "@examShowEmpty": {
+    "description": "Handing in: opens the answer sheet"
+  },
+  "examLookAgain": "Look once more",
+  "@examLookAgain": {
+    "description": "Handing in with no blank: opens the answer sheet"
+  },
+  "omrSummary": "{answered} filled, {blank} empty, {flagged} flagged",
+  "@omrSummary": {
+    "description": "Answer sheet: the counts in one line",
+    "placeholders": {
+      "answered": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "blank": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "flagged": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "omrBlankFree": "A blank costs nothing",
+  "@omrBlankFree": {
+    "description": "Answer sheet, at the foot"
+  },
+  "resultGot": "You got {percent}%",
+  "@resultGot": {
+    "description": "Result: the percent under the mark in bubbles",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "resultOutOf": "{mark} out of {total} · took {time}",
+  "@resultOutOf": {
+    "description": "Result: mark, the marks possible and the time taken",
+    "placeholders": {
+      "mark": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "resultMap": "Question by question",
+  "@resultMap": {
+    "description": "Result: one bubble for every question"
+  },
+  "resultMapCell": "Question {number}: {state}",
+  "@resultMapCell": {
+    "description": "TalkBack: a bubble of the result's map",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "resultSeeWrong": "See what went wrong",
+  "@resultSeeWrong": {
+    "description": "Result: opens the review on the wrong answers"
+  },
+  "resultSafeTitle": "Your answers are safe",
+  "@resultSafeTitle": {
+    "description": "Result without a mark yet"
+  },
+  "practiceWeakFirst": "Your weakest subjects come first",
+  "@practiceWeakFirst": {
+    "description": "Practice: under the By subject heading, when there are enough answers to tell"
+  },
+  "practiceSubjectCount": "{count, plural, one{{count} question} other{{count} questions}}",
+  "@practiceSubjectCount": {
+    "description": "Practice: a subject's questions on this phone",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "practiceRightSoFar": "{percent}% right so far",
+  "@practiceRightSoFar": {
+    "description": "Practice: the share of a subject answered right so far",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "flashSubjectLabel": "Cards on which subject?",
+  "@flashSubjectLabel": {
+    "description": "Flash cards sheet"
+  },
+  "mistakesWaiting": "{count, plural, one{question to fix} other{questions to fix}}",
+  "@mistakesWaiting": {
+    "description": "Fix mistakes sheet, under the number in bubbles",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mistakesHow": "Oldest first, up to {count} at a time. Get one right and it leaves the list.",
+  "@mistakesHow": {
+    "description": "Fix mistakes sheet",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "mistakesStart": "Start fixing",
+  "@mistakesStart": {
+    "description": "Fix mistakes sheet"
+  },
+  "drillThatsRight": "That's right!",
+  "@drillThatsRight": {
+    "description": "Practice: after a right answer"
+  },
+  "drillItIs": "It is {letter}",
+  "@drillItIs": {
+    "description": "Practice: after a wrong or skipped answer, the right option's letter (or letters)",
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "drillRightOf": "right out of {count}",
+  "@drillRightOf": {
+    "description": "Practice done, under the number of right answers in bubbles",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "drillGreat": "Great! You have this.",
+  "@drillGreat": {
+    "description": "Practice done: 80% or more right"
+  },
+  "drillGood": "Going well. Look at the mistakes once more.",
+  "@drillGood": {
+    "description": "Practice done: half or more right"
+  },
+  "drillAgainLine": "No problem, this is how you learn. Once more?",
+  "@drillAgainLine": {
+    "description": "Practice done: under half right"
+  },
+  "drillMore": "Once more",
+  "@drillMore": {
+    "description": "Practice done: another drill of the same kind"
+  },
+  "drillDoneButton": "Done",
+  "@drillDoneButton": {
+    "description": "Closes a finished practice or deck"
+  },
+  "progressReady": "ready, out of 100",
+  "@progressReady": {
+    "description": "Progress: under the readiness number in bubbles"
+  },
+  "progressSheetFills": "Your sheet fills up here",
+  "@progressSheetFills": {
+    "description": "Progress before the first mock"
+  },
+  "progressFirstMock": "Take your first mock",
+  "@progressFirstMock": {
+    "description": "Progress before the first mock"
+  },
+  "progressAverageShort": "{count, plural, one{last mock} other{average of the last {count} mocks}}",
+  "@progressAverageShort": {
+    "description": "Progress, under the average percent",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "progressCoverageShort": "questions right at least once",
+  "@progressCoverageShort": {
+    "description": "Progress, under the coverage percent"
+  },
+  "progressMinutesShort": "minutes in 7 days",
+  "@progressMinutesShort": {
+    "description": "Progress, under the minutes studied"
+  },
+  "progressWeakestLine": "{percent}% right of {answered} answers",
+  "@progressWeakestLine": {
+    "description": "Progress: the weakest subject's share right",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "answered": {
+        "type": "String"
+      }
+    }
+  },
+  "progressSevenWeeks": "7 weeks",
+  "@progressSevenWeeks": {
+    "description": "Progress: the calendar's heading"
+  },
+  "progressCalendarNote": "One bubble is one day. The fuller, the more you answered. Tap a day to see how many.",
+  "@progressCalendarNote": {
+    "description": "Progress: under the calendar"
+  },
+  "progressMocksChart": "Your last {count} mocks, oldest first: {percents}",
+  "@progressMocksChart": {
+    "description": "TalkBack: the mocks chart",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "percents": {
+        "type": "String"
+      }
+    }
+  },
+  "uniYourExam": "Your exam",
+  "@uniYourExam": {
+    "description": "Admission dates: the exam of the student's own target"
+  },
+  "uniDaysWord": "{count, plural, one{day} other{days}}",
+  "@uniDaysWord": {
+    "description": "Under the number of days left",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "uniFilterButton": "Filter by kind and division",
+  "@uniFilterButton": {
+    "description": "Tooltip of the filter button"
+  },
+  "uniFilterAny": "Any",
+  "@uniFilterAny": {
+    "description": "Filter sheet: no choice"
+  },
+  "uniFilterShow": "Show",
+  "@uniFilterShow": {
+    "description": "Filter sheet: closes it"
+  },
+  "uniFigureFounded": "founded",
+  "@uniFigureFounded": {
+    "description": "University page, under the year"
+  },
+  "uniFigureUnits": "{count, plural, one{unit} other{units}}",
+  "@uniFigureUnits": {
+    "description": "University page, under the number of units",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "uniFigureHalls": "{count, plural, one{hall} other{halls}}",
+  "@uniFigureHalls": {
+    "description": "University page, under the number of halls",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "uniAllUnits": "All units",
+  "@uniAllUnits": {
+    "description": "Admission dates: every unit of the university has this date"
+  },
+  "signOutStay": "Stay",
+  "@signOutStay": {
+    "description": "Sign out sheet: closes it"
+  },
+  "settingsSheet": "The colour of your sheet",
+  "@settingsSheet": {
+    "description": "Settings: choosing the app's main colour"
+  },
+  "settingsSheetPencil": "Pencil",
+  "@settingsSheetPencil": {
+    "description": "A sheet colour: yellow"
+  },
+  "settingsSheetRose": "Rose",
+  "@settingsSheetRose": {
+    "description": "A sheet colour"
+  },
+  "settingsSheetMint": "Mint",
+  "@settingsSheetMint": {
+    "description": "A sheet colour"
+  },
+  "settingsSheetSky": "Sky",
+  "@settingsSheetSky": {
+    "description": "A sheet colour"
+  },
+  "settingsSheetCoral": "Coral",
+  "@settingsSheetCoral": {
+    "description": "A sheet colour"
+  },
+  "deleteDataKeep": "No, keep it",
+  "@deleteDataKeep": {
+    "description": "Delete my data sheet: closes it"
+  },
+  "downloadsKeep": "Keep it",
+  "@downloadsKeep": {
+    "description": "Delete download sheet: closes it"
+  },
+  "reminderWhen": "When shall we call?",
+  "@reminderWhen": {
+    "description": "Reminder sheet"
+  },
+  "reminderOther": "Another time",
+  "@reminderOther": {
+    "description": "Reminder sheet: opens the phone's time picker"
+  },
+  "reminderDone": "Done",
+  "@reminderDone": {
+    "description": "Reminder sheet"
+  },
+  "profileAdmitCard": "Admit card",
+  "@profileAdmitCard": {
+    "description": "Profile: the student's card, like an exam admit card"
+  },
+  "profileExamOn": "Exam {date}",
+  "@profileExamOn": {
+    "description": "Profile card: the target's exam date",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "profileStatMocks": "mocks",
+  "@profileStatMocks": {
+    "description": "Profile card, under the number"
+  },
+  "profileStatAnswers": "answers",
+  "@profileStatAnswers": {
+    "description": "Profile card, under the number"
+  },
+  "profileStatStreak": "days in a row",
+  "@profileStatStreak": {
+    "description": "Profile card, under the number"
+  },
+  "profileRankThisWeek": "No. {rank} this week",
+  "@profileRankThisWeek": {
+    "description": "Profile: the weekly leaderboard place",
+    "placeholders": {
+      "rank": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "reminderMorning": "morning",
+  "@reminderMorning": {
+    "description": "Reminder sheet, under an hour"
+  },
+  "reminderAfternoon": "afternoon",
+  "@reminderAfternoon": {
+    "description": "Reminder sheet, under an hour"
+  },
+  "reminderEvening": "evening",
+  "@reminderEvening": {
+    "description": "Reminder sheet, under an hour"
+  },
+  "reminderNight": "night",
+  "@reminderNight": {
+    "description": "Reminder sheet, under an hour"
+  },
+  "signInTitle": "Come on in",
+  "@signInTitle": {
+    "description": "Sign in: the heading"
+  },
+  "targetChooseUnitOf": "Which {code} unit?",
+  "@targetChooseUnitOf": {
+    "description": "Target picker, step 2",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "targetStep": "Step {step} of 3",
+  "@targetStep": {
+    "description": "TalkBack: how far the target picker is",
+    "placeholders": {
+      "step": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "papersBonus": "{count, plural, one{{count} bonus question} other{{count} bonus questions}}",
+  "@papersBonus": {
+    "description": "Paper page: bonus questions in the set",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "papersTwinEn": "Also in English version",
+  "@papersTwinEn": {
+    "description": "Paper page: the same paper exists in English"
+  },
+  "papersTwinBn": "Also in Bangla version",
+  "@papersTwinBn": {
+    "description": "Paper page: the same paper exists in Bangla"
   }
 }

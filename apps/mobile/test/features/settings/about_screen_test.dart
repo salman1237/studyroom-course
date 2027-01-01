@@ -1,7 +1,7 @@
 // F099 About (Redesign 2.0), opened from Profile: the Campus365 logo, the app's name, its version and maker, what it is
 // for; where the questions come from; the disclaimer; the open-source licences (the bundled fonts' OFL among them);
 // the closing line. EN and BN, light and dark, text scale 2.0 on a 360×690 phone, Reduce Motion, TalkBack.
-import 'dart:ui' show AccessibilityFeatures, SemanticsAction;
+import 'dart:ui' show SemanticsAction;
 
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,20 +12,12 @@ import 'package:studyroom_course/features/settings/presentation/about_screen.dar
 
 import '../../helpers/app_harness.dart';
 
-class _ReducedMotion implements AccessibilityFeatures {
-  @override
-  bool get disableAnimations => true;
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => false;
-}
-
 void main() {
   Future<void> open(WidgetTester tester, {Locale locale = const Locale('en'), double textScale = 1}) async {
     await pumpApp(tester, locale: locale, textScale: textScale);
     final bn = locale.languageCode == 'bn';
     await openProfile(tester, bn: bn);
-    final row = find.text(bn ? 'Admission Aid সম্পর্কে' : 'About Admission Aid');
+    final row = find.text(bn ? 'অ্যাপ সম্পর্কে' : 'About the app');
     await tester.scrollUntilVisible(row, 150, scrollable: find.byType(Scrollable).last);
     await tester.pumpAndSettle();
     await tester.tap(row);
@@ -45,9 +37,9 @@ void main() {
     expect(find.descendant(of: find.byType(AboutScreen), matching: find.byType(SvgPicture)), findsOneWidget);
     expect(find.text('Admission Aid'), findsOneWidget);
     expect(find.text('Version $appVersion (build $appBuild) · by Campus365'), findsOneWidget);
-    expect(find.textContaining('Real past papers, timed mocks and a guide to the universities'), findsOneWidget);
+    expect(find.textContaining('Real papers, timed mocks and news of every university in one place'), findsOneWidget);
     await show(tester, find.textContaining('publications.campus365.pro'));
-    expect(find.text('Sources'), findsOneWidget);
+    expect(find.text('Where the questions come from'), findsOneWidget);
     await show(tester, find.textContaining('not affiliated with the University of Dhaka'));
     await show(tester, find.text('Made for students in Bangladesh'));
     await tester.tap(find.text('Open-source licences'));
@@ -103,40 +95,6 @@ void main() {
     }
   }
 
-  for (final reduced in [false, true]) {
-    testWidgets(reduced ? 'Reduce Motion: the logo is there at once' : 'the logo settles in within 300 ms', (
-      tester,
-    ) async {
-      if (reduced) {
-        tester.platformDispatcher.accessibilityFeaturesTestValue = _ReducedMotion();
-        addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
-      }
-      await pumpApp(tester);
-      await openProfile(tester);
-      final row = find.text('About Admission Aid');
-      await tester.scrollUntilVisible(row, 150, scrollable: find.byType(Scrollable).last);
-      await tester.pumpAndSettle();
-      await tester.tap(row);
-      await tester.pump(); // the tap
-      await tester.pump(); // the route: the logo is built
-      double scale() {
-        final transform = tester.widget<Transform>(
-          find.descendant(of: find.byKey(const Key('about-logo')), matching: find.byType(Transform)),
-        );
-        return transform.transform.storage[0]; // x scale (the z axis is never scaled)
-      }
-
-      if (reduced) {
-        expect(scale(), 1);
-      } else {
-        expect(scale(), lessThan(1), reason: 'starts small');
-        await tester.pump(const Duration(milliseconds: 300));
-        expect(scale(), closeTo(1, 0.001), reason: 'settled by 300 ms');
-      }
-      await tester.pumpAndSettle();
-    });
-  }
-
   testWidgets('TalkBack: headings alone; the sources and the disclaimer are words, the licences one button', (
     tester,
   ) async {
@@ -144,9 +102,9 @@ void main() {
     await open(tester);
     final name = tester.getSemantics(find.text('Admission Aid'));
     expect(name.flagsCollection.isHeader, isTrue);
-    await show(tester, find.text('Sources'));
-    final sources = tester.getSemantics(find.text('Sources'));
-    expect(sources.label, 'Sources');
+    await show(tester, find.text('Where the questions come from'));
+    final sources = tester.getSemantics(find.text('Where the questions come from'));
+    expect(sources.label, 'Where the questions come from');
     expect(sources.flagsCollection.isHeader, isTrue);
     final disclaimer = find.textContaining('not affiliated with the University of Dhaka');
     await show(tester, disclaimer);

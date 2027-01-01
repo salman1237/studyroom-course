@@ -8,11 +8,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyroom_course/app/router.dart';
 import 'package:studyroom_course/app/routes.dart';
+import 'package:studyroom_course/app/theme/icons.dart';
 import 'package:studyroom_course/app/theme/tokens.dart';
 import 'package:studyroom_course/core/api/course_api.dart';
 import 'package:studyroom_course/core/content/rules_asset.dart';
 import 'package:studyroom_course/core/db/app_database.dart';
-import 'package:studyroom_course/core/widgets/app_card.dart';
+import 'package:studyroom_course/core/widgets/answer_parts.dart';
+import 'package:studyroom_course/core/widgets/option_bubble.dart';
 import 'package:studyroom_course/core/widgets/rich_question.dart';
 import 'package:studyroom_course/core/widgets/status_chip.dart';
 import 'package:studyroom_course/domain/grading.dart' show GradingError;
@@ -72,7 +74,7 @@ void main() {
       overrides: extra,
     );
     if (demo) {
-      final tryDemo = find.text(locale.languageCode == 'bn' ? 'ডেমো চালু করুন' : 'Try the demo');
+      final tryDemo = find.text(locale.languageCode == 'bn' ? 'আগে একটু ঘুরে দেখি' : 'Look around first');
       await tester.ensureVisible(tryDemo);
       await tester.tap(tryDemo);
       await tester.pumpAndSettle();
@@ -93,16 +95,21 @@ void main() {
   /// A semantics label that is [text], or starts with it followed by the content it labels (an option's text).
   Finder label(String text) => find.bySemanticsLabel(RegExp('^${RegExp.escape(text)}(\$|\n)'));
 
+  /// [finder] within question [number]'s own card.
+  Finder inQuestion(int number, Finder finder) =>
+      find.descendant(of: find.byKey(ValueKey('review-question-$number')), matching: finder);
+
   group('every question', () {
     testWidgets('right: "Right" with its colour and icon; its option is both your answer and the correct one', (
       tester,
     ) async {
       await open(tester);
-      expect(find.text('Review answers'), findsOneWidget);
+      expect(find.text('Your answers'), findsOneWidget);
       expect(find.text('Test University admission test DU_A_2025-26'), findsOneWidget); // the source (Rule A4)
-      await reveal(tester, find.text('Question 1'));
+      await reveal(tester, find.byKey(const ValueKey('review-question-1')));
+      expect(find.bySemanticsLabel('Question 1'), findsOneWidget);
       expect(label('Right'), findsOneWidget); // the result screen's word
-      expect(find.byIcon(Icons.check_circle), findsWidgets);
+      expect(find.byIcon(AppIcons.checkCircle), findsWidgets);
       expect(label('Option A, Your answer, Correct answer'), findsOneWidget);
       expect(find.text('Because A.'), findsOneWidget);
     });
@@ -111,7 +118,7 @@ void main() {
       tester,
     ) async {
       await open(tester);
-      await reveal(tester, find.text('Question 2'));
+      await reveal(tester, find.byKey(const ValueKey('review-question-2')));
       await reveal(tester, label('Option B, Correct answer'));
       expect(label('Wrong'), findsOneWidget);
       expect(label('Option C, Your answer'), findsOneWidget);
@@ -121,9 +128,9 @@ void main() {
 
     testWidgets("blank: \"Not answered\", the correct option shown, and no explanation said so", (tester) async {
       await open(tester);
-      await reveal(tester, find.text('Question 3'));
-      await reveal(tester, find.text("You didn't answer this question."));
-      expect(label('Not answered'), findsWidgets);
+      await reveal(tester, find.byKey(const ValueKey('review-question-3')));
+      await reveal(tester, find.text("You left this one blank."));
+      expect(label('Blank'), findsWidgets);
       expect(label('Option C, Correct answer'), findsOneWidget);
       expect(find.text('There is no explanation for this question.'), findsWidgets);
     });
@@ -132,9 +139,9 @@ void main() {
       tester,
     ) async {
       await open(tester);
-      await reveal(tester, find.text('Question 4'));
-      await reveal(tester, find.text('No answer is shown as correct while this question is under review.'));
-      await reveal(tester, find.text('The explanation is hidden while this question is under review.'));
+      await reveal(tester, find.byKey(const ValueKey('review-question-4')));
+      await reveal(tester, find.text('No answer is shown as correct until the check is done.'));
+      await reveal(tester, find.text('The explanation is hidden until the check is done.'));
       expect(find.textContaining('the printed option is the only one'), findsNothing); // could name the disputed key
       expect(label('Under review, not scored'), findsOneWidget);
       expect(label('Option D, Your answer'), findsOneWidget); // its key is D, but it is held: never shown as correct
@@ -143,11 +150,11 @@ void main() {
 
     testWidgets('bonus: everyone gets the mark, with the reason; no option marked correct', (tester) async {
       await open(tester);
-      await reveal(tester, find.text('Question 5'));
+      await reveal(tester, find.byKey(const ValueKey('review-question-5')));
       await reveal(tester, find.text('Why: no correct option'));
-      expect(label('Bonus question: everyone gets the mark'), findsOneWidget);
-      expect(label('Option A, Your answer'), findsOneWidget);
-      expect(find.textContaining('Correct answer'), findsNothing);
+      expect(inQuestion(5, label('Bonus: everyone gets the mark')), findsOneWidget);
+      expect(inQuestion(5, label('Option A, Your answer')), findsOneWidget);
+      expect(inQuestion(5, find.textContaining('Correct answer')), findsNothing);
     });
   });
 
@@ -167,14 +174,14 @@ void main() {
         ),
       ),
     );
-    await reveal(tester, find.text('Question 2'));
-    await reveal(tester, find.text('The explanation is hidden while this question is under review.'));
+    await reveal(tester, find.byKey(const ValueKey('review-question-2')));
+    await reveal(tester, find.text('The explanation is hidden until the check is done.'));
     expect(label('Under review, not scored'), findsOneWidget);
-    expect(label('Not answered'), findsNothing);
-    expect(find.text("You didn't answer this question."), findsNothing);
-    await tester.drag(find.byType(ListView), const Offset(0, 5000));
+    expect(label('Blank'), findsNothing);
+    expect(find.text("You left this one blank."), findsNothing);
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, 5000));
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(ChoiceChip, 'Not answered (0)'), findsOneWidget);
+    expect(find.widgetWithText(ChoiceChip, 'Blank (0)'), findsOneWidget);
   });
 
   testWidgets('a key naming several options: each is marked correct, and the pick among them is right (F104)', (
@@ -183,7 +190,7 @@ void main() {
     final paper = jsonDecode(paperText()) as Map<String, Object?>;
     ((paper['questions']! as List)[1] as Map<String, Object?>)['accepted'] = ['B', 'C']; // q2: key B, picked C
     await open(tester, seeding: () => seed(bundle: jsonEncode(paper)));
-    await reveal(tester, find.text('Question 2'));
+    await reveal(tester, find.byKey(const ValueKey('review-question-2')));
     await reveal(tester, label('Option C, Your answer, Correct answer'));
     expect(label('Option B, Correct answer'), findsOneWidget);
     expect(label('Wrong'), findsNothing);
@@ -210,12 +217,13 @@ void main() {
           bundle: jsonEncode(paper),
         ),
       );
-      await reveal(tester, find.text('Question 1'));
+      await reveal(tester, find.byKey(const ValueKey('review-question-1')));
       await reveal(tester, label('Option ঙ, Your answer, Correct answer'));
-      expect(label('Option ঘ'), findsWidgets);
-      await reveal(tester, find.text('Question 2'));
-      await reveal(tester, label('Option ঘ'));
-      expect(label('Option ঙ'), findsNothing); // only question 1 has a fifth option
+      expect(inQuestion(1, label('Option ঘ')), findsOneWidget);
+      await reveal(tester, find.byKey(const ValueKey('review-question-2')));
+      await reveal(tester, inQuestion(2, label('Option ঘ')));
+      // only question 1 has a fifth option
+      expect(inQuestion(2, find.bySemanticsLabel(RegExp('^Option ঙ'))), findsNothing);
       expect(tester.takeException(), isNull);
     });
   }
@@ -256,10 +264,10 @@ void main() {
     ((paper['questions']! as List).first as Map<String, Object?>)['explanation'] = 42;
     await open(tester, seeding: () => seed(bundle: jsonEncode(paper)));
     await reveal(tester, find.text("This explanation can't be shown in this version of the app."));
-    await tester.drag(find.byType(ListView), const Offset(0, 5000));
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, 5000));
     await tester.pumpAndSettle();
-    await reveal(tester, find.text('Question 1'));
-    expect(find.text('Question 1'), findsOneWidget);
+    await reveal(tester, find.byKey(const ValueKey('review-question-1')));
+    expect(find.byKey(const ValueKey('review-question-1')), findsOneWidget);
   });
 
   group('filters (FR-5.3)', () {
@@ -268,55 +276,61 @@ void main() {
     ) async {
       await open(tester);
       // Wrong: q2 only; the bonus pick (q5, no answer key) is bonus only, never wrong (Q-14, F078).
-      for (final chip in ['All (5)', 'Wrong (1)', 'Not answered (1)', 'Flagged (1)']) {
+      for (final chip in ['All (5)', 'Wrong (1)', 'Blank (1)', 'Flagged (1)']) {
         expect(find.widgetWithText(ChoiceChip, chip), findsOneWidget, reason: chip);
       }
       await tester.tap(find.widgetWithText(ChoiceChip, 'Wrong (1)'));
       await tester.pumpAndSettle();
-      expect(find.text('Question 1'), findsNothing);
-      expect(find.text('Question 2'), findsOneWidget);
-      expect(find.text('Question 4'), findsNothing);
-      expect(find.text('Question 5'), findsNothing); // bonus only: not wrong
-      await tester.drag(find.byType(ListView), const Offset(0, 5000)); // back up to the filters
+      expect(find.byKey(const ValueKey('review-question-1')), findsNothing);
+      expect(find.byKey(const ValueKey('review-question-2')), findsOneWidget);
+      expect(find.byKey(const ValueKey('review-question-4')), findsNothing);
+      expect(find.byKey(const ValueKey('review-question-5')), findsNothing); // bonus only: not wrong
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, 5000)); // back up to the filters
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Not answered (1)'));
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Blank (1)'));
       await tester.pumpAndSettle();
-      expect(find.text('Question 3'), findsOneWidget);
-      expect(find.text('Question 4'), findsNothing); // held, though answered: not "not answered"
+      expect(find.byKey(const ValueKey('review-question-3')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('review-question-4')),
+        findsNothing,
+      ); // held, though answered: not "not answered"
       await tester.tap(find.widgetWithText(ChoiceChip, 'Flagged (1)'));
       await tester.pumpAndSettle();
-      expect(find.text('Question 2'), findsOneWidget);
-      expect(find.text('Question 3'), findsNothing);
+      expect(find.byKey(const ValueKey('review-question-2')), findsOneWidget);
+      expect(find.byKey(const ValueKey('review-question-3')), findsNothing);
     });
 
     testWidgets('by subject, counts within it, together with the outcome filter', (tester) async {
       await open(tester);
+      await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Chemistry')); // the subjects scroll sideways
+      await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(ChoiceChip, 'Chemistry'));
       await tester.pumpAndSettle();
       expect(find.widgetWithText(ChoiceChip, 'All (2)'), findsOneWidget);
       expect(find.widgetWithText(ChoiceChip, 'Wrong (0)'), findsOneWidget);
-      expect(find.text('Question 3'), findsOneWidget);
-      expect(find.text('Question 1'), findsNothing);
+      expect(find.byKey(const ValueKey('review-question-3')), findsOneWidget);
+      expect(find.byKey(const ValueKey('review-question-1')), findsNothing);
       await tester.tap(find.widgetWithText(ChoiceChip, 'Wrong (0)'));
       await tester.pumpAndSettle();
-      expect(find.text('No questions match this filter.'), findsOneWidget);
-      await tester.tap(find.text('Show all questions'));
+      expect(find.text('No question falls into this part.'), findsOneWidget);
+      await tester.tap(find.text('See all questions'));
       await tester.pumpAndSettle();
       expect(find.widgetWithText(ChoiceChip, 'All (5)'), findsOneWidget);
-      expect(find.text('Question 1'), findsOneWidget);
+      expect(find.byKey(const ValueKey('review-question-1')), findsOneWidget);
     });
 
     testWidgets('?subject=physics opens on that subject', (tester) async {
       await open(tester, location: Routes.review('a2', subject: 'physics'));
       expect(tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Physics')).selected, isTrue);
       expect(find.widgetWithText(ChoiceChip, 'All (2)'), findsOneWidget);
-      await reveal(tester, find.text('Question 2'));
-      expect(find.text('Question 3'), findsNothing);
+      await reveal(tester, find.byKey(const ValueKey('review-question-2')));
+      expect(find.byKey(const ValueKey('review-question-3')), findsNothing);
     });
 
     testWidgets('a filter change goes back to the top of the list', (tester) async {
+      usePhone(tester, height: 700);
       await open(tester);
-      await tester.drag(find.byType(ListView), const Offset(0, -120));
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -15)); // the filters still show
       await tester.pumpAndSettle();
       expect(tester.state<ScrollableState>(find.byType(Scrollable).first).position.pixels, greaterThan(0));
       await tester.tap(find.widgetWithText(ChoiceChip, 'Flagged (1)'));
@@ -327,7 +341,7 @@ void main() {
     testWidgets('?filter=wrong opens it filtered; an unknown filter or subject shows everything', (tester) async {
       await open(tester, location: Routes.review('a2', filter: 'wrong'));
       expect(tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Wrong (1)')).selected, isTrue);
-      expect(find.text('Question 1'), findsNothing);
+      expect(find.byKey(const ValueKey('review-question-1')), findsNothing);
       await open(tester, location: '/review/a2?filter=nonsense&subject=astrology');
       expect(tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'All (5)')).selected, isTrue);
       expect(tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'All subjects')).selected, isTrue);
@@ -341,25 +355,40 @@ void main() {
         locale: const Locale('bn'),
         seeding: () => seed(language: 'bn'),
       );
-      expect(find.text('উত্তর পর্যালোচনা'), findsOneWidget);
+      expect(find.text('উত্তর দেখা'), findsOneWidget);
       expect(find.widgetWithText(ChoiceChip, 'সব (৫)'), findsOneWidget);
       expect(find.widgetWithText(ChoiceChip, 'ভুল (১)'), findsOneWidget);
-      await reveal(tester, find.text('প্রশ্ন ১'));
+      await reveal(tester, find.byKey(const ValueKey('review-question-1')));
+      expect(find.bySemanticsLabel('প্রশ্ন ১'), findsOneWidget);
       expect(label('সঠিক'), findsOneWidget);
-      expect(label('অপশন ক, আপনার উত্তর, সঠিক উত্তর'), findsOneWidget);
+      expect(label('অপশন ক, তোমার উত্তর, সঠিক উত্তর'), findsOneWidget);
     });
   });
 
   group('states and ways in', () {
-    testWidgets('from the result screen: "Review answers", and back to the result', (tester) async {
+    testWidgets('from the result screen: "See what went wrong" opens the wrong ones, and back', (tester) async {
       await open(tester, location: Routes.result('a2'));
-      await reveal(tester, find.text('Review answers'));
-      await tester.tap(find.text('Review answers'));
+      await tester.tap(find.text('See what went wrong'));
       await tester.pumpAndSettle();
       expect(find.byType(ReviewScreen), findsOneWidget);
+      expect(tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Wrong (1)')).selected, isTrue);
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
       expect(find.byType(ResultScreen), findsOneWidget);
+    });
+
+    testWidgets('?question=4 opens at that question, with the earlier ones above it', (tester) async {
+      await open(tester, location: Routes.review('a2', question: 4));
+      final fourth = find.byKey(const ValueKey('review-question-4'));
+      final top = tester.getTopLeft(find.byType(CustomScrollView)).dy;
+      expect(tester.getTopLeft(fourth).dy, closeTo(top, 1), reason: 'at the top of the list');
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, 5000));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(ChoiceChip, 'All (5)'), findsOneWidget, reason: 'the filters are above');
+      expect(find.byKey(const ValueKey('review-question-1')), findsOneWidget);
+      await reveal(tester, find.byKey(const ValueKey('review-question-5')));
+      await open(tester, location: '/review/a2?question=99'); // not in this paper: from the top
+      expect(find.widgetWithText(ChoiceChip, 'All (5)'), findsOneWidget);
     });
 
     testWidgets("a paper this build can't read: said, no retry, and the result has no review button", (tester) async {
@@ -371,16 +400,17 @@ void main() {
         location: Routes.result('a2'),
         seeding: () => seed(bundle: '{"schema": 9}'),
       );
-      expect(find.text('Review answers'), findsNothing);
+      expect(find.text('See the answers'), findsNothing);
+      expect(find.text('See what went wrong'), findsNothing);
       // With nothing to review, the way home is the main button.
-      await reveal(tester, find.widgetWithText(FilledButton, 'Back to Course home'));
-      expect(find.widgetWithText(OutlinedButton, 'Back to Course home'), findsNothing);
+      await reveal(tester, find.widgetWithText(FilledButton, 'Go to Home'));
+      expect(find.widgetWithText(OutlinedButton, 'Go to Home'), findsNothing);
     });
 
     testWidgets('no such attempt: said, with a way home', (tester) async {
       await open(tester, location: '/review/nope');
       expect(find.text("This result isn't on this phone."), findsOneWidget);
-      expect(find.text('Back to Course home'), findsOneWidget);
+      expect(find.text('Go to Home'), findsOneWidget);
     });
 
     testWidgets("the engine refuses to grade it: said, no retry (trying again can't help)", (tester) async {
@@ -421,31 +451,26 @@ void main() {
           ),
         );
         expect(tester.takeException(), isNull);
-        final title = find.text(locale.languageCode == 'bn' ? 'উত্তর পর্যালোচনা' : 'Review answers');
+        final title = find.text(locale.languageCode == 'bn' ? 'উত্তর দেখা' : 'Your answers');
         expect(tester.renderObject<RenderParagraph>(title).didExceedMaxLines, isFalse);
         expect(find.text(locale.languageCode == 'bn' ? 'ডেমো' : 'Demo'), findsOneWidget);
-        await reveal(tester, find.text(locale.languageCode == 'bn' ? 'প্রশ্ন ৫' : 'Question 5'));
+        await reveal(tester, find.byKey(const ValueKey('review-question-5')));
         expect(tester.takeException(), isNull);
       });
     }
   });
 
   group('the new look (F069)', () {
-    Finder card(String title) => find.ancestor(of: find.text(title), matching: find.byType(AppCard));
+    /// The part of the page with question [title] ("Question 2").
+    Finder card(String title) => find.byKey(ValueKey('review-question-${title.split(' ').last}'));
 
-    /// The circle round [letter] in [title]'s card.
-    BoxDecoration circle(WidgetTester tester, String title, String letter) =>
-        tester
-                .widget<Container>(
-                  find
-                      .ancestor(
-                        of: find.descendant(of: card(title), matching: find.text(letter)),
-                        matching: find.byType(Container),
-                      )
-                      .first,
-                )
-                .decoration!
-            as BoxDecoration;
+    /// The bubble with [letter] among [title]'s options.
+    OptionBubble bubble(WidgetTester tester, String title, String letter) => tester.widget<OptionBubble>(
+      find.descendant(
+        of: find.descendant(of: card(title), matching: find.byType(AnswerOption)),
+        matching: find.byWidgetPredicate((w) => w is OptionBubble && w.label == letter),
+      ),
+    );
 
     double contrast(Color a, Color b) {
       final (l1, l2) = (a.computeLuminance(), b.computeLuminance());
@@ -461,22 +486,13 @@ void main() {
           await open(tester);
           await reveal(tester, find.descendant(of: card('Question 2'), matching: find.text('D')));
           final colors = brightness == Brightness.dark ? AnswerColors.dark : AnswerColors.light;
-          expect(circle(tester, 'Question 2', 'C').color, colors.wrong); // yours
-          expect(circle(tester, 'Question 2', 'B').color, colors.correct);
-          expect(circle(tester, 'Question 2', 'A').color, isNull);
-          expect(circle(tester, 'Question 2', 'A').border, isNotNull);
-          // The letter reads on its filled circle (NFR-A3).
+          expect(bubble(tester, 'Question 2', 'C').fill, colors.wrongFill); // yours
+          expect(bubble(tester, 'Question 2', 'B').fill, colors.correctFill);
+          expect(bubble(tester, 'Question 2', 'A').filled, isFalse);
+          // The letter reads on its filled bubble (NFR-A3).
           for (final letter in ['B', 'C']) {
-            final ink = tester
-                .renderObject<RenderParagraph>(find.descendant(of: card('Question 2'), matching: find.text(letter)))
-                .text
-                .style!
-                .color!;
-            expect(
-              contrast(ink, circle(tester, 'Question 2', letter).color!),
-              greaterThanOrEqualTo(4.5),
-              reason: letter,
-            );
+            final b = bubble(tester, 'Question 2', letter);
+            expect(contrast(b.onFill!, b.fill!), greaterThanOrEqualTo(4.5), reason: letter);
           }
           expect(tester.takeException(), isNull);
         },
@@ -487,19 +503,17 @@ void main() {
       tester,
     ) async {
       await open(tester);
-      await reveal(tester, find.text('Question 2'));
+      await reveal(tester, find.byKey(const ValueKey('review-question-2')));
       final wrong = tester.widget<StatusChip>(
         find.descendant(of: card('Question 2'), matching: find.byType(StatusChip)),
       );
-      expect((wrong.label, wrong.tone, wrong.icon), ('Wrong', ChipTone.danger, Icons.cancel));
-      final flag = tester.widget<Icon>(
-        find.descendant(of: card('Question 2'), matching: find.byIcon(Icons.flag_outlined)),
-      );
-      await reveal(tester, find.text('Question 4'));
+      expect((wrong.label, wrong.tone, wrong.icon), ('Wrong', ChipTone.danger, AppIcons.wrongCircle));
+      final flag = tester.widget<Icon>(find.descendant(of: card('Question 2'), matching: find.byIcon(AppIcons.flag)));
+      await reveal(tester, find.byKey(const ValueKey('review-question-4')));
       final held = tester.widget<StatusChip>(
         find.descendant(of: card('Question 4'), matching: find.byType(StatusChip)),
       );
-      expect((held.tone, held.icon), (ChipTone.warning, Icons.info_outline));
+      expect((held.tone, held.icon), (ChipTone.warning, AppIcons.info));
       expect(flag.color, isNot(AnswerColors.light.held));
       expect(flag.color, AppPalette.mutedLight);
     });
@@ -522,7 +536,7 @@ void main() {
       final box = find.ancestor(of: find.text('Because A.'), matching: find.byKey(const ValueKey('explanation-box')));
       expect(box, findsOneWidget);
       expect(find.descendant(of: box, matching: find.text('Explanation')), findsOneWidget);
-      expect(find.descendant(of: box, matching: find.byIcon(Icons.lightbulb_outline)), findsOneWidget);
+      expect(find.descendant(of: box, matching: find.byIcon(AppIcons.lightbulb)), findsOneWidget);
     });
 
     testWidgets('filters are pills: the chosen one filled with the primary colour, no tick', (tester) async {
@@ -546,10 +560,10 @@ void main() {
       await open(tester, textScale: 2);
       final letter = find.descendant(of: card('Question 2'), matching: find.text('B'));
       await reveal(tester, letter);
-      final circle = tester.getSize(find.ancestor(of: letter, matching: find.byType(Container)).first);
-      expect(circle.width, 68);
+      final circle = tester.getSize(find.ancestor(of: letter, matching: find.byType(OptionBubble)).first);
+      expect(circle.width, 92); // 46, doubled
       expect(tester.getSize(letter).height, greaterThan(circle.height / 3)); // not a speck in a big ring
-      final tick = find.descendant(of: card('Question 2'), matching: find.byIcon(Icons.check));
+      final tick = find.descendant(of: card('Question 2'), matching: find.byIcon(AppIcons.check));
       expect(tester.getSize(tick).height, 32); // the tag's 16 dp icon (F095), doubled
     });
 
@@ -560,7 +574,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await open(tester, textScale: 2);
-      await reveal(tester, find.text('Question 5'));
+      await reveal(tester, find.byKey(const ValueKey('review-question-5')));
       expect(tester.takeException(), isNull);
     });
   });

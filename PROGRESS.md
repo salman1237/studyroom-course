@@ -4,12 +4,55 @@ Read at session start. Update at session end (the stop-gate hook enforces it).
 Keep it short: this is a handoff note, not a diary. Move older sessions to "Log" at the bottom.
 
 ## Status
-- **F109 paused (2026-12-31), its code is on the local branch `f109-redesign`** (one WIP commit, not pushed, not verified):
-  the human's newer wish, every question of the master SQL in our database, goes first. Done there: palette, type scale,
-  Lucide icons everywhere, bubbles, shared widgets, bottom bar (its 20 tests pass), subject colours. Left: every screen's
-  layout (Home next), "tumi" strings, look tests, docs, D-084, one check at the end. For human review (Rule G2): three
-  cases of `nav_bar_test.dart` went, they tested the sliding pill (its slide, its overshoot, its label turning white),
-  which the approved design replaces with a bubble that fills in place; two new cases test that.
+- **F109 passing (2027-01-01): Redesign 3.0 (D-086).** The human accepted the removed tests below and the push. Every screen is in the new look and every mobile test describes it (2027-01-01: 1,561
+  pass; `verify.sh check` OK). **Device check 2027-01-01:** TMRV07P5G / Android 16 (BS88823AA14C0601334), under the shared
+  phone lock, on a check copy (`app.campus365.admissionaid.check`): `integration_test/exam_flow_test.dart` built as the app
+  ended in "All tests passed!" (the signed-in part against the local stack is skipped there); by hand in the demo, EN and
+  BN, day and night, the pencil and the blue sheet, text 1.0 and 2.0: welcome, sign-in, target, Home, papers, a paper, start,
+  exam, answer sheet, hand-in, result, review, Progress, profile, settings, universities. 0 crashes, 0 Flutter errors; the
+  copy removed, font 1.0, the human's own app untouched. Not seen on the phone: what only a signed-in student has (the
+  leaderboard, a ranked mock, downloads, delete my data); tests cover them. Found there and fixed: Home's head and the
+  menu at text 2.0, covers of two heights, the Bangla five in bubbles looking like a zero.
+  Found and fixed while moving the tests: a minus sign dropped from a mark written in bubbles; a paper's page had lost the
+  bonus count and the link to the other version; the words on small chips were under 4.5:1 on a panel; the Demo badge, the
+  launch line and the mocks chart were pooled with other words for TalkBack; long places and points overflowed the
+  leaderboard at text 2.0; the papers' sort sheet didn't scroll there; the routine's rows are read whole now.
+  **For human review (Rule G2), tests that went with what the approved design removed:** Home's greeting, stat tiles and
+  shortcuts; the sliding pill of the bottom bar; the gradients, score and readiness rings, confetti and the counting-up
+  mark; cards rising in (profile, downloads, about, sign-in); the 7-day / 7-week bar chart (the calendar has its own
+  tests); the answer sheet's subject tabs, count tiles and "This question" legend; "Previous" as a word; the universities
+  page's four tabs, header chips and website button; Settings' target, account rows (on Profile now, tested there).
+  Also: Home's link to the weakest subject (now a row of all subjects answered); Practice's "Mock exam" tile and recommended
+  subjects; the facts on a paper's card (on the paper's page now, tested there); the result's "Back home" button.
+  **Two reviewer agents (2027-01-01): NOT PASS first, PASS after all their points were fixed, each with a test:** an open result kept the
+  old answer key beside a corrected mark; the sign-out question promised that answers come back (they don't); why a
+  ranked mock didn't start lay below the fold; five options overflowed the answer sheet at text 2.0; Bangla numbers from
+  100 up were cut there; a bonus question with a key was shown as wrong; "Once more" then "Done" could lock Practice;
+  TalkBack couldn't use Home's target, streak and big number; the same admission date twice on Home; no drawing for O, Q, W,
+  Y, Z (BOU read BU); tabs without title and Demo badge while loading or failing; the answered count (FR-4.2) was gone; a
+  drill's "Wrong" was only spoken; percents rounded twice; two wordings. `integration_test/exam_flow_test.dart` moved too.
+  **Test cases fewer than before, file by file (Rule G2; the gate names these 14; 1,561 mobile tests in all now):**
+  | File (`apps/mobile/test/`) | Cases | What went, and what tests it now |
+  |---|---|---|
+  | `app/nav_bar_test` | 13→10 | the pill's slide, overshoot, and its label turning white; now: the bubble fills in place, Reduce Motion, both themes |
+  | `app/theme_test` | 21→16 | contrast of gradients, tints and one list per old screen; now: every text colour on paper, panels, five sheets, covers, subjects, soft grounds |
+  | `core/widgets/redesign_widgets_test` | 20→15 | `StatTile` and the compact segments (both deleted); `FigureRow` and the large-text cases are in `real_font_widgets_test` |
+  | `features/auth/auth_look_test` | 17→14 | the gradient header and the logo's pop; now: 365 in bubbles, its one fill, the status bar strip |
+  | `features/course_home/course_home_screen_test` | 32→29 | greeting, readiness ring, shortcut and leaderboard tiles; now: the number in bubbles, the sheet, the target |
+  | `features/course_home/home_redesign_test` | 23→21 | stat tiles and the weakest-subject link; now: days or readiness, the streak, all answered subjects, dates, TalkBack |
+  | `features/downloads/downloads_screen_test` | 27→26 | the card rising in |
+  | `features/papers/presentation/papers_screen_test` | 18→17 | facts on the card; on the paper's page now (`paper_details_test`) |
+  | `features/practice/practice_screen_test` | 31→30 | the "Mock exam" tile and the recommended block; now: subjects weakest first, "Once more" |
+  | `features/progress/progress_screen_test` | 33→27 | the ring and the bar chart (8 cases); now: the calendar (6), its maths in `progress_test` |
+  | `features/result/result_redesign_test` | 17→14 | confetti, score ring, gradient strip; now: the map of questions, keyed bonus, a correction while open |
+  | `features/result/result_screen_test` | 29→26 | the counting-up mark; now: the mark fills in once and is never another number |
+  | `features/settings/about_screen_test` | 5→4 | the logo settling in |
+  | `features/settings/settings_screen_test` | 17→15 | change target, sign out, leave the demo: on Profile now (`profile_screen_test`); new: the sheet's colour |
+  **BN to review:** 418 Bangla strings are new or changed ("আপনি" became "তুমি" everywhere):
+  `git diff` of `apps/mobile/lib/l10n/app_bn.arb` in the F109 commit.
+  Tools in the scratch folder `/tmp/claude-1000/s/108517934721/scratchpad`: `arb.py FILE.json` adds strings to both ARB
+  files; `shoot.sh "('name~tap', '/route', bn, night, height)," …` draws screens with the real fonts into `shots/`
+  (it writes `zz_shots_test.dart`: never commit it); `ft.sh FILE…` runs tests and prints each failure in a line.
 - **F113 passing (2026-12-31, D-085): the bank's wrong keys and lost maths come back from the original papers** (never
   guessed): `python -m app.importer bank FILE --originals ZIP`, migration `0016`. The human: "fix it yourself, we need
   all the MCQs"; they also confirmed we may use the avijatra / sattacademy questions. 107 questions keep several right
@@ -41,7 +84,7 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 - **The human's decision (2026-12-31):** questions that come only from the two web sites are for practice only, with the
   words "answer not verified yet", never in a mock's marks or in readiness. Campus365's own papers may become full mocks.
 - Phase: **P1 full app** (P0 and D complete; P1 gate opened by the human on 2026-12-24).
-- Features (2026-12-31): F110, F113, F111 passing; F109 (redesign) paused on its branch; F112 waits on it.
+- Features (2027-01-01): F109, F110, F111, F113 passing; next: F112 (practice from the bank in the app).
 - Features (2026-12-28): F101-F108 "All papers in" added (D-083, Phase 1 of the publication resources plan; the human
   asked for Phase 1 only). F101-F108 passing (2026-12-29): Phase 1 done; nothing else is ready (F067 waits on F066, blocked). Dry run 2026-12-28 after F104: 85 of 126 sets pass. Earlier (2026-12-27): F090-F100 passing: Redesign 2.0 done. Earlier (2026-12-26): P0 7/7, D 37/37, P1 31/46 passing (with F090-F092 of Redesign 2.0); F090-F100 (Redesign 2.0, D-073) added 2026-12-26. Before: P1 28/35 passing (F050-F054, F059-F063, F065, F073-F089); F081-F087 (admin console) added 2026-12-25, F088-F089 (Import now, import log) 2026-12-26. The human answered the open questions (D-058);
   F078-F080 added; F055, F056, F057, F058, F064 deferred (blocked as "deferred", not built).
@@ -50,20 +93,9 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   the phone doesn't reach course-service (port 8100 not in the tunnel). See "Known issues".
 
 ## Doing
-- **Redesign 3.0 (F109): approved 2026-12-31, being built (state: see Status).** The client found the 2.0 look weak ("students don't feel better"). Prototype with all 67 screens, Bangla and
-  English, day and night, a whole working mock (private link): https://claude.ai/artifact/RGahfxroMHGczbeFzmXr8h.
-  Its source is in the artifact's own files (`app.css` exact values, `art.js` the bubble drawings, `s-*.js` the screens):
-  read them with the claude-artifacts tools, slug `c48840e6-6127-407a-a4bd-042fb5d111b2`.
-  The idea: an OMR answer sheet. Big numbers, names and subject pictures are written in filled bubbles; the bottom menu is
-  an OMR row; one colour for the sheet, one for the pen (the main action, what is chosen), one for each subject.
-  Type: Baloo Da 2 (titles, numbers, buttons) and Hind Siliguri (reading).
-  For the client to decide: "তুমি" in place of "আপনি" in every Bangla string; the student picks the sheet's colour (new);
-  a row of question numbers on top of the exam (new); 7 weeks of answers as a bubble calendar (new).
-  The human made the page public on 2026-12-31. The fix for the exam screens
-  opened from the gallery is on the page (version `1798744064-1f54`).
-  **When the human says it is approved:** add the features (D-entry first), build all screens in one go, then check,
-  verify and test everything together, not screen by screen (the human's words, 2026-12-31). Baloo Da 2 must be
-  downloaded for the app (OFL): ask first. Don't start before the human says so.
+- **Redesign 3.0 (F109): see Status.** Prototype: https://claude.ai/artifact/RGahfxroMHGczbeFzmXr8h (public; its source is
+  in the artifact's own files, slug `c48840e6-6127-407a-a4bd-042fb5d111b2`, version `1798744064-1f54`; changing it needs the
+  human's yes).
 - **F108 all papers in: passing 2026-12-29.** Live (Dokploy, migration 0014): the sync on each deploy and nightly
   imports 121 of the catalogue's 126 published sets; the 5 refused are exactly the source bugs on the question bank
   team's list (DU_A_2016-17 `<frac>`, DU_A_2017-18 mis-nested `<mn>`, DU_A_2019-20_EN template code, JU_A_2024-25_S2

@@ -4,10 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyroom_course/app/router.dart';
+import 'package:studyroom_course/app/theme/icons.dart';
 import 'package:studyroom_course/app/theme/tokens.dart';
 import 'package:studyroom_course/core/api/course_api.dart';
 import 'package:studyroom_course/core/db/app_database.dart';
-import 'package:studyroom_course/core/widgets/app_card.dart';
+import 'package:studyroom_course/core/subjects/subject_look.dart';
+import 'package:studyroom_course/core/widgets/answer_parts.dart';
+import 'package:studyroom_course/core/widgets/option_bubble.dart';
 import 'package:studyroom_course/core/widgets/status_chip.dart';
 
 import '../../helpers/app_harness.dart';
@@ -59,59 +62,56 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Finder card(String title) => find.ancestor(of: find.text(title), matching: find.byType(AppCard));
+  /// The part of the page with question [title] ("Question 2").
+  Finder card(String title) => find.byKey(ValueKey('review-question-${title.split(' ').last}'));
 
-  testWidgets('the subject chip and number start the line, the outcome ends it', (tester) async {
-    await open(tester);
-    await reveal(tester, find.text('Question 2'));
-    final box = tester.getRect(card('Question 2'));
-    final number = tester.getRect(find.text('Question 2'));
-    final subject = find.descendant(of: card('Question 2'), matching: find.text('Physics'));
-    final outcome = tester.getRect(find.descendant(of: card('Question 2'), matching: find.byType(StatusChip)));
-    expect(tester.getRect(subject).left, lessThan(number.left));
-    expect(outcome.right, closeTo(box.right - AppSpacing.lg, 1));
-    expect(outcome.center.dy, closeTo(number.center.dy, 4), reason: 'one line');
-    // The subject's words in indigo, as in the exam.
-    final context = tester.element(subject);
-    expect(tester.widget<Text>(subject).style?.color, Theme.of(context).colorScheme.primary);
-  });
-
-  testWidgets('your wrong answer: a red tag with a cross and its words; the correct one green with a tick', (
+  testWidgets("the number in a bubble of its outcome's colour, the subject in its own, the outcome at the end", (
     tester,
   ) async {
     await open(tester);
+    await reveal(tester, card('Question 2'));
+    final box = tester.getRect(card('Question 2'));
+    final number = find.descendant(
+      of: card('Question 2'),
+      matching: find.byWidgetPredicate((w) => w is OptionBubble && w.label == '2'),
+    );
+    final subject = find.descendant(of: card('Question 2'), matching: find.text('Physics'));
+    final outcome = tester.getRect(find.descendant(of: card('Question 2'), matching: find.byType(StatusChip)));
+    expect(tester.widget<OptionBubble>(number).fill, AnswerColors.light.wrongFill);
+    expect(tester.getRect(number).right, lessThan(tester.getRect(subject).left));
+    expect(outcome.right, closeTo(box.right, 1));
+    expect(outcome.center.dy, closeTo(tester.getRect(number).center.dy, 4), reason: 'one line');
+    expect(tester.widget<Text>(subject).style?.color, SubjectLook.physics.colors(tester.element(subject)).text);
+  });
+
+  testWidgets('your wrong answer: red with a cross and its words; the correct one green with a tick', (tester) async {
+    await open(tester);
     await reveal(tester, find.descendant(of: card('Question 2'), matching: find.text('Correct answer')));
-    final context = tester.element(find.text('Question 2'));
-    final colors = Theme.of(context).extension<AnswerColors>()!;
-    final brand = BrandColors.of(context);
-    for (final (words, icon, color) in [
-      ('Your answer', Icons.close, colors.wrong),
-      ('Correct answer', Icons.check, colors.correct),
+    const colors = AnswerColors.light;
+    for (final (words, icon, color, soft) in [
+      ('Your answer', AppIcons.close, colors.wrong, colors.wrongSoft),
+      ('Correct answer', AppIcons.check, colors.correct, colors.correctSoft),
     ]) {
       final text = find.descendant(of: card('Question 2'), matching: find.text(words));
       expect(tester.widget<Text>(text).style?.color, color, reason: words);
-      final tag = find.ancestor(of: text, matching: find.byType(DecoratedBox)).first;
+      final option = find.ancestor(of: text, matching: find.byType(AnswerOption));
       expect(
-        find.descendant(of: tag, matching: find.byIcon(icon)),
+        find.descendant(of: option, matching: find.byIcon(icon)),
         findsOneWidget,
         reason: words,
       );
-      final fill = (tester.widget<DecoratedBox>(tag).decoration as BoxDecoration).color;
-      expect(fill, Color.alphaBlend(color.withValues(alpha: 0.12), brand.card), reason: '$words on its own tint');
+      final ground = tester.widget<Material>(find.descendant(of: option, matching: find.byType(Material)).first);
+      expect(ground.color, soft, reason: '$words on its soft ground');
     }
   });
 
-  testWidgets('the explanation sits on its violet-to-indigo tint with an edge; Report is centred', (tester) async {
+  testWidgets("the explanation sits on its subject's soft colour", (tester) async {
     await open(tester);
     final box = find.descendant(of: card('Question 1'), matching: find.byKey(const ValueKey('explanation-box')));
     await reveal(tester, box);
     final decoration = tester.widget<DecoratedBox>(box).decoration as BoxDecoration;
-    expect(decoration.gradient, isA<LinearGradient>());
-    expect(decoration.border, isNotNull);
+    expect(decoration.color, SubjectLook.physics.colors(tester.element(box)).soft);
     expect(find.descendant(of: box, matching: find.text('Because A.')), findsOneWidget);
-    final report = find.descendant(of: card('Question 1'), matching: find.byType(TextButton));
-    await reveal(tester, report);
-    expect(tester.getRect(report).center.dx, closeTo(tester.getRect(card('Question 1')).center.dx, 1));
   });
 
   for (final locale in const [Locale('en'), Locale('bn')]) {
@@ -125,8 +125,8 @@ void main() {
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
         await open(tester, locale: locale, textScale: 2);
-        final last = locale.languageCode == 'bn' ? 'প্রশ্ন ৫' : 'Question 5';
-        await reveal(tester, find.text(last));
+        const last = 'Question 5';
+        await reveal(tester, card(last));
         expect(tester.takeException(), isNull);
         final outcome = find.descendant(of: card(last), matching: find.byType(StatusChip));
         expect(tester.getRect(outcome).right, lessThanOrEqualTo(360));

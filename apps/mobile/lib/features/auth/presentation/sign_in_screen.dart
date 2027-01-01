@@ -2,16 +2,17 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../app/theme/motion.dart';
+import '../../../app/theme/icons.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/api/campus365_api.dart';
 import '../../../core/auth/session.dart';
+import '../../../core/bubbles/bubble_field.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../core/widgets/brand_header.dart';
 import '../../../core/widgets/notice.dart';
 import '../../../core/widgets/pill_button.dart';
-import '../../../core/widgets/rise.dart';
+import '../../../core/widgets/sheet_hero.dart';
+import '../../../core/widgets/sheet_page.dart';
 
 /// Sign in with a Campus365 account (FR-1.1), or "Try the demo" when DEMO_MODE is on (FR-1.2).
 /// The email and password are kept only in the text fields and the one login request: never stored or logged.
@@ -28,24 +29,12 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   final _form = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
-  final _scroll = ScrollController();
-  bool _scrolled = false;
   bool _busy = false;
   bool _showPassword = false;
   _Failure? _failure;
 
   @override
-  void initState() {
-    super.initState();
-    _scroll.addListener(() {
-      final scrolled = _scroll.offset > 0;
-      if (scrolled != _scrolled) setState(() => _scrolled = scrolled);
-    });
-  }
-
-  @override
   void dispose() {
-    _scroll.dispose();
     _email.dispose();
     _password.dispose();
     super.dispose();
@@ -92,202 +81,140 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       _Failure.other => l10n.signInFailed,
       null => expired ? l10n.signInAgain : null,
     };
-    final insets = MediaQuery.paddingOf(context);
-    final bottom = insets.bottom;
-    final dark = theme.brightness == Brightness.dark;
     return Scaffold(
-      body: Stack(
-        children: [
-          SingleChildScrollView(
-            controller: _scroll,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                BrandHeader(title: l10n.appTitle, subtitle: l10n.signInTagline),
-                Center(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: 480 + insets.left + insets.right),
-                    child: Padding(
-                      padding: EdgeInsets.fromLTRB(
-                        AppSpacing.xl + insets.left,
-                        AppSpacing.xl + 4,
-                        AppSpacing.xl + insets.right,
-                        AppSpacing.xl + bottom,
-                      ),
-                      // Leaving the screen (Try the demo, a failed attempt) must not offer to save what was typed: only a
-                      // successful sign-in commits the autofill context (found on the phone, F030).
-                      child: AutofillGroup(
-                        onDisposeAction: AutofillContextAction.cancel,
-                        child: Form(
-                          key: _form,
+      body: SheetPage(
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SheetHero(
+                borderRadius: BorderRadius.zero,
+                padding: const EdgeInsets.only(top: 20, bottom: 26),
+                child: Builder(
+                  builder: (context) {
+                    final text = Theme.of(context).textTheme;
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // Campus365's own number, as its logo writes it, the same in both languages.
+                        BubbleField(writeBubbles('365', width: 26), margin: 1, marks: true, animate: true),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, AppSpacing.md, 20, 0),
                           child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Rise(
-                                child: Text(
-                                  l10n.signInSubtitle,
-                                  style: theme.textTheme.titleLarge!.copyWith(fontWeight: FontWeight.w800),
-                                ),
-                              ),
-                              const SizedBox(height: AppSpacing.lg),
-                              if (message != null) ...[
-                                Notice(message: message, isError: _failure != null),
-                                const SizedBox(height: AppSpacing.lg),
-                              ],
-                              Rise(
-                                delay: Rise.stagger,
-                                child: TextFormField(
-                                  controller: _email,
-                                  enabled: !_busy,
-                                  keyboardType: TextInputType.emailAddress,
-                                  textInputAction: TextInputAction.next,
-                                  autocorrect: false,
-                                  enableSuggestions: false,
-                                  autofillHints: const [AutofillHints.email],
-                                  decoration: InputDecoration(
-                                    labelText: l10n.emailLabel,
-                                    prefixIcon: const Icon(Icons.mail_outline_rounded),
-                                  ),
-                                  validator: (value) {
-                                    final email = (value ?? '').trim();
-                                    if (email.isEmpty) return l10n.emailRequired;
-                                    if (email.length > 40 || !email.contains('@')) return l10n.emailInvalid;
-                                    return null;
-                                  },
-                                ),
-                              ),
-                              const SizedBox(height: AppSpacing.lg),
-                              Rise(
-                                delay: Rise.stagger * 2,
-                                child: TextFormField(
-                                  controller: _password,
-                                  enabled: !_busy,
-                                  obscureText: !_showPassword,
-                                  autocorrect: false,
-                                  enableSuggestions: false,
-                                  textInputAction: TextInputAction.done,
-                                  autofillHints: const [AutofillHints.password],
-                                  onFieldSubmitted: (_) => _submit(),
-                                  decoration: InputDecoration(
-                                    labelText: l10n.passwordLabel,
-                                    prefixIcon: const Icon(Icons.lock_outline_rounded),
-                                    suffixIcon: IconButton(
-                                      icon: Icon(
-                                        _showPassword ? Icons.visibility_off_rounded : Icons.visibility_rounded,
-                                      ),
-                                      tooltip: _showPassword ? l10n.hidePassword : l10n.showPassword,
-                                      onPressed: () => setState(() => _showPassword = !_showPassword),
-                                    ),
-                                  ),
-                                  validator: (value) {
-                                    final password = value ?? '';
-                                    if (password.isEmpty) return l10n.passwordRequired;
-                                    if (password.length < 6 || password.length > 100) return l10n.passwordLength;
-                                    return null;
-                                  },
-                                ),
-                              ),
-                              const SizedBox(height: AppSpacing.xl),
-                              Rise(
-                                delay: Rise.stagger * 3,
-                                child: PillButton(
-                                  label: l10n.signInButton,
-                                  loading: _busy,
-                                  loadingLabel: l10n.signingIn,
-                                  onPressed: _submit,
-                                ),
-                              ),
-                              const SizedBox(height: AppSpacing.md),
-                              // Redesign 2.0 (F091): where the password goes, under the button that sends it.
-                              Rise(
-                                delay: Rise.stagger * 3,
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Icon(
-                                      Icons.verified_user_outlined,
-                                      size: 18,
-                                      color: theme.colorScheme.onSurfaceVariant,
-                                    ),
-                                    const SizedBox(width: AppSpacing.sm),
-                                    Expanded(
-                                      child: Text(
-                                        l10n.signInPrivacy,
-                                        style: theme.textTheme.bodySmall!.copyWith(
-                                          fontSize: 13,
-                                          color: theme.colorScheme.onSurfaceVariant,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              if (demoMode) ...[
-                                const SizedBox(height: AppSpacing.xl),
-                                Rise(
-                                  delay: Rise.stagger * 4,
-                                  child: Row(
-                                    children: [
-                                      const Expanded(child: Divider()),
-                                      Padding(
-                                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                                        child: Text(
-                                          l10n.orDivider,
-                                          style: theme.textTheme.labelLarge!.copyWith(
-                                            color: theme.colorScheme.onSurfaceVariant,
-                                          ),
-                                        ),
-                                      ),
-                                      const Expanded(child: Divider()),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(height: AppSpacing.lg),
-                                Rise(
-                                  delay: Rise.stagger * 4,
-                                  child: PillButton(
-                                    label: l10n.tryDemo,
-                                    tone: PillTone.secondary,
-                                    icon: Icons.play_circle_outline_rounded,
-                                    onPressed: _busy ? null : () => ref.read(sessionProvider.notifier).enterDemo(),
-                                  ),
-                                ),
-                                const SizedBox(height: AppSpacing.sm),
-                                Text(
-                                  l10n.tryDemoNote,
-                                  style: theme.textTheme.bodySmall!.copyWith(fontSize: 13),
-                                  textAlign: TextAlign.center,
-                                ),
-                              ],
+                              Semantics(header: true, child: Text(l10n.signInTitle, style: text.displaySmall)),
+                              Text(l10n.signInSubtitle, style: text.bodyLarge?.copyWith(fontWeight: FontWeight.w500)),
                             ],
                           ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 520),
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(20, 24, 20, 24 + MediaQuery.paddingOf(context).bottom),
+                    // Leaving the screen (the demo, a failed attempt) must not offer to save what was typed: only a
+                    // successful sign-in commits the autofill context (found on the phone, F030).
+                    child: AutofillGroup(
+                      onDisposeAction: AutofillContextAction.cancel,
+                      child: Form(
+                        key: _form,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (message != null) ...[
+                              Notice(message: message, isError: _failure != null),
+                              const SizedBox(height: AppSpacing.md),
+                            ],
+                            TextFormField(
+                              controller: _email,
+                              enabled: !_busy,
+                              keyboardType: TextInputType.emailAddress,
+                              textInputAction: TextInputAction.next,
+                              autocorrect: false,
+                              enableSuggestions: false,
+                              autofillHints: const [AutofillHints.email],
+                              decoration: InputDecoration(
+                                labelText: l10n.emailLabel,
+                                prefixIcon: const Icon(AppIcons.mail),
+                              ),
+                              validator: (value) {
+                                final email = (value ?? '').trim();
+                                if (email.isEmpty) return l10n.emailRequired;
+                                if (email.length > 40 || !email.contains('@')) return l10n.emailInvalid;
+                                return null;
+                              },
+                            ),
+                            const SizedBox(height: AppSpacing.md),
+                            TextFormField(
+                              controller: _password,
+                              enabled: !_busy,
+                              obscureText: !_showPassword,
+                              autocorrect: false,
+                              enableSuggestions: false,
+                              textInputAction: TextInputAction.done,
+                              autofillHints: const [AutofillHints.password],
+                              onFieldSubmitted: (_) => _submit(),
+                              decoration: InputDecoration(
+                                labelText: l10n.passwordLabel,
+                                prefixIcon: const Icon(AppIcons.lock),
+                                suffixIcon: IconButton(
+                                  icon: Icon(_showPassword ? AppIcons.visibilityOff : AppIcons.visibility),
+                                  tooltip: _showPassword ? l10n.hidePassword : l10n.showPassword,
+                                  onPressed: () => setState(() => _showPassword = !_showPassword),
+                                ),
+                              ),
+                              validator: (value) {
+                                final password = value ?? '';
+                                if (password.isEmpty) return l10n.passwordRequired;
+                                if (password.length < 6 || password.length > 100) return l10n.passwordLength;
+                                return null;
+                              },
+                            ),
+                            const SizedBox(height: AppSpacing.lg),
+                            PillButton(
+                              label: l10n.signInButton,
+                              loading: _busy,
+                              loadingLabel: l10n.signingIn,
+                              onPressed: _submit,
+                            ),
+                            const SizedBox(height: AppSpacing.md),
+                            // Where the password goes, under the button that sends it (F091).
+                            Text(
+                              l10n.signInPrivacy,
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.bodySmall?.copyWith(color: BrandColors.of(context).muted),
+                            ),
+                            if (demoMode) ...[
+                              const SizedBox(height: 28),
+                              PillButton(
+                                key: const ValueKey('try-demo'),
+                                label: l10n.tryDemo,
+                                tone: PillTone.secondary,
+                                onPressed: _busy ? null : () => ref.read(sessionProvider.notifier).enterDemo(),
+                              ),
+                              const SizedBox(height: AppSpacing.sm),
+                              Text(
+                                l10n.tryDemoNote,
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.bodySmall?.copyWith(color: BrandColors.of(context).muted),
+                              ),
+                            ],
+                          ],
                         ),
                       ),
                     ),
                   ),
                 ),
-              ],
-            ),
-          ),
-          // Once the form scrolls under the status bar, a strip in the ground colour sits behind it, with icons
-          // that read on it (the header's white icons would vanish on the light ground).
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            height: insets.top,
-            child: IgnorePointer(
-              child: AnimatedOpacity(
-                opacity: _scrolled ? 1 : 0,
-                duration: AppMotion.of(context, AppDurations.tap),
-                child: AnnotatedRegion<SystemUiOverlayStyle>(
-                  value: dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
-                  child: ColoredBox(color: theme.scaffoldBackgroundColor),
-                ),
               ),
-            ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

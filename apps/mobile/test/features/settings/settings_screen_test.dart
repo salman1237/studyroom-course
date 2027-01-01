@@ -4,20 +4,19 @@
 import 'dart:ui' show AccessibilityFeatures, SemanticsAction;
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
-import 'package:flutter/semantics.dart' show LocaleStringAttribute, SemanticsNode;
 import 'package:drift/native.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/semantics.dart' show LocaleStringAttribute, SemanticsNode;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyroom_course/app/app_info.dart';
-import 'package:studyroom_course/core/auth/session.dart';
 import 'package:studyroom_course/core/db/app_database.dart';
-import 'package:studyroom_course/core/widgets/app_card.dart';
 import 'package:studyroom_course/core/l10n/digits.dart';
-import 'package:studyroom_course/features/auth/presentation/sign_in_screen.dart';
-import 'package:studyroom_course/features/onboarding/presentation/target_screen.dart';
 import 'package:studyroom_course/features/settings/presentation/settings_screen.dart';
+import 'package:studyroom_course/features/course_home/presentation/course_home_screen.dart';
+import 'package:studyroom_course/app/theme/sheet.dart';
+
+import 'dart:ui' show CheckedState;
 
 import '../../helpers/app_harness.dart';
 import '../../helpers/auth_fakes.dart';
@@ -57,8 +56,8 @@ void main() {
       overrides: overrides,
     );
     if (demo) {
-      await tester.ensureVisible(find.text(locale?.languageCode == 'bn' ? 'ডেমো চালু করুন' : 'Try the demo'));
-      await tester.tap(find.text(locale?.languageCode == 'bn' ? 'ডেমো চালু করুন' : 'Try the demo'));
+      await tester.ensureVisible(find.text(locale?.languageCode == 'bn' ? 'আগে একটু ঘুরে দেখি' : 'Look around first'));
+      await tester.tap(find.text(locale?.languageCode == 'bn' ? 'আগে একটু ঘুরে দেখি' : 'Look around first'));
       await tester.pumpAndSettle();
     }
     await openProfile(tester, bn: locale?.languageCode == 'bn');
@@ -73,7 +72,7 @@ void main() {
     await tester.drag(down.last, const Offset(0, 2000)); // to the top: both are near it
     await tester.pumpAndSettle();
     // the element itself: once scrolled, the other one may no longer be built, so an index would shift
-    final element = find.text('Same as the phone').evaluate().elementAt(index);
+    final element = find.text('Like phone').evaluate().elementAt(index);
     final row = find.byElementPredicate((e) => identical(e, element));
     await tester.ensureVisible(row);
     await tester.pumpAndSettle();
@@ -107,23 +106,53 @@ void main() {
   String language(WidgetTester tester) =>
       Localizations.localeOf(tester.element(find.byType(SettingsScreen))).languageCode;
 
-  ProviderContainer container(WidgetTester tester) =>
-      ProviderScope.containerOf(tester.element(find.byType(Scaffold).first));
-
-  testWidgets('opened from Profile: language, theme, preferences, target, account and the version', (tester) async {
+  testWidgets('opened from Profile: the sheet, language, light, reminder, delete my data and the version', (
+    tester,
+  ) async {
     await open(tester);
-    for (final heading in ['Language', 'Theme', 'Preferences']) {
-      expect(find.text(heading), findsOneWidget);
+    for (final heading in ['The colour of your sheet', 'Language', 'Light']) {
+      expect(find.text(heading), findsOneWidget, reason: heading);
     }
-    await tapText(tester, 'Your target');
-    expect(find.text('DU Unit-A (Science), Bangla version'), findsOneWidget);
-    await tapText(tester, 'Version $appVersion (build $appBuild)');
-    expect(find.text('Account'), findsOneWidget);
-    expect(find.text('Sign out'), findsOneWidget);
+    await showText(tester, 'Daily reminder');
+    await showText(tester, 'Delete my course data');
+    await showText(tester, 'Version $appVersion (build $appBuild)');
     expect(find.text('Version $appVersion (build $appBuild)'), findsOneWidget);
-    // About and Downloads are on Profile now (F099), not repeated here
-    expect(find.text('Open-source licences'), findsNothing);
-    expect(find.text('Downloaded papers'), findsNothing);
+    // Change target, Downloads, About and Sign out are on Profile, not repeated here
+    for (final elsewhere in ['Change target', 'Downloads', 'About the app', 'Sign out']) {
+      expect(find.descendant(of: find.byType(SettingsScreen), matching: find.text(elsewhere)), findsNothing);
+    }
+  });
+
+  testWidgets("the sheet's colour: five, pencil first; a tap colours the app at once and is saved", (tester) async {
+    final handle = tester.ensureSemantics();
+    await open(tester);
+    SheetColors colors() => SheetColors.read(tester.element(find.byType(SettingsScreen)));
+    Finder sheet(SheetColor color) => find.byKey(ValueKey('sheet-${color.name}'));
+    bool checked(SheetColor color) =>
+        tester.getSemantics(sheet(color)).getSemanticsData().flagsCollection.isChecked == CheckedState.isTrue;
+    for (final color in SheetColor.values) {
+      expect(sheet(color), findsOneWidget);
+      expect(checked(color), color == SheetColor.pencil, reason: color.name);
+      expect(tester.getSize(sheet(color)).shortestSide, greaterThanOrEqualTo(48));
+    }
+    expect(find.bySemanticsLabel('Mint'), findsOneWidget);
+    for (final color in SheetColor.values.reversed) {
+      await tester.tap(sheet(color));
+      await tester.pumpAndSettle();
+      expect(colors().hero, color.color, reason: color.name);
+      expect(checked(color), isTrue, reason: color.name);
+      expect(await db.preference(Preference.sheetColor), color.name);
+    }
+    handle.dispose();
+  });
+
+  testWidgets("a saved sheet is used from launch; one the app doesn't know is the pencil's", (tester) async {
+    for (final (saved, color) in [('sky', SheetColor.sky), ('gold', SheetColor.pencil)]) {
+      await db.setPreference(Preference.sheetColor, saved);
+      await pumpApp(tester, database: db, target: target);
+      expect(SheetColors.read(tester.element(find.byType(Scaffold).first)).hero, color.color, reason: saved);
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
   testWidgets('বাংলা: the app switches at once, no restart, and the choice is saved', (tester) async {
@@ -143,7 +172,7 @@ void main() {
     await open(tester);
     expect(tester.widget<Text>(find.text('বাংলা')).locale, const Locale('bn'));
     expect(tester.widget<Text>(find.text('English')).locale, const Locale('en'));
-    expect(tester.widget<Text>(find.text('Same as the phone').first).locale, isNull); // in the app's language
+    expect(tester.widget<Text>(find.text('Like phone').first).locale, isNull); // in the app's language
   });
 
   testWidgets('language and theme as segments (F099): a radio group each, one checked, the language names in theirs', (
@@ -163,7 +192,7 @@ void main() {
     // the test phone follows its own language and theme: "Same as the phone" is checked in both
     for (final key in ['settings-language', 'settings-theme']) {
       expect(
-        node(key, 'Same as the phone'),
+        node(key, 'Like phone'),
         isSemantics(isInMutuallyExclusiveGroup: true, isChecked: true, hasCheckedState: true, isButton: true),
         reason: key,
       );
@@ -172,13 +201,13 @@ void main() {
     expect(localeOf('বাংলা').locale, const Locale('bn'));
     expect(localeOf('English').locale, const Locale('en'));
     expect(
-      node('settings-language', 'Same as the phone').getSemanticsData().attributedLabel.attributes,
+      node('settings-language', 'Like phone').getSemanticsData().attributedLabel.attributes,
       isEmpty,
       reason: 'in the app\'s language',
     );
-    await tapText(tester, 'Dark');
-    expect(node('settings-theme', 'Dark'), isSemantics(isChecked: true, hasCheckedState: true));
-    expect(node('settings-theme', 'Same as the phone'), isSemantics(isChecked: false, hasCheckedState: true));
+    await tapText(tester, 'Night');
+    expect(node('settings-theme', 'Night'), isSemantics(isChecked: true, hasCheckedState: true));
+    expect(node('settings-theme', 'Like phone'), isSemantics(isChecked: false, hasCheckedState: true));
     handle.dispose();
   });
 
@@ -203,17 +232,18 @@ void main() {
   testWidgets('a saved language is used from launch', (tester) async {
     await db.setPreference(Preference.language, 'bn');
     await pumpApp(tester, locale: null, database: db, target: target);
-    expect(screenTitle('কোর্স হোম'), findsOneWidget);
+    expect(find.byType(CourseHomeScreen), findsOneWidget);
+    expect(find.byTooltip('প্রোফাইল'), findsOneWidget);
   });
 
   testWidgets('theme: dark and light at once, saved; Same as the phone follows the phone', (tester) async {
     await open(tester);
     Brightness brightness() => Theme.of(tester.element(find.byType(Scaffold).first)).brightness;
     expect(brightness(), Brightness.light); // the test phone is light
-    await tapText(tester, 'Dark');
+    await tapText(tester, 'Night');
     expect(brightness(), Brightness.dark);
     expect(await db.preference(Preference.theme), 'dark');
-    await tapText(tester, 'Light');
+    await tapText(tester, 'Day');
     expect(brightness(), Brightness.light);
     expect(await db.preference(Preference.theme), 'light');
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
@@ -231,40 +261,6 @@ void main() {
     expect(Theme.of(tester.element(find.byType(Scaffold).first)).brightness, Brightness.dark);
   });
 
-  testWidgets('Change target: the picker, and back to Settings with the new target', (tester) async {
-    await open(tester);
-    await tapText(tester, 'Change target');
-    expect(find.byType(TargetScreen), findsOneWidget);
-    await tapText(tester, 'DU');
-    await tapText(tester, 'Unit A');
-    await tapText(tester, 'English version');
-    expect(target.courseId, 'DU-A-en');
-    expect(find.byType(SettingsScreen), findsOneWidget);
-    expect(find.text('DU Unit-A (Science), English version'), findsOneWidget);
-  });
-
-  testWidgets('sign out from Settings: asked first, then the sign-in screen; language and theme stay', (tester) async {
-    await db.setPreference(Preference.theme, 'dark');
-    await open(tester);
-    await tapText(tester, 'English');
-    await tapText(tester, 'Sign out');
-    expect(find.byType(AlertDialog), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
-    await tester.pumpAndSettle();
-    expect(find.byType(SignInScreen), findsOneWidget);
-    expect(await db.preference(Preference.language), 'en');
-    expect(await db.preference(Preference.theme), 'dark');
-    expect(target.courseId, isNull); // the target is the student's own (D-031)
-  });
-
-  testWidgets('demo: Leave the demo instead of Sign out, no question asked', (tester) async {
-    await open(tester, token: null, demo: true);
-    expect(find.text('Sign out'), findsNothing);
-    await tapText(tester, 'Leave the demo');
-    expect(find.byType(SignInScreen), findsOneWidget);
-    expect(container(tester).read(sessionProvider).value, isA<SignedOut>());
-  });
-
   testWidgets('a language that cannot be saved still applies, and says so', (tester) async {
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
     db = _UnwritableDatabase();
@@ -272,16 +268,15 @@ void main() {
     await open(tester);
     await tapText(tester, 'বাংলা');
     expect(language(tester), 'bn');
-    expect(find.text('সেটিংটি ফোনে সংরক্ষণ করা যায়নি। অ্যাপ বন্ধ না হওয়া পর্যন্ত এটি চালু থাকবে।'), findsOneWidget);
+    expect(find.text('সেটিংটা ফোনে রাখা যায়নি। অ্যাপ বন্ধ না হওয়া পর্যন্ত এটা চালু থাকবে।'), findsOneWidget);
   });
 
-  testWidgets('in Bangla: headings, the version and About', (tester) async {
+  testWidgets('in Bangla: headings and the version', (tester) async {
     await open(tester, locale: const Locale('bn'));
     expect(find.text('ভাষা'), findsOneWidget);
-    expect(find.text('থিম'), findsOneWidget);
-    expect(find.text('পছন্দ'), findsOneWidget);
-    await tapText(tester, 'ঢাবি ক ইউনিট (বিজ্ঞান), বাংলা ভার্সন'); // the target in Bangla
-    await tapText(tester, 'সংস্করণ ${localDigits(appVersion, 'bn')} (বিল্ড ${localDigits('$appBuild', 'bn')})');
+    expect(find.text('আলো'), findsOneWidget);
+    expect(find.text('তোমার শিটের রং'), findsOneWidget);
+    await showText(tester, 'সংস্করণ ${localDigits(appVersion, 'bn')} (বিল্ড ${localDigits('$appBuild', 'bn')})');
     expect(
       find.text('সংস্করণ ${localDigits(appVersion, 'bn')} (বিল্ড ${localDigits('$appBuild', 'bn')})'),
       findsOneWidget,
@@ -307,10 +302,6 @@ void main() {
       // in the page, where it wraps: never cut with an ellipsis as an app bar title is beside the Demo badge
       final title = tester.widget<Text>(find.text(language == 'bn' ? 'সেটিংস' : 'Settings'));
       expect((title.maxLines, title.overflow), (null, null));
-      expect(
-        find.descendant(of: find.byType(AppBar), matching: find.text(language == 'bn' ? 'সেটিংস' : 'Settings')),
-        findsNothing,
-      );
       final down = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down);
       for (var i = 0; i < 15; i++) {
         await tester.drag(down.last, const Offset(0, -300));
@@ -320,75 +311,25 @@ void main() {
     });
   }
   group('the new look (F071)', () {
-    testWidgets('each group is a card under its heading', (tester) async {
-      await open(tester);
-      for (final (heading, inside) in [
-        ('Language', 'English'),
-        ('Theme', 'Dark'),
-        ('Your target', 'Change target'),
-        ('Preferences', 'Daily study reminder'),
-        ('Account', 'Sign out'),
-      ]) {
-        final down = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down);
-        for (var i = 0; i < 20 && find.text(inside).evaluate().isEmpty; i++) {
-          await tester.drag(down.last, const Offset(0, -200));
-          await tester.pumpAndSettle();
-        }
-        expect(
-          find.ancestor(of: find.text(inside).last, matching: find.byType(AppCard)),
-          findsOneWidget,
-          reason: inside,
-        );
-        // the heading sits outside the card, above it
-        expect(
-          find.ancestor(of: find.text(heading), matching: find.byType(AppCard)),
-          findsNothing,
-          reason: heading,
-        );
-      }
-    });
-
     for (final demo in [false, true]) {
-      testWidgets('each heading is read alone as a heading, and each row alone as a button (demo: $demo)', (
+      testWidgets('each heading is read alone as a heading, and each row alone as its own control (demo: $demo)', (
         tester,
       ) async {
         final handle = tester.ensureSemantics();
         await open(tester, demo: demo, token: demo ? null : 'test-token');
-        for (final heading in ['Language', 'Theme', 'Preferences', 'Your target', 'Account']) {
-          final down = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down);
-          for (var i = 0; i < 20 && find.text(heading).evaluate().isEmpty; i++) {
-            await tester.drag(down.last, const Offset(0, -200));
-            await tester.pumpAndSettle();
-          }
+        for (final heading in ['The colour of your sheet', 'Language', 'Light']) {
+          await showText(tester, heading);
           final node = tester.getSemantics(find.text(heading));
           expect(node.label, heading, reason: heading);
           expect(node.flagsCollection.isHeader, isTrue, reason: heading);
           expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isFalse, reason: heading);
         }
-        // the chosen target is words, not part of the Change target button beside it
-        await tester.drag(
-          find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).last,
-          const Offset(0, 3000),
-        );
-        await tester.pumpAndSettle();
-        await showText(tester, 'Change target');
-        final chosen = tester.getSemantics(find.text('DU Unit-A (Science), Bangla version'));
-        expect(chosen.label, 'DU Unit-A (Science), Bangla version');
-        expect(chosen.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
-        final change = tester.getSemantics(find.text('Change target'));
-        expect(change.label, 'Change target');
-        expect(change.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
-        await tester.drag(
-          find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).last,
-          const Offset(0, -3000),
-        );
-        await tester.pumpAndSettle();
-        // the account rows are buttons of their own words only, not of the heading above them
-        final leave = demo ? 'Leave the demo' : 'Sign out';
-        await showText(tester, leave);
-        final row = tester.getSemantics(find.text(leave));
-        expect(row.label, leave);
-        expect(row.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+        if (!demo) {
+          await showText(tester, 'Delete my course data');
+          final row = tester.getSemantics(find.text('Delete my course data'));
+          expect(row.label, 'Delete my course data');
+          expect(row.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+        }
         handle.dispose();
       });
     }

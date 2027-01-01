@@ -3,7 +3,6 @@
 // bookmark, Start (the start sheet) and Practise (every scored question, untimed). EN and BN, light and dark, text
 // scale 2.0 on a 360×690 phone, Reduce Motion.
 import 'dart:async';
-import 'dart:ui' show AccessibilityFeatures;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,10 +10,11 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyroom_course/app/router.dart';
 import 'package:studyroom_course/app/routes.dart';
+import 'package:studyroom_course/app/theme/icons.dart';
 import 'package:studyroom_course/core/api/course_api.dart';
 import 'package:studyroom_course/core/db/app_database.dart';
 import 'package:studyroom_course/core/db/saved_papers_store.dart';
-import 'package:studyroom_course/core/widgets/stat_tile.dart';
+import 'package:studyroom_course/core/widgets/figure_row.dart';
 import 'package:studyroom_course/features/course_home/domain/home.dart';
 import 'package:studyroom_course/features/exam/presentation/exam_screen.dart';
 import 'package:studyroom_course/features/exam/presentation/start_sheet_screen.dart';
@@ -50,6 +50,9 @@ void main() {
   GoRouter router(WidgetTester tester) => container(tester).read(routerProvider);
 
   Future<void> reveal(WidgetTester tester, Finder finder) async {
+    if (finder.evaluate().isEmpty) {
+      await tester.scrollUntilVisible(finder, 150, scrollable: find.byType(Scrollable).first);
+    }
     await tester.ensureVisible(finder);
     await tester.pumpAndSettle();
   }
@@ -81,25 +84,21 @@ void main() {
     } else {
       await tester.tap(find.text(locale.languageCode == 'bn' ? 'প্রশ্নপত্র' : 'Papers'));
       await tester.pumpAndSettle();
-      await tester.tap(
-        find.text(locale.languageCode == 'bn' ? '২০২৫–২৬ ভর্তি পরীক্ষা' : '2025–26 admission test').first,
-      );
+      await tester.tap(find.byKey(const ValueKey('DU_A_2025-26')));
     }
     await tester.pumpAndSettle();
     expect(find.byType(PaperDetailsScreen), findsOneWidget);
   }
 
-  StatTile tile(WidgetTester tester, String key) => tester.widget<StatTile>(find.byKey(Key(key)));
+  Figure tile(WidgetTester tester, String key) => tester.widget<Figure>(find.byKey(Key(key)));
 
   group('what it shows', () {
-    testWidgets('a Past papers row opens it: the hero, and the facts from the bundle the exam will run', (
+    testWidgets('a cover on Past papers opens it: its year, and the facts from the bundle the exam will run', (
       tester,
     ) async {
       await open(tester);
-      expect(find.widgetWithText(AppBar, 'Paper details'), findsOneWidget);
       expect(find.text('DU Unit-A (Science), Bangla version'), findsOneWidget);
       expect(find.text('2025–26 admission test'), findsOneWidget);
-      expect(find.text('Bangla version'), findsOneWidget);
       expect(find.text('Test University admission test DU_A_2025-26'), findsOneWidget); // Rule A4: the source line
       // From the bundle (5 questions, q4 held), not from the listing (60, 2 held), as the start sheet shows them.
       expect(
@@ -110,10 +109,20 @@ void main() {
       expect((tile(tester, 'paper-fact-scored').value, tile(tester, 'paper-fact-scored').label), ('4', 'Scored'));
       expect(
         (tile(tester, 'paper-fact-negative').value, tile(tester, 'paper-fact-negative').label),
-        ('−0.25', 'Per wrong'),
+        ('−0.25', 'if wrong'),
       );
       expect(find.bySemanticsLabel('5, Questions'), findsOneWidget);
       expect(find.textContaining('fficial'), findsNothing); // Rule A4
+    });
+
+    testWidgets('bonus questions and the other version, which the covers have no room for', (tester) async {
+      papers.sets['DU-A-bn'] = [testSet('DU_A_2025-26', '2025-26', bonus: 1, twin: 'DU_A_2025-26_EN')];
+      await open(tester);
+      await reveal(tester, find.text('1 bonus question · Also in English version'));
+      papers.sets['DU-A-bn'] = [testSet('DU_A_2025-26', '2025-26')];
+      await open(tester);
+      expect(find.textContaining('bonus question'), findsNothing);
+      expect(find.textContaining('Also in'), findsNothing);
     });
 
     testWidgets('no negative marking: 0; another duration', (tester) async {
@@ -126,7 +135,7 @@ void main() {
     testWidgets('subjects with how many questions each, in the order they first appear', (tester) async {
       await open(tester);
       await reveal(tester, find.byKey(const Key('paper-subjects')));
-      expect(find.text('Subjects in this paper'), findsOneWidget);
+      expect(find.text('What is in it'), findsOneWidget);
       expect(find.bySemanticsLabel('Physics, 2 questions'), findsOneWidget);
       expect(find.bySemanticsLabel('Chemistry, 2 questions'), findsOneWidget, reason: 'the held one is in the paper');
       expect(find.bySemanticsLabel('Mathematics, 1 question'), findsOneWidget);
@@ -141,7 +150,7 @@ void main() {
       await reveal(tester, find.byKey(const Key('paper-not-taken')));
       expect(find.text('Not taken yet. Your best and last marks show here after your first mock.'), findsOneWidget);
       expect(find.byKey(const Key('paper-best')), findsNothing);
-      expect(find.byKey(const Key('paper-see-result')), findsNothing);
+      expect(find.byKey(const Key('paper-last')), findsNothing);
     });
 
     testWidgets('best and last mock of this paper, how many; See result opens the last one', (tester) async {
@@ -154,22 +163,23 @@ void main() {
         ],
       );
       await open(tester);
-      await reveal(tester, find.byKey(const Key('paper-see-result')));
-      expect((tile(tester, 'paper-best').value, tile(tester, 'paper-best').label), ('62.5%', 'Your best'));
-      expect((tile(tester, 'paper-last').value, tile(tester, 'paper-last').label), ('50.0%', 'Last attempt'));
+      await reveal(tester, find.byKey(const Key('paper-last')));
+      expect(find.text('Your best: 62.5%'), findsOneWidget);
+      expect(find.text('Last attempt: 50.0%'), findsOneWidget);
       expect(find.text('3 mocks handed in'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('paper-see-result')));
+      await tester.tap(find.byKey(const Key('paper-last')));
       await tester.pumpAndSettle();
       expect(find.byType(ResultScreen), findsOneWidget);
       expect(router(tester).state.pathParameters['attemptId'], 'attempt-DU_A_2025-26-3');
     });
 
-    testWidgets('the last tile tells a screen reader it opens the result', (tester) async {
+    testWidgets('the last mark tells a screen reader it opens the result', (tester) async {
       activity.value = CourseActivity(mocks: [testMock('DU_A_2025-26', '75', 1)]);
       await open(tester);
       await reveal(tester, find.byKey(const Key('paper-last')));
-      final semantics = tester.getSemantics(find.byKey(const Key('paper-last')));
-      expect((semantics.label, semantics.hint), ('75.0%, Last attempt', 'Opens its result'));
+      final semantics = tester.getSemantics(find.byKey(const Key('paper-last'))).getSemanticsData();
+      expect(semantics.label, contains('Last attempt: 75.0%'));
+      expect(semantics.hint, 'Opens its result');
       expect(
         tester.getSemantics(find.byKey(const Key('paper-best'))).hint,
         isEmpty,
@@ -177,7 +187,7 @@ void main() {
       );
     });
 
-    testWidgets('one mock: "1 mock handed in", and the last tile opens it too', (tester) async {
+    testWidgets('one mock: "1 mock handed in", and the last mark opens it', (tester) async {
       activity.value = CourseActivity(mocks: [testMock('DU_A_2025-26', '75', 1)]);
       await open(tester);
       await reveal(tester, find.byKey(const Key('paper-last')));
@@ -200,7 +210,7 @@ void main() {
       expect(find.text('Bookmarked. Find it under Bookmarks in Past papers.'), findsOneWidget);
       expect(tester.widget<IconButton>(button).isSelected, isTrue);
       expect(find.byTooltip('Remove bookmark'), findsOneWidget);
-      expect(find.byIcon(Icons.bookmark_rounded), findsOneWidget);
+      expect(find.byIcon(AppIcons.bookmark), findsOneWidget);
       await tester.tap(button);
       await tester.pumpAndSettle();
       expect(saved.saved, isEmpty);
@@ -223,25 +233,6 @@ void main() {
       expect(saved.saved, isEmpty);
       expect(tester.widget<IconButton>(find.byKey(const Key('paper-bookmark'))).isSelected, isFalse);
     });
-
-    testWidgets('the bookmark grows a little with the spring; under Reduce Motion it is at once its end size', (
-      tester,
-    ) async {
-      final bookmark = find.ancestor(of: find.byKey(const Key('paper-bookmark')), matching: find.byType(AnimatedScale));
-      double scale() => tester.widget<AnimatedScale>(bookmark).scale;
-      Duration duration() => tester.widget<AnimatedScale>(bookmark).duration;
-      await open(tester);
-      expect(scale(), 1);
-      await tester.tap(find.byKey(const Key('paper-bookmark')));
-      await tester.pumpAndSettle();
-      expect(scale(), 1.08);
-      expect(duration(), const Duration(milliseconds: 360));
-
-      tester.platformDispatcher.accessibilityFeaturesTestValue = const _ReduceMotion();
-      addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
-      await open(tester);
-      expect(duration(), Duration.zero);
-    });
   });
 
   group('actions', () {
@@ -250,11 +241,11 @@ void main() {
     ) async {
       await open(tester);
       await reveal(tester, find.byKey(const Key('paper-start')));
-      expect(find.text('Start timed exam'), findsOneWidget);
+      expect(find.text('Start mock'), findsOneWidget);
       await tester.tap(find.byKey(const Key('paper-start')));
       await tester.pumpAndSettle();
       expect(find.byType(StartSheetScreen), findsOneWidget);
-      expect(find.textContaining('The timer starts when you tap Start'), findsOneWidget);
+      expect(find.text('The clock never stops'), findsOneWidget);
     });
 
     testWidgets('this paper running on the phone: Open the exam instead of Start', (tester) async {
@@ -265,7 +256,7 @@ void main() {
       await reveal(tester, find.byKey(const Key('paper-open-exam')));
       expect(find.byKey(const Key('paper-start')), findsNothing);
       expect(find.byKey(const Key('paper-practise')), findsNothing, reason: 'no answers to look up mid-exam');
-      expect(find.text('Open the exam'), findsOneWidget);
+      expect(find.text('Back to the exam'), findsOneWidget);
       await tester.tap(find.byKey(const Key('paper-open-exam')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
@@ -283,7 +274,7 @@ void main() {
       await tester.tap(find.byKey(const Key('paper-start')));
       await tester.pumpAndSettle();
       expect(find.byType(StartSheetScreen), findsOneWidget);
-      expect(find.text('Open the exam'), findsOneWidget);
+      expect(find.text('Back to the exam'), findsOneWidget);
     });
 
     testWidgets('Practise: every scored question of this paper, in order, untimed, as drill answers', (tester) async {
@@ -411,7 +402,6 @@ void main() {
     testWidgets('every word and number in Bangla', (tester) async {
       activity.value = CourseActivity(mocks: [testMock('DU_A_2025-26', '62.5', 1), testMock('DU_A_2025-26', '50', 2)]);
       await open(tester, locale: const Locale('bn'));
-      expect(find.widgetWithText(AppBar, 'প্রশ্নপত্রের বিবরণ'), findsOneWidget);
       expect(find.text('২০২৫–২৬ ভর্তি পরীক্ষা'), findsOneWidget);
       expect(find.text('পরীক্ষা বিশ্ববিদ্যালয় DU_A_2025-26'), findsOneWidget);
       expect((tile(tester, 'paper-fact-questions').value, tile(tester, 'paper-fact-questions').label), ('৫', 'প্রশ্ন'));
@@ -420,22 +410,22 @@ void main() {
       expect(tile(tester, 'paper-fact-negative').value, '−০.২৫');
       await reveal(tester, find.byKey(const Key('paper-subjects')));
       expect(find.bySemanticsLabel('পদার্থবিজ্ঞান, ২টি প্রশ্ন'), findsOneWidget);
-      await reveal(tester, find.byKey(const Key('paper-see-result')));
-      expect(tile(tester, 'paper-best').value, '৬২.৫%');
-      expect(tile(tester, 'paper-last').value, '৫০.০%');
+      await reveal(tester, find.byKey(const Key('paper-last')));
+      expect(find.text('তোমার সেরা: ৬২.৫%'), findsOneWidget);
+      expect(find.text('শেষবার: ৫০.০%'), findsOneWidget);
       expect(find.text('২টি মক জমা'), findsOneWidget);
-      expect(find.text('ফল দেখুন'), findsOneWidget);
+      expect(find.text('ফল দেখো'), findsOneWidget);
       await reveal(tester, find.byKey(const Key('paper-practise')));
-      expect(find.text('সময় ধরে পরীক্ষা শুরু করুন'), findsOneWidget);
-      expect(find.text('সময় ছাড়া অনুশীলন করুন'), findsOneWidget);
-      expect(find.byTooltip('প্রশ্নপত্রটি বুকমার্ক করুন'), findsOneWidget);
+      expect(find.text('মক শুরু'), findsOneWidget);
+      expect(find.text('টাইমার ছাড়া'), findsOneWidget);
+      expect(find.byTooltip('প্রশ্নপত্রটা বুকমার্ক করো'), findsOneWidget);
     });
   });
 
   group('text scale 2.0 on a 360×690 phone', () {
     for (final locale in const [Locale('en'), Locale('bn')]) {
       for (final brightness in Brightness.values) {
-        testWidgets('nothing overflows or shrinks, and every action can be reached (${locale.languageCode}, '
+        testWidgets('nothing overflows, and every action can be reached (${locale.languageCode}, '
             '${brightness.name})', (tester) async {
           tester.platformDispatcher.platformBrightnessTestValue = brightness;
           addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
@@ -449,16 +439,7 @@ void main() {
             await reveal(tester, find.byKey(Key(key)));
             expect(tester.takeException(), isNull, reason: key);
           }
-          // No tile word drawn smaller than its paragraph: the tiles stack rather than shrink.
-          for (final element
-              in find.descendant(of: find.byType(StatTile), matching: find.byType(FittedBox)).evaluate()) {
-            final box = element.renderObject! as RenderBox;
-            final paragraph = tester.renderObject<RenderBox>(
-              find.descendant(of: find.byWidget(element.widget), matching: find.byType(RichText)),
-            );
-            expect(box.size.width, greaterThanOrEqualTo(paragraph.size.width - 0.5));
-          }
-          for (final key in ['paper-start', 'paper-practise', 'paper-see-result']) {
+          for (final key in ['paper-start', 'paper-practise', 'paper-last']) {
             await reveal(tester, find.byKey(Key(key)));
             expect(find.byKey(Key(key)).hitTestable(), findsOneWidget, reason: key);
           }
@@ -467,14 +448,4 @@ void main() {
       }
     }
   });
-}
-
-class _ReduceMotion implements AccessibilityFeatures {
-  const _ReduceMotion();
-
-  @override
-  bool get disableAnimations => true;
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => false;
 }

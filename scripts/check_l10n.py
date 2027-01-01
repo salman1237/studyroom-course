@@ -9,7 +9,6 @@ placeholders match. Skips (exit 0) until the mobile app is scaffolded (F005). St
 from __future__ import annotations
 
 import json
-import re
 import sys
 from pathlib import Path
 
@@ -25,7 +24,37 @@ def load(name: str) -> dict[str, str]:
 
 
 def placeholders(text: str) -> set[str]:
-    return set(re.findall(r"\{(\w+)", text))
+    """The argument names of an ICU message, those inside plural and select branches included; never a branch's own
+    words ("one{day} other{days}" has no argument)."""
+    names: set[str] = set()
+
+    def closing(start: int) -> int:
+        depth = 0
+        for i in range(start, len(text)):
+            depth += {"{": 1, "}": -1}.get(text[i], 0)
+            if depth == 0:
+                return i
+        return len(text)
+
+    def message(start: int, end: int) -> None:
+        i = start
+        while i < end:
+            if text[i] != "{":
+                i += 1
+                continue
+            stop = closing(i)
+            name, _, rest = text[i + 1 : stop].partition(",")
+            names.add(name.strip())
+            if rest:  # {count, plural, one{…} other{…}}: each branch is a message of its own
+                j = i
+                while (j := text.find("{", j + 1, stop)) != -1:
+                    branch = closing(j)
+                    message(j + 1, branch)
+                    j = branch
+            i = stop + 1
+
+    message(0, len(text))
+    return names
 
 
 def main() -> int:

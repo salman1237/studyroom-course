@@ -8,6 +8,8 @@ import 'package:studyroom_course/core/db/app_database.dart';
 import 'package:studyroom_course/core/db/exam_store.dart';
 import 'package:studyroom_course/core/widgets/switch_row.dart';
 import 'package:studyroom_course/features/course_home/data/course_home_data.dart';
+import 'package:studyroom_course/features/course_home/presentation/course_home_screen.dart';
+import 'package:studyroom_course/features/progress/presentation/progress_screen.dart';
 import 'package:studyroom_course/features/reminders/data/streak_data.dart';
 import 'package:studyroom_course/features/reminders/domain/reminder_time.dart';
 import 'package:studyroom_course/features/reminders/domain/streak.dart';
@@ -46,7 +48,7 @@ void main() {
     await openProfile(tester, bn: bn);
     await tester.tap(find.byTooltip(bn ? 'সেটিংস' : 'Settings'));
     await tester.pumpAndSettle();
-    final row = find.text(bn ? 'প্রতিদিন পড়ার রিমাইন্ডার' : 'Daily study reminder');
+    final row = find.text(bn ? 'রোজ পড়ার ডাক' : 'Daily reminder');
     await tester.scrollUntilVisible(row, 200, scrollable: find.byType(Scrollable).last);
     await tester.pumpAndSettle();
   }
@@ -68,8 +70,8 @@ void main() {
       expect(phone.active, ReminderTime.evening);
       expect(phone.scheduled.single.$2.title, 'Time to study');
       expect(find.text('Every day at 8:00 PM'), findsOneWidget);
-      expect(find.text("You'll be reminded every day at 8:00 PM."), findsOneWidget);
-      expect(find.text('Time'), findsOneWidget);
+      expect(find.text("We will remind you every day at 8:00 PM."), findsOneWidget);
+      expect(find.text('Change the time'), findsOneWidget);
       expect(await tester.runAsync(() => db.preference(Preference.reminderTime)), '20:00');
     });
 
@@ -84,18 +86,37 @@ void main() {
       expect(phone.active, isNull);
     });
 
-    testWidgets('the time can be changed with the time picker; off cancels it', (tester) async {
+    testWidgets("the time: one of the eight bubbles, or any other on the phone's own picker; off cancels it", (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
       await tester.runAsync(() => db.setPreference(Preference.reminderTime, '20:00'));
       await app(tester);
       await openReminderSettings(tester);
       expect(find.text('Every day at 8:00 PM'), findsOneWidget);
-      await tester.tap(find.text('Time'));
+      await tester.tap(find.text('Change the time'));
+      await tester.pumpAndSettle();
+      Finder bubble(int hour) => find.byKey(ValueKey('reminder-$hour'));
+      expect(tester.getSemantics(bubble(20)), isSemantics(label: '8:00 PM', isChecked: true, hasCheckedState: true));
+      expect(tester.getSemantics(bubble(6)), isSemantics(label: '6:00 AM', isChecked: false, hasCheckedState: true));
+      await tester.tap(bubble(6));
+      await tester.pumpAndSettle();
+      expect(tester.getSemantics(bubble(6)), isSemantics(label: '6:00 AM', isChecked: true, hasCheckedState: true));
+      expect(phone.active, isNot(const ReminderTime(6, 0)), reason: 'nothing changes before the button');
+      await tester.tap(find.byKey(const Key('reminder-done')));
+      await tester.pumpAndSettle();
+      expect(phone.active, const ReminderTime(6, 0));
+      expect(find.text('Every day at 6:00 AM'), findsOneWidget);
+      await tester.tap(find.text('Change the time'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('reminder-other')));
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Switch to text input mode'));
       await tester.pumpAndSettle();
       final fields = find.byType(TextField);
       await tester.enterText(fields.at(0), '6');
       await tester.enterText(fields.at(1), '30');
+      await tester.tap(find.text('PM'));
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
       expect(phone.active, const ReminderTime(18, 30));
@@ -105,7 +126,8 @@ void main() {
       await tester.pumpAndSettle();
       expect((phone.cancels, phone.active), (1, null));
       expect(find.text('Off'), findsOneWidget);
-      expect(find.text('Time'), findsNothing);
+      expect(find.text('Change the time'), findsNothing);
+      semantics.dispose();
     });
 
     testWidgets("on, but the phone's settings now block notifications: it says so, and checks again on return", (
@@ -150,7 +172,7 @@ void main() {
       await openReminderSettings(tester);
       await tester.tap(reminderSwitch());
       await tester.pumpAndSettle();
-      expect(find.text("Couldn't change the reminder. Try again."), findsOneWidget);
+      expect(find.text("The reminder couldn't be changed. Try again."), findsOneWidget);
       expect(tester.widget<SwitchRow>(reminderSwitch()).value, isFalse);
     });
 
@@ -161,7 +183,7 @@ void main() {
       await tester.tap(reminderSwitch());
       await tester.pumpAndSettle();
       // Material's Bangla time format is 24-hour, as its time picker shows it
-      expect(find.text('প্রতিদিন ২০:০০-এ'), findsOneWidget);
+      expect(find.text('প্রতিদিন ২০:০০'), findsOneWidget);
       expect(phone.scheduled.last.$2.title, 'পড়ার সময় হয়েছে');
     });
 
@@ -191,23 +213,35 @@ void main() {
         await app(tester, locale: locale, textScale: 2);
         await openReminderSettings(tester, bn: locale.languageCode == 'bn');
         expect(tester.takeException(), isNull);
-        final time = find.text(locale.languageCode == 'bn' ? 'সময়' : 'Time');
+        final time = find.text(locale.languageCode == 'bn' ? 'সময় বদলাও' : 'Change the time');
         await tester.scrollUntilVisible(time, 200, scrollable: find.byType(Scrollable).last);
         await tester.pumpAndSettle();
         expect(time.hitTestable(), findsOneWidget);
         expect(find.byType(SettingsScreen), findsOneWidget);
         expect(tester.takeException(), isNull);
+        await tester.tap(time);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: 'the sheet of times');
+        for (final button in ['reminder-done', 'reminder-other']) {
+          await tester.ensureVisible(find.byKey(Key(button)));
+          await tester.pumpAndSettle();
+          expect(find.byKey(Key(button)).hitTestable(), findsOneWidget, reason: button);
+        }
       });
     }
   });
 
   group('the streak on Course home', () {
-    /// The streak card's heading, scrolled to (it sits below the next-step card).
-    Future<Finder> streak(WidgetTester tester, String heading) async {
-      final f = find.text(heading);
-      await tester.scrollUntilVisible(f, 200, scrollable: find.byType(Scrollable).first);
-      await tester.pumpAndSettle();
-      return f;
+    /// The flame beside the avatar, which says the streak in words to TalkBack; none when there is no streak.
+    void expectStreak(WidgetTester tester, String? words, {String? number}) {
+      final flame = find.byKey(const Key('home-streak'));
+      if (words == null) {
+        expect(flame, findsNothing);
+        return;
+      }
+      expect(find.bySemanticsLabel(words), findsOneWidget);
+      expect(find.descendant(of: flame, matching: find.text(number!)), findsOneWidget);
+      expect(tester.getSize(flame).height, greaterThanOrEqualTo(48));
     }
 
     Future<void> answeredOn(DateTime day, String id) =>
@@ -223,31 +257,32 @@ void main() {
           streakProvider.overrideWith((ref) => Stream<Streak>.error(StateError('unreadable'))),
         ],
       );
-      expect(find.text('Course home'), findsOneWidget);
+      expect(find.byType(CourseHomeScreen), findsOneWidget);
       expect(find.byType(CircularProgressIndicator), findsNothing);
-      expect(find.textContaining('streak', skipOffstage: false), findsNothing);
+      expect(find.byKey(const Key('home-streak'), skipOffstage: false), findsNothing);
     });
 
-    testWidgets('nothing answered: no streak yet, start one today', (tester) async {
+    testWidgets('nothing answered: no flame', (tester) async {
       await app(tester);
-      expect(await streak(tester, 'No streak yet'), findsOneWidget);
-      expect(find.text('Answer a question today to start a streak.'), findsOneWidget);
+      expectStreak(tester, null);
     });
 
-    testWidgets('answered yesterday and the day before: 2 days, keep it going today', (tester) async {
+    testWidgets('answered yesterday and the day before: 2 days; a tap opens Progress', (tester) async {
       await tester.runAsync(() async {
         await answeredOn(DateTime(2026, 12, 23, 10), 'a1');
         await answeredOn(DateTime(2026, 12, 24, 22), 'a2');
       });
       await app(tester);
-      expect(await streak(tester, '2-day streak'), findsOneWidget);
-      expect(find.text('Answer a question today to keep it going.'), findsOneWidget);
+      expectStreak(tester, '2 days in a row', number: '2');
+      await tester.tap(find.byKey(const Key('home-streak')));
+      await tester.pumpAndSettle();
+      expect(find.byType(ProgressScreen), findsOneWidget);
     });
 
     testWidgets('an answer today counts at once, while Course home is open', (tester) async {
       await tester.runAsync(() => answeredOn(DateTime(2026, 12, 24, 22), 'a1'));
       await app(tester);
-      expect(await streak(tester, '1-day streak'), findsOneWidget);
+      expectStreak(tester, '1 day in a row', number: '1');
       await tester.runAsync(() async {
         await ExamStore(db).create(
           ExamSessionsCompanion.insert(
@@ -278,8 +313,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('2-day streak'), findsOneWidget);
-      expect(find.text('Today counts.'), findsOneWidget);
+      expectStreak(tester, '2 days in a row', number: '2');
     });
 
     testWidgets("the demo's own exams never count for a signed-in student", (tester) async {
@@ -294,7 +328,7 @@ void main() {
         ),
       );
       await app(tester);
-      expect(await streak(tester, 'No streak yet'), findsOneWidget);
+      expectStreak(tester, null);
     });
 
     testWidgets("in the demo, the demo's own exams make the streak", (tester) async {
@@ -313,12 +347,11 @@ void main() {
         await answeredOn(DateTime(2026, 12, 23, 9), 'a1');
       });
       await app(tester, demo: true);
-      final tryDemo = find.text('Try the demo');
+      final tryDemo = find.text('Look around first');
       await tester.ensureVisible(tryDemo);
       await tester.tap(tryDemo);
       await tester.pumpAndSettle();
-      expect(await streak(tester, '2-day streak'), findsOneWidget);
-      expect(find.text('Today counts.'), findsOneWidget);
+      expectStreak(tester, '2 days in a row', number: '2');
     });
 
     testWidgets('a question left blank is not an answer', (tester) async {
@@ -326,7 +359,7 @@ void main() {
         () => seedSubmittedExam(db, attemptId: 'a1', startedAt: DateTime(2026, 12, 25, 9), flags: const {'q2'}),
       );
       await app(tester);
-      expect(await streak(tester, 'No streak yet'), findsOneWidget);
+      expectStreak(tester, null);
     });
 
     testWidgets('Bangla: the count in Bangla digits', (tester) async {
@@ -335,8 +368,7 @@ void main() {
         await answeredOn(DateTime(2026, 12, 25, 8), 'a2');
       });
       await app(tester, locale: const Locale('bn'));
-      expect(await streak(tester, '২ দিনের ধারাবাহিকতা'), findsOneWidget);
-      expect(find.text('আজকের দিনটি গোনা হয়েছে।'), findsOneWidget);
+      expectStreak(tester, 'টানা ২ দিন', number: '২');
     });
   });
 }

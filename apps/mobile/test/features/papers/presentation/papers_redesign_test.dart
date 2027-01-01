@@ -4,10 +4,12 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:studyroom_course/app/theme/sheet.dart';
 import 'package:studyroom_course/core/db/app_database.dart';
 import 'package:studyroom_course/core/db/saved_papers_store.dart';
-import 'package:studyroom_course/core/widgets/app_card.dart';
+import 'package:studyroom_course/core/widgets/sheet_hero.dart';
 import 'package:studyroom_course/features/course_home/domain/home.dart';
+import 'package:studyroom_course/features/papers/presentation/paper_cover.dart';
 import 'package:studyroom_course/features/papers/presentation/paper_details_screen.dart';
 import 'package:studyroom_course/features/papers/presentation/papers_screen.dart';
 
@@ -18,9 +20,8 @@ import '../../../helpers/papers_fakes.dart';
 
 final now = DateTime.utc(2026, 12, 23, 10);
 
-Finder card(String title) => find.ancestor(of: find.text(title), matching: find.byType(AppCard));
-
-Finder inCard(String title, String text) => find.descendant(of: card(title), matching: find.text(text));
+/// A paper's cover.
+Finder cover(String noteCode) => find.byKey(ValueKey(noteCode));
 
 void main() {
   late FakePapersRepository papers;
@@ -76,13 +77,14 @@ void main() {
     expect(find.byType(PapersScreen), findsOneWidget);
   }
 
-  /// The paper names on the Past papers list, top to bottom (not Course home's, in its tab behind).
-  List<String> names(WidgetTester tester) => [
-    for (final t in tester.widgetList<Text>(
-      find.descendant(of: find.byType(PapersScreen), matching: find.textContaining('admission test')),
-    ))
-      if (t.data case final d? when !d.startsWith('Past')) d,
-  ];
+  /// The papers shown, in reading order.
+  List<String> codes(WidgetTester tester) {
+    final shown = [
+      for (final code in ['P26', 'P24', 'P19', 'P10'])
+        if (cover(code).evaluate().isNotEmpty) (code, tester.getTopLeft(cover(code))),
+    ]..sort((a, b) => a.$2.dy == b.$2.dy ? a.$2.dx.compareTo(b.$2.dx) : a.$2.dy.compareTo(b.$2.dy));
+    return [for (final (code, _) in shown) code];
+  }
 
   Future<void> tap(WidgetTester tester, Finder finder) async {
     await tester.ensureVisible(finder);
@@ -91,7 +93,11 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Types [text] in the search, which opens from its button.
   Future<void> search(WidgetTester tester, String text) async {
+    if (find.byKey(const Key('papers-search')).evaluate().isEmpty) {
+      await tap(tester, find.byKey(const Key('papers-search-open')));
+    }
     await tester.enterText(find.byKey(const Key('papers-search')), text);
     await tester.pumpAndSettle();
   }
@@ -101,43 +107,43 @@ void main() {
       tester,
     ) async {
       await pumpPapers(tester);
-      expect(find.text('Showing 4 of 4'), findsOneWidget);
-      expect(find.text('Search papers'), findsOneWidget);
+      expect(find.textContaining('4 papers'), findsOneWidget);
+      expect(find.byTooltip('Search papers'), findsOneWidget);
       await search(tester, '2023');
-      expect(names(tester), ['2023–24 admission test (Set B)']);
-      expect(find.text('Showing 1 of 4'), findsOneWidget);
-      expect(find.text('4 past papers'), findsOneWidget, reason: 'the course still has four');
+      expect(codes(tester), ['P24']);
+      expect(find.textContaining('1 paper'), findsOneWidget);
       await tap(tester, find.byTooltip('Clear search'));
-      expect(names(tester), hasLength(4));
+      expect(codes(tester), hasLength(4));
       expect(find.byTooltip('Clear search'), findsNothing);
+      expect(find.byKey(const Key('papers-search')), findsNothing);
     });
 
     testWidgets('finds a set label, a year with a hyphen, Bangla digits, any case', (tester) async {
       await pumpPapers(tester);
       await search(tester, 'set b');
-      expect(names(tester), ['2023–24 admission test (Set B)']);
+      expect(codes(tester), ['P24']);
       await search(tester, '2018-19');
-      expect(names(tester), ['2018–19 admission test']);
+      expect(codes(tester), ['P19']);
       await search(tester, '২০০৯');
-      expect(names(tester), ['2009–10 admission test']);
+      expect(codes(tester), ['P10']);
       await search(tester, 'ADMISSION');
-      expect(names(tester), hasLength(4));
+      expect(codes(tester), hasLength(4));
     });
 
     testWidgets('finds the version by its name in either language, whichever language is shown', (tester) async {
       await pumpPapers(tester);
       await search(tester, 'bangla version');
-      expect(names(tester), hasLength(4));
+      expect(codes(tester), hasLength(4));
       await search(tester, 'বাংলা');
-      expect(names(tester), hasLength(4));
+      expect(codes(tester), hasLength(4));
       await search(tester, 'english');
-      expect(names(tester), isEmpty, reason: 'a Bangla course');
+      expect(codes(tester), isEmpty, reason: 'a Bangla course');
     });
 
     testWidgets('the count is a live region, so TalkBack reads the new number', (tester) async {
       await pumpPapers(tester);
       final live = tester.widget<Semantics>(
-        find.ancestor(of: find.text('Showing 4 of 4'), matching: find.byType(Semantics)).first,
+        find.ancestor(of: find.textContaining('4 papers'), matching: find.byType(Semantics)).first,
       );
       expect(live.properties.liveRegion, isTrue);
     });
@@ -146,10 +152,10 @@ void main() {
       await pumpPapers(tester);
       await tap(tester, find.byKey(const Key('papers-filter-2010')));
       await search(tester, 'zzz');
-      expect(names(tester), isEmpty);
+      expect(codes(tester), isEmpty);
       expect(find.text('No papers match. Try another search or filter.'), findsOneWidget);
       await tap(tester, find.byKey(const Key('papers-show-all')));
-      expect(names(tester), hasLength(4));
+      expect(codes(tester), hasLength(4));
       expect(chip(tester, 'papers-filter-all').selected, isTrue);
       expect(tester.widget<TextField>(find.byKey(const Key('papers-search'))).controller!.text, isEmpty);
     });
@@ -165,7 +171,7 @@ void main() {
       await tap(tester, find.byKey(const Key('papers-sort')));
       await tap(tester, find.text('Oldest first').last);
       await search(tester, 'admission');
-      expect(names(tester), ['2023–24 admission test (Set B)', '2025–26 admission test']);
+      expect(codes(tester), ['P24', 'P26']);
       // A paper downloaded (as opening a paper for the first time does) reads the list again.
       papers.detailPending = Completer();
       await database.saveBundle(
@@ -180,20 +186,20 @@ void main() {
       expect(find.byType(CircularProgressIndicator), findsNothing, reason: 'the list stays meanwhile');
       papers.detailPending!.complete();
       await tester.pumpAndSettle();
-      expect(names(tester), ['2023–24 admission test (Set B)', '2025–26 admission test']);
+      expect(codes(tester), ['P24', 'P26']);
       expect(chip(tester, 'papers-filter-2020').selected, isTrue);
-      expect(find.text('Oldest first'), findsOneWidget);
+      expect(find.byTooltip('Sort papers: Oldest first'), findsOneWidget);
       expect(tester.widget<TextField>(find.byKey(const Key('papers-search'))).controller!.text, 'admission');
     });
 
     testWidgets('and survive opening a paper and coming back', (tester) async {
       await pumpPapers(tester);
       await search(tester, '2018');
-      await tap(tester, find.text('2018–19 admission test'));
+      await tap(tester, cover('P19'));
       expect(find.byType(PaperDetailsScreen), findsOneWidget);
-      await tester.pageBack();
+      await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
-      expect(names(tester), ['2018–19 admission test']);
+      expect(codes(tester), ['P19']);
       expect(tester.widget<TextField>(find.byKey(const Key('papers-search'))).controller!.text, '2018');
     });
   });
@@ -218,54 +224,48 @@ void main() {
     testWidgets('a decade keeps its papers; chosen, it is the selected chip', (tester) async {
       await pumpPapers(tester);
       await tap(tester, find.byKey(const Key('papers-filter-2020')));
-      expect(names(tester), ['2025–26 admission test', '2023–24 admission test (Set B)']);
+      expect(codes(tester), ['P26', 'P24']);
       expect(chip(tester, 'papers-filter-2020').selected, isTrue);
       expect(chip(tester, 'papers-filter-all').selected, isFalse);
       await tap(tester, find.byKey(const Key('papers-filter-2000')));
-      expect(names(tester), ['2009–10 admission test']);
+      expect(codes(tester), ['P10']);
       await tap(tester, find.byKey(const Key('papers-filter-all')));
-      expect(names(tester), hasLength(4));
+      expect(codes(tester), hasLength(4));
     });
 
     testWidgets('Bookmarks: the bookmarked papers only; none yet says how to add one', (tester) async {
       await pumpPapers(tester);
       await tap(tester, find.byKey(const Key('papers-filter-bookmarks')));
-      expect(names(tester), isEmpty);
+      expect(codes(tester), isEmpty);
       expect(find.text('No bookmarks yet. Open a paper and tap the bookmark to keep it here.'), findsOneWidget);
 
       saved.saved = {'P19', 'P10'};
       await pumpPapers(tester);
       await tap(tester, find.byKey(const Key('papers-filter-bookmarks')));
-      expect(names(tester), ['2018–19 admission test', '2009–10 admission test']);
+      expect(codes(tester), ['P19', 'P10']);
     });
 
     testWidgets('a paper bookmarked from its details is under Bookmarks when you come back', (tester) async {
       await pumpPapers(tester);
-      await tap(tester, find.text('2018–19 admission test'));
+      await tap(tester, cover('P19'));
       expect(find.byType(PaperDetailsScreen), findsOneWidget);
       await tap(tester, find.byKey(const Key('paper-bookmark')));
-      await tester.pageBack();
+      await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
       await tap(tester, find.byKey(const Key('papers-filter-bookmarks')));
-      expect(names(tester), ['2018–19 admission test']);
+      expect(codes(tester), ['P19']);
     });
   });
 
   group('sort', () {
     testWidgets('newest first as listed; Oldest first reverses it, and the button says which', (tester) async {
       await pumpPapers(tester);
-      expect(names(tester).first, '2025–26 admission test');
-      expect(find.text('Newest first'), findsOneWidget);
+      expect(codes(tester).first, 'P26');
+      expect(find.byTooltip('Sort papers: Newest first'), findsOneWidget);
       await tap(tester, find.byKey(const Key('papers-sort')));
       await tap(tester, find.text('Oldest first').last);
-      expect(names(tester), [
-        '2009–10 admission test',
-        '2018–19 admission test',
-        '2023–24 admission test (Set B)',
-        '2025–26 admission test',
-      ]);
-      expect(find.text('Oldest first'), findsOneWidget);
-      expect(find.byTooltip('Sort papers'), findsOneWidget);
+      expect(codes(tester), ['P10', 'P19', 'P24', 'P26']);
+      expect(find.byTooltip('Sort papers: Oldest first'), findsOneWidget);
     });
 
     testWidgets('with a filter too', (tester) async {
@@ -273,39 +273,43 @@ void main() {
       await tap(tester, find.byKey(const Key('papers-filter-2020')));
       await tap(tester, find.byKey(const Key('papers-sort')));
       await tap(tester, find.text('Oldest first').last);
-      expect(names(tester), ['2023–24 admission test (Set B)', '2025–26 admission test']);
+      expect(codes(tester), ['P24', 'P26']);
     });
   });
 
   group('each row', () {
-    testWidgets('Done on a paper handed in, In progress on the one running, nothing on the rest', (tester) async {
+    testWidgets('the best score on a paper handed in, In progress on the one running, nothing on the rest', (
+      tester,
+    ) async {
       activity.value = CourseActivity(mocks: [testMock('P26', '62.5', 1)]);
       await pumpPapers(
         tester,
         seed: (db) => seedRunningExam(db, noteCode: 'P24', endAt: now.add(const Duration(minutes: 30))),
       );
-      expect(inCard('2025–26 admission test', 'Done'), findsOneWidget);
-      expect(inCard('2025–26 admission test', 'Best: 62.5%'), findsOneWidget);
-      expect(inCard('2023–24 admission test (Set B)', 'In progress'), findsOneWidget);
-      await tester.ensureVisible(find.text('2018–19 admission test'));
-      await tester.pumpAndSettle();
-      expect(find.descendant(of: card('2018–19 admission test'), matching: find.text('Done')), findsNothing);
-      expect(find.descendant(of: card('2018–19 admission test'), matching: find.text('In progress')), findsNothing);
+      expect(find.descendant(of: cover('P26'), matching: find.text('62.5%')), findsOneWidget);
+      expect(find.descendant(of: cover('P24'), matching: find.text('In progress')), findsOneWidget);
+      expect(find.text('In progress'), findsOneWidget);
+      expect(find.descendant(of: cover('P19'), matching: find.textContaining('%')), findsNothing);
     });
 
-    testWidgets('the year block: the start year over the end; left out at a large text size', (tester) async {
+    testWidgets('the cover: its year in bubbles on its own colour, the same wherever the list puts it', (tester) async {
       await pumpPapers(tester);
-      expect(inCard('2025–26 admission test', '2025'), findsOneWidget);
-      expect(inCard('2025–26 admission test', '–26'), findsOneWidget);
-      await pumpPapers(tester, textScale: 2);
-      expect(find.text('–26'), findsNothing);
+      CoverYear year(String code) =>
+          tester.widget<CoverYear>(find.descendant(of: cover(code), matching: find.byType(CoverYear)));
+      Color? colour(String code) =>
+          tester.widget<SheetHero>(find.descendant(of: cover(code), matching: find.byType(SheetHero))).color;
+      expect(year('P26').academicYear, '2025-26');
+      expect(colour('P26'), SheetPalette.cover(0));
+      expect(colour('P10'), SheetPalette.cover(3));
+      await tap(tester, find.byKey(const Key('papers-filter-2000')));
+      expect(colour('P10'), SheetPalette.cover(3), reason: 'alone in the list, still its own colour');
     });
 
-    testWidgets('a row opens the paper details', (tester) async {
+    testWidgets("a cover opens the paper's page", (tester) async {
       await pumpPapers(tester);
-      await tap(tester, find.text('2023–24 admission test (Set B)'));
+      await tap(tester, cover('P24'));
       expect(find.byType(PaperDetailsScreen), findsOneWidget);
-      expect(find.text('Paper details'), findsOneWidget);
+      expect(find.text('2023–24 admission test (Set B)'), findsOneWidget);
     });
   });
 
@@ -317,16 +321,15 @@ void main() {
         for (final chip in tester.widgetList<ChoiceChip>(find.byType(ChoiceChip))) (chip.label as Text).data,
       ];
       expect(labels, ['সব', '২০২০-এর দশক', '২০১০-এর দশক', '২০০০-এর দশক', 'বুকমার্ক']);
-      expect(find.text('প্রশ্নপত্র খুঁজুন'), findsOneWidget);
-      expect(find.text('নতুন আগে'), findsOneWidget);
-      expect(find.text('৪টির মধ্যে ৪টি দেখানো হচ্ছে'), findsOneWidget);
-      expect(inCard('২০২৫–২৬ ভর্তি পরীক্ষা', 'দেওয়া হয়েছে'), findsOneWidget);
-      expect(inCard('২০২৫–২৬ ভর্তি পরীক্ষা', '২০২৫'), findsOneWidget);
+      expect(find.byTooltip('প্রশ্নপত্র খোঁজো'), findsOneWidget);
+      expect(find.byTooltip('প্রশ্নপত্র সাজাও: নতুন আগে'), findsOneWidget);
+      expect(find.textContaining('৪টা'), findsOneWidget);
+      expect(find.descendant(of: cover('P26'), matching: find.text('৬২.৫%')), findsOneWidget);
       await search(tester, '২০১৮');
-      expect(find.text('৪টির মধ্যে ১টি দেখানো হচ্ছে'), findsOneWidget);
+      expect(find.textContaining('১টা'), findsOneWidget);
       await search(tester, 'zzz');
-      expect(find.text('কোনো প্রশ্নপত্র মেলেনি। অন্যভাবে খুঁজুন বা অন্য ফিল্টার বেছে নিন।'), findsOneWidget);
-      expect(find.text('সব প্রশ্নপত্র দেখুন'), findsOneWidget);
+      expect(find.text('কোনো প্রশ্নপত্র মেলেনি। অন্যভাবে খোঁজো বা অন্য বাছাই করো।'), findsOneWidget);
+      expect(find.text('সব প্রশ্নপত্র দেখো'), findsOneWidget);
     });
   });
 
@@ -342,12 +345,14 @@ void main() {
           addTearDown(tester.view.reset);
           await pumpPapers(tester, locale: locale, textScale: 2, tall: false);
           expect(tester.takeException(), isNull);
-          for (final key in ['papers-filter-all', 'papers-filter-2000', 'papers-filter-bookmarks', 'papers-sort']) {
+          for (final key in ['papers-sort', 'papers-filter-all', 'papers-filter-2000', 'papers-filter-bookmarks']) {
             await tester.ensureVisible(find.byKey(Key(key)));
             await tester.pumpAndSettle();
             expect(find.byKey(Key(key)).hitTestable(), findsOneWidget, reason: key);
             expect(tester.getSize(find.byKey(Key(key))).height, greaterThanOrEqualTo(48), reason: '$key tap target');
           }
+          await tester.drag(find.byType(Scrollable).first, const Offset(0, 2000)); // back to the top
+          await tester.pumpAndSettle();
           await tap(tester, find.byKey(const Key('papers-sort')));
           expect(tester.takeException(), isNull);
           await tap(tester, find.text(locale.languageCode == 'bn' ? 'পুরোনো আগে' : 'Oldest first').last);

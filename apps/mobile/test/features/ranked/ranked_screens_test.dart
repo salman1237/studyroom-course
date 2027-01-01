@@ -82,7 +82,7 @@ void main() {
   Future<void> handIn(WidgetTester tester) async {
     await tester.tap(find.byKey(const ValueKey('exam-submit')));
     await tester.pumpAndSettle();
-    await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.byType(FilledButton)));
+    await tester.tap(find.byKey(const Key('exam-submit-confirm')));
     await tester.pumpAndSettle();
   }
 
@@ -92,7 +92,7 @@ void main() {
       await tester.tap(find.text('Papers'));
       await tester.pumpAndSettle();
       expect(find.text('Ranked'), findsOneWidget);
-      expect(find.text('Ranked mock: taken once, marked on the server'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('Ranked mock: taken once, marked on the server')), findsOneWidget);
       expect(find.text('Starts online'), findsOneWidget);
     });
 
@@ -147,10 +147,15 @@ void main() {
     ]) {
       testWidgets('$what: it says so and nothing starts', (tester) async {
         api.onRankedStart = (nc) async => throw failure;
+        tester.view.physicalSize = const Size(360, 690);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
         await pump(tester);
         await openStart(tester);
-        await tapStart(tester);
-        expect(find.textContaining(message), findsOneWidget);
+        await tester.tap(find.widgetWithText(FilledButton, 'Start ranked mock')); // without scrolling anywhere
+        await tester.pumpAndSettle();
+        // in view over the button, not below the fold: else it looks as if nothing happened
+        expect(find.textContaining(message).hitTestable(), findsOneWidget);
         expect(find.byType(ExamScreen), findsNothing);
         expect(await tester.runAsync(() => ExamStore(db).running()), isNull);
       });
@@ -164,8 +169,9 @@ void main() {
       await tapStart(tester);
       await handIn(tester);
       expect(find.byType(ResultScreen), findsOneWidget);
-      expect(find.textContaining('Ranked mock: your answers are saved.'), findsOneWidget);
-      expect(find.text('Review answers'), findsNothing, reason: 'the answers are not on the phone yet');
+      expect(find.textContaining('Ranked mock: the server marks it.'), findsOneWidget);
+      expect(find.text('Your answers are safe'), findsOneWidget);
+      expect(find.text('See the answers'), findsNothing, reason: 'the answers are not on the phone yet');
     });
 
     testWidgets('marked: the mark, counted in the ranking, and review', (tester) async {
@@ -178,15 +184,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(api.ranked, ['start $rankedNoteCode', 'submit $rankedNoteCode']);
       expect(find.text('Ranked mock: counted in the ranking.'), findsOneWidget);
-      await reveal(tester, find.text('Review answers'));
-      expect(find.text('Review answers'), findsOneWidget);
+      expect(find.byKey(const Key('result-map')), findsOneWidget, reason: 'every question, each opening its answer');
     });
 
     testWidgets('marked late: not counted in the ranking (Bangla)', (tester) async {
       api.onRankedSubmit = (nc, payload) async => submitAnswer(payload, onTime: false);
       await pump(tester, locale: const Locale('bn'));
       await openStart(tester);
-      await tapStart(tester, label: 'র‍্যাঙ্কড মক শুরু করুন');
+      await tapStart(tester, label: 'র‍্যাঙ্কড মক শুরু করো');
       await handIn(tester);
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
       await tester.pumpAndSettle();

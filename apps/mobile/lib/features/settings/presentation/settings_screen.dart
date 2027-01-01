@@ -2,113 +2,105 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../reminders/presentation/reminder_settings.dart';
 import '../../../app/app_info.dart';
 import '../../../app/locale.dart';
 import '../../../app/routes.dart';
+import '../../../app/theme/icons.dart';
+import '../../../app/theme/sheet.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/analytics/crash_consent_widgets.dart';
 import '../../../core/analytics/crash_reporting.dart';
-import '../../../core/l10n/digits.dart';
-import '../../../core/l10n/l10n.dart';
-import '../../../core/widgets/app_card.dart';
-import '../../../core/widgets/app_top_bar.dart';
-import '../../../core/widgets/nav_row.dart';
-import '../../../core/widgets/segmented_choice.dart';
 import '../../../core/api/campus365_api.dart';
 import '../../../core/api/course_api.dart';
 import '../../../core/auth/session.dart';
-import '../../auth/presentation/sign_out_button.dart';
-import '../../onboarding/data/target_controller.dart';
-import '../../onboarding/presentation/target_screen.dart';
-import '../../papers/data/catalog.dart';
+import '../../../core/l10n/digits.dart';
+import '../../../core/l10n/l10n.dart';
+import '../../../core/widgets/ask_sheet.dart';
+import '../../../core/widgets/nav_row.dart';
+import '../../../core/widgets/page_top.dart';
+import '../../../core/widgets/segmented_choice.dart';
+import '../../reminders/presentation/reminder_settings.dart';
 import '../data/delete_my_data.dart';
 
-/// Settings (FR-9.1; Redesign 2.0, F099), opened from Profile's gear: the app's language and theme as segments,
-/// applied at once and kept on the phone (D-042); the daily reminder and crash reports as switches; the chosen target
-/// and a way to change it; sign out (or leave the demo) and delete my course data (FR-9.3, signed in only); the
-/// version at the foot. Each group is a card under its heading (D-045). Downloads and About are on Profile.
+/// Settings (FR-9.1; Redesign 3.0, F109), opened from Profile's gear: the colour of the student's sheet, the app's
+/// language and light, applied at once and kept on the phone (D-042); the daily reminder and crash reports as
+/// switches; delete my course data (FR-9.3, signed in only); the version at the foot. The target, downloads, about and
+/// sign out are on Profile.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
+    final text = Theme.of(context).textTheme;
     final language = Localizations.localeOf(context).languageCode;
+    Widget heading(String title) => Padding(
+      padding: const EdgeInsets.only(top: 28, bottom: AppSpacing.md),
+      child: Semantics(container: true, header: true, child: Text(title, style: text.titleLarge)),
+    );
     return Scaffold(
-      // the title in the body: beside the Demo badge at text scale 2.0 an app bar title is cut to a few letters
-      appBar: const AppTopBar(title: null),
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.xl),
+        bottom: false,
+        child: Column(
           children: [
-            Semantics(
-              header: true,
-              child: Text(
-                l10n.settingsTitle,
-                style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
-              ),
+            PageTop(
+              title: l10n.settingsTitle,
+              onBack: () => context.canPop() ? context.pop() : context.go(Routes.profile),
             ),
-            _Group(
-              title: l10n.settingsLanguage,
-              padded: true,
-              child: _Choice<Locale>(
-                key: const Key('settings-language'),
-                provider: appLocaleProvider,
-                options: [
-                  SegmentOption(value: null, label: l10n.settingsLanguageSystem),
-                  // each language's own name, drawn and read out in that language
-                  SegmentOption(
-                    value: const Locale('en'),
-                    label: l10n.settingsLanguageEnglish,
-                    locale: const Locale('en'),
-                  ),
-                  SegmentOption(
-                    value: const Locale('bn'),
-                    label: l10n.settingsLanguageBangla,
-                    locale: const Locale('bn'),
-                  ),
-                ],
-                save: (ref, value) => ref.read(appLocaleProvider.notifier).set(value),
-              ),
-            ),
-            _Group(
-              title: l10n.settingsTheme,
-              padded: true,
-              child: _Choice<ThemeMode>(
-                key: const Key('settings-theme'),
-                provider: appThemeModeProvider,
-                options: [
-                  SegmentOption(value: null, label: l10n.settingsThemeSystem),
-                  SegmentOption(value: ThemeMode.light, label: l10n.settingsThemeLight),
-                  SegmentOption(value: ThemeMode.dark, label: l10n.settingsThemeDark),
-                ],
-                save: (ref, value) => ref.read(appThemeModeProvider.notifier).set(value),
-              ),
-            ),
-            _Group(
-              title: l10n.settingsPreferences,
-              child: Column(
+            Expanded(
+              child: ListView(
+                padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.paddingOf(context).bottom + AppSpacing.xl),
                 children: [
+                  const SizedBox(height: AppSpacing.sm),
+                  Semantics(container: true, header: true, child: Text(l10n.settingsSheet, style: text.titleLarge)),
+                  const SizedBox(height: AppSpacing.md),
+                  const _SheetChoice(),
+                  heading(l10n.settingsLanguage),
+                  _Choice<Locale>(
+                    key: const Key('settings-language'),
+                    provider: appLocaleProvider,
+                    options: [
+                      SegmentOption(value: null, label: l10n.settingsLanguageSystem),
+                      // each language's own name, drawn and read out in that language
+                      SegmentOption(
+                        value: const Locale('bn'),
+                        label: l10n.settingsLanguageBangla,
+                        locale: const Locale('bn'),
+                      ),
+                      SegmentOption(
+                        value: const Locale('en'),
+                        label: l10n.settingsLanguageEnglish,
+                        locale: const Locale('en'),
+                      ),
+                    ],
+                    save: (ref, value) => ref.read(appLocaleProvider.notifier).set(value),
+                  ),
+                  heading(l10n.settingsTheme),
+                  _Choice<ThemeMode>(
+                    key: const Key('settings-theme'),
+                    provider: appThemeModeProvider,
+                    options: [
+                      SegmentOption(value: null, label: l10n.settingsThemeSystem),
+                      SegmentOption(value: ThemeMode.light, label: l10n.settingsThemeLight),
+                      SegmentOption(value: ThemeMode.dark, label: l10n.settingsThemeDark),
+                    ],
+                    save: (ref, value) => ref.read(appThemeModeProvider.notifier).set(value),
+                  ),
+                  const SizedBox(height: 20),
                   const ReminderSettings(),
                   if (ref.watch(crashReporterProvider).configured) ...[
                     const Divider(height: 1),
                     const CrashReportsSetting(),
                   ],
+                  const _DeleteMyData(),
+                  const SizedBox(height: AppSpacing.xl),
+                  Text(
+                    l10n.settingsVersion(localDigits(appVersion, language), localDigits('$appBuild', language)),
+                    textAlign: TextAlign.center,
+                    style: text.bodySmall?.copyWith(color: BrandColors.of(context).muted),
+                  ),
                 ],
               ),
-            ),
-            _Group(title: l10n.settingsTarget, child: const _Target()),
-            _Group(
-              title: l10n.settingsAccount,
-              child: const Column(children: [SignOutButton.tile(), _DeleteMyData()]),
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            Text(
-              l10n.settingsVersion(localDigits(appVersion, language), localDigits('$appBuild', language)),
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall?.copyWith(color: BrandColors.of(context).muted),
             ),
           ],
         ),
@@ -117,46 +109,85 @@ class SettingsScreen extends ConsumerWidget {
   }
 }
 
-/// A heading and its card; [padded] for a control that isn't a list of rows (the segments).
-class _Group extends StatelessWidget {
-  const _Group({required this.title, required this.child, this.padded = false});
-
-  final String title;
-  final Widget child;
-  final bool padded;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      _Header(title),
-      AppCard(
-        padding: padded ? const EdgeInsets.all(AppSpacing.md) : const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-        child: child,
-      ),
-    ],
-  );
+/// Says that a choice applied but couldn't be saved, in the language just chosen: read once it has been drawn.
+Future<void> _saveOrSay(BuildContext context, Future<void> Function() save) async {
+  final messenger = ScaffoldMessenger.of(context);
+  try {
+    await save();
+  } on Object {
+    await WidgetsBinding.instance.endOfFrame;
+    if (!context.mounted) return;
+    messenger.showSnackBar(SnackBar(content: Text(context.l10n.settingsSaveFailed)));
+  }
 }
 
-class _Header extends StatelessWidget {
-  const _Header(this.text);
-
-  final String text;
+/// The five sheets as large bubbles, the chosen one ringed with a check; applied when tapped.
+class _SheetChoice extends ConsumerWidget {
+  const _SheetChoice();
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.xs, AppSpacing.xl, AppSpacing.xs, AppSpacing.sm),
-      // its own node: beside the card's one row (Account) it would otherwise be read as part of that button
-      child: Semantics(
-        container: true,
-        header: true,
-        child: Text(
-          text,
-          style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.primary, fontWeight: FontWeight.w800),
-        ),
-      ),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final brand = BrandColors.of(context);
+    final chosen = ref.watch(appSheetColorProvider) ?? SheetColor.pencil;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Five across; fewer when the names need more room.
+        final grow = MediaQuery.textScalerOf(context).scale(1);
+        final width = (constraints.maxWidth / 5).clamp(64 * grow.clamp(1.0, 2.0), 400.0);
+        return Wrap(
+          key: const Key('settings-sheet'),
+          runSpacing: AppSpacing.md,
+          children: [
+            for (final sheet in SheetColor.values)
+              () {
+                final on = sheet == chosen;
+                final name = switch (sheet) {
+                  SheetColor.pencil => l10n.settingsSheetPencil,
+                  SheetColor.rose => l10n.settingsSheetRose,
+                  SheetColor.mint => l10n.settingsSheetMint,
+                  SheetColor.sky => l10n.settingsSheetSky,
+                  SheetColor.coral => l10n.settingsSheetCoral,
+                };
+                void choose() => _saveOrSay(context, () => ref.read(appSheetColorProvider.notifier).set(sheet));
+                return SizedBox(
+                  width: width - 0.01, // five of them never round up past the row
+                  child: Semantics(
+                    key: ValueKey('sheet-${sheet.name}'),
+                    container: true,
+                    inMutuallyExclusiveGroup: true,
+                    checked: on,
+                    label: name,
+                    onTap: choose,
+                    excludeSemantics: true,
+                    child: InkResponse(
+                      onTap: choose,
+                      child: Column(
+                        children: [
+                          Container(
+                            width: 64,
+                            height: 64,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(color: on ? brand.ink : Colors.transparent, width: 3),
+                            ),
+                            padding: const EdgeInsets.all(3),
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(shape: BoxShape.circle, color: sheet.color),
+                              child: on ? const Icon(AppIcons.check, color: SheetPalette.onSheet) : null,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(name, textAlign: TextAlign.center, style: Theme.of(context).textTheme.labelMedium),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              }(),
+          ],
+        );
+      },
     );
   }
 }
@@ -174,42 +205,8 @@ class _Choice<T extends Object> extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => SegmentedChoice<T?>(
     options: options,
     selected: ref.watch(provider),
-    onChanged: (value) async {
-      final messenger = ScaffoldMessenger.of(context);
-      try {
-        await save(ref, value);
-      } on Object {
-        // in the language just chosen: read once it has been drawn
-        await WidgetsBinding.instance.endOfFrame;
-        if (!context.mounted) return;
-        messenger.showSnackBar(SnackBar(content: Text(context.l10n.settingsSaveFailed)));
-      }
-    },
+    onChanged: (value) => _saveOrSay(context, () => save(ref, value)),
   );
-}
-
-/// The chosen course and "Change target" (the picker comes back here after a choice, D-031).
-class _Target extends ConsumerWidget {
-  const _Target();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final id = ref.watch(targetProvider).value;
-    final language = Localizations.localeOf(context).languageCode;
-    final List<CourseSummary> courses = ref.watch(targetCoursesProvider).value?.value ?? const [];
-    final title = courses.where((course) => course.id == id).firstOrNull?.title.of(language);
-    return Column(
-      children: [
-        if (title != null) ...[NavRow(icon: Icons.school_outlined, title: title), const Divider(height: 1)],
-        NavRow(
-          icon: Icons.swap_horiz_rounded,
-          title: l10n.settingsTargetChange,
-          onTap: () => context.push(Routes.target),
-        ),
-      ],
-    );
-  }
 }
 
 /// Delete my course data (FR-9.3, F060): asks first (it can't be undone), then deletes on course-service and on this
@@ -249,37 +246,15 @@ class _DeleteMyDataState extends ConsumerState<_DeleteMyData> {
     messenger.showSnackBar(SnackBar(content: Text(message)));
   }
 
-  Future<bool> _confirm() async {
+  Future<bool> _confirm() {
     final l10n = context.l10n;
-    final yes = await showDialog<bool>(
-      context: context,
-      builder: (context) {
-        final scheme = Theme.of(context).colorScheme;
-        return AlertDialog(
-          scrollable: true,
-          // It can't be undone: the danger colour, with an icon and words.
-          icon: ExcludeSemantics(
-            child: Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(color: scheme.errorContainer, shape: BoxShape.circle),
-              child: Icon(Icons.delete_forever_rounded, color: scheme.onErrorContainer),
-            ),
-          ),
-          title: Text(l10n.deleteDataTitle),
-          content: Text(l10n.deleteDataBody),
-          actions: [
-            TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l10n.cancel)),
-            FilledButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              style: FilledButton.styleFrom(backgroundColor: scheme.error, foregroundColor: scheme.onError),
-              child: Text(l10n.deleteDataConfirm),
-            ),
-          ],
-        );
-      },
+    return askBefore(
+      context,
+      title: l10n.deleteDataTitle,
+      body: l10n.deleteDataBody,
+      yes: l10n.deleteDataConfirm,
+      no: l10n.deleteDataKeep,
     );
-    return yes ?? false;
   }
 
   @override
@@ -291,7 +266,7 @@ class _DeleteMyDataState extends ConsumerState<_DeleteMyData> {
       children: [
         const Divider(height: 1),
         NavRow(
-          icon: Icons.delete_forever_rounded,
+          icon: AppIcons.delete,
           iconColor: scheme.error,
           tint: scheme.errorContainer,
           title: l10n.settingsDeleteData,

@@ -3,19 +3,19 @@
 // in demo mode, Bangla, and text scale 2.0 on a 360×690 phone.
 import 'dart:ui' show AccessibilityFeatures;
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyroom_course/app/router.dart';
 import 'package:studyroom_course/app/routes.dart';
 import 'package:studyroom_course/app/theme/tokens.dart';
-import 'package:studyroom_course/core/widgets/app_card.dart';
-import 'package:studyroom_course/core/widgets/gradient_hero.dart';
-import 'package:studyroom_course/core/widgets/pill_button.dart';
-import 'package:studyroom_course/core/widgets/status_chip.dart';
 import 'package:studyroom_course/core/api/campus365_api.dart';
 import 'package:studyroom_course/core/telemetry/event_log.dart';
+import 'package:studyroom_course/core/widgets/bubble_message.dart';
+import 'package:studyroom_course/app/theme/sheet.dart';
+import 'package:studyroom_course/core/widgets/pill_button.dart';
+import 'package:studyroom_course/core/widgets/status_chip.dart';
 import 'package:studyroom_course/features/auth/presentation/sign_in_screen.dart';
 import 'package:studyroom_course/features/leaderboard/presentation/leaderboard_screen.dart';
 
@@ -75,6 +75,15 @@ void main() {
 
   Finder row(String label) => find.bySemanticsLabel(label);
 
+  /// The student's own place at the foot: in words for TalkBack, its rank and points to see.
+  void expectYou(WidgetTester tester, String words, {required String rank, required String points}) {
+    final you = find.byKey(const Key('leaderboard-you'));
+    expect(tester.getSemantics(you).label, words);
+    for (final shown in [rank, points]) {
+      expect(find.descendant(of: you, matching: find.textContaining(shown)), findsOneWidget);
+    }
+  }
+
   /// A period's label in the segmented choice (F097).
   Finder period(String name) =>
       find.descendant(of: find.byKey(const Key('leaderboard-tabs')), matching: find.text(name));
@@ -87,20 +96,20 @@ void main() {
   testWidgets('weekly: the rows, the student\'s own place, the participants, the source', (tester) async {
     await open(tester);
     expect(find.text('Leaderboard'), findsOneWidget);
-    expect(find.text('Shared with Campus365 Study Room.'), findsOneWidget);
-    expect(find.text('Your place: #14 · 1,234 points'), findsOneWidget);
+    expect(find.text('The same leaderboard as Campus365 Study Room'), findsOneWidget);
+    expectYou(tester, 'Rank 14: you, 1,234 points', rank: '14', points: '1,234');
     expect(find.text('57 students on this leaderboard'), findsOneWidget);
     expect(row('Rank 1: Test Learner 1, 1,900 points'), findsOneWidget);
     expect(row('Rank 3: Test Learner 3, 1,700 points'), findsOneWidget);
-    expect(find.text('You'), findsNothing); // not in the first rows: shown in "Your place" only
+    expect(find.byType(StatusChip), findsNothing); // not in the first rows: at the foot only
     expect(api.calls.where((c) => c.startsWith('leaderboard')), ['leaderboard weekly test-token']);
   });
 
   testWidgets('monthly: the student\'s own row marked "You"; all time not served: Not available', (tester) async {
     await open(tester);
-    await tab(tester, 'Monthly');
-    expect(row('Rank 3: you, 300 points'), findsOneWidget);
-    expect(find.text('You'), findsOneWidget);
+    await tab(tester, 'Month');
+    expect(row('Rank 3: you, 300 points'), findsNWidgets(2)); // in the list, and at the foot
+    expect(tester.getSemantics(find.byKey(const ValueKey('leaderboard-place-3'))).label, 'Rank 3: you, 300 points');
     await tab(tester, 'All time');
     expect(find.text("This leaderboard isn't available right now."), findsOneWidget);
     expect(api.calls, contains('leaderboard all test-token'));
@@ -115,7 +124,7 @@ void main() {
       currentUser: LeaderboardEntry(rank: 2, name: 'Test Student', points: 800, userId: 'u-2'),
     );
     await open(tester);
-    expect(row('Rank 2: you, 800 points'), findsOneWidget);
+    expect(row('Rank 2: you, 800 points'), findsNWidgets(2)); // the row and the foot
     expect(row('Rank 1: Test Learner 1, 900 points'), findsOneWidget);
   });
 
@@ -128,7 +137,7 @@ void main() {
       currentUser: LeaderboardEntry(rank: 2, name: 'Test Student', points: 800, userId: 'u-me'),
     );
     await open(tester);
-    expect(row('Rank 2: you, 800 points'), findsOneWidget);
+    expect(row('Rank 2: you, 800 points'), findsNWidgets(2)); // the row and the foot
     expect(row('Rank 2: Test Student, 800 points'), findsOneWidget);
   });
 
@@ -139,7 +148,7 @@ void main() {
     );
     await open(tester);
     expect(row('Rank 2: Test Student, 800 points'), findsOneWidget);
-    expect(find.textContaining('Your place: #2'), findsOneWidget);
+    expectYou(tester, 'Rank 2: you, 800 points', rank: '2', points: '800');
   });
 
   testWidgets('a shape the app does not read: Not available, and Try again asks again', (tester) async {
@@ -151,7 +160,7 @@ void main() {
     shaped = true;
     await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();
-    expect(find.text('Your place: #14 · 1,234 points'), findsOneWidget);
+    expectYou(tester, 'Rank 14: you, 1,234 points', rank: '14', points: '1,234');
   });
 
   testWidgets('a shape error is logged as c365_shape_error with the endpoint only; a 4xx or offline is not', (
@@ -162,7 +171,7 @@ void main() {
     api.leaderboards['monthly'] = () async => throw const Campus365RequestError('leaderboard', 422);
     api.leaderboards['all'] = () async => throw const Campus365Unavailable('leaderboard');
     await open(tester, log: log);
-    for (final tab in ['Monthly', 'All time']) {
+    for (final tab in ['Month', 'All time']) {
       await tester.tap(period(tab));
       await tester.pumpAndSettle();
     }
@@ -173,7 +182,7 @@ void main() {
   testWidgets('offline: said so, with Try again', (tester) async {
     api.leaderboards['weekly'] = () async => throw const Campus365Unavailable('leaderboard');
     await open(tester);
-    expect(find.text("Can't load the leaderboard without internet. Connect and try again."), findsOneWidget);
+    expect(find.text("The leaderboard needs internet. Connect and try again."), findsOneWidget);
     expect(find.text('Try again'), findsOneWidget);
   });
 
@@ -192,10 +201,10 @@ void main() {
         ..onRefresh = (() async => 'fresh-token')
         ..meByToken['fresh-token'] = (() async => testUser);
       await open(tester);
-      expect(find.text('Your place: #14 · 1,234 points'), findsOneWidget);
+      expectYou(tester, 'Rank 14: you, 1,234 points', rank: '14', points: '1,234');
       expect(api.calls.where((c) => c.startsWith('refresh')), ['refresh test-token']); // once, for every tab
       expect(await tokens.read(), 'fresh-token');
-      await tab(tester, 'Monthly');
+      await tab(tester, 'Month');
       expect(api.calls, contains('leaderboard monthly fresh-token'));
       expect(api.calls.where((c) => c.startsWith('refresh')), hasLength(1));
     });
@@ -227,7 +236,7 @@ void main() {
         ..leaderboardToken = 'fresh-token'
         ..onRefresh = () async => throw const Campus365Unavailable('refresh');
       await open(tester);
-      expect(find.text("Can't load the leaderboard without internet. Connect and try again."), findsOneWidget);
+      expect(find.text("The leaderboard needs internet. Connect and try again."), findsOneWidget);
       expect(await tokens.read(), 'test-token');
     });
   });
@@ -235,7 +244,7 @@ void main() {
   group('demo mode (hidden)', () {
     Future<void> demo(WidgetTester tester) async {
       await pumpApp(tester, token: null, api: api);
-      final tryDemo = find.text('Try the demo');
+      final tryDemo = find.text('Look around first');
       await tester.ensureVisible(tryDemo);
       await tester.tap(tryDemo);
       await tester.pumpAndSettle();
@@ -245,7 +254,7 @@ void main() {
       await demo(tester);
       container(tester).read(routerProvider).go(Routes.progress);
       await tester.pumpAndSettle();
-      expect(find.text('Campus365 Study Room leaderboard'), findsNothing);
+      expect(find.byKey(const Key('leaderboard-link')), findsNothing);
       container(tester).read(routerProvider).push(Routes.leaderboard);
       await tester.pumpAndSettle();
       expect(find.text('Sign in with your Campus365 account to see the leaderboard.'), findsOneWidget);
@@ -258,14 +267,7 @@ void main() {
     await pumpApp(tester, api: api, tokens: tokens);
     container(tester).read(routerProvider).go(Routes.progress);
     await tester.pumpAndSettle();
-    final link = find.text('Campus365 Study Room leaderboard');
-    final down = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down);
-    for (var i = 0; i < 20 && link.evaluate().isEmpty; i++) {
-      await tester.drag(down.last, const Offset(0, -200));
-      await tester.pumpAndSettle();
-    }
-    await tester.ensureVisible(link);
-    await tester.pumpAndSettle();
+    final link = find.byKey(const Key('leaderboard-link'));
     await tester.tap(link);
     await tester.pumpAndSettle();
     expect(find.byType(LeaderboardScreen), findsOneWidget);
@@ -276,7 +278,7 @@ void main() {
   ) async {
     double page() => tester.widget<PageView>(find.byType(PageView)).controller!.page!;
     await open(tester);
-    await tester.tap(period('Monthly'));
+    await tester.tap(period('Month'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(page(), inExclusiveRange(0, 1)); // on its way
@@ -286,19 +288,19 @@ void main() {
     tester.platformDispatcher.accessibilityFeaturesTestValue = _ReducedMotion();
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     await open(tester);
-    await tester.tap(period('Monthly'));
+    await tester.tap(period('Month'));
     await tester.pump();
     expect(page(), 1);
     await tester.pumpAndSettle();
-    expect(row('Rank 3: you, 300 points'), findsOneWidget);
+    expect(row('Rank 3: you, 300 points'), findsWidgets);
   });
 
   testWidgets('in Bangla: Bangla digits and words', (tester) async {
     await open(tester, locale: const Locale('bn'));
-    expect(find.text('আপনার অবস্থান: #১৪ · ১,২৩৪ পয়েন্ট'), findsOneWidget);
+    expectYou(tester, '১৪ নম্বর: তুমি, ১,২৩৪ পয়েন্ট', rank: '১৪', points: '১,২৩৪');
     expect(find.text('৫৭ জন শিক্ষার্থী এই লিডারবোর্ডে'), findsOneWidget);
     expect(row('১ নম্বর: Test Learner 1, ১,৯০০ পয়েন্ট'), findsOneWidget);
-    expect(period('সাপ্তাহিক'), findsOneWidget);
+    expect(period('সপ্তাহ'), findsOneWidget);
   });
 
   for (final language in ['en', 'bn']) {
@@ -336,103 +338,99 @@ void main() {
       }
     });
   }
-  group('the new look (F071)', () {
-    double contrast(Color a, Color b) {
-      final (l1, l2) = (a.computeLuminance(), b.computeLuminance());
-      return (l1 > l2 ? l1 + 0.05 : l2 + 0.05) / (l1 > l2 ? l2 + 0.05 : l1 + 0.05);
-    }
-
-    Color? wordColor(WidgetTester tester, Finder of, String text) => tester
-        .renderObject<RenderParagraph>(find.descendant(of: of, matching: find.text(text)).first)
-        .text
-        .style
-        ?.color;
-
+  group('the look (F109)', () {
     for (final brightness in Brightness.values) {
-      testWidgets('the period is a segmented choice (F097): the chosen one checked in the brand colour, the others '
-          'muted; a swipe moves the choice too (${brightness.name})', (tester) async {
-        tester.platformDispatcher.platformBrightnessTestValue = brightness;
-        addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
-        await open(tester);
-        final bar = find.byKey(const Key('leaderboard-tabs'));
-        expect(bar, findsOneWidget);
-        final context = tester.element(bar);
-        final brand = BrandColors.of(context);
-        final primary = Theme.of(context).colorScheme.primary;
-        Color label(String name) => tester.renderObject<RenderParagraph>(period(name)).text.style!.color!;
-        expect(label('Weekly'), primary);
-        expect(label('Monthly'), brand.muted);
-        final track = brightness == Brightness.dark ? brand.border : AppPalette.trackLight;
-        expect(contrast(brand.muted, track), greaterThanOrEqualTo(4.5));
-        expect(contrast(primary, brand.card), greaterThanOrEqualTo(4.5));
-        expect(
-          tester.getSemantics(find.bySemanticsLabel('Weekly')),
-          isSemantics(isChecked: true, isInMutuallyExclusiveGroup: true),
-        );
-        await tab(tester, 'Monthly');
-        expect((label('Weekly'), label('Monthly')), (brand.muted, primary));
-        expect(row('Rank 3: you, 300 points'), findsOneWidget);
-        // the boards still swipe, and the choice follows
-        await tester.fling(find.byType(TabBarView), const Offset(-300, 0), 1000);
-        await tester.pumpAndSettle();
-        expect(label('All time'), primary);
-        expect(tester.getSemantics(find.bySemanticsLabel('All time')), isSemantics(isChecked: true));
-        expect(find.text("This leaderboard isn't available right now."), findsOneWidget);
-      });
-
-      testWidgets('your place on the gradient hero in white; ranks in badges; your row marked (${brightness.name})', (
+      testWidgets('the period: the chosen one filled and checked; a swipe moves the choice too (${brightness.name})', (
         tester,
       ) async {
         tester.platformDispatcher.platformBrightnessTestValue = brightness;
         addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
-        api.leaderboards['weekly'] = () async => board(
-          count: 3,
-          you: const LeaderboardEntry(rank: 4, name: 'Test Student', points: 85, isCurrentUser: true),
-        );
         await open(tester);
-        final hero = find.byKey(const Key('leaderboard-you'));
-        expect(tester.widget(hero), isA<GradientHero>());
-        expect(find.descendant(of: hero, matching: find.text('Your place: #4 · 85 points')), findsOneWidget);
-        expectWhiteOnHero(tester);
-        final context = tester.element(hero);
-        final brand = BrandColors.of(context);
-        final primary = Theme.of(context).colorScheme.primary;
-        final badges = tester.widgetList<RankBadge>(find.byType(RankBadge)).toList();
-        expect([for (final b in badges) b.rank], [1, 2, 3, 4]);
-        for (final badge in badges) {
-          final box = find.byWidget(badge);
-          final decoration =
-              tester
-                      .widget<Container>(find.descendant(of: box, matching: find.byKey(const Key('rank-badge'))))
-                      .decoration!
-                  as BoxDecoration;
-          final word = wordColor(tester, box, '#${badge.rank}');
-          if (badge.rank <= 3) {
-            expect((decoration.gradient, word), (brand.heroGradient, Colors.white));
-          } else {
-            expect(decoration.gradient, isNull);
-            expect(word, primary);
-            expect(contrast(primary, decoration.color!), greaterThanOrEqualTo(4.5));
-          }
-        }
-        // the student's own row: a highlighted card and the words "You" in a chip (not colour alone)
-        final mine = find.ancestor(of: find.text('You'), matching: find.byType(AppCard));
-        expect(tester.widget<AppCard>(mine).highlighted, isTrue);
-        expect(find.ancestor(of: find.text('You'), matching: find.byType(StatusChip)), findsOneWidget);
-        final others = tester.widgetList<AppCard>(find.byType(AppCard)).where((c) => !c.highlighted);
-        expect(others, hasLength(3));
-        expect(row('Rank 4: you, 85 points'), findsOneWidget);
+        final context = tester.element(find.byKey(const Key('leaderboard-tabs')));
+        final (chosen, other) = (Theme.of(context).colorScheme.onPrimary, BrandColors.of(context).muted);
+        Color label(String name) => tester.renderObject<RenderParagraph>(period(name)).text.style!.color!;
+        expect((label('Week'), label('Month')), (chosen, other));
+        expect(
+          tester.getSemantics(find.bySemanticsLabel('Week')),
+          isSemantics(isChecked: true, isInMutuallyExclusiveGroup: true),
+        );
+        await tab(tester, 'Month');
+        expect((label('Week'), label('Month')), (other, chosen));
+        expect(row('Rank 3: you, 300 points'), findsWidgets);
+        // the boards still swipe, and the choice follows
+        await tester.fling(find.byType(TabBarView), const Offset(-300, 0), 1000);
+        await tester.pumpAndSettle();
+        expect(label('All time'), chosen);
+        expect(tester.getSemantics(find.bySemanticsLabel('All time')), isSemantics(isChecked: true));
+        expect(find.text("This leaderboard isn't available right now."), findsOneWidget);
       });
+
+      testWidgets(
+        "the first three in large bubbles, the first the largest; your row marked in words; your place on the "
+        "pen's ink (${brightness.name})",
+        (tester) async {
+          tester.platformDispatcher.platformBrightnessTestValue = brightness;
+          addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+          api.leaderboards['weekly'] = () async => board(
+            count: 4,
+            you: const LeaderboardEntry(rank: 5, name: 'Test Student', points: 85, isCurrentUser: true),
+          );
+          await open(tester);
+          double bubble(int rank) => tester
+              .getSize(
+                find.descendant(
+                  of: find.byKey(ValueKey('leaderboard-place-$rank')),
+                  matching: find.byWidgetPredicate(
+                    (w) => w is Container && (w.decoration as BoxDecoration?)?.shape == BoxShape.circle,
+                  ),
+                ),
+              )
+              .width;
+          expect(bubble(1), greaterThan(bubble(2)));
+          expect(bubble(2), greaterThan(bubble(3)));
+          final middle = tester.getCenter(find.byKey(const ValueKey('leaderboard-place-1'))).dx;
+          expect(tester.getCenter(find.byKey(const ValueKey('leaderboard-place-2'))).dx, lessThan(middle));
+          expect(tester.getCenter(find.byKey(const ValueKey('leaderboard-place-3'))).dx, greaterThan(middle));
+          // the student's own row says "You" in a chip (not colour alone); nobody else's does
+          final mine = find.byKey(const ValueKey('leaderboard-row-5'));
+          expect(find.descendant(of: mine, matching: find.widgetWithText(StatusChip, 'You')), findsOneWidget);
+          expect(find.byType(StatusChip), findsOneWidget);
+          final sheet = SheetColors.of(brightness, SheetColor.pencil);
+          final you = find.byKey(const Key('leaderboard-you'));
+          for (final word in tester.renderObjectList<RenderParagraph>(
+            find.descendant(of: you, matching: find.byType(RichText)),
+          )) {
+            expect(word.text.style?.color, sheet.onPen, reason: word.text.toPlainText());
+          }
+        },
+      );
     }
 
-    testWidgets('offline: the notice, and Try again as a pill button', (tester) async {
-      api.leaderboards['weekly'] = () async => throw const Campus365Unavailable('leaderboard');
+    testWidgets('no large bubbles when the board does not start with 1, 2, 3 (ties): every place a row', (
+      tester,
+    ) async {
+      api.leaderboards['weekly'] = () async => const Leaderboard(
+        entries: [
+          LeaderboardEntry(rank: 1, name: 'Test Learner 1', points: 900),
+          LeaderboardEntry(rank: 1, name: 'Test Learner 2', points: 900),
+          LeaderboardEntry(rank: 3, name: 'Test Learner 3', points: 800),
+        ],
+      );
       await open(tester);
-      expect(find.widgetWithText(PillButton, 'Try again'), findsOneWidget); // the new look, not a plain button
-      expect(find.byIcon(Icons.error_outline), findsOneWidget);
+      expect(find.byKey(const ValueKey('leaderboard-place-1')), findsNothing);
+      expect(row('Rank 1: Test Learner 1, 900 points'), findsOneWidget);
+      expect(row('Rank 1: Test Learner 2, 900 points'), findsOneWidget);
+      expect(row('Rank 3: Test Learner 3, 800 points'), findsOneWidget);
     });
 
-    testWidgets('dark mode at text scale 2.0 on 360×690: badges grow, long ranks fit, nothing overflows', (
+    testWidgets('offline: said in words with Try again', (tester) async {
+      api.leaderboards['weekly'] = () async => throw const Campus365Unavailable('leaderboard');
+      await open(tester);
+      expect(find.byType(BubbleMessage), findsOneWidget);
+      expect(find.widgetWithText(PillButton, 'Try again'), findsOneWidget);
+    });
+
+    testWidgets('dark mode at text scale 2.0 on 360×690: every place a row, long ranks whole, nothing overflows', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(360, 690);
@@ -440,6 +438,9 @@ void main() {
       addTearDown(tester.view.reset);
       tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
       addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      await open(tester, textScale: 2); // 1, 2, 3: large bubbles at the usual text size
+      expect(find.byKey(const ValueKey('leaderboard-place-1')), findsNothing);
+      expect(find.byKey(const ValueKey('leaderboard-row-1')), findsOneWidget);
       api.leaderboards['weekly'] = () async => Leaderboard(
         entries: [
           const LeaderboardEntry(rank: 1, name: 'Test Learner 1', points: 2000),
@@ -452,11 +453,6 @@ void main() {
       await open(tester, textScale: 2);
       expect(tester.takeException(), isNull);
       final down = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down);
-      for (var i = 0; i < 10 && find.byType(RankBadge).evaluate().isEmpty; i++) {
-        await tester.drag(down.last, const Offset(0, -200));
-        await tester.pumpAndSettle();
-      }
-      expect(tester.getSize(find.byKey(const Key('rank-badge')).first), const Size(80, 80));
       for (var i = 0; i < 10; i++) {
         await tester.drag(down.last, const Offset(0, -300));
         await tester.pumpAndSettle();

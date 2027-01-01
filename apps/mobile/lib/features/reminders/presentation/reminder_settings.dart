@@ -1,9 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/theme/icons.dart';
+import '../../../app/theme/tokens.dart';
 import '../../../core/l10n/digits.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/nav_row.dart';
+import '../../../core/widgets/option_bubble.dart';
+import '../../../core/widgets/pill_button.dart';
 import '../../../core/widgets/switch_row.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/reminder_controller.dart';
@@ -85,17 +89,28 @@ class _ReminderSettingsState extends ConsumerState<ReminderSettings> {
   });
 
   Future<void> _pick(ReminderTime current) async {
-    final picked = await showTimePicker(
+    final choice = await showModalBottomSheet<(ReminderTime?,)>(
       context: context,
-      initialTime: TimeOfDay(hour: current.hour, minute: current.minute),
+      isScrollControlled: true,
+      useRootNavigator: true,
+      builder: (context) => _TimeSheet(current),
     );
-    if (picked == null || !mounted) return;
-    final time = ReminderTime(picked.hour, picked.minute);
-    if (time == current) return;
+    if (choice == null || !mounted) return;
+    var time = choice.$1;
+    if (time == null) {
+      final picked = await showTimePicker(
+        context: context,
+        initialTime: TimeOfDay(hour: current.hour, minute: current.minute),
+      );
+      if (picked == null || !mounted) return;
+      time = ReminderTime(picked.hour, picked.minute);
+    }
+    final chosen = time;
+    if (chosen == current) return;
     await _run(() async {
       final l10n = context.l10n;
-      final set = l10n.reminderSet(reminderTimeText(context, time));
-      await ref.read(reminderProvider.notifier).changeTime(time, reminderText(l10n));
+      final set = l10n.reminderSet(reminderTimeText(context, chosen));
+      await ref.read(reminderProvider.notifier).changeTime(chosen, reminderText(l10n));
       return set;
     });
   }
@@ -110,6 +125,7 @@ class _ReminderSettingsState extends ConsumerState<ReminderSettings> {
       children: [
         SwitchRow(
           key: const Key('reminder-switch'),
+          icon: AppIcons.notifications,
           title: l10n.reminderDaily,
           hint: time == null ? l10n.reminderOff : l10n.reminderEvery(reminderTimeText(context, time)),
           value: time != null,
@@ -118,7 +134,7 @@ class _ReminderSettingsState extends ConsumerState<ReminderSettings> {
         if (blocked) ...[
           const Divider(height: 1),
           NavRow(
-            icon: Icons.notifications_off_outlined,
+            icon: AppIcons.notificationsOff,
             iconColor: Theme.of(context).colorScheme.error,
             tint: Theme.of(context).colorScheme.errorContainer,
             title: l10n.reminderBlocked,
@@ -127,13 +143,98 @@ class _ReminderSettingsState extends ConsumerState<ReminderSettings> {
         if (time != null) ...[
           const Divider(height: 1),
           NavRow(
-            icon: Icons.schedule_rounded,
+            icon: AppIcons.clock,
             title: l10n.reminderTime,
             subtitle: reminderTimeText(context, time),
             onTap: _busy ? null : () => _pick(time),
           ),
         ],
       ],
+    );
+  }
+}
+
+/// The times a student studies at as bubbles, or another one on the phone's own picker (answers with a null time).
+class _TimeSheet extends StatefulWidget {
+  const _TimeSheet(this.current);
+
+  final ReminderTime current;
+
+  @override
+  State<_TimeSheet> createState() => _TimeSheetState();
+}
+
+class _TimeSheetState extends State<_TimeSheet> {
+  static const _hours = [6, 8, 16, 18, 19, 20, 21, 22];
+  late ReminderTime _time = widget.current;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final text = Theme.of(context).textTheme;
+    final language = Localizations.localeOf(context).languageCode;
+    final whole = MediaQuery.alwaysUse24HourFormatOf(context);
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, AppSpacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Semantics(header: true, child: Text(l10n.reminderWhen, style: text.headlineMedium)),
+            const SizedBox(height: AppSpacing.lg),
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: AppSpacing.md,
+              runSpacing: AppSpacing.md,
+              children: [
+                for (final hour in _hours)
+                  Semantics(
+                    key: ValueKey('reminder-$hour'),
+                    container: true,
+                    inMutuallyExclusiveGroup: true,
+                    checked: _time == ReminderTime(hour, 0),
+                    label: reminderTimeText(context, ReminderTime(hour, 0)),
+                    onTap: () => setState(() => _time = ReminderTime(hour, 0)),
+                    excludeSemantics: true,
+                    child: InkResponse(
+                      onTap: () => setState(() => _time = ReminderTime(hour, 0)),
+                      child: Column(
+                        children: [
+                          OptionBubble(
+                            label: localDigits('${whole ? hour : (hour - 1) % 12 + 1}', language),
+                            filled: _time == ReminderTime(hour, 0),
+                            size: 64,
+                            fontSize: 24,
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(switch (hour) {
+                            < 12 => l10n.reminderMorning,
+                            < 17 => l10n.reminderAfternoon,
+                            < 20 => l10n.reminderEvening,
+                            _ => l10n.reminderNight,
+                          }, style: text.bodySmall),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.xl),
+            PillButton(
+              key: const Key('reminder-done'),
+              label: l10n.reminderDone,
+              onPressed: () => Navigator.of(context).pop((_time,)),
+            ),
+            const SizedBox(height: 10),
+            PillButton(
+              key: const Key('reminder-other'),
+              label: l10n.reminderOther,
+              tone: PillTone.secondary,
+              onPressed: () => Navigator.of(context).pop((null,)),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

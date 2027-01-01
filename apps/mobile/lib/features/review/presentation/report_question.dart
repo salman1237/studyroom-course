@@ -2,12 +2,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/theme/icons.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/api/campus365_api.dart' show Campus365Unavailable;
 import '../../../core/api/course_api.dart';
 import '../../../core/auth/session.dart';
 import '../../../core/l10n/digits.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/widgets/choice_row.dart';
 import '../../../core/widgets/notice.dart';
 import '../../../core/widgets/pill_button.dart';
 import '../data/report_question.dart';
@@ -64,8 +66,13 @@ class ReportQuestionButton extends ConsumerWidget {
     return Align(
       alignment: alignment,
       child: TextButton.icon(
-        style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-        icon: Icon(reported ? Icons.check_circle_outline_rounded : Icons.feedback_outlined),
+        style: TextButton.styleFrom(
+          minimumSize: const Size(48, 48),
+          padding: const EdgeInsets.only(right: AppSpacing.md),
+          foregroundColor: BrandColors.of(context).muted,
+          textStyle: Theme.of(context).textTheme.bodyMedium,
+        ),
+        icon: Icon(reported ? AppIcons.checkCircle : AppIcons.report, size: 19),
         label: Text(reported ? l10n.reportReported : l10n.reportQuestion),
         onPressed: () => _open(context, ref),
       ),
@@ -183,7 +190,7 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
         children: [
           Flexible(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
@@ -192,29 +199,21 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
                     header: true,
                     child: Text(
                       l10n.reportTitle(localDigits(widget.number, language)),
-                      style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                      style: theme.textTheme.headlineSmall,
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xs),
-                  Text(l10n.reportHint, style: theme.textTheme.bodyMedium),
-                  const SizedBox(height: AppSpacing.sm),
-                  RadioGroup<ReportReason>(
-                    groupValue: _reason,
-                    onChanged: (value) {
-                      if (_busy) return;
-                      setState(() => _reason = value);
-                    },
-                    child: Column(
-                      children: [
-                        for (final reason in ReportReason.values)
-                          RadioListTile<ReportReason>(
-                            value: reason,
-                            contentPadding: EdgeInsets.zero,
-                            title: Text(_label(reason)),
-                          ),
-                      ],
-                    ),
+                  Text(
+                    l10n.reportHint,
+                    style: theme.textTheme.bodyMedium?.copyWith(color: BrandColors.of(context).muted),
                   ),
+                  const SizedBox(height: AppSpacing.sm),
+                  for (final reason in ReportReason.values)
+                    ChoiceRow(
+                      label: _label(reason),
+                      selected: _reason == reason,
+                      onTap: _busy ? null : () => setState(() => _reason = reason),
+                    ),
                   const SizedBox(height: AppSpacing.sm),
                   TextField(
                     controller: _note,
@@ -230,7 +229,7 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
                       style: theme.textTheme.bodySmall,
                     ),
                     textCapitalization: TextCapitalization.sentences,
-                    decoration: InputDecoration(labelText: l10n.reportNoteLabel, border: const OutlineInputBorder()),
+                    decoration: InputDecoration(labelText: l10n.reportNoteLabel),
                   ),
                   if (error != null) ...[const SizedBox(height: AppSpacing.sm), Notice(message: error, isError: true)],
                   const SizedBox(height: AppSpacing.sm),
@@ -239,10 +238,9 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.lg),
+            padding: const EdgeInsets.fromLTRB(20, AppSpacing.sm, 20, AppSpacing.lg),
             child: PillButton(
               label: l10n.reportSend,
-              icon: Icons.send_rounded,
               loading: _busy,
               loadingLabel: l10n.reportSending,
               onPressed: _reason == null ? null : _send,

@@ -4,14 +4,14 @@ import '../../../core/auth/session.dart';
 import '../../../core/content/rules_asset.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/db/exam_store.dart';
-import '../../result/data/attempt_sync.dart';
-import 'stored_activity.dart';
-import '../../onboarding/data/target_controller.dart';
-import '../../papers/data/catalog.dart';
 import '../../exam/data/exam_controller.dart';
 import '../../exam/data/exam_screens_data.dart';
+import '../../onboarding/data/target_controller.dart';
+import '../../papers/data/catalog.dart';
 import '../../papers/data/papers_repository.dart';
+import '../../result/data/attempt_sync.dart';
 import '../domain/home.dart';
+import 'stored_activity.dart';
 
 /// What the student has done in a course, from what is stored on this phone (mocks, coverage, minutes; see
 /// [CourseActivity]); [sets] are the course's sets as listed (coverage counts over them). The running exam comes from

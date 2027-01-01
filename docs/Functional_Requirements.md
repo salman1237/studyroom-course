@@ -17,14 +17,14 @@
 | Id | Phase | Requirement |
 |---|---|---|
 | FR-2.1 | D | Choose a target: university → unit → language (Bangla/English where both exist). The choice is saved and can be changed in Settings. |
-| FR-2.2 | D | **Course home:** target name, readiness ring (FR-7.2), "Continue" (an unfinished exam, or the next suggested paper), and shortcuts to Past papers, Practice and Progress. |
+| FR-2.2 | D | **Course home:** target name, the days to the exam or readiness (FR-7.2) as the one big number, "Continue" (an unfinished exam, or the next suggested paper), today's three, the subjects answered and the next admission dates (Redesign 3.0, D-086; the tabs replace the shortcuts). |
 | FR-2.3 | D | Demo targets: **DU Unit-A** (Bangla + English) and one Bangla-only target (DU Unit-B or JU Unit-A), as listed in `content/catalog/demo_sets.json`. |
 | FR-2.4 | P1 | All published targets from the question bank (DU A/B/C/D/FA/IBA, JU A/D/H, then new universities as they publish). |
 
 ## FR-3 Content: sets, bundles, offline
 | Id | Phase | Requirement |
 |---|---|---|
-| FR-3.1 | D | **Past papers list** for the target: year, set label (JU), language, question count, duration, negative marking, best score, and an "Updated" badge when a set's release changed. |
+| FR-3.1 | D | **Past papers list** for the target: year, set label (JU), question count, duration, best score, and an "Updated" badge when a set's release changed; language, negative marking, bonus and held counts, the source and the other version on the paper's own page (Redesign 3.0, D-086). |
 | FR-3.2 | D | A set's bundle downloads once and works offline (airplane mode). The list shows which sets are downloaded. |
 | FR-3.3 | D | Questions render Bangla, English, maths (LaTeX from MathML) and simple formatting correctly, at text scale 1.0–2.0. |
 | FR-3.4 | D | Every question shows its source line ("Past admission question, <university> <year>") and never claims to be official (Rule A4). |
@@ -36,7 +36,7 @@ Full rules: `docs/Exam_Engine_Spec.md`.
 |---|---|---|
 | FR-4.1 | D | Start a past paper as a mock with the set's own duration and negative marking. A start sheet shows both, plus the question count, before the timer starts. |
 | FR-4.2 | D | Exam screen: question, four options (ক খ গ ঘ or A B C D following the set's language), subject chip, timer, answered count, flag, previous/next. Tapping the chosen option again clears it. |
-| FR-4.3 | D | **OMR sheet:** numbered grid (answered / flagged / blank); tap to jump. Filter by subject. |
+| FR-4.3 | D | **OMR sheet:** numbered grid (answered / flagged / blank); tap to jump. (The filter by subject went with Redesign 3.0, D-086: the sheet shows the whole paper as printed.) |
 | FR-4.4 | D | The timer uses the saved end time. Leaving or killing the app doesn't stop it; at zero the exam submits itself. |
 | FR-4.5 | D | Answers are saved on every tap. A killed app reopens the running exam with the same answers and end time. |
 | FR-4.6 | D | Submit asks for confirmation and shows the number left blank. |

@@ -1,81 +1,151 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/theme/icons.dart';
+import '../../app/theme/sheet.dart';
 import '../../app/theme/tokens.dart';
 import '../l10n/l10n.dart';
+import '../subjects/subject_look.dart';
+import 'option_bubble.dart';
 
 // The parts an answered question is drawn with, shared by the review and the drill (D-045).
 
-/// An option's letter in a circle: filled with [color] where the option is marked (your answer, the correct one),
-/// outlined otherwise. It grows with the text, so the letter always fits.
-class AnswerLetter extends StatelessWidget {
-  const AnswerLetter({required this.letter, required this.color, super.key});
+/// One option of an answered question, in the review, a drill and on a card: the correct one on green with a filled
+/// letter, the student's wrong one on red, always with the words "Your answer" / "Correct answer" (Rule E5). [onTap]
+/// while it can still be chosen.
+class AnswerOption extends StatelessWidget {
+  const AnswerOption({
+    required this.letter,
+    required this.child,
+    this.correct = false,
+    this.mine = false,
+    this.unjudged = false,
+    this.onTap,
+    super.key,
+  });
 
   final String letter;
-  final Color? color;
+  final Widget child;
+  final bool correct;
+  final bool mine;
+
+  /// The student's choice on a question that isn't judged (held, or bonus without a key): in the pen's ink, neither
+  /// green nor red.
+  final bool unjudged;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final l10n = context.l10n;
     final brand = BrandColors.of(context);
-    final size = 34 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
-    final fill = color;
-    final ink = fill == null ? brand.muted : inkOn(fill);
-    return Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: fill,
-        border: fill == null ? Border.all(color: theme.colorScheme.outline, width: 2) : null,
-      ),
-      child: Text(
-        letter,
-        style: theme.textTheme.titleSmall?.copyWith(color: ink, fontWeight: FontWeight.w800),
+    final colors = AnswerColors.of(context);
+    final sheet = SheetColors.read(context);
+    final (ground, fill, onFill, ink) = switch ((correct, mine, unjudged)) {
+      (true, _, _) => (colors.correctSoft, colors.correctFill, colors.onFill, colors.correct),
+      (_, true, true) => (sheet.penSoft, sheet.pen, sheet.onPen, sheet.penInk),
+      (_, true, _) => (colors.wrongSoft, colors.wrongFill, colors.onFill, colors.wrong),
+      _ => (brand.card, null, null, brand.muted),
+    };
+    final tags = [if (mine) l10n.reviewYourAnswer, if (correct) l10n.reviewCorrectAnswer];
+    final radius = BorderRadius.circular(32);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Semantics(
+        container: true,
+        button: onTap != null,
+        label: onTap != null
+            ? l10n.examOption(letter)
+            : l10n.reviewOptionLabel(letter, [for (final t in tags) ', $t'].join()),
+        child: Material(
+          color: ground,
+          borderRadius: radius,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 64),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(9, 9, 18, 9),
+                child: Row(
+                  children: [
+                    DecoratedBox(
+                      decoration: BoxDecoration(shape: BoxShape.circle, color: fill == null ? brand.ground : null),
+                      child: OptionBubble(label: letter, filled: fill != null, fill: fill, onFill: onFill),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          child,
+                          if (tags.isNotEmpty)
+                            ExcludeSemantics(
+                              child: Padding(
+                                padding: const EdgeInsets.only(top: 2),
+                                child: Wrap(
+                                  spacing: AppSpacing.md,
+                                  children: [
+                                    if (mine)
+                                      _AnswerTag(
+                                        icon: correct || unjudged ? AppIcons.person : AppIcons.close,
+                                        color: ink,
+                                        text: l10n.reviewYourAnswer,
+                                      ),
+                                    if (correct)
+                                      _AnswerTag(icon: AppIcons.check, color: ink, text: l10n.reviewCorrectAnswer),
+                                  ],
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
 }
 
-/// White or the dark ink, whichever stands out more on [fill] (a mid-tone answer colour fools a brightness guess).
-Color inkOn(Color fill) {
-  double contrast(Color a, Color b) {
-    final (l1, l2) = (a.computeLuminance(), b.computeLuminance());
-    return (l1 > l2 ? l1 + 0.05 : l2 + 0.05) / (l1 > l2 ? l2 + 0.05 : l1 + 0.05);
-  }
+class _AnswerTag extends StatelessWidget {
+  const _AnswerTag({required this.icon, required this.color, required this.text});
 
-  return contrast(Colors.white, fill) >= contrast(AppPalette.inkLight, fill) ? Colors.white : AppPalette.inkLight;
+  final IconData icon;
+  final Color color;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Icon(icon, color: color, size: MediaQuery.textScalerOf(context).scale(16)),
+      const SizedBox(width: 5),
+      Flexible(
+        child: Text(text, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: color)),
+      ),
+    ],
+  );
 }
 
-/// The explanation, in a soft primary-tinted box under the options.
+/// The explanation, under the options on its subject's soft colour.
 class ExplanationBox extends StatelessWidget {
-  const ExplanationBox({required this.child, super.key});
+  const ExplanationBox({required this.subject, required this.child, super.key});
 
-  /// [color] at 8% over the card: the gradient's two ends.
-  static Color tintOf(BuildContext context, Color color) =>
-      Color.alphaBlend(color.withValues(alpha: 0.08), BrandColors.of(context).card);
-
+  final String subject;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final brand = BrandColors.of(context);
+    final colors = SubjectLook.of(subject).colors(context);
     return DecoratedBox(
       key: const ValueKey('explanation-box'),
-      // Redesign 2.0: a soft violet-to-indigo tint with its edge (the words are checked on its darker end).
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [ExplanationBox.tintOf(context, AppPalette.violet), ExplanationBox.tintOf(context, scheme.primary)],
-        ),
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: Color.alphaBlend(AppPalette.violet.withValues(alpha: 0.25), brand.card)),
-      ),
+      decoration: BoxDecoration(color: colors.soft, borderRadius: BorderRadius.circular(24)),
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -85,16 +155,16 @@ class ExplanationBox extends StatelessWidget {
                 children: [
                   ExcludeSemantics(
                     child: Icon(
-                      Icons.lightbulb_outline,
-                      color: scheme.primary,
-                      size: MediaQuery.textScalerOf(context).scale(18),
+                      AppIcons.lightbulb,
+                      color: colors.text,
+                      size: MediaQuery.textScalerOf(context).scale(19),
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.xs),
+                  const SizedBox(width: 7),
                   Flexible(
                     child: Text(
                       context.l10n.reviewExplanation,
-                      style: theme.textTheme.titleSmall?.copyWith(color: scheme.primary, fontWeight: FontWeight.w800),
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(color: colors.text),
                     ),
                   ),
                 ],
@@ -103,38 +173,6 @@ class ExplanationBox extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
             child,
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// The question's subject, as a muted pill.
-class SubjectPill extends StatelessWidget {
-  const SubjectPill(this.name, {super.key});
-
-  /// The muted colour at 10% over the card: visible on any surface, the words keep 4.5:1.
-  static Color backgroundOf(BuildContext context) {
-    final brand = BrandColors.of(context);
-    return Color.alphaBlend(brand.muted.withValues(alpha: 0.10), brand.card);
-  }
-
-  final String name;
-
-  @override
-  Widget build(BuildContext context) {
-    final brand = BrandColors.of(context);
-    return DecoratedBox(
-      // Its own tint over the card colour, so it shows on a card and on the grey ground alike.
-      decoration: BoxDecoration(
-        color: SubjectPill.backgroundOf(context),
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: AppSpacing.xs),
-        child: Text(
-          name,
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(color: brand.muted, fontWeight: FontWeight.w700),
         ),
       ),
     );

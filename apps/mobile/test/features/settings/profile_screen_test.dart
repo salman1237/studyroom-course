@@ -2,17 +2,17 @@
 // taken, the weekly Study Room rank and the day streak, each only when the phone has it (none made up); whether every
 // mock reached the account; Downloads, Change target, About and Settings; sign out / leave the demo. EN and BN, light
 // and dark, text scale 2.0 on a 360×690 phone, Reduce Motion, TalkBack.
-import 'dart:ui' show AccessibilityFeatures, SemanticsAction;
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:studyroom_course/app/theme/icons.dart';
 import 'package:studyroom_course/core/api/campus365_api.dart';
 import 'package:studyroom_course/core/db/app_database.dart';
 import 'package:studyroom_course/core/db/exam_store.dart';
-import 'package:studyroom_course/core/widgets/gradient_hero.dart';
+import 'package:studyroom_course/core/widgets/sheet_hero.dart';
 import 'package:studyroom_course/features/auth/presentation/sign_in_screen.dart';
 import 'package:studyroom_course/features/course_home/domain/home.dart';
 import 'package:studyroom_course/features/downloads/presentation/downloads_screen.dart';
@@ -23,20 +23,17 @@ import 'package:studyroom_course/features/profile/presentation/profile_screen.da
 import 'package:studyroom_course/features/reminders/data/streak_data.dart';
 import 'package:studyroom_course/features/reminders/domain/streak.dart';
 import 'package:studyroom_course/features/settings/presentation/about_screen.dart';
+import 'package:studyroom_course/features/universities/data/guide_repository.dart';
+import 'package:studyroom_course/features/universities/presentation/guide_text.dart';
+import 'package:studyroom_course/app/theme/sheet.dart';
+import 'package:flutter/rendering.dart';
 import 'package:studyroom_course/features/settings/presentation/settings_screen.dart';
 
 import '../../helpers/activity_fakes.dart';
 import '../../helpers/app_harness.dart';
 import '../../helpers/auth_fakes.dart';
 import '../../helpers/exam_fakes.dart';
-
-class _ReducedMotion implements AccessibilityFeatures {
-  @override
-  bool get disableAnimations => true;
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => false;
-}
+import '../../helpers/guide_fakes.dart';
 
 /// A store whose queue can't be read (a damaged database).
 class _UnreadableStore extends ExamStore {
@@ -72,6 +69,7 @@ void main() {
     bool demo = false,
     List<Override> overrides = const [],
     ExamStore? examStore,
+    GuideRepository? guide,
   }) async {
     await pumpApp(
       tester,
@@ -82,6 +80,7 @@ void main() {
       database: db,
       activity: threeMocks,
       examStore: examStore,
+      guide: guide,
       overrides: [
         streakProvider.overrideWith((ref) => Stream.value(const Streak(days: 6, studiedToday: true))),
         ...overrides,
@@ -89,7 +88,7 @@ void main() {
     );
     final bn = locale.languageCode == 'bn';
     if (demo) {
-      final tryDemo = find.text(bn ? 'ডেমো চালু করুন' : 'Try the demo');
+      final tryDemo = find.text(bn ? 'আগে একটু ঘুরে দেখি' : 'Look around first');
       await tester.ensureVisible(tryDemo);
       await tester.tap(tryDemo);
       await tester.pumpAndSettle();
@@ -111,54 +110,71 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('signed in: the username, the account and the target on the brand card, its first letter beside', (
-    tester,
-  ) async {
+  testWidgets(
+    'signed in: an admit card with the username, the target and its exam date, the first letter as the photo',
+    (tester) async {
+      await open(
+        tester,
+        guide: FakeGuideRepository.of(duGuide),
+        overrides: [guideClockProvider.overrideWithValue(() => DateTime(2026, 12, 12))],
+      );
+      final card = find.byKey(const Key('profile-card'));
+      Finder on(String words) => find.descendant(of: card, matching: find.text(words));
+      expect(on('Admit card'), findsOneWidget);
+      expect(on('test-student'), findsOneWidget);
+      expect(on('DU Unit-A (Science), Bangla version'), findsOneWidget);
+      expect(on('Exam 26 December 2026'), findsOneWidget);
+      expect(on('T'), findsOneWidget);
+      expect(screenTitle('Profile'), findsOneWidget);
+    },
+  );
+
+  testWidgets('no exam date in the guide: none on the card (nothing made up)', (tester) async {
     await open(tester);
-    final card = find.byKey(const Key('profile-card'));
-    expect(find.descendant(of: card, matching: find.text('test-student')), findsOneWidget);
-    expect(find.descendant(of: card, matching: find.text('Campus365 account')), findsOneWidget);
-    expect(
-      find.descendant(of: card, matching: find.text('Target: DU Unit-A (Science), Bangla version')),
-      findsOneWidget,
-    );
-    expect(find.descendant(of: card, matching: find.text('T')), findsOneWidget);
-    expect(find.text('Profile'), findsOneWidget); // the page's title, in the body
-    expectWhiteOnHero(
-      tester,
-      whiteBoxes: find.ancestor(of: find.text('T'), matching: find.byType(Container)).first,
-    );
+    expect(find.textContaining('Exam '), findsNothing);
   });
 
-  testWidgets('the numbers: mocks taken in this course, the weekly Study Room rank and the day streak', (tester) async {
+  testWidgets('opened offline at launch (Campus365 gave no name): "Campus365 account" and a person, no letter', (
+    tester,
+  ) async {
+    api.meByToken = {'test-token': () => Future.error(const Campus365Unavailable('me'))};
+    await open(tester);
+    final card = find.byKey(const Key('profile-card'));
+    expect(find.descendant(of: card, matching: find.text('Campus365 account')), findsOneWidget);
+    expect(find.descendant(of: card, matching: find.byIcon(AppIcons.person)), findsOneWidget);
+  });
+
+  testWidgets('the numbers: mocks taken in this course, answers and the day streak; the weekly place on its row', (
+    tester,
+  ) async {
     api.leaderboards['weekly'] = () async => const Leaderboard(
       entries: [],
       currentUser: LeaderboardEntry(rank: 212, name: 'Test Student', points: 40, isCurrentUser: true),
     );
     await open(tester);
-    Finder tile(String key, String value, String label) => find.descendant(
-      of: find.byKey(Key(key)),
-      matching: find.byWidgetPredicate((w) => w is Text && (w.data == value || w.data == label)),
-    );
-    expect(tile('profile-stat-mocks', '3', 'Mocks taken'), findsNWidgets(2));
-    expect(tile('profile-stat-rank', '#212', 'Study Room rank this week'), findsNWidgets(2));
-    expect(tile('profile-stat-streak', '6', 'Day streak'), findsNWidgets(2));
+    expect(tester.getSemantics(find.byKey(const Key('profile-stat-mocks'))).label, '3, mocks');
+    final answered = threeMocks.value.answered;
+    expect(tester.getSemantics(find.byKey(const Key('profile-stat-answers'))).label, '$answered, answers');
+    expect(tester.getSemantics(find.byKey(const Key('profile-stat-streak'))).label, '6, days in a row');
+    final leaderboard = find.byKey(const Key('profile-leaderboard'));
+    expect(find.descendant(of: leaderboard, matching: find.text('No. 212 this week')), findsOneWidget);
     expect(api.calls, contains('leaderboard weekly test-token'));
-    await tester.tap(find.byKey(const Key('profile-stat-rank')));
-    await tester.pumpAndSettle();
+    await tap(tester, leaderboard);
     expect(find.byType(LeaderboardScreen), findsOneWidget);
   });
 
-  testWidgets('not ranked this week, or the leaderboard unreachable: no rank tile (no made-up number)', (tester) async {
+  testWidgets('not ranked this week, or the leaderboard unreachable: no place on its row (no made-up number)', (
+    tester,
+  ) async {
     api.leaderboards['weekly'] = () async => const Leaderboard(entries: []);
     await open(tester);
-    expect(find.byKey(const Key('profile-stat-rank')), findsNothing);
-    expect(find.byKey(const Key('profile-stat-mocks')), findsOneWidget);
+    expect(find.byKey(const Key('profile-leaderboard')), findsOneWidget);
+    expect(find.textContaining('this week'), findsNothing);
     await tester.pumpWidget(const SizedBox());
     api = FakeCampus365Api()..leaderboards['weekly'] = () => Future.error(const Campus365Unavailable('leaderboard'));
     await open(tester);
-    expect(find.byKey(const Key('profile-stat-rank')), findsNothing);
-    expect(find.textContaining('#'), findsNothing);
+    expect(find.byKey(const Key('profile-leaderboard')), findsOneWidget);
+    expect(find.textContaining('this week'), findsNothing);
   });
 
   testWidgets('sync: every mock saved, then one waiting (with practice answers), read from the phone\'s queue', (
@@ -166,8 +182,8 @@ void main() {
   ) async {
     await open(tester);
     final sync = find.byKey(const Key('profile-sync'));
-    expect(find.descendant(of: sync, matching: find.text('Sync and backup')), findsOneWidget);
-    expect(find.descendant(of: sync, matching: find.text('Every mock is saved to your account')), findsOneWidget);
+    expect(find.descendant(of: sync, matching: find.text('Your account')), findsOneWidget);
+    expect(find.descendant(of: sync, matching: find.text('Every mock is saved in your account')), findsOneWidget);
     await tester.runAsync(() => seedSubmittedExam(db, attemptId: 'a1', startedAt: DateTime.utc(2026, 12, 21)));
     await tester.pageBack();
     await tester.pumpAndSettle();
@@ -217,8 +233,8 @@ void main() {
       () => db.saveBundle(noteCode: 'X', release: 'v1', etag: null, json: '{}', at: DateTime.utc(2026, 12, 22)),
     );
     await open(tester);
-    expect(find.text('1 paper · 1 KB on this phone'), findsOneWidget);
-    await tap(tester, find.text('Downloaded papers'));
+    expect(find.text('1 paper · 1 KB'), findsOneWidget);
+    await tap(tester, find.text('Downloads'));
     expect(find.byType(DownloadsScreen), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
@@ -226,7 +242,7 @@ void main() {
     expect(find.byType(TargetScreen), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
-    await tap(tester, find.text('About Admission Aid'));
+    await tap(tester, find.text('About the app'));
     expect(find.byType(AboutScreen), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
@@ -238,7 +254,7 @@ void main() {
   testWidgets('Sign out asks first, then the sign-in screen', (tester) async {
     await open(tester);
     await tap(tester, find.text('Sign out'));
-    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.text('Sign out?'), findsOneWidget);
     await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
     await tester.pumpAndSettle();
     expect(find.byType(SignInScreen), findsOneWidget);
@@ -251,13 +267,13 @@ void main() {
     final card = find.byKey(const Key('profile-card'));
     expect(find.descendant(of: card, matching: find.text('Demo')), findsOneWidget);
     expect(find.descendant(of: card, matching: find.text('Trying the demo, not signed in')), findsOneWidget);
-    expect(find.descendant(of: card, matching: find.byIcon(Icons.person_rounded)), findsOneWidget);
-    expect(find.byKey(const Key('profile-stat-rank')), findsNothing);
+    expect(find.descendant(of: card, matching: find.byIcon(AppIcons.person)), findsOneWidget);
+    expect(find.byKey(const Key('profile-leaderboard')), findsNothing);
     expect(api.calls.where((c) => c.startsWith('leaderboard')), isEmpty);
     expect(find.textContaining('In the demo your answers stay on this phone'), findsOneWidget);
     await tap(tester, find.text('Leave the demo'));
     expect(find.byType(SignInScreen), findsOneWidget);
-    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.text('Sign out?'), findsNothing);
   });
 
   testWidgets('Bangla: the words, the target and the numbers in Bangla digits', (tester) async {
@@ -267,13 +283,13 @@ void main() {
     );
     await open(tester, locale: const Locale('bn'));
     expect(find.text('প্রোফাইল'), findsOneWidget);
-    expect(find.text('Campus365 অ্যাকাউন্ট'), findsOneWidget);
-    expect(find.text('লক্ষ্য: ঢাবি ক ইউনিট (বিজ্ঞান), বাংলা ভার্সন'), findsOneWidget);
-    expect(find.text('#২১২'), findsOneWidget);
+    expect(find.text('প্রবেশপত্র'), findsOneWidget);
+    expect(find.text('ঢাবি ক ইউনিট (বিজ্ঞান), বাংলা ভার্সন'), findsOneWidget);
+    expect(find.text('এই সপ্তাহে ২১২ নম্বরে'), findsOneWidget);
     expect(find.text('৩'), findsOneWidget);
     expect(find.text('৬'), findsOneWidget);
-    expect(find.text('সব মক আপনার অ্যাকাউন্টে জমা আছে'), findsOneWidget);
-    await show(tester, find.text('Admission Aid সম্পর্কে'));
+    expect(find.text('প্রতিটা মক তোমার অ্যাকাউন্টে জমা আছে'), findsOneWidget);
+    await show(tester, find.text('অ্যাপ সম্পর্কে'));
     await show(tester, find.text('সাইন আউট'));
   });
 
@@ -293,7 +309,7 @@ void main() {
         (false, false) => 'Sign out',
         (false, true) => 'Leave the demo',
         (true, false) => 'সাইন আউট',
-        (true, true) => 'ডেমো থেকে বের হন',
+        (true, true) => 'ডেমো থেকে বের হও',
       });
       await show(tester, leave);
       expect(tester.takeException(), isNull);
@@ -302,50 +318,46 @@ void main() {
   }
 
   for (final brightness in Brightness.values) {
-    testWidgets('${brightness.name}: white words on the gradient, the letter in indigo on its white disc', (
+    testWidgets('${brightness.name}: the card on the sheet, its words in the sheet\'s ink, the letter on the pen', (
       tester,
     ) async {
       tester.platformDispatcher.platformBrightnessTestValue = brightness;
       addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
       await open(tester);
-      expect(find.byType(GradientHero), findsOneWidget);
-      final letter = tester.widget<Text>(find.text('T'));
-      expect(letter.style?.color, const Color(0xFF4F46E5));
-      expectWhiteOnHero(
-        tester,
-        whiteBoxes: find.ancestor(of: find.text('T'), matching: find.byType(Container)).first,
-      );
+      final sheet = SheetColors.of(brightness, SheetColor.pencil);
+      final letter = find.text('T');
+      expect(tester.widget<Text>(letter).style?.color, sheet.onPen);
+      final words = find.descendant(of: find.byType(SheetHero), matching: find.byType(RichText));
+      for (final word in tester.renderObjectList<RenderParagraph>(words)) {
+        final color = word.text.style?.color;
+        expect(color, word.text.toPlainText() == 'T' ? sheet.onPen : sheet.onHero, reason: word.text.toPlainText());
+      }
     });
   }
 
-  for (final reduced in [false, true]) {
-    testWidgets(
-      reduced ? 'Reduce Motion: the cards are there at once, no rise' : 'the cards rise in, one after another',
-      (tester) async {
-        if (reduced) {
-          tester.platformDispatcher.accessibilityFeaturesTestValue = _ReducedMotion();
-          addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
-        }
-        await pumpApp(tester, api: api, database: db, activity: threeMocks);
-        await tester.tap(find.byTooltip('Profile'));
-        await tester.pump(); // the route
-        await tester.pump(const Duration(milliseconds: 100));
-        final fades = tester
-            .widgetList<FadeTransition>(
-              find.descendant(of: find.byType(ProfileScreen), matching: find.byType(FadeTransition)),
-            )
-            .map((f) => f.opacity.value)
-            .toList();
-        expect(fades, isNotEmpty);
-        if (reduced) {
-          expect(fades, everyElement(1.0));
-        } else {
-          expect(fades.any((o) => o < 1), isTrue, reason: 'still rising 100 ms in');
-        }
-        await tester.pumpAndSettle();
-      },
-    );
-  }
+  testWidgets('Change target: the picker, and back to Profile with the new target on the card', (tester) async {
+    await open(tester);
+    await tap(tester, find.text('Change target'));
+    await tap(tester, find.byKey(const ValueKey('target-DU')));
+    await tap(tester, find.byKey(const ValueKey('target-unit-A')));
+    await tap(tester, find.text('English version'));
+    expect(find.byType(ProfileScreen), findsOneWidget);
+    expect(find.text('DU Unit-A (Science), English version'), findsOneWidget);
+  });
+
+  testWidgets('signing out keeps the language and light chosen on this phone; the target goes (D-031)', (tester) async {
+    await db.setPreference(Preference.theme, 'dark');
+    await db.setPreference(Preference.language, 'en');
+    final target = MemoryTargetStore('DU-A-bn');
+    await pumpApp(tester, api: api, database: db, target: target, activity: threeMocks);
+    await tapSignOut(tester);
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SignInScreen), findsOneWidget);
+    expect(await db.preference(Preference.language), 'en');
+    expect(await db.preference(Preference.theme), 'dark');
+    expect(target.courseId, isNull);
+  });
 
   testWidgets('TalkBack: the name a heading, the sync line words (not a button), each row one button', (tester) async {
     final handle = tester.ensureSemantics();
@@ -353,15 +365,15 @@ void main() {
     final name = tester.getSemantics(find.text('test-student'));
     expect(name.label, 'test-student');
     expect(name.flagsCollection.isHeader, isTrue);
-    final sync = tester.getSemantics(find.text('Sync and backup'));
-    expect(sync.label, 'Sync and backup\nEvery mock is saved to your account');
+    final sync = tester.getSemantics(find.text('Your account'));
+    expect(sync.label, 'Your account\nEvery mock is saved in your account');
     expect(sync.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
-    await show(tester, find.text('Downloaded papers'));
-    final downloads = tester.getSemantics(find.text('Downloaded papers'));
-    expect(downloads.label, 'Downloaded papers\n0 papers · 0 KB on this phone');
+    await show(tester, find.text('Downloads'));
+    final downloads = tester.getSemantics(find.text('Downloads'));
+    expect(downloads.label, 'Downloads\n0 papers · 0 KB');
     expect(downloads.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
     expect(downloads.flagsCollection.isButton, isTrue);
-    for (final row in ['Change target', 'About Admission Aid']) {
+    for (final row in ['Change target', 'About the app']) {
       await show(tester, find.text(row));
       final node = tester.getSemantics(find.text(row));
       expect(node.label, row);
@@ -374,6 +386,17 @@ void main() {
     handle.dispose();
   });
 }
+
+/// DU's Unit A with an exam on 26 December 2026.
+final duGuide = guideJson([
+  university(
+    'DU',
+    extra: {
+      'sources': [source('s1'), source('circ')],
+      'units': [unit('A', exam: '2026-12-26')],
+    },
+  ),
+]);
 
 /// A drill on this phone: still open, or handed in (and so queued to be sent).
 Future<void> _drill(AppDatabase db, String attemptId, {required bool submit}) async {

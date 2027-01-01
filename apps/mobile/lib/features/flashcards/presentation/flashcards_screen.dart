@@ -5,27 +5,36 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/routes.dart';
+import '../../../app/theme/icons.dart';
 import '../../../app/theme/motion.dart';
+import '../../../app/theme/sheet.dart';
 import '../../../app/theme/tokens.dart';
+import '../../../core/bubbles/bubble_field.dart';
+import '../../../core/bubbles/bubble_glyphs.dart';
 import '../../../core/content/rich_field.dart';
 import '../../../core/l10n/digits.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../core/widgets/answer_parts.dart';
-import '../../../core/widgets/app_card.dart';
-import '../../../core/widgets/app_top_bar.dart';
-import '../../../core/widgets/gradient_hero.dart';
+import '../../../core/subjects/subject_look.dart';
+import '../../../core/widgets/ask_sheet.dart';
+import '../../../core/widgets/bubble_message.dart';
+import '../../../core/widgets/demo_badge.dart';
+import '../../../core/widgets/foot_bar.dart';
 import '../../../core/widgets/notice.dart';
+import '../../../core/widgets/option_bubble.dart';
+import '../../../core/widgets/page_top.dart';
 import '../../../core/widgets/pill_button.dart';
 import '../../../core/widgets/rich_question.dart';
+import '../../../core/widgets/step_bubbles.dart';
 import '../../exam/data/exam_screens_data.dart';
 import '../../exam/presentation/exam_text.dart';
 import '../../practice/domain/drill.dart';
 import '../data/flashcard_controller.dart';
 import '../domain/flash_deck.dart';
 
-/// Flash cards (FR-6.3, F054, Q-29): one card at a time, the question and its options on the front. "Show answer" (or
-/// a tap on the card) turns it to the correct answer and the explanation; then "Know it" / "Again", by button or by
-/// swiping right / left. Leaving asks first; the end shows how it went. Nothing is saved.
+/// Flash cards (FR-6.3, F054, Q-29; Redesign 3.0, F109): one card at a time in its subject's colour, the question and
+/// its options on the front. "Show the answer" (or a tap on the card) turns it to the right answer and the explanation;
+/// then "I know it" / "See again", by button or by swiping right / left. Leaving asks first; the end shows how it went.
+/// Nothing is saved.
 class FlashcardsScreen extends ConsumerWidget {
   const FlashcardsScreen({super.key});
 
@@ -46,14 +55,19 @@ class FlashcardsScreen extends ConsumerWidget {
     }
 
     Future<void> leave() async {
-      final end = await showDialog<bool>(
+      final end = await showModalBottomSheet<bool>(
         context: context,
-        builder: (context) => AlertDialog(
-          title: Text(l10n.flashEndTitle),
-          content: Text(l10n.flashEndBody),
-          actions: [
-            TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l10n.flashKeepGoing)),
-            TextButton(onPressed: () => Navigator.of(context).pop(true), child: Text(l10n.flashEnd)),
+        isScrollControlled: true,
+        builder: (context) => AskSheet(
+          title: l10n.flashEndTitle,
+          body: l10n.flashEndBody,
+          buttons: [
+            PillButton(label: l10n.flashKeepGoing, onPressed: () => Navigator.of(context).pop(false)),
+            PillButton(
+              label: l10n.flashEnd,
+              tone: PillTone.secondary,
+              onPressed: () => Navigator.of(context).pop(true),
+            ),
           ],
         ),
       );
@@ -70,17 +84,19 @@ class FlashcardsScreen extends ConsumerWidget {
         }
       },
       child: Scaffold(
-        appBar: AppTopBar(
-          title: null, // the title is in the page: an app bar title is cut at text scale 2.0 (D-037)
-          leading: open
-              ? IconButton(icon: const Icon(Icons.close), tooltip: l10n.flashEnd, onPressed: leave)
-              : BackButton(onPressed: close),
-        ),
         body: SafeArea(
+          bottom: false,
           child: switch (deck) {
             null => _Gone(onBack: close),
             FlashDeck(done: true) => _Summary(deck: deck, onBack: close),
-            _ => _Deck(deck: deck, onFlip: controller.flip, onKnow: controller.know, onAgain: controller.again),
+            _ => Column(
+              children: [
+                PageTop(title: l10n.flashStart, icon: AppIcons.close, tooltip: l10n.flashEnd, onBack: leave),
+                Expanded(
+                  child: _Deck(deck: deck, onFlip: controller.flip, onKnow: controller.know, onAgain: controller.again),
+                ),
+              ],
+            ),
           },
         ),
       ),
@@ -101,10 +117,10 @@ class _Deck extends ConsumerWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final brand = BrandColors.of(context);
-    final colors = theme.extension<AnswerColors>()!;
+    final colors = AnswerColors.of(context);
     final language = Localizations.localeOf(context).languageCode;
     String n(int v) => localDigits('$v', language);
-    final names = ref.watch(subjectNamesProvider).value;
+    final large = MediaQuery.textScalerOf(context).scale(1) > 1.35;
     final card = _Card(
       key: ValueKey(('card', deck.step)),
       step: deck.step,
@@ -112,51 +128,40 @@ class _Deck extends ConsumerWidget {
       flipped: deck.flipped,
       onFlip: onFlip,
     );
-    return Padding(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.end,
-            spacing: AppSpacing.md,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Flex(
+            // Large text: the count under the bubbles, not beside them.
+            direction: large ? Axis.vertical : Axis.horizontal,
+            mainAxisSize: large ? MainAxisSize.min : MainAxisSize.max,
+            crossAxisAlignment: large ? CrossAxisAlignment.start : CrossAxisAlignment.center,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      l10n.flashStart,
-                      style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
-                    ),
-                  ),
-                  Text(
-                    subjectName(names, deck.subject, language),
-                    style: theme.textTheme.bodyMedium?.copyWith(color: brand.muted),
-                  ),
-                ],
+              Flexible(
+                flex: large ? 0 : 1,
+                child: StepBubbles(
+                  colors: [for (var i = 0; i < deck.cards.length; i++) i < deck.known ? colors.correctFill : null],
+                  current: null,
+                ),
               ),
+              const SizedBox(width: AppSpacing.md, height: AppSpacing.xs),
               Semantics(
                 liveRegion: true, // read out after each rating: a new card is showing
                 child: Text(
                   l10n.flashKnown(n(deck.known), n(deck.cards.length)),
                   key: const ValueKey('flash-known'),
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    color: theme.colorScheme.primary,
-                    fontWeight: FontWeight.w800,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
+                  style: theme.textTheme.bodyMedium?.copyWith(color: brand.muted),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.sm),
-          ExcludeSemantics(child: _Progress(value: deck.known / deck.cards.length)),
-          const SizedBox(height: AppSpacing.md),
-          Expanded(
+        ),
+        const SizedBox(height: AppSpacing.md),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
             // Swipes rate the card once its answer is seen; the buttons below do the same. The Dismissible keeps its
             // place on both faces, so the card's flip (inside it) carries on when it becomes swipeable.
             child: Dismissible(
@@ -167,65 +172,82 @@ class _Deck extends ConsumerWidget {
               onDismissed: (direction) => direction == DismissDirection.startToEnd ? onKnow() : onAgain(),
               background: _SwipeBack(
                 color: colors.correct,
-                icon: Icons.check_circle,
+                ground: colors.correctSoft,
+                icon: AppIcons.check,
                 text: l10n.flashKnowIt,
                 alignment: AlignmentDirectional.centerStart,
               ),
               secondaryBackground: _SwipeBack(
                 color: colors.wrong,
-                icon: Icons.replay_rounded,
+                ground: colors.wrongSoft,
+                icon: AppIcons.replay,
                 text: l10n.flashAgain,
                 alignment: AlignmentDirectional.centerEnd,
               ),
-              child: _Stacked(child: card),
+              child: _Stacked(subject: deck.current!.question.subject, child: card),
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
-          if (!deck.flipped)
-            PillButton(label: l10n.flashShowAnswer, icon: Icons.flip_rounded, onPressed: onFlip)
-          else ...[
-            Text(
-              l10n.flashSwipeHint,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall?.copyWith(color: brand.muted),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Row(
-              children: [
-                Expanded(
-                  child: _Rate(
-                    key: const ValueKey('flash-again'),
-                    label: l10n.flashAgain,
-                    icon: Icons.replay_rounded,
-                    color: colors.wrong,
-                    onPressed: onAgain,
+        ),
+        SafeArea(
+          top: false,
+          minimum: const EdgeInsets.only(bottom: AppSpacing.md),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, AppSpacing.md, 20, 0),
+            child: !deck.flipped
+                ? PillButton(label: l10n.flashShowAnswer, onPressed: onFlip)
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (!large) ...[
+                        // Large text: the card needs the room; the buttons say the same.
+                        Text(
+                          l10n.flashSwipeHint,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodySmall?.copyWith(color: brand.muted),
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                      ],
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _Rate(
+                              key: const ValueKey('flash-again'),
+                              label: l10n.flashAgain,
+                              icon: AppIcons.replay,
+                              color: colors.wrong,
+                              ground: colors.wrongSoft,
+                              onPressed: onAgain,
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.md),
+                          Expanded(
+                            child: _Rate(
+                              key: const ValueKey('flash-know'),
+                              label: l10n.flashKnowIt,
+                              icon: AppIcons.check,
+                              color: colors.correct,
+                              ground: colors.correctSoft,
+                              onPressed: onKnow,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: _Rate(
-                    key: const ValueKey('flash-know'),
-                    label: l10n.flashKnowIt,
-                    icon: Icons.check_rounded,
-                    color: colors.correct,
-                    onPressed: onKnow,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ],
-      ),
+          ),
+        ),
+      ],
     );
   }
 }
 
-/// One card. The front: subject, source, question and options; the back adds the correct answer and the explanation.
-/// It turns over on the Y axis (no movement with Reduce Motion).
+/// One card. The front, on its subject's strong colour: the subject, the question and its options. The back, on the
+/// subject's soft colour: the right answer (or answers), the explanation, the question again and its source. It turns
+/// over on the Y axis (no movement with Reduce Motion).
 class _Card extends ConsumerWidget {
   const _Card({required this.step, required this.card, required this.flipped, required this.onFlip, super.key});
 
-  /// Which showing of a card this is (a card sent back with "Again" comes back as a new showing, at the top).
+  /// Which showing of a card this is (a card sent back with "See again" comes back as a new showing, at the top).
   final int step;
   final DrillQuestion card;
   final bool flipped;
@@ -234,7 +256,7 @@ class _Card extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
+    final text = Theme.of(context).textTheme;
     final brand = BrandColors.of(context);
     final language = Localizations.localeOf(context).languageCode;
     final names = ref.watch(subjectNamesProvider).value;
@@ -242,65 +264,120 @@ class _Card extends ConsumerWidget {
     final letters = optionLetters(context, card.paper.language);
     final stem = _field(q.json['stem']);
     final options = q.json['options'];
+    RichField? option(String c) => options is Map ? _field(options[c]) : null;
     final rawExplanation = q.json['explanation'];
     final explanation = _field(rawExplanation);
-    Widget face(bool flipped) => Column(
+    final look = SubjectLook.of(q.subject);
+    final colors = look.colors(context);
+    final figure = q.json['svg'] != null ? Notice(message: l10n.figureNotShown) : null;
+
+    Widget front() {
+      final ink = brand.ground;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(subjectName(names, q.subject, language), style: text.titleMedium?.copyWith(color: ink)),
+              ),
+              SizedBox(
+                width: 52,
+                child: BubbleField(look.picture, on: ink, second: ink, rings: false),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          // Normal weight, as in the exam and the review: bold would make the maths bold.
+          if (stem != null) RichQuestion(stem, style: text.bodyLarge?.copyWith(fontSize: 20, height: 1.5, color: ink)),
+          if (figure != null) ...[const SizedBox(height: AppSpacing.sm), figure],
+          const SizedBox(height: AppSpacing.lg),
+          for (final (i, c) in q.options.indexed) // A-D, or A-E (F105)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Semantics(
+                container: true,
+                label: l10n.examOption(letters[i]),
+                child: Row(
+                  children: [
+                    OptionBubble(
+                      label: letters[i],
+                      outline: ink.withValues(alpha: 0.7),
+                      ink: ink,
+                      size: 36,
+                      fontSize: 16,
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: switch (option(c)) {
+                        final field? => RichQuestion(field, style: text.bodyLarge?.copyWith(color: ink)),
+                        null => const SizedBox.shrink(),
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      );
+    }
+
+    Widget back() => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.xs,
-          children: [
-            _Side(back: flipped),
-            SubjectPill(subjectName(names, q.subject, language)),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        Text(
-          l10n.drillFrom(card.paper.sourceIn(language)),
-          style: theme.textTheme.bodySmall?.copyWith(color: brand.muted),
-        ),
+        Text(l10n.reviewCorrectAnswer, style: text.titleMedium?.copyWith(color: colors.text)),
         const SizedBox(height: AppSpacing.md),
-        // Normal weight, as in the exam and the review: bold would make the maths bold.
-        if (stem != null) RichQuestion(stem, style: theme.textTheme.bodyLarge?.copyWith(height: 1.5)),
-        if (q.json['svg'] != null) ...[const SizedBox(height: AppSpacing.sm), Notice(message: l10n.figureNotShown)],
-        const SizedBox(height: AppSpacing.md),
-        for (final (i, c) in q.options.indexed) // A-D, or A-E (F105)
-          _Option(
-            letter: letters[i],
-            field: options is Map ? _field(options[c]) : null,
-            correct: flipped && q.isRight(c),
+        for (final (i, c) in q.options.indexed)
+          if (q.isRight(c))
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Semantics(
+                container: true,
+                label: l10n.reviewOptionLabel(letters[i], ', ${l10n.reviewCorrectAnswer}'),
+                child: Row(
+                  children: [
+                    OptionBubble(label: letters[i], filled: true, fill: colors.text, onFill: brand.ground),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: switch (option(c)) {
+                        final field? => RichQuestion(field, style: text.bodyLarge?.copyWith(fontSize: 21, height: 1.4)),
+                        null => const SizedBox.shrink(),
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        const SizedBox(height: AppSpacing.sm),
+        if (explanation != null)
+          RichQuestion(explanation, style: text.bodyLarge?.copyWith(height: 1.6))
+        else
+          Text(
+            rawExplanation == null ? l10n.reviewNoExplanation : l10n.reviewExplanationUnreadable,
+            style: text.bodyLarge,
           ),
-        if (flipped) ...[
-          const SizedBox(height: AppSpacing.sm),
-          ExplanationBox(
-            child: explanation != null
-                ? RichQuestion(explanation, style: theme.textTheme.bodyMedium?.copyWith(height: 1.6))
-                : Text(
-                    rawExplanation == null ? l10n.reviewNoExplanation : l10n.reviewExplanationUnreadable,
-                    style: theme.textTheme.bodyMedium?.copyWith(color: brand.muted),
-                  ),
-          ),
-        ],
+        const SizedBox(height: AppSpacing.lg),
+        if (stem != null) RichQuestion(stem, style: text.bodyMedium?.copyWith(height: 1.5)),
+        if (figure != null) ...[const SizedBox(height: AppSpacing.sm), figure],
+        const SizedBox(height: AppSpacing.sm),
+        Text(l10n.drillFrom(card.paper.sourceIn(language)), style: text.bodySmall),
       ],
     );
-    Widget side(bool back) => AppCard(
-      key: ValueKey(back),
-      padding: EdgeInsets.zero,
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          onTap: back ? null : onFlip,
-          // A screen reader reads the card and uses "Show answer" below; the whole card as a button would hide it.
-          excludeFromSemantics: true,
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          child: SingleChildScrollView(
-            // One key for both faces of one showing: the back opens where the front was scrolled to, and a card
-            // that comes back after "Again" starts at the top, with its question in view.
-            key: PageStorageKey(('card-scroll', step)),
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: face(back),
-          ),
+
+    Widget side(bool isBack) => Material(
+      key: ValueKey(isBack ? 'flash-side-back' : 'flash-side-front'),
+      color: isBack ? colors.soft : colors.text,
+      borderRadius: BorderRadius.circular(34),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: isBack ? null : onFlip,
+        // A screen reader reads the card and uses "Show the answer" below; the whole card as a button would hide it.
+        excludeFromSemantics: true,
+        child: SingleChildScrollView(
+          // Each face opens at its top; a card that comes back after "See again" too.
+          key: PageStorageKey(('card-scroll', step, isBack)),
+          padding: const EdgeInsets.all(22),
+          child: isBack ? back() : front(),
         ),
       ),
     );
@@ -313,14 +390,14 @@ class _Card extends ConsumerWidget {
         duration: AppMotion.of(context, AppDurations.medium),
         curve: AppCurves.standard,
         builder: (context, angle, _) {
-          final back = angle >= math.pi / 2;
+          final showsBack = angle >= math.pi / 2;
           return Transform(
             key: const ValueKey('card-flip'),
             alignment: Alignment.center,
             transform: Matrix4.identity()
               ..setEntry(3, 2, 0.001)
               ..rotateY(angle),
-            child: back
+            child: showsBack
                 ? Transform(alignment: Alignment.center, transform: Matrix4.rotationY(math.pi), child: side(true))
                 : side(false),
           );
@@ -330,215 +407,114 @@ class _Card extends ConsumerWidget {
   }
 }
 
-/// Which side of the card shows, as a tinted label: "Question" on the front, "Answer" on the back.
-class _Side extends StatelessWidget {
-  const _Side({required this.back});
-
-  final bool back;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final brand = BrandColors.of(context);
-    final color = back ? theme.extension<AnswerColors>()!.correct : theme.colorScheme.primary;
-    return DecoratedBox(
-      key: ValueKey(back ? 'flash-side-back' : 'flash-side-front'),
-      decoration: BoxDecoration(
-        color: Color.alphaBlend(color.withValues(alpha: 0.12), brand.card),
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
-        child: Text(
-          back ? context.l10n.flashBack : context.l10n.flashFront,
-          style: theme.textTheme.labelMedium?.copyWith(color: color, fontWeight: FontWeight.w800),
-        ),
-      ),
-    );
-  }
-}
-
 /// The card with two more behind it, a little lower and smaller: a deck in the hand. Decoration only.
 class _Stacked extends StatelessWidget {
-  const _Stacked({required this.child});
+  const _Stacked({required this.subject, required this.child});
 
+  final String subject;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    final primary = Theme.of(context).colorScheme.primary;
-    final brand = BrandColors.of(context);
-    Widget behind(double drop, double inset, double alpha) => Positioned(
+    final color = SubjectLook.of(subject).colors(context).text;
+    final ground = BrandColors.of(context).ground;
+    Widget behind(double drop, double inset, double share) => Positioned(
       left: inset,
       right: inset,
       top: drop,
       bottom: -drop,
-      child: ExcludeSemantics(
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: Color.alphaBlend(primary.withValues(alpha: alpha), brand.ground),
-            borderRadius: BorderRadius.circular(AppRadius.lg),
-          ),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: Color.alphaBlend(color.withValues(alpha: share), ground),
+          borderRadius: BorderRadius.circular(33),
         ),
       ),
     );
     return Padding(
-      padding: const EdgeInsets.only(bottom: 2 * AppSpacing.md),
+      padding: const EdgeInsets.only(bottom: 20),
       child: Stack(
         key: const ValueKey('flash-stack'),
         clipBehavior: Clip.none,
         fit: StackFit.expand,
-        children: [
-          behind(2 * AppSpacing.md, 2 * AppSpacing.lg, 0.10),
-          behind(AppSpacing.md, AppSpacing.lg, 0.20),
-          child,
-        ],
+        children: [behind(20, 26, 0.34), behind(10, 13, 0.58), child],
       ),
     );
   }
 }
 
-/// "Again" and "Know it": a tinted button in the answer colour, with its icon and words.
+/// "See again" and "I know it": a pill in the answer's colour, with its icon and words.
 class _Rate extends StatelessWidget {
-  const _Rate({required this.label, required this.icon, required this.color, required this.onPressed, super.key});
+  const _Rate({
+    required this.label,
+    required this.icon,
+    required this.color,
+    required this.ground,
+    required this.onPressed,
+    super.key,
+  });
 
   final String label;
   final IconData icon;
   final Color color;
+  final Color ground;
   final VoidCallback onPressed;
 
-  /// The fill: [color] at 10% over the card (the tint the contrast test checks the answer colours on).
-  static Color fillOf(BuildContext context, Color color) =>
-      Color.alphaBlend(color.withValues(alpha: 0.10), BrandColors.of(context).card);
-
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final radius = BorderRadius.circular(AppRadius.md);
-    return Semantics(
-      button: true,
-      label: label,
-      excludeSemantics: true,
-      onTap: onPressed,
-      child: Material(
-        color: fillOf(context, color),
-        shape: RoundedRectangleBorder(
-          borderRadius: radius,
-          side: BorderSide(color: color.withValues(alpha: 0.4), width: 1.5),
-        ),
-        child: InkWell(
-          onTap: onPressed,
-          borderRadius: radius,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: AppSizes.buttonHeight),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(icon, color: color, size: MediaQuery.textScalerOf(context).scale(20)),
-                  const SizedBox(width: AppSpacing.sm),
-                  Flexible(
-                    child: Text(
-                      label,
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.titleSmall?.copyWith(color: color, fontWeight: FontWeight.w800),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// An option on a card: its letter and text; on the back the correct one is marked in colour, icon and words.
-class _Option extends StatelessWidget {
-  const _Option({required this.letter, required this.field, required this.correct});
-
-  final String letter;
-  final RichField? field;
-  final bool correct;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final brand = BrandColors.of(context);
-    final colors = theme.extension<AnswerColors>()!;
-    final edge = correct ? colors.correct : brand.border;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-      child: Semantics(
-        container: true,
-        label: correct ? l10n.reviewOptionLabel(letter, ', ${l10n.reviewCorrectAnswer}') : l10n.examOption(letter),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: correct ? Color.alphaBlend(edge.withValues(alpha: 0.08), brand.card) : brand.card,
-            borderRadius: BorderRadius.circular(AppRadius.md),
-            border: Border.all(color: edge, width: correct ? 2 : 1),
-          ),
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: label,
+    excludeSemantics: true,
+    onTap: onPressed,
+    child: Material(
+      color: ground,
+      shape: const StadiumBorder(),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onPressed,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: AppSizes.buttonHeight),
           child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    ExcludeSemantics(
-                      child: AnswerLetter(letter: letter, color: correct ? edge : null),
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: field == null
-                          ? const SizedBox.shrink()
-                          : RichQuestion(field!, style: theme.textTheme.bodyLarge),
-                    ),
-                  ],
-                ),
-                if (correct) ...[
-                  const SizedBox(height: AppSpacing.sm),
-                  ExcludeSemantics(
-                    child: Row(
-                      children: [
-                        Icon(Icons.check, color: colors.correct, size: MediaQuery.textScalerOf(context).scale(18)),
-                        const SizedBox(width: AppSpacing.xs),
-                        Flexible(
-                          child: Text(
-                            l10n.reviewCorrectAnswer,
-                            style: theme.textTheme.labelLarge?.copyWith(color: colors.correct),
-                          ),
-                        ),
-                      ],
-                    ),
+                Icon(icon, color: color, size: MediaQuery.textScalerOf(context).scale(20)),
+                const SizedBox(width: AppSpacing.sm),
+                Flexible(
+                  child: Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(color: color, height: 1.2),
                   ),
-                ],
+                ),
               ],
             ),
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
 }
 
 /// What a swipe does, shown under the card as it moves.
 class _SwipeBack extends StatelessWidget {
-  const _SwipeBack({required this.color, required this.icon, required this.text, required this.alignment});
+  const _SwipeBack({
+    required this.color,
+    required this.ground,
+    required this.icon,
+    required this.text,
+    required this.alignment,
+  });
 
   final Color color;
+  final Color ground;
   final IconData icon;
   final String text;
   final AlignmentGeometry alignment;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    // 10%: the tint the contrast test checks the answer colours on.
-    decoration: BoxDecoration(color: color.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(AppRadius.lg)),
+    decoration: BoxDecoration(color: ground, borderRadius: BorderRadius.circular(34)),
     child: Align(
       alignment: alignment,
       child: Padding(
@@ -548,10 +524,7 @@ class _SwipeBack extends StatelessWidget {
           children: [
             Icon(icon, color: color, size: MediaQuery.textScalerOf(context).scale(28)),
             const SizedBox(width: AppSpacing.sm),
-            Text(
-              text,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(color: color, fontWeight: FontWeight.w700),
-            ),
+            Text(text, style: Theme.of(context).textTheme.titleMedium?.copyWith(color: color)),
           ],
         ),
       ),
@@ -569,114 +542,58 @@ class _Summary extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final colors = theme.extension<AnswerColors>()!;
+    final text = Theme.of(context).textTheme;
+    final brand = BrandColors.of(context);
     final language = Localizations.localeOf(context).languageCode;
     final names = ref.watch(subjectNamesProvider).value;
+    final maths = SubjectLook.maths.colors(context);
     String n(int v) => localDigits('$v', language);
-    return ListView(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+    return Column(
       children: [
-        GradientHero(
-          child: Builder(
-            builder: (context) {
-              final onHero = Theme.of(context).textTheme;
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      l10n.flashDoneTitle,
-                      style: onHero.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
-                    ),
+        PageTop(title: l10n.flashDoneTitle, icon: AppIcons.close, tooltip: l10n.drillBackToPractice, onBack: onBack),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, AppSpacing.xl, 20, AppSpacing.xl),
+            children: [
+              Center(
+                child: SizedBox(
+                  width: 250,
+                  child: BubbleField(
+                    placeBubbles(BubblePictures.cards, 17, 15),
+                    on: maths.fill,
+                    second: SubjectLook.bangla.colors(context).fill,
+                    ring: SheetColors.read(context).ring,
+                    animate: true,
                   ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    subjectName(names, deck.subject, language),
-                    style: onHero.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-                  ),
-                ],
-              );
-            },
+                ),
+              ),
+              const SizedBox(height: 22),
+              Text(
+                subjectName(names, deck.subject, language),
+                textAlign: TextAlign.center,
+                style: text.titleMedium?.copyWith(color: brand.muted),
+              ),
+              Text(
+                l10n.flashFirstTime(n(deck.knownFirstTime), n(deck.cards.length)),
+                textAlign: TextAlign.center,
+                style: text.headlineMedium,
+              ),
+              const SizedBox(height: 6),
+              if (deck.seenAgain > 0)
+                Text(l10n.flashSeenAgain(n(deck.seenAgain)), textAlign: TextAlign.center, style: text.bodyLarge),
+              const SizedBox(height: 6),
+              Text(
+                l10n.flashNotSaved,
+                textAlign: TextAlign.center,
+                style: text.bodyLarge?.copyWith(color: brand.muted),
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: AppSpacing.lg),
-        _Count(
-          icon: Icons.check_circle,
-          color: colors.correct,
-          text: l10n.flashFirstTime(n(deck.knownFirstTime), n(deck.cards.length)),
+        FootBar(
+          children: [PillButton(label: l10n.drillDoneButton, onPressed: onBack)],
         ),
-        _Count(icon: Icons.replay_rounded, color: colors.blank, text: l10n.flashSeenAgain(n(deck.seenAgain))),
-        const SizedBox(height: AppSpacing.sm),
-        Text(l10n.flashNotSaved, style: theme.textTheme.bodyMedium?.copyWith(color: BrandColors.of(context).muted)),
-        const SizedBox(height: AppSpacing.lg),
-        PillButton(label: l10n.drillBackToPractice, onPressed: onBack),
       ],
-    );
-  }
-}
-
-class _Count extends StatelessWidget {
-  const _Count({required this.icon, required this.color, required this.text});
-
-  final IconData icon;
-  final Color color;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-    child: Semantics(
-      container: true,
-      label: text,
-      excludeSemantics: true,
-      child: AppCard(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Row(
-          children: [
-            Icon(icon, color: color, size: MediaQuery.textScalerOf(context).scale(24)),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Text(text, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
-}
-
-/// The share of the deck known, as a thin gradient bar.
-class _Progress extends StatelessWidget {
-  const _Progress({required this.value});
-
-  final double value;
-
-  @override
-  Widget build(BuildContext context) {
-    final brand = BrandColors.of(context);
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(AppRadius.pill),
-      child: SizedBox(
-        height: 6,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            ColoredBox(color: brand.border),
-            TweenAnimationBuilder<double>(
-              tween: Tween(end: value.clamp(0, 1)),
-              duration: AppMotion.of(context, AppDurations.medium),
-              curve: AppCurves.standard,
-              builder: (context, v, _) => FractionallySizedBox(
-                alignment: AlignmentDirectional.centerStart,
-                widthFactor: v,
-                child: DecoratedBox(decoration: BoxDecoration(gradient: brand.accentGradient)),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
@@ -692,13 +609,14 @@ class _Gone extends StatelessWidget {
     final l10n = context.l10n;
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppSpacing.xl),
         child: Column(
-          mainAxisSize: MainAxisSize.min,
           children: [
-            Text(l10n.flashGone, textAlign: TextAlign.center),
-            const SizedBox(height: AppSpacing.md),
-            PillButton(label: l10n.drillBackToPractice, onPressed: onBack),
+            const GuestBadge(), // FR-1.2
+            BubbleMessage(
+              picture: BubblePictures.cards,
+              title: l10n.flashGone,
+              action: PillButton(label: l10n.drillBackToPractice, expand: false, onPressed: onBack),
+            ),
           ],
         ),
       ),

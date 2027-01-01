@@ -5,6 +5,7 @@ import '../../../core/db/app_database.dart';
 import '../../../core/db/exam_store.dart';
 import '../../../domain/grading.dart' show GradingError;
 import '../../exam/domain/exam_paper.dart';
+import '../../result/data/attempt_sync.dart' show syncRevisionProvider;
 import '../../result/data/result_data.dart' show ResultNotFound;
 import '../domain/review.dart';
 
@@ -32,6 +33,9 @@ class ReviewView {
 }
 
 final reviewProvider = FutureProvider.autoDispose.family<ReviewView, String>((ref, attemptId) async {
+  // Read again when course-service's result or a correction (F052) arrives: an open result or review must never keep the
+  // old key beside the new mark.
+  ref.watch(syncRevisionProvider);
   final store = ref.watch(examStoreProvider);
   final exam = await store.exam(attemptId);
   if (exam == null || exam.status == ExamStatus.running.name || exam.submittedAt == null) {

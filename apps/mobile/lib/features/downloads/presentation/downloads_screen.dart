@@ -1,23 +1,31 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/routes.dart';
+import '../../../app/theme/icons.dart';
+import '../../../app/theme/sheet.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/api/course_api.dart';
 import '../../../core/auth/session.dart';
+import '../../../core/bubbles/bubble_field.dart';
+import '../../../core/bubbles/bubble_glyphs.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/l10n/digits.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/subjects/subject_look.dart';
 import '../../../core/widgets/app_card.dart';
-import '../../../core/widgets/app_top_bar.dart';
-import '../../../core/widgets/notice.dart';
+import '../../../core/widgets/ask_sheet.dart';
+import '../../../core/widgets/bubble_message.dart';
+import '../../../core/widgets/page_top.dart';
 import '../../../core/widgets/pill_button.dart';
-import '../../../core/widgets/rise.dart';
 import '../../../core/widgets/status_chip.dart';
 import '../../papers/data/catalog.dart';
 import '../../papers/data/papers_repository.dart';
 import '../../papers/domain/paper_rows.dart';
+import '../../papers/presentation/paper_cover.dart';
 import '../../papers/presentation/paper_text.dart';
-import '../../papers/presentation/papers_screen.dart' show papersListProvider;
+import '../../papers/presentation/papers_screen.dart' show PapersList, papersListProvider;
 import '../data/downloads_data.dart';
 import '../domain/storage_size.dart';
 
@@ -32,15 +40,25 @@ class DownloadsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     return Scaffold(
-      appBar: AppTopBar(title: l10n.downloadsTitle),
       body: SafeArea(
-        child: switch (ref.watch(downloadsProvider)) {
-          AsyncData(:final value) => _List(value),
-          AsyncError() => _Problem(onRetry: () => ref.invalidate(downloadsProvider)),
-          _ => Center(
-            child: Semantics(label: l10n.downloadsLoading, child: const CircularProgressIndicator()),
-          ),
-        },
+        bottom: false,
+        child: Column(
+          children: [
+            PageTop(
+              title: l10n.downloadsTitle,
+              onBack: () => context.canPop() ? context.pop() : context.go(Routes.profile),
+            ),
+            Expanded(
+              child: switch (ref.watch(downloadsProvider)) {
+                AsyncData(:final value) => _List(value),
+                AsyncError() => _Problem(onRetry: () => ref.invalidate(downloadsProvider)),
+                _ => Center(
+                  child: Semantics(label: l10n.downloadsLoading, child: const CircularProgressIndicator()),
+                ),
+              },
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -95,7 +113,6 @@ class _List extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     final target = ref.watch(papersListProvider).value;
     final total = downloads.fold<int>(0, (sum, d) => sum + d.bytes);
     final storedCodes = {for (final d in downloads) d.noteCode};
@@ -112,71 +129,92 @@ class _List extends ConsumerWidget {
         for (final row in target?.rows ?? const <PaperRow>[])
           if (!row.set.ranked && row.storedRelease == null && !storedCodes.contains(row.set.noteCode)) row.set,
     ];
+    final text = Theme.of(context).textTheme;
+    final brand = BrandColors.of(context);
     return ListView(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.xl),
+      padding: EdgeInsets.fromLTRB(20, AppSpacing.xs, 20, MediaQuery.paddingOf(context).bottom + AppSpacing.xl),
       children: [
-        Rise(
-          child: AppCard(
-            key: const Key('downloads-storage'),
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    ExcludeSemantics(child: Icon(Icons.sd_storage_outlined, color: theme.colorScheme.primary)),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: Semantics(
-                        header: true,
-                        child: Text(
-                          l10n.downloadsSaved,
-                          style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                Text(
+        AppCard(
+          key: const Key('downloads-storage'),
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
                   l10n.downloadsSummary(downloads.length, sizeText(context, total)),
-                  style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                  style: text.headlineSmall,
                 ),
-                if (targetCodes != null && total > 0) ...[
-                  const SizedBox(height: AppSpacing.md),
-                  _StorageSplit(
-                    target: downloads.where((d) => targetCodes.contains(d.noteCode)).fold(0, (s, d) => s + d.bytes),
-                    total: total,
-                  ),
-                ],
+              ),
+              Text(l10n.downloadsNote, style: text.bodyMedium?.copyWith(color: brand.muted)),
+              if (targetCodes != null && total > 0) ...[
                 const SizedBox(height: AppSpacing.md),
-                Text(l10n.downloadsNote, style: theme.textTheme.bodyMedium),
+                _StorageSplit(
+                  target: downloads.where((d) => targetCodes.contains(d.noteCode)).fold(0, (s, d) => s + d.bytes),
+                  total: total,
+                ),
               ],
-            ),
+            ],
           ),
         ),
         _Heading(l10n.downloadsOnPhone),
         if (downloads.isEmpty)
-          Notice(message: l10n.downloadsEmpty)
+          Text(l10n.downloadsEmpty, style: text.bodyLarge?.copyWith(color: brand.muted))
         else
-          for (final d in downloads)
-            Padding(
+          for (final (i, d) in downloads.indexed) ...[
+            if (i > 0) const Divider(height: 1),
+            _Download(
+              d,
               key: ValueKey(('download', d.noteCode)),
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-              child: _Download(d, ranked: d.answersWithheld || rankedCodes.contains(d.noteCode)),
+              cover: _cover(target, d.noteCode, i),
+              ranked: d.answersWithheld || rankedCodes.contains(d.noteCode),
             ),
+          ],
         if (missing.isNotEmpty) ...[
           _Heading(l10n.downloadsMissing),
-          for (final set in missing)
-            Padding(
-              key: ValueKey(('missing', set.noteCode)),
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-              child: _Missing(set),
-            ),
+          for (final (i, set) in missing.indexed) ...[
+            if (i > 0) const Divider(height: 1),
+            _Missing(set, key: ValueKey(('missing', set.noteCode)), cover: _cover(target, set.noteCode, i)),
+          ],
         ],
       ],
     );
   }
+
+  /// The paper's cover colour as on Past papers, or by its place here when the target doesn't list it.
+  static Color _cover(PapersList? target, String noteCode, int index) {
+    final at = target?.rows.indexWhere((row) => row.set.noteCode == noteCode) ?? -1;
+    return SheetPalette.cover(at < 0 ? index : at);
+  }
+}
+
+/// A paper's cover, small: its year in bubbles on its colour. Decoration: the paper's name stands beside it.
+class _MiniCover extends StatelessWidget {
+  const _MiniCover(this.year, this.color, {this.faded = false});
+
+  final String year;
+  final Color color;
+  final bool faded;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Opacity(
+      opacity: faded ? 0.55 : 1,
+      child: Container(
+        width: 56,
+        height: 56,
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(17)),
+        child: BubbleField(
+          writeBubbles(coverYear(year, Localizations.localeOf(context).languageCode), width: 19),
+          on: SheetPalette.onSheet,
+          rings: false,
+        ),
+      ),
+    ),
+  );
 }
 
 /// A section's heading, read alone as a heading.
@@ -187,17 +225,9 @@ class _Heading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.xs, AppSpacing.xl, AppSpacing.xs, AppSpacing.sm),
-      child: Semantics(
-        container: true,
-        header: true,
-        child: Text(
-          text,
-          style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.primary, fontWeight: FontWeight.w800),
-        ),
-      ),
+      padding: const EdgeInsets.only(top: 28, bottom: AppSpacing.xs),
+      child: Semantics(container: true, header: true, child: Text(text, style: Theme.of(context).textTheme.titleLarge)),
     );
   }
 }
@@ -217,30 +247,17 @@ class _StorageSplit extends StatelessWidget {
     final other = total - target;
     final parts = [
       if (target > 0) (target, scheme.primary, l10n.downloadsShareTarget(sizeText(context, target))),
-      if (other > 0) (other, scheme.tertiary, l10n.downloadsShareOther(sizeText(context, other))),
+      if (other > 0)
+        (other, SubjectLook.chemistry.colors(context).fill, l10n.downloadsShareOther(sizeText(context, other))),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ExcludeSemantics(
-          child: ClipRRect(
+          child: SizedBox(
             key: const Key('downloads-bar'),
-            borderRadius: BorderRadius.circular(AppRadius.pill),
-            child: SizedBox(
-              height: 10,
-              child: Row(
-                children: [
-                  for (final (i, (bytes, color, _)) in parts.indexed) ...[
-                    if (i > 0) const SizedBox(width: 2),
-                    // at least a sliver, so a small part is still seen beside its words
-                    Expanded(
-                      flex: (bytes * 1000 ~/ total).clamp(20, 1000),
-                      child: ColoredBox(color: color),
-                    ),
-                  ],
-                ],
-              ),
-            ),
+            height: 18,
+            child: CustomPaint(painter: _SplitPainter([for (final (bytes, color, _) in parts) (bytes / total, color)])),
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
@@ -270,12 +287,39 @@ class _StorageSplit extends StatelessWidget {
   }
 }
 
+/// The parts as a row of bubbles in their colours, each at least one bubble.
+class _SplitPainter extends CustomPainter {
+  const _SplitPainter(this.parts);
+
+  /// Share of the whole (0..1) and colour, in order; together 1.
+  final List<(double, Color)> parts;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final count = (size.width / (size.height + 4)).floor().clamp(1, 100);
+    final step = count == 1 ? 0.0 : (size.width - size.height) / (count - 1);
+    // The second part starts where the first one's share ends, but never at the very start or past the end.
+    final first = parts.length < 2 ? count : (parts.first.$1 * count).round().clamp(1, count - 1);
+    for (var i = 0; i < count; i++) {
+      canvas.drawCircle(
+        Offset(size.height / 2 + i * step, size.height / 2),
+        size.height / 2,
+        Paint()..color = (i < first ? parts.first : parts.last).$2,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_SplitPainter old) => true;
+}
+
 /// One of the target's papers not on this phone: Download fetches it as opening it online would (stored for
 /// offline use), then it moves to the list above. One at a time per row; the outcome in a snack bar.
 class _Missing extends ConsumerStatefulWidget {
-  const _Missing(this.set);
+  const _Missing(this.set, {required this.cover, super.key});
 
   final SetSummary set;
+  final Color cover;
 
   @override
   ConsumerState<_Missing> createState() => _MissingState();
@@ -311,20 +355,18 @@ class _MissingState extends ConsumerState<_Missing> {
     final theme = Theme.of(context);
     final brand = BrandColors.of(context);
     final name = paperName(context, widget.set);
-    return AppCard(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.xs, AppSpacing.md),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
       child: Row(
         children: [
-          ExcludeSemantics(
-            child: _Square(icon: Icons.cloud_download_outlined, color: brand.muted),
-          ),
+          _MiniCover(widget.set.academicYear, widget.cover, faded: true),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: MergeSemantics(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(name, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                  Text(name, style: theme.textTheme.titleMedium),
                   const SizedBox(height: AppSpacing.xs),
                   Text(
                     _busy ? l10n.downloadsGetting : l10n.downloadsNotOnPhone,
@@ -348,7 +390,7 @@ class _MissingState extends ConsumerState<_Missing> {
                     tooltip: l10n.downloadsGet(name),
                     color: theme.colorScheme.primary,
                     onPressed: () => _download(name),
-                    icon: const Icon(Icons.download_rounded),
+                    icon: const Icon(AppIcons.download),
                   ),
           ),
         ],
@@ -357,30 +399,11 @@ class _MissingState extends ConsumerState<_Missing> {
   }
 }
 
-/// A row's icon on a tinted square.
-class _Square extends StatelessWidget {
-  const _Square({required this.icon, required this.color, this.tint});
-
-  final IconData icon;
-  final Color color;
-  final Color? tint;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: 40,
-    height: 40,
-    decoration: BoxDecoration(
-      color: tint ?? Theme.of(context).colorScheme.surfaceContainerHighest,
-      borderRadius: BorderRadius.circular(AppRadius.sm),
-    ),
-    child: Icon(icon, size: 22, color: color),
-  );
-}
-
 class _Download extends ConsumerStatefulWidget {
-  const _Download(this.download, {required this.ranked});
+  const _Download(this.download, {required this.cover, required this.ranked, super.key});
 
   final StoredDownload download;
+  final Color cover;
 
   /// A ranked-only paper (its copy has no answers, or the target lists it so): it never starts from this copy.
   final bool ranked;
@@ -409,21 +432,15 @@ class _DownloadState extends ConsumerState<_Download> {
     messenger.showSnackBar(SnackBar(content: Text(message)));
   }
 
-  Future<bool> _confirm(String name) async {
+  Future<bool> _confirm(String name) {
     final l10n = context.l10n;
-    final yes = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        scrollable: true,
-        title: Text(l10n.downloadsDeleteTitle),
-        content: Text(l10n.downloadsDeleteBody(name)),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l10n.cancel)),
-          FilledButton(onPressed: () => Navigator.of(context).pop(true), child: Text(l10n.downloadsDeleteConfirm)),
-        ],
-      ),
+    return askBefore(
+      context,
+      title: l10n.downloadsDeleteTitle,
+      body: l10n.downloadsDeleteBody(name),
+      yes: l10n.downloadsDeleteConfirm,
+      no: l10n.downloadsKeep,
     );
-    return yes ?? false;
   }
 
   @override
@@ -433,26 +450,18 @@ class _DownloadState extends ConsumerState<_Download> {
     final d = widget.download;
     final name = downloadName(context, d);
     final details = downloadDetails(context, d);
-    return AppCard(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.xs, AppSpacing.md),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
       child: Row(
         children: [
-          ExcludeSemantics(
-            child: d.readable && !widget.ranked
-                ? _Square(
-                    icon: Icons.offline_pin_rounded,
-                    color: theme.colorScheme.primary,
-                    tint: theme.colorScheme.primaryContainer,
-                  )
-                : _Square(icon: Icons.description_outlined, color: BrandColors.of(context).muted),
-          ),
+          _MiniCover(d.yearEn ?? d.yearBn ?? '', widget.cover, faded: !d.readable),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: MergeSemantics(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(name, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                  Text(name, style: theme.textTheme.titleMedium),
                   if (details.isNotEmpty) ...[
                     const SizedBox(height: AppSpacing.xs),
                     Text(details, style: theme.textTheme.bodySmall),
@@ -465,15 +474,11 @@ class _DownloadState extends ConsumerState<_Download> {
                     children: [
                       // "Ready offline" only for a copy that opens offline; a damaged or ranked one says what it is
                       if (!d.readable)
-                        StatusChip(
-                          label: l10n.downloadsDamaged,
-                          icon: Icons.error_outline_rounded,
-                          tone: ChipTone.warning,
-                        )
+                        StatusChip(label: l10n.downloadsDamaged, icon: AppIcons.error, tone: ChipTone.warning)
                       else if (widget.ranked)
-                        StatusChip(label: l10n.downloadsRankedOnline, icon: Icons.wifi_rounded)
+                        StatusChip(label: l10n.downloadsRankedOnline, icon: AppIcons.wifi)
                       else
-                        StatusChip(label: l10n.downloadsReady, icon: Icons.offline_pin_rounded, tone: ChipTone.brand),
+                        StatusChip(label: l10n.downloadsReady, icon: AppIcons.downloaded, tone: ChipTone.brand),
                       Text(
                         sizeText(context, d.bytes),
                         style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary),
@@ -488,7 +493,7 @@ class _DownloadState extends ConsumerState<_Download> {
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48), // the tap target itself (Rule C: ≥ 48 dp)
             tooltip: l10n.downloadsDelete(name),
             onPressed: _busy ? null : () => _delete(name),
-            icon: const Icon(Icons.delete_outline_rounded),
+            icon: const Icon(AppIcons.delete),
           ),
         ],
       ),
@@ -506,14 +511,11 @@ class _Problem extends StatelessWidget {
     final l10n = context.l10n;
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Notice(message: l10n.downloadsError, isError: true),
-            const SizedBox(height: AppSpacing.lg),
-            PillButton(icon: Icons.refresh_rounded, label: l10n.tryAgain, onPressed: onRetry),
-          ],
+        child: BubbleMessage(
+          picture: BubblePictures.cross,
+          announce: true,
+          title: l10n.downloadsError,
+          action: PillButton(label: l10n.tryAgain, expand: false, onPressed: onRetry),
         ),
       ),
     );

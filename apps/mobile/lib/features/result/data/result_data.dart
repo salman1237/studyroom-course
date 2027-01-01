@@ -65,7 +65,7 @@ class ResultView {
   final bool previousOtherRelease;
 
   /// This mark beats every earlier attempt of the same paper (any release), and every one of them has a mark: never on
-  /// the first attempt, nor on a tie (D-078). Only then the result shows "New personal best" and the confetti.
+  /// the first attempt, nor on a tie (D-078). Only then the result says "New best".
   final bool personalBest;
 }
 

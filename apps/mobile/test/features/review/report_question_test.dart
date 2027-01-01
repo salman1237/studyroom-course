@@ -9,13 +9,16 @@ import 'package:studyroom_course/core/api/campus365_api.dart';
 import 'package:studyroom_course/core/api/course_api.dart';
 import 'package:studyroom_course/core/auth/session.dart';
 import 'package:studyroom_course/core/db/app_database.dart';
-import 'package:studyroom_course/core/widgets/app_card.dart';
 import 'package:studyroom_course/features/review/presentation/report_question.dart';
 
 import '../../helpers/app_harness.dart';
 import '../../helpers/auth_fakes.dart';
 import '../../helpers/exam_fakes.dart';
 import '../../helpers/sync_fakes.dart';
+
+/// "Question 2" and "প্রশ্ন ২" are both 2.
+String _number(String title) =>
+    title.split(' ').last.replaceAllMapped(RegExp('[০-৯]'), (m) => '${m[0]!.codeUnitAt(0) - 0x09E6}');
 
 void main() {
   final t0 = DateTime.utc(2026, 12, 20, 9);
@@ -58,7 +61,7 @@ void main() {
       api: c365,
     );
     if (demo) {
-      final tryDemo = find.text(locale.languageCode == 'bn' ? 'ডেমো চালু করুন' : 'Try the demo');
+      final tryDemo = find.text(locale.languageCode == 'bn' ? 'আগে একটু ঘুরে দেখি' : 'Look around first');
       await tester.ensureVisible(tryDemo);
       await tester.tap(tryDemo);
       await tester.pumpAndSettle();
@@ -67,15 +70,13 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Finder inCard(String title, Finder finder) => find.descendant(
-    of: find.ancestor(of: find.text(title), matching: find.byType(AppCard)),
-    matching: finder,
-  );
+  Finder inCard(String title, Finder finder) =>
+      find.descendant(of: find.byKey(ValueKey('review-question-${_number(title)}')), matching: finder);
 
   Future<void> tapReport(
     WidgetTester tester, {
     String card = 'Question 2',
-    String label = 'Report this question',
+    String label = 'Something wrong? Tell us',
   }) async {
     final button = inCard(card, find.text(label));
     await tester.scrollUntilVisible(
@@ -95,7 +96,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> send(WidgetTester tester, {String label = 'Send report'}) async {
+  Future<void> send(WidgetTester tester, {String label = 'Send'}) async {
     final button = sheet(find.text(label));
     await tester.ensureVisible(button);
     await tester.pumpAndSettle();
@@ -112,7 +113,7 @@ void main() {
     await open(tester);
     await tapReport(tester);
     expect(sheet(find.text("What's wrong with question 2?")), findsOneWidget);
-    expect(sheet(find.textContaining('checks every report')), findsOneWidget);
+    expect(sheet(find.textContaining('reads every report')), findsOneWidget);
     expect(sendEnabled(tester), isFalse, reason: 'a reason is required');
     await choose(tester, 'The answer key is wrong');
     expect(sendEnabled(tester), isTrue);
@@ -129,7 +130,7 @@ void main() {
       },
     ]);
     expect(find.byType(BottomSheet), findsNothing);
-    expect(find.text('Thanks. Your report was sent to the Campus365 team.'), findsOneWidget);
+    expect(find.text('Thank you. Your report went to the Campus365 team.'), findsOneWidget);
     expect(inCard('Question 2', find.text('Reported. Report again')), findsOneWidget);
     final container = ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
     expect(container.read(reportedQuestionsProvider), {'DU_A_2025-26 q2'}, reason: 'only the one reported');
@@ -145,7 +146,7 @@ void main() {
       'Something else': 'other',
     };
     for (final (i, MapEntry(key: label, value: wire)) in reasons.entries.indexed) {
-      await tapReport(tester, label: i == 0 ? 'Report this question' : 'Reported. Report again');
+      await tapReport(tester, label: i == 0 ? 'Something wrong? Tell us' : 'Reported. Report again');
       await choose(tester, label);
       if (i == 1) await tester.enterText(sheet(find.byType(TextField)), '   ');
       await send(tester);
@@ -162,7 +163,7 @@ void main() {
     await choose(tester, 'A typo or spelling mistake');
     await tester.enterText(sheet(find.byType(TextField)), 'spelling');
     await send(tester);
-    expect(sheet(find.text("Couldn't send the report. Check your internet connection and try again.")), findsOneWidget);
+    expect(sheet(find.text("The report couldn't be sent. Check your internet and try again.")), findsOneWidget);
     expect(find.byType(BottomSheet), findsOneWidget);
     expect(sheet(find.text('spelling')), findsOneWidget);
     api.onReport = () async {};
@@ -181,7 +182,7 @@ void main() {
     expect(sheet(find.textContaining("isn't on the server")), findsOneWidget);
     await tester.tapAt(const Offset(10, 10)); // close the sheet
     await tester.pumpAndSettle();
-    expect(inCard('Question 2', find.text('Report this question')), findsOneWidget);
+    expect(inCard('Question 2', find.text('Something wrong? Tell us')), findsOneWidget);
   });
 
   testWidgets('another refusal (e.g. 422): "couldn\'t be sent, try later"', (tester) async {
@@ -206,7 +207,7 @@ void main() {
     await choose(tester, 'Something else');
     await send(tester);
     expect(api.reports.map((r) => r['token']), ['test-token', 'fresh-token']);
-    expect(find.text('Thanks. Your report was sent to the Campus365 team.'), findsOneWidget);
+    expect(find.text('Thank you. Your report went to the Campus365 team.'), findsOneWidget);
   });
 
   testWidgets("a refresh that can't reach Campus365: said, still signed in", (tester) async {
@@ -216,7 +217,7 @@ void main() {
     await tapReport(tester);
     await choose(tester, 'Something else');
     await send(tester);
-    expect(sheet(find.text("Can't reach Campus365. Check your internet connection and try again.")), findsOneWidget);
+    expect(sheet(find.text("Campus365 can't be reached. Check your internet and try again.")), findsOneWidget);
     final session = ProviderScope.containerOf(tester.element(find.byType(MaterialApp))).read(sessionProvider);
     expect(session.value, isA<SignedIn>());
   });
@@ -240,12 +241,12 @@ void main() {
 
   testWidgets('Bangla: the button, the sheet with Bangla digits, the reasons and the thanks', (tester) async {
     await open(tester, locale: const Locale('bn'));
-    await tapReport(tester, card: 'প্রশ্ন ২', label: 'প্রশ্নটি রিপোর্ট করুন');
+    await tapReport(tester, card: 'প্রশ্ন ২', label: 'ভুল মনে হলে জানাও');
     expect(sheet(find.text('২ নম্বর প্রশ্নে কী সমস্যা?')), findsOneWidget);
     await choose(tester, 'উত্তর ভুল দেওয়া আছে');
-    await send(tester, label: 'রিপোর্ট পাঠান');
+    await send(tester, label: 'পাঠাও');
     expect(api.reports.single['reason'], 'wrong_answer');
-    expect(find.text('ধন্যবাদ। আপনার রিপোর্ট Campus365 টিমের কাছে পাঠানো হয়েছে।'), findsOneWidget);
+    expect(find.text('ধন্যবাদ। তোমার কথা Campus365 টিমের কাছে গেছে।'), findsOneWidget);
   });
 
   for (final locale in const [Locale('en'), Locale('bn')]) {
@@ -260,7 +261,7 @@ void main() {
         await tapReport(
           tester,
           card: bn ? 'প্রশ্ন ২' : 'Question 2',
-          label: bn ? 'প্রশ্নটি রিপোর্ট করুন' : 'Report this question',
+          label: bn ? 'ভুল মনে হলে জানাও' : 'Something wrong? Tell us',
         );
         expect(tester.takeException(), isNull);
         final reason = sheet(find.text(bn ? 'অন্য কিছু' : 'Something else'));
@@ -268,7 +269,7 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(reason);
         await tester.pumpAndSettle();
-        await send(tester, label: bn ? 'রিপোর্ট পাঠান' : 'Send report');
+        await send(tester, label: bn ? 'পাঠাও' : 'Send');
         expect(tester.takeException(), isNull);
         expect(api.reports.single['reason'], 'other');
       },
@@ -279,12 +280,12 @@ void main() {
   testWidgets('a long Bangla note with conjuncts is cut to 500 code points, at a whole character', (tester) async {
     const conjuncts = 'ক্ষত্রিয়'; // 3 characters on screen, 8 code points
     await open(tester, locale: const Locale('bn'));
-    await tapReport(tester, card: 'প্রশ্ন ২', label: 'প্রশ্নটি রিপোর্ট করুন');
+    await tapReport(tester, card: 'প্রশ্ন ২', label: 'ভুল মনে হলে জানাও');
     await choose(tester, 'অন্য কিছু');
     await tester.enterText(sheet(find.byType(TextField)), conjuncts * 100);
     await tester.pump();
     expect(sheet(find.text('৫০০/৫০০')), findsNothing, reason: 'cut at a whole character: below 500 here');
-    await send(tester, label: 'রিপোর্ট পাঠান');
+    await send(tester, label: 'পাঠাও');
     final note = api.reports.single['note']! as String;
     expect(note.runes.length, lessThanOrEqualTo(500));
     expect(note.runes.length, greaterThan(490));
