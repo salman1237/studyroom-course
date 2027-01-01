@@ -9,7 +9,7 @@ from app.importer.html_clean import clean_html, visible_text
 from app.importer.mathml import ALLOWED_COMMANDS, ALLOWED_ENVIRONMENTS, convert_math_in_html
 
 _DOLLARS = re.compile(r"\$\$(?P<display>.+?)\$\$|\$(?P<inline>[^$]+)\$", re.DOTALL)
-_UNDERLINED = re.compile(r"__(?=\S)([^_]+?)(?<=\S)__")
+UNDERLINED = re.compile(r"__(?=\S)([^_]+?)(?<=\S)__")
 # "m^2", "10^{-5}", "H_2O", "log_{a}": a power or an index written with its sign
 _LEADING = re.compile(r"(?:(?<=[\s(+=\u2192])|^)([\^_])\{([^{}^_]{1,6})\}")
 _BOLD = re.compile(r"\*\*(?=\S)([^*]+?)(?<=\S)\*\*")
@@ -140,7 +140,7 @@ def _for_latex(text: str) -> str:
 
 def _words(text: str) -> str:
     escaped = html.escape(text, quote=False).replace("\r\n", "\n").replace("\n", "<br>")
-    escaped = _UNDERLINED.sub(r"<u>\1</u>", escaped)
+    escaped = UNDERLINED.sub(r"<u>\1</u>", escaped)
     return _scripts(escaped)
 
 

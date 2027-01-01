@@ -1941,3 +1941,15 @@ unique and of repeated MCQs, each tagged with university, year and unit.
     1,278 repeated, 31,620 once, 52 with no test known for sure (in neither choice). Real repeats are lost by these rules, and
     most tags still rest on the client's file alone, as the ZIP of originals holds only part of the papers.
   *Revisit when* the client's file says per appearance which options that paper printed.
+
+**D-093 (2027-01-01) RU 2020-21 as mocks, with that year's own marking (F122, Q-49).** The client's v2.3 delivery has a rules
+sheet for 60 RU and GST papers, but each of its links is only a portal's front page, and for RU 2020-21 it says 0.25 per wrong
+answer where Prothom Alo (2021-09-21, read by us and again by the reviewer) says **0.20**: 80 questions, 1.25 each, 1 hour. So:
+  - **The sheet is no source.** A session becomes a mock only when a page that states its rules was read, as in D-089.
+  - **Four papers:** RU A groups 1 and 3, RU B groups 1 and 2. Group 2 of A stays out: its questions 67-76 are not in the scan.
+  - **Not scored:** 13 questions with a place that can't be read in the scan. One of them (A group 3, 64) has a key the makers
+    changed on the strength of the very digits that are faint. **Under review:** the makers' 6, and 5 of ours with why in
+    `file_papers.json`. Group 3 of A is the weakest: 66 of its 80 questions count.
+  - **A blank is no underline:** "____" in a stem was taken for a marked word, so a missing underline could pass unseen. Fixed;
+    the eight earlier papers come out the same, byte for byte.
+  *Revisit when* the data team gives the page each rule was read on.

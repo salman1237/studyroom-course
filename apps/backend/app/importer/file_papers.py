@@ -19,7 +19,7 @@ from typing import Any, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from app.importer.bank_content import from_text
+from app.importer.bank_content import UNDERLINED, from_text
 from app.importer.bundle import (
     SCHEMA_ID,
     BuiltBundle,
@@ -48,7 +48,9 @@ _DOUBT = re.compile(
     re.I,
 )
 _UNDERLINED = re.compile(
-    r"""Underlined (?:in print|word): ['"]([^'"]+)['"]|^['"]([^'"]+)['"] is underlined in print""", re.I
+    r"""Underlined (?:in print|word): ['"]([^'"]+)['"]|^['"]([^'"]+)['"] is underlined in print"""
+    r"""|^Underlined (?:word|expression): ([^'".]+)\.$""",
+    re.I,
 )
 # "underlined" in English, or in Bangla: rekha-jukto, nimnorekh, rekhankito (Rule C1: written as code points)
 _ASKS_UNDERLINED = re.compile(
@@ -144,10 +146,10 @@ def _stem(question: dict[str, Any], passage: str | None, where: str, code: str) 
     """The stem after its passage, and whether the word it calls underlined is marked (the file writes which word in its
     notes; it is marked only where the stem has it exactly once)."""
     text = str(question["stem"])
-    marked = "__" in text
+    marked = UNDERLINED.search(text) is not None  # "____" alone is a blank to fill
     for note in question.get("uncertain") or ():
         if (found := _UNDERLINED.search(note)) and not marked:
-            words = found[1] or found[2]
+            words = found[1] or found[2] or found[3]
             if text.count(words) == 1:
                 text, marked = text.replace(words, f"__{words}__"), True
     stem = _rich(text, where, code)

@@ -1,0 +1,2834 @@
+{
+  "academic_year": {
+    "bn": "২০২০–২১",
+    "en": "2020–21"
+  },
+  "duration_min": 60,
+  "language": "bn",
+  "mark_per_correct": 1.25,
+  "negative_marking": 0.2,
+  "note_code": "RU_A_2020-21_G1",
+  "questions": [
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Ancestral home Gopalganj (Kotalipara); born Kolkata, so Gopalganj is the intended answer.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q001",
+      "num": 1,
+      "options": {
+        "A": {
+          "html": "গোপালগঞ্জ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "সিলেট",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "রংপুর",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "রাজশাহী",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কবি সুকান্ত ভট্টাচার্য কোন্ জেলায় জন্মগ্রহণ করেন?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Line from Nazrul's essay 'Amar Path' (HSC text).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q002",
+      "num": 2,
+      "options": {
+        "A": {
+          "html": "রবীন্দ্রনাথ ঠাকুর তাঁর 'মানুষের ধর্ম' গ্রন্থে",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "কাজী নজরুল ইসলাম তাঁর 'মানুষ' কবিতায়",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "কাজী নজরুল ইসলাম তাঁর 'আমার পথ' রচনায়",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "মুকুন্দরাম চক্রবর্তী তাঁর 'চণ্ডীমঙ্গল' কাব্যে",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'মানুষ-ধর্মই সবচেয়ে বড় ধর্ম'- কথাটি কে কোন্ রচনায় বলেছেন?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "স্বায়ত্তশাসন is the standard spelling.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q003",
+      "num": 3,
+      "options": {
+        "A": {
+          "html": "স্বায়ত্তশাসন",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "সায়ত্ত্বশাসন",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "স্বায়ত্ত্বশাসণ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "স্বায়ত্তসাশন",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "শুদ্ধ বানান কোনটি?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "অনুযোগ = নালিশ, অভিযোগ.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q004",
+      "num": 4,
+      "options": {
+        "A": {
+          "html": "বিরক্তি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "আক্ষেপ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "নালিশ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "আন্তরিকতা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'অনুযোগ' শব্দের অর্থ কী?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": null,
+      "held": true,
+      "id": "RU_A_2020-21_G1-Q005",
+      "num": 5,
+      "options": {
+        "A": {
+          "html": "উপাদানবাচক",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "রূপবাচক",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "গুণবাচক",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "অবস্থাবাচক",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'বর্ণময় পত্র' কোন্ ধরনের বিশেষণ?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "সমীভবন: two different consonants become alike (জন্ম &gt; জম্ম).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q006",
+      "num": 6,
+      "options": {
+        "A": {
+          "html": "ণ-ত্ব বিধান",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "বিদেশি শব্দ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "দুটো ব্যঞ্জনের এক রকম হওয়া",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "দুটো স্বর আলাদা হওয়া",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "সমীভবন কী?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Varendra Research Museum founded 1910.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q007",
+      "num": 7,
+      "options": {
+        "A": {
+          "html": "১৯১০ সালে",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "১৯১১ সালে",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "১৯১২ সালে",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "১৯১৩ সালে",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'বরেন্দ্র গবেষণা জাদুঘর' প্রতিষ্ঠিত হয় কত সালে?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "সাম্য = সমতা.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q008",
+      "num": 8,
+      "options": {
+        "A": {
+          "html": "সময়",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "সমতা",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সাহায্য",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সহিষ্ণুতা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'সাম্য' শব্দের অর্থ-",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "32 full-matra letters (NCTB).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q009",
+      "num": 9,
+      "options": {
+        "A": {
+          "html": "৩০টি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "৩১টি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "৩২টি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "৩৩টি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বাংলা ভাষায় পূর্ণমাত্রার বর্ণ কয়টি?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "যেমন-তেমন paired = সাপেক্ষ সর্বনাম.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q010",
+      "num": 10,
+      "options": {
+        "A": {
+          "html": "প্রশ্নবাচক",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "সংযোগবাচক",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সাপেক্ষ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "পারস্পরিক",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'যেমন কর্ম, তেমন ফল।' এখানে যেমন ও তেমন শব্দ দুটি কোন্ সর্বনাম?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "দীপ্যমান = √দীপ্ + শানচ (sanskrit kṛt).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q011",
+      "num": 11,
+      "options": {
+        "A": {
+          "html": "√দীপ্ + শানচ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "√দীপ + মান",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "√দীপ্য + মান",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "√দীপ + অনট",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'দীপ্যমান' শব্দের সঠিক প্রকৃতি ও প্রত্যয় কোনটি?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Repeated consonant dropped: বড়দিদি &gt; বড়দি = বর্ণচ্যুতি.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q012",
+      "num": 12,
+      "options": {
+        "A": {
+          "html": "সমীভবন",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "বর্ণবিকৃতি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "বর্ণচ্যুতি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "অভিশ্রুতি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'বড়দিদি' থেকে আগত 'বড়দি' শব্দে ঘটেছে-",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "জ + ন = জ্ঞ: যজ্ + ন = যজ্ঞ.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q013",
+      "num": 13,
+      "options": {
+        "A": {
+          "html": "যজ্ + ঞ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "যজ্ + ন",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "যজ্ + জ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "যজ্ + গ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'যজ্ঞ' এর সঠিক সন্ধি বিচ্ছেদ-",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Correct spelling সরীসৃপ.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q014",
+      "num": 14,
+      "options": {
+        "A": {
+          "html": "সরিসৃপ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "সরীসৃপ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "শরিসৃপ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "শরীসৃপ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোন্ বানানটি সঠিক?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Two independent clauses joined by কিন্তু = যৌগিক.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q015",
+      "num": 15,
+      "options": {
+        "A": {
+          "html": "সরল",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "যৌগিক",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "জটিল",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "মিশ্র",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'তার বয়স বেড়েছে কিন্তু বুদ্ধি বাড়েনি।' কোন্ ধরনের বাক্য?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Farrukh Ahmad = ইসলামি রেনেসাঁর কবি.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q016",
+      "num": 16,
+      "options": {
+        "A": {
+          "html": "আহসান হাবিব",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "আল মাহমুদ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "কায়কোবাদ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ফররুখ আহমেদ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "ইসলামি রেনেসাঁর কবি বলা হয় কাকে?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Included in গল্পগুচ্ছ 3rd volume (1927).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q017",
+      "num": 17,
+      "options": {
+        "A": {
+          "html": "প্রথম",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "দ্বিতীয়",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "তৃতীয়",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "চতুর্থ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'অপরিচিতা' গল্পটি গল্পগুচ্ছের কোন্ খণ্ডে রয়েছে?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "কুহেলি = কুয়াশা.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q018",
+      "num": 18,
+      "options": {
+        "A": {
+          "html": "কুহক",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "কুহেলি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "শিশির",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "অস্পষ্ট",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'কুয়াশা' শব্দের প্রতিশব্দ হলো-",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "accepted": [
+        "A",
+        "B",
+        "D"
+      ],
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q019",
+      "num": 19,
+      "options": {
+        "A": {
+          "html": "ইচ্ছুক",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ঐচ্ছিক",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "আগ্রহ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ইচ্ছাময়",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'ইচ্ছা' শব্দের বিশেষণ কোনটি?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "অর্ণব = সমুদ্র.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q020",
+      "num": 20,
+      "options": {
+        "A": {
+          "html": "সৈকত",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "শৈল",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সমুদ্র",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "নদী",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'অর্ণব' শব্দের অর্থ-",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "ৎ + ড = ড্ড: উৎ + ডীয়মান.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q021",
+      "num": 21,
+      "options": {
+        "A": {
+          "html": "উৎ + ডীয়মান",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "উড + ডীয়মান",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "উড্ডী + আমান",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "উড্ডীয় + মান",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'উড্ডীয়মান' এর সন্ধিবিচ্ছেদ কোনটি?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Instrument of writing = করণ; B অধিকরণ, C সম্বন্ধ.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q022",
+      "not_scored": "display_broken",
+      "num": 22,
+      "options": {
+        "A": {
+          "html": "কলমে[?] ভালো লেখা হয়",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "কলমে[?] কালি নাই",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "কলমের দাম বেশী",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "কলম[?] হারিয়ে গেছে",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "করণ কারকে 'এ' বিভক্তির উদাহরণ কোনটি?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "The compounded word = সমস্তপদ.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q023",
+      "num": 23,
+      "options": {
+        "A": {
+          "html": "বিগ্রহবাক্য",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "সমস্তপদ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সমস্যমান পদ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "পূর্বপদ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "সমাসবদ্ধ দীর্ঘ পদটিকে বলা হয়-",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Nazrul's 1923 court statement.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q024",
+      "num": 24,
+      "options": {
+        "A": {
+          "html": "সুকান্ত ভট্টাচার্য",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "আবুল ফজল",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "আবুল হুসেন",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "কাজী নজরুল ইসলাম",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'রাজবন্দীর জবানবন্দী' কে রচনা করেন?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Reticent = reserved, secretive.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q025",
+      "num": 25,
+      "options": {
+        "A": {
+          "html": "Secretive",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Confident",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Unrestrained",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Communicative",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which of the following is a synonym for \"Reticent\"?",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "with a view to + V-ing.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q026",
+      "num": 26,
+      "options": {
+        "A": {
+          "html": "find",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "found",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "finding",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "none of them",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Zannat visited the library with a view to____ a rare document. Choose the appropriate option to complete the sentence.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "One of + plural noun + singular verb.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q027",
+      "num": 27,
+      "options": {
+        "A": {
+          "html": "One of my friends are poets.",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "One of my friend is a poet.",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "One of my friends are a poet.",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "One of my friends is a poet.",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which of the following sentences is correct?",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Others: repetition, attention, dystopia.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q028",
+      "num": 28,
+      "options": {
+        "A": {
+          "html": "incorrigible",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "repitition",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "attension",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "dystopea",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which one is correctly spelt?",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Modal + base verb: dress is a verb.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q029",
+      "num": 29,
+      "options": {
+        "A": {
+          "html": "conjunction",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "preposition",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "verb",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "noun",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "You should <u>dress</u> for cold weather today. Here the underlined word is a__.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "succumb to.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q030",
+      "num": 30,
+      "options": {
+        "A": {
+          "html": "with",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "by",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "to",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "in",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "No matter what, do not succumb___ fear. Choose the appropriate preposition.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Man of letters = scholar, learned man.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q031",
+      "num": 31,
+      "options": {
+        "A": {
+          "html": "a learned man",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "a man who writes letters",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "one who reads letters",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "postmaster",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "\"A man of letters\" means ____",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Present + as if + subject + were (subjunctive).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q032",
+      "num": 32,
+      "options": {
+        "A": {
+          "html": "is",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "are",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "were",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "becomes",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "She talks as if she ____ the leader of her community. Choose the appropriate option to complete the sentence.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Would you mind + V-ing.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q033",
+      "num": 33,
+      "options": {
+        "A": {
+          "html": "to go",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "gone",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "go",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "going",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Would you mind____ with me? Choose the appropriate option to complete the sentence.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Proper noun used as common noun takes a (a second Nazrul).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q034",
+      "num": 34,
+      "options": {
+        "A": {
+          "html": "a",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "an",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "the",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "no article",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "You are___ Nazrul, I see. Choose the appropriate article.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Myriad = countless/various; mythical is unrelated.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q035",
+      "num": 35,
+      "options": {
+        "A": {
+          "html": "numerous",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "diverse",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "mythical",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "innumerable",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which is not the meaning of \"myriad\" ?",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "At one's wits' end = bewildered, at a loss.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q036",
+      "num": 36,
+      "options": {
+        "A": {
+          "html": "very witty",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "delighted",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "bewildered",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "patient",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "\"At wits' end\" means____",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Hyperbole = exaggeration/overstatement.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q037",
+      "num": 37,
+      "options": {
+        "A": {
+          "html": "authentic statement of something",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "overstatement of something",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "understatement of something",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "hesitant statement of something",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "A \"hyperbole\" is a/an___",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Scowl = frown angrily.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q038",
+      "num": 38,
+      "options": {
+        "A": {
+          "html": "look at someone in an angry way",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "smile at someone",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "hide your disgust for something",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "express your love for someone",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "\"To scowl\" is to____",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Arrows are shot in archery.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q039",
+      "num": 39,
+      "options": {
+        "A": {
+          "html": "library",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "river",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "archery",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "animal",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "The word \"arrow\" is associated with___",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "turn out to be = prove to be.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q040",
+      "num": 40,
+      "options": {
+        "A": {
+          "html": "turned out",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "looked around",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "passed away",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "fell back on",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "That evening_____to be the most unforgettable evening of my life. Choose the appropriate option to complete the sentence.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "so + adjective + that (result clause).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q041",
+      "num": 41,
+      "options": {
+        "A": {
+          "html": "such complicated",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "so complicated that",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "such more complicated than",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "so complicated as",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "The plot of the novel was___ it was completely incomprehensible. Choose the appropriate option to complete the sentence.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Fervour = zeal, passion.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q042",
+      "num": 42,
+      "options": {
+        "A": {
+          "html": "fever",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "favour",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "zeal",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "shock",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Nazrul songs contain revolutionary <u>fervour</u>. The meaning of the underlined word is:",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Proverb: every cloud has a silver lining.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q043",
+      "num": 43,
+      "options": {
+        "A": {
+          "html": "silver",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "golden",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "bright",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "positive",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Every cloud has a _____ lining. Choose the appropriate word to complete the sentence.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Besides + V-ing phrase, one finite verb = simple.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q044",
+      "num": 44,
+      "options": {
+        "A": {
+          "html": "Complex sentence",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Simple sentence",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Compound sentence",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Complex-compound sentence",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Besides being a brilliant student she is a social worker. It is a____",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": null,
+      "held": true,
+      "id": "RU_A_2020-21_G1-Q045",
+      "num": 45,
+      "options": {
+        "A": {
+          "html": "Let me be granted two days leave",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Let me two day's leave be granted me",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "May I please be granted two day's leave?",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "I may be granted two day's leave",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Please grant me two days leave. Make it passive.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "was killed (past) -&gt; Who killed.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q046",
+      "num": 46,
+      "options": {
+        "A": {
+          "html": "Who killed this bird?",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Who did kill this bird?",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Who had killed this bird?",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Who has killed this bird?",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "By whom was this bird killed? Make it active.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Gander = male goose.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q047",
+      "num": 47,
+      "options": {
+        "A": {
+          "html": "goose",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "horse",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "duck",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "rhinoceros",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "A gander is a male___",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Shakespeare was both poet and playwright; D is most complete.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q048",
+      "num": 48,
+      "options": {
+        "A": {
+          "html": "Poet.",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Novelist.",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Dramatist.",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Poet and dramatist.",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Shakespeare was an English ____",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Pipilika (2013) first Bangla search engine.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q049",
+      "num": 49,
+      "options": {
+        "A": {
+          "html": "গুগল বাংলা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ঘাস ফড়িং",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "পিপীলিকা",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "প্রজাপতি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বাংলা ভাষায় প্রথম 'Search Engine'-এর নাম কী?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Halda Valley is in Khagrachhari (Manikchhari).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q050",
+      "num": 50,
+      "options": {
+        "A": {
+          "html": "রাঙামাটি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "খাগড়াছড়ি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "বান্দরবান",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সন্দ্বীপ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "হালদা ভ্যালি কোথায় অবস্থিত?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Troposphere then stratosphere.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q051",
+      "num": 51,
+      "options": {
+        "A": {
+          "html": "ট্রপোমণ্ডল",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "আয়নোমণ্ডল",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "স্ট্র্যাটোমণ্ডল",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "এক্সোস্ফিয়ার",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বায়ুমণ্ডলের দ্বিতীয় স্তরটির নাম কী?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Ice is less dense than water; melting reduces volume.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q052",
+      "num": 52,
+      "options": {
+        "A": {
+          "html": "বাড়বে",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "কমবে",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "একই রকম থাকবে",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "কোনোটিই নয়",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "এক খণ্ড বরফ উত্তপ্ত করে পানিতে পরিণত করলে আয়তন-",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Multiples of 15 in range: 15,30,45,60,75,90 = 6.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q053",
+      "num": 53,
+      "options": {
+        "A": {
+          "html": "৫টি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "৬টি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "১০টি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "১৮টি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "৫ এবং ৯৫ এর মধ্যে ৫ এবং ৩ দ্বারা বিভাজ্য সংখ্যা কতটি?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "BRRI dhan50 = Banglamati aromatic rice.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q054",
+      "num": 54,
+      "options": {
+        "A": {
+          "html": "এক প্রকার ধান",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "এক প্রকার গম",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "একটি আন্তঃনগর ট্রেনের নাম",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "নদীর নাম",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বাংলামতি কী?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "First Test v India, Dhaka, Nov 2000.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q055",
+      "num": 55,
+      "options": {
+        "A": {
+          "html": "জিম্বাবুয়ে",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ভারত",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "পাকিস্তান",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "শ্রীলঙ্কা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বাংলাদেশ প্রথম টেস্ট ম্যাচ খেলে কার সাথে?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Constitution Article 27: equality before law.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q056",
+      "num": 56,
+      "options": {
+        "A": {
+          "html": "২৭",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "২৮",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "৩০",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "৪১",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'সকল নাগরিক আইনের দৃষ্টিতে সমান এবং আইনের সমান আশ্রয় লাভের অধিকারী' সংবিধানের কোন্ অনুচ্ছেদে বর্ণিত আছে?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q057",
+      "not_scored": "display_broken",
+      "num": 57,
+      "options": {
+        "A": {
+          "html": "সেনেগাল",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "পর্তুগাল",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "অস্ট্রিয়া",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "জার্মানী[?]",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "জাতিসংঘের মহাসচিব অ্যান্টনিও গুতেরেস কোন্ দেশের নাগরিক?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Biden was 46th president (in office at Oct 2021 exam).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q058",
+      "num": 58,
+      "options": {
+        "A": {
+          "html": "৪৪ তম",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "৪৫ তম",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "৪৬ তম",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "৪৭ তম",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "জো বাইডেন যুক্তরাষ্ট্রের কততম প্রেসিডেন্ট?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Pundra = oldest janapada (NCTB).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q059",
+      "num": 59,
+      "options": {
+        "A": {
+          "html": "গৌড়",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "পুণ্ড্র",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "বরেন্দ্র",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "হরিকেল",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বাংলার সবচেয়ে প্রাচীন জনপদ কোনটি?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Lira is Turkey's current currency; Italy replaced lira with euro in 2002.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q060",
+      "num": 60,
+      "options": {
+        "A": {
+          "html": "ম্যাসেডোনিয়া",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "নেপাল",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "তুরস্ক",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ইতালি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "লিরা কোন্ দেশের মুদ্রার নাম?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Louis Braille invented the Braille script.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q061",
+      "not_scored": "display_broken",
+      "num": 61,
+      "options": {
+        "A": {
+          "html": "হেলেন কিলার",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ব্রেইল",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "এডিসন",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ডেভিড বোর[?]",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "দৃষ্টিপ্রতিবন্ধীদের জন্য লিখনরীতি উদ্ভাবন করেন কে?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "1979 film directed by Sheikh Niamat Ali (with Masihuddin Shaker); Abu Ishaq wrote the novel.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q062",
+      "num": 62,
+      "options": {
+        "A": {
+          "html": "শেখ নিয়ামত আলী",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "আবু ইসহাক",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "জহির রায়হান",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "তারেক মাসুদ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'সূর্য দীঘল বাড়ি' চলচ্চিত্রের পরিচালক কে?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q063",
+      "num": 63,
+      "options": {
+        "A": {
+          "html": "গ্রাম",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ভূমির একক",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "পরগনা",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ভূমিকর",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "মৌজা কী?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Hamlet, Act 3 Scene 1.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q064",
+      "num": 64,
+      "options": {
+        "A": {
+          "html": "ম্যাকবেথ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "হ্যামলেট",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "রোমিও এন্ড জুলিয়েট",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ওথেলো",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'To be or not to be that is the question'- এই বিখ্যাত উক্তিটি শেক্সপিয়ারের কোন্ নাটকে পাওয়া যায়?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "UNESCO declared 21 Feb International Mother Language Day on 17 Nov 1999.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q065",
+      "num": 65,
+      "options": {
+        "A": {
+          "html": "১৯৯৯ সালে",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "১৯৯১ সালে",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "২০০১ সালে",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "১৯৯৭ সালে",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বাংলা ভাষা আন্তর্জাতিক মাতৃভাষার মর্যাদা লাভ করে কত সালে?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Tokai was created by Rafiqun Nabi (Ranabi).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q066",
+      "num": 66,
+      "options": {
+        "A": {
+          "html": "শিল্পী শিশির ভট্টাচার্য",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "শিল্পী রফিকুন নবী",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "শিল্পী কাজী আবুল কাশেম",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "শিল্পী কাইয়ুম চৌধুরী",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "টোকাই কার্টুন চরিত্রটি কোন্ শিল্পীর আঁকা-",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Mir Mosharraf Hossain wrote as গাজী মিয়া.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q067",
+      "num": 67,
+      "options": {
+        "A": {
+          "html": "ভানু সিংহ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "বীরবল",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "কায়কোবাদ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "গাজী মিয়া",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "মীর মোশাররফ হোসেনের ছদ্মনাম কী?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "World Health Day 7 April.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q068",
+      "num": 68,
+      "options": {
+        "A": {
+          "html": "৮ মার্চ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "৯ অক্টোবর",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "৭ এপ্রিল",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "১১ জুলাই",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বিশ্ব স্বাস্থ্য দিবস কোনটি?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Fazle Hasan Abed knighted (KCMG) 2010 for poverty alleviation.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q069",
+      "num": 69,
+      "options": {
+        "A": {
+          "html": "ফজলে হাসান আবেদ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ড. মোহাম্মদ ইউনুস",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ডা. মোহাম্মদ জাফরউল্লাহ চৌধুরী",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ড. হোসনে আরা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "দারিদ্র্য বিমোচনে অবদানের জন্য কোন্ বাংলাদেশী 'নাইট' উপাধি পেয়েছেন?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "0.004 squared = 0.000016 (6 decimal places).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q070",
+      "num": 70,
+      "options": {
+        "A": {
+          "html": "০.০১৬",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "০.০০০০১৬",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "০.০০০১৬",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "০.০০১৬",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "(০.০০৪)² = কত?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "White reflects most radiation, absorbs least.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q071",
+      "num": 71,
+      "options": {
+        "A": {
+          "html": "কালো",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "বেগুনী",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সাদা",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সবুজ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোন্ রঙের বস্তুর তাপ শোষণ ক্ষমতা কম?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Kulinism introduced by Ballal Sen.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q072",
+      "num": 72,
+      "options": {
+        "A": {
+          "html": "বিজয় সেন",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "বল্লাল সেন",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "লক্ষণ সেন",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "শ্রী চৈতন্য দেব",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বাংলায় কৌলিন্য প্রথা কে প্রবর্তন করেন?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Songshoptok sculpture (Hamiduzzaman Khan) is at Jahangirnagar University.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q073",
+      "num": 73,
+      "options": {
+        "A": {
+          "html": "চারুকলা ইনস্টিটিউটে",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ঢাকা বিশ্ববিদ্যালয়ের কলা ভবনের সামনে",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "জাহাঙ্গীরনগর বিশ্ববিদ্যালয়ে",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ইসলামী বিশ্ববিদ্যালয়ে",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'সংশপ্তক' ভাস্কর্যটি কোথায়?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Varendra Research Museum, Rajshahi.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q074",
+      "num": 74,
+      "options": {
+        "A": {
+          "html": "কুমিল্লা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ঢাকা",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "খুলনা",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "রাজশাহী",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'বরেন্দ্র গবেষণা জাদুঘর' বাংলাদেশের কোথায় অবস্থিত?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Liberty Island, New York Harbor.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q075",
+      "num": 75,
+      "options": {
+        "A": {
+          "html": "ফ্রান্সের আইল্যান্ডে",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "নিউ ইয়র্কের আইল্যান্ডে",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "জাপানের ভূমিতে",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ভারতের দিল্লিতে",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "স্ট্যাচু অব লিবার্টি কোথায় অবস্থিত?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Zainul Abedin, painter (শিল্পাচার্য).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q076",
+      "num": 76,
+      "options": {
+        "A": {
+          "html": "চিত্রশিল্পী",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ভাস্কর",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "মৃৎশিল্পী",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "কারুশিল্পী",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "জয়নুল আবেদীন কে ছিলেন?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Dr Shamsuzzoha killed 18 Feb 1969 at RU.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q077",
+      "num": 77,
+      "options": {
+        "A": {
+          "html": "১৪ নভেম্বর",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "১৪ ডিসেম্বর",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "১৮ মার্চ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "১৮ ফেব্রুয়ারি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "শহীদ জোহা দিবস কোনটি?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Mangrove = coastal tidal (saline) forest.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q078",
+      "num": 78,
+      "options": {
+        "A": {
+          "html": "কেওড়া বন",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "উপকূলীয় বন",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "শালবন",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "চিরহরিৎ বন",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "ম্যানগ্রোভ কী?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Alaol wrote Padmavati.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q079",
+      "num": 79,
+      "options": {
+        "A": {
+          "html": "চন্দ্রাবতী",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "পদ্মাবতী",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "মধুমালতি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "লাইলী মজনু",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "মহাকবি আলাওল রচিত কাব্যগ্রন্থ কোনটি?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Roof has 77 domes (plus 4 tower domes = 81; 81 not offered).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2020-21_G1-Q080",
+      "num": 80,
+      "options": {
+        "A": {
+          "html": "৬০টি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "৬৫টি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "৭০টি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "৭৭টি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "ষাট গম্বুজ মসজিদের গম্বুজের সংখ্যা কত?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    }
+  ],
+  "release": "v1",
+  "rules_source": {
+    "bn": "সময়, নম্বর ও নেগেটিভ মার্কিং: প্রথম আলো, ২১ সেপ্টেম্বর ২০২১",
+    "en": "Time, marks and negative marking: Prothom Alo, 21 September 2021"
+  },
+  "schema": "studyroom.bundle/1",
+  "set_label": "Group 1",
+  "source": {
+    "bn": "রাজশাহী বিশ্ববিদ্যালয়, ২০২০–২১ শিক্ষাবর্ষের ভর্তি পরীক্ষা, এ ইউনিট, মানবিক (বাংলা ভার্সন)। ছাপা প্রশ্নের বই থেকে টাইপ করা; সরকারি কপি নয়।",
+    "en": "University of Rajshahi admission test 2020–21, Unit A, Humanities (Bangla Version). Typed from a printed question book; not an official copy."
+  },
+  "source_hash": "sha256:93ffaafb5e08e046d8b629d0317c1e8e03a710414ec4307e5f6f6cc8277e509a",
+  "subjects": [
+    "bangla",
+    "english",
+    "gk"
+  ],
+  "twin_note_code": null,
+  "unit": {
+    "bn": "এ ইউনিট, মানবিক (বাংলা ভার্সন)",
+    "code": "A",
+    "en": "Unit A, Humanities (Bangla Version)"
+  },
+  "university": {
+    "bn": "রাজশাহী বিশ্ববিদ্যালয়",
+    "code": "RU",
+    "en": "University of Rajshahi"
+  }
+}

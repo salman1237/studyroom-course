@@ -143,6 +143,18 @@ def test_a_working_note_is_no_explanation(note: str) -> None:
     assert build(keys=with_key(1, proof_or_reason=note)).questions[0].explanation is None
 
 
+@pytest.mark.parametrize(
+    ("note", "word"),
+    [("Underlined word: dress.", "dress"), ("Underlined expression: dress well.", "dress well")],
+)
+def test_a_blank_to_fill_is_not_taken_for_the_underline(note: str, word: str) -> None:
+    stem = "You should dress well. The underlined word is a ____"
+    bundle = build(with_question(1, stem=stem, uncertain=[note]), with_key(1, question=stem))
+    assert bundle.questions[0].stem.html == f"You should <u>{word}</u>" + stem.split(word, 1)[1]
+    with pytest.raises(FilePaperError, match="underline is missing"):
+        build(with_question(1, stem=stem), with_key(1, question=stem))
+
+
 def test_the_word_a_question_calls_underlined_is_marked_from_the_makers_note() -> None:
     stem = "You should dress well. The underlined word is a-"
     paper = with_question(1, stem=stem, uncertain=["Underlined in print: 'dress'."])
@@ -208,13 +220,15 @@ def catalogue(**status: str) -> Catalog:
 def test_every_listed_paper_has_its_file_and_marks_what_its_exam_gave() -> None:
     listed = FilePapers.load()
     stored = stored_papers(catalogue())
-    assert set(stored) == set(listed.papers) and len(stored) == 8
+    assert set(stored) == set(listed.papers) and len(stored) == 12
     assert {p.name for p in file_papers_dir().glob("*.json")} == {f"{code}@v1.json" for code in listed.papers}
     for code, paper in stored.items():
         assert not isinstance(paper, str), paper
         b, spec = paper.bundle, listed.papers[code]
         assert len(b.questions) * Decimal(str(b.mark_per_correct or 1)) == 100
-        assert (b.duration_min, b.negative_marking) == (60, 0.25)
+        # RU took off 0.20 per wrong answer in 2020-21 (Prothom Alo, 2021-09-21), 0.25 in 2023-24 and 2025-26
+        wrong = 0.20 if code.startswith("RU_") and spec.academic_year == "2020-21" else 0.25
+        assert (b.duration_min, b.negative_marking) == (60, wrong), code
         assert (b.rules_source is None) == (spec.rules_url is None)
         for q in b.questions:
             shown = json.dumps([q.stem.html, q.options.model_dump()], ensure_ascii=False)
@@ -238,6 +252,19 @@ def test_a_full_right_paper_is_every_scored_mark() -> None:
         "91.25",
         "100.0",
     )
+
+
+def test_a_wrong_answer_of_2020_21_costs_a_fifth_of_a_mark() -> None:
+    paper = stored_papers(catalogue())["RU_B_2020-21_G2"]
+    assert not isinstance(paper, str)
+    bundle = paper.bundle
+    rows = [
+        GradedQuestion(id=q.id, subject=q.subject, answer=q.answer, held=q.held, bonus=False) for q in bundle.questions
+    ]
+    marks = [q for q in rows if not q.held][:20]
+    answers = {q.id: q.answer if i < 15 else next(k for k in "ABCD" if k != q.answer) for i, q in enumerate(marks)}
+    result = grade(rows, answers, Decimal(str(bundle.negative_marking)), RULES, Decimal(str(bundle.mark_per_correct)))
+    assert result.mark_text == "17.75", "15 right at 1.25, 5 wrong at 0.20"
 
 
 def test_the_sites_own_copy_wins_and_a_broken_file_says_so(tmp_path: Path) -> None:

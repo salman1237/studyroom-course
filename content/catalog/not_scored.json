@@ -39,6 +39,23 @@
     },
     "GST_C_2020-21": {
       "GST_C_2020-21-Q076": "figure_missing"
+    },
+    "RU_A_2020-21_G1": {
+      "RU_A_2020-21_G1-Q022": "display_broken",
+      "RU_A_2020-21_G1-Q057": "display_broken",
+      "RU_A_2020-21_G1-Q061": "display_broken"
+    },
+    "RU_A_2020-21_G3": {
+      "RU_A_2020-21_G3-Q010": "display_broken",
+      "RU_A_2020-21_G3-Q013": "display_broken",
+      "RU_A_2020-21_G3-Q014": "display_broken",
+      "RU_A_2020-21_G3-Q017": "display_broken",
+      "RU_A_2020-21_G3-Q049": "display_broken",
+      "RU_A_2020-21_G3-Q050": "display_broken",
+      "RU_A_2020-21_G3-Q051": "display_broken",
+      "RU_A_2020-21_G3-Q062": "display_broken",
+      "RU_A_2020-21_G3-Q076": "display_broken",
+      "RU_A_2020-21_G3-Q064": "display_broken"
     }
   },
   "answerable_without_figure": {

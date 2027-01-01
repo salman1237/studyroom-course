@@ -376,9 +376,12 @@ row per subject and number: key, state, proof) and 136 offline exam pages, 28,90
   "Choose the correct sentence:" that the SQL names for several tests is shown with none.
 
 ## 12. Papers of our own file (P1, F115, D-089)
-Eight past papers the site hasn't published come from Campus365's own file, `gold_drive_publications_extracted_snapshot.zip`
-(not in git): RU A 2023-24 groups 1-4, RU B 2023-24, RU A 2025-26 groups 1-2, GST C 2020-21. Chosen because each is
+Twelve past papers the site hasn't published come from Campus365's own file, `gold_drive_publications_extracted_snapshot.zip`
+(not in git): RU A 2023-24 groups 1-4, RU B 2023-24, RU A 2025-26 groups 1-2, GST C 2020-21, and (F122, D-093) RU A 2020-21
+groups 1 and 3, RU B 2020-21 groups 1 and 2. Chosen because each is
 complete, every key was checked by Campus365 (`keys.json`), and its exam's time and marking are known.
+**Each session has its own marking**: RU took off 0.20 per wrong answer in 2020-21 and 0.25 in 2023-24. Never copy a rule from
+another year, nor from the data team's rules sheet (its links are only front pages): find the page that says it.
 - **List:** `content/catalog/file_papers.json`: where each is in the ZIP, its labels, time, negative marking, mark per right
   answer, and where those rules were found (`rules_source`, shown to the student; `rules_url`, for us).
 - **Build:** `python -m app.importer papers --originals ZIP` → `content/file_papers/<note_code>@v1.json`, committed, never edited

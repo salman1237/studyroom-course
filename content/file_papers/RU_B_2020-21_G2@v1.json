@@ -1,0 +1,2840 @@
+{
+  "academic_year": {
+    "bn": "২০২০–২১",
+    "en": "2020–21"
+  },
+  "duration_min": 60,
+  "language": "bn",
+  "mark_per_correct": 1.25,
+  "negative_marking": 0.2,
+  "note_code": "RU_B_2020-21_G2",
+  "questions": [
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Budget is the main control technique (budgetary control).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q001",
+      "num": 1,
+      "options": {
+        "A": {
+          "html": "বাজেট",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "কর্মী মনোবল",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সফটওয়্যার",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "কর্মী সন্তুষ্টি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোনটি নিয়ন্ত্রণের গুরুত্বপূর্ণ কৌশল?",
+        "latex_ok": true
+      },
+      "subject": "management",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": null,
+      "held": true,
+      "id": "RU_B_2020-21_G2-Q002",
+      "num": 2,
+      "options": {
+        "A": {
+          "html": "Please refer back to page 20.",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Please refer to page 20.",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Please refer page 20.",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Please refer back page 20.",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Identify the correct sentence.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Biometrics = access control by personal traits.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q003",
+      "num": 3,
+      "options": {
+        "A": {
+          "html": "বায়োমেট্রিক্স",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ফায়ারওয়াল",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ভিপিএন",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "এনক্রিপশন",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "ব্যক্তির বিশেষ বৈশিষ্ট্যকে ব্যবহার করে যাচাই বাছাইয়ের মাধ্যমে প্রবেশাধিকার সংরক্ষণের জন্য কোন পদ্ধতিটি ব্যবহৃত হয়?",
+        "latex_ok": true
+      },
+      "subject": "ict",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Wrong side doubles the error: 80 x 2 = 160.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q004",
+      "num": 4,
+      "options": {
+        "A": {
+          "html": "১৬০",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "৮০",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "৪০",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "১২০",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "একটি হিসাবের জের ৮০ টাকা রেওয়ামিলের ভুল পার্শ্বে বসানো হয়েছে। যদি অন্যান্য সবকিছু ঠিক থাকে তাহলে রেওয়ামিলের দুই পার্শ্বের পার্থক্য কত টাকা হবে?",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Certificate of incorporation is the company's birth certificate/charter among options.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q005",
+      "num": 5,
+      "options": {
+        "A": {
+          "html": "বিবরণপত্র",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "কার্যারম্ভের অনুমতিপত্র",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ঋণপত্র",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "নিবন্ধনপত্র",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোম্পানীর জন্য সনদ কোনটি?",
+        "latex_ok": true
+      },
+      "subject": "management",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Action begun in past, continuing, with 'since': present perfect continuous.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q006",
+      "num": 6,
+      "options": {
+        "A": {
+          "html": "It has been raining since morning.",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "It is raining since morning.",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "It have been raining since morning.",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "It was raining since morning.",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "It (rain) since morning. Correct sentence is-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "c/d = carried down.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q007",
+      "num": 7,
+      "options": {
+        "A": {
+          "html": "Credit discount",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Credit down",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Carried down",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Carried discount",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'c/d'- এর পূর্ণরূপ কোন্‌টি?",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Only B is an active past-simple form of the sentence.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q008",
+      "num": 8,
+      "options": {
+        "A": {
+          "html": "The ship was burnt by fire.",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Fire burnt the ship.",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Fire was burnt the ship.",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "The ship burnt into fire.",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Choose the correct active form of 'The ship was burnt.'",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Assets belong to the balance sheet, not income statement.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q009",
+      "num": 9,
+      "options": {
+        "A": {
+          "html": "আয়",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ব্যয়",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "লাভ ও ক্ষতি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সম্পদ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "নিম্নলিখিত কোন্‌টি আয় বিবরণীর অংশ নয়?",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Control detects deviations and corrects plans.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q010",
+      "num": 10,
+      "options": {
+        "A": {
+          "html": "প্রেষণা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "নিয়ন্ত্রণ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "নির্দেশনা",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সংগঠন",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "পরিকল্পনা সংশোধন করা হয় কিসের মাধ্যমে?",
+        "latex_ok": true
+      },
+      "subject": "management",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "MS Word is application software.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q011",
+      "num": 11,
+      "options": {
+        "A": {
+          "html": "সিস্টেম সফটওয়্যার",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "এপ্লিকেশন সফটওয়্যার",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "প্রসেসিং ডিভাইস",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "মেমোরি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "মাইক্রোসফট ওয়ার্ড একটি-",
+        "latex_ok": true
+      },
+      "subject": "ict",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "অরুণ = সূর্য, লাল, রক্তিম; not সুন্দর.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q012",
+      "num": 12,
+      "options": {
+        "A": {
+          "html": "লাল",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "প্রভাতরবি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "রক্তিম",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সুন্দর",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "\"অরুন\" শব্দের সমার্থক শব্দ নয় কোনটি?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "E-retailing sells directly to consumers (B2C).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q013",
+      "num": 13,
+      "options": {
+        "A": {
+          "html": "ই-ব্যবসায়",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ই-মার্কেটিং",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ই-রিটেইলিং",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ই-কমার্স",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "সম্পূর্ণ ভোক্তা সম্পর্কিত ব্যবসায় কোনটি?",
+        "latex_ok": true
+      },
+      "subject": "management",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Fixed capital method: interest items go to current account.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q014",
+      "num": 14,
+      "options": {
+        "A": {
+          "html": "মূলধন",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "উত্তোলন",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "চলতি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ক ও খ উভয়ই",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "যেখানে অংশীদারদের মূলধন স্থির থাকে, মূলধনের উপর সুদ এবং উত্তোলনের সুদ লিপিবদ্ধ করা হয় সেটি____ হিসাব।",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Staffing covers recruitment, orientation, training, appraisal.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q015",
+      "num": 15,
+      "options": {
+        "A": {
+          "html": "অভিযোজন ও মূল্যায়ন",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "প্রশিক্ষণ ও উন্নয়ন",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "কর্মী সংগ্রহ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সবগুলো",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "স্টাফিং জড়িত কিসের সঙ্গে?",
+        "latex_ok": true
+      },
+      "subject": "management",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q016",
+      "num": 16,
+      "options": {
+        "A": {
+          "html": "পানলতায়",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "চন্দনের ডালে",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ঝোপের ওপর",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সুপারি গাছে",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'লোক-লোকান্তর' কবিতায় কবির চেতনার পাখি বসে আছে-",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Functional organization is built on specialization.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q017",
+      "num": 17,
+      "options": {
+        "A": {
+          "html": "সরলরৈখিক",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "কার্যভিত্তিক",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "কর্মী",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "কমিটি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "শ্রম বিভাজন ও বিশেষায়ণ কোন্‌ সংগঠন কাঠামোর বৈশিষ্ট্য?",
+        "latex_ok": true
+      },
+      "subject": "management",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "All current BD operators are GSM-based (Citycell CDMA closed 2016).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q018",
+      "num": 18,
+      "options": {
+        "A": {
+          "html": "GSM",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "CDMA",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "TDMA",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "FDMA",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বাংলাদেশের মোবাইল অপারেটরসমূহ এখন কোন্‌ প্রযুক্তি ব্যবহার করছেন?",
+        "latex_ok": true
+      },
+      "subject": "ict",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "ফলে ফুলে = by means of (কিসের দ্বারা): করণে ৭মী, textbook example.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q019",
+      "num": 19,
+      "options": {
+        "A": {
+          "html": "কর্মে ৭মী",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "অপাদানে ৭মী",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "অধিকরণে ৭মী",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "করণে ৭মী",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'ফলে ফুলে ঘর ভরেছে'। এখানে 'ফলে ফুলে' কোন্‌ কারকে কোন্‌ বিভক্তি?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Decoding, channel, receiver are elements; 'communication' itself is not.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q020",
+      "num": 20,
+      "options": {
+        "A": {
+          "html": "ডিকোডিং",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "যোগাযোগ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "চ্যানেল",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "রিসিভার",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোন্‌টি যোগাযোগ প্রক্রিয়ার উপাদান নয়?",
+        "latex_ok": true
+      },
+      "subject": "management",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "আমিত্ব = অহংকার, অহমিকা.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q021",
+      "num": 21,
+      "options": {
+        "A": {
+          "html": "বীরত্ব",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "অহমিকা",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "আমি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "নিজস্ব",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'আমিত্ব' শব্দের অর্থ কি?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Begins with verb, a command: imperative.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q022",
+      "num": 22,
+      "options": {
+        "A": {
+          "html": "Imperative",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Interrogative",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Assertive",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Operative",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'Come with me'. What kind of sentence is it?",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Housing, medical, reward are monetary; (job) security is non-financial.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q023",
+      "num": 23,
+      "options": {
+        "A": {
+          "html": "বাসস্থান সুবিধা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "চিকিৎসা সুবিধা",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "পুরস্কার",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "নিরাপত্তা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোন্‌টি প্রেষণাদানের অনার্থিক উপায় বা পদ্ধতি?",
+        "latex_ok": true
+      },
+      "subject": "management",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Bluetooth forms a PAN (piconet).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q024",
+      "num": 24,
+      "options": {
+        "A": {
+          "html": "LAN",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "MAN",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "PAN",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "WAN",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "ব্লুটুথের মাধ্যমে তৈরী নেটওয়ার্ককে বলে-",
+        "latex_ok": true
+      },
+      "subject": "ict",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "A company has perpetual succession, so lack of continuity is not a feature.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q025",
+      "num": 25,
+      "options": {
+        "A": {
+          "html": "কৃত্তিম ব্যক্তি-স্বত্ত্বা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "আলাদা আইনগত স্বত্ত্বা",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "আলাদা গঠন প্রক্রিয়া",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ব্যবসায়ের ধারাবাহিকতার অভাব",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোনটি যৌথমূলধনী কোম্পানীর বৈশিষ্ট্য নয়?",
+        "latex_ok": true
+      },
+      "subject": "management",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Idiom: delve into.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q026",
+      "num": 26,
+      "options": {
+        "A": {
+          "html": "at",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "in",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "into",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "with",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Religious leaders should not delve___ politics.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Ownership and management are separate in a company.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q027",
+      "num": 27,
+      "options": {
+        "A": {
+          "html": "এক মালিকানা কারবার",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "অংশীদারী কারবার",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "কোম্পানী",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সকল ব্যবসায়ী সংগঠন",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "ব্যবসায়ের কোন্‌ কাঠামোয় মালিকানা হতে ব্যবস্থাপনা আলাদা হলে বলা হয়-",
+        "latex_ok": true
+      },
+      "subject": "management",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Preposition 'after' + noun 'work'.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q028",
+      "num": 28,
+      "options": {
+        "A": {
+          "html": "we always",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "play football",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "after work",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "always play",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'We always play football after work.' Which one is a prepositional phrase?",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "গ = 1/5; rest 4/5 split equally = 2/5 each: 2:2:1.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q029",
+      "num": 29,
+      "options": {
+        "A": {
+          "html": "৩:২:১",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "১:১:১",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "২:২:১",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "১:২:২",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "ক ও খ দুইজন অংশীদার। তারা সমান অনুপাতে মুনাফা বন্টন করে। গ ভবিষ্যত মুনাফার ২০% মুনাফার অংশীদারিত্বে কারবারে যোগদান করে। ক, খ এবং গ এর নতুন মুনাফার অনুপাত কত?",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "All three are advantages of the corporate form.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q030",
+      "num": 30,
+      "options": {
+        "A": {
+          "html": "সহজে বড় অংকের মূলধন সংগ্রহ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "মালিকানা সহজে হস্তান্তরযোগ্য",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "শেয়ারহোল্ডারগণের দায় সীমিত",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সবগুলো",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোন্‌টি কর্পোরেট ব্যবসায়ের সুবিধা?",
+        "latex_ok": true
+      },
+      "subject": "management",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Encryption protects data confidentiality.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q031",
+      "num": 31,
+      "options": {
+        "A": {
+          "html": "ডেটা সর্টিং",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ডেটা কুয়েরি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ডেটা ইনডেক্সিং",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ডেটা এনক্রিপশন",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "ডেটার গোপনীয়তা রক্ষায় নিচের কোন্‌টি নিশ্চিত করা জরুরী?",
+        "latex_ok": true
+      },
+      "subject": "ict",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Correct spelling জ্ঞাতব্য.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q032",
+      "num": 32,
+      "options": {
+        "A": {
+          "html": "জ্ঞতব্য",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "জ্ঞাতব",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "জ্ঞাত্যব",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "জ্ঞাতব্য",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোন বানানটি সঠিক?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Debentures raise loan (borrowed) funds.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q033",
+      "num": 33,
+      "options": {
+        "A": {
+          "html": "ঋণ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "মূলধন",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "অতিরিক্ত মূলধন",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "লভ্যাংশ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "ঋণপত্রের মাধ্যমে কি সংগ্রহ করা হয়ে থাকে?",
+        "latex_ok": true
+      },
+      "subject": "finance",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Cheerful is an adjective; others noun, adverb, verb.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q034",
+      "num": 34,
+      "options": {
+        "A": {
+          "html": "Freedom",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Attentively",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Cheerful",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Beautify",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which word is an adjective?",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Prospectus invites the public to buy shares.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q035",
+      "num": 35,
+      "options": {
+        "A": {
+          "html": "স্মারকলিপি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "স্মারকসংঘ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "বিবরণপত্র",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "বিধিবদ্ধ ঘোষণা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোন্‌ দলিল শেয়ার ক্রয়ের প্রস্তাব বহন করে?",
+        "latex_ok": true
+      },
+      "subject": "management",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "'আহ্বান' story: narrator গোপাল is the author Bibhutibhushan himself.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q036",
+      "num": 36,
+      "options": {
+        "A": {
+          "html": "আবেদালি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "শরৎচন্দ্র",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "কাজী আব্দুল ওদুদ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "বিভূতিভূষণ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "তা একদিন মোর ঘরখানা না হয় দেখতি গেলে, অ মোর গোপাল। এখানে গোপাল কে?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Middle management implements top-level objectives and policies.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q037",
+      "num": 37,
+      "options": {
+        "A": {
+          "html": "মধ্যম",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "উচ্চ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "নিম্ন",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "কোনটিই নয়",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "উদ্দেশ্য ও নীতি বাস্তবায়ন প্রতিষ্ঠানের কোন্‌ স্তরের ব্যবস্থাপনার কাজ?",
+        "latex_ok": true
+      },
+      "subject": "management",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Closing entries close expenses, revenues, i.e. all temporary accounts.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q038",
+      "num": 38,
+      "options": {
+        "A": {
+          "html": "খরচ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "রেভিনিউ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "অস্থায়ী",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সবগুলি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "সমাপনী জাবেদার মাধ্যমে কোন্‌ হিসাবটি বন্ধ করা হয়?",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Worksheet is a rough working paper, optional step.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q039",
+      "num": 39,
+      "options": {
+        "A": {
+          "html": "খতিয়ান",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "খসড়াপত্র",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "জাবেদা",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "আর্থিক বিবরণী",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "ওয়ার্কশীট এক ধরণের-",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Diesel is separated out of crude oil: analytical industry.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q040",
+      "num": 40,
+      "options": {
+        "A": {
+          "html": "ডিজেল",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "সিমেন্ট",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "তুলা",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "রেল ইঞ্জিন",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোনটি বিশ্লেষণ শিল্পের অন্তর্গত?",
+        "latex_ok": true
+      },
+      "subject": "management",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Bonds payable are long-term liabilities.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q041",
+      "num": 41,
+      "options": {
+        "A": {
+          "html": "প্রদেয় মজুরী",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "স্বল্প মেয়াদী ঋণ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "প্রদেয় কর",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "প্রদেয় বন্ড",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "নিচের কোন্‌টি চলতি দায় নয়?",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Past continuous passive: was being + V3.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q042",
+      "num": 42,
+      "options": {
+        "A": {
+          "html": "Tea was then made by her.",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Tea was made then by her.",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Tea was being made by her then.",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Tea has been made then by her.",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "She was then making tea. Make the sentence to passive voice.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Cooperatives work in service, industry and agriculture alike.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q043",
+      "num": 43,
+      "options": {
+        "A": {
+          "html": "সেবা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "শিল্প",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "কৃষি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সবগুলোতেই",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "সমবায় গুরুত্বপূর্ণ ভূমিকা পালন করে_____ খাতে।",
+        "latex_ok": true
+      },
+      "subject": "management",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Line from Mukundaram's 'ফুল্লরার বারোমাস্যা' (চণ্ডীমঙ্গল).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q044",
+      "num": 44,
+      "options": {
+        "A": {
+          "html": "ঋতু বর্ণন",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ফুল্লরার বারোমাস্যা",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "মানব-বন্দনা",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সুখ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'পাশেতে বসিয়া রামা কহে দুঃখবাণী'- উক্তিটি কোন্‌ কবিতার অংশ?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "BSCIC gives supportive services; NBR, BSTI are protective.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q045",
+      "num": 45,
+      "options": {
+        "A": {
+          "html": "BSCIC",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "NBR",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "BSTI",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "BCCI",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোন্‌ প্রতিষ্ঠানটি ব্যবসায় সমর্থনমূলক সেবা দান করে?",
+        "latex_ok": true
+      },
+      "subject": "management",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Keep meaning: not + antonym, 'not immortal'.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q046",
+      "num": 46,
+      "options": {
+        "A": {
+          "html": "Man is immortal.",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Man is not mortal.",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Man is not immortal.",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Man must not mortal.",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Negative sentence of 'Man is mortal' is-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Share transfer rules are in the articles, not the memorandum.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q047",
+      "num": 47,
+      "options": {
+        "A": {
+          "html": "কোম্পানীর নাম",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "কোম্পানীর অবস্থান",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "কোম্পানীর উদ্দেশ্য",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "শেয়ার হস্তান্তর",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোন্‌টি স্মারকলিপির অন্তর্ভুক্ত নহে?",
+        "latex_ok": true
+      },
+      "subject": "management",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "From Czech 'robota', a Slavic language.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q048",
+      "num": 48,
+      "options": {
+        "A": {
+          "html": "ইংলিশ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "গ্রিক",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ল্যাটিন",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "স্লাভিক",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "রোবট শব্দটি কোন্‌ ভাষা থেকে এসেছে?",
+        "latex_ok": true
+      },
+      "subject": "ict",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Paid-up capital, reserves and share premium are all owners' equity.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q049",
+      "num": 49,
+      "options": {
+        "A": {
+          "html": "সাধারণ রিজার্ভ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "পরিশোধিত মূলধন",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "শেয়ার প্রিমিয়াম",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সবগুলি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোন্‌টি মালিকানা স্বত্বের অংশ?",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "HR planning precedes recruitment and selection.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q050",
+      "num": 50,
+      "options": {
+        "A": {
+          "html": "কর্মী সংগ্রহ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "কর্মী নির্বাচন",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "মানবসম্পদ পরিকল্পনা",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "প্রশিক্ষণ ও উন্নয়ন",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "মানবসম্পদ ব্যবস্থাপনার প্রথম কাজ কি?",
+        "latex_ok": true
+      },
+      "subject": "management",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Creeper (1971, BBN) is known as the first computer virus.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q051",
+      "num": 51,
+      "options": {
+        "A": {
+          "html": "Rabbit",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Creeper Virus",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Elk Cloner",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "SCA Virus",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোন্‌টি প্রথম কম্পিউটার ভাইরাস নামে পরিচিত?",
+        "latex_ok": true
+      },
+      "subject": "ict",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Capital decrease is debited.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q052",
+      "num": 52,
+      "options": {
+        "A": {
+          "html": "ডেবিট",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ক্রেডিট",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "দায় বৃদ্ধি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "আয় বৃদ্ধি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "মূলধন হ্রাস পেলে_____ হয়।",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "VR builds a simulated 3D (three-dimensional) environment.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q053",
+      "num": 53,
+      "options": {
+        "A": {
+          "html": "একমাত্রিক",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "দ্বি-মাত্রিক",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ত্রি-মাত্রিক",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "বহুমাত্রিক",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "ভার্চুয়াল রিয়েলিটিতে কত মাত্রার ইমেজ ব্যবহৃত হয়?",
+        "latex_ok": true
+      },
+      "subject": "ict",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Revenue increases with credit, normal credit balance.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q054",
+      "num": 54,
+      "options": {
+        "A": {
+          "html": "ডেবিট দ্বারা বৃদ্ধি পায়",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ক্রেডিট দ্বারা হ্রাস পায়",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ক্রেডিট দ্বারা বৃদ্ধি পায়",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সাধারণত ডেবিট ব্যালান্স হয়",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "আয় হিসাব-",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Company policy is a hygiene factor; others are motivators.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q055",
+      "num": 55,
+      "options": {
+        "A": {
+          "html": "স্বীকৃতি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "কোম্পানী পলিসি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "দায়িত্ব",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "উন্নয়নের সুযোগ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "হার্জবার্গের রক্ষণাবেক্ষণমূলক উপাদানে কোন্‌টি কর্মীর অসন্তুষ্টি কমায়?",
+        "latex_ok": true
+      },
+      "subject": "management",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Idiom: believe in.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q056",
+      "num": 56,
+      "options": {
+        "A": {
+          "html": "for",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "in",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "to",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "with",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "I don't believe___ his honesty",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "23 = 16+4+2+1 = 10111.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q057",
+      "num": 57,
+      "options": {
+        "A": {
+          "html": "০১০১১",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "১০১১১",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "১০০১১",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "১১০১১",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "নিচের কোন্‌ বাইনারি দশমিক সংখ্যা ২৩ এর সমান?",
+        "latex_ok": true
+      },
+      "subject": "ict",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Computer operation speed is stated in nanoseconds.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q058",
+      "num": 58,
+      "options": {
+        "A": {
+          "html": "ন্যানোসেকেন্ড",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "সেকেন্ড",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "মিনিট",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "কোনোটিই নয়",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কম্পিউটারে কাজের গতি কি দ্বারা প্রকাশ করা হয়?",
+        "latex_ok": true
+      },
+      "subject": "ict",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Revenue has a normal credit balance.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q059",
+      "num": 59,
+      "options": {
+        "A": {
+          "html": "সম্পত্তি হিসাব",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ব্যয় হিসাব",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "প্রাপ্যবিল হিসাব",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "রাজস্ব হিসাব",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোন্‌টি স্বাভাবিকভাবে ক্রেডিট জের হয়?",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Free samples are recorded as advertisement expense.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q060",
+      "num": 60,
+      "options": {
+        "A": {
+          "html": "প্রচার খরচ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "বিক্রয়",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "বিক্রয় খরচ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "বিজ্ঞাপন",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বিনামূল্যে পণ্য বিতরণ কোন্‌ হিসাবে লেখা হয়?",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": null,
+      "held": true,
+      "id": "RU_B_2020-21_G2-Q061",
+      "num": 61,
+      "options": {
+        "A": {
+          "html": "পল্লী বিদ্যুৎ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "বিআরটিসি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "বিআরটিএ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "কর্ণফুলী পেপার মিলস্‌ লি.",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "নিচের কোন্‌টি রাষ্ট্রীয় ব্যবসায় নয়?",
+        "latex_ok": true
+      },
+      "subject": "management",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "ওরা = নামপুরুষ; আপনি, তোরা মধ্যম; আমরা উত্তম.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q062",
+      "num": 62,
+      "options": {
+        "A": {
+          "html": "ওরা কি করে",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "আপনি আসবেন",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "আমরা যাচ্ছি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "তোরা খাসনে",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোন্‌ বাক্যে নামপুরুষ ব্যবহার করা হয়েছে?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Casting (addition) errors upset the trial balance; omission, principle, compensating do not.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q063",
+      "num": 63,
+      "options": {
+        "A": {
+          "html": "বাদ পড়া",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "যোগ বিয়োগের",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "নীতিগত",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "পরিপূরক",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "রেওয়ামিল মিলকরণের ক্ষেত্রে যে ভুলগুলো প্রভাবিত করে তা হলো____ভুল।",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "hardly = scarcely.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q064",
+      "num": 64,
+      "options": {
+        "A": {
+          "html": "heavily",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "often",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "frequently",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "scarcely",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "It hardly rains here. Here 'hardly' can be replaced by-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Bandwidth = data transfer rate (bps).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q065",
+      "num": 65,
+      "options": {
+        "A": {
+          "html": "ডেটা প্রবাহের হার",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ডেটা প্রবাহের মাধ্যম",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ডেটা প্রবাহের দিক",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ডেটা প্রবাহের পদ্ধতি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "ব্যান্ডউইথ কি?",
+        "latex_ok": true
+      },
+      "subject": "ict",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Correct spelling: mongoose.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q066",
+      "num": 66,
+      "options": {
+        "A": {
+          "html": "Mongose",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Monngose",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Mongoose",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Mongosse",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Choose the correct spelling-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "accepted": [
+        "A",
+        "C"
+      ],
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "booklet (-let) and bookable (-able, adj. in Oxford/Merriam-Webster) are both real words; 'bookledge' is not, so D is wrong.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q067",
+      "num": 67,
+      "options": {
+        "A": {
+          "html": "let",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ledge",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "able",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "B and C",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which is the suffix of 'Book'?",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Unearned revenue (advance received) is a liability.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q068",
+      "num": 68,
+      "options": {
+        "A": {
+          "html": "রাজস্ব",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "দায়",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সম্পত্তি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "মালিকানাস্বত্ব",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "অনার্জিত রাজস্ব একটি সেবা প্রদানকারী প্রতিষ্ঠানের____।",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Rising prices: LIFO charges latest high costs, so lower profit than FIFO.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q069",
+      "num": 69,
+      "options": {
+        "A": {
+          "html": "FIFO এর থেকে অধিক নীট মুনাফা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "FIFO এর মত একই মুনাফা",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "FIFO এর থেকে কম মুনাফা",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "গড় ব্যয়ের থেকে অধিক মুনাফা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "মূল্য বৃদ্ধির সময়, LIFO প্রকাশ করে-",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "No finite verb: a phrase.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q070",
+      "num": 70,
+      "options": {
+        "A": {
+          "html": "a clause",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "a sentence",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "an idiom",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "a phrase",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'One fine morning' is-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Credit purchase of equipment: Dr Equipment, Cr Accounts payable.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q071",
+      "num": 71,
+      "options": {
+        "A": {
+          "html": "অফিস সরঞ্জামাদি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "নগদ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "প্রদেয় হিসাব",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সরঞ্জামাদির ব্যয়",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "ধারে অফিস সরঞ্জামাদি ক্রয় করলে ক্রেডিট করতে হয়-",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Distance as one amount takes singular verb; 'a long way'.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q072",
+      "num": 72,
+      "options": {
+        "A": {
+          "html": "Forty mile is a long way.",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Forty miles is a long way.",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Forty miles is long way.",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Forty miles are a long way.",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Find the correct sentence",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Accounting cycle: journal = record, ledger = classify, trial balance = summarize.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q073",
+      "num": 73,
+      "options": {
+        "A": {
+          "html": "রেওয়ামিল প্রস্তুতকরণ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "খতিয়ানভুক্তকরণ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "চূড়ান্ত হিসাব প্রণয়ন",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "জাবেদাভুক্তকরণ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোন্‌ কাজটিকে হিসাব চক্রে সংক্ষিপ্তকরণ বলা হয়?",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "take after = resemble a parent.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q074",
+      "num": 74,
+      "options": {
+        "A": {
+          "html": "The girl is like her mother.",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "The girl looks as her mother.",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "The girl takes after her mother.",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "The girl looks after her mother.",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "মেয়েটি দেখতে তার মায়ের মত। Correct translation is-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Comparative of spicy is spicier; 'more spicier' is double comparative.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q075",
+      "num": 75,
+      "options": {
+        "A": {
+          "html": "more spicy",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "more spicier",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "spicier",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "spicyer",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "His cooking is____ than I remember, and also tastier",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Current assets 11,000; total 51,000 - liabilities 27,000 = 24,000.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q076",
+      "num": 76,
+      "options": {
+        "A": {
+          "html": "১৪,০০০",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "২৪,০০০",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "২৫,০০০",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "৩২,০০০",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "X Ltd. এর দীর্ঘমেয়াদী ঋণ ২১,০০০ টাকা, নীট স্থায়ী সম্পদ ৪০,০০০ টাকা, চলতি দায় ৬,০০০ টাকা ও নীট চলতি মূলধন ৫,০০০ টাকা হলে মালিকানা স্বত্ব কত টাকা?",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "91 = 64+16+8+2+1 = 1011011.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q077",
+      "num": 77,
+      "options": {
+        "A": {
+          "html": "১০১১০১১",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "১১০১০১০",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "১১১০০১১",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "১১০০১১০",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "দশমিক সংখ্যা ৯১ এর বাইনারি রূপ কোন্‌টি?",
+        "latex_ok": true
+      },
+      "subject": "ict",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "loose (untie) - loosed - loosed.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q078",
+      "num": 78,
+      "options": {
+        "A": {
+          "html": "lose",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "loosing",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "lost",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "loosed",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'The man (loose) his tie.' Use the correct form of verb in the bracket.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Childhood is abstract; child, boy common; family collective.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q079",
+      "num": 79,
+      "options": {
+        "A": {
+          "html": "Childhood",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Child",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Boy",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Family",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which one is abstract noun?",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "accepted": [
+        "C",
+        "D"
+      ],
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_B_2020-21_G2-Q080",
+      "num": 80,
+      "options": {
+        "A": {
+          "html": "I need a few furnitures.",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "I need a few furniture.",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "I do not need furniture.",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "I do need some furniture.",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Choose the correct sentence.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    }
+  ],
+  "release": "v1",
+  "rules_source": {
+    "bn": "সময়, নম্বর ও নেগেটিভ মার্কিং: প্রথম আলো, ২১ সেপ্টেম্বর ২০২১",
+    "en": "Time, marks and negative marking: Prothom Alo, 21 September 2021"
+  },
+  "schema": "studyroom.bundle/1",
+  "set_label": "Group 2",
+  "source": {
+    "bn": "রাজশাহী বিশ্ববিদ্যালয়, ২০২০–২১ শিক্ষাবর্ষের ভর্তি পরীক্ষা, বি ইউনিট, বাণিজ্য গ্রুপ (বাংলা ভার্সন)। ছাপা প্রশ্নের বই থেকে টাইপ করা; সরকারি কপি নয়।",
+    "en": "University of Rajshahi admission test 2020–21, Unit B, Business Studies group (Bangla Version). Typed from a printed question book; not an official copy."
+  },
+  "source_hash": "sha256:9a5aa7a293cf38b58de1c8cb4d1f13474d97470c94211a7dd02b4191a1e074d6",
+  "subjects": [
+    "management",
+    "english",
+    "ict",
+    "accounting",
+    "bangla",
+    "finance"
+  ],
+  "twin_note_code": null,
+  "unit": {
+    "bn": "বি ইউনিট, বাণিজ্য গ্রুপ (বাংলা ভার্সন)",
+    "code": "B",
+    "en": "Unit B, Business Studies group (Bangla Version)"
+  },
+  "university": {
+    "bn": "রাজশাহী বিশ্ববিদ্যালয়",
+    "code": "RU",
+    "en": "University of Rajshahi"
+  }
+}

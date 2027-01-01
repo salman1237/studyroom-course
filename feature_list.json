@@ -2323,6 +2323,27 @@
         "dirty": true,
         "full_check": true
       }
+    },
+    {
+      "id": "F122",
+      "phase": "P1",
+      "module": "content",
+      "app": "backend",
+      "behavior": "Timed mocks of RU 2020-21 from Campus365's own checked files: Unit A groups 1 and 3, Unit B groups 1 and 2, with that year's own marking (80 questions, 1 hour, 1.25 per right answer, 0.20 off per wrong one); what can't be read in the scan is shown but never scored, a doubtful key stays under review",
+      "fr": "New mocks from the data team's files (the client's v2.3 delivery, human request 2027-01-01)",
+      "verification": "cd apps/backend && uv run pytest tests/importer -q",
+      "depends_on": [
+        "F115"
+      ],
+      "state": "passing",
+      "started_at": "2027-01-01T23:06:48",
+      "evidence": {
+        "verified_at": "2027-01-01T23:20:40",
+        "command": "cd apps/backend && uv run pytest tests/importer -q",
+        "commit": "eb192f9",
+        "dirty": true,
+        "full_check": true
+      }
     }
   ]
 }

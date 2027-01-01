@@ -360,6 +360,164 @@
         31,
         68
       ]
+    },
+    "RU_A_2020-21_G1": {
+      "university": "RU",
+      "folder": "RU/Unit_A/2020-21/RU_A_2020-21_Group-1",
+      "release": "v1",
+      "unit": {
+        "code": "A",
+        "en": "Unit A, Humanities (Bangla Version)",
+        "bn": "এ ইউনিট, মানবিক (বাংলা ভার্সন)"
+      },
+      "academic_year": "2020-21",
+      "year_label": {
+        "en": "2020–21",
+        "bn": "২০২০–২১"
+      },
+      "set_label": "Group 1",
+      "duration_min": 60,
+      "negative_marking": "0.20",
+      "mark_per_correct": "1.25",
+      "questions": 80,
+      "rules_source": {
+        "en": "Time, marks and negative marking: Prothom Alo, 21 September 2021",
+        "bn": "সময়, নম্বর ও নেগেটিভ মার্কিং: প্রথম আলো, ২১ সেপ্টেম্বর ২০২১"
+      },
+      "rules_url": "https://www.prothomalo.com/education/admission/রাবি-ভর্তি-পরীক্ষার-সূচি-প্রকাশ",
+      "read_and_accepted": [
+        3,
+        6,
+        13,
+        66
+      ],
+      "course_title": {
+        "en": "RU Unit-A (Humanities), Bangla version",
+        "bn": "রাবি এ ইউনিট (মানবিক), বাংলা ভার্সন"
+      },
+      "under_review": {
+        "5": "as printed, a 'colourful leaf' is no adjective of material; the key fits only if the stem meant a golden vessel",
+        "45": "A, 'Let me be granted ...', is the usual passive of an imperative; C turns it into a question"
+      },
+      "no_explanation": [
+        57,
+        63
+      ]
+    },
+    "RU_A_2020-21_G3": {
+      "university": "RU",
+      "folder": "RU/Unit_A/2020-21/RU_A_2020-21_Group-3",
+      "release": "v1",
+      "unit": {
+        "code": "A",
+        "en": "Unit A, Humanities (Bangla Version)",
+        "bn": "এ ইউনিট, মানবিক (বাংলা ভার্সন)"
+      },
+      "academic_year": "2020-21",
+      "year_label": {
+        "en": "2020–21",
+        "bn": "২০২০–২১"
+      },
+      "set_label": "Group 3",
+      "duration_min": 60,
+      "negative_marking": "0.20",
+      "mark_per_correct": "1.25",
+      "questions": 80,
+      "rules_source": {
+        "en": "Time, marks and negative marking: Prothom Alo, 21 September 2021",
+        "bn": "সময়, নম্বর ও নেগেটিভ মার্কিং: প্রথম আলো, ২১ সেপ্টেম্বর ২০২১"
+      },
+      "rules_url": "https://www.prothomalo.com/education/admission/রাবি-ভর্তি-পরীক্ষার-সূচি-প্রকাশ",
+      "read_and_accepted": [
+        31,
+        63,
+        68,
+        77
+      ],
+      "course_title": {
+        "en": "RU Unit-A (Humanities), Bangla version",
+        "bn": "রাবি এ ইউনিট (মানবিক), বাংলা ভার্সন"
+      },
+      "under_review": {
+        "48": "dictionaries give 'occupied in something' beside 'occupied with something'"
+      },
+      "no_explanation": [
+        14,
+        80
+      ]
+    },
+    "RU_B_2020-21_G1": {
+      "university": "RU",
+      "folder": "RU/Unit_B/2020-21/RU_B_2020-21_Group-1",
+      "release": "v1",
+      "unit": {
+        "code": "B",
+        "en": "Unit B, Business Studies group (Bangla Version)",
+        "bn": "বি ইউনিট, বাণিজ্য গ্রুপ (বাংলা ভার্সন)"
+      },
+      "academic_year": "2020-21",
+      "year_label": {
+        "en": "2020–21",
+        "bn": "২০২০–২১"
+      },
+      "set_label": "Group 1",
+      "duration_min": 60,
+      "negative_marking": "0.20",
+      "mark_per_correct": "1.25",
+      "questions": 80,
+      "rules_source": {
+        "en": "Time, marks and negative marking: Prothom Alo, 21 September 2021",
+        "bn": "সময়, নম্বর ও নেগেটিভ মার্কিং: প্রথম আলো, ২১ সেপ্টেম্বর ২০২১"
+      },
+      "rules_url": "https://www.prothomalo.com/education/admission/রাবি-ভর্তি-পরীক্ষার-সূচি-প্রকাশ",
+      "read_and_accepted": [
+        13,
+        21,
+        73
+      ],
+      "course_title": {
+        "en": "RU Unit-B (Business Studies), Bangla version",
+        "bn": "রাবি বি ইউনিট (বাণিজ্য), বাংলা ভার্সন"
+      },
+      "under_review": {
+        "10": "to decentralise is to pass authority down to the lower levels, so B is at least as good as C; no named source"
+      }
+    },
+    "RU_B_2020-21_G2": {
+      "university": "RU",
+      "folder": "RU/Unit_B/2020-21/RU_B_2020-21_Group-2",
+      "release": "v1",
+      "unit": {
+        "code": "B",
+        "en": "Unit B, Business Studies group (Bangla Version)",
+        "bn": "বি ইউনিট, বাণিজ্য গ্রুপ (বাংলা ভার্সন)"
+      },
+      "academic_year": "2020-21",
+      "year_label": {
+        "en": "2020–21",
+        "bn": "২০২০–২১"
+      },
+      "set_label": "Group 2",
+      "duration_min": 60,
+      "negative_marking": "0.20",
+      "mark_per_correct": "1.25",
+      "questions": 80,
+      "rules_source": {
+        "en": "Time, marks and negative marking: Prothom Alo, 21 September 2021",
+        "bn": "সময়, নম্বর ও নেগেটিভ মার্কিং: প্রথম আলো, ২১ সেপ্টেম্বর ২০২১"
+      },
+      "rules_url": "https://www.prothomalo.com/education/admission/রাবি-ভর্তি-পরীক্ষার-সূচি-প্রকাশ",
+      "read_and_accepted": [],
+      "course_title": {
+        "en": "RU Unit-B (Business Studies), Bangla version",
+        "bn": "রাবি বি ইউনিট (বাণিজ্য), বাংলা ভার্সন"
+      },
+      "under_review": {
+        "2": "'refer back to page 20' is standard English too"
+      },
+      "no_explanation": [
+        16
+      ]
     }
   }
 }

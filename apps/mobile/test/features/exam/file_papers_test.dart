@@ -1,4 +1,4 @@
-// F115: the eight RU and GST papers of our own file, as the app will download them: each opens, is marked as its exam was
+// F115: the RU and GST papers of our own file, as the app will download them: each opens, is marked as its exam was
 // (RU 1.25 per right answer, 100 marks), and shows nothing unreadable as a scored question.
 import 'dart:convert';
 import 'dart:io';
@@ -18,7 +18,7 @@ void main() {
   final files = Directory('../../content/file_papers').listSync().whereType<File>().toList()
     ..sort((a, b) => a.path.compareTo(b.path));
 
-  test('there are eight', () => expect(files, hasLength(8)));
+  test('there are twelve', () => expect(files, hasLength(12)));
 
   for (final file in files) {
     final name = file.uri.pathSegments.last;
@@ -36,6 +36,9 @@ void main() {
       expect(result.percentText, '100.0');
       final shown = AttemptResult.fromJson({...result.toJson(), 'time_taken_seconds': 60});
       expect(shown.markValue, shown.outOf);
+      // Per wrong answer: RU took off 0.20 in 2020-21, every other paper here 0.25 (F122).
+      final off = Exact.tryParse(name.startsWith('RU_') && name.contains('_2020-21_') ? '0.20' : '0.25');
+      expect(paper.negativeMarking, off);
       for (final q in scored) {
         expect(jsonEncode([q.json['stem'], q.json['options']]), isNot(contains('[?]')), reason: '$name ${q.num}');
       }

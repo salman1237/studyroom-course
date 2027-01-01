@@ -22,6 +22,7 @@ from app.core.config import Settings
 from app.importer.catalog import Catalog
 from app.importer.demo import DemoSets
 from app.importer.fetch import Fetcher, FetchError
+from app.importer.file_papers import FilePapers
 from app.importer.models import ImportRun
 from app.importer.plan import CourseTitles, CourseTitlesError, plan_all
 from app.importer.run import RunResult, run_import
@@ -435,8 +436,9 @@ def test_cli_all_dry_run_checks_every_published_set(monkeypatch: pytest.MonkeyPa
     assert "JU_A_2022-23_S1        checked" in out
     assert "course JU-A-bn, twin -" in out  # a human can check placement before a real import
     assert "course DU-A-bn, twin DU_A_2025-26_EN" in out
-    assert "RU_B_2023-24           checked" in out  # and the 8 papers of our own file (F115)
-    assert "12 of 13 set(s) checked (dry run, nothing written); 1 failed" in out
+    assert "RU_B_2023-24           checked" in out  # and the papers of our own file (F115)
+    ours = len(FilePapers.load().papers)
+    assert f"{4 + ours} of {5 + ours} set(s) checked (dry run, nothing written); 1 failed" in out
     assert "HTTP 404" in err
 
 
@@ -454,7 +456,8 @@ def test_cli_all_reports_an_invalid_published_entry_and_exits_1(
 
     assert code == 1
     assert "JU_A_2022-23_S1        FAILED" in out
-    assert "11 of 12 set(s) checked (dry run, nothing written); 1 failed" in out  # 8 of them our own file's
+    ours = len(FilePapers.load().papers)
+    assert f"{3 + ours} of {4 + ours} set(s) checked (dry run, nothing written); 1 failed" in out
 
 
 def test_cli_all_checks_the_database_before_fetching_any_page(
