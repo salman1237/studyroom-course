@@ -50,7 +50,8 @@ class EmailField extends StatelessWidget {
   }
 }
 
-/// A password field, hidden until its eye is tapped. Sent as typed, never trimmed. [same] is the field it must repeat.
+/// A password field, hidden until its eye is tapped. Sent as typed, never trimmed. [same] is the field it must repeat, [not] the
+/// one it must differ from.
 class PasswordField extends StatefulWidget {
   const PasswordField({
     required this.controller,
@@ -59,6 +60,7 @@ class PasswordField extends StatefulWidget {
     this.isNew = false,
     this.checkLength = true,
     this.same,
+    this.not,
     this.action = TextInputAction.next,
     this.onSubmitted,
     super.key,
@@ -76,6 +78,7 @@ class PasswordField extends StatefulWidget {
   /// False for a field whose length is another field's business: the repeated one.
   final bool checkLength;
   final TextEditingController? same;
+  final TextEditingController? not;
   final TextInputAction action;
   final VoidCallback? onSubmitted;
 
@@ -117,6 +120,7 @@ class _PasswordFieldState extends State<PasswordField> {
         if (widget.checkLength && (length < NewAccount.passwordMin || length > NewAccount.passwordMax)) {
           return l10n.passwordLength;
         }
+        if (widget.not case final other? when other.text == password) return l10n.passwordSame;
         if (widget.same case final same? when same.text != password) return l10n.passwordsDiffer;
         return null;
       },

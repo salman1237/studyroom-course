@@ -30,6 +30,7 @@
 | Create an account (F116) | `POST /api/v1/auth/signup` | `UserCreateModel`: `first_name` ≤ 20, `last_name` ≤ 20, `username` ≤ 40, `email` ≤ 40, `password` 6–100 (also optional `phone`, `dob`, `timezone`, `accepted_policies`, which the app doesn't send) | 201 `any`, not read. 400/401/403/409 → "refused": the body isn't documented, so the app can't say whether it was the email or the username (Q-50); 422 → "check what you typed". No reply, 408 or 5xx → "the account may have been made". Never retried |
 | The confirmation email again (F116) | `POST /api/v1/auth/resend-verification` | `{"email"}` | 400, 404 and 409 are shown like a sent one; 422 = not a valid address |
 | Password reset email (F116) | `POST /api/v1/auth/password-reset-request` | `{"email"}` | the same. The link's page is Campus365's: `password-reset-confirm/{token}` is not called by the app |
+| Change the password (F117) | `PUT /api/v1/auth/change-password` | Bearer; `UserChangePasswordModel`: `current_password` ≤ 100, `new_password` 6–100, `confirm_new_password` | 401/403 may mean the current password or the token (undocumented): the app asks `GET /auth/me` with the same token; still good → the password was wrong, else one refresh and one more try. 400/409/422 → refused. No reply, 408 or 5xx → "the password may have changed" |
 
 ### Phase P1 candidates (not allowed in D, Rule I3)
 | Purpose | Path | Note |

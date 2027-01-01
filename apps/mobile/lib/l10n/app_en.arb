@@ -3577,5 +3577,57 @@
   "createAccountCheck": "Campus365 didn't accept something you typed. Check the email, names and password.",
   "@createAccountCheck": {
     "description": "Sign-up refused because a value is not valid"
+  },
+  "changePasswordTitle": "Change password",
+  "@changePasswordTitle": {
+    "description": "Row in Settings and title of its page"
+  },
+  "changePasswordIntro": "This changes the password of your Campus365 account, so it changes everywhere you use it.",
+  "@changePasswordIntro": {
+    "description": "Under the title"
+  },
+  "currentPasswordLabel": "Current password",
+  "@currentPasswordLabel": {
+    "description": "Field label"
+  },
+  "passwordSame": "Choose one that's different from the current password.",
+  "@passwordSame": {
+    "description": "The new password equals the current one"
+  },
+  "changePasswordButton": "Change password",
+  "@changePasswordButton": {
+    "description": "Button"
+  },
+  "changingPassword": "Changing your password",
+  "@changingPassword": {
+    "description": "While the change is sent"
+  },
+  "passwordChanged": "Your password is changed.",
+  "@passwordChanged": {
+    "description": "Told after the change"
+  },
+  "passwordWrongCurrent": "The current password isn't right.",
+  "@passwordWrongCurrent": {
+    "description": "Campus365 refused the current password while the sign-in is still good"
+  },
+  "passwordRefused": "Campus365 didn't change the password. Check the current one, or choose another new one.",
+  "@passwordRefused": {
+    "description": "The change was refused; the reason is not known"
+  },
+  "passwordNoAnswer": "No answer from Campus365. The password may have changed all the same: next time, try the new one first.",
+  "@passwordNoAnswer": {
+    "description": "The change was sent but not answered"
+  },
+  "passwordFailed": "The password couldn't be changed. Try again later.",
+  "@passwordFailed": {
+    "description": "The change failed for another reason"
+  },
+  "changePasswordForgot": "Don't remember the current one? Once your mocks are sent, sign out and tap \"Forgot password?\" on the sign-in page.",
+  "@changePasswordForgot": {
+    "description": "Under the button"
+  },
+  "passwordNotChecked": "Your password has not changed: Campus365 stopped answering before it could be checked. Try again.",
+  "@passwordNotChecked": {
+    "description": "Refused, and it could not be found out why"
   }
 }

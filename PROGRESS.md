@@ -6,6 +6,11 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 ## Status
 - **F116-F119, account features (the human's request, 2027-01-01, D-090):** sign-up, password reset, password change, account
   deletion. Google sign-in is the fifth and waits for Campus365 (F064, Q-05).
+- **F117 done (2027-01-01): change the Campus365 password, in Settings (D-090).** Tests: `change_password_test.dart`. A wrong
+  current password is told apart from an ended sign-in. The reviewer's points are fixed: it never says "may have changed"
+  after a refusal; the "forgot it" line says to send the mocks first. **Device check 2027-01-01:** TMRV07P5G / Android 16
+  (BS88823AA14C0601334), under the shared phone lock, on the check copy with a made-up student: Settings, the page, changed,
+  back in Settings. **Not seen:** a real change on Campus365. **BN to review:** the strings from `changePasswordTitle` on.
 - **F116 done (2027-01-01): create a Campus365 account, the confirmation email again, "Forgot password?" (D-090).** Tests:
   `test/features/auth/account_api_test.dart`, `account_screens_test.dart`. The reviewer's points are fixed, each with a
   test: a reply that told which emails have accounts; the keyboard's "next" stopping at the eye; messages cut at large

@@ -1895,3 +1895,5 @@ endpoints directly, and course-service gets no password from the app and makes n
   - **The app never says whether an email has an account**: an email request answered 400, 404 or 409 is shown like a sent one.
   - **A sign-up is never retried** by the app, and an unanswered one says the account may exist all the same. Back is
     held while it is sent, so its outcome is always seen.
+  - **A wrong current password is told apart from an ended sign-in** by asking `/auth/me` with the same token (F117):
+    Campus365 doesn't document which one its 401 means.

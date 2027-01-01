@@ -132,7 +132,7 @@ final _uuid = RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]
 final _headerSafe = RegExp(r'^[\x21-\x7E]+$');
 
 /// The app's only Campus365 client (Mobile_Guidelines §2): login, refresh, me, logout, sign-up and the account emails
-/// (F116), the Study Room leaderboard (read-only). Paths are from `packages/campus365-openapi/openapi.beta.json`.
+/// (F116), a new password (F117), the Study Room leaderboard (read-only). Paths are from `packages/campus365-openapi/openapi.beta.json`.
 class Campus365Api {
   Campus365Api(this._dio);
 
@@ -216,6 +216,23 @@ class Campus365Api {
     if (const {400, 404, 409}.contains(status)) return;
     if (status == 422) throw Campus365Refused(endpoint, status);
     _check(endpoint, status);
+  }
+
+  /// `PUT /api/v1/auth/change-password` (F117). A 401 or 403 may mean the token or the current password (undocumented):
+  /// the caller finds out which. Never retried here.
+  Future<void> changePassword(String token, {required String current, required String next}) async {
+    const endpoint = 'change_password';
+    final response = await _send(
+      endpoint,
+      () => _dio.put<Object?>(
+        '/api/v1/auth/change-password',
+        data: {'current_password': current, 'new_password': next, 'confirm_new_password': next},
+        options: _auth(endpoint, token),
+      ),
+    );
+    final status = response.statusCode ?? 0;
+    if (const {400, 409, 422}.contains(status)) throw Campus365Refused(endpoint, status);
+    _checkAuthed(endpoint, status);
   }
 
   /// `POST /api/v1/auth/refresh`: a still-valid token for a fresh one (same `any` parsing as login).

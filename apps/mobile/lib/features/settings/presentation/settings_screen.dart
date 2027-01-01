@@ -92,6 +92,7 @@ class SettingsScreen extends ConsumerWidget {
                     const Divider(height: 1),
                     const CrashReportsSetting(),
                   ],
+                  const _ChangePassword(),
                   const _DeleteMyData(),
                   const SizedBox(height: AppSpacing.xl),
                   Text(
@@ -207,6 +208,27 @@ class _Choice<T extends Object> extends ConsumerWidget {
     selected: ref.watch(provider),
     onChanged: (value) => _saveOrSay(context, () => save(ref, value)),
   );
+}
+
+/// To the page that changes the Campus365 password (F117). Only for a signed-in student: the demo has no account.
+class _ChangePassword extends ConsumerWidget {
+  const _ChangePassword();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(sessionProvider).value is! SignedIn) return const SizedBox.shrink();
+    return Column(
+      children: [
+        const Divider(height: 1),
+        NavRow(
+          key: const Key('change-password'),
+          icon: AppIcons.lock,
+          title: context.l10n.changePasswordTitle,
+          onTap: () => context.push(Routes.newPasswordPage),
+        ),
+      ],
+    );
+  }
 }
 
 /// Delete my course data (FR-9.3, F060): asks first (it can't be undone), then deletes on course-service and on this

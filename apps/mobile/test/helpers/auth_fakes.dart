@@ -100,6 +100,10 @@ class FakeCampus365Api implements Campus365Api {
   Answer<void> onSignUp = () async {};
   Answer<void> onEmail = () async {};
 
+  /// Password changes asked for (F117): (token, current, new).
+  final passwordChanges = <(String, String, String)>[];
+  Answer<void> Function(String token)? onChangePassword;
+
   @override
   Dio get dio => throw UnimplementedError('the fake has no HTTP client');
 
@@ -129,6 +133,13 @@ class FakeCampus365Api implements Campus365Api {
     calls.add('password_reset_request');
     emails.add(('reset', email));
     return onEmail();
+  }
+
+  @override
+  Future<void> changePassword(String token, {required String current, required String next}) {
+    calls.add('change_password $token');
+    passwordChanges.add((token, current, next));
+    return onChangePassword?.call(token)() ?? Future.value();
   }
 
   @override

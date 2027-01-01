@@ -54,6 +54,9 @@ abstract final class Routes {
   /// opened from Profile.
   static const String settings = '/settings';
 
+  /// Change the Campus365 password (F117): signed in only. From Settings.
+  static const String newPasswordPage = '/settings/password';
+
   /// Downloads (FR-3.5): the papers stored on this phone, their storage, delete or download one. From Profile.
   static const String downloads = '/settings/downloads';
 

@@ -57,6 +57,7 @@ lib/
 | `/profile` | Profile | full screen, opened from the avatar on Course home: admit card with the target and numbers, sync, leaderboard, links, sign out (D-086) |
 | `/profile/about` | About | full screen, from Profile: version, sources, disclaimer, licences (F099, D-082) |
 | `/settings` | Settings | full screen, opened from Profile's gear (D-042, D-045, D-082) |
+| `/settings/password` | Change password | signed in only, from Settings (F117) |
 | `/settings/downloads` | Downloads | full screen, from Profile: stored papers, their size, delete; the target's papers not stored, Download (F063, D-051, D-082) |
 Bottom navigation: **Home · Papers · Practice · Progress · Universities** (the fifth shown as "Unis" in English, F090). Exam, result and review hide the bottom bar.
 

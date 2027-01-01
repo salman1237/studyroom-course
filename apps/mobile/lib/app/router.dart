@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/auth/session.dart';
+import '../features/auth/presentation/change_password_screen.dart';
 import '../features/auth/presentation/email_link_screen.dart';
 import '../features/auth/presentation/launch_screen.dart';
 import '../features/auth/presentation/sign_in_screen.dart';
@@ -163,6 +164,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.bankRun, builder: (context, state) => const BankRunScreen()),
       GoRoute(path: Routes.leaderboard, builder: (context, state) => const LeaderboardScreen()),
       GoRoute(path: Routes.settings, builder: (context, state) => const SettingsScreen()),
+      GoRoute(
+        path: Routes.newPasswordPage,
+        // not in the demo: it has no account
+        redirect: (context, state) => ref.read(sessionProvider).value is SignedIn ? null : Routes.settings,
+        builder: (context, state) => const ChangePasswordScreen(),
+      ),
       GoRoute(path: Routes.downloads, builder: (context, state) => const DownloadsScreen()),
       GoRoute(path: Routes.profile, builder: (context, state) => const ProfileScreen()),
       GoRoute(path: Routes.about, builder: (context, state) => const AboutScreen()),
