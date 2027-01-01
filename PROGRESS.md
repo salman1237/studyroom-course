@@ -8,8 +8,8 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   deletion, Google sign-in (F064).
 - **Real APK on the human's phone (2027-01-01, 22:27, their yes): `admission-aid-6e9ac50.apk` in place of the one of
   2026-12-27.** It opens without errors. "Continue with Google" stops with `start-answer`: Campus365 answered 200, but not
-  with a Google address that returns to ours (most likely it ignores `redirect_uri` and names its own callback). Waits for
-  the human to open the address with `redirect_uri` and say what comes back (Q-05). No browser opened, nobody signed in.
+  with a Google address that returns to ours: the human confirmed that Campus365's API ignores `redirect_uri` and names its
+  own callback. **Waits for a change in Campus365's server (Q-05)**; the app should then work as it is. No browser opened, nobody signed in.
 - **F064 passing (2027-01-01): "Continue with Google" (D-091, Q-05).** (Commit cd1ffae went out before its verification had
   passed: a test's list of channels lacked the new one; fixed in the next commit, nothing in the app or server was wrong.) Campus365 allowed our return address (the human, "option
   B done"). Google's page opens in the browser; `https://api-studyroom.salmandev.io/auth/google/callback` opens the app
