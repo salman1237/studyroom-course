@@ -288,6 +288,18 @@ class CourseApi {
     _check(endpoint, response.statusCode ?? 0);
   }
 
+  /// `GET /api/v1/bank/{part}` (F111, F112): the question bank's `universities`, `subjects` or `questions`, for practice
+  /// only. 404 ([CourseApiNotFound]): no such university in the bank. Parsed by the bank repository. [token] as in
+  /// [submitAttempt].
+  Future<Map<Object?, Object?>> bank(
+    String part, {
+    required String token,
+    Map<String, Object?> query = const {},
+  }) async {
+    const endpoint = 'bank';
+    return _object(endpoint, await _get(endpoint, '/api/v1/bank/$part', query: query, token: token));
+  }
+
   /// `DELETE /api/v1/me` (204, F060): deletes the student's course data on course-service (attempts with their answers
   /// and corrections, and the learner row). Repeating it is fine.
   Future<void> deleteMyData({required String token}) async {

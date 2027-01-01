@@ -119,6 +119,17 @@ class FakeCourseApi implements CourseApi {
   @override
   Dio get dio => throw UnimplementedError();
 
+  /// part and query → the answer, e.g. `bank subjects {university: DU}` (F112).
+  Future<Map<Object?, Object?>> Function(String part, Map<String, Object?> query) onBank = (part, query) async =>
+      throw const CourseApiUnavailable('bank');
+  final banks = <String>[];
+
+  @override
+  Future<Map<Object?, Object?>> bank(String part, {required String token, Map<String, Object?> query = const {}}) {
+    banks.add('$part $query $token');
+    return onBank(part, query);
+  }
+
   @override
   Future<List<CourseSummary>> courses() => throw UnimplementedError();
 

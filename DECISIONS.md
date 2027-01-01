@@ -1829,3 +1829,37 @@ first, without the ten answers Progress still asks before it names one as the we
 wrong question in the result's map has a cross beside its red (Rule E5: some students can't tell red from green).
 The icons come from
 `lucide_icons_flutter`, a new package the human agreed to keep (2027-01-01). *Revisit if:* students say the bubbles are hard to read, or a sheet's colour fails on a real phone.
+
+**D-087 (2027-01-01) Practice from the question bank is a room of its own (F112).** From Practice, for a signed-in student:
+whose questions (all, or one university), a subject or all mixed, then how many, the language, verified answers only, the
+chapter; one question at a time with its answer and explanation.
+  - **Nothing of it is stored or sent**: no session, no answer, no mistake to fix. So it can't reach a mark, readiness, the
+    answered questions, today's three or the streak, and every page says so. It has its own state (`BankRun`), never the
+    drill's, which writes attempts. *Why:* the human chose "for practice only" for these questions (D-084), and a bank
+    question is in none of our papers, so course-service couldn't grade an attempt of it.
+  - **"Answer not verified yet" stands on the question before and after the answer**, and the end counts how many. Only a
+    literal `verified: true` from course-service takes it away.
+  - **A question the app can't show whole is left out** (a missing option, a key that is no option), never repaired.
+  - **Online only.** 25,000 questions aren't a download, and a corrected answer reaches the next practice. Offline it says so.
+  - "Once more" takes the next page of the same order, so none comes again before all have come.
+  *Revisit if:* the client wants bank practice in the streak, or offline packs per university.
+
+**D-088 (2027-01-01) Every university can be chosen as the target; RU and GST get real mocks.** The human asked why the first
+page shows only DU and JU ("where is other universities?") and chose, from three options: all universities at the start,
+plus mocks for RU and GST. Until now a target was a course with papers from publications.campus365.pro, which has published
+DU and JU only. To build, after F112, as features of their own:
+  - **Any university as the target.** One without papers of ours opens with practice from the question bank and its
+    admission dates, and says plainly that it has no mocks yet. No readiness is made up for it.
+  - **Mocks for RU and GST** from Campus365's own originals in the client's file (55 RU and 13 GST papers in
+    `gold_drive_publications_extracted_snapshot.zip`, counted by folder; how many are complete is not known yet). Only
+    papers that pass the same checks as ours: every question there, one clear key each from the original, a known
+    duration and negative marking. A paper that fails stays practice only, with the reason; nothing is filled in.
+  *Why not mocks for all:* the other universities' papers are mostly incomplete and largely from the two web sites, whose
+  answers the human set aside for practice only (D-084).
+  *What the 68 files hold (counted the same day):* transcriptions, mostly of printed coaching solution books, each key then
+  checked by Campus365 itself (`keys.json`: 4,686 printed key and own solve agree, 65 corrected with proof, 772 solved
+  because no key was printed, 259 held). 56 of the 68 have checked keys with 0 to 11 held questions each; the other 12 are
+  photos of real papers with no printed key, so nearly all of their keys are only "solved". **What is missing is the exam
+  rules:** most RU files state no time, total or negative marking, and some of GST's don't either; GST A is "answer any two
+  of three subjects", which our exam can't do yet. So RU and GST mocks wait for the rules per unit and year from a source
+  the human accepts. Nothing is assumed.

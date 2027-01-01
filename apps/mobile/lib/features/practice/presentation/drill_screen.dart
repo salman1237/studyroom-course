@@ -33,6 +33,7 @@ import '../../exam/presentation/exam_text.dart';
 import '../../papers/presentation/paper_text.dart';
 import '../data/drill_controller.dart';
 import '../data/practice_data.dart';
+import 'answered_foot.dart';
 
 /// A subject drill in instant explanation mode (FR-4.7): one question at a time; after an answer, right or wrong in
 /// colour, icon and words, the correct option and the explanation; then the next. Not timed, not a mock. Leaving asks
@@ -310,7 +311,7 @@ class _Question extends ConsumerWidget {
           ),
         ),
         if (done)
-          _Answered(
+          AnsweredFoot(
             outcome: outcome,
             letters: [
               for (final (i, c) in q.question.options.indexed)
@@ -339,92 +340,6 @@ RichField? _field(Object? raw) {
     return RichField.fromJson(raw);
   } on FormatException {
     return null; // ExamPaper.parse already refused a paper whose stem or options aren't rich fields
-  }
-}
-
-/// The foot after an answer: right on green, wrong on red with the right letter, skipped on the quiet ground; and the
-/// way on. Read out as soon as it appears: the student has just tapped an option.
-class _Answered extends StatelessWidget {
-  const _Answered({required this.outcome, required this.letters, required this.last, required this.onNext});
-
-  final Outcome? outcome;
-
-  /// The right option's letter, or letters.
-  final List<String> letters;
-  final bool last;
-  final VoidCallback onNext;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
-    final brand = BrandColors.of(context);
-    final colors = AnswerColors.of(context);
-    final answer = l10n.drillItIs(letters.join(', '));
-    // The word stands over the answer: never the colour and a sign alone (Rule E5).
-    final (ground, ink, icon, word, words) = switch (outcome) {
-      Outcome.right => (colors.correctSoft, colors.correct, AppIcons.check, null, l10n.drillThatsRight),
-      Outcome.wrong => (colors.wrongSoft, colors.wrong, AppIcons.close, l10n.reviewWrong, answer),
-      _ => (brand.card, brand.ink, AppIcons.blank, l10n.drillSkipped, answer),
-    };
-    final stacked = MediaQuery.textScalerOf(context).scale(1) > 1.35;
-    final said = Semantics(
-      key: const ValueKey('drill-outcome'),
-      container: true,
-      liveRegion: true,
-      label: word == null ? l10n.reviewCorrect : '$word. $words',
-      excludeSemantics: true,
-      child: Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(shape: BoxShape.circle, color: ink),
-            child: Icon(icon, size: 22, color: ground),
-          ),
-          const SizedBox(width: 11),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (word != null) Text(word, style: text.labelLarge?.copyWith(color: ink, height: 1.1)),
-                Text(words, style: text.headlineSmall?.copyWith(color: ink)),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-    final next = PillButton(label: last ? l10n.drillSeeSummary : l10n.drillNext, expand: stacked, onPressed: onNext);
-    return Material(
-      color: ground,
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
-      child: SafeArea(
-        top: false,
-        minimum: const EdgeInsets.only(bottom: AppSpacing.md),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, AppSpacing.lg, 20, 0),
-          child: stacked
-              ? Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    said,
-                    const SizedBox(height: AppSpacing.md),
-                    next,
-                  ],
-                )
-              : Row(
-                  children: [
-                    Expanded(child: said),
-                    const SizedBox(width: AppSpacing.sm),
-                    next,
-                  ],
-                ),
-        ),
-      ),
-    );
   }
 }
 

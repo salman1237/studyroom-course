@@ -5,6 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import '../core/auth/session.dart';
 import '../features/auth/presentation/launch_screen.dart';
 import '../features/auth/presentation/sign_in_screen.dart';
+import '../features/bank/presentation/bank_run_screen.dart';
+import '../features/bank/presentation/bank_screen.dart';
+import '../features/bank/presentation/bank_setup_screen.dart';
 import '../features/course_home/presentation/course_home_screen.dart';
 import '../features/downloads/presentation/downloads_screen.dart';
 import '../features/exam/presentation/answer_sheet_screen.dart';
@@ -121,6 +124,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: Routes.drill, builder: (context, state) => const DrillScreen()),
       GoRoute(path: Routes.flashcards, builder: (context, state) => const FlashcardsScreen()),
+      GoRoute(path: Routes.bank, builder: (context, state) => const BankScreen()),
+      GoRoute(
+        path: '/practice/bank/setup',
+        builder: (context, state) => BankSetupScreen(
+          subject: state.uri.queryParameters['subject'],
+          university: state.uri.queryParameters['university'],
+        ),
+      ),
+      GoRoute(path: Routes.bankRun, builder: (context, state) => const BankRunScreen()),
       GoRoute(path: Routes.leaderboard, builder: (context, state) => const LeaderboardScreen()),
       GoRoute(path: Routes.settings, builder: (context, state) => const SettingsScreen()),
       GoRoute(path: Routes.downloads, builder: (context, state) => const DownloadsScreen()),

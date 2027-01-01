@@ -8,6 +8,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/routes.dart';
 import '../../../app/theme/sheet.dart';
 import '../../../app/theme/tokens.dart';
+import '../../../app/theme/icons.dart';
+import '../../../core/auth/session.dart';
+import '../../../core/widgets/nav_row.dart';
 import '../../../core/bubbles/bubble_field.dart';
 import '../../../core/bubbles/bubble_glyphs.dart';
 import '../../../core/l10n/digits.dart';
@@ -265,6 +268,7 @@ class _SetupState extends ConsumerState<_Setup> {
               onPressed: () => context.go(Routes.papers),
             ),
           ),
+          const _BankRow(),
         ],
       );
     }
@@ -333,6 +337,7 @@ class _SetupState extends ConsumerState<_Setup> {
             onTap: _flash,
           ),
         ]),
+        const _BankRow(),
         if (_mistakesEmpty && mistakes != 0) ...[
           const SizedBox(height: AppSpacing.md),
           Notice(message: l10n.mistakesNone),
@@ -365,6 +370,26 @@ class _SetupState extends ConsumerState<_Setup> {
             child: Center(child: CircularProgressIndicator(color: sheet.pen)),
           ),
       ],
+    );
+  }
+}
+
+/// The way to the question bank (F112), for a signed-in student: the demo has no account to read it with.
+class _BankRow extends ConsumerWidget {
+  const _BankRow();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(sessionProvider).value is! SignedIn) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.md),
+      child: NavRow(
+        key: const ValueKey('hub-bank'),
+        icon: AppIcons.book,
+        title: context.l10n.bankTitle,
+        subtitle: context.l10n.bankTile,
+        onTap: () => context.push(Routes.bank),
+      ),
     );
   }
 }

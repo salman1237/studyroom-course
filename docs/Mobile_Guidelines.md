@@ -46,6 +46,9 @@ lib/
 | `/practice` | Subject drill setup | `?subject=physics` (FR-7.3's Practise button) |
 | `/practice/drill` | Subject drill, one question at a time (FR-4.7) | full screen; back asks "End this practice?" and keeps what was answered |
 | `/practice/flashcards` | Flash cards, one card at a time (FR-6.3) | full screen; back asks "End flash cards?" (nothing is saved) |
+| `/practice/bank` | The question bank: whose questions, then a subject (F112) | full screen, from Practice; signed in only (the demo is told so), needs the internet |
+| `/practice/bank/setup` | How many, which language, verified only, chapter (F112) | `?subject=&university=`, both optional |
+| `/practice/bank/run` | A practice from the bank, one question at a time (F112) | full screen; back asks; in memory only, nothing is stored or sent |
 | `/progress` | Progress | |
 | `/universities` | Universities: the admission routine and every university (F076) | the fifth tab (Q-33); from course-service's public guide, or the copy stored on this phone |
 | `/universities/:universityId` | A university's page in the guide (F076) | inside the Universities tab; every section with its sources and checked dates |

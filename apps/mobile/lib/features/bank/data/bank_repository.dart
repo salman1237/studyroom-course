@@ -1,0 +1,74 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/api/course_api.dart';
+import '../../../core/auth/session.dart';
+import '../domain/bank.dart';
+
+/// The question bank on course-service, for a signed-in student (F112). Nothing is kept on the phone: 25,000 questions are
+/// not a download, and a corrected answer must reach the next practice.
+abstract interface class BankRepository {
+  Future<BankUniversities> universities();
+
+  /// The subjects with their chapters, of one university or of all ([university] null).
+  Future<List<BankSubject>> subjects(String? university);
+
+  /// Page [page] (from 1) of the questions that fit [choice], [BankChoice.count] a page, in [seed]'s order.
+  Future<BankPage> questions(BankChoice choice, {required String seed, required int page});
+}
+
+/// Every call carries the token the session holds; one course-service refuses is renewed once and the call repeated;
+/// refused again, the session ends (Rule I4).
+class RemoteBankRepository implements BankRepository {
+  RemoteBankRepository({required this._api, required this._session});
+
+  final CourseApi _api;
+  final SessionController _session;
+
+  Future<T> _read<T>(String part, Map<String, Object?> query, T Function(Map<Object?, Object?> json) parse) async {
+    final held = await _session.currentToken();
+    if (held == null) throw const CourseApiUnauthorized('bank');
+    Map<Object?, Object?> json;
+    try {
+      json = await _api.bank(part, query: query, token: held.token);
+    } on CourseApiUnauthorized {
+      final fresh = await _session.renew(held);
+      if (fresh == null) rethrow; // the refresh was refused: the session has ended
+      try {
+        json = await _api.bank(part, query: query, token: fresh.token);
+      } on CourseApiUnauthorized {
+        await _session.expireIf(fresh);
+        rethrow;
+      }
+    }
+    try {
+      return parse(json);
+    } on BankShapeError {
+      throw const CourseApiRequestError('bank', 200);
+    }
+  }
+
+  @override
+  Future<BankUniversities> universities() => _read('universities', const {}, BankUniversities.fromJson);
+
+  @override
+  Future<List<BankSubject>> subjects(String? university) =>
+      _read('subjects', {'university': ?university}, subjectsFromJson);
+
+  @override
+  Future<BankPage> questions(BankChoice choice, {required String seed, required int page}) =>
+      _read('questions', {...choice.query, 'seed': seed, 'page': page, 'per_page': choice.count}, BankPage.fromJson);
+}
+
+final bankRepositoryProvider = Provider<BankRepository>(
+  (ref) => RemoteBankRepository(api: ref.watch(courseApiProvider), session: ref.read(sessionProvider.notifier)),
+);
+
+final bankUniversitiesProvider = FutureProvider.autoDispose<BankUniversities>(
+  (ref) => ref.watch(bankRepositoryProvider).universities(),
+  retry: (_, _) => null, // the student retries with the button
+);
+
+final bankSubjectsProvider = FutureProvider.autoDispose.family<List<BankSubject>, String?>(
+  (ref, university) => ref.watch(bankRepositoryProvider).subjects(university),
+  retry: (_, _) => null,
+);

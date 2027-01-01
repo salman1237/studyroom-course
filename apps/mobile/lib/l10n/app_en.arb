@@ -24,6 +24,114 @@
   "@back": {
     "description": "Screen reader label of a page's back button."
   },
+  "bankTitle": "Question bank",
+  "@bankTitle": {
+    "description": "Title of the question bank (F112) and of its tile on Practice."
+  },
+  "bankTile": "Real questions of many universities, by subject and chapter",
+  "@bankTile": {
+    "description": "The tile on Practice."
+  },
+  "bankLoading": "Loading the question bank",
+  "@bankLoading": {
+    "description": "Screen reader label while the bank loads."
+  },
+  "bankOffline": "The question bank needs the internet. Connect and try again.",
+  "@bankOffline": {
+    "description": "Offline."
+  },
+  "bankFailed": "The question bank couldn't be opened. Try again.",
+  "@bankFailed": {
+    "description": "Any other failure."
+  },
+  "bankSignIn": "Sign in with your Campus365 account to practise from the question bank.",
+  "@bankSignIn": {
+    "description": "Demo or signed out."
+  },
+  "bankFrom": "Whose questions?",
+  "@bankFrom": {
+    "description": "Title of the sheet to choose a university."
+  },
+  "bankFromChange": "Tap to choose a university",
+  "@bankFromChange": {
+    "description": "Under the university whose questions are shown."
+  },
+  "bankAllUniversities": "All universities",
+  "@bankAllUniversities": {
+    "description": "No university chosen."
+  },
+  "bankMixed": "All subjects mixed",
+  "@bankMixed": {
+    "description": "No subject chosen."
+  },
+  "bankPracticeOnly": "For practice only: nothing here counts in your marks, readiness or streak. A question whose answer isn't verified yet says so.",
+  "@bankPracticeOnly": {
+    "description": "Note on the bank's pages."
+  },
+  "bankChapter": "Chapter",
+  "@bankChapter": {
+    "description": "Heading."
+  },
+  "bankAllChapters": "All chapters",
+  "@bankAllChapters": {
+    "description": "No chapter chosen."
+  },
+  "bankLanguage": "Language of the questions",
+  "@bankLanguage": {
+    "description": "Heading."
+  },
+  "bankLanguageBoth": "Both",
+  "@bankLanguageBoth": {
+    "description": "Questions in either language."
+  },
+  "bankLanguageBn": "Bangla",
+  "@bankLanguageBn": {
+    "description": "Questions in Bangla."
+  },
+  "bankLanguageEn": "English",
+  "@bankLanguageEn": {
+    "description": "Questions in English."
+  },
+  "bankVerifiedOnly": "Verified answers only",
+  "@bankVerifiedOnly": {
+    "description": "Switch."
+  },
+  "bankVerifiedOnlyHint": "Leaves out the questions whose answer isn't verified yet",
+  "@bankVerifiedOnlyHint": {
+    "description": "Under the switch."
+  },
+  "bankNotVerified": "Answer not verified yet",
+  "@bankNotVerified": {
+    "description": "On every question whose answer is not Campus365's own (the client's words, D-084)."
+  },
+  "bankNone": "No question fits this choice. Change it a little.",
+  "@bankNone": {
+    "description": "Nothing found."
+  },
+  "bankPassage": "Read this first",
+  "@bankPassage": {
+    "description": "Over a passage the question is about."
+  },
+  "bankEndBody": "Nothing here is kept.",
+  "@bankEndBody": {
+    "description": "Asked before ending a practice early."
+  },
+  "bankBack": "Back to the question bank",
+  "@bankBack": {
+    "description": "Button."
+  },
+  "bankQuestions": "{count, plural, one{{count} question} other{{count} questions}}",
+  "@bankQuestions": {"description": "How many questions the bank has of something.", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
+  "bankAsked": "Asked: {where}",
+  "@bankAsked": {"description": "Where a question was asked, e.g. DU A 2019-20; digits already local.", "placeholders": {"where": {"type": "String"}}},
+  "bankAskedMore": "{where}, and {count} more",
+  "@bankAskedMore": {"description": "After the newest places a question was asked.", "placeholders": {"where": {"type": "String"}, "count": {"type": "int", "format": "decimalPattern"}}},
+  "bankSummaryUnverified": "{count, plural, one{The answer of {count} of these isn't verified yet} other{The answers of {count} of these aren't verified yet}}",
+  "@bankSummaryUnverified": {"description": "At the end of a practice.", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
+  "bankToPractise": "questions to practise",
+  "@bankToPractise": {
+    "description": "Under the big number of questions in bubbles."
+  },
   "homeTitle": "Course home",
   "@homeTitle": {
     "description": "Title of the course home screen."

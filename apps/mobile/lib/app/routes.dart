@@ -21,6 +21,16 @@ abstract final class Routes {
 
   /// Flash cards in progress (FR-6.3): full screen, no bottom bar.
   static const String flashcards = '/practice/flashcards';
+
+  /// The question bank (F112): choose where the questions are from and a subject; signed in only.
+  static const String bank = '/practice/bank';
+
+  /// How to practise [subject] of the bank (null: every subject mixed), of [university] or of all.
+  static String bankSetup({String? subject, String? university}) =>
+      Uri(path: '/practice/bank/setup', queryParameters: {'subject': ?subject, 'university': ?university}).toString();
+
+  /// A practice from the bank in progress: full screen, no bottom bar.
+  static const String bankRun = '/practice/bank/run';
   static const String progress = '/progress';
 
   /// The university admission guide (F076, FR-21): the fifth tab (Q-33), the admission routine and every university.

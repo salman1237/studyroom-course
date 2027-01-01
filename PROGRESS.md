@@ -4,6 +4,21 @@ Read at session start. Update at session end (the stop-gate hook enforces it).
 Keep it short: this is a handoff note, not a diary. Move older sessions to "Log" at the bottom.
 
 ## Status
+- **Next after F112 (the human's choice, 2027-01-01, D-088): every university as a target, and RU and GST mocks** from the
+  client's original papers. Not in `feature_list.json` yet: add the features first. Checked 2027-01-01 (D-088): 56 of the 68 papers
+  have keys Campus365 checked, but most state no time, total or negative marking. Mocks wait for those rules per unit and
+  year (asked the human, 2027-01-01); "any university as the target" can be built first.
+- **F112 done (2027-01-01): practice from the question bank in the app (D-087).** Built with tests
+  (`test/features/bank`, 51): `/practice/bank`, `/setup`, `/run`. The reviewer's second pass: PASS; `verify.sh check` OK.
+  The first review found and these are fixed, each with a test: a start left behind could open another subject's
+  questions or open after the student had gone back; "answer not verified yet" could be out of view while the answer
+  showed; a practice kept in memory after a sign-out mid-load; wrong words when Campus365 was unreachable; a university
+  the bank no longer lists.
+  **Device check 2027-01-01:** TMRV07P5G / Android 16 (BS88823AA14C0601334), under the shared phone lock, on a check copy
+  the human signed in to, against the live bank (32,950 questions): the university list, Rajshahi, subjects, chapters, a
+  verified and an unverified question, wrong answer, skip, end, summary; EN and BN, night, text 2.0; nothing counted on
+  Home. 0 crashes, 0 Flutter errors; the copy removed, font 1.0, night off, the human's own app untouched.
+  **BN to review:** the 30 new strings `bank…` in `apps/mobile/lib/l10n/app_bn.arb`.
 - **F109 passing (2027-01-01): Redesign 3.0 (D-086).** The human accepted the removed tests below and the push. Every screen is in the new look and every mobile test describes it (2027-01-01: 1,561
   pass; `verify.sh check` OK). **Device check 2027-01-01:** TMRV07P5G / Android 16 (BS88823AA14C0601334), under the shared
   phone lock, on a check copy (`app.campus365.admissionaid.check`): `integration_test/exam_flow_test.dart` built as the app
