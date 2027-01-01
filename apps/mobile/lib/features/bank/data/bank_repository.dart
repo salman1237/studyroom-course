@@ -13,8 +13,8 @@ import '../domain/bank.dart';
 abstract interface class BankRepository {
   Future<BankUniversities> universities();
 
-  /// The subjects with their chapters, of one university or of all ([university] null).
-  Future<List<BankSubject>> subjects(String? university);
+  /// The subjects with their chapters, of one university or of all ([university] null), with the questions [repeat] asks.
+  Future<List<BankSubject>> subjects(String? university, BankRepeat repeat);
 
   /// Page [page] (from 1) of the questions that fit [choice], [BankChoice.count] a page, in [seed]'s order.
   Future<BankPage> questions(BankChoice choice, {required String seed, required int page});
@@ -55,8 +55,8 @@ class RemoteBankRepository implements BankRepository {
   Future<BankUniversities> universities() => _read('universities', const {}, BankUniversities.fromJson);
 
   @override
-  Future<List<BankSubject>> subjects(String? university) =>
-      _read('subjects', {'university': ?university}, subjectsFromJson);
+  Future<List<BankSubject>> subjects(String? university, BankRepeat repeat) =>
+      _read('subjects', {'university': ?university, 'asked': ?repeat.code}, subjectsFromJson);
 
   @override
   Future<BankPage> questions(BankChoice choice, {required String seed, required int page}) =>
@@ -72,8 +72,11 @@ final bankUniversitiesProvider = FutureProvider.autoDispose<BankUniversities>(
   retry: (_, _) => null, // the student retries with the button
 );
 
-final bankSubjectsProvider = FutureProvider.autoDispose.family<List<BankSubject>, String?>(
-  (ref, university) => ref.watch(bankRepositoryProvider).subjects(university),
+/// Whose questions (null: all), and which by how often they came.
+typedef BankScope = ({String? university, BankRepeat repeat});
+
+final bankSubjectsProvider = FutureProvider.autoDispose.family<List<BankSubject>, BankScope>(
+  (ref, scope) => ref.watch(bankRepositoryProvider).subjects(scope.university, scope.repeat),
   retry: (_, _) => null,
 );
 

@@ -128,14 +128,69 @@ class _BankRunScreenState extends ConsumerState<BankRunScreen> {
   }
 }
 
-/// "DU A 2019-20, JU C 2021-22", and how many more; null when the bank doesn't say.
-String? askedLine(BuildContext context, List<BankAsked> asked) {
-  if (asked.isEmpty) return null;
-  final l10n = context.l10n;
-  final language = Localizations.localeOf(context).languageCode;
-  const most = 3;
-  final where = asked.take(most).map((a) => localDigits('$a', language)).join(', ');
-  return l10n.bankAsked(asked.length > most ? l10n.bankAskedMore(where, asked.length - most) : where);
+/// Where a question came (F121, the client's "university, year and unit tags"): how many times when it was more than once,
+/// then a tag for each test, newest first, three of them until the rest are asked for. Nothing when the bank doesn't say.
+class AskedTags extends StatefulWidget {
+  const AskedTags({required this.asked, required this.times, super.key});
+
+  final List<BankAsked> asked;
+  final int times;
+
+  static const shown = 3;
+
+  @override
+  State<AskedTags> createState() => _AskedTagsState();
+}
+
+class _AskedTagsState extends State<AskedTags> {
+  bool _all = false;
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.asked.isEmpty) return const SizedBox.shrink();
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final language = Localizations.localeOf(context).languageCode;
+    final rest = widget.asked.length - AskedTags.shown;
+    final tags = _all || rest <= 0 ? widget.asked : widget.asked.take(AskedTags.shown).toList();
+    return Wrap(
+      key: const Key('bank-asked'),
+      spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.sm,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        if (widget.times >= 2)
+          StatusChip(
+            key: const Key('bank-came-times'),
+            label: l10n.bankCameTimes(widget.times),
+            icon: AppIcons.replay,
+            tone: ChipTone.brand,
+          ),
+        for (final (i, a) in tags.indexed)
+          Semantics(
+            container: true,
+            label: [if (i == 0) '${l10n.bankCameIn}:', localDigits('$a', language)].join(' '),
+            excludeSemantics: true,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+                child: Text(localDigits(a.tag, language), style: theme.textTheme.labelLarge),
+              ),
+            ),
+          ),
+        if (!_all && rest > 0)
+          TextButton(
+            key: const Key('bank-asked-more'),
+            onPressed: () => setState(() => _all = true),
+            child: Text(l10n.bankTagsMore(rest)),
+          ),
+      ],
+    );
+  }
 }
 
 class _Question extends ConsumerWidget {
@@ -158,7 +213,6 @@ class _Question extends ConsumerWidget {
     final choice = run.answers[run.index];
     final letters = optionLetters(context, q.language);
     final options = q.options.entries.toList();
-    final asked = askedLine(context, q.asked);
     return Column(
       children: [
         Expanded(
@@ -220,6 +274,10 @@ class _Question extends ConsumerWidget {
                           ),
                         ],
                       ),
+                      if (q.asked.isNotEmpty) ...[
+                        const SizedBox(height: AppSpacing.sm),
+                        AskedTags(asked: q.asked, times: q.timesAsked),
+                      ],
                       if (!q.verified) ...[
                         const SizedBox(height: AppSpacing.sm),
                         Align(
@@ -280,14 +338,6 @@ class _Question extends ConsumerWidget {
                               style: text.bodyMedium?.copyWith(color: brand.muted),
                             ),
                           },
-                        ),
-                      ],
-                      if (asked != null) ...[
-                        const SizedBox(height: AppSpacing.md),
-                        Text(
-                          asked,
-                          key: const Key('bank-asked'),
-                          style: text.bodySmall?.copyWith(color: brand.muted),
                         ),
                       ],
                     ],

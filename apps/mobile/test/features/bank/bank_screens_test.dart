@@ -13,6 +13,7 @@ import 'package:studyroom_course/core/api/campus365_api.dart';
 import 'package:studyroom_course/core/api/course_api.dart';
 import 'package:studyroom_course/core/db/app_database.dart';
 import 'package:studyroom_course/features/bank/data/bank_controller.dart';
+import 'package:studyroom_course/features/bank/domain/bank.dart';
 import 'package:studyroom_course/features/bank/presentation/bank_run_screen.dart';
 import 'package:studyroom_course/features/bank/presentation/bank_screen.dart';
 import 'package:studyroom_course/features/bank/presentation/bank_setup_screen.dart';
@@ -143,6 +144,101 @@ void main() {
     });
   });
 
+  group('repeated or once (F121)', () {
+    testWidgets('the choice narrows the count, the subjects, the chapters and the questions', (tester) async {
+      await open(tester);
+      await tap(tester, find.text('Repeated'));
+      expect(bank.calls.last, 'subjects null repeated');
+      expect(find.bySemanticsLabel('75 questions'), findsOneWidget); // 60 and 15, in bubbles
+      expect(find.text('60 questions'), findsOneWidget);
+      expect(find.textContaining('two or more different tests'), findsOneWidget);
+      await tap(tester, key('bank-from'));
+      expect(find.text('800 questions'), findsNothing); // all its questions, not the repeated ones
+      await tap(tester, key('bank-university-RU'));
+      expect(bank.calls.last, 'subjects RU repeated'); // the choice stays with another university
+      await tap(tester, key('bank-subject-physics'));
+      expect(find.descendant(of: key('bank-setup-asked'), matching: find.text('Repeated')), findsOneWidget);
+      expect(find.text('9 questions'), findsOneWidget);
+      await tap(tester, key('bank-start'));
+      expect(bank.calls.last, 'questions {university: RU, subject: physics, asked: repeated} x10 seed p1');
+    });
+
+    testWidgets('once, all subjects mixed; then all again', (tester) async {
+      await open(tester);
+      await tap(tester, find.text('Once'));
+      expect(find.textContaining('in one test only'), findsOneWidget);
+      await tap(tester, key('bank-mixed'));
+      await tap(tester, key('bank-start'));
+      expect(bank.calls.last, 'questions {asked: once} x10 seed p1');
+      await open(tester);
+      expect(find.bySemanticsLabel('1,900 questions'), findsOneWidget);
+    });
+
+    testWidgets('none repeated here: it says so', (tester) async {
+      bank.noneRepeated = true;
+      await open(tester);
+      await tap(tester, find.text('Repeated'));
+      expect(find.textContaining('No repeated question here.'), findsOneWidget);
+      expect(key('bank-mixed'), findsNothing);
+    });
+
+    testWidgets('a repeated question: how many times, a tag for each test, the rest when asked for', (tester) async {
+      final asked = [
+        for (final (u, s) in [('DU', '2022-23'), ('JU', '2021-22'), ('RU', '2019-20'), ('BSc_Nursing', '2017-18')])
+          {'university': u, 'unit': 'A', 'session': s},
+      ];
+      bank.pages[1] = [BankQuestion.tryParse(bankQuestionJson('q1', asked: asked, timesAsked: 4))!];
+      await open(tester);
+      await start(tester);
+      expect(find.text('Came 4 times'), findsOneWidget);
+      expect(find.text('DU · A · 2022-23'), findsOneWidget);
+      expect(find.bySemanticsLabel('Came in: DU A 2022-23'), findsOneWidget);
+      expect(find.text('BSc Nursing · A · 2017-18'), findsNothing);
+      await tap(tester, find.text('1 more'));
+      expect(find.text('BSc Nursing · A · 2017-18'), findsOneWidget);
+      expect(key('bank-asked-more'), findsNothing);
+    });
+
+    for (final locale in const [Locale('en'), Locale('bn')]) {
+      testWidgets('text 2.0 on 360×690 (${locale.languageCode}): the choice, and a question with four tags', (
+        tester,
+      ) async {
+        tester.view.physicalSize = const Size(360, 690);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final asked = [
+          for (final s in ['2022-23', '2021-22', '2019-20', '2017-18']) {'university': 'DU', 'unit': 'A', 'session': s},
+        ];
+        bank.pages[1] = [BankQuestion.tryParse(bankQuestionJson('q1', asked: asked, timesAsked: 4))!];
+        await open(tester, locale: locale, textScale: 2);
+        await tap(tester, find.text(locale.languageCode == 'bn' ? 'বারবার আসা' : 'Repeated'));
+        await tap(tester, key('bank-mixed'));
+        await tap(tester, key('bank-start'));
+        expect(tester.takeException(), isNull);
+        expect(key('bank-came-times'), findsOneWidget);
+        await tap(tester, key('bank-asked-more'));
+        expect(tester.takeException(), isNull);
+        await tester.scrollUntilVisible(key('bank-option-A'), 100, scrollable: find.byType(Scrollable).last);
+        expect(key('bank-option-A'), findsOneWidget);
+      });
+    }
+
+    testWidgets('the count could not be read: said so, not "loading"', (tester) async {
+      await open(tester);
+      bank.failWith = const CourseApiUnavailable('bank');
+      await tap(tester, find.text('Repeated'));
+      expect(find.bySemanticsLabel('Number of questions not known'), findsOneWidget);
+      expect(find.bySemanticsLabel('Loading the question bank'), findsNothing);
+    });
+
+    testWidgets('no test known for sure: no tag at all', (tester) async {
+      bank.pages[1] = [BankQuestion.tryParse(bankQuestionJson('q1', asked: const []))!];
+      await open(tester);
+      await start(tester);
+      expect(key('bank-asked'), findsNothing);
+    });
+  });
+
   group('a question', () {
     testWidgets('"Answer not verified yet" stands on each question that needs it, before and after the answer', (
       tester,
@@ -165,7 +261,8 @@ void main() {
     ) async {
       await open(tester);
       await start(tester);
-      expect(find.text('Asked: RU C 2019-20'), findsOneWidget);
+      expect(find.text('RU · C · 2019-20'), findsOneWidget);
+      expect(key('bank-came-times'), findsNothing);
       expect(find.byKey(const ValueKey('explanation-box')), findsNothing);
       await tap(tester, key('bank-option-B'));
       expect(find.text("That's right!"), findsOneWidget);
@@ -369,7 +466,7 @@ void main() {
     await tap(tester, key('bank-subject-physics'));
     expect(find.text('তরঙ্গ'), findsOneWidget);
     await tap(tester, key('bank-start'));
-    expect(find.text('এসেছিল: RU C ২০১৯-২০'), findsOneWidget);
+    expect(find.text('RU · C · ২০১৯-২০'), findsOneWidget);
     await tap(tester, find.text('বাদ দাও'));
     await tap(tester, find.text('পরেরটা'));
     expect(find.text('উত্তর এখনো যাচাই হয়নি'), findsOneWidget);

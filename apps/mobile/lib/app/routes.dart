@@ -33,9 +33,12 @@ abstract final class Routes {
   /// The question bank (F112): choose where the questions are from and a subject; signed in only.
   static const String bank = '/practice/bank';
 
-  /// How to practise [subject] of the bank (null: every subject mixed), of [university] or of all.
-  static String bankSetup({String? subject, String? university}) =>
-      Uri(path: '/practice/bank/setup', queryParameters: {'subject': ?subject, 'university': ?university}).toString();
+  /// How to practise [subject] of the bank (null: every subject mixed), of [university] or of all; [asked] `repeated` or
+  /// `once` (F121), null for both.
+  static String bankSetup({String? subject, String? university, String? asked}) => Uri(
+    path: '/practice/bank/setup',
+    queryParameters: {'subject': ?subject, 'university': ?university, 'asked': ?asked},
+  ).toString();
 
   /// A practice from the bank in progress: full screen, no bottom bar.
   static const String bankRun = '/practice/bank/run';

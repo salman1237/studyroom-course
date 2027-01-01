@@ -16,6 +16,7 @@ import '../../../core/widgets/notice.dart';
 import '../../../core/widgets/page_top.dart';
 import '../../../core/widgets/pill_button.dart';
 import '../../../core/widgets/segmented_choice.dart';
+import '../../../core/widgets/status_chip.dart';
 import '../../../core/widgets/switch_row.dart';
 import '../../exam/data/exam_screens_data.dart';
 import '../../practice/domain/drill.dart' show drillCounts;
@@ -27,10 +28,13 @@ import 'bank_screen.dart';
 /// How to practise one subject of the bank, or all mixed ([subject] null): how many questions, in which language, only
 /// verified answers or not, and which chapter; then Start (F112).
 class BankSetupScreen extends ConsumerStatefulWidget {
-  const BankSetupScreen({required this.subject, required this.university, super.key});
+  const BankSetupScreen({required this.subject, required this.university, this.repeat = BankRepeat.all, super.key});
 
   final String? subject;
   final String? university;
+
+  /// Only the repeated questions, only those asked once, or all (F121): chosen on the page before, said here.
+  final BankRepeat repeat;
 
   @override
   ConsumerState<BankSetupScreen> createState() => _BankSetupScreenState();
@@ -61,6 +65,7 @@ class _BankSetupScreenState extends ConsumerState<BankSetupScreen> {
               chapter: _chapter,
               language: _language,
               verifiedOnly: _verifiedOnly,
+              repeat: widget.repeat,
               count: _count,
             ),
           );
@@ -92,7 +97,7 @@ class _BankSetupScreenState extends ConsumerState<BankSetupScreen> {
     final chapters = !signedIn || subject == null
         ? const <BankChapter>[]
         : ref
-                  .watch(bankSubjectsProvider(widget.university))
+                  .watch(bankSubjectsProvider((university: widget.university, repeat: widget.repeat)))
                   .value
                   ?.where((s) => s.id == subject)
                   .firstOrNull
@@ -122,6 +127,18 @@ class _BankSetupScreenState extends ConsumerState<BankSetupScreen> {
                     child: ListView(
                       padding: const EdgeInsets.fromLTRB(20, AppSpacing.xs, 20, AppSpacing.xl),
                       children: [
+                        if (widget.repeat != BankRepeat.all) ...[
+                          Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: StatusChip(
+                              key: const Key('bank-setup-asked'),
+                              label: widget.repeat == BankRepeat.repeated ? l10n.bankAskedRepeated : l10n.bankAskedOnce,
+                              icon: widget.repeat == BankRepeat.repeated ? AppIcons.replay : AppIcons.check,
+                              tone: ChipTone.brand,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                        ],
                         Semantics(
                           container: true,
                           header: true,

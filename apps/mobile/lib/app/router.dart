@@ -8,6 +8,7 @@ import '../features/auth/presentation/email_link_screen.dart';
 import '../features/auth/presentation/launch_screen.dart';
 import '../features/auth/presentation/sign_in_screen.dart';
 import '../features/auth/presentation/sign_up_screen.dart';
+import '../features/bank/domain/bank.dart' show BankRepeat;
 import '../features/bank/presentation/bank_run_screen.dart';
 import '../features/bank/presentation/bank_screen.dart';
 import '../features/bank/presentation/bank_setup_screen.dart';
@@ -160,6 +161,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => BankSetupScreen(
           subject: state.uri.queryParameters['subject'],
           university: state.uri.queryParameters['university'],
+          repeat: BankRepeat.of(state.uri.queryParameters['asked']),
         ),
       ),
       GoRoute(path: Routes.bankRun, builder: (context, state) => const BankRunScreen()),

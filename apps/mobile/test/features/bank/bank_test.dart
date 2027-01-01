@@ -148,4 +148,20 @@ void main() {
     expect([for (var i = 0; i < 3; i++) run.outcome(i)], [BankOutcome.right, BankOutcome.wrong, BankOutcome.skipped]);
     expect((run.right, run.unverified), (1, 2));
   });
+
+  test('a question an older server serves without times_asked is never called repeated (F121)', () {
+    expect(BankQuestion.tryParse(bankQuestionJson('q'))!.timesAsked, 1);
+    expect(BankQuestion.tryParse(bankQuestionJson('q', timesAsked: 3))!.timesAsked, 3);
+    expect(BankQuestion.tryParse(bankQuestionJson('q', timesAsked: 0))!.timesAsked, 1);
+  });
+
+  test('the address and the server write the choice the same way', () {
+    expect([for (final r in BankRepeat.values) r.code], [null, 'repeated', 'once']);
+    expect(
+      [
+        for (final code in [null, 'repeated', 'once', 'often']) BankRepeat.of(code),
+      ],
+      [BankRepeat.all, BankRepeat.repeated, BankRepeat.once, BankRepeat.all],
+    );
+  });
 }

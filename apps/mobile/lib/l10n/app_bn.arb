@@ -50,8 +50,6 @@
   "bankEndBody": "এখানকার কিছু জমা থাকে না।",
   "bankBack": "প্রশ্নব্যাংকে ফেরো",
   "bankQuestions": "{count, plural, other{{count}টা প্রশ্ন}}",
-  "bankAsked": "এসেছিল: {where}",
-  "bankAskedMore": "{where}, আরও {count} বার",
   "bankSummaryUnverified": "{count, plural, other{এর মধ্যে {count}টার উত্তর এখনো যাচাই হয়নি}}",
   "bankToPractise": "প্রশ্ন, অনুশীলনের জন্য",
   "homeTitle": "কোর্স হোম",
@@ -802,5 +800,16 @@
   "passwordSet": "তোমার পাসওয়ার্ড দেওয়া হয়েছে।",
   "passwordSetRefused": "Campus365 পাসওয়ার্ডটা নেয়নি। অন্য একটা দিয়ে আবার চেষ্টা করো।",
   "passwordAlreadySet": "এই অ্যাকাউন্টের এখন একটা পাসওয়ার্ড আছে, হয়তো আগের চেষ্টায় দেওয়া হয়েছে। সেটা মনে না থাকলে সাইন আউট করে \"পাসওয়ার্ড ভুলে গেছো?\" চাপো।",
-  "passwordSetNoAnswer": "Campus365 থেকে উত্তর আসেনি। পাসওয়ার্ড হয়তো তবু দেওয়া হয়ে গেছে। কয়েক মিনিট পরে আবার চেষ্টা করো।"
+  "passwordSetNoAnswer": "Campus365 থেকে উত্তর আসেনি। পাসওয়ার্ড হয়তো তবু দেওয়া হয়ে গেছে। কয়েক মিনিট পরে আবার চেষ্টা করো।",
+  "bankAskedTitle": "কতবার এসেছে?",
+  "bankAskedAll": "সব",
+  "bankAskedRepeated": "বারবার আসা",
+  "bankAskedOnce": "একবার আসা",
+  "bankAskedRepeatedHint": "একই প্রশ্ন দুই বা তার বেশি আলাদা পরীক্ষায় এসেছে।",
+  "bankAskedOnceHint": "প্রশ্নব্যাংকের হিসাবে এগুলো একটা পরীক্ষাতেই এসেছে।",
+  "bankCameTimes": "{count} বার এসেছে",
+  "bankCameIn": "যেখানে এসেছে",
+  "bankTagsMore": "আরও {count}টা",
+  "bankNoneRepeated": "বারবার আসা প্রশ্ন এখানে নেই। অন্য বিশ্ববিদ্যালয় দেখো, নয়তো \"সব\" বাছো।",
+  "bankCountUnknown": "কত প্রশ্ন, জানা যায়নি"
 }

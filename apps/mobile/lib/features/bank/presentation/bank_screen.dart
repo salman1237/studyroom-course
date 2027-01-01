@@ -18,8 +18,10 @@ import '../../../core/subjects/subject_badge.dart';
 import '../../../core/widgets/bubble_message.dart';
 import '../../../core/widgets/choice_row.dart';
 import '../../../core/widgets/nav_row.dart';
+import '../../../core/widgets/notice.dart';
 import '../../../core/widgets/page_top.dart';
 import '../../../core/widgets/pill_button.dart';
+import '../../../core/widgets/segmented_choice.dart';
 import '../../exam/data/exam_screens_data.dart';
 import '../../onboarding/data/target_controller.dart';
 import '../data/bank_repository.dart';
@@ -35,6 +37,19 @@ class BankUniversityChoice extends Notifier<String?> {
 
   void set(String? code) => state = code;
 }
+
+/// All questions, the repeated ones or those asked once (F121): kept like the university.
+class BankRepeatChoice extends Notifier<BankRepeat> {
+  @override
+  BankRepeat build() {
+    ref.watch(sessionProvider.select((s) => s.value is SignedIn));
+    return BankRepeat.all;
+  }
+
+  void set(BankRepeat repeat) => state = repeat;
+}
+
+final bankRepeatChoiceProvider = NotifierProvider<BankRepeatChoice, BankRepeat>(BankRepeatChoice.new);
 
 final bankUniversityChoiceProvider = NotifierProvider<BankUniversityChoice, String?>(BankUniversityChoice.new);
 
@@ -59,7 +74,8 @@ class BankScreen extends ConsumerWidget {
     }
     final university = ref.watch(bankUniversityChoiceProvider);
     final all = ref.watch(bankUniversitiesProvider);
-    ref.watch(bankSubjectsProvider(university)); // read beside the universities, not after them
+    final scope = (university: university, repeat: ref.watch(bankRepeatChoiceProvider));
+    ref.watch(bankSubjectsProvider(scope)); // read beside the universities, not after them
     return switch (all) {
       AsyncValue(:final value?) when !all.hasError => _Bank(universities: value, onBack: back),
       AsyncError(:final error) when !all.isLoading => plain(
@@ -67,7 +83,7 @@ class BankScreen extends ConsumerWidget {
           error,
           onRetry: () => ref
             ..invalidate(bankUniversitiesProvider)
-            ..invalidate(bankSubjectsProvider(university)), // it failed with it
+            ..invalidate(bankSubjectsProvider(scope)), // it failed with it
         ),
       ),
       _ => plain(const BankLoading()),
@@ -85,6 +101,8 @@ class _Bank extends ConsumerWidget {
   Future<void> _pick(BuildContext context, WidgetRef ref, String? chosen) async {
     final all = universities;
     final language = Localizations.localeOf(context).languageCode;
+    // the counts are of all its questions: beside "Repeated" they would promise too many
+    final counts = ref.read(bankRepeatChoiceProvider) == BankRepeat.all;
     final picked = await showModalBottomSheet<(String?,)>(
       context: context,
       isScrollControlled: true,
@@ -103,7 +121,7 @@ class _Bank extends ConsumerWidget {
                 ChoiceRow(
                   key: const ValueKey('bank-university-all'),
                   label: l10n.bankAllUniversities,
-                  hint: l10n.bankQuestions(all.questions),
+                  hint: counts ? l10n.bankQuestions(all.questions) : null,
                   selected: chosen == null,
                   onTap: () => Navigator.of(context).pop((null,)),
                 ),
@@ -111,7 +129,7 @@ class _Bank extends ConsumerWidget {
                   ChoiceRow(
                     key: ValueKey('bank-university-${u.code}'),
                     label: u.name.of(language),
-                    hint: l10n.bankQuestions(u.questions),
+                    hint: counts ? l10n.bankQuestions(u.questions) : null,
                     selected: chosen == u.code,
                     onTap: () => Navigator.of(context).pop((u.code,)),
                   ),
@@ -134,7 +152,12 @@ class _Bank extends ConsumerWidget {
     // One the bank no longer lists is no choice: all of them again.
     final chosen = universities.items.where((u) => u.code == picked).firstOrNull;
     final university = chosen?.code;
-    final questions = chosen?.questions ?? universities.questions;
+    final repeat = ref.watch(bankRepeatChoiceProvider);
+    // The list of universities counts all questions; the chosen kind is counted by subject (null: not read).
+    final counted = ref.watch(bankSubjectsProvider((university: university, repeat: repeat)));
+    final questions = repeat == BankRepeat.all
+        ? chosen?.questions ?? universities.questions
+        : counted.value?.fold<int>(0, (sum, s) => sum + s.questions);
     return Scaffold(
       body: SheetPage(
         child: ListView(
@@ -149,11 +172,15 @@ class _Bank extends ConsumerWidget {
                   children: [
                     PageTop(title: l10n.bankTitle, onBack: onBack),
                     BubbleField(
-                      writeBubbles(localDigits('$questions', language), width: 26),
+                      writeBubbles(questions == null ? '-' : localDigits('$questions', language), width: 26),
                       margin: 1,
                       marks: true,
                       animate: true,
-                      semanticLabel: l10n.bankQuestions(questions),
+                      semanticLabel: questions != null
+                          ? l10n.bankQuestions(questions)
+                          : counted.hasError && !counted.isLoading
+                          ? l10n.bankCountUnknown
+                          : l10n.bankLoading,
                     ),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(20, 10, 20, AppSpacing.xl),
@@ -177,10 +204,30 @@ class _Bank extends ConsumerWidget {
                     subtitle: l10n.bankFromChange,
                     onTap: () => _pick(context, ref, university),
                   ),
+                  const SizedBox(height: AppSpacing.lg),
+                  Semantics(header: true, child: Text(l10n.bankAskedTitle, style: text.titleLarge)),
+                  const SizedBox(height: AppSpacing.md),
+                  SegmentedChoice<BankRepeat>(
+                    key: const Key('bank-asked-choice'),
+                    options: [
+                      SegmentOption(value: BankRepeat.all, label: l10n.bankAskedAll),
+                      SegmentOption(value: BankRepeat.repeated, label: l10n.bankAskedRepeated),
+                      SegmentOption(value: BankRepeat.once, label: l10n.bankAskedOnce),
+                    ],
+                    selected: repeat,
+                    onChanged: ref.read(bankRepeatChoiceProvider.notifier).set,
+                  ),
+                  if (repeat != BankRepeat.all) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      repeat == BankRepeat.repeated ? l10n.bankAskedRepeatedHint : l10n.bankAskedOnceHint,
+                      style: text.bodyMedium?.copyWith(color: muted),
+                    ),
+                  ],
                   const SizedBox(height: 22),
                   Semantics(header: true, child: Text(l10n.practiceDrillHeading, style: text.titleLarge)),
                   const SizedBox(height: AppSpacing.xs),
-                  BankSubjectList(university: university),
+                  BankSubjectList(university: university, repeat: repeat),
                 ],
               ),
             ),
@@ -194,17 +241,23 @@ class _Bank extends ConsumerWidget {
 /// All subjects mixed, then every subject with its number of questions; each opens how to practise it. Of one
 /// [university] or of all (null).
 class BankSubjectList extends ConsumerWidget {
-  const BankSubjectList({required this.university, super.key});
+  const BankSubjectList({required this.university, this.repeat = BankRepeat.all, super.key});
 
   final String? university;
+  final BankRepeat repeat;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final language = Localizations.localeOf(context).languageCode;
     final names = ref.watch(subjectNamesProvider).value;
-    final subjects = ref.watch(bankSubjectsProvider(university));
+    final scope = (university: university, repeat: repeat);
+    final subjects = ref.watch(bankSubjectsProvider(scope));
     return switch (subjects) {
+      AsyncData(value: []) when repeat == BankRepeat.repeated => Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+        child: Notice(message: l10n.bankNoneRepeated),
+      ),
       AsyncData(:final value) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -212,7 +265,7 @@ class BankSubjectList extends ConsumerWidget {
             key: const Key('bank-mixed'),
             icon: AppIcons.practice,
             title: l10n.bankMixed,
-            onTap: () => context.push(Routes.bankSetup(university: university)),
+            onTap: () => context.push(Routes.bankSetup(university: university, asked: repeat.code)),
           ),
           for (final s in value) ...[
             const Divider(height: 1),
@@ -221,14 +274,14 @@ class BankSubjectList extends ConsumerWidget {
               subject: s.id,
               name: subjectName(names, s.id, language),
               questions: s.questions,
-              onTap: () => context.push(Routes.bankSetup(subject: s.id, university: university)),
+              onTap: () => context.push(Routes.bankSetup(subject: s.id, university: university, asked: repeat.code)),
             ),
           ],
         ],
       ),
       AsyncError(:final error) when !subjects.isLoading => BankProblem(
         error,
-        onRetry: () => ref.invalidate(bankSubjectsProvider(university)),
+        onRetry: () => ref.invalidate(bankSubjectsProvider(scope)),
       ),
       _ => const Padding(padding: EdgeInsets.all(AppSpacing.xl), child: BankLoading()),
     };

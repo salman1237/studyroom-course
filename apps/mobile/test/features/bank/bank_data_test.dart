@@ -64,8 +64,8 @@ void main() {
       };
       final bank = (await signedIn()).read(bankRepositoryProvider);
       expect((await bank.universities()).items.first.code, 'DU');
-      expect((await bank.subjects(null)).first.chapters, hasLength(2));
-      await bank.subjects('RU');
+      expect((await bank.subjects(null, BankRepeat.all)).first.chapters, hasLength(2));
+      await bank.subjects('RU', BankRepeat.repeated);
       await bank.questions(const BankChoice(), seed: 's', page: 1);
       await bank.questions(
         const BankChoice(
@@ -74,6 +74,7 @@ void main() {
           chapter: 'তরঙ্গ (Waves)',
           language: 'bn',
           verifiedOnly: true,
+          repeat: BankRepeat.once,
           count: 20,
         ),
         seed: 's',
@@ -82,10 +83,10 @@ void main() {
       expect(api.banks, [
         'universities {} test-token',
         'subjects {} test-token',
-        'subjects {university: RU} test-token',
+        'subjects {university: RU, asked: repeated} test-token',
         'questions {seed: s, page: 1, per_page: 10} test-token',
         'questions {university: RU, subject: physics, chapter: তরঙ্গ (Waves), language: bn, verified_only: true, '
-            'seed: s, page: 2, per_page: 20} test-token',
+            'asked: once, seed: s, page: 2, per_page: 20} test-token',
       ]);
     });
 

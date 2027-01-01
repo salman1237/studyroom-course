@@ -127,9 +127,14 @@ final class BankAsked {
   final String unit;
   final String session;
 
-  /// "DU A 2019-20".
+  Iterable<String> get _parts => [university, unit, session].where((part) => part.isNotEmpty);
+
+  /// The tag on the question: "DU · A · 2019-20".
+  String get tag => _parts.join(' · ').replaceAll('_', ' ');
+
+  /// "DU A 2019-20", read out.
   @override
-  String toString() => [university, unit, session].where((part) => part.isNotEmpty).join(' ');
+  String toString() => _parts.join(' ').replaceAll('_', ' ');
 }
 
 /// One practice question with its answer.
@@ -145,6 +150,7 @@ final class BankQuestion {
     this.passage,
     this.explanation,
     this.asked = const [],
+    this.timesAsked = 1,
   });
 
   /// Null for a question this build can't show whole (an option that can't be read, a key that isn't an option): it is
@@ -170,6 +176,7 @@ final class BankQuestion {
           for (final letter in _list(accepted, 'accepted')) _text(letter, 'accepted'),
       };
       if (!right.every(options.containsKey)) return null;
+      final times = q['times_asked'];
       final language = q['language'];
       if (language != 'bn' && language != 'en') return null;
       final verified = q['verified'];
@@ -191,6 +198,7 @@ final class BankQuestion {
               session: '${_map(a, 'asked')['session'] ?? ''}',
             ),
         ],
+        timesAsked: times is int && times > 0 ? times : 1, // an older server doesn't say: never called repeated
       );
     } on BankShapeError {
       return null;
@@ -217,6 +225,9 @@ final class BankQuestion {
   final bool verified;
   final RichField? explanation;
   final List<BankAsked> asked;
+
+  /// In how many different tests it came, as course-service counts them: 2 or more is a repeated question.
+  final int timesAsked;
 }
 
 /// One page of practice questions.
@@ -241,6 +252,21 @@ final class BankPage {
   final int total;
 }
 
+/// Which questions by how often they came (F121, D-092): a question is repeated when it came in two or more different
+/// tests (university, unit and session); course-service decides, the app only asks.
+enum BankRepeat {
+  all(null),
+  repeated('repeated'),
+  once('once');
+
+  const BankRepeat(this.code);
+
+  /// As course-service and the app's address write it; null for all.
+  final String? code;
+
+  static BankRepeat of(String? code) => values.firstWhere((r) => r.code == code, orElse: () => all);
+}
+
 /// What the student chose to practise. A null is "all".
 final class BankChoice {
   const BankChoice({
@@ -249,6 +275,7 @@ final class BankChoice {
     this.chapter,
     this.language,
     this.verifiedOnly = false,
+    this.repeat = BankRepeat.all,
     this.count = 10,
   });
 
@@ -257,6 +284,7 @@ final class BankChoice {
   final String? chapter;
   final String? language;
   final bool verifiedOnly;
+  final BankRepeat repeat;
   final int count;
 
   Map<String, Object?> get query => {
@@ -265,6 +293,7 @@ final class BankChoice {
     'chapter': ?chapter,
     'language': ?language,
     if (verifiedOnly) 'verified_only': true,
+    'asked': ?repeat.code,
   };
 }
 

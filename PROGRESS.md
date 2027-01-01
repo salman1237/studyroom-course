@@ -12,6 +12,15 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   exam rules for 60 RU and GST papers, the 12 doubtful keys, the 5 stuck papers) and 96 university profiles. Order agreed:
   F120/F121 repeated and unique practice, then the form's papers as mocks, then pictures and profiles. **The 12 RU and GST
   papers without printed keys were solved by the data team: not "verified", and the human decides before they count.**
+- **F121 passing (2027-01-01): repeated / once in the app (D-092).** The choice on the bank page, its chip on the setup page,
+  "Came N times" and a tag per test on each question. Reviewed: PASS, its points fixed. **Device check 2027-01-01:**
+  TMRV07P5G / Android 16 (BS88823AA14C0601334), under the shared phone lock, on the check copy with a made-up student and made-up
+  questions: the choice, a question with five tags, EN, BN, night, text 2.0; 0 Flutter errors, no crash; the copy removed, font
+  1.0, night off. **Committed, not pushed: push it only after the live bank is loaded again** (until then "Repeated" would
+  be empty). **BN to review:** `bankAsked…`, `bankCame…`, `bankTagsMore`, `bankNoneRepeated`, `bankCountUnknown`.
+- **Waiting: the live reload for F120.** Migration 0019 is live (19:24 UTC). The load itself (one transaction, the same questions
+  and keys as now; `/root/bank_master.sql` and `/root/bank_gold.zip` are on the server from the last load) was blocked by the
+  auto mode's check and needs the human's yes.
 - **F120 passing (2027-01-01): repeated and unique questions on the server (D-092).** Tests: `tests/modules/bank`,
   `tests/importer/test_same_question.py`, `tests/domain/test_sittings.py`. The reviews found many of the first 2,200
   "repeated" to be one test under two names or a web list's wrong label: fixed, 1,278 are left. **After the deploy the live bank must be loaded

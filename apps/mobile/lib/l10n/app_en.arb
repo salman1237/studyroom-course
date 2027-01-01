@@ -214,10 +214,6 @@
   },
   "bankQuestions": "{count, plural, one{{count} question} other{{count} questions}}",
   "@bankQuestions": {"description": "How many questions the bank has of something.", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
-  "bankAsked": "Asked: {where}",
-  "@bankAsked": {"description": "Where a question was asked, e.g. DU A 2019-20; digits already local.", "placeholders": {"where": {"type": "String"}}},
-  "bankAskedMore": "{where}, and {count} more",
-  "@bankAskedMore": {"description": "After the newest places a question was asked.", "placeholders": {"where": {"type": "String"}, "count": {"type": "int", "format": "decimalPattern"}}},
   "bankSummaryUnverified": "{count, plural, one{The answer of {count} of these isn't verified yet} other{The answers of {count} of these aren't verified yet}}",
   "@bankSummaryUnverified": {"description": "At the end of a practice.", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
   "bankToPractise": "questions to practise",
@@ -3771,5 +3767,61 @@
   "passwordSetNoAnswer": "No answer from Campus365. The password may have been set all the same. Try again in a few minutes.",
   "@passwordSetNoAnswer": {
     "description": "The first password was sent but not answered"
+  },
+  "bankAskedTitle": "How often has it come?",
+  "@bankAskedTitle": {
+    "description": "Heading over the choice all / repeated / once"
+  },
+  "bankAskedAll": "All",
+  "@bankAskedAll": {
+    "description": "Choice: questions asked any number of times"
+  },
+  "bankAskedRepeated": "Repeated",
+  "@bankAskedRepeated": {
+    "description": "Choice: questions that came in two or more different tests"
+  },
+  "bankAskedOnce": "Once",
+  "@bankAskedOnce": {
+    "description": "Choice: questions that came in one test"
+  },
+  "bankAskedRepeatedHint": "The same question came in two or more different tests.",
+  "@bankAskedRepeatedHint": {
+    "description": "Under the choice when Repeated is chosen"
+  },
+  "bankAskedOnceHint": "As far as the question bank knows, it came in one test only.",
+  "@bankAskedOnceHint": {
+    "description": "Under the choice when Once is chosen"
+  },
+  "bankCameTimes": "Came {count} times",
+  "@bankCameTimes": {
+    "description": "Chip on a repeated question; count is 2 or more",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "bankCameIn": "Came in",
+  "@bankCameIn": {
+    "description": "Screen readers say this before the tests a question came in"
+  },
+  "bankTagsMore": "{count} more",
+  "@bankTagsMore": {
+    "description": "Button that shows the other tests a question came in",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "bankNoneRepeated": "No repeated question here. Choose another university, or All.",
+  "@bankNoneRepeated": {
+    "description": "The subject list is empty for Repeated"
+  },
+  "bankCountUnknown": "Number of questions not known",
+  "@bankCountUnknown": {
+    "description": "Screen readers say this when the count could not be loaded"
   }
 }

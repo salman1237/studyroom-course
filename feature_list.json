@@ -2314,7 +2314,15 @@
       "depends_on": [
         "F120"
       ],
-      "state": "not_started"
+      "state": "passing",
+      "started_at": "2027-01-01T19:23:29",
+      "evidence": {
+        "verified_at": "2027-01-01T19:33:27",
+        "command": "cd apps/mobile && flutter test test/features/bank",
+        "commit": "46d2925",
+        "dirty": true,
+        "full_check": true
+      }
     }
   ]
 }

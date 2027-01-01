@@ -15,6 +15,7 @@ Map<String, Object?> bankQuestionJson(
   String? passage,
   String? explanation = 'Because of this.',
   List<Map<String, Object?>>? asked,
+  int? timesAsked,
   Map<String, Object?>? options,
 }) => {
   'id': id,
@@ -37,6 +38,7 @@ Map<String, Object?> bankQuestionJson(
       [
         {'university': 'RU', 'unit': 'C', 'session': '2019-20'},
       ],
+  'times_asked': ?timesAsked,
 };
 
 BankQuestion bankQuestion(String id, {bool verified = true, String language = 'en', String? passage}) =>
@@ -58,6 +60,21 @@ const bankUniversitiesJson = {
     },
   ],
   'questions': 1900,
+};
+
+/// The repeated questions only (F121).
+const bankRepeatedJson = {
+  'items': [
+    {
+      'id': 'physics',
+      'questions': 60,
+      'verified': 40,
+      'chapters': [
+        {'name': 'তরঙ্গ (Waves)', 'questions': 9},
+      ],
+    },
+    {'id': 'bangla', 'questions': 15, 'verified': 5, 'chapters': <Object?>[]},
+  ],
 };
 
 const bankSubjectsJson = {
@@ -86,6 +103,9 @@ class FakeBankRepository implements BankRepository {
   };
   int total = 3;
 
+  /// No repeated question anywhere (F121).
+  bool noneRepeated = false;
+
   /// Holds [questions] until completed.
   Future<void>? gate;
 
@@ -101,9 +121,13 @@ class FakeBankRepository implements BankRepository {
   }
 
   @override
-  Future<List<BankSubject>> subjects(String? university) async {
-    _call('subjects $university');
-    return subjectsFromJson(bankSubjectsJson);
+  Future<List<BankSubject>> subjects(String? university, BankRepeat repeat) async {
+    _call(['subjects', '$university', ?repeat.code].join(' '));
+    return switch (repeat) {
+      BankRepeat.all => subjectsFromJson(bankSubjectsJson),
+      BankRepeat.repeated => noneRepeated ? const [] : subjectsFromJson(bankRepeatedJson),
+      BankRepeat.once => subjectsFromJson(bankSubjectsJson),
+    };
   }
 
   @override
