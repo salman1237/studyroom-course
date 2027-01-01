@@ -57,6 +57,9 @@ abstract final class Routes {
   /// Change the Campus365 password (F117): signed in only. From Settings.
   static const String newPasswordPage = '/settings/password';
 
+  /// Delete my account (F119): signed in only. From Settings.
+  static const String deleteAccount = '/settings/delete-account';
+
   /// Downloads (FR-3.5): the papers stored on this phone, their storage, delete or download one. From Profile.
   static const String downloads = '/settings/downloads';
 

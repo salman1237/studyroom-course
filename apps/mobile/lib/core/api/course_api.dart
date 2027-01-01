@@ -308,6 +308,14 @@ class CourseApi {
     _check(endpoint, response.statusCode ?? 0);
   }
 
+  /// `POST /api/v1/me/account-deletion` (202, F118): deletes the course data and asks staff to have Campus365 delete the
+  /// account. Repeating it is fine: the first request stays.
+  Future<void> requestAccountDeletion({required String token}) async {
+    const endpoint = 'delete_account';
+    final response = await _send(endpoint, '/api/v1/me/account-deletion', token: token, body: '{}');
+    _check(endpoint, response.statusCode ?? 0);
+  }
+
   Future<String?> _get(String endpoint, String path, {Map<String, Object?>? query, String? token}) async {
     final response = await _send(endpoint, path, query: query, token: token);
     final status = response.statusCode ?? 0;

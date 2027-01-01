@@ -1225,7 +1225,7 @@
         "F046"
       ],
       "state": "blocked",
-      "blocked_reason": "deferred: dropped from P1 by the human (Q-05, 2026-12-25)"
+      "blocked_reason": "Q-05: reopened by the human 2027-01-01; waits for Campus365: allowed redirect_uri for the app, and the field names of the login and callback answers"
     },
     {
       "id": "F065",
@@ -2265,7 +2265,15 @@
       "depends_on": [
         "F118"
       ],
-      "state": "not_started"
+      "state": "passing",
+      "started_at": "2027-01-01T14:36:39",
+      "evidence": {
+        "verified_at": "2027-01-01T14:41:58",
+        "command": "cd apps/mobile && flutter test test/features/settings/delete_account_test.dart",
+        "commit": "c54101c",
+        "dirty": true,
+        "full_check": true
+      }
     }
   ]
 }

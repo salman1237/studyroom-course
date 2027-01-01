@@ -63,6 +63,16 @@ class FakeCourseApi implements CourseApi {
   final deletes = <String>[];
   Future<void> Function() onDeleteMe = () async {};
 
+  /// Tokens [requestAccountDeletion] was asked with (F119), and its answer.
+  final accountDeletions = <String>[];
+  Future<void> Function() onDeleteAccount = () async {};
+
+  @override
+  Future<void> requestAccountDeletion({required String token}) {
+    accountDeletions.add(token);
+    return onDeleteAccount();
+  }
+
   @override
   Future<void> deleteMyData({required String token}) {
     deletes.add(token);

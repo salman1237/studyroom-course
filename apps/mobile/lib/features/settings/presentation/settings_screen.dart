@@ -94,6 +94,7 @@ class SettingsScreen extends ConsumerWidget {
                   ],
                   const _ChangePassword(),
                   const _DeleteMyData(),
+                  const _DeleteAccount(),
                   const SizedBox(height: AppSpacing.xl),
                   Text(
                     l10n.settingsVersion(localDigits(appVersion, language), localDigits('$appBuild', language)),
@@ -225,6 +226,32 @@ class _ChangePassword extends ConsumerWidget {
           icon: AppIcons.lock,
           title: context.l10n.changePasswordTitle,
           onTap: () => context.push(Routes.newPasswordPage),
+        ),
+      ],
+    );
+  }
+}
+
+/// To the page that deletes the account (F119, Google Play's rule for apps in which accounts are made). Only for a
+/// signed-in student.
+class _DeleteAccount extends ConsumerWidget {
+  const _DeleteAccount();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(sessionProvider).value is! SignedIn) return const SizedBox.shrink();
+    final scheme = Theme.of(context).colorScheme;
+    return Column(
+      children: [
+        const Divider(height: 1),
+        NavRow(
+          key: const Key('delete-account'),
+          icon: AppIcons.person,
+          iconColor: scheme.error,
+          tint: scheme.errorContainer,
+          title: context.l10n.deleteAccountRow,
+          titleColor: scheme.error,
+          onTap: () => context.push(Routes.deleteAccount),
         ),
       ],
     );

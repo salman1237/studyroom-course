@@ -3629,5 +3629,78 @@
   "passwordNotChecked": "Your password has not changed: Campus365 stopped answering before it could be checked. Try again.",
   "@passwordNotChecked": {
     "description": "Refused, and it could not be found out why"
+  },
+  "deleteAccountRow": "Delete my account",
+  "@deleteAccountRow": {
+    "description": "Row in Settings and title of its page"
+  },
+  "deleteAccountIntro": "This is your Campus365 account. Once it's gone you can't use it anywhere in Campus365, not only here.",
+  "@deleteAccountIntro": {
+    "description": "First words on the page"
+  },
+  "deleteAccountNowTitle": "Deleted at once",
+  "@deleteAccountNowTitle": {
+    "description": "Heading"
+  },
+  "deleteAccountNowBody": "Your mocks, practice, answers, marks and progress, on our server and on this phone. This can't be undone.",
+  "@deleteAccountNowBody": {
+    "description": "Under that heading"
+  },
+  "deleteAccountLaterTitle": "Deleted after that",
+  "@deleteAccountLaterTitle": {
+    "description": "Heading"
+  },
+  "deleteAccountLaterBody": "The account itself. We pass your request to Campus365, who delete it. You'll be signed out here straight away.",
+  "@deleteAccountLaterBody": {
+    "description": "Under that heading"
+  },
+  "deleteAccountOnlyData": "Only want to clear your marks and answers? Use \"Delete my course data\" in Settings: the account stays.",
+  "@deleteAccountOnlyData": {
+    "description": "Points to the smaller deletion"
+  },
+  "deleteAccountType": "Type {word} to confirm",
+  "@deleteAccountType": {
+    "description": "Label of the confirmation field; word is the username, or DELETE",
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteAccountButton": "Delete my account",
+  "@deleteAccountButton": {
+    "description": "Button"
+  },
+  "deleteAccountWorking": "Sending your request",
+  "@deleteAccountWorking": {
+    "description": "While it is sent"
+  },
+  "deleteAccountDone": "Your request is in and your course data is deleted. We pass it to Campus365, who delete the account.",
+  "@deleteAccountDone": {
+    "description": "Told after the request, on the sign-in page"
+  },
+  "deleteAccountPhoneFailed": "Your request is in, but some data couldn't be removed from this phone. Uninstall the app to remove it.",
+  "@deleteAccountPhoneFailed": {
+    "description": "The request is in, the phone could not be cleared"
+  },
+  "deleteAccountOffline": "No answer came back. Your request may have arrived all the same, and your account may already be set to be deleted. Send it again to be sure: asking twice does no harm.",
+  "@deleteAccountOffline": {
+    "description": "The request may or may not have arrived"
+  },
+  "deleteAccountNoCampus365": "Campus365 couldn't be reached to renew your sign-in. Nothing was deleted. Try again when you're online.",
+  "@deleteAccountNoCampus365": {
+    "description": "The sign-in could not be renewed"
+  },
+  "deleteAccountRefused": "The course server didn't accept the request. Nothing was deleted. Try again later.",
+  "@deleteAccountRefused": {
+    "description": "The server refused the request"
+  },
+  "deleteAccountSignedOut": "Your sign-in has ended, so nothing was asked for. Sign in again to delete your account.",
+  "@deleteAccountSignedOut": {
+    "description": "The sign-in ended before the request"
+  },
+  "deleteAccountBusy": "This can't be done right now. Nothing was deleted. Try again in a few minutes.",
+  "@deleteAccountBusy": {
+    "description": "The server answered that it can't take the request now (503)"
   }
 }

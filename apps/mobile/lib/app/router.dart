@@ -31,6 +31,7 @@ import '../features/progress/presentation/progress_screen.dart';
 import '../features/result/presentation/result_screen.dart';
 import '../features/review/presentation/review_screen.dart';
 import '../features/settings/presentation/about_screen.dart';
+import '../features/settings/presentation/delete_account_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/universities/presentation/universities_screen.dart';
 import '../features/universities/presentation/university_screen.dart';
@@ -169,6 +170,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         // not in the demo: it has no account
         redirect: (context, state) => ref.read(sessionProvider).value is SignedIn ? null : Routes.settings,
         builder: (context, state) => const ChangePasswordScreen(),
+      ),
+      GoRoute(
+        path: Routes.deleteAccount,
+        // not in the demo: it has no account
+        redirect: (context, state) => ref.read(sessionProvider).value is SignedIn ? null : Routes.settings,
+        builder: (context, state) => const DeleteAccountScreen(),
       ),
       GoRoute(path: Routes.downloads, builder: (context, state) => const DownloadsScreen()),
       GoRoute(path: Routes.profile, builder: (context, state) => const ProfileScreen()),

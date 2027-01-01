@@ -6,6 +6,14 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 ## Status
 - **F116-F119, account features (the human's request, 2027-01-01, D-090):** sign-up, password reset, password change, account
   deletion. Google sign-in is the fifth and waits for Campus365 (F064, Q-05).
+- **F119 done (2027-01-01): "Delete my account" in Settings (D-090).** What goes at once and what Campus365 deletes after
+  that, the username typed to confirm, the request, then signed out with the phone cleared. Tests:
+  `test/features/settings/delete_account_test.dart`. Reviewed twice: PASS. **Device check 2027-01-01:** TMRV07P5G / Android
+  16 (BS88823AA14C0601334), under the shared phone lock, on the check copy with a made-up student and no server: the page in
+  EN and BN, night, text 2.0, the request, back at sign-in with the message; 0 Flutter errors, no crash; the copy removed,
+  font 1.0, night off. (After that only two lines of words changed.) **BN to review:** the strings from `deleteAccountRow`
+  on.
+- **Google sign-in (F064):** not built. It needs answers from Campus365 (Q-05: allowed `redirect_uri`, the field names).
 - **F118 done (2027-01-01): requests to delete an account (D-090, Q-51).** Campus365 has no endpoint for it, so: the course
   data goes at once and the request shows in the console (Overview says so; Students → "Account deletion requests"), where
   staff close it after Campus365 has deleted the account; closing empties the uid and username. Public page without the app,
