@@ -31,6 +31,9 @@
 | The confirmation email again (F116) | `POST /api/v1/auth/resend-verification` | `{"email"}` | 400, 404 and 409 are shown like a sent one; 422 = not a valid address |
 | Password reset email (F116) | `POST /api/v1/auth/password-reset-request` | `{"email"}` | the same. The link's page is Campus365's: `password-reset-confirm/{token}` is not called by the app |
 | Change the password (F117) | `PUT /api/v1/auth/change-password` | Bearer; `UserChangePasswordModel`: `current_password` ≤ 100, `new_password` 6–100, `confirm_new_password` | 401/403 may mean the current password or the token (undocumented): the app asks `GET /auth/me` with the same token; still good → the password was wrong, else one refresh and one more try. 400/409/422 → refused. No reply, 408 or 5xx → "the password may have changed" |
+| Google's page (F064) | `GET /api/v1/auth/social/login/google?redirect_uri=` | no token | `authorization_url`; taken only if it is `https://accounts.google.com`, returns to our address and has a `state` |
+| Finish with Google (F064) | `GET /api/v1/auth/social/callback/google?code=&state=` | no token; never retried | the token, read as from login (Q-05) |
+| First password (F064) | `POST /api/v1/auth/social/set-password` | Bearer; `{new_password, confirm_password}` 6–100 | when `/auth/me` says `has_password: false` |
 
 ### Phase P1 candidates (not allowed in D, Rule I3)
 | Purpose | Path | Note |
@@ -42,7 +45,6 @@
 | Doubts | `/api/v1/study-libraries/{plan_id}/doubts*` | needs a library `plan_id` per course (Q-08) |
 | Study-room subscription | `POST /api/v1/study-libraries/{plan_id}/subscribe` | paid access (Q-03) |
 | Wallet | `GET /api/v1/wallet/balance` | show the Campus Credits balance (Q-03) |
-| Social sign-in | `/api/v1/auth/social/login/{provider}` | web redirect flow; mobile support unknown (Q-05) |
 
 ## 2a. The backend client (`apps/backend/app/clients/campus365/`, F016)
 - `Campus365Client` (httpx, async): `login`, `refresh`, `me`, `logout`, `study_room_leaderboard`, `health`. Base URL

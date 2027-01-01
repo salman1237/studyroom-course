@@ -1217,15 +1217,15 @@
       "id": "F064",
       "phase": "P1",
       "module": "auth",
-      "app": "mobile",
-      "behavior": "Social sign-in through Campus365 if Q-05 confirms mobile redirect support",
+      "app": "mobile+backend",
+      "behavior": "\"Continue with Google\" through Campus365 in the phone's browser and back to the app by our own return page; only the answer to the sign-in this phone started counts; an account without a password can set one in Settings; EN and BN",
       "fr": "FR-1.5",
       "verification": "cd apps/mobile && flutter test test/features/auth/social",
       "depends_on": [
         "F046"
       ],
-      "state": "blocked",
-      "blocked_reason": "Q-05: reopened by the human 2027-01-01; waits for Campus365: allowed redirect_uri for the app, and the field names of the login and callback answers"
+      "state": "active",
+      "started_at": "2027-01-01T15:52:21"
     },
     {
       "id": "F065",

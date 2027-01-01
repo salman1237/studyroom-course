@@ -3702,5 +3702,74 @@
   "deleteAccountBusy": "This can't be done right now. Nothing was deleted. Try again in a few minutes.",
   "@deleteAccountBusy": {
     "description": "The server answered that it can't take the request now (503)"
+  },
+  "googleButton": "Continue with Google",
+  "@googleButton": {
+    "description": "Button on the sign-in page"
+  },
+  "googleOpening": "Opening Google",
+  "@googleOpening": {
+    "description": "While the browser is opened"
+  },
+  "googleFinishing": "Signing you in",
+  "@googleFinishing": {
+    "description": "After coming back from Google"
+  },
+  "googleNew": "No account yet? This makes one for you.",
+  "@googleNew": {
+    "description": "Under the Google button"
+  },
+  "googleNoBrowser": "No browser could be opened. Sign in with your email instead.",
+  "@googleNoBrowser": {
+    "description": "Nothing on the phone opened the Google page"
+  },
+  "googleCancelled": "Google sign-in was cancelled.",
+  "@googleCancelled": {
+    "description": "The student said no on Google's page"
+  },
+  "googleOld": "That Google sign-in is too old. Tap the button to start again.",
+  "@googleOld": {
+    "description": "The answer doesn't belong to a sign-in the app just started"
+  },
+  "googleFailed": "Google sign-in didn't work. Try again, or use your email. (Code: {code})",
+  "@googleFailed": {
+    "description": "Failed for a reason the student can't change; the short code helps support",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "setPasswordTitle": "Set a password",
+  "@setPasswordTitle": {
+    "description": "Row in Settings and page title for an account made with Google"
+  },
+  "setPasswordIntro": "You signed up with Google, so this account has no password yet. Set one to sign in with your email too.",
+  "@setPasswordIntro": {
+    "description": "Under the title"
+  },
+  "setPasswordButton": "Set password",
+  "@setPasswordButton": {
+    "description": "Button"
+  },
+  "settingPassword": "Setting your password",
+  "@settingPassword": {
+    "description": "While it is sent"
+  },
+  "passwordSet": "Your password is set.",
+  "@passwordSet": {
+    "description": "Told after it"
+  },
+  "passwordSetRefused": "Campus365 didn't set the password. Choose another one and try again.",
+  "@passwordSetRefused": {
+    "description": "Refused; the reason is not known"
+  },
+  "passwordAlreadySet": "This account has a password now, maybe from your last try. If it isn't the one you know, sign out and tap \"Forgot password?\".",
+  "@passwordAlreadySet": {
+    "description": "A first password was refused because one is already set"
+  },
+  "passwordSetNoAnswer": "No answer from Campus365. The password may have been set all the same. Try again in a few minutes.",
+  "@passwordSetNoAnswer": {
+    "description": "The first password was sent but not answered"
   }
 }

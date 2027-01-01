@@ -217,14 +217,16 @@ class _ChangePassword extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (ref.watch(sessionProvider).value is! SignedIn) return const SizedBox.shrink();
+    final session = ref.watch(sessionProvider).value;
+    if (session is! SignedIn) return const SizedBox.shrink();
+    final l10n = context.l10n;
     return Column(
       children: [
         const Divider(height: 1),
         NavRow(
           key: const Key('change-password'),
           icon: AppIcons.lock,
-          title: context.l10n.changePasswordTitle,
+          title: session.user?.hasPassword ?? true ? l10n.changePasswordTitle : l10n.setPasswordTitle,
           onTap: () => context.push(Routes.newPasswordPage),
         ),
       ],

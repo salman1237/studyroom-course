@@ -14,7 +14,9 @@ import '../../../core/widgets/notice.dart';
 import '../../../core/widgets/pill_button.dart';
 import '../../../core/widgets/sheet_hero.dart';
 import '../../../core/widgets/sheet_page.dart';
+import '../data/google_sign_in.dart';
 import 'account_fields.dart';
+import 'google_button.dart';
 
 /// Sign in with a Campus365 account (FR-1.1), or "Try the demo" when DEMO_MODE is on (FR-1.2).
 /// The email and password are kept only in the text fields and the one login request: never stored or logged.
@@ -77,6 +79,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    // Google's answer is being handed in: another way in now would drop it, and it works only once
+    final google = ref.watch(googleOfferedProvider) && ref.watch(googleSignInProvider).phase == GooglePhase.finishing;
+    final locked = _busy || google;
     final theme = Theme.of(context);
     final demoMode = ref.watch(appConfigProvider).demoMode;
     final session = ref.watch(sessionProvider).value;
@@ -140,24 +145,24 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                               if (_failure == _Failure.invalidCredentials)
                                 TextButton(
                                   key: const Key('confirm-email'),
-                                  onPressed: _busy ? null : () => _open(Routes.confirmEmail),
+                                  onPressed: locked ? null : () => _open(Routes.confirmEmail),
                                   child: Text(l10n.confirmEmailLink, textAlign: TextAlign.center),
                                 ),
                               const SizedBox(height: AppSpacing.md),
                             ],
-                            EmailField(controller: _email, enabled: !_busy),
+                            EmailField(controller: _email, enabled: !locked),
                             const SizedBox(height: AppSpacing.md),
                             PasswordField(
                               controller: _password,
-                              enabled: !_busy,
+                              enabled: !locked,
                               action: TextInputAction.done,
-                              onSubmitted: _submit,
+                              onSubmitted: google ? null : _submit,
                             ),
                             Align(
                               alignment: AlignmentDirectional.centerEnd,
                               child: TextButton(
                                 key: const Key('forgot-password'),
-                                onPressed: _busy ? null : () => _open(Routes.forgot),
+                                onPressed: locked ? null : () => _open(Routes.forgot),
                                 child: Text(l10n.forgotPassword),
                               ),
                             ),
@@ -166,7 +171,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                               label: l10n.signInButton,
                               loading: _busy,
                               loadingLabel: l10n.signingIn,
-                              onPressed: _submit,
+                              onPressed: google ? null : _submit,
                             ),
                             const SizedBox(height: AppSpacing.md),
                             // Where the password goes, under the button that sends it (F091).
@@ -175,10 +180,11 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                               textAlign: TextAlign.center,
                               style: theme.textTheme.bodySmall?.copyWith(color: BrandColors.of(context).muted),
                             ),
+                            GoogleButton(enabled: !_busy),
                             const SizedBox(height: AppSpacing.sm),
                             TextButton(
                               key: const Key('create-account'),
-                              onPressed: _busy ? null : () => _open(Routes.createAccount),
+                              onPressed: locked ? null : () => _open(Routes.createAccount),
                               child: Text(l10n.createAccountLink, textAlign: TextAlign.center),
                             ),
                             if (demoMode) ...[
@@ -187,7 +193,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                                 key: const ValueKey('try-demo'),
                                 label: l10n.tryDemo,
                                 tone: PillTone.secondary,
-                                onPressed: _busy ? null : () => ref.read(sessionProvider.notifier).enterDemo(),
+                                onPressed: locked ? null : () => ref.read(sessionProvider.notifier).enterDemo(),
                               ),
                               const SizedBox(height: AppSpacing.sm),
                               Text(

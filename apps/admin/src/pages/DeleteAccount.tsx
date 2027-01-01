@@ -148,10 +148,13 @@ export function DeleteAccount() {
             <p className="muted">
               Sign in with your Campus365 email and password. They go through our server to Campus365 once and
               are never kept. Forgot the password? Get a new one first, with "Forgot password?" in the app.
+              Signed up with Google? Delete the account in the app, or set a password there first (Settings →
+              Set a password).
             </p>
             <p className="muted" lang="bn">
               আপনার Campus365 ইমেইল ও পাসওয়ার্ড দিন। এগুলো আমাদের সার্ভার হয়ে একবার Campus365-এ যায়, কোথাও রাখা
-              হয় না। পাসওয়ার্ড মনে না থাকলে আগে অ্যাপের "পাসওয়ার্ড ভুলে গেছো?" থেকে নতুন পাসওয়ার্ড নিন।
+              হয় না। পাসওয়ার্ড মনে না থাকলে আগে অ্যাপের "পাসওয়ার্ড ভুলে গেছো?" থেকে নতুন পাসওয়ার্ড নিন। Google দিয়ে
+              অ্যাকাউন্ট খুলে থাকলে অ্যাপ থেকেই মুছুন, নয়তো আগে সেখানে একটা পাসওয়ার্ড দিন (সেটিংস → পাসওয়ার্ড দাও)।
             </p>
           </div>
           {error ? (

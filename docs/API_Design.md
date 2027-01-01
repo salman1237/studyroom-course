@@ -234,6 +234,9 @@ body's Campus365 sign-in proves whose account it is, is passed on once, signed o
 logged. One open request per student (a partial unique index). Logged as `account_deletion_requested` and
 `account_deletion_closed` with the uid's hash only. `GET /admin/overview` gives `account_deletions {open, oldest_at}`.
 
+`GET /auth/google/callback` (F064, D-091; not in the contract): the page Google sends the browser to. The same static page
+whatever the address holds; its script passes `code`, `state` and `error` on to the app.
+
 **University guide (F074, FR-21).** A university's document is `apps/backend/app/modules/universities/document.py`: `id`
 (its code, `DU`; private universities `P-NSU`), `name` `{en, bn}`, `short_name` `{en, bn}` (absent when no source gives
 one; null in the list), `profile` (ownership, category, admission test (absent/null when unsourced), established,

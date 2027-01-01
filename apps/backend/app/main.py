@@ -21,6 +21,7 @@ from app.modules.attempts.api import router as attempts_router
 from app.modules.attempts.models import Attempt
 from app.modules.auth.api import router as auth_router
 from app.modules.auth.cache import IdentityCache
+from app.modules.auth.google_return import router as google_return_router
 from app.modules.bank.api import router as bank_router
 from app.modules.corrections.api import router as corrections_router
 from app.modules.courses.api import router as courses_router
@@ -107,4 +108,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(admin_router, prefix=API_PREFIX)
     app.include_router(bank_router, prefix=API_PREFIX)
     app.include_router(guide_admin_page_router)
+    app.include_router(google_return_router)
     return app

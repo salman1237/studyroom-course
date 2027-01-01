@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admission Aid</title>
+<style>
+body{margin:0;font:18px/1.5 system-ui,sans-serif;color:#17153b;background:#fff}
+main{max-width:440px;margin:0 auto;padding:48px 24px}
+h1{font-size:28px;line-height:1.25}
+a{display:block;margin-top:28px;padding:18px;border-radius:999px;background:#3b2dff;color:#fff;text-align:center;
+font-weight:700;text-decoration:none}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<div id="words">
+<h1>Back to Admission Aid</h1>
+<p>If the app doesn't open by itself, tap the button.</p>
+<p lang="bn">অ্যাপ নিজে থেকে না খুললে বোতামটা চাপো।</p>
+<noscript><p>Turn on JavaScript in this browser, then try again from the app.</p></noscript>
+</div>
+<p id="nothing" hidden>Start from the app: "Continue with Google".<br>
+<span lang="bn">অ্যাপ থেকে শুরু করো: "Google দিয়ে এগোও"।</span></p>
+<a id="open" href="#" hidden>Open the app · <span lang="bn">অ্যাপ খোলো</span></a>
+</main>
+<script>
+(function () {
+  var given = new URLSearchParams(location.search), kept = new URLSearchParams();
+  ["code", "state", "error"].forEach(function (name) {
+    if (given.has(name)) kept.set(name, given.get(name));
+  });
+  history.replaceState(null, "", location.pathname);
+  var words = document.getElementById("words"), open = document.getElementById("open");
+  if (!kept.has("code") && !kept.has("error")) {
+    words.hidden = true;
+    document.getElementById("nothing").hidden = false;
+    return;
+  }
+  open.href = "intent://auth/google?" + kept.toString()
+    + "#Intent;scheme=admissionaid;package=app.campus365.admissionaid;end";
+  open.hidden = false;
+  location.href = open.href;
+})();
+</script>
+</body>
+</html>

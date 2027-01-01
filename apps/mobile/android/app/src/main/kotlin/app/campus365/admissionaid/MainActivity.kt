@@ -3,6 +3,7 @@ package app.campus365.admissionaid
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
+import android.os.Bundle
 import android.os.SystemClock
 import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
@@ -10,8 +11,41 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
+    // What the browser came back with after "Continue with Google" (F064), until the sign-in page takes it. In memory only.
+    private var authReturn: String? = null
+    private var authChannel: MethodChannel? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        if (savedInstanceState == null) keepAuthReturn(intent) // a restored activity has the old intent again
+        super.onCreate(savedInstanceState)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (keepAuthReturn(intent)) authChannel?.invokeMethod("returned", null)
+    }
+
+    private fun keepAuthReturn(intent: Intent?): Boolean {
+        val uri = intent?.data ?: return false
+        if (intent.action != Intent.ACTION_VIEW || uri.scheme != "admissionaid" || uri.host != "auth") return false
+        // opened again from the recent apps: the same old answer
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return false
+        authReturn = uri.toString()
+        return true
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        authChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "admissionaid/auth_return").apply {
+            setMethodCallHandler { call, result ->
+                if (call.method != "take") {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                result.success(authReturn)
+                authReturn = null
+            }
+        }
         // The exam timer's boot clock (D-035): time since boot, counting deep sleep, which no wall-clock change moves,
         // and the boot count, so a reading is compared only with one from the same boot.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "admissionaid/boot_clock").setMethodCallHandler { call, result ->

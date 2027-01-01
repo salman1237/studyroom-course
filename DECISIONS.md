@@ -1904,3 +1904,16 @@ endpoints directly, and course-service gets no password from the app and makes n
     for a Campus365 sign-in rather than a name in a form: nobody can ask for someone else's account, and no email has to be
     stored (Rule B2). So on that page, and only there and in the console, a password passes through course-service.
   *Revisit when* Campus365 offers an endpoint that deletes an account, or confirms Google sign-in for the app (Q-05).
+
+**D-091 (2027-01-01) Google sign-in goes through the phone's browser and our own return page (F064).** The app asks Campus365
+for Google's address with `redirect_uri=https://api-studyroom.salmandev.io/auth/google/callback`, opens it in the browser
+(Google refuses a web view), and course-service's page at that address opens the app with the code, which the app hands to
+Campus365 for the same token a password gives.
+  - **The page opens our package by name** (`intent:` link), not an Android App Link: App Links need one fixed signing key,
+    and each APK on GitHub is signed with another debug key. course-service reads nothing
+    of it, keeps nothing and logs nothing (the proxy in front must not log addresses either: to check in Dokploy).
+  - **An answer counts only with the `state` of the sign-in this phone started**, once, within 15 minutes: any web page can
+    send the app a link, and a stranger's code would sign a student in to the stranger's account.
+  - **No new package**: the app's own channels open the browser and take the answer. Android only for now; on iOS the button
+    isn't shown.
+  *Revisit when* the Play build has its key (an App Link then saves a tap), or Campus365 takes Google's ID token from the app.

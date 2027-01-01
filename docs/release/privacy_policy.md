@@ -19,7 +19,8 @@ Effective `{{EFFECTIVE_DATE}}`.
 - **Your Campus365 account.** You sign in with your Campus365 account, or make one in the app. What you type for that
   (your name, username, email and password) goes from the app only to Campus365 and is never stored by us. Our server
   receives your email and password in one case only: when you ask for your account to be deleted on our web page. It
-  passes them to Campus365 once, to check that the account is yours, and does not keep them. The app keeps the
+  passes them to Campus365 once, to check that the account is yours, and does not keep them. If you choose "Continue with
+  Google", you sign in on Google's page in your browser, and Google gives Campus365 your name and email; we get neither. The app keeps the
   sign-in token Campus365 gives it in the phone's secure storage. Our server receives that token with each request,
   asks Campus365 who you are, and stores only your Campus365 user id and username, with when you were first and last
   seen.
@@ -96,7 +97,8 @@ If this policy changes, we update this page and its date. Questions: `{{CONTACT_
 - **আপনার Campus365 অ্যাকাউন্ট।** আপনি Campus365 অ্যাকাউন্ট দিয়ে সাইন ইন করেন, বা অ্যাপেই একটা খোলেন। এর জন্য যা লেখেন
   (নাম, ইউজারনেম, ইমেইল ও পাসওয়ার্ড), অ্যাপ তা শুধু Campus365-এ পাঠায়, আমরা কখনো জমা রাখি না। আমাদের সার্ভার আপনার
   ইমেইল ও পাসওয়ার্ড পায় শুধু একটা ক্ষেত্রে: আমাদের ওয়েব পেজে অ্যাকাউন্ট মোছার অনুরোধ করলে। অ্যাকাউন্টটা আপনার কি না তা
-  যাচাই করতে সেগুলো একবার Campus365-এ পাঠানো হয়, রাখা হয় না। Campus365 যে
+  যাচাই করতে সেগুলো একবার Campus365-এ পাঠানো হয়, রাখা হয় না। "Google দিয়ে এগোও" বাছলে আপনি ব্রাউজারে Google-এর পেজে সাইন
+  ইন করেন, আর Google আপনার নাম ও ইমেইল Campus365-কে দেয়; আমরা এর কোনোটাই পাই না। Campus365 যে
   সাইন-ইন টোকেন দেয়, অ্যাপ সেটি ফোনের সুরক্ষিত স্টোরেজে রাখে। আমাদের সার্ভার প্রতিটি অনুরোধে সেই টোকেন পায়, Campus365-এর
   কাছে জেনে নেয় আপনি কে, আর শুধু আপনার Campus365 ইউজার আইডি ও ইউজারনেম রাখে, সঙ্গে আপনি প্রথম ও শেষ কবে এসেছিলেন।
 - **আপনার অনুশীলন।** আপনি যে মক টেস্ট ও ড্রিল দেন: কোন প্রশ্নপত্র, প্রতিটি প্রশ্নে আপনার বেছে নেওয়া উত্তর, কখন শুরু ও জমা

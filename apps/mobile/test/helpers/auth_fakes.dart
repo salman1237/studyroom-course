@@ -142,6 +142,40 @@ class FakeCampus365Api implements Campus365Api {
     return onChangePassword?.call(token)() ?? Future.value();
   }
 
+  /// "Continue with Google" (F064): the return addresses asked with, and the (code, state) pairs handed in.
+  final googlePages = <String>[];
+  final googleCodes = <(String, String)>[];
+  Answer<Uri>? onGooglePage;
+  Answer<String> onGoogleCallback = () async => 'test-token';
+
+  @override
+  Future<Uri> googleSignInPage({required String returnUrl}) {
+    calls.add('google_login');
+    googlePages.add(returnUrl);
+    return onGooglePage?.call() ??
+        Future.value(
+          Uri.https('accounts.google.com', '/o/oauth2/v2/auth', {'redirect_uri': returnUrl, 'state': 'test-state'}),
+        );
+  }
+
+  @override
+  Future<String> googleCallback({required String code, required String state}) {
+    calls.add('google_callback');
+    googleCodes.add((code, state));
+    return onGoogleCallback();
+  }
+
+  /// First passwords set: (token, password).
+  final firstPasswords = <(String, String)>[];
+  Answer<void> onSetPassword = () async {};
+
+  @override
+  Future<void> setPassword(String token, String password) {
+    calls.add('set_password $token');
+    firstPasswords.add((token, password));
+    return onSetPassword();
+  }
+
   @override
   Future<String> refresh(String token) {
     calls.add('refresh $token');

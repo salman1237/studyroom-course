@@ -28,6 +28,7 @@ class PillButton extends StatefulWidget {
     required this.label,
     required this.onPressed,
     this.icon,
+    this.leading,
     this.tone = PillTone.primary,
     this.loading = false,
     this.loadingLabel,
@@ -39,6 +40,9 @@ class PillButton extends StatefulWidget {
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
+
+  /// In place of [icon]: a picture with its own colours (Google's mark).
+  final Widget? leading;
   final PillTone tone;
   final bool loading;
 
@@ -115,9 +119,7 @@ class _PillButtonState extends State<PillButton> {
     final label = widget.loading ? (widget.loadingLabel ?? widget.label) : widget.label;
     final leading = widget.loading
         ? SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2.4, color: foreground))
-        : widget.icon == null
-        ? null
-        : Icon(widget.icon, size: 20);
+        : widget.leading ?? (widget.icon == null ? null : Icon(widget.icon, size: 20));
     final content = Row(
       mainAxisSize: widget.expand ? MainAxisSize.max : MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,

@@ -35,6 +35,16 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- Back from "Continue with Google" (F064): course-service's page opens admissionaid://auth/google?code=…
+                 MainActivity keeps it for the sign-in page; it never becomes a route. Anyone could open such a link, so
+                 the app takes only one whose state it has just asked for. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="admissionaid" android:host="auth"/>
+            </intent-filter>
+            <meta-data android:name="flutter_deeplinking_enabled" android:value="false"/>
         </activity>
         <!-- flutter_local_notifications: shows the scheduled reminder, and schedules it again after a restart or an
              app update (its README, AndroidManifest.xml setup). -->

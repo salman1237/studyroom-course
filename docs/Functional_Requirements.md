@@ -10,7 +10,7 @@
 | FR-1.2 | D | **Try the demo** button: enters guest demo mode with the bundled demo sets. A "Demo" badge is always visible, and nothing is synced. |
 | FR-1.3 | D | On launch, a stored token is checked with `GET /api/v1/auth/me`. A valid token goes to Course home; an invalid one tries `POST /api/v1/auth/refresh` once, then returns to sign-in. |
 | FR-1.4 | D | Sign out calls `POST /api/v1/auth/logout` (best effort), then wipes the token and private data (Rule B6). |
-| FR-1.5 | P1 | Social sign-in (Google) via Campus365 social auth, if the Campus365 team confirms mobile redirect support (Q-05). |
+| FR-1.5 | P1 | "Continue with Google" through Campus365's social sign-in, in the phone's browser (F064, Q-05); a new Google student gets an account. An account without a password can set one in Settings. |
 | FR-1.6 | P1 | Create a Campus365 account in the app (`POST /auth/signup`), ask for its confirmation email again (`/auth/resend-verification`) and for a password reset email (`/auth/password-reset-request`). The links in those emails open Campus365's own pages. The app never says whether an email has an account. (Until D-090: "open the Campus365 web pages".) |
 | FR-1.7 | P1 | Change the Campus365 password in Settings (`PUT /auth/change-password`). |
 

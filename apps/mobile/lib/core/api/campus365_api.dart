@@ -56,10 +56,14 @@ final class Campus365ShapeError extends Campus365Exception {
 
 /// From `GET /api/v1/auth/me` (`CurrentUserModel`). Only what the app needs; kept in memory, never logged.
 class Campus365User {
-  const Campus365User({required this.uid, required this.username});
+  const Campus365User({required this.uid, required this.username, this.hasPassword = true});
 
   final String uid;
   final String username;
+
+  /// `has_password`: false for an account made with Google that has none yet (F064). Anything but a plain false counts as
+  /// having one.
+  final bool hasPassword;
 }
 
 /// What `POST /api/v1/auth/signup` needs (`UserCreateModel`'s required fields), with its length limits. Held only for
@@ -235,6 +239,61 @@ class Campus365Api {
     _checkAuthed(endpoint, status);
   }
 
+  /// `POST /api/v1/auth/social/set-password` (F064): the first password of an account made with Google. Statuses as for
+  /// [changePassword].
+  Future<void> setPassword(String token, String password) async {
+    const endpoint = 'set_password';
+    final response = await _send(
+      endpoint,
+      () => _dio.post<Object?>(
+        '/api/v1/auth/social/set-password',
+        data: {'new_password': password, 'confirm_password': password},
+        options: _auth(endpoint, token),
+      ),
+    );
+    final status = response.statusCode ?? 0;
+    if (const {400, 409, 422}.contains(status)) throw Campus365Refused(endpoint, status);
+    _checkAuthed(endpoint, status);
+  }
+
+  /// `GET /api/v1/auth/social/login/google` (F064) → Google's sign-in page, from `authorization_url` (seen by the human,
+  /// Q-05). Taken only if it is Google's, comes back to [returnUrl] and carries a `state`: otherwise the browser would
+  /// open something else, or never come back.
+  Future<Uri> googleSignInPage({required String returnUrl}) async {
+    const endpoint = 'google_login';
+    final response = await _send(
+      endpoint,
+      () => _dio.get<Object?>('/api/v1/auth/social/login/google', queryParameters: {'redirect_uri': returnUrl}),
+    );
+    final status = response.statusCode ?? 0;
+    _check(endpoint, status);
+    final body = _json(response.data);
+    final link = body is Map ? body['authorization_url'] : null;
+    final page = link is String ? Uri.tryParse(link) : null;
+    if (page == null ||
+        page.scheme != 'https' ||
+        page.host != 'accounts.google.com' ||
+        page.queryParameters['redirect_uri'] != returnUrl ||
+        (page.queryParameters['state'] ?? '').isEmpty) {
+      throw Campus365ShapeError(endpoint, status);
+    }
+    return page;
+  }
+
+  /// `GET /api/v1/auth/social/callback/google` (F064): Google's code for the access token, which is read as from [login]
+  /// (the answer is typed `any`, Q-05). Never retried: a code works once.
+  Future<String> googleCallback({required String code, required String state}) async {
+    const endpoint = 'google_callback';
+    final response = await _send(
+      endpoint,
+      () => _dio.get<Object?>('/api/v1/auth/social/callback/google', queryParameters: {'code': code, 'state': state}),
+    );
+    final status = response.statusCode ?? 0;
+    if (_refused.contains(status)) throw Campus365Refused(endpoint, status);
+    _check(endpoint, status);
+    return _token(endpoint, status, response.data);
+  }
+
   /// `POST /api/v1/auth/refresh`: a still-valid token for a fresh one (same `any` parsing as login).
   Future<String> refresh(String token) async {
     const endpoint = 'refresh';
@@ -258,7 +317,11 @@ class Campus365Api {
       final uid = body['uid'];
       final username = body['username'];
       if (uid is String && _uuid.hasMatch(uid) && username is String && username.isNotEmpty) {
-        return Campus365User(uid: uid.toLowerCase(), username: username); // canonical, like course-service
+        return Campus365User(
+          uid: uid.toLowerCase(), // canonical, like course-service
+          username: username,
+          hasPassword: body['has_password'] != false,
+        );
       }
     }
     throw Campus365ShapeError(endpoint, status);

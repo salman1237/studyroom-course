@@ -123,7 +123,27 @@ class SessionController extends AsyncNotifier<Session> {
   /// FR-1.1. Throws a [Campus365Exception] (or the storage error) for the screen to explain; nothing is stored then.
   Future<void> signIn({required String email, required String password}) async {
     final generation = ++_generation;
-    final token = await _api.login(email: email, password: password);
+    await _enter(await _api.login(email: email, password: password), generation);
+  }
+
+  /// F064: [code] and [state] as Google gave them to the browser. Throws like [signIn].
+  Future<void> signInWithGoogle({required String code, required String state}) async {
+    final generation = ++_generation;
+    await _enter(await _api.googleCallback(code: code, state: state), generation);
+  }
+
+  /// A first password was set (F064): Settings offers to change it from now on.
+  void passwordSet() {
+    if (state.value case SignedIn(:final user?)) {
+      state = AsyncData(
+        SignedIn(
+          user: Campus365User(uid: user.uid, username: user.username),
+        ),
+      );
+    }
+  }
+
+  Future<void> _enter(String token, int generation) async {
     final user = await _api.me(token);
     if (_stale(generation)) return; // signed out (or in again) meanwhile
     await ref.read(privateDataProvider).forgetTarget();

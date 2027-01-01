@@ -25,7 +25,7 @@ Play does not count as sharing.
 | Data type | Collected | Shared | Optional? | Purposes | What exactly |
 |---|---|---|---|---|---|
 | Personal info → Email address | Yes | No | Required | Account management | typed at sign-in, sign-up or for a password reset and sent only to Campus365; on the public deletion page it passes through course-service once and is not kept |
-| Personal info → Name | Yes | No | Optional (only to make an account) | Account management | first and last name typed at sign-up, sent only to Campus365 (F116) |
+| Personal info → Name | Yes | No | Optional (only to make an account) | Account management | first and last name typed at sign-up, sent only to Campus365 (F116); with "Continue with Google" Campus365 gets the name and email from Google, not from the app (F064) |
 | Personal info → User IDs | Yes | No | Required | App functionality, Account management | Campus365 user id and username on course-service's learner record; each attempt and report carries the user id |
 | App activity → Other actions | Yes | No | Required | App functionality | mocks and drills: paper, chosen answers, start/hand-in times, marks (a ranked mock's start is recorded when it starts); question reports (question and reason) |
 | App activity → Other user-generated content | Yes | No | Optional | App functionality | the free-text note of a question report |
