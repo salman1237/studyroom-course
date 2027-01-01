@@ -4,6 +4,17 @@ Read at session start. Update at session end (the stop-gate hook enforces it).
 Keep it short: this is a handoff note, not a diary. Move older sessions to "Log" at the bottom.
 
 ## Status
+- **F116-F119, account features (the human's request, 2027-01-01, D-090):** sign-up, password reset, password change, account
+  deletion. Google sign-in is the fifth and waits for Campus365 (F064, Q-05).
+- **F116 done (2027-01-01): create a Campus365 account, the confirmation email again, "Forgot password?" (D-090).** Tests:
+  `test/features/auth/account_api_test.dart`, `account_screens_test.dart`. The reviewer's points are fixed, each with a
+  test: a reply that told which emails have accounts; the keyboard's "next" stopping at the eye; messages cut at large
+  text; the outcome below the fold; back while the sign-up is sent. **Device check 2027-01-01:** TMRV07P5G / Android 16
+  (BS88823AA14C0601334), under the shared phone lock, on a check copy with a made-up student and no server: sign-up to
+  "Check your email", the email again, the address carried back to sign-in and on to the reset page; EN, BN, night. 0
+  Flutter errors. Found there and fixed: the phone offered a saved password for the new account (the email hint).
+  **Not seen:** a real sign-up. No agent makes real accounts: the human must try one (Q-50). **BN to review:** the strings
+  from `forgotPassword` to `createAccountCheck` at the end of `app_bn.arb`.
 - **F114 done (2027-01-01): every university and admission test of the question bank as the target (D-088).** Built
   with tests (`test/features/onboarding/bank_target_test.dart`). The review found and these are fixed, each with a
   test: the demo after an expired session opened the old bank target, a dead end (now the picker); eight universities the

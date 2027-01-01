@@ -4,6 +4,14 @@ abstract final class Routes {
   static const String launch = '/launch';
   static const String signIn = '/signin';
 
+  /// The account pages opened from sign-in (F116), for a signed-out student only.
+  static const String createAccount = '/signin/create';
+  static const String forgot = '/signin/forgot';
+  static const String confirmEmail = '/signin/confirm';
+
+  /// Sign-in and the pages under it.
+  static bool isSignIn(String location) => location == signIn || location.startsWith('$signIn/');
+
   /// The three-step introduction (F091): once per phone, before the target (and before sign-in on a fresh install).
   static const String onboarding = '/welcome';
 

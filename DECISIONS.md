@@ -1887,3 +1887,11 @@ not "wait for the official circular".
   university whose other units have no papers, so a GST A or RU C student can still choose it, for practice only. A paper
   the site only announces doesn't push ours out. **An app from before this marks these papers with 1 per right answer until
   course-service's result replaces it**: there is no store release yet, so testers are told to update.
+
+**D-090 (2027-01-01) Accounts are made and looked after in the app (F116-F119).** The human asked for sign-up, Google
+sign-in, password reset, password change and account deletion. This replaces FR-1.6's "open the Campus365 web pages" and
+reopens Google sign-in (D-058 had dropped it). Identity stays with Campus365 (D-002): the app calls its documented account
+endpoints directly, and course-service gets no password from the app and makes no account.
+  - **The app never says whether an email has an account**: an email request answered 400, 404 or 409 is shown like a sent one.
+  - **A sign-up is never retried** by the app, and an unanswered one says the account may exist all the same. Back is
+    held while it is sent, so its outcome is always seen.

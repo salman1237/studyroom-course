@@ -3416,5 +3416,166 @@
   "papersTwinBn": "Also in Bangla version",
   "@papersTwinBn": {
     "description": "Paper page: the same paper exists in Bangla"
+  },
+  "forgotPassword": "Forgot password?",
+  "@forgotPassword": {
+    "description": "Link on the sign-in page"
+  },
+  "createAccountLink": "New here? Create an account",
+  "@createAccountLink": {
+    "description": "Link on the sign-in page to the sign-up page"
+  },
+  "confirmEmailLink": "New account? Get the confirmation email again",
+  "@confirmEmailLink": {
+    "description": "Link on the sign-in page, shown after a refused sign-in"
+  },
+  "createAccountTitle": "Create an account",
+  "@createAccountTitle": {
+    "description": "Title of the sign-up page"
+  },
+  "createAccountIntro": "This makes a Campus365 account. The same one works everywhere in Campus365.",
+  "@createAccountIntro": {
+    "description": "Under the sign-up page's title"
+  },
+  "firstNameLabel": "First name",
+  "@firstNameLabel": {
+    "description": "Field label"
+  },
+  "lastNameLabel": "Last name",
+  "@lastNameLabel": {
+    "description": "Field label"
+  },
+  "usernameLabel": "Username",
+  "@usernameLabel": {
+    "description": "Field label"
+  },
+  "newPasswordLabel": "New password",
+  "@newPasswordLabel": {
+    "description": "Field label"
+  },
+  "repeatPasswordLabel": "Password again",
+  "@repeatPasswordLabel": {
+    "description": "Field label: the new password a second time"
+  },
+  "fieldRequired": "Fill this in.",
+  "@fieldRequired": {
+    "description": "A required field is empty"
+  },
+  "fieldTooLong": "At most {max} characters.",
+  "@fieldTooLong": {
+    "description": "A field is too long",
+    "placeholders": {
+      "max": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "passwordsDiffer": "The two passwords are not the same.",
+  "@passwordsDiffer": {
+    "description": "The repeated password differs"
+  },
+  "createAccountButton": "Create account",
+  "@createAccountButton": {
+    "description": "Button that sends the sign-up form"
+  },
+  "creatingAccount": "Creating your account",
+  "@creatingAccount": {
+    "description": "While the sign-up form is sent"
+  },
+  "createAccountPrivacy": "Your name, email and password go only to Campus365. Its own terms apply to the account.",
+  "@createAccountPrivacy": {
+    "description": "Under the sign-up button"
+  },
+  "createAccountRefused": "Campus365 didn't accept this. The email or username may already be in use. Try another username, or sign in if you have an account.",
+  "@createAccountRefused": {
+    "description": "Sign-up refused; the reason is not known"
+  },
+  "createAccountNoAnswer": "No answer from Campus365. The account may have been made all the same, so check your email before you try again.",
+  "@createAccountNoAnswer": {
+    "description": "Sign-up sent but not answered"
+  },
+  "createAccountFailed": "The account couldn't be created. Try again later.",
+  "@createAccountFailed": {
+    "description": "Sign-up failed for another reason"
+  },
+  "checkEmailTitle": "Check your email",
+  "@checkEmailTitle": {
+    "description": "Title after an email was asked for"
+  },
+  "createdBody": "Campus365 is sending a link to {email}. Open it to confirm your email, then sign in here.",
+  "@createdBody": {
+    "description": "After a sign-up",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "emailSpamHint": "Nothing there after a few minutes? Look in spam too.",
+  "@emailSpamHint": {
+    "description": "Under the check-your-email text"
+  },
+  "sendAgain": "Send it again",
+  "@sendAgain": {
+    "description": "Button: the email again"
+  },
+  "sendingEmail": "Sending",
+  "@sendingEmail": {
+    "description": "While an email is asked for"
+  },
+  "backToSignIn": "Go to sign in",
+  "@backToSignIn": {
+    "description": "Button back to the sign-in page"
+  },
+  "resetTitle": "Reset your password",
+  "@resetTitle": {
+    "description": "Title of the forgot-password page"
+  },
+  "resetIntro": "Type the email of your Campus365 account. You'll get a link that lets you set a new password.",
+  "@resetIntro": {
+    "description": "Under the forgot-password title"
+  },
+  "resetButton": "Send the link",
+  "@resetButton": {
+    "description": "Button of the forgot-password page"
+  },
+  "resetSentBody": "If {email} has a Campus365 account, a link is on its way. Open it, set a new password, then sign in here.",
+  "@resetSentBody": {
+    "description": "After a password reset was asked for; never says whether the account exists",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmEmailTitle": "Confirm your email",
+  "@confirmEmailTitle": {
+    "description": "Title of the page that sends the confirmation email again"
+  },
+  "confirmEmailIntro": "A new account works once its email is confirmed. Type that email to get the link again.",
+  "@confirmEmailIntro": {
+    "description": "Under that title"
+  },
+  "confirmSentBody": "If {email} has an account that isn't confirmed yet, a link is on its way. Open it, then sign in here.",
+  "@confirmSentBody": {
+    "description": "After the confirmation email was asked for again",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "emailRefused": "Campus365 didn't accept this address. Check it and try again.",
+  "@emailRefused": {
+    "description": "A password reset email was refused"
+  },
+  "emailFailed": "That didn't work. Try again later.",
+  "@emailFailed": {
+    "description": "An email request failed for another reason"
+  },
+  "createAccountCheck": "Campus365 didn't accept something you typed. Check the email, names and password.",
+  "@createAccountCheck": {
+    "description": "Sign-up refused because a value is not valid"
   }
 }

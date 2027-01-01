@@ -94,6 +94,12 @@ class FakeCampus365Api implements Campus365Api {
   Map<String, Answer<Campus365User>> meByToken = {'test-token': () async => testUser};
   Answer<void> onLogout = () async {};
 
+  /// Accounts asked for (F116), and the emails asked for: (which, address).
+  final signUps = <NewAccount>[];
+  final emails = <(String, String)>[];
+  Answer<void> onSignUp = () async {};
+  Answer<void> onEmail = () async {};
+
   @override
   Dio get dio => throw UnimplementedError('the fake has no HTTP client');
 
@@ -102,6 +108,27 @@ class FakeCampus365Api implements Campus365Api {
     calls.add('login');
     logins.add((email, password));
     return onLogin();
+  }
+
+  @override
+  Future<void> signUp(NewAccount account) {
+    calls.add('signup');
+    signUps.add(account);
+    return onSignUp();
+  }
+
+  @override
+  Future<void> resendVerification(String email) {
+    calls.add('resend_verification');
+    emails.add(('confirm', email));
+    return onEmail();
+  }
+
+  @override
+  Future<void> requestPasswordReset(String email) {
+    calls.add('password_reset_request');
+    emails.add(('reset', email));
+    return onEmail();
   }
 
   @override

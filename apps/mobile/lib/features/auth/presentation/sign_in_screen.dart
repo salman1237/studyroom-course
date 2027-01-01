@@ -1,8 +1,9 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../app/theme/icons.dart';
+import '../../../app/routes.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/api/campus365_api.dart';
 import '../../../core/auth/session.dart';
@@ -13,6 +14,7 @@ import '../../../core/widgets/notice.dart';
 import '../../../core/widgets/pill_button.dart';
 import '../../../core/widgets/sheet_hero.dart';
 import '../../../core/widgets/sheet_page.dart';
+import 'account_fields.dart';
 
 /// Sign in with a Campus365 account (FR-1.1), or "Try the demo" when DEMO_MODE is on (FR-1.2).
 /// The email and password are kept only in the text fields and the one login request: never stored or logged.
@@ -30,7 +32,6 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   bool _busy = false;
-  bool _showPassword = false;
   _Failure? _failure;
 
   @override
@@ -65,6 +66,12 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
         });
       }
     }
+  }
+
+  /// An account page starts with the email typed here and gives back the one used there (in memory, never in the URL).
+  Future<void> _open(String page) async {
+    final email = await context.push<String>(page, extra: _email.text.trim());
+    if (mounted && email != null) _email.text = email;
   }
 
   @override
@@ -129,54 +136,32 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                           children: [
                             if (message != null) ...[
                               Notice(message: message, isError: _failure != null),
+                              // Campus365 doesn't say why it refused: an unconfirmed new account may be one reason.
+                              if (_failure == _Failure.invalidCredentials)
+                                TextButton(
+                                  key: const Key('confirm-email'),
+                                  onPressed: _busy ? null : () => _open(Routes.confirmEmail),
+                                  child: Text(l10n.confirmEmailLink, textAlign: TextAlign.center),
+                                ),
                               const SizedBox(height: AppSpacing.md),
                             ],
-                            TextFormField(
-                              controller: _email,
-                              enabled: !_busy,
-                              keyboardType: TextInputType.emailAddress,
-                              textInputAction: TextInputAction.next,
-                              autocorrect: false,
-                              enableSuggestions: false,
-                              autofillHints: const [AutofillHints.email],
-                              decoration: InputDecoration(
-                                labelText: l10n.emailLabel,
-                                prefixIcon: const Icon(AppIcons.mail),
-                              ),
-                              validator: (value) {
-                                final email = (value ?? '').trim();
-                                if (email.isEmpty) return l10n.emailRequired;
-                                if (email.length > 40 || !email.contains('@')) return l10n.emailInvalid;
-                                return null;
-                              },
-                            ),
+                            EmailField(controller: _email, enabled: !_busy),
                             const SizedBox(height: AppSpacing.md),
-                            TextFormField(
+                            PasswordField(
                               controller: _password,
                               enabled: !_busy,
-                              obscureText: !_showPassword,
-                              autocorrect: false,
-                              enableSuggestions: false,
-                              textInputAction: TextInputAction.done,
-                              autofillHints: const [AutofillHints.password],
-                              onFieldSubmitted: (_) => _submit(),
-                              decoration: InputDecoration(
-                                labelText: l10n.passwordLabel,
-                                prefixIcon: const Icon(AppIcons.lock),
-                                suffixIcon: IconButton(
-                                  icon: Icon(_showPassword ? AppIcons.visibilityOff : AppIcons.visibility),
-                                  tooltip: _showPassword ? l10n.hidePassword : l10n.showPassword,
-                                  onPressed: () => setState(() => _showPassword = !_showPassword),
-                                ),
-                              ),
-                              validator: (value) {
-                                final password = value ?? '';
-                                if (password.isEmpty) return l10n.passwordRequired;
-                                if (password.length < 6 || password.length > 100) return l10n.passwordLength;
-                                return null;
-                              },
+                              action: TextInputAction.done,
+                              onSubmitted: _submit,
                             ),
-                            const SizedBox(height: AppSpacing.lg),
+                            Align(
+                              alignment: AlignmentDirectional.centerEnd,
+                              child: TextButton(
+                                key: const Key('forgot-password'),
+                                onPressed: _busy ? null : () => _open(Routes.forgot),
+                                child: Text(l10n.forgotPassword),
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
                             PillButton(
                               label: l10n.signInButton,
                               loading: _busy,
@@ -190,8 +175,14 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                               textAlign: TextAlign.center,
                               style: theme.textTheme.bodySmall?.copyWith(color: BrandColors.of(context).muted),
                             ),
+                            const SizedBox(height: AppSpacing.sm),
+                            TextButton(
+                              key: const Key('create-account'),
+                              onPressed: _busy ? null : () => _open(Routes.createAccount),
+                              child: Text(l10n.createAccountLink, textAlign: TextAlign.center),
+                            ),
                             if (demoMode) ...[
-                              const SizedBox(height: 28),
+                              const SizedBox(height: AppSpacing.lg),
                               PillButton(
                                 key: const ValueKey('try-demo'),
                                 label: l10n.tryDemo,

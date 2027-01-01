@@ -24,6 +24,13 @@
 | Global learning leaderboard (not used in D) | `GET /api/v1/leaderboard/{timeframe}` | `weekly` · `monthly` · `mastery`; `page`, `per_page` ≤ 100 | `LeaderboardResponse` (`period`, `entries[]`, `total_participants`, `pagination`, `current_user_entry`). Points come from chapters/courses/learning profiles, not from Study Room. |
 | Health | `GET /health` | none | used by the app to tell "Campus365 down" apart from "no internet" |
 
+### Account (P1, D-090, called by the app only)
+| Purpose | Method + path | Request | Notes |
+|---|---|---|---|
+| Create an account (F116) | `POST /api/v1/auth/signup` | `UserCreateModel`: `first_name` ≤ 20, `last_name` ≤ 20, `username` ≤ 40, `email` ≤ 40, `password` 6–100 (also optional `phone`, `dob`, `timezone`, `accepted_policies`, which the app doesn't send) | 201 `any`, not read. 400/401/403/409 → "refused": the body isn't documented, so the app can't say whether it was the email or the username (Q-50); 422 → "check what you typed". No reply, 408 or 5xx → "the account may have been made". Never retried |
+| The confirmation email again (F116) | `POST /api/v1/auth/resend-verification` | `{"email"}` | 400, 404 and 409 are shown like a sent one; 422 = not a valid address |
+| Password reset email (F116) | `POST /api/v1/auth/password-reset-request` | `{"email"}` | the same. The link's page is Campus365's: `password-reset-confirm/{token}` is not called by the app |
+
 ### Phase P1 candidates (not allowed in D, Rule I3)
 | Purpose | Path | Note |
 |---|---|---|
@@ -60,7 +67,8 @@
 - Logging: one `c365_call` event per request (endpoint name, status or outcome, duration). No URL query, token or body.
 
 ## 2b. The app's client (`apps/mobile/lib/core/api/campus365_api.dart`)
-- dio, base URL from `C365_API_BASE`, redirects not followed. `login`, `refresh`, `me`, `logout` (F030) and
+- dio, base URL from `C365_API_BASE`, redirects not followed. `login`, `refresh`, `me`, `logout` (F030), the account
+  calls of §2 (F116) and
   `studyRoomLeaderboard` (F043, D-041), parsed with the same rules as §2a. A refused token mid-session: one refresh
   (`SessionController.renew`), one retry, then "Please sign in again".
 

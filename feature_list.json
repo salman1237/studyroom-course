@@ -2190,6 +2190,66 @@
         "dirty": true,
         "full_check": true
       }
+    },
+    {
+      "id": "F116",
+      "phase": "P1",
+      "module": "auth",
+      "app": "mobile",
+      "behavior": "Create a Campus365 account in the app (name, username, email, password), ask for the confirmation email again, and ask for a password reset email; each says plainly what to do next and never whether an email has an account; EN and BN",
+      "fr": "Account features (human request 2027-01-01, D-090)",
+      "verification": "cd apps/mobile && flutter test test/features/auth",
+      "depends_on": [
+        "F114"
+      ],
+      "state": "passing",
+      "started_at": "2027-01-01T13:48:08",
+      "evidence": {
+        "verified_at": "2027-01-01T14:13:59",
+        "command": "cd apps/mobile && flutter test test/features/auth",
+        "commit": "328b22c",
+        "dirty": true,
+        "full_check": true
+      }
+    },
+    {
+      "id": "F117",
+      "phase": "P1",
+      "module": "auth",
+      "app": "mobile",
+      "behavior": "Change the Campus365 password in Settings (the current one, the new one twice); a wrong current password is told apart from an ended sign-in; EN and BN",
+      "fr": "Account features (human request 2027-01-01, D-090)",
+      "verification": "cd apps/mobile && flutter test test/features/auth/change_password_test.dart",
+      "depends_on": [
+        "F116"
+      ],
+      "state": "not_started"
+    },
+    {
+      "id": "F118",
+      "phase": "P1",
+      "module": "privacy",
+      "app": "backend+admin",
+      "behavior": "Account deletion requests: a signed-in student (or a student signing in on a public web page, as Google Play asks) asks for their account to be deleted; their course data is deleted at once and staff see the request in the console until they close it, which removes the student's id and username",
+      "fr": "Account features (human request 2027-01-01, D-090)",
+      "verification": "cd apps/backend && uv run pytest tests/modules/privacy -q && cd ../admin && npm test -- deletion",
+      "depends_on": [
+        "F117"
+      ],
+      "state": "not_started"
+    },
+    {
+      "id": "F119",
+      "phase": "P1",
+      "module": "settings",
+      "app": "mobile",
+      "behavior": "Delete my account in the app: what is deleted and by whom, a typed confirmation, then the request, the phone wiped and signed out; EN and BN",
+      "fr": "Account features (human request 2027-01-01, D-090)",
+      "verification": "cd apps/mobile && flutter test test/features/settings/delete_account_test.dart",
+      "depends_on": [
+        "F118"
+      ],
+      "state": "not_started"
     }
   ]
 }

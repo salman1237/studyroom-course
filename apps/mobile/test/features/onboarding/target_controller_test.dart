@@ -96,6 +96,14 @@ void main() {
         expect(appRedirect(signedIn, none, location), Routes.target, reason: location);
       }
       expect(appRedirect(signedIn, none, Routes.target), isNull);
+      // the account pages (F116): a signed-out student stays; the introduction comes first; signed in, they close
+      for (final page in [Routes.createAccount, Routes.forgot, Routes.confirmEmail]) {
+        const out = AsyncData<Session>(SignedOut());
+        expect(appRedirect(out, none, page), isNull, reason: page);
+        expect(appRedirect(out, none, page, onboarded: const AsyncData(false)), Routes.onboarding, reason: page);
+        expect(appRedirect(signedIn, const AsyncLoading(), page), Routes.launch, reason: page);
+        expect(appRedirect(signedIn, none, page), Routes.target, reason: page);
+      }
       expect(appRedirect(const AsyncData(GuestSession()), none, Routes.home), Routes.target);
     });
 

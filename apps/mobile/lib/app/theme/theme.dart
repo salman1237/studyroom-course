@@ -118,6 +118,7 @@ ThemeData buildTheme(Brightness brightness, [SheetColor sheetColor = SheetColor.
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: brand.card,
+      errorMaxLines: 4, // the whole message, also at a large text size
       contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.lg),
       border: OutlineInputBorder(
         borderRadius: const BorderRadius.all(Radius.circular(AppRadius.pill)),

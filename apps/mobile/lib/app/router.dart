@@ -3,8 +3,10 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/auth/session.dart';
+import '../features/auth/presentation/email_link_screen.dart';
 import '../features/auth/presentation/launch_screen.dart';
 import '../features/auth/presentation/sign_in_screen.dart';
+import '../features/auth/presentation/sign_up_screen.dart';
 import '../features/bank/presentation/bank_run_screen.dart';
 import '../features/bank/presentation/bank_screen.dart';
 import '../features/bank/presentation/bank_setup_screen.dart';
@@ -49,15 +51,24 @@ String? appRedirect(
   if (onboarded.isLoading) return go(Routes.launch); // reading whether the introduction was seen
   final introduce = !(onboarded.value ?? true);
   // signed out, or a launch check that failed without a session (it shouldn't: D-028): sign in
-  if (current == null || current is SignedOut) return go(introduce ? Routes.onboarding : Routes.signIn);
+  if (current == null || current is SignedOut) {
+    if (introduce) return go(Routes.onboarding);
+    return Routes.isSignIn(location) ? null : Routes.signIn;
+  }
   if (target.isLoading) {
     // reading the chosen target
-    return location == Routes.signIn || location == Routes.onboarding ? Routes.launch : null;
+    return Routes.isSignIn(location) || location == Routes.onboarding ? Routes.launch : null;
   }
   if (target.value == null) return go(introduce ? Routes.onboarding : Routes.target); // first run: choose one
-  if (location == Routes.signIn || location == Routes.launch || location == Routes.onboarding) return Routes.home;
+  if (Routes.isSignIn(location) || location == Routes.launch || location == Routes.onboarding) return Routes.home;
   return null;
 }
+
+/// The email typed on the sign-in page, for the account page opened from it.
+String _typed(GoRouterState state) => switch (state.extra) {
+  final String email => email,
+  _ => '',
+};
 
 final routerProvider = Provider<GoRouter>((ref) {
   final sessionChanged = ValueNotifier<int>(0);
@@ -84,7 +95,24 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(path: Routes.launch, builder: (context, state) => const LaunchScreen()),
       GoRoute(path: Routes.onboarding, builder: (context, state) => const OnboardingScreen()),
-      GoRoute(path: Routes.signIn, builder: (context, state) => const SignInScreen()),
+      GoRoute(
+        path: Routes.signIn,
+        builder: (context, state) => const SignInScreen(),
+        routes: [
+          GoRoute(
+            path: 'create',
+            builder: (context, state) => SignUpScreen(email: _typed(state)),
+          ),
+          GoRoute(
+            path: 'forgot',
+            builder: (context, state) => EmailLinkScreen(link: EmailLink.resetPassword, email: _typed(state)),
+          ),
+          GoRoute(
+            path: 'confirm',
+            builder: (context, state) => EmailLinkScreen(link: EmailLink.confirmEmail, email: _typed(state)),
+          ),
+        ],
+      ),
       GoRoute(path: Routes.target, builder: (context, state) => const TargetScreen()),
       // Above the tabs (no bottom bar): a paper's details, the start sheet, the running exam, its answer sheet and the
       // result.

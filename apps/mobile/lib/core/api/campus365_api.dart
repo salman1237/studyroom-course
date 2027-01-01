@@ -22,6 +22,12 @@ final class Campus365InvalidCredentials extends Campus365Exception {
   const Campus365InvalidCredentials(super.endpoint, [super.status]);
 }
 
+/// A form Campus365 refused (400, 401, 403, 409 or 422): an email or username already taken, or a value it doesn't
+/// accept. Its body is never read, so the app can't say which (Q-50).
+final class Campus365Refused extends Campus365Exception {
+  const Campus365Refused(super.endpoint, [super.status]);
+}
+
 /// The token is not accepted (401/403), or it can't be sent as a header.
 final class Campus365Unauthorized extends Campus365Exception {
   const Campus365Unauthorized(super.endpoint, [super.status]);
@@ -30,6 +36,12 @@ final class Campus365Unauthorized extends Campus365Exception {
 /// Timeout, no connection, 408, 429 or 5xx: try again later; downloaded sets keep working.
 final class Campus365Unavailable extends Campus365Exception {
   const Campus365Unavailable(super.endpoint, [super.status]);
+}
+
+/// The request may have reached Campus365, but no answer came back (a timeout after connecting, a dropped line): what it
+/// asked for may have been done all the same.
+final class Campus365NoReply extends Campus365Unavailable {
+  const Campus365NoReply(super.endpoint);
 }
 
 /// Any other non-2xx status (e.g. 404 from a wrong base URL).
@@ -48,6 +60,41 @@ class Campus365User {
 
   final String uid;
   final String username;
+}
+
+/// What `POST /api/v1/auth/signup` needs (`UserCreateModel`'s required fields), with its length limits. Held only for
+/// the one request; [toString] is the class name, so none of it can reach a log.
+class NewAccount {
+  const NewAccount({
+    required this.firstName,
+    required this.lastName,
+    required this.username,
+    required this.email,
+    required this.password,
+  });
+
+  static const nameMax = 20;
+  static const usernameMax = 40;
+  static const emailMax = 40;
+  static const passwordMin = 6;
+  static const passwordMax = 100;
+
+  final String firstName;
+  final String lastName;
+  final String username;
+  final String email;
+  final String password;
+
+  /// Campus365 counts characters (code points), not UTF-16 units.
+  bool get fits {
+    bool within(String value, int max) => value.isNotEmpty && value.runes.length <= max;
+    return within(firstName, nameMax) &&
+        within(lastName, nameMax) &&
+        within(username, usernameMax) &&
+        within(email, emailMax) &&
+        password.runes.length >= passwordMin &&
+        password.runes.length <= passwordMax;
+  }
 }
 
 /// One row of the Study Room leaderboard. Only the documented `LeaderboardEntry` names are read (Q-04): `rank`,
@@ -84,9 +131,8 @@ class Leaderboard {
 final _uuid = RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$', caseSensitive: false);
 final _headerSafe = RegExp(r'^[\x21-\x7E]+$');
 
-/// The app's only Campus365 client (Mobile_Guidelines §2): login, refresh, me, logout, the Study Room leaderboard
-/// (read-only). Paths are from
-/// `packages/campus365-openapi/openapi.beta.json`; no other endpoint is called in phase D (Rule I3).
+/// The app's only Campus365 client (Mobile_Guidelines §2): login, refresh, me, logout, sign-up and the account emails
+/// (F116), the Study Room leaderboard (read-only). Paths are from `packages/campus365-openapi/openapi.beta.json`.
 class Campus365Api {
   Campus365Api(this._dio);
 
@@ -112,7 +158,8 @@ class Campus365Api {
   /// `access_token`, then `token`, then `data.access_token`. Never retried.
   Future<String> login({required String email, required String password}) async {
     const endpoint = 'login';
-    if (email.isEmpty || email.length > 40 || password.length < 6 || password.length > 100) {
+    final length = password.runes.length; // as Campus365 counts, and as sign-up does
+    if (email.isEmpty || email.length > 40 || length < 6 || length > 100) {
       throw const Campus365InvalidCredentials(endpoint);
     }
     final response = await _send(
@@ -123,6 +170,52 @@ class Campus365Api {
     if (const {400, 401, 403, 422}.contains(status)) throw Campus365InvalidCredentials(endpoint, status);
     _check(endpoint, status);
     return _token(endpoint, status, response.data);
+  }
+
+  static const _refused = {400, 401, 403, 409, 422};
+
+  /// `POST /api/v1/auth/signup` (F116). Campus365 then emails a link that confirms the address; the answer is typed
+  /// `any` and not read. Never retried: a second request could be told "already taken" about the first one's account.
+  Future<void> signUp(NewAccount account) async {
+    const endpoint = 'signup';
+    if (!account.fits) throw const Campus365Refused(endpoint);
+    final response = await _send(
+      endpoint,
+      () => _dio.post<Object?>(
+        '/api/v1/auth/signup',
+        data: {
+          'first_name': account.firstName,
+          'last_name': account.lastName,
+          'username': account.username,
+          'email': account.email,
+          'password': account.password,
+        },
+      ),
+    );
+    final status = response.statusCode ?? 0;
+    if (_refused.contains(status)) throw Campus365Refused(endpoint, status);
+    _check(endpoint, status);
+  }
+
+  /// `POST /api/v1/auth/resend-verification` (F116): the confirmation email again.
+  Future<void> resendVerification(String email) =>
+      _askForEmail('resend_verification', '/api/v1/auth/resend-verification', email);
+
+  /// `POST /api/v1/auth/password-reset-request` (F116): an email with a link that sets a new password on Campus365's
+  /// own page.
+  Future<void> requestPasswordReset(String email) =>
+      _askForEmail('password_reset_request', '/api/v1/auth/password-reset-request', email);
+
+  /// 400, 404 and 409 (no such account, or already confirmed) count as done: the app never tells whether an email has an
+  /// account. 422 is the documented answer to an address that isn't one. 401 and 403 say nothing about the address
+  /// (neither call has a token), so they are a plain failure, not "a link is on its way".
+  Future<void> _askForEmail(String endpoint, String path, String email) async {
+    if (email.isEmpty || email.length > NewAccount.emailMax) throw Campus365Refused(endpoint);
+    final response = await _send(endpoint, () => _dio.post<Object?>(path, data: {'email': email}));
+    final status = response.statusCode ?? 0;
+    if (const {400, 404, 409}.contains(status)) return;
+    if (status == 422) throw Campus365Refused(endpoint, status);
+    _check(endpoint, status);
   }
 
   /// `POST /api/v1/auth/refresh`: a still-valid token for a fresh one (same `any` parsing as login).
@@ -235,10 +328,15 @@ class Campus365Api {
   Future<Response<Object?>> _send(String endpoint, Future<Response<Object?>> Function() call) async {
     try {
       return await call();
-    } on DioException {
+    } on DioException catch (error) {
       // timeouts, no connection, TLS failures. The exception (and its request, which holds the Authorization header
       // and the password) is dropped, never chained or logged.
-      throw Campus365Unavailable(endpoint);
+      throw switch (error.type) {
+        DioExceptionType.connectionTimeout ||
+        DioExceptionType.connectionError ||
+        DioExceptionType.badCertificate => Campus365Unavailable(endpoint), // never sent
+        _ => Campus365NoReply(endpoint),
+      };
     }
   }
 
