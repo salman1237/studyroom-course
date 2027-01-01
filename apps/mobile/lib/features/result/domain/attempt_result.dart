@@ -12,6 +12,7 @@ final class AttemptResult {
     required this.bySubject,
     required this.timeTakenSeconds,
     this.onTime,
+    this.fullMarks,
   });
 
   factory AttemptResult.fromJson(Object? json) {
@@ -23,6 +24,7 @@ final class AttemptResult {
       mark: _decimal(json['mark'], 'mark'),
       percent: _decimal(json['percent'], 'percent'),
       scoredTotal: _count(json['scored_total'], 'scored_total'),
+      fullMarks: json['full_marks'] == null ? null : _decimal(json['full_marks'], 'full_marks'),
       counts: ResultCounts(
         right: _count(counts['right'], 'counts.right'),
         wrong: _count(counts['wrong'], 'counts.wrong'),
@@ -46,6 +48,12 @@ final class AttemptResult {
 
   /// Questions that count (held ones don't).
   final int scoredTotal;
+
+  /// What those questions are worth together, on a paper with its own mark per right answer (F115); null: 1 each.
+  final String? fullMarks;
+
+  /// What the mark is out of.
+  Exact get outOf => fullMarks == null ? Exact.integer(scoredTotal) : Exact.tryParse(fullMarks!)!;
   final ResultCounts counts;
 
   /// Subject id → its line, in paper order.

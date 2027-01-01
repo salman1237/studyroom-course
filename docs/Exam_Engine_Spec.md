@@ -31,10 +31,16 @@ and adds `accepted` = every listed letter (at least two, distinct, `answer` amon
 (−negative_marking), blank is 0 (rules `multiple_keys: any_listed_is_right`). Review shows every accepted option as
 correct. A bonus or held question with `accepted` follows the bonus/held rows as usual.
 
+**A paper's own mark per right answer (F115, D-089).** Some tests give other than 1 mark per question (RU: 80 questions
+for 100 marks, so 1.25). A bundle may say so in `mark_per_correct`; then every `+1` of the table, a bonus question's too, is
+that many marks, and the percent is of `scored_total × mark_per_correct`. The result adds `full_marks` (that product), which
+the screens show as "out of". Without the field nothing changes: 1 per right answer, no `full_marks`. It must be above 0
+with at most `mark_decimals` places (rules `paper_mark_per_correct: from_bundle_if_given`).
+
 - `scored_total = count(questions where not held)`
 - `mark = Σ marks`, rounded to 2 decimals **only for display**; store the exact value as a decimal string
   (e.g. `"61.75"`) to avoid float drift between Dart and Python.
-- `percent = max(0, mark / scored_total × 100)`, rounded half-up to 1 decimal. If `scored_total == 0`: percent `0`.
+- `percent = max(0, mark / full marks × 100)`, the full marks being `scored_total` (× the paper's own mark), rounded half-up to 1 decimal. If `scored_total == 0`: percent `0`.
 - Counts reported: `right`, `wrong`, `blank`, `bonus`, `held`. A bonus question **with** an answer key is counted in
   right/wrong/blank by the student's choice and also in `bonus`. A bonus question **without** a key ("bonus only",
   rules `bonus_without_key: bonus_only`, Q-14, F078) is counted only in `bonus`: no choice can be compared with a

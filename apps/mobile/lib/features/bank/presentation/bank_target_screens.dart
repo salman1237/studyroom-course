@@ -15,6 +15,7 @@ import '../../../core/widgets/bubble_message.dart';
 import '../../../core/widgets/nav_row.dart';
 import '../../../core/widgets/pill_button.dart';
 import '../../../core/widgets/tab_title.dart';
+import '../../papers/data/papers_repository.dart';
 import '../../practice/data/drill_controller.dart';
 import '../data/bank_repository.dart';
 import 'bank_screen.dart';
@@ -27,6 +28,15 @@ String bankName(WidgetRef ref, String code, String language) =>
 /// answers are kept and sent.
 final _leftoversProvider = FutureProvider.autoDispose<void>(
   (ref) => ref.read(drillControllerProvider.notifier).closeLeftovers(),
+  retry: (_, _) => null,
+);
+
+/// Whether the university of a target stored as the bank's has papers by now (F115: RU and GST got theirs later), so its
+/// pages don't go on saying it has none. An unknown answer (offline with nothing stored) is no.
+final bankHasPapersProvider = FutureProvider.autoDispose.family<bool, String>(
+  (ref, code) async => (await ref.watch(papersRepositoryProvider).courses()).value.any(
+    (c) => c.universityCode == code && c.setCount > 0,
+  ),
   retry: (_, _) => null,
 );
 
@@ -77,7 +87,7 @@ class BankPapers extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      _NoMocks(title: context.l10n.papersTitle, message: context.l10n.bankNoPapersTitle);
+      _NoMocks(code: code, title: context.l10n.papersTitle, message: context.l10n.bankNoPapersTitle, papersToo: true);
 }
 
 /// Progress: nothing to count without mocks.
@@ -88,18 +98,23 @@ class BankProgress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      _NoMocks(title: context.l10n.progressTitle, message: context.l10n.bankNoProgressTitle);
+      _NoMocks(code: code, title: context.l10n.progressTitle, message: context.l10n.bankNoProgressTitle);
 }
 
-class _NoMocks extends StatelessWidget {
-  const _NoMocks({required this.title, required this.message});
+class _NoMocks extends ConsumerWidget {
+  const _NoMocks({required this.code, required this.title, required this.message, this.papersToo = false});
 
+  final String code;
   final String title;
   final String message;
 
+  /// Say here that some units of the university have papers by now.
+  final bool papersToo;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final papers = papersToo && (ref.watch(bankHasPapersProvider(code)).value ?? false);
     return Scaffold(
       body: TabFrame(
         title: title,
@@ -107,8 +122,8 @@ class _NoMocks extends StatelessWidget {
           child: SingleChildScrollView(
             child: BubbleMessage(
               picture: BubblePictures.university,
-              title: message,
-              body: l10n.bankNoPapersBody,
+              title: papers ? l10n.bankHasMocksTitle : message,
+              body: papers ? l10n.bankSomeUnitsBody : l10n.bankNoPapersBody,
               action: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -122,7 +137,7 @@ class _NoMocks extends StatelessWidget {
                   TextButton(
                     key: const Key('bank-change-target'),
                     onPressed: () => context.push(Routes.target),
-                    child: Text(l10n.homeChooseTarget),
+                    child: Text(papers ? l10n.bankChooseUnit : l10n.homeChooseTarget),
                   ),
                 ],
               ),

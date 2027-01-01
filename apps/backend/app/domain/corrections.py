@@ -72,8 +72,10 @@ def compare_releases(
     new: Iterable[ReleaseQuestion],
     *,
     negative_marking: tuple[Decimal, Decimal] | None = None,
+    mark_per_correct: tuple[Decimal | None, Decimal | None] = (None, None),
 ) -> Comparison:
-    """[negative_marking]: the old and new release's penalty per wrong answer (None: the same)."""
+    """[negative_marking]: the old and new release's penalty per wrong answer (None: the same). [mark_per_correct]:
+    their own mark per right answer (F115; None: 1)."""
     before = {q.id: q for q in old}
     after = {q.id: q for q in new}
     if before.keys() != after.keys():
@@ -84,6 +86,10 @@ def compare_releases(
     if negative_marking is not None and negative_marking[0] != negative_marking[1]:
         old_nm, new_nm = negative_marking
         return Comparison(False, corrected, f"negative marking changed ({old_nm} → {new_nm})", changed - corrected)
+    old_mark, new_mark = (Decimal(1) if m is None else m for m in mark_per_correct)
+    if old_mark != new_mark:
+        why = f"mark per right answer changed ({old_mark} → {new_mark})"
+        return Comparison(False, corrected, why, changed - corrected)
     reworded = sorted(corrected & changed)
     if reworded:
         return Comparison(

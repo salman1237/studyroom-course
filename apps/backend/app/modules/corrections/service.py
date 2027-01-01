@@ -67,6 +67,7 @@ class _Comparisons:
                 questions_from_bundle(old.bundle),
                 questions_from_bundle(to.bundle),
                 negative_marking=(old.negative_marking, to.negative_marking),
+                mark_per_correct=(old.mark_per_correct, to.mark_per_correct),
             )
         return self._seen[key]
 
@@ -93,7 +94,7 @@ async def regrade_attempt(
     questions = [q for q in await attempts_repo.questions(session, to.id) if q.id in graded_ids]
     choices = {a.question_id: a.choice for a in rows}
     try:
-        graded = grade(graded_questions(questions), choices, to.negative_marking, rules)
+        graded = grade(graded_questions(questions), choices, to.negative_marking, rules, to.mark_per_correct)
     except GradingError as exc:
         log.error("regrade_failed", attempt_id=str(attempt.attempt_id), note_code=attempt.note_code,
                   release=to.release, error=type(exc).__name__)  # fmt: skip

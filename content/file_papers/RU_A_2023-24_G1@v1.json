@@ -1,0 +1,2808 @@
+{
+  "academic_year": {
+    "bn": "২০২৩–২৪",
+    "en": "2023–24"
+  },
+  "duration_min": 60,
+  "language": "bn",
+  "mark_per_correct": 1.25,
+  "negative_marking": 0.25,
+  "note_code": "RU_A_2023-24_G1",
+  "questions": [
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "অ-ধ্বনির পর ঋ থাকলে অর্ হয়: সপ্ত + ঋষি = সপ্তর্ষি.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q001",
+      "num": 1,
+      "options": {
+        "A": {
+          "html": "সপ্ত + র্ষি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "সপ্ত + ঋষি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সপ্তো + ঋষি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সপ্তঃ + ঋষি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘সপ্তর্ষি’-র সঠিক সন্ধি কোনটি?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Nazrul, 'আমার পথ' প্রবন্ধ.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q002",
+      "num": 2,
+      "options": {
+        "A": {
+          "html": "রবীন্দ্রনাথ ঠাকুর",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "কাজী নজরুল ইসলাম",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "লালন সাঁই",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "মোতাহের হোসেন চৌধুরী",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘আত্মাকে চিনলেই আত্মনির্ভরতা আসে’ - কথাটি কে বলেছেন?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Poet imagines winter (শীত) as মাঘের সন্ন্যাসী wearing fog as a shawl.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q003",
+      "num": 3,
+      "options": {
+        "A": {
+          "html": "কুয়াশা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "শীতকাল",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "চাদর",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সমীরণ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘কুহেলি উত্তরী তলে মাঘের সন্ন্যাসী’-চরণটিতে ‘মাঘের সন্ন্যাসী’ কী?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "‘বিনে’ অনুসর্গ = ব্যতীত/ব্যতিরেকে.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q004",
+      "num": 4,
+      "options": {
+        "A": {
+          "html": "ব্যতিরেকে",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "নিমিত্ত অর্থে",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "বিকল্প অর্থে",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "বিরুদ্ধ অর্থে",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘বিনে স্বদেশী ভাষা মিটে কি আশা’- কোন অর্থে ব্যবহৃত হয়েছে?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "লালসালু: মজিদ says \"নাফরমানি করিও না। খোদার উপর তোয়াক্কল রাখ।\"",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q005",
+      "num": 5,
+      "options": {
+        "A": {
+          "html": "জমিলা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "রহিমা",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "খালেক ব্যাপারী",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "মজিদ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘নাফরমানি করিও না’ -কথাটি কে বলেছে?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "অর্ধমাত্রার বর্ণ ৮টি (খ গ ণ থ ধ প শ ঋ).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q006",
+      "num": 6,
+      "options": {
+        "A": {
+          "html": "১১টি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "১০টি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "০৯টি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "০৮টি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বাংলা ভাষায় অর্ধ-মাত্রার বর্ণ কয়টি?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "accepted": [
+        "A",
+        "B"
+      ],
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q007",
+      "not_scored": "display_broken",
+      "num": 7,
+      "options": {
+        "A": {
+          "html": "ক্ষীণবুদ্ধি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ক্ষুধামান্দ্য",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "[?]",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "[?]",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "শুদ্ধ শব্দটি চিহ্নিত কর-",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q008",
+      "num": 8,
+      "options": {
+        "A": {
+          "html": "কুৎসিত",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ব্যর্থ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "বিকৃত",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "লক্ষ্যহীন",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "মানব-কল্যাণের চিত্র বর্তমানে কীরূপ?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "মাসি-পিসি: \"শকুনরা উড়ে এসে বসছে পাতাশূন্য গাছটায়\".",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q009",
+      "num": 9,
+      "options": {
+        "A": {
+          "html": "কবুতর",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "চিল",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "শকুন",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "চাতক",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘মাসি-পিসি’ গল্পে গাভাশূন্য গাছে উড়ে এসে বসেছিল-",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "আবদুল্লাহ আল মামুনের নাটক (1974).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q010",
+      "num": 10,
+      "options": {
+        "A": {
+          "html": "উপন্যাস",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "নাটক",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "কাব্য",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ছোটগল্প",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘সুবচন নির্বাসনে’ কোন ধরনের গ্রন্থ?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q011",
+      "not_scored": "display_broken",
+      "num": 11,
+      "options": {
+        "A": {
+          "html": "কর্ম",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "অধিকরণ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সম্বন্ধ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "অপাদান",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কালকের কথাটা মনে রেখ- রেখাযুক্ত পদটি কোন কারকে?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "ব্যতিহার বহুব্রীহি: কানে কানে যে কথা.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q012",
+      "num": 12,
+      "options": {
+        "A": {
+          "html": "দ্বন্দ্ব",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "দ্বিগু",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "অব্যয়ীভাব",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "বহুব্রীহি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘কানাকানি’ কোন সমাস?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "অপরিচিতা: \"আমার বন্ধু হরিশ কানপুরে কাজ করে... আমার মন উতলা করিয়া দিল\".",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q013",
+      "num": 13,
+      "options": {
+        "A": {
+          "html": "মানিক",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "হরেন্দ্র",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "হরিশ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "মহেশ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘আমার মন উতলা করিয়া দিল’- কে মন উতলা করে দিল?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "আঁসু = অশ্রু, চোখের জল (নজরুল).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q014",
+      "num": 14,
+      "options": {
+        "A": {
+          "html": "অশ্রু",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "হাসি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "কান্না",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "দুঃসাহস",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "নীল দরিয়ার মেসেরের আঁসু- এখানে ‘আঁসু’ অর্থ কী?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "বাগধারা: ছাই ফেলতে ভাঙা কুলো = উপেক্ষিত/তুচ্ছ ব্যক্তি.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q015",
+      "num": 15,
+      "options": {
+        "A": {
+          "html": "ঘৃণিত ব্যক্তি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "অস্বীকৃত ব্যক্তি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "অগণ্য ব্যক্তি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "উপেক্ষিত ব্যক্তি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘ছাই ফেলতে ভাঙা কুলো’- বলতে কী বোঝায়?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "ফল্গু = গয়া অঞ্চলের অন্তঃসলিলা নদী.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q016",
+      "num": 16,
+      "options": {
+        "A": {
+          "html": "হোলি খেলায় ব্যবহৃত ফাগ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "পাহাড়ি ঝর্ণা",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "অন্তঃসলিলা নদী",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "পয়লা ফাগুনের উৎসবের গান",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘ফল্গু’ কী?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "ত থ দ ধ ন দন্ত্য বর্ণ.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q017",
+      "num": 17,
+      "options": {
+        "A": {
+          "html": "প, ফ, ব, ভ, ম",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ত, থ, দ, ধ, ন",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ক, খ, গ, ঘ, ঙ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "চ, ছ, জ, ঝ, ঞ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "নিচের কোন গুচ্ছ দন্ত্যধ্বনির উদাহরণ?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": null,
+      "held": true,
+      "id": "RU_A_2023-24_G1-Q018",
+      "num": 18,
+      "options": {
+        "A": {
+          "html": "বৈশ্বানর",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "কৃশানু",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "আলোক",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "উদক",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "নিচের কোনটি আগুনের প্রতিশব্দ নয়?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "অন্য দেশ = দেশান্তর, নিত্য সমাস.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q019",
+      "num": 19,
+      "options": {
+        "A": {
+          "html": "নিত্য সমাস",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "প্রাদি সমাস",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "বহুব্রীহি সমাস",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "কোনোটিই নয়",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘দেশান্তর’ শব্দটির সমাস নির্ণয় কর-",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": null,
+      "held": true,
+      "id": "RU_A_2023-24_G1-Q020",
+      "num": 20,
+      "options": {
+        "A": {
+          "html": "ডাকাতি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "চুরি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "লুটপাট",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "দুরাশা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘অভ্যাহার’ শব্দটির অর্থ কী?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "চুলা দেশি শব্দ (মুণ্ডারি থেকে).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q021",
+      "num": 21,
+      "options": {
+        "A": {
+          "html": "তদ্ভব",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "অর্ধ-তৎসম",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "দেশি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "বিদেশি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘চুলা’ কোন শ্রেণির শব্দ?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": null,
+      "held": true,
+      "id": "RU_A_2023-24_G1-Q022",
+      "num": 22,
+      "options": {
+        "A": {
+          "html": "সৈনিক",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "রাইন",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "কমর",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ওপরের কোনোটিই নয়",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘প্রাণের ভয়ে কে না পালায়, হুজুর’ -উক্তিটি কার?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "\"দেখলাম সালামের হাত থেকে নক্ষত্রের মতো ঝরে অবিরত অবিনাশী বর্ণমালা\".",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q023",
+      "num": 23,
+      "options": {
+        "A": {
+          "html": "পর্বত",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "নক্ষত্র",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "শিলাখণ্ড",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "নীলমেঘ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘ফেব্রুয়ারি ১৯৬৯’ কবিতায় বর্ণমালা কীসের সঙ্গে তুলনীয়?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "এক কথায়: গলা পর্যন্ত নিমজ্জিত = আকণ্ঠমগ্ন.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q024",
+      "num": 24,
+      "options": {
+        "A": {
+          "html": "আমগ্ন",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "কণ্ঠলগ্ন",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "গলমগ্ন",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "আকণ্ঠমগ্ন",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "গলা পর্যন্ত নিমজ্জিত-",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "অর্থগত অসংগতি = যোগ্যতার অভাব.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q025",
+      "num": 25,
+      "options": {
+        "A": {
+          "html": "আসত্তি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "অলংকার",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "যোগ্যতা",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "আকাঙ্ক্ষা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘কালো মেঘে চারদিক মৌ মৌ করছে’- এ বাক্যে কোন গুণের অভাব রয়েছে?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "অপরিচিতা: অনুপমের উক্তি.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q026",
+      "num": 26,
+      "options": {
+        "A": {
+          "html": "‘বিলাসী’ গল্পে বিলাসীর",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "‘বিলাসী’ গল্পে মৃত্যুঞ্জয়ের",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "‘অপরিচিতা’ গল্পে অনুপমের",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "‘গৃহ’ প্রবন্ধে প্রাবন্ধিকের",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘তখন আমার বয়স ছিল তেইশ, এখন হইয়াছে সাতাশ’ -কোন রচনায় এবং কার বয়সের কথা বলা হয়েছে?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "এক কথায়: অমিতব্যয়ী.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q027",
+      "num": 27,
+      "options": {
+        "A": {
+          "html": "অমিতব্যয়ী",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "অমিতব্যয়",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "অমিতাচার",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "অমিতব্যয়িতা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বেহিসাবি খরচের অভ্যাস যার-",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": null,
+      "held": true,
+      "id": "RU_A_2023-24_G1-Q028",
+      "num": 28,
+      "options": {
+        "A": {
+          "html": "পাঁচটি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ছয়টি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সাতটি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "আটটি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘সাম্যবাদী’ কবিতায় মোট কটি জাতি ও সম্প্রদায়ের কথা আছে?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Equivalent (adj) -&gt; equivalence (noun).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q029",
+      "num": 29,
+      "options": {
+        "A": {
+          "html": "Equidistance",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Equisition",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Equivalence",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Equivalention",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>Adults and children are frequently confronted with statements about the alarming rate of loss of tropical rainforests. For example, one graphic illustration to which children might readily relate is the estimate that rainforests are being destroyed at a rate equivalent to one thousand football fields every forty minutes-about the duration of a normal classroom period. In the face of the frequent and often vivid media coverage, it is likely that children will have formed ideas about rainforests-what and where they are, why they are important, what endangers them-independent of any formal tuition. It is also possible that some of these ideas will be mistaken.</p><p>Which one is the correct noun form of ‘equivalent’?</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "'some of these ideas will be mistaken' = এই ধারণাগুলোর মধ্যে কিছু ভুল হবে.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q030",
+      "num": 30,
+      "options": {
+        "A": {
+          "html": "এটাও সম্ভব যে এই ধারণাগুলোর মধ্যে কিছু ভুল হবে।",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "এটাও সম্ভব যে এই ধারণাগুলো ভুল।",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "এটাও সম্ভব যে এই ভুল ধারণাগুলো জানা যাবে।",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "কিছু সম্ভাব্য ধারণা ভুল হবে।",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>Adults and children are frequently confronted with statements about the alarming rate of loss of tropical rainforests. For example, one graphic illustration to which children might readily relate is the estimate that rainforests are being destroyed at a rate equivalent to one thousand football fields every forty minutes-about the duration of a normal classroom period. In the face of the frequent and often vivid media coverage, it is likely that children will have formed ideas about rainforests-what and where they are, why they are important, what endangers them-independent of any formal tuition. It is also possible that some of these ideas will be mistaken.</p><p>Which one is the acceptable translation of ‘It is also possible that some of these ideas will be mistaken’?</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": null,
+      "held": true,
+      "id": "RU_A_2023-24_G1-Q031",
+      "num": 31,
+      "options": {
+        "A": {
+          "html": "The development of a programme in environmental studies within a science curriculum.",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Children's ideas about the rainforests and the implications for course design.",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "The extent to which children have been misled by the media.",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Rainforests and their representation.",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>Adults and children are frequently confronted with statements about the alarming rate of loss of tropical rainforests. For example, one graphic illustration to which children might readily relate is the estimate that rainforests are being destroyed at a rate equivalent to one thousand football fields every forty minutes-about the duration of a normal classroom period. In the face of the frequent and often vivid media coverage, it is likely that children will have formed ideas about rainforests-what and where they are, why they are important, what endangers them-independent of any formal tuition. It is also possible that some of these ideas will be mistaken.</p><p>Which of the following is the most suitable title for the extract?</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Only B uses the noun 'confrontation'.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q032",
+      "num": 32,
+      "options": {
+        "A": {
+          "html": "The confronted never forgive.",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "The logic of events will lead them to a confrontation with the enemy.",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "The confronting parties are in deep trouble.",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "The frontiers are open.",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>Adults and children are frequently confronted with statements about the alarming rate of loss of tropical rainforests. For example, one graphic illustration to which children might readily relate is the estimate that rainforests are being destroyed at a rate equivalent to one thousand football fields every forty minutes-about the duration of a normal classroom period. In the face of the frequent and often vivid media coverage, it is likely that children will have formed ideas about rainforests-what and where they are, why they are important, what endangers them-independent of any formal tuition. It is also possible that some of these ideas will be mistaken.</p><p>Which of the following uses the noun form of ‘confront’ properly?</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Only B is a correct, meaningful sentence (Tropic of Cancer).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q033",
+      "num": 33,
+      "options": {
+        "A": {
+          "html": "The tropic of discipline is very important for the student.",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "The Tropic of Cancer is in the Northern Hemisphere.",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "We want to accept the tropic.",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "The tropic always disturbs us.",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>Adults and children are frequently confronted with statements about the alarming rate of loss of tropical rainforests. For example, one graphic illustration to which children might readily relate is the estimate that rainforests are being destroyed at a rate equivalent to one thousand football fields every forty minutes-about the duration of a normal classroom period. In the face of the frequent and often vivid media coverage, it is likely that children will have formed ideas about rainforests-what and where they are, why they are important, what endangers them-independent of any formal tuition. It is also possible that some of these ideas will be mistaken.</p><p>Which one contains the correct use of ‘tropical’?</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "'graphic presentation' is the standard collocation (cf. passage 'graphic illustration').",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q034",
+      "num": 34,
+      "options": {
+        "A": {
+          "html": "Graphic question",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Graphic answer",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Graphic desire",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Graphic presentation",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>Adults and children are frequently confronted with statements about the alarming rate of loss of tropical rainforests. For example, one graphic illustration to which children might readily relate is the estimate that rainforests are being destroyed at a rate equivalent to one thousand football fields every forty minutes-about the duration of a normal classroom period. In the face of the frequent and often vivid media coverage, it is likely that children will have formed ideas about rainforests-what and where they are, why they are important, what endangers them-independent of any formal tuition. It is also possible that some of these ideas will be mistaken.</p><p>Which one is the acceptable noun phrase?</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Extract: given vivid media coverage, children will have formed ideas about rainforests.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q035",
+      "num": 35,
+      "options": {
+        "A": {
+          "html": "The plight of the rainforests has largely been ignored by the media.",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Children would form opinions on rainforests based on information given by media.",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "It has been suggested that children hold mistaken views about the ‘pure’ science that they study at school.",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "The fact that children's ideas about science form part of a larger framework of ideas means that it is easier to change them.",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>Adults and children are frequently confronted with statements about the alarming rate of loss of tropical rainforests. For example, one graphic illustration to which children might readily relate is the estimate that rainforests are being destroyed at a rate equivalent to one thousand football fields every forty minutes-about the duration of a normal classroom period. In the face of the frequent and often vivid media coverage, it is likely that children will have formed ideas about rainforests-what and where they are, why they are important, what endangers them-independent of any formal tuition. It is also possible that some of these ideas will be mistaken.</p><p>Which of the following contains true information about the extract?</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "accepted": [
+        "B",
+        "D"
+      ],
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q036",
+      "num": 36,
+      "options": {
+        "A": {
+          "html": "Hype of rainforests is rated.",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "The rate of destruction of rainforests is alarming.",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "The interested rate services are available.",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "You are asked to rate the character of your friend.",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>Adults and children are frequently confronted with statements about the alarming rate of loss of tropical rainforests. For example, one graphic illustration to which children might readily relate is the estimate that rainforests are being destroyed at a rate equivalent to one thousand football fields every forty minutes-about the duration of a normal classroom period. In the face of the frequent and often vivid media coverage, it is likely that children will have formed ideas about rainforests-what and where they are, why they are important, what endangers them-independent of any formal tuition. It is also possible that some of these ideas will be mistaken.</p><p>Which sentence uses the word ‘rate’ correctly?</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": null,
+      "held": true,
+      "id": "RU_A_2023-24_G1-Q037",
+      "num": 37,
+      "options": {
+        "A": {
+          "html": "Verb",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Determiner",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Pronoun",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Adverb",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "The tickets are 20 taka each. Here ‘each’ functions as a/an-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Correct: quotidian; renaissance, etiquette, repetition are misspelt.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q038",
+      "num": 38,
+      "options": {
+        "A": {
+          "html": "renaisance",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "quotidian",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "etiqueette",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "repetation",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which word is correctly spelt?",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "part with (something) = give up.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q039",
+      "num": 39,
+      "options": {
+        "A": {
+          "html": "with",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "between",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "by",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "for",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "I cannot part ___ my books.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "ardent = passionate, intense.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q040",
+      "num": 40,
+      "options": {
+        "A": {
+          "html": "Being intense",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Being lukewarm",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Being dispassionate",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Being cool",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘Being ardent’ means-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "juvenile = young, immature, inexperienced.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q041",
+      "num": 41,
+      "options": {
+        "A": {
+          "html": "sophisticated",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "accomplished",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "streetwise",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "inexperienced",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘Juvenile’ implies-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "centenarian = person aged 100 or more.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q042",
+      "num": 42,
+      "options": {
+        "A": {
+          "html": "century",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "hundredth",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "centenarian",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "quadragenarian",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "A person who is 100 years old or older than that is a-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "fastidious = very attentive to detail, wanting perfection.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q043",
+      "num": 43,
+      "options": {
+        "A": {
+          "html": "perfection",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "appearance",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "tradition",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "inurement",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘Being fastidious’ is associated with-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "efface = erase, wipe out.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q044",
+      "num": 44,
+      "options": {
+        "A": {
+          "html": "improve",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "wipe out",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "facial",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "different faces",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "The synonym for ‘efface’ is-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "accepted": [
+        "B",
+        "D"
+      ],
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q045",
+      "num": 45,
+      "options": {
+        "A": {
+          "html": "Nothing is certain, is that?",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "There is something wrong with her, isn't there?",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Most of them know English, didn't they?",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "You speak Bangla, don't you?",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which one is the correct tag question?",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "fictitious = invented, fabricated.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q046",
+      "num": 46,
+      "options": {
+        "A": {
+          "html": "Genuine",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Argumentative",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Fabricated",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Scam",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which one is the synonym of ‘fictitious’?",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "A specific date takes 'on': on May 1.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q047",
+      "num": 47,
+      "options": {
+        "A": {
+          "html": "Prices rose steeply.",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Nuns take a vow of chastity.",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Voting will take place in May 1.",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Follow in your fathers' footsteps.",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Find out the incorrect sentence:",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "on the horizon = likely to happen soon.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q048",
+      "num": 48,
+      "options": {
+        "A": {
+          "html": "Likely to happen soon",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Seeing something clearly",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "To look for something",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Find out the inner meaning",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "What is the meaning of ‘on the horizon’?",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "affable = friendly, courteous; opposite ill-mannered.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q049",
+      "num": 49,
+      "options": {
+        "A": {
+          "html": "Ill-mannered",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Amiable",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Polite",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Cordial",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "What kind of man is quite the opposite type of ‘affable’?",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "as if + unreal present takes 'were'.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q050",
+      "num": 50,
+      "options": {
+        "A": {
+          "html": "is",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "are",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "were",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "is to be",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "She talks as if she ___ the leader of her community.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "hang (suspend an object), past = hung.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q051",
+      "num": 51,
+      "options": {
+        "A": {
+          "html": "hanged",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "hung",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "hangs",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "hanging",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Shipmates of the Ancient Mariner ___ the dead albatross around his neck.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "pilgrim = one who travels to a holy place.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q052",
+      "num": 52,
+      "options": {
+        "A": {
+          "html": "old cities",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "a university",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "a holy place",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "a new country",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "A pilgrim is a person who undertakes a journey to-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": null,
+      "held": true,
+      "id": "RU_A_2023-24_G1-Q053",
+      "num": 53,
+      "options": {
+        "A": {
+          "html": "Compound Sentence",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Complex Sentence",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Simple Sentence",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Contracted Sentence",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘He had many acquaintances but few really close friends.’ This is an example of-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "massive modifies the noun diasporas: adjective.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q054",
+      "num": 54,
+      "options": {
+        "A": {
+          "html": "Noun",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Adverb",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Adjective",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Verb",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "What part of speech is ‘massive’ in the phrase ‘massive diasporas’?",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "read between the lines = find hidden meaning.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q055",
+      "num": 55,
+      "options": {
+        "A": {
+          "html": "to read all the lines.",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "to look for the meaning of the words.",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "to read carefully to find out any hidden meaning.",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "to read quickly.",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘To read between the lines’ means-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "pivotal = of crucial importance.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q056",
+      "num": 56,
+      "options": {
+        "A": {
+          "html": "an irrelevant issue",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "the most important issue",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "the most difficult question",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "a private issue",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘Pivotal question’ refers to-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Dutch painter (The Starry Night, Sunflowers).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q057",
+      "num": 57,
+      "options": {
+        "A": {
+          "html": "যাদুশিল্পী",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "লেখক",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "চিত্রশিল্পী",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "অভিনেতা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Vincent van Gogh কে?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Parole in Bangladesh: temporary release by government (executive) order under the parole policy, not by court.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q058",
+      "num": 58,
+      "options": {
+        "A": {
+          "html": "মামলা বাতিল ও মুক্তি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "আদালতের আদেশে মুক্তি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "নির্বাহী আদেশে মুক্তি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "জামিনে মুক্তি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "প্যারোল কী?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q059",
+      "num": 59,
+      "options": {
+        "A": {
+          "html": "কলকাতা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ভিয়েনা",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "নিউইয়র্ক",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "প্যারিস",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোন শহরকে ‘City of Culture’ বলা হয়?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "হুমায়ূন আহমেদের মুক্তিযুদ্ধভিত্তিক উপন্যাস (2004).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q060",
+      "num": 60,
+      "options": {
+        "A": {
+          "html": "শওকত ওসমান",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "আনিসুল হক",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সেলিনা হোসেন",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "হুমায়ূন আহমেদ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘জোছনা ও জননীর গল্প’- এর লেখক কে?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Two series +5: 7,12,17,22,27 and 8,13,18,23; after the blank (22) come 23, 27.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q061",
+      "num": 61,
+      "options": {
+        "A": {
+          "html": "২১, ২৮",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "২০, ২৪",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "২৩, ২৭",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "২৩, ২৪",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "৭, ৮, ১২, ১৩, ১৭, ১৮, [ ], ?, ?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "IAU 2006 reclassified Pluto as a dwarf planet.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q062",
+      "num": 62,
+      "options": {
+        "A": {
+          "html": "বুধ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "শুক্র",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "প্লুটো",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "পৃথিবী",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "নিচের কোনটি বামন গ্রহ (Dwarf Planet) নামে পরিচিত?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Latin veto = I forbid.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q063",
+      "num": 63,
+      "options": {
+        "A": {
+          "html": "স্প্যানিশ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ইংরেজি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ফরাসি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ল্যাটিন",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘Veto’ শব্দটি কোন ভাষা থেকে এসেছে?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "শহীদুল ইসলাম (লালু), 11 নং সেক্টর: youngest Bir Protik.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q064",
+      "num": 64,
+      "options": {
+        "A": {
+          "html": "আকবর হোসেন",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "শহীদুল ইসলাম",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "মোহাম্মদ শফিউল্লাহ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "মাহবুব-উল-আলম",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘বীরপ্রতীক’ খেতাবপ্রাপ্ত সর্বকনিষ্ঠ মুক্তিযোদ্ধার নাম কী?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "23 Feb 1969 at the Racecourse reception (তোফায়েল আহমেদ).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q065",
+      "num": 65,
+      "options": {
+        "A": {
+          "html": "২ ফেব্রুয়ারি, ১৯৬৯",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "২৩ ফেব্রুয়ারি, ১৯৬৯",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "২ ফেব্রুয়ারি, ১৯৭১",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "২৩ ফেব্রুয়ারি, ১৯৭১",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোন তারিখে শেখ মুজিবুর রহমানকে ‘বঙ্গবন্ধু’ উপাধিতে ভূষিত করা হয়?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Bailout = financial rescue of a firm or country: economics.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q066",
+      "num": 66,
+      "options": {
+        "A": {
+          "html": "সমাজনীতি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "অর্থনীতি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "রাজনীতি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "কোনোটিই নয়",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘বেইল আউট’ শব্দটি কোন বিষয়ের সঙ্গে সম্পর্কিত?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Channel 24 AI presenter 'অপরাজিতা', July 2023.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q067",
+      "num": 67,
+      "options": {
+        "A": {
+          "html": "অপরাজিতা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "শ্যামলী",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "অঙ্গনা",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "কৃষ্ণকলি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বাংলাদেশের কৃত্রিম বুদ্ধিমত্তার প্রথম সংবাদ পাঠিকার নাম কী?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Sealed by King John, 15 June 1215.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q068",
+      "num": 68,
+      "options": {
+        "A": {
+          "html": "১২১০",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "১২১৫",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "১২২৫",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "১২৩০",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘Magna Carta’ ঘোষণা হয়েছিল কত সালে?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Communist Manifesto (Marx &amp; Engels): 'The history of all hitherto existing society is the history of class struggles.'",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q069",
+      "not_scored": "display_broken",
+      "num": 69,
+      "options": {
+        "A": {
+          "html": "লেনিন",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "চে গুয়েভারা",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "কার্ল মার্ক্স",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "এরিস্টটল",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘[?] সমাজের ইতিহাস হলো শ্রেণিসংগ্রামের ইতিহাস’- উক্তিটি কার?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "বঙ্কিমচন্দ্র = সাহিত্য সম্রাট.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q070",
+      "num": 70,
+      "options": {
+        "A": {
+          "html": "বঙ্কিমচন্দ্র চট্টোপাধ্যায়",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ঈশ্বরচন্দ্র বিদ্যাসাগর",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "রবীন্দ্রনাথ ঠাকুর",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "কাজী নজরুল ইসলাম",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বাংলা সাহিত্যে কোন লেখককে ‘সাহিত্য সম্রাট’ বলা হয়?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Directed by Shyam Benegal (released Oct 2023).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q071",
+      "num": 71,
+      "options": {
+        "A": {
+          "html": "অমর মল্লিক",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "শ্যাম বেনেগাল",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "নীতিশ রায়",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "অজয় কর",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘মুজিব: একটি জাতির রূপকার’ চলচ্চিত্রটির পরিচালক কে?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q072",
+      "num": 72,
+      "options": {
+        "A": {
+          "html": "২৮তম",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "৩০তম",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "৩২তম",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "৩৩তম",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বিশ্বে পারমাণবিক শক্তি ব্যবহারকারী দেশের তালিকায় বাংলাদেশের অবস্থান কততম?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": null,
+      "held": true,
+      "id": "RU_A_2023-24_G1-Q073",
+      "num": 73,
+      "options": {
+        "A": {
+          "html": "[?]",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "[?]",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "প্রকৃতি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "যুদ্ধ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "পাবলো পিকাসোর অঙ্কিত ‘গুয়ের্নিকা’ চিত্রকর্মটি কোন বিষয়ের সঙ্গে সম্পর্কিত?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q074",
+      "num": 74,
+      "options": {
+        "A": {
+          "html": "৩টি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "৪টি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "৫টি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "৬টি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বাংলাদেশের কয়টি জেলার সঙ্গে সুন্দরবনের সীমানা রয়েছে?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "GPS = Global Positioning System.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q075",
+      "num": 75,
+      "options": {
+        "A": {
+          "html": "Global Preparation System",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Global Point System",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Global Positioning System",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Global People System",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "GPS-এর পূর্ণরূপ কী?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Bab-el-Mandeb links the Red Sea and Gulf of Aden.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q076",
+      "num": 76,
+      "options": {
+        "A": {
+          "html": "পক প্রণালী",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "জিব্রাল্টার প্রণালী",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "বাব এল মান্দেব",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সুন্দা প্রণালী",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "লোহিত সাগর ও এডেন উপসাগরকে সংযোগকারী প্রণালীটির নাম কী?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Permanent Settlement by Lord Cornwallis, 1793.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q077",
+      "num": 77,
+      "options": {
+        "A": {
+          "html": "১৭৭৩",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "১৭৭৪",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "১৭৯৩",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "১৭৯৪",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "চিরস্থায়ী বন্দোবস্ত কত সালে প্রবর্তিত হয়?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Kagmari conference, Tangail, 6-10 Feb 1957 (Bhashani).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q078",
+      "num": 78,
+      "options": {
+        "A": {
+          "html": "১৯৫৪",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "১৯৫৬",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "১৯৫৭",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "১৯৬১",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কত সালে ‘কাগমারী সম্মেলন’ অনুষ্ঠিত হয়েছিল?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Reuters, London (UK).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q079",
+      "num": 79,
+      "options": {
+        "A": {
+          "html": "যুক্তরাষ্ট্র",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "যুক্তরাজ্য",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "রাশিয়া",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ভারত",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘রয়টার্স’ কোন দেশের সংবাদ সংস্থার নাম?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Sunil Narine, CPL, 27 Aug 2023: first red card in cricket.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G1-Q080",
+      "num": 80,
+      "options": {
+        "A": {
+          "html": "কুশল মাল্লা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "কুলদীপ যাদব",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সুনীল নারাইন",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ট্রাভিস হেড",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "ক্রিকেট ইতিহাসে প্রথম লাল কার্ড পান কোন খেলোয়াড়?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    }
+  ],
+  "release": "v1",
+  "rules_source": {
+    "bn": "সময়, নম্বর ও নেগেটিভ মার্কিং: প্রথম আলো ইংরেজি, ৫ মার্চ ২০২৪",
+    "en": "Time, marks and negative marking: Prothom Alo English, 5 March 2024"
+  },
+  "schema": "studyroom.bundle/1",
+  "set_label": "Group 1",
+  "source": {
+    "bn": "রাজশাহী বিশ্ববিদ্যালয়, ২০২৩–২৪ শিক্ষাবর্ষের ভর্তি পরীক্ষা, এ ইউনিট, মানবিক (বাংলা ভার্সন)। ছাপা প্রশ্নের বই থেকে টাইপ করা; সরকারি কপি নয়।",
+    "en": "University of Rajshahi admission test 2023–24, Unit A, Humanities (Bangla Version). Typed from a printed question book; not an official copy."
+  },
+  "source_hash": "sha256:83d7576e7b529618b2e4e38542cb89e670943c0b595c2598cf7c368d6013d86a",
+  "subjects": [
+    "bangla",
+    "english",
+    "gk"
+  ],
+  "twin_note_code": null,
+  "unit": {
+    "bn": "এ ইউনিট, মানবিক (বাংলা ভার্সন)",
+    "code": "A",
+    "en": "Unit A, Humanities (Bangla Version)"
+  },
+  "university": {
+    "bn": "রাজশাহী বিশ্ববিদ্যালয়",
+    "code": "RU",
+    "en": "University of Rajshahi"
+  }
+}

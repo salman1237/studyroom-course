@@ -1,0 +1,365 @@
+{
+  "$note": "Past papers we import from Campus365's own file (gold_drive_publications_extracted_snapshot.zip) instead of their site, which hasn't published them (F115, D-089). Only papers that are complete and whose exam rules we have. `folder` is the paper's place in the ZIP. `rules_source` is shown on the paper's page when the paper itself doesn't print its time and marking; `rules_url` is where it was read. `read_and_accepted`: questions whose makers doubted a word of the scan, each read and scored anyway because the right option is clear (the others are in not_scored.json). Built with `python -m app.importer papers --originals ZIP` into content/file_papers/. `under_review`: questions we hold back although the file scores them, each with why its key is in doubt (content review, 2027-01-01); no key is ever changed by us. `no_explanation`: the makers' proof is wrong in a detail or a note to themselves. `source`: a paper's own source line where the common one isn't true of it.",
+  "universities": {
+    "RU": {
+      "en": "University of Rajshahi",
+      "bn": "রাজশাহী বিশ্ববিদ্যালয়"
+    },
+    "GST": {
+      "en": "GST Cluster (General, Science and Technology Universities)",
+      "bn": "জিএসটি গুচ্ছভুক্ত বিশ্ববিদ্যালয়"
+    }
+  },
+  "source": {
+    "en": "{university} admission test {year}, {unit}. Typed from a printed question book; not an official copy.",
+    "bn": "{university}, {year} শিক্ষাবর্ষের ভর্তি পরীক্ষা, {unit}। ছাপা প্রশ্নের বই থেকে টাইপ করা; সরকারি কপি নয়।"
+  },
+  "papers": {
+    "RU_A_2023-24_G1": {
+      "university": "RU",
+      "folder": "RU/Unit_A/2023-24/RU_A_2023-24_Group-1",
+      "release": "v1",
+      "unit": {
+        "code": "A",
+        "en": "Unit A, Humanities (Bangla Version)",
+        "bn": "এ ইউনিট, মানবিক (বাংলা ভার্সন)"
+      },
+      "academic_year": "2023-24",
+      "year_label": {
+        "en": "2023–24",
+        "bn": "২০২৩–২৪"
+      },
+      "set_label": "Group 1",
+      "duration_min": 60,
+      "negative_marking": "0.25",
+      "mark_per_correct": "1.25",
+      "questions": 80,
+      "rules_source": {
+        "en": "Time, marks and negative marking: Prothom Alo English, 5 March 2024",
+        "bn": "সময়, নম্বর ও নেগেটিভ মার্কিং: প্রথম আলো ইংরেজি, ৫ মার্চ ২০২৪"
+      },
+      "rules_url": "https://en.prothomalo.com/amp/story/youth/education/ppdjesdnw2",
+      "read_and_accepted": [
+        1,
+        8,
+        24,
+        38,
+        67,
+        71,
+        77
+      ],
+      "course_title": {
+        "en": "RU Unit-A (Humanities), Bangla version",
+        "bn": "রাবি এ ইউনিট (মানবিক), বাংলা ভার্সন"
+      },
+      "under_review": {
+        "18": "C isn't a word for fire either",
+        "37": "the book's C (pronoun) is defensible too: Cambridge lists 'about £10 each' under pronoun"
+      },
+      "no_explanation": [
+        59,
+        72,
+        74
+      ]
+    },
+    "RU_A_2023-24_G2": {
+      "university": "RU",
+      "folder": "RU/Unit_A/2023-24/RU_A_2023-24_Group-2",
+      "release": "v1",
+      "unit": {
+        "code": "A",
+        "en": "Unit A, Humanities (Bangla Version)",
+        "bn": "এ ইউনিট, মানবিক (বাংলা ভার্সন)"
+      },
+      "academic_year": "2023-24",
+      "year_label": {
+        "en": "2023–24",
+        "bn": "২০২৩–২৪"
+      },
+      "set_label": "Group 2",
+      "duration_min": 60,
+      "negative_marking": "0.25",
+      "mark_per_correct": "1.25",
+      "questions": 80,
+      "rules_source": {
+        "en": "Time, marks and negative marking: Prothom Alo English, 5 March 2024",
+        "bn": "সময়, নম্বর ও নেগেটিভ মার্কিং: প্রথম আলো ইংরেজি, ৫ মার্চ ২০২৪"
+      },
+      "rules_url": "https://en.prothomalo.com/amp/story/youth/education/ppdjesdnw2",
+      "read_and_accepted": [
+        2,
+        15,
+        18,
+        21,
+        35,
+        51,
+        60,
+        66,
+        67,
+        68,
+        74
+      ],
+      "course_title": {
+        "en": "RU Unit-A (Humanities), Bangla version",
+        "bn": "রাবি এ ইউনিট (মানবিক), বাংলা ভার্সন"
+      },
+      "under_review": {},
+      "no_explanation": [
+        24,
+        77
+      ]
+    },
+    "RU_A_2023-24_G3": {
+      "university": "RU",
+      "folder": "RU/Unit_A/2023-24/RU_A_2023-24_Group-3",
+      "release": "v1",
+      "unit": {
+        "code": "A",
+        "en": "Unit A, Humanities (Bangla Version)",
+        "bn": "এ ইউনিট, মানবিক (বাংলা ভার্সন)"
+      },
+      "academic_year": "2023-24",
+      "year_label": {
+        "en": "2023–24",
+        "bn": "২০২৩–২৪"
+      },
+      "set_label": "Group 3",
+      "duration_min": 60,
+      "negative_marking": "0.25",
+      "mark_per_correct": "1.25",
+      "questions": 80,
+      "rules_source": {
+        "en": "Time, marks and negative marking: Prothom Alo English, 5 March 2024",
+        "bn": "সময়, নম্বর ও নেগেটিভ মার্কিং: প্রথম আলো ইংরেজি, ৫ মার্চ ২০২৪"
+      },
+      "rules_url": "https://en.prothomalo.com/amp/story/youth/education/ppdjesdnw2",
+      "read_and_accepted": [
+        4,
+        7,
+        15,
+        18,
+        20,
+        73,
+        74,
+        77
+      ],
+      "course_title": {
+        "en": "RU Unit-A (Humanities), Bangla version",
+        "bn": "রাবি এ ইউনিট (মানবিক), বাংলা ভার্সন"
+      },
+      "under_review": {
+        "6": "changed from the book's B on a reading of the poem",
+        "10": "B is used for it too",
+        "58": "true on the exam day; since Cyclone Remal (May 2024) the answer today is D"
+      },
+      "no_explanation": [
+        12
+      ]
+    },
+    "RU_A_2023-24_G4": {
+      "university": "RU",
+      "folder": "RU/Unit_A/2023-24/RU_A_2023-24_Group-4",
+      "release": "v1",
+      "unit": {
+        "code": "A",
+        "en": "Unit A, Humanities (Bangla Version)",
+        "bn": "এ ইউনিট, মানবিক (বাংলা ভার্সন)"
+      },
+      "academic_year": "2023-24",
+      "year_label": {
+        "en": "2023–24",
+        "bn": "২০২৩–২৪"
+      },
+      "set_label": "Group 4",
+      "duration_min": 60,
+      "negative_marking": "0.25",
+      "mark_per_correct": "1.25",
+      "questions": 80,
+      "rules_source": {
+        "en": "Time, marks and negative marking: Prothom Alo English, 5 March 2024",
+        "bn": "সময়, নম্বর ও নেগেটিভ মার্কিং: প্রথম আলো ইংরেজি, ৫ মার্চ ২০২৪"
+      },
+      "rules_url": "https://en.prothomalo.com/amp/story/youth/education/ppdjesdnw2",
+      "read_and_accepted": [
+        10,
+        18,
+        21,
+        23,
+        28,
+        60,
+        68,
+        74
+      ],
+      "course_title": {
+        "en": "RU Unit-A (Humanities), Bangla version",
+        "bn": "রাবি এ ইউনিট (মানবিক), বাংলা ভার্সন"
+      },
+      "under_review": {},
+      "no_explanation": [
+        76
+      ]
+    },
+    "RU_B_2023-24": {
+      "university": "RU",
+      "folder": "RU/Unit_B/2023-24/RU_B_2023-24_Commerce",
+      "release": "v1",
+      "unit": {
+        "code": "B",
+        "en": "Unit B, Business Studies group (Bangla Version)",
+        "bn": "বি ইউনিট, বাণিজ্য গ্রুপ (বাংলা ভার্সন)"
+      },
+      "academic_year": "2023-24",
+      "year_label": {
+        "en": "2023–24",
+        "bn": "২০২৩–২৪"
+      },
+      "set_label": null,
+      "duration_min": 60,
+      "negative_marking": "0.25",
+      "mark_per_correct": "1.25",
+      "questions": 80,
+      "rules_source": {
+        "en": "Time, marks and negative marking: Prothom Alo English, 5 March 2024",
+        "bn": "সময়, নম্বর ও নেগেটিভ মার্কিং: প্রথম আলো ইংরেজি, ৫ মার্চ ২০২৪"
+      },
+      "rules_url": "https://en.prothomalo.com/amp/story/youth/education/ppdjesdnw2",
+      "read_and_accepted": [
+        36
+      ],
+      "course_title": {
+        "en": "RU Unit-B (Business Studies), Bangla version",
+        "bn": "রাবি বি ইউনিট (বাণিজ্য), বাংলা ভার্সন"
+      },
+      "under_review": {
+        "15": "D is a common answer too",
+        "63": "textbooks limit a shareholder's liability to the face value (B)",
+        "66": "a peril is the cause of a loss, not the risk",
+        "80": "A and B are at least as good"
+      },
+      "no_explanation": [
+        44,
+        73
+      ]
+    },
+    "RU_A_2025-26_G1": {
+      "university": "RU",
+      "folder": "RU/Unit_A/2025-26/RU_A_2025-26_Group-1",
+      "release": "v1",
+      "unit": {
+        "code": "A",
+        "en": "Unit A, Humanities (Bangla Version)",
+        "bn": "এ ইউনিট, মানবিক (বাংলা ভার্সন)"
+      },
+      "academic_year": "2025-26",
+      "year_label": {
+        "en": "2025–26",
+        "bn": "২০২৫–২৬"
+      },
+      "set_label": "Group 1",
+      "duration_min": 60,
+      "negative_marking": "0.25",
+      "mark_per_correct": "1.25",
+      "questions": 80,
+      "rules_source": {
+        "en": "Time, marks and negative marking: admissionwar.com, 20 November 2025",
+        "bn": "সময়, নম্বর ও নেগেটিভ মার্কিং: admissionwar.com, ২০ নভেম্বর ২০২৫"
+      },
+      "rules_url": "https://www.admissionwar.com/ru-admission-2018-19/",
+      "read_and_accepted": [
+        16,
+        21,
+        48,
+        65,
+        71,
+        73,
+        75,
+        77
+      ],
+      "course_title": {
+        "en": "RU Unit-A (Humanities), Bangla version",
+        "bn": "রাবি এ ইউনিট (মানবিক), বাংলা ভার্সন"
+      },
+      "under_review": {
+        "6": "C is another name for it",
+        "17": "its usual analysis counts under A for many"
+      },
+      "no_explanation": [
+        65,
+        69,
+        70
+      ]
+    },
+    "RU_A_2025-26_G2": {
+      "university": "RU",
+      "folder": "RU/Unit_A/2025-26/RU_A_2025-26_Group-2",
+      "release": "v1",
+      "unit": {
+        "code": "A",
+        "en": "Unit A, Humanities (Bangla Version)",
+        "bn": "এ ইউনিট, মানবিক (বাংলা ভার্সন)"
+      },
+      "academic_year": "2025-26",
+      "year_label": {
+        "en": "2025–26",
+        "bn": "২০২৫–২৬"
+      },
+      "set_label": "Group 2",
+      "duration_min": 60,
+      "negative_marking": "0.25",
+      "mark_per_correct": "1.25",
+      "questions": 80,
+      "rules_source": {
+        "en": "Time, marks and negative marking: admissionwar.com, 20 November 2025",
+        "bn": "সময়, নম্বর ও নেগেটিভ মার্কিং: admissionwar.com, ২০ নভেম্বর ২০২৫"
+      },
+      "rules_url": "https://www.admissionwar.com/ru-admission-2018-19/",
+      "read_and_accepted": [],
+      "course_title": {
+        "en": "RU Unit-A (Humanities), Bangla version",
+        "bn": "রাবি এ ইউনিট (মানবিক), বাংলা ভার্সন"
+      },
+      "under_review": {},
+      "no_explanation": [
+        4
+      ],
+      "source": {
+        "en": "{university} admission test {year}, {unit}. Typed from a coaching solution sheet and compared with a printed book; not an official copy.",
+        "bn": "{university}, {year} শিক্ষাবর্ষের ভর্তি পরীক্ষা, {unit}। কোচিংয়ের সমাধান পত্র থেকে টাইপ করা ও ছাপা বইয়ের সঙ্গে মেলানো; সরকারি কপি নয়।"
+      }
+    },
+    "GST_C_2020-21": {
+      "university": "GST",
+      "folder": "GST/Unit_C/2020-21/GST_C_2020-21_Set-1",
+      "release": "v1",
+      "unit": {
+        "code": "C",
+        "en": "Unit C, Business Studies (Bangla Version)",
+        "bn": "সি ইউনিট, বাণিজ্য (বাংলা ভার্সন)"
+      },
+      "academic_year": "2020-21",
+      "year_label": {
+        "en": "2020–21",
+        "bn": "২০২০–২১"
+      },
+      "set_label": null,
+      "duration_min": 60,
+      "negative_marking": "0.25",
+      "mark_per_correct": null,
+      "questions": 100,
+      "rules_source": null,
+      "rules_url": null,
+      "read_and_accepted": [],
+      "course_title": {
+        "en": "GST Unit-C (Business Studies), Bangla version",
+        "bn": "জিএসটি সি ইউনিট (বাণিজ্য), বাংলা ভার্সন"
+      },
+      "under_review": {
+        "82": "often given as 3G or 4G"
+      },
+      "no_explanation": [
+        31,
+        68
+      ]
+    }
+  }
+}

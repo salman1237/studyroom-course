@@ -109,6 +109,9 @@ rules decide (`content/grading/rules.json`). `negative_marking` is a decimal str
 (`"0.25"`, `"0.20"`, `"0.00"`): parse it as a decimal, never compare it as text. `twin_note_code` is `null` unless
 the twin is itself served, so it can drive a "switch language" action directly; the bundle's own `twin_note_code` is the
 source's value and may name a set that is not served.
+`mark_per_correct` is the paper's own mark per right answer (F115: RU `"1.25"`), null where it is 1; the bundle carries it as a
+number, with `rules_source` `{en, bn}` when the paper doesn't print its time and marking. An attempt's result then has
+`full_marks` (`"93.75"`), what its scored questions are worth together; null means 1 each, so `scored_total`.
 
 `GET /api/v1/sets/{note_code}/bundle` → the current release's bundle exactly as stored (`content/catalog/bundle.schema.json`;
 phase D includes answers and explanations, Q-06). `ETag` is `"<release>:<first 16 hex of the sha256>"`. `If-None-Match`

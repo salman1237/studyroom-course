@@ -32,7 +32,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import domain
 from app.domain.grading import GradingRules, load_rules
-from app.importer.bundle import BuiltBundle, BundleError, build_bundle
+from app.importer.bundle import BuiltBundle, Bundle, BundleError, BundleReport, build_bundle
 from app.importer.catalog import Catalog, CatalogError, CatalogNote
 from app.importer.demo import CourseSpec, DemoSet, DemoSets
 from app.importer.exam_html import ExamParseError, extract_exam_json, fetch_exam_page, parse_exam_html
@@ -165,6 +165,15 @@ def default_rules() -> GradingRules:
     return load_rules(RULES_FILE)
 
 
+def _report_of(bundle: Bundle) -> BundleReport:
+    """What a run says about a paper built before it (F115)."""
+    unscored = [q.num for q in bundle.questions if q.not_scored is not None and not q.held]
+    notes = ["from our own file, not the question bank's site (F115)"]
+    if unscored:
+        notes.append(f"{len(unscored)} question(s) not scored: {', '.join(f'Q{n}' for n in unscored)}")
+    return BundleReport(questions=len(bundle.questions), held=sum(q.held for q in bundle.questions), notes=notes)
+
+
 def _issues(items: list[Any]) -> list[dict[str, str]]:
     return [{"question_id": i.question_id, "field": i.field, "detail": i.detail} for i in items]
 
@@ -226,9 +235,15 @@ async def _import_set(
     code = planned.note_code
     item.course_id, item.twin_note_code = planned.course.id, planned.twin_note_code
     try:
-        note = catalog.get(code)
-        html = planned.html if planned.html is not None else fetch_exam_page(fetcher, note)
-        built = build_set(html, note, catalog, planned.course, planned.twin_note_code, subjects)
+        if planned.paper is not None:
+            built = BuiltBundle(bundle=planned.paper.bundle, report=_report_of(planned.paper.bundle))
+            academic_year, status = planned.paper.academic_year, planned.paper.status
+            university = planned.paper.university
+        else:
+            note = catalog.get(code)
+            html = planned.html if planned.html is not None else fetch_exam_page(fetcher, note)
+            built = build_set(html, note, catalog, planned.course, planned.twin_note_code, subjects)
+            academic_year, status, university = note.academic_year, note.status, catalog.university_for(note)
     except (*SET_ERRORS, SetError) as exc:
         item.error = str(exc)
         item.error_kind = "fetch" if isinstance(exc, FetchError) else "content"
@@ -254,8 +269,9 @@ async def _import_set(
             item.outcome = await store_set(
                 session,
                 bundle=bundle,
-                note=note,
-                university=catalog.university_for(note),
+                academic_year=academic_year,
+                status=status,
+                university=university,
                 course=planned.course,
             )
             # Re-grade in the same transaction (F052, D-047). Every run, not only on a new release: an attempt
@@ -361,7 +377,8 @@ async def run_import(
         raise
     if mode == "all":
         try:
-            withdrawal = await withdraw_sets(session, catalog, allow_mass=allow_mass_withdrawal)
+            own = frozenset(p.note_code for p in sets if p.from_file)
+            withdrawal = await withdraw_sets(session, catalog, allow_mass=allow_mass_withdrawal, keep=own)
             result.withdrawn, result.withdrawal_refused = withdrawal.withdrawn, withdrawal.refused
         except DBAPIError as exc:  # the sets above are committed; report them, and that nothing was hidden
             result.withdrawal_refused = (

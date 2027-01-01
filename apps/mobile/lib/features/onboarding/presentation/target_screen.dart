@@ -174,7 +174,7 @@ class _TargetScreenState extends ConsumerState<TargetScreen> {
               name: guide?.byId(u.code)?.name.of(language),
               color: SheetPalette.cover(i * 3),
               papers: [for (final unit in u.units) ...unit.courses].fold(0, (sum, c) => sum + c.setCount),
-              current: currentPlace?.$1.code == u.code,
+              current: currentPlace?.$1.code == u.code || bankTargetCode(current) == u.code,
               onTap: _saving ? null : () => setState(() => _university = u.code),
             ),
           // The demo has no question bank: it needs an account (F111).
@@ -206,6 +206,12 @@ class _TargetScreenState extends ConsumerState<TargetScreen> {
                   : u.hasLanguageChoice
                   ? () => setState(() => _unit = u.code)
                   : () => _choose(u.courses.single.id),
+            ),
+          if (ref.watch(sessionProvider).value is SignedIn)
+            _OtherUnit(
+              code: university.code,
+              current: bankTargetCode(current) == university.code,
+              onTap: _saving ? null : () => _choose(bankTargetId(university.code)),
             ),
         ],
       );
@@ -417,6 +423,34 @@ class _Others extends ConsumerWidget {
         ] else
           const Padding(padding: EdgeInsets.all(AppSpacing.lg), child: BankLoading()),
       ],
+    );
+  }
+}
+
+/// The rest of a university whose units don't all have papers of ours (F115): practice from the question bank, and it
+/// says so. Nothing when the bank has no question of it, or can't be read now.
+class _OtherUnit extends ConsumerWidget {
+  const _OtherUnit({required this.code, required this.current, required this.onTap});
+
+  final String code;
+  final bool current;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final all = ref.watch(bankUniversitiesProvider);
+    final questions = all.hasError ? null : all.value?.items.where((u) => u.code == code).firstOrNull?.questions;
+    if (questions == null || questions == 0) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.md),
+      child: ChoiceRow(
+        key: const ValueKey('target-other-unit'),
+        label: l10n.targetOtherUnit,
+        hint: l10n.targetOtherUnitHint(l10n.bankQuestions(questions)),
+        selected: current,
+        onTap: onTap,
+      ),
     );
   }
 }

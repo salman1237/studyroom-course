@@ -220,11 +220,13 @@ String resultText({
   int bonus = 0,
   int held = 0,
   int seconds = 2580,
+  String? fullMarks,
   Map<String, Map<String, Object>>? bySubject,
 }) => jsonEncode({
   'mark': mark,
   'percent': percent,
   'scored_total': scored,
+  'full_marks': ?fullMarks,
   'counts': {'right': right, 'wrong': wrong, 'blank': blank, 'bonus': bonus, 'held': held},
   'by_subject':
       bySubject ??

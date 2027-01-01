@@ -22,7 +22,7 @@ const _precedence = ['held', 'bonus', 'blank', 'right', 'wrong'];
 const _ruleKeys = {
   'schema', r'$note', 'mark_per_correct', 'bonus_mark', 'blank_mark', 'negative_marking', 'precedence', //
   'mark_decimals', 'percent_decimals', 'rounding', 'percent_floor', 'readiness', 'bonus_without_key',
-  'multiple_keys',
+  'multiple_keys', 'paper_mark_per_correct',
 };
 
 /// The input can't be graded as given (unknown question, bad choice, missing answer key, bad rules).
@@ -75,6 +75,11 @@ final class GradingRules {
     }
     if (data['multiple_keys'] != 'any_listed_is_right') {
       throw GradingError("rules multiple_keys must be 'any_listed_is_right', got ${data['multiple_keys']}");
+    }
+    if (data['paper_mark_per_correct'] != 'from_bundle_if_given') {
+      throw GradingError(
+        "rules paper_mark_per_correct must be 'from_bundle_if_given', got ${data['paper_mark_per_correct']}",
+      );
     }
     if (data['rounding'] != 'half_up') throw GradingError("rules rounding must be 'half_up', got ${data['rounding']}");
     if (data['negative_marking'] != 'from_bundle') {
@@ -190,6 +195,7 @@ final class GradeResult {
     required this.counts,
     required this.bySubject,
     required this.outcomes,
+    this.fullMarksText,
   });
 
   final Exact mark; // exact; markText is the reported string
@@ -200,19 +206,23 @@ final class GradeResult {
   final Map<String, SubjectResult> bySubject; // in order of first appearance
   final Map<String, Outcome> outcomes; // per question id, for review and coverage
 
+  /// The marks of every scored question together, on a paper with its own mark per right answer (F115); null: 1 each.
+  final String? fullMarksText;
+
   /// The golden-case shape (`expected` in golden_cases.json).
   Map<String, Object> toJson() => {
     'mark': markText,
     'percent': percentText,
     'scored_total': scoredTotal,
+    'full_marks': ?fullMarksText,
     'counts': counts.toJson(),
     'by_subject': {for (final entry in bySubject.entries) entry.key: entry.value.toJson()},
   };
 }
 
-String _percent(Exact mark, int scored, GradingRules rules) {
+String _percent(Exact mark, int scored, Exact worth, GradingRules rules) {
   if (scored == 0) return Exact.zero.format(rules.percentDecimals); // every question held: no division (G07)
-  var exact = mark * Exact.hundred / Exact.integer(scored);
+  var exact = mark * Exact.hundred / (Exact.integer(scored) * worth);
   if (exact < rules.percentFloor) exact = rules.percentFloor;
   return exact.halfUp(rules.percentDecimals).format(rules.percentDecimals);
 }
@@ -266,13 +276,26 @@ void _check(List<GradedQuestion> questions, Map<String, String?> answers, Exact 
 }
 
 /// Grade one mock. A question missing from [answers] is blank. Throws [GradingError] on input it cannot grade.
+/// [markPerCorrect]: the paper's own mark per right answer, a bonus question's too (F115); null: the rules' marks.
 GradeResult grade(
   List<GradedQuestion> questions,
   Map<String, String?> answers,
   Exact negativeMarking,
-  GradingRules rules,
-) {
+  GradingRules rules, {
+  Exact? markPerCorrect,
+}) {
   _check(questions, answers, negativeMarking, rules);
+  if (markPerCorrect != null) {
+    if (markPerCorrect.isNegative || markPerCorrect == Exact.zero) {
+      throw GradingError('mark_per_correct must be > 0, got $markPerCorrect');
+    }
+    if (!rules.fits(markPerCorrect)) {
+      throw GradingError('mark_per_correct $markPerCorrect has more than ${rules.markDecimals} decimal places');
+    }
+  }
+  final worth = markPerCorrect ?? Exact.integer(1); // what one scored question adds to the full marks
+  final rightMark = markPerCorrect ?? rules.markPerCorrect;
+  final bonusMark = markPerCorrect ?? rules.bonusMark;
   var total = Exact.zero;
   var right = 0, wrong = 0, blank = 0, bonus = 0, held = 0;
   final subjects = <String, _SubjectTally>{};
@@ -288,8 +311,8 @@ GradeResult grade(
     if (q.bonus && q.answer == null) {
       bonus++; // bonus only (Q-14): +1 for everyone, never right, wrong or blank
       outcomes[q.id] = Outcome.bonus;
-      total += rules.bonusMark;
-      s.mark += rules.bonusMark;
+      total += bonusMark;
+      s.mark += bonusMark;
       s.scored++;
       continue;
     }
@@ -297,11 +320,11 @@ GradeResult grade(
     final Exact mark;
     if (q.bonus) {
       bonus++;
-      mark = rules.bonusMark;
+      mark = bonusMark;
     } else {
       mark = switch (outcome) {
         Outcome.blank => rules.blankMark,
-        Outcome.right => rules.markPerCorrect,
+        Outcome.right => rightMark,
         Outcome.wrong => -negativeMarking,
         Outcome.held || Outcome.bonus => throw StateError('unreachable'),
       };
@@ -328,7 +351,7 @@ GradeResult grade(
   return GradeResult(
     mark: total,
     markText: total.format(rules.markDecimals),
-    percentText: _percent(total, scored, rules),
+    percentText: _percent(total, scored, worth, rules),
     scoredTotal: scored,
     counts: Counts(right: right, wrong: wrong, blank: blank, bonus: bonus, held: held),
     bySubject: {
@@ -336,7 +359,7 @@ GradeResult grade(
         name: SubjectResult(
           mark: s.mark,
           markText: s.mark.format(rules.markDecimals),
-          percentText: _percent(s.mark, s.scored, rules),
+          percentText: _percent(s.mark, s.scored, worth, rules),
           scoredTotal: s.scored,
           right: s.right,
           wrong: s.wrong,
@@ -344,6 +367,7 @@ GradeResult grade(
         ),
     },
     outcomes: outcomes,
+    fullMarksText: markPerCorrect == null ? null : (Exact.integer(scored) * worth).format(rules.markDecimals),
   );
 }
 

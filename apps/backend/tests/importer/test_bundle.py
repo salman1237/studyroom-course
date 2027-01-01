@@ -220,7 +220,9 @@ def test_json_is_sorted_pretty_and_deterministic() -> None:
 def test_schema_is_valid_and_agrees_with_the_model() -> None:
     jsonschema.Draft202012Validator.check_schema(SCHEMA)
     model_fields = {f.alias or name for name, f in Bundle.model_fields.items()}
-    assert model_fields == set(SCHEMA["properties"]) == set(SCHEMA["required"]) | {"set_label", "twin_note_code"}
+    # optional: F115 a paper's own mark per right answer, and where its exam rules were found
+    optional = {"set_label", "twin_note_code", "mark_per_correct", "rules_source"}
+    assert model_fields == set(SCHEMA["properties"]) == set(SCHEMA["required"]) | optional
     defs = SCHEMA["$defs"]
     question = written(DU_B.bundle)["questions"][0]
     # optional: F104 several keys, F106 not scored (absent on an ordinary question)

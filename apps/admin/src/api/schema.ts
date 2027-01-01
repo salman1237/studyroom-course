@@ -1316,6 +1316,11 @@ export interface components {
             };
             counts: components["schemas"]["CountsOut"];
             /**
+             * Full Marks
+             * @description Mocks of a paper with its own mark per right answer (F115): what the scored questions are worth together, as a decimal string. null: 1 each, so scored_total
+             */
+            full_marks: string | null;
+            /**
              * Grade Matches Client
              * @description null when the client sent no result, or not a mock
              */
@@ -1415,6 +1420,11 @@ export interface components {
                 [key: string]: components["schemas"]["SubjectOut"];
             };
             counts: components["schemas"]["CountsOut"];
+            /**
+             * Full Marks
+             * @description Mocks of a paper with its own mark per right answer (F115): what the scored questions are worth together, as a decimal string. null: 1 each, so scored_total
+             */
+            full_marks: string | null;
             /**
              * Grade Matches Client
              * @description null when the client sent no result, or not a mock
@@ -2395,6 +2405,11 @@ export interface components {
             };
             counts: components["schemas"]["CountsOut"];
             /**
+             * Full Marks
+             * @description Mocks of a paper with its own mark per right answer (F115): what the scored questions are worth together, as a decimal string. null: 1 each, so scored_total
+             */
+            full_marks: string | null;
+            /**
              * Grade Matches Client
              * @description null when the client sent no result, or not a mock
              */
@@ -2732,6 +2747,12 @@ export interface components {
              * @enum {string}
              */
             language: "bn" | "en";
+            /**
+             * Mark Per Correct
+             * @description The paper's own mark per right answer, as a decimal string (F115); null: 1
+             * @example 1.25
+             */
+            mark_per_correct: string | null;
             /**
              * Negative Marking
              * @description Marks deducted per wrong answer, as a decimal string

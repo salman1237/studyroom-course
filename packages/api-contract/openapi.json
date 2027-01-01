@@ -1033,6 +1033,18 @@
           "counts": {
             "$ref": "#/components/schemas/CountsOut"
           },
+          "full_marks": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mocks of a paper with its own mark per right answer (F115): what the scored questions are worth together, as a decimal string. null: 1 each, so scored_total",
+            "title": "Full Marks"
+          },
           "grade_matches_client": {
             "anyOf": [
               {
@@ -1117,6 +1129,7 @@
           "mark",
           "percent",
           "scored_total",
+          "full_marks",
           "counts",
           "by_subject",
           "grade_matches_client",
@@ -1274,6 +1287,18 @@
           "counts": {
             "$ref": "#/components/schemas/CountsOut"
           },
+          "full_marks": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mocks of a paper with its own mark per right answer (F115): what the scored questions are worth together, as a decimal string. null: 1 each, so scored_total",
+            "title": "Full Marks"
+          },
           "grade_matches_client": {
             "anyOf": [
               {
@@ -1358,6 +1383,7 @@
           "mark",
           "percent",
           "scored_total",
+          "full_marks",
           "counts",
           "by_subject",
           "grade_matches_client"
@@ -3508,6 +3534,18 @@
           "counts": {
             "$ref": "#/components/schemas/CountsOut"
           },
+          "full_marks": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mocks of a paper with its own mark per right answer (F115): what the scored questions are worth together, as a decimal string. null: 1 each, so scored_total",
+            "title": "Full Marks"
+          },
           "grade_matches_client": {
             "anyOf": [
               {
@@ -3597,6 +3635,7 @@
           "mark",
           "percent",
           "scored_total",
+          "full_marks",
           "counts",
           "by_subject",
           "grade_matches_client",
@@ -4219,6 +4258,21 @@
             "title": "Language",
             "type": "string"
           },
+          "mark_per_correct": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The paper's own mark per right answer, as a decimal string (F115); null: 1",
+            "examples": [
+              "1.25"
+            ],
+            "title": "Mark Per Correct"
+          },
           "negative_marking": {
             "description": "Marks deducted per wrong answer, as a decimal string",
             "examples": [
@@ -4290,6 +4344,7 @@
           "bonus_only_count",
           "duration_min",
           "negative_marking",
+          "mark_per_correct",
           "twin_note_code",
           "ranked"
         ],

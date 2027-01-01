@@ -30,15 +30,17 @@ from app.core.config import Settings
 from app.core.db import create_engine, create_sessionmaker
 from app.importer import bank as bank_file
 from app.importer import guide as guide_files
+from app.importer.bundle import BundleError
 from app.importer.catalog import Catalog, CatalogError, CatalogNote, fetch_catalog
 from app.importer.demo import DemoSets, DemoSetsError
 from app.importer.fetch import Fetcher, FetchError
+from app.importer.file_papers import FilePaperError, build_papers, stored_papers
 from app.importer.now import IMPORT_RUNNING, NO_PUBLISHED, close_interrupted, release_import_lock, try_import_lock
-from app.importer.paths import ContentDirNotFoundError, bundles_dir, universities_dir
+from app.importer.paths import ContentDirNotFoundError, bundles_dir, file_papers_dir, universities_dir
 from app.importer.plan import CourseTitles, CourseTitlesError, plan_all, plan_demo
-from app.importer.run import RunResult, SetResult, run_import
+from app.importer.run import RunResult, SetResult, run_import, write_bundle_file
 from app.importer.schedule import run_daily
-from app.importer.subjects import SubjectMap, SubjectMapError
+from app.importer.subjects import SubjectMap, SubjectMapError, UnknownSubjectError
 
 
 def _row(note: CatalogNote) -> str:
@@ -162,7 +164,7 @@ async def _import(args: argparse.Namespace, fetcher: Fetcher, settings: Settings
         raise CatalogError(NO_PUBLISHED)
 
     async def run(session: AsyncSession | None, out: Path | None) -> RunResult:
-        sets = plan_all(fetcher, catalog, demo, titles) if planned is None else planned
+        sets = plan_all(fetcher, catalog, demo, titles, stored_papers(catalog)) if planned is None else planned
         return await run_import(
             fetcher=fetcher,
             catalog=catalog,
@@ -269,7 +271,7 @@ def _sync_command(
     def job() -> int:
         try:
             return _import_command(job_args, stdout, stderr, fetcher_factory)
-        except (CatalogError, FetchError, DemoSetsError, SubjectMapError, CourseTitlesError) as exc:
+        except (CatalogError, FetchError, DemoSetsError, SubjectMapError, CourseTitlesError, FilePaperError) as exc:
             stderr.write(f"{exc}\n")
             return 2
 
@@ -334,6 +336,29 @@ def _guide_command(args: argparse.Namespace, stdout: TextIO, stderr: TextIO) -> 
     except _SchemaBehindError as exc:
         stderr.write(f"ERROR  {exc}\nFIX    cd apps/backend && uv run alembic upgrade head, then load again.\n")
         return 2
+    return 0
+
+
+def _papers_command(args: argparse.Namespace, stdout: TextIO, stderr: TextIO) -> int:
+    """Build the papers of our own file into content/file_papers/ (F115). Writes no database."""
+    try:
+        built = build_papers(Path(args.originals), SubjectMap.load())
+    except (BundleError, UnknownSubjectError, SubjectMapError) as exc:
+        stderr.write(f"{exc}\n")
+        return 1
+    folder = file_papers_dir()
+    for paper in built:
+        path = write_bundle_file(folder, paper)
+        unscored = sum(q.not_scored is not None and not q.held for q in paper.bundle.questions)
+        stdout.write(
+            f"{path.name}: {paper.report.questions} questions, {paper.report.held} under review, "
+            f"{unscored} not scored\n"
+        )
+    listed = {p.bundle.file_name for p in built}
+    for old in folder.glob("*.json"):
+        if old.name not in listed:  # a paper taken off the list
+            old.unlink()
+            stdout.write(f"removed {old.name}\n")
     return 0
 
 
@@ -429,6 +454,8 @@ def main(
         action="store_true",
         help="overwrite universities last saved in the admin panel with the files' versions (F077)",
     )
+    papers = commands.add_parser("papers", help="build the papers of our own file into content/file_papers/ (F115)")
+    papers.add_argument("--originals", required=True, help="the ZIP of Campus365's original papers")
     bank = commands.add_parser("bank", help="load the client's master SQL into the question bank tables")
     bank.add_argument("file", help="the .sql file")
     bank.add_argument("--dry-run", action="store_true", help="read and check the file; write nothing")
@@ -437,6 +464,8 @@ def main(
     args = parser.parse_args(argv)
     if args.command == "guide":
         return _guide_command(args, stdout, stderr)
+    if args.command == "papers":
+        return _papers_command(args, stdout, stderr)
     if args.command == "bank":
         try:
             return _bank_command(args, stdout, stderr)
@@ -449,7 +478,7 @@ def main(
         if args.command == "sync":
             return _sync_command(args, stdout, stderr, fetcher_factory)
         return _catalog(args, stdout, stderr)
-    except (CatalogError, FetchError, DemoSetsError, SubjectMapError, CourseTitlesError) as exc:
+    except (CatalogError, FetchError, DemoSetsError, SubjectMapError, CourseTitlesError, FilePaperError) as exc:
         stderr.write(f"{exc}\n")
         return 2
 

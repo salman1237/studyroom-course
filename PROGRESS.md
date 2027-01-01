@@ -19,9 +19,21 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   For the client to check: "Jatiya Kabi / Govt Veterinary & Allied College (JGVC)" and "Rabindra University
   / Science & Tech (RSTU)" are the bank's own names, now seen by students. **BN to review:** the 12 new strings `targetOthers…`, `bankHome…`, `bankNo…`, `bankPractiseThese`,
   `bankOthers` in `app_bn.arb`.
-- **F115 next, waits for the human: RU and GST mocks (D-088, Q-49).** 56 of the 68 papers have keys Campus365 checked, but
-  most state no time, total or negative marking. Asked the human for the rules per unit and year, 2027-01-01. When RU or GST get papers, a phone
-  that stored `bank:RU` must move to the course (its Home would still say there are no mocks).
+- **F115 done (2027-01-01): RU and GST mocks where the exam's rules were found (D-089; the human's choice).** Eight
+  candidates, all complete with keys Campus365 checked: RU A 2023-24 groups 1-4, RU B 2023-24, RU A 2025-26 groups 1-2,
+  GST C 2020-21. Done: a paper's own mark per right answer (rules, golden cases G22-G24, both engines, migration 0017, API,
+  corrections); the eight built from the client's file into `content/file_papers/` (`app/importer/file_papers.py`), stored by
+  every `import --all` and kept by the daily sync; 1,698 server tests pass. The app marks and shows them ("out of 93.75", the
+  rules and their source), and a stored `bank:RU` is told that mocks have come. The first reviews found and these are fixed: 14
+  questions that could cost a mark unfairly, one untrue source line, students of units without mocks left with no target,
+  an announced paper pushing ours out, a looser mass-withdrawal limit. Both second passes: PASS; `verify.sh check` OK,
+  run alone (a run during edits and another test run had failed). **Device check 2027-01-01:** TMRV07P5G / Android 16
+  (BS88823AA14C0601334), under the shared phone lock, on a check copy with a made-up student, the eight real papers and no
+  server: the picker with GST and RU, "Another unit", RU A's six papers, a paper's page, the start sheet, a mock with one
+  right and one wrong answer: 1.00 out of 91.25, 1.1%, 7 not scored; night and text 2.0 on the result. 0 Flutter errors;
+  the copy removed, font 1.0, night off. Not seen on the phone: these pages in Bangla (tests cover them) and RU B and GST C.
+  **For the file's makers:** the twelve questions in `under_review`, each with why. Left: the live load. Noticed: the console's paper list doesn't show the mark per right answer. **BN to review:** `papersOwnMark`, `bankHasMocks…`, `bankChooseUnit`,
+  `bankSomeUnitsBody`, `targetOtherUnit…`, `settingsSources`, and the labels in `content/catalog/file_papers.json`.
 - **F112 done (2027-01-01): practice from the question bank in the app (D-087).** Built with tests
   (`test/features/bank`, 51): `/practice/bank`, `/setup`, `/run`. The reviewer's second pass: PASS; `verify.sh check` OK.
   The first review found and these are fixed, each with a test: a start left behind could open another subject's

@@ -28,6 +28,10 @@ String negativeMarkingText(BuildContext context, Exact negative) {
       : l10n.papersNegative(shortDecimal(negative, Localizations.localeOf(context).languageCode));
 }
 
+/// "1.25 marks for each right answer", for a paper that gives other than 1 (F115); null for the others.
+String? ownMarkText(BuildContext context, Exact? mark) =>
+    mark == null ? null : context.l10n.papersOwnMark(shortDecimal(mark, Localizations.localeOf(context).languageCode));
+
 /// The paper's year, with its set where a year has several: "2024–25", "2022–23 (Set 1)". Short, for a button.
 String paperYear(BuildContext context, SetSummary set) {
   final year = set.yearLabel.of(Localizations.localeOf(context).languageCode);

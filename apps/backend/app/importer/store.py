@@ -27,7 +27,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.importer.bundle import Bundle
-from app.importer.catalog import CatalogNote, University
+from app.importer.catalog import University
 from app.importer.demo import CourseSpec
 from app.modules.content.models import Question, QuestionSet, QuestionSetRelease
 from app.modules.courses.models import Course
@@ -119,7 +119,8 @@ async def store_set(
     session: AsyncSession,
     *,
     bundle: Bundle,
-    note: CatalogNote,
+    academic_year: str,
+    status: str,
     university: University,
     course: CourseSpec,
 ) -> Outcome:
@@ -134,10 +135,10 @@ async def store_set(
     previous = question_set.current_release if question_set else None
     set_values = {
         "course_id": course.id,
-        "academic_year": note.academic_year,
+        "academic_year": academic_year,
         "set_label": bundle.set_label,
         "twin_note_code": bundle.twin_note_code,
-        "status": note.status,
+        "status": status,
         "current_release": bundle.release,
     }
     if question_set is None:
@@ -181,6 +182,7 @@ async def store_set(
         source_hash=bundle.source_hash,
         duration_min=bundle.duration_min,
         negative_marking=Decimal(str(bundle.negative_marking)),
+        mark_per_correct=None if bundle.mark_per_correct is None else Decimal(str(bundle.mark_per_correct)),
         total_questions=len(bundle.questions),
         bundle=json.loads(bundle.to_json()),
     )

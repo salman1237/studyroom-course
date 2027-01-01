@@ -368,3 +368,24 @@ row per subject and number: key, state, proof) and 136 offline exam pages, 28,90
 - `content` is what the app draws (`app/importer/bank_content.py`): escaped text or the page's cleaned HTML, `$...$` as
   `<tex>`, `__words__` underlined, "m^2" raised. A text that can't be drawn as written → `not_drawable`. Every formula of
   the ready questions was parsed with the app's own renderer on 2026-12-31.
+
+## 12. Papers of our own file (P1, F115, D-089)
+Eight past papers the site hasn't published come from Campus365's own file, `gold_drive_publications_extracted_snapshot.zip`
+(not in git): RU A 2023-24 groups 1-4, RU B 2023-24, RU A 2025-26 groups 1-2, GST C 2020-21. Chosen because each is
+complete, every key was checked by Campus365 (`keys.json`), and its exam's time and marking are known.
+- **List:** `content/catalog/file_papers.json`: where each is in the ZIP, its labels, time, negative marking, mark per right
+  answer, and where those rules were found (`rules_source`, shown to the student; `rules_url`, for us).
+- **Build:** `python -m app.importer papers --originals ZIP` → `content/file_papers/<note_code>@v1.json`, committed, never edited
+  by hand. Words, order and keys are the file's. A passage stands before each of its questions. A word the question calls
+  underlined is marked only when the makers' note names it and the stem has it once.
+- **Keys:** `verified` and `changed` count; `held` stays under review (its key and note aren't shown); `solved` (no key was
+  printed) refuses the paper. Several right options stay several.
+- **Doubts:** an unreadable place (`[?]`), a doubt in the makers' notes, a missing figure or underline refuses the paper unless
+  the question is on a reviewed list: `not_scored.json` (shown, never scored) or `read_and_accepted` (the right option is clear).
+- **Explanations:** the makers' proof without its opening words on how the key was checked; one that still speaks of their
+  sources ("Book B", "S1 marks A") isn't shown.
+- **Import:** every `import --all` stores them beside the site's papers (courses `RU-A-bn`, `RU-B-bn`, `GST-C-bn`) and the
+  withdrawal step leaves them alone. A paper is left to the site once the site has published it (one it only announces isn't). One taken off the list is withdrawn.
+- **Held back by us:** `under_review` lists questions whose key the content review doubts, each with why; they are stored as
+  held, without their key or explanation. `no_explanation` lists proofs that are wrong in a detail. No key is ever changed by us.
+- A changed paper needs a new `release` in `file_papers.json`: a stored release is immutable.

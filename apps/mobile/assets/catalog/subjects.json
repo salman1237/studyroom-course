@@ -40,7 +40,8 @@
       "bn": "বাংলা",
       "aliases": [
         "Bangla",
-        "বাংলা (Bangla)"
+        "বাংলা (Bangla)",
+        "বাংলা"
       ]
     },
     "english": {
@@ -84,7 +85,8 @@
         "General Knowledge - Fine Arts (চারুকলা)",
         "General Knowledge - Drama, Film and Music",
         "General Knowledge - Fine Arts",
-        "General Knowledge - Media"
+        "General Knowledge - Media",
+        "সাধারণ জ্ঞান"
       ]
     },
     "gk_bangladesh": {
@@ -131,7 +133,8 @@
       "bn": "হিসাববিজ্ঞান",
       "aliases": [
         "Accounting",
-        "হিসাববিজ্ঞান (Accounting)"
+        "হিসাববিজ্ঞান (Accounting)",
+        "হিসাববিজ্ঞান"
       ]
     },
     "business": {
@@ -145,7 +148,8 @@
       "en": "Business Organisation and Management",
       "bn": "ব্যবসায় সংগঠন ও ব্যবস্থাপনা",
       "aliases": [
-        "ব্যবসায় সংগঠন ও ব্যবস্থাপনা (Business Organisation and Management)"
+        "ব্যবসায় সংগঠন ও ব্যবস্থাপনা (Business Organisation and Management)",
+        "Business Organization & Management"
       ]
     },
     "business_principles": {
@@ -159,14 +163,16 @@
       "en": "Management",
       "bn": "ব্যবস্থাপনা",
       "aliases": [
-        "ব্যবস্থাপনা (Management)"
+        "ব্যবস্থাপনা (Management)",
+        "ব্যবস্থাপনা"
       ]
     },
     "finance": {
       "en": "Finance",
       "bn": "ফিন্যান্স",
       "aliases": [
-        "Finance"
+        "Finance",
+        "ফিন্যান্স"
       ]
     },
     "finance_banking": {
@@ -188,7 +194,8 @@
       "bn": "মার্কেটিং",
       "aliases": [
         "Marketing",
-        "মার্কেটিং (Marketing)"
+        "মার্কেটিং (Marketing)",
+        "বিপণন"
       ]
     },
     "production_management_marketing": {

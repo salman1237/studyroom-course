@@ -1,9 +1,44 @@
 {
-  "$note": "Questions shown but never scored (F106, D-083): reviewed one by one, never hand-edited content. Reasons: display_broken (the source shows the question broken; shown with a note that it may not display correctly). A question whose figure is only in the original paper (figure_missing) or whose option E reads only 'Blank' (blank_option) is found by the importer and needs no entry here. Remove an entry once the question bank fixes the question. `answerable_without_figure` (the human's answer, D-083): questions that carry the figure note but can be answered from their text (the structure, table or graphs written out, or no figure needed), each read by the content reviewer and the agent; they are scored, the note still shown.",
+  "$note": "Questions shown but never scored (F106, D-083): reviewed one by one, never hand-edited content. Reasons: display_broken (the source shows the question broken; shown with a note that it may not display correctly). A question whose figure is only in the original paper (figure_missing) or whose option E reads only 'Blank' (blank_option) is found by the importer and needs no entry here. Remove an entry once the question bank fixes the question. `answerable_without_figure` (the human's answer, D-083): questions that carry the figure note but can be answered from their text (the structure, table or graphs written out, or no figure needed), each read by the content reviewer and the agent; they are scored, the note still shown. Papers of our own file (F115, content/catalog/file_papers.json): an option or the stem can't be read in the scan ([?]), options were typed from the explanation, or the word the question calls underlined isn't marked in the file.",
   "figure_note": "[চিত্রটি মূল প্রশ্নপত্রে আছে / figure in the original paper]",
   "questions": {
     "JU_A_2017-18_S1": {
       "jua201718s1_15": "display_broken"
+    },
+    "RU_A_2023-24_G1": {
+      "RU_A_2023-24_G1-Q007": "display_broken",
+      "RU_A_2023-24_G1-Q069": "display_broken",
+      "RU_A_2023-24_G1-Q011": "display_broken"
+    },
+    "RU_A_2023-24_G2": {
+      "RU_A_2023-24_G2-Q001": "display_broken",
+      "RU_A_2023-24_G2-Q007": "display_broken",
+      "RU_A_2023-24_G2-Q070": "display_broken",
+      "RU_A_2023-24_G2-Q071": "display_broken",
+      "RU_A_2023-24_G2-Q072": "display_broken"
+    },
+    "RU_A_2023-24_G3": {
+      "RU_A_2023-24_G3-Q069": "display_broken"
+    },
+    "RU_A_2023-24_G4": {
+      "RU_A_2023-24_G4-Q009": "display_broken",
+      "RU_A_2023-24_G4-Q014": "display_broken",
+      "RU_A_2023-24_G4-Q022": "display_broken",
+      "RU_A_2023-24_G4-Q001": "display_broken"
+    },
+    "RU_A_2025-26_G1": {
+      "RU_A_2025-26_G1-Q012": "display_broken",
+      "RU_A_2025-26_G1-Q025": "display_broken",
+      "RU_A_2025-26_G1-Q026": "display_broken",
+      "RU_A_2025-26_G1-Q050": "display_broken"
+    },
+    "RU_A_2025-26_G2": {
+      "RU_A_2025-26_G2-Q037": "display_broken",
+      "RU_A_2025-26_G2-Q051": "display_broken",
+      "RU_A_2025-26_G2-Q056": "display_broken"
+    },
+    "GST_C_2020-21": {
+      "GST_C_2020-21-Q076": "figure_missing"
     }
   },
   "answerable_without_figure": {

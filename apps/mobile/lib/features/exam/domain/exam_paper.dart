@@ -78,6 +78,9 @@ final class ExamPaper {
     required this.language,
     required this.durationMin,
     required this.negativeMarking,
+    required this.markPerCorrect,
+    required this.rulesSourceEn,
+    required this.rulesSourceBn,
     required this.questions,
     required this.sourceEn,
     required this.sourceBn,
@@ -103,6 +106,10 @@ final class ExamPaper {
     if (source is! Map || source['en'] is! String || source['bn'] is! String) {
       throw ExamPaperError('$noteCode: source'); // every screen of the paper shows it (FR-3.4, Rule A4)
     }
+    final rules = data['rules_source'];
+    if (rules != null && (rules is! Map || rules['en'] is! String || rules['bn'] is! String)) {
+      throw ExamPaperError('$noteCode: rules_source');
+    }
     final withheld = data['answers_withheld'];
     if (withheld != null && withheld is! bool) throw ExamPaperError('$noteCode: answers_withheld');
     final items = data['questions'];
@@ -120,6 +127,9 @@ final class ExamPaper {
       language: language! as String,
       durationMin: duration,
       negativeMarking: _negativeMarking(data['negative_marking'], noteCode),
+      markPerCorrect: _markPerCorrect(data['mark_per_correct'], noteCode),
+      rulesSourceEn: (rules as Map?)?['en'] as String?,
+      rulesSourceBn: rules?['bn'] as String?,
       questions: List.unmodifiable(questions),
       sourceEn: source['en'] as String,
       sourceBn: source['bn'] as String,
@@ -134,6 +144,13 @@ final class ExamPaper {
   final String language;
   final int durationMin;
   final Exact negativeMarking;
+
+  /// The paper's own mark per right answer (RU: 1.25, F115); null: 1, as on most papers.
+  final Exact? markPerCorrect;
+
+  /// Where the time and the marking were found, when the paper itself doesn't print them (F115).
+  final String? rulesSourceEn;
+  final String? rulesSourceBn;
   final List<ExamQuestion> questions;
 
   /// Where the paper comes from, as the bundle words it (never "official", Rule A4).
@@ -146,6 +163,8 @@ final class ExamPaper {
 
   /// The source line in [languageCode] (`bn` or anything else → English).
   String sourceIn(String languageCode) => languageCode == 'bn' ? sourceBn : sourceEn;
+
+  String? rulesSourceIn(String languageCode) => languageCode == 'bn' ? rulesSourceBn : rulesSourceEn;
 
   /// Questions under review: shown and answerable, never scored (the start sheet gives their count).
   int get heldCount => questions.where((q) => q.held).length;
@@ -161,7 +180,7 @@ final class ExamPaper {
 
   /// Grades [answers] (question id → one of its options; a missing question is blank) with the paper's own negative marking.
   GradeResult grade(Map<String, String?> answers, GradingRules rules) =>
-      engine.grade(graded, answers, negativeMarking, rules);
+      engine.grade(graded, answers, negativeMarking, rules, markPerCorrect: markPerCorrect);
 
   /// Throws [ExamPaperError] unless the paper can be graded under [rules] (keys, negative marking places).
   void checkGradable(GradingRules rules) {
@@ -251,5 +270,13 @@ Exact _negativeMarking(Object? value, String noteCode) {
   if (value is! num) throw ExamPaperError('$noteCode: negative_marking');
   final exact = Exact.tryParse('$value');
   if (exact == null || exact.isNegative) throw ExamPaperError('$noteCode: negative_marking $value');
+  return exact;
+}
+
+/// As [_negativeMarking]: the number's own digits. Above 0; null when the paper says nothing (1 per right answer).
+Exact? _markPerCorrect(Object? value, String noteCode) {
+  if (value == null) return null;
+  final exact = value is num ? Exact.tryParse('$value') : null;
+  if (exact == null || exact.isNegative || exact == Exact.zero) throw ExamPaperError('$noteCode: mark_per_correct');
   return exact;
 }

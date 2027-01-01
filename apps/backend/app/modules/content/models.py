@@ -1,8 +1,21 @@
 import uuid
 from datetime import datetime
+from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import CHAR, Boolean, CheckConstraint, ForeignKey, Integer, Text, UniqueConstraint, false, func, text
+from sqlalchemy import (
+    CHAR,
+    Boolean,
+    CheckConstraint,
+    ForeignKey,
+    Integer,
+    Numeric,
+    Text,
+    UniqueConstraint,
+    false,
+    func,
+    text,
+)
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -37,6 +50,7 @@ class QuestionSetRelease(Base):
         CheckConstraint("duration_min > 0", name="duration_positive"),
         CheckConstraint("total_questions > 0", name="total_questions_positive"),
         CheckConstraint("negative_marking >= 0", name="negative_marking_non_negative"),
+        CheckConstraint("mark_per_correct > 0", name="mark_per_correct_positive"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(
@@ -47,6 +61,8 @@ class QuestionSetRelease(Base):
     source_hash: Mapped[str] = mapped_column(Text)
     duration_min: Mapped[int] = mapped_column(Integer)
     negative_marking: Mapped[NegativeMarking]
+    # F115: the paper's own mark per right answer (RU: 1.25); null: 1, the grading rules' mark
+    mark_per_correct: Mapped[Decimal | None] = mapped_column(Numeric(4, 2))
     total_questions: Mapped[int] = mapped_column(Integer)
     bundle: Mapped[dict[str, Any]] = mapped_column(JSONB)
     imported_at: Mapped[datetime] = mapped_column(server_default=func.now())

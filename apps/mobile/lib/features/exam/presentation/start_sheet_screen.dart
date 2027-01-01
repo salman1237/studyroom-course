@@ -172,6 +172,15 @@ class _Sheet extends StatelessWidget {
                   title: l10n.startClockTitle,
                   body: ranked ? l10n.startRankedClock : l10n.startClockBody,
                 ),
+                if (ownMarkText(context, paper.markPerCorrect) case final own?)
+                  IconLine(
+                    key: const Key('start-own-mark'),
+                    icon: AppIcons.check,
+                    title: own,
+                    body: paper.rulesSourceIn(language),
+                    color: answers.correct,
+                    ground: answers.correctSoft,
+                  ),
                 IconLine(
                   icon: AppIcons.blank,
                   title: negative,

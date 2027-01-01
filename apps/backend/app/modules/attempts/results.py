@@ -35,6 +35,7 @@ def result_values(mode: str, graded: GradeResult) -> dict[str, Any]:
         "mark": Decimal(graded.mark_text) if mock else None,
         "percent": Decimal(graded.percent_text) if mock else None,
         "scored_total": graded.scored_total,
+        "full_marks": Decimal(graded.full_marks_text) if mock and graded.full_marks_text is not None else None,
         "counts": graded.counts.as_dict(),
         "by_subject": {
             name: {**s.as_dict(), "mark": s.mark_text if mock else None, "percent": s.percent_text if mock else None}

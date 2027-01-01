@@ -2,6 +2,7 @@
   "schema": "studyroom.grading/1",
   "$note": "Single source of grading numbers (docs/Exam_Engine_Spec.md). Change only through the grading-rules skill: rules -> golden_cases.json -> Python and Dart engines. Decimal values are strings to avoid float drift.",
   "mark_per_correct": "1",
+  "paper_mark_per_correct": "from_bundle_if_given",
   "bonus_mark": "1",
   "blank_mark": "0",
   "negative_marking": "from_bundle",

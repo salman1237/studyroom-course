@@ -39,6 +39,7 @@ class BankHome extends ConsumerWidget {
     final questions = listed?.items.where((u) => u.code == code).firstOrNull?.questions;
     final gone = listed != null && questions == null;
     final failed = all.hasError && !all.isLoading;
+    final papers = ref.watch(bankHasPapersProvider(code)).value ?? false;
     final line = switch (questions) {
       final n? => l10n.bankHomeCount(n),
       null when gone => l10n.bankHomeGone,
@@ -97,10 +98,24 @@ class BankHome extends ConsumerWidget {
                               ),
                               if (running != null || !gone) ...[
                                 const SizedBox(height: AppSpacing.xs),
-                                Text(running == null ? l10n.bankHomeNoMocks : l10n.homeRunning, style: text.bodyMedium),
+                                Text(
+                                  running != null
+                                      ? l10n.homeRunning
+                                      : (papers ? l10n.bankHasMocks : l10n.bankHomeNoMocks),
+                                  style: text.bodyMedium,
+                                ),
                               ],
                               const SizedBox(height: 18),
                               PillButton(key: key, tone: PillTone.ink, label: label, onPressed: go),
+                              if (papers && running == null)
+                                TextButton(
+                                  key: const Key('bank-home-mocks'),
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: DefaultTextStyle.of(context).style.color,
+                                  ),
+                                  onPressed: () => context.push(Routes.target),
+                                  child: Text(l10n.bankChooseUnit),
+                                ),
                             ],
                           ),
                         ),

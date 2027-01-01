@@ -42,15 +42,23 @@ def withdrawn_status(catalog: Catalog, note_code: str) -> str | None:
     return None if note.is_published else note.status
 
 
-async def withdraw_sets(session: AsyncSession, catalog: Catalog, *, allow_mass: bool = False) -> Withdrawal:
-    """Mark the withdrawn sets in one transaction (the caller's session must not be in one)."""
+async def withdraw_sets(
+    session: AsyncSession, catalog: Catalog, *, allow_mass: bool = False, keep: frozenset[str] = frozenset()
+) -> Withdrawal:
+    """Mark the withdrawn sets in one transaction (the caller's session must not be in one). `keep`: the papers of our
+    own file (F115), which the catalogue never listed."""
     result = Withdrawal()
     async with session.begin():
         published = list(await session.scalars(select(QuestionSet.note_code).where(QuestionSet.status == PUBLISHED)))
-        plan = {code: status for code in published if (status := withdrawn_status(catalog, code)) is not None}
-        if not allow_mass and len(plan) > MASS_LIMIT and 2 * len(plan) > len(published):
+        plan = {
+            code: status
+            for code in published
+            if code not in keep and (status := withdrawn_status(catalog, code)) is not None
+        }
+        listed = len([code for code in published if code not in keep])  # ours can't be withdrawn: they don't count
+        if not allow_mass and len(plan) > MASS_LIMIT and 2 * len(plan) > listed:
             result.refused = (
-                f"ERROR  catalogue: {len(plan)} of {len(published)} published sets would be withdrawn\n"
+                f"ERROR  catalogue: {len(plan)} of {listed} published sets would be withdrawn\n"
                 "WHY    A catalogue that lost most of its papers is far more likely truncated or broken than the "
                 "question bank withdrawing them overnight; hiding them would empty the app for every student.\n"
                 "FIX    Nothing was hidden. Open the catalogue URL and compare it with the stored sets; if the bank "

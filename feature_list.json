@@ -2181,7 +2181,15 @@
       "depends_on": [
         "F114"
       ],
-      "state": "not_started"
+      "state": "passing",
+      "started_at": "2027-01-01T04:43:28",
+      "evidence": {
+        "verified_at": "2027-01-01T05:43:37",
+        "command": "cd apps/backend && uv run pytest tests/importer -q",
+        "commit": "43ec02d",
+        "dirty": true,
+        "full_check": true
+      }
     }
   ]
 }

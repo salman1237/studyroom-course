@@ -47,13 +47,35 @@ def q(qid: str, answer: str | None = "A", *, subject: str = "physics", held: boo
 @pytest.mark.parametrize("case", GOLDEN["grading"], ids=[c["id"] for c in GOLDEN["grading"]])
 def test_golden_grading_case(case: dict[str, Any]) -> None:
     inp = case["input"]
-    result = grade(questions_of(inp), inp["answers"], Decimal(inp["negative_marking"]), RULES)
+    own = inp.get("mark_per_correct")
+    result = grade(
+        questions_of(inp),
+        inp["answers"],
+        Decimal(inp["negative_marking"]),
+        RULES,
+        None if own is None else Decimal(own),
+    )
     assert result.as_dict() == case["expected"]
     c = result.counts
     keyless = sum(1 for x in inp["questions"] if x["bonus"] and x["answer"] is None and not x["held"])
     assert c.right + c.wrong + c.blank + c.held + keyless == len(inp["questions"])  # bonus only: in none of them
     assert sum(s.mark for s in result.by_subject.values()) == result.mark  # subjects sum to the total, exactly
     assert sum(s.scored_total for s in result.by_subject.values()) == result.scored_total
+
+
+@pytest.mark.parametrize("bad", ["0", "-1", "NaN", "Infinity", "1.255"])
+def test_a_paper_mark_that_cannot_be_graded_exactly_is_refused(bad: str) -> None:
+    with pytest.raises(GradingError, match="mark_per_correct"):
+        grade([q("a")], {}, Decimal("0.25"), RULES, Decimal(bad))
+
+
+def test_a_paper_mark_of_one_marks_as_the_rules_do() -> None:
+    questions = [q("a"), q("b"), q("c", None, bonus=True)]
+    answers = {"a": "A", "b": "B"}
+    plain = grade(questions, answers, Decimal("0.25"), RULES).as_dict()
+    own = grade(questions, answers, Decimal("0.25"), RULES, Decimal("1")).as_dict()
+    assert own.pop("full_marks") == "3.00"
+    assert own == plain
 
 
 @pytest.mark.parametrize("case", GOLDEN["readiness"], ids=[c["id"] for c in GOLDEN["readiness"]])

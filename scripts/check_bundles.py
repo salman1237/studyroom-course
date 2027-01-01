@@ -19,6 +19,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 BUNDLES = ROOT / "content/bundles"
+FILE_PAPERS = ROOT / "content/file_papers"  # F115: papers of our own file
 SUBJECTS = ROOT / "content/catalog/subjects.json"
 DEMO = ROOT / "content/catalog/demo_sets.json"
 if hasattr(sys.stdout, "reconfigure"):
@@ -80,7 +81,11 @@ def check_bundle(path: Path, subject_ids: set[str]) -> list[str]:
         errs.append(f"{name}: duration_min must be an integer 1-300 (from the set, never assumed)")
     if not isinstance(b["negative_marking"], (int, float)) or not 0 <= b["negative_marking"] <= 1:
         errs.append(f"{name}: negative_marking must be between 0 and 1")
-    for key in ("academic_year", "source"):
+    own = b.get("mark_per_correct")  # F115: only a paper that gives other than 1 mark per right answer
+    if own is not None and (isinstance(own, bool) or not isinstance(own, (int, float)) or not 0 < own <= 10
+                            or round(own, 2) != own):
+        errs.append(f"{name}: mark_per_correct must be above 0, at most 10, with at most 2 decimal places")
+    for key in ("academic_year", "source", *(k for k in ("rules_source",) if k in b)):
         if not isinstance(b[key], dict) or not {"en", "bn"} <= set(b[key]):
             errs.append(f"{name}: {key} needs en and bn")
     unknown = set(b["subjects"]) - subject_ids
@@ -136,6 +141,7 @@ def main() -> int:
     a = ap.parse_args()
     subject_ids = set(json.loads(SUBJECTS.read_text(encoding="utf-8"))["subjects"])
     files = sorted(p for p in BUNDLES.glob("*.json")) if BUNDLES.exists() else []
+    files += sorted(FILE_PAPERS.glob("*.json"))
     errors: list[str] = []
     for f in files:
         errors += check_bundle(f, subject_ids)

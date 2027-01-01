@@ -31,6 +31,7 @@ from app.importer.catalog import Catalog, CatalogError, CatalogNote
 from app.importer.demo import CourseSpec, DemoSets, Title
 from app.importer.exam_html import ExamParseError, ExamSet, fetch_exam_page, parse_exam_html
 from app.importer.fetch import Fetcher, FetchError
+from app.importer.file_papers import StoredPaper, course_of
 from app.importer.paths import course_titles_file
 
 COURSE_ID = re.compile(r"[A-Za-z0-9_\-]+")  # what the app accepts (apps/mobile/lib/core/api/course_api.dart)
@@ -98,6 +99,8 @@ class PlannedSet:
     keep_stored_twin: bool = False
     error: str | None = None  # the set failed while planning; it is reported, never built
     error_kind: ErrorKind | None = None  # with `error`: `fetch` when the page couldn't be fetched, else `content`
+    from_file: bool = False  # one of our own file's papers (F115): never withdrawn for not being in the catalogue
+    paper: StoredPaper | None = None  # its bundle, already built
 
 
 def plan_demo(demo: DemoSets, note_codes: list[str]) -> list[PlannedSet]:
@@ -201,8 +204,10 @@ def plan_all(
     catalog: Catalog,
     demo: DemoSets,
     titles: CourseTitles | None = None,
+    papers: dict[str, StoredPaper | str] | None = None,
 ) -> list[PlannedSet]:
-    """Every PUBLISHED set in catalogue order, fetched and checked, with its course and twin."""
+    """Every PUBLISHED set in catalogue order, fetched and checked, with its course and twin; then `papers`, the ones of
+    our own file (F115): the built paper, or why it can't be used."""
     titles = titles or CourseTitles.load()
     demo_sets = {s.note_code: s for s in demo.sets}
     demo_courses = {c.id: c for c in demo.courses}
@@ -259,4 +264,12 @@ def plan_all(
         PlannedSet(note_code=code, error=_invalid_error(code, catalog.invalid[code]), error_kind="content")
         for code in sorted(catalog.invalid_published)
     ]
-    return [planned[note.note_code] for note in catalog.published()] + listed_invalid
+    from_file = []
+    for code, paper in (papers or {}).items():
+        if isinstance(paper, str):
+            from_file.append(PlannedSet(note_code=code, error=paper, error_kind="file", from_file=True))
+            continue
+        course = course_of(paper)
+        course = courses.setdefault(course.id, course)
+        from_file.append(PlannedSet(note_code=code, course=course, from_file=True, paper=paper))
+    return [planned[note.note_code] for note in catalog.published()] + listed_invalid + from_file

@@ -21,6 +21,7 @@ from app.domain.grading import GradingRules
 from app.importer.catalog import Catalog, CatalogError, fetch_catalog
 from app.importer.demo import DemoSets, DemoSetsError
 from app.importer.fetch import Fetcher, FetchError
+from app.importer.file_papers import FilePaperError, stored_papers
 from app.importer.models import ImportRun
 from app.importer.paths import ContentDirNotFoundError
 from app.importer.plan import CourseTitles, CourseTitlesError, plan_all
@@ -45,7 +46,10 @@ NO_PUBLISHED = (
 )
 
 # Errors that stop a run before any set is tried, each with its own ERROR/WHY/FIX text.
-START_ERRORS = (CatalogError, FetchError, DemoSetsError, SubjectMapError, CourseTitlesError, ContentDirNotFoundError)
+START_ERRORS = (
+    CatalogError, FetchError, DemoSetsError, SubjectMapError, CourseTitlesError, ContentDirNotFoundError,
+    FilePaperError,
+)  # fmt: skip
 
 
 async def try_import_lock(conn: AsyncConnection) -> bool:
@@ -126,7 +130,7 @@ async def import_all_now(
         catalog = catalog or fetch_catalog(fetcher)
         if not catalog.published() and not catalog.invalid_published:
             raise CatalogError(NO_PUBLISHED)
-        sets = plan_all(fetcher, catalog, demo, titles)
+        sets = plan_all(fetcher, catalog, demo, titles, stored_papers(catalog))
     except START_ERRORS as exc:
         await abort_run(session, row, str(exc), type(exc).__name__)
         return None

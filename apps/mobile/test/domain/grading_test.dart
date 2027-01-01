@@ -41,8 +41,8 @@ Matcher refused(String containing) =>
 void main() {
   group('golden cases (the same file as the Python engine)', () {
     final cases = (golden['grading']! as List).cast<Map<String, Object?>>();
-    test('there are 21 grading and 4 readiness cases', () {
-      expect(cases, hasLength(21));
+    test('there are 24 grading and 4 readiness cases', () {
+      expect(cases, hasLength(24));
       expect(golden['readiness'], hasLength(4));
     });
 
@@ -51,7 +51,14 @@ void main() {
         final input = c['input']! as Map<String, Object?>;
         final questions = [for (final j in (input['questions']! as List).cast<Map<String, Object?>>()) fromJson(j)];
         final answers = (input['answers']! as Map<String, Object?>).cast<String, String?>();
-        final result = grade(questions, answers, d(input['negative_marking']! as String), rules);
+        final own = input['mark_per_correct'] as String?;
+        final result = grade(
+          questions,
+          answers,
+          d(input['negative_marking']! as String),
+          rules,
+          markPerCorrect: own == null ? null : d(own),
+        );
         final expected = c['expected']! as Map<String, Object?>;
         expect(result.toJson(), expected);
         final keyless = input['questions']! as List;
@@ -65,6 +72,12 @@ void main() {
         expect(result.bySubject.keys, (expected['by_subject']! as Map).keys);
       });
     }
+
+    test("a paper's own mark per right answer that can't be marked exactly is refused (F115)", () {
+      for (final bad in ['0', '-1', '1.255']) {
+        expect(() => grade([q('a')], const {}, d('0.25'), rules, markPerCorrect: d(bad)), refused('mark_per_correct'));
+      }
+    });
 
     for (final c in (golden['readiness']! as List).cast<Map<String, Object?>>()) {
       test('${c['id']}: ${c['description']}', () {

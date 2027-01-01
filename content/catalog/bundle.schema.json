@@ -20,6 +20,8 @@
     "twin_note_code": {"oneOf": [{"$ref": "#/$defs/note_code"}, {"type": "null"}]},
     "duration_min": {"type": "integer", "minimum": 1, "maximum": 300},
     "negative_marking": {"type": "number", "minimum": 0, "maximum": 1},
+    "mark_per_correct": {"description": "F115: the paper's own mark per right answer, a bonus question's too; absent: 1", "type": "number", "exclusiveMinimum": 0, "maximum": 10},
+    "rules_source": {"description": "F115: where the time and marking were found, when the paper doesn't print them", "$ref": "#/$defs/label"},
     "source": {"$ref": "#/$defs/label"},
     "subjects": {"type": "array", "items": {"type": "string"}, "minItems": 1, "uniqueItems": true},
     "questions": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/question"}}

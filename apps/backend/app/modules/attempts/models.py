@@ -52,6 +52,7 @@ class Attempt(Base):
         ),
         CheckConstraint("time_taken_seconds >= 0", name="time_taken_non_negative"),
         CheckConstraint("scored_total >= 0", name="scored_total_non_negative"),
+        CheckConstraint("full_marks >= 0", name="full_marks_non_negative"),
     )
 
     attempt_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
@@ -65,6 +66,8 @@ class Attempt(Base):
     mark: Mapped[Decimal | None] = mapped_column(Numeric(7, 2))
     percent: Mapped[Decimal | None] = mapped_column(Numeric(5, 1))
     scored_total: Mapped[int] = mapped_column(Integer)
+    # F115: what the scored questions are worth together, on a paper with its own mark per right answer; null: 1 each
+    full_marks: Mapped[Decimal | None] = mapped_column(Numeric(7, 2))
     counts: Mapped[dict[str, Any]] = mapped_column(JSONB)
     by_subject: Mapped[dict[str, Any]] = mapped_column(JSONB)
     payload_hash: Mapped[str] = mapped_column(Text)

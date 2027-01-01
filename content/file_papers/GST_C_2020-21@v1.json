@@ -1,0 +1,3513 @@
+{
+  "academic_year": {
+    "bn": "২০২০–২১",
+    "en": "2020–21"
+  },
+  "duration_min": 60,
+  "language": "bn",
+  "negative_marking": 0.25,
+  "note_code": "GST_C_2020-21",
+  "questions": [
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "whole passage traces supermarket growth.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q001",
+      "num": 1,
+      "options": {
+        "A": {
+          "html": "changing consumer behavior",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "traditional grocery trade in Bangladesh",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "growth of e-commerce in the country",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "growth of modern supermarkets in Bangladesh",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>Read the passage below and answer the questions that follow (questions 1-4) Modern supermarkets, which are gradually replacing traditional grocery shops in Bangladesh, have been growing at 15 percent a year since 2014. The factors that have led to the rise of the supermarkets include changing consumer behavior, the growth of e-commerce, advancement of technology, and consciousness about quality products. To these can also be added the ease and advantage of choice shoppers find in supermarket chains. Population growth, increased urbanization, and rising income have been driving the growth of consumerism in the country. However, despite the growth of modern supermarkets, traditional grocery trade still remains dominant.</p><p>The passage is about</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "e-commerce = online trade.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q002",
+      "num": 2,
+      "options": {
+        "A": {
+          "html": "Buying and selling in traditional grocery stores",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Operating a business on bank loans",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Buying and selling of products on online services",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Investing in stock markets",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>Read the passage below and answer the questions that follow (questions 1-4) Modern supermarkets, which are gradually replacing traditional grocery shops in Bangladesh, have been growing at 15 percent a year since 2014. The factors that have led to the rise of the supermarkets include changing consumer behavior, the growth of e-commerce, advancement of technology, and consciousness about quality products. To these can also be added the ease and advantage of choice shoppers find in supermarket chains. Population growth, increased urbanization, and rising income have been driving the growth of consumerism in the country. However, despite the growth of modern supermarkets, traditional grocery trade still remains dominant.</p><p>Which one of the following practices falls under e-commerce?</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "'rising income have been driving ... consumerism'.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q003",
+      "num": 3,
+      "options": {
+        "A": {
+          "html": "rising income",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "online shopping",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "dominance of traditional grocery shops",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "growth of agriculture",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>Read the passage below and answer the questions that follow (questions 1-4) Modern supermarkets, which are gradually replacing traditional grocery shops in Bangladesh, have been growing at 15 percent a year since 2014. The factors that have led to the rise of the supermarkets include changing consumer behavior, the growth of e-commerce, advancement of technology, and consciousness about quality products. To these can also be added the ease and advantage of choice shoppers find in supermarket chains. Population growth, increased urbanization, and rising income have been driving the growth of consumerism in the country. However, despite the growth of modern supermarkets, traditional grocery trade still remains dominant.</p><p>According to the passage, one of the factors responsible for the growth of consumerism in Bangladesh is</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "consumer = shopper/buyer.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q004",
+      "num": 4,
+      "options": {
+        "A": {
+          "html": "Borrower",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Investor",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Shopper",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Trader",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>Read the passage below and answer the questions that follow (questions 1-4) Modern supermarkets, which are gradually replacing traditional grocery shops in Bangladesh, have been growing at 15 percent a year since 2014. The factors that have led to the rise of the supermarkets include changing consumer behavior, the growth of e-commerce, advancement of technology, and consciousness about quality products. To these can also be added the ease and advantage of choice shoppers find in supermarket chains. Population growth, increased urbanization, and rising income have been driving the growth of consumerism in the country. However, despite the growth of modern supermarkets, traditional grocery trade still remains dominant.</p><p>Which of the following words is closest in meaning to the word “consumer”?</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "definition of street children.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q005",
+      "num": 5,
+      "options": {
+        "A": {
+          "html": "adolescents who fight on the streets",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "boys who love to play on the streets",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "minors who live and survive on the streets",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "children who walk on the streets",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Street children are",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "frightening dream = nightmare.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q006",
+      "num": 6,
+      "options": {
+        "A": {
+          "html": "daydream",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "reverie",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "nightmare",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "lullaby",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "When we have an unpleasant and frightening dream, we call it a——.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "interested in.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q007",
+      "num": 7,
+      "options": {
+        "A": {
+          "html": "in",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "at",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "for",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "into",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>Choose the correct options (questions 7-10)</p><p>My friend is not interested——art.</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "'The number of' takes singular verb.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q008",
+      "num": 8,
+      "options": {
+        "A": {
+          "html": "have",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "has",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "have been",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "is",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>Choose the correct options (questions 7-10)</p><p>The number of students seeking admission in schools——increased.</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "stop someone from doing.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q009",
+      "num": 9,
+      "options": {
+        "A": {
+          "html": "to",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "in",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "from",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "on",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>Choose the correct options (questions 7-10)</p><p>The guard stopped me——entering the building.</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "made of (material visible).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q010",
+      "num": 10,
+      "options": {
+        "A": {
+          "html": "of",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "in",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "by",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "on",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>Choose the correct options (questions 7-10)</p><p>The building is made——bricks.</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "-ly adverb of frequency/manner.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q011",
+      "num": 11,
+      "options": {
+        "A": {
+          "html": "Noun",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Pronoun",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Adjective",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Adverb",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "What part of speech is the word “routinely”?",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "green banking = eco-friendly banking.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q012",
+      "num": 12,
+      "options": {
+        "A": {
+          "html": "painting banks and their ATM booths green",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "immature banking practices",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "promoting environment friendly banking practices",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "setting up banks in parks and forests",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "“Green banking” means",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "'বিভীষণের প্রতি মেঘনাদ': তস্কর = লক্ষ্মণ.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q013",
+      "num": 13,
+      "options": {
+        "A": {
+          "html": "রাম",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "লক্ষ্মণ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "রাবণ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "বিভীষণ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘নিজগৃহপথ, তাত, দেখাও তস্করে?’—এখানে তস্কর কে?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "দুধে ও ভাতে, বিভক্তি লোপ পায়নি = অলুক দ্বন্দ্ব.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q014",
+      "num": 14,
+      "options": {
+        "A": {
+          "html": "অলুক দ্বন্দ্ব",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "মধ্যপদলোপী কর্মধারয়",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "অলুক তৎপুরুষ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "অব্যয়ীভাব",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘দুধেভাতে’ কোন সমাসের উদাহরণ?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": null,
+      "held": true,
+      "id": "GST_C_2020-21-Q015",
+      "num": 15,
+      "options": {
+        "A": {
+          "html": "২",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "৩",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "৪",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "৫",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘আমি উত্তর-বায়ু, মলয়-অনিল, উদাস পূরবী হাওয়া’—এ পঙ্‌ক্তিতে ‘বাতাস’ শব্দের কয়টি প্রতিশব্দ আছে?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "১৯৫২ সালে ফরিদপুর জেলে অনশন.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q016",
+      "num": 16,
+      "options": {
+        "A": {
+          "html": "গোপালগঞ্জ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ফরিদপুর",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ঢাকা",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "রাজশাহী",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘বায়ান্নর দিনগুলো’তে বঙ্গবন্ধু কোন জেলে বন্দি অবস্থায় অনশন করেছিলেন?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "অনুপমের আত্মকথন = উত্তম পুরুষ.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q017",
+      "num": 17,
+      "options": {
+        "A": {
+          "html": "উত্তম পুরুষ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "মধ্যম পুরুষ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "নাম পুরুষ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "বীর পুরুষ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘অপরিচিতা’ গল্পটি কোন পুরুষের জবানিতে লেখা?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "'যেন ওয়াটারলু জয় করিয়া উঠিলাম'.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q018",
+      "num": 18,
+      "options": {
+        "A": {
+          "html": "পলাশির যুদ্ধ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "পানিপথের যুদ্ধ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ওয়াটারলু যুদ্ধ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "মুক্তিযুদ্ধ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘বিড়াল’ রচনায় কোন যুদ্ধের উল্লেখ রয়েছে?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "'অখ্যাতজনের নির্বাক মনের কবি'.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q019",
+      "num": 19,
+      "options": {
+        "A": {
+          "html": "বাউল কবি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "চারণ কবি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "বিশ্বকবি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "অখ্যাতজনের কবি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘ঐকতান’ কবিতায় কবি রবীন্দ্রনাথ কোন কবির বাণী শুনতে চান?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "'সিরাজউদ্দৌলা' নাটক, ফোর্ট উইলিয়াম দৃশ্যে উমিচাঁদের বিদ্রূপ.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q020",
+      "num": 20,
+      "options": {
+        "A": {
+          "html": "উমিচাঁদের",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "মীরজাফরের",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "নবাব সিরাজের",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "জগৎশেঠের",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘বৃটিশ সিংহ ভয়ে লেজ গুটিয়ে নিলেন, এ বড় লজ্জার কথা।’—উক্তিটি কার?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "মোদাব্বের মিঞার ছেলে আক্কাস স্কুল চায়.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q021",
+      "num": 21,
+      "options": {
+        "A": {
+          "html": "আক্কাস",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "মোদাব্বের",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "খালেক",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "তাহের",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "লালসালু উপন্যাসে মহব্বতনগর গ্রামে স্কুল প্রতিষ্ঠার উদ্যোগ নেয় কে?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "death penalty = মৃত্যুদণ্ড.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q022",
+      "num": 22,
+      "options": {
+        "A": {
+          "html": "মৃত্যুপরোয়ানা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "মৃত্যুপ্রাপ্ত",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "মৃত্যুবিধি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "মৃত্যুদণ্ড",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘Death penalty’-এর বাংলা পরিভাষা কোনটি?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "বিস্ময় প্রকাশ, '!' চিহ্ন.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q023",
+      "num": 23,
+      "options": {
+        "A": {
+          "html": "প্রশ্নমূলক",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "বিবৃতিধর্মী",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "বিস্ময়সূচক",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "আদেশমূলক",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘কী সাংঘাতিক ব্যাপার!’—এটা কী ধরনের বাক্য?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "'নূরলদীনের কথা মনে পড়ে যায়': ১১৮৯ বঙ্গাব্দ.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q024",
+      "num": 24,
+      "options": {
+        "A": {
+          "html": "১১৮৩",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "১২৮৯",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "১১৮৮",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "১১৮৯",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "নূরলদীনের ডাকে কত বঙ্গাব্দে বাংলার মানুষ জেগে উঠেছিল?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "সং. দধি &gt; দই (তদ্ভব).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q025",
+      "num": 25,
+      "options": {
+        "A": {
+          "html": "আরবি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "পর্তুগিজ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "প্রাকৃত",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সংস্কৃত",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘দই’ শব্দটির উৎসভাষা—",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "two equal opposite errors cancel = compensating error.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q026",
+      "num": 26,
+      "options": {
+        "A": {
+          "html": "নীতিগত ভুল",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "পরিপূরক ভুল",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "বেদাখিলার ভুল",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "লেখার ভুল",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "X এর নিকট থেকে ২,০০০ টাকা প্রাপ্তির স্থলে ২০০ টাকা এবং Y এর নিকট থেকে ২০০ টাকা প্রাপ্তির স্থলে ২,০০০ টাকা লেখা হলে, এটি কোন ধরনের ভুল?",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": null,
+      "held": true,
+      "id": "GST_C_2020-21-Q027",
+      "num": 27,
+      "options": {
+        "A": {
+          "html": "আয়কর",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "মূল্য সংযোজন কর",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "খাজনা ও কর",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "মূলধনের সুদ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোনটি মূলধনের আওতাভুক্ত নয়?",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "operating expenses above gross profit give net loss.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q028",
+      "num": 28,
+      "options": {
+        "A": {
+          "html": "বিক্রিত পণ্যের ব্যয় বৃদ্ধি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "মজুদ পণ্য বৃদ্ধি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "পরিচালন খরচ বৃদ্ধি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "অন্যান্য আয় বৃদ্ধি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "মোট লাভ হওয়া সত্ত্বেও নিট ক্ষতি হওয়ার কারণ কী?",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "provide for probable losses = conservatism.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q029",
+      "num": 29,
+      "options": {
+        "A": {
+          "html": "রক্ষণশীলতা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "সামঞ্জস্যতা",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "বস্তুনিষ্ঠতা",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "মিলকরণ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "হিসাববিজ্ঞানের কোন নীতি অনুসারে অনাদায়ী পাওনা সঞ্চিতি সৃষ্টি করা হয়?",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "fundamental qualities = relevance and reliability.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q030",
+      "num": 30,
+      "options": {
+        "A": {
+          "html": "সময়মতো ও পক্ষপাতমূলক",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "প্রাসঙ্গিক ও অনিশ্চিত",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "প্রাসঙ্গিক ও বিশ্বাসযোগ্য",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সঠিক ও বিশ্বাসযোগ্য",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "হিসাব তথ্য ব্যবহারযোগ্য হয় তখন, যখন —",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "GST_C_2020-21-Q031",
+      "num": 31,
+      "options": {
+        "A": {
+          "html": "প্ল্যান্ট এ্যাসেট",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "জমি ক্রয়",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "দীর্ঘ মেয়াদি বিনোয়োগ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "অস্পর্শনীয় সম্পত্তি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "একটি কোম্পানি একখণ্ড জমি ক্রয় করল। আনুমানিক আগামী ৫ বছরের মধ্যে কোম্পানিটি উক্ত জমিতে একটি প্ল্যান্ট স্থাপন করবে। প্ল্যান্টটির নির্মাণপূর্ব এই ৫ বছর জমিটি অব্যবহৃত অবস্থায় থাকবে। আর্থিক বিবরণীতে জমিটি প্রদর্শন করতে হবে",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "1,50,000/0.65 = 2,30,769.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q032",
+      "num": 32,
+      "options": {
+        "A": {
+          "html": "৯৭,৫০০ টাকা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "১,৩০,৫৬৯ টাকা",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "২,০২,৫০০ টাকা",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "২,৩০,৭৬৯ টাকা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "২০২০ সালে নিট মুনাফার পরিমাণ ১,৫০,০০০ টাকা এবং কর হার ৩৫% হলে, করপূর্ব মুনাফা কত?",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "GST_C_2020-21-Q033",
+      "num": 33,
+      "options": {
+        "A": {
+          "html": "৬৬.৩৮ টাকা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "৪৩৪.০০ টাকা",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "১১০.৬৭ টাকা",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "১২৪.০০ টাকা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "প্রতি সপ্তাহান্তে উত্তোলন ৬২ টাকা। ৭% হার সুদে উত্তোলনের সুদ কত হবে?",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "55,000 x 4/55 = 4,000.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q034",
+      "num": 34,
+      "options": {
+        "A": {
+          "html": "৩,০০০ টাকা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "৪,০০০ টাকা",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "৫,০০০ টাকা",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "৬,০০০ টাকা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "একটি যন্ত্রের ক্রয়মূল্য ৬০,০০০ টাকা। ব্যবহারিক জীবনকাল ১০ বছর। ভগ্নাবশেষ মূল্য ৫,০০০ টাকা। Sum-of-years digit পদ্ধতি ব্যবহার করলে ৭ম বর্ষের অবচয়ের পরিমাণ কত হবে?",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "equity 50,000 -&gt; 96,000; profit 46,000.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q035",
+      "num": 35,
+      "options": {
+        "A": {
+          "html": "৫০,০০০ টাকা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "১৬,০০০ টাকা",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "৪৬,০০০ টাকা",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "১,৪৬,০০০ টাকা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "ABC কোম্পানির ১ জানুয়ারি ২০২০ তারিখে সম্পত্তির পরিমাণ ছিল ১,০০,০০০ টাকা ও দায় ছিল ৫০,০০০ টাকা এবং ৩১ ডিসেম্বর ২০২০ তারিখে ১,৩০,০০০ টাকার সম্পত্তি ও ৩৪,০০০ টাকার দায় ছিল। ABC কোম্পানি উক্ত বৎসরে মুনাফা অর্জন করে",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "35,000/(20-12) = 4,375.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q036",
+      "num": 36,
+      "options": {
+        "A": {
+          "html": "১,০১৩ একক",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "১,৭৫০ একক",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "২,৯১৭ একক",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "৪,৩৭৫ একক",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "যদি একক প্রতি বিক্রয় ২০ টাকা; পরিবর্তনশীল ব্যয় একক প্রতি ১২ টাকা, এবং স্থায়ী ব্যয় ৩৫,০০০ টাকা হয়, তাহলে সমচ্ছেদ বিক্রয়ের একক কত?",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "names/logos = trademarks.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q037",
+      "num": 37,
+      "options": {
+        "A": {
+          "html": "প্যাটেন্টস",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ট্রেড মার্কস",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "কপি রাইটস্",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ট্রেড সিক্রেটস্",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "একটি কোম্পানির নাম অথবা লোগো সম্পর্কিত বিষয়গুলো যে আইন দ্বারা পরিচালিত হয় তাকে বলে",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "2,000 + 10,000 + 1,000 - 5,000 = 8,000.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q038",
+      "num": 38,
+      "options": {
+        "A": {
+          "html": "১৪,০০০ টাকা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "৮,০০০ টাকা",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "১৬,০০০ টাকা",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "৬,০০০ টাকা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "দেনাদারের প্রারম্ভিক জের ৫,০০০ টাকা, বিক্রয় ফেরত ১,০০০ টাকা, দেনাদার থেকে প্রাপ্তি ১০,০০০ টাকা এবং দেনাদারের সমাপনী জের ২,০০০ টাকা হলে, ধারে বিক্রয়ের পরিমাণ",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "LIFO matches current (higher) costs with revenue in inflation.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q039",
+      "num": 39,
+      "options": {
+        "A": {
+          "html": "FIFO",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "LIFO",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Weighted Average",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "কোনটিই নয়",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "মূল্যস্ফীতির সময় কোন মজুদ মূল্যায়ন পদ্ধতি অধিক কার্যকর?",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": null,
+      "held": true,
+      "id": "GST_C_2020-21-Q040",
+      "num": 40,
+      "options": {
+        "A": {
+          "html": "১১,৬৮০ টাকা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "২৭,১৬০ টাকা",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "২৯,১০০ টাকা",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "৬৭,৯০০ টাকা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "ডেনিম লিমিটেডের নিট কার্যকরী মূলধন ৪০,৭৮০ টাকা। কোম্পানির চলতি মূলধন অনুপাত ৫ : ২। চলতি সম্পদের পরিমাণ হবে",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "unrecorded accrued rent understates expense and liability, overstates profit.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q041",
+      "num": 41,
+      "options": {
+        "A": {
+          "html": "মুনাফা বেশি হবে",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "দায় কম হবে",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ব্যয় কম হবে",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সবগুলো",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বছরের শেষে বকেয়া ভাড়া ভুলক্রমে সমন্বয় এন্ট্রি না করায়",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "copyright is an intangible asset, not fictitious.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q042",
+      "num": 42,
+      "options": {
+        "A": {
+          "html": "প্রাথমিক খরচ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "বিলম্বিত বিজ্ঞাপন খরচ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "অবহারে শেয়ার ইস্যু",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "কপিরাইট",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোনটি অলীক সম্পত্তি নয়?",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "it is a cash summary; closing cash = debit balance.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q043",
+      "num": 43,
+      "options": {
+        "A": {
+          "html": "ডেবিট জের",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ক্রেডিট জের",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "যে-কোনো জের",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "কোনোটাই",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "প্রাপ্তি ও প্রদান হিসাব সাধারণত প্রকাশ করে",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "buyer sends debit note on credit purchase return.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q044",
+      "num": 44,
+      "options": {
+        "A": {
+          "html": "ধারে ক্রয়কৃত পণ্য ফেরত পাঠানোর ক্ষেত্রে",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ধারে বিক্রয়কৃত পণ্য ফেরত আসার ক্ষেত্রে",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "নগদে ক্রয়কৃত পণ্য ফেরত পাঠানোর ক্ষেত্রে",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "নগদে বিক্রয়কৃত পণ্য ফেরত আসার ক্ষেত্রে",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "ডেবিট নোট ব্যবহৃত হয়",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "ক 7/12-5/10 = 5/60; খ 5/12-3/10 = 7/60 -&gt; 5:7.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q045",
+      "num": 45,
+      "options": {
+        "A": {
+          "html": "৫ : ৭",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "৩ : ২",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "৭ : ৫",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "১২ : ৭",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "ক ও খ দুইজন অংশীদার ৭ : ৫ অনুপাতে লাভ-ক্ষতি বণ্টন করে। তারা গ-কে নতুন অংশীদার হিসেবে অন্তর্ভুক্ত করল এবং ৫ : ৩ : ২ অনুপাতে লাভ-ক্ষতি বণ্টনে চুক্তিবদ্ধ হলো। ক ও খ এর ত্যাগ অনুপাত কত?",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "statement-of-affairs gives net result only, not gross profit.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q046",
+      "num": 46,
+      "options": {
+        "A": {
+          "html": "নীট লাভ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "নীট ক্ষতি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "মোট লাভ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "মোট দায়",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "একতরফা দাখিলা পদ্ধতিতে কোনটি জানা অসম্ভব?",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "interest on loan is a financing (non-operating) cost.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q047",
+      "num": 47,
+      "options": {
+        "A": {
+          "html": "অবচয়",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ঋণের সুদ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "অনাদায়ী পাওনা",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "বিজ্ঞাপন খরচ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোনটি অপরিচালন ব্যয়?",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "dE = -50,000 + 90,000 = +40,000.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q048",
+      "num": 48,
+      "options": {
+        "A": {
+          "html": "৪০,০০০ টাকা বৃদ্ধি পাবে",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "৪০,০০০ টাকা হ্রাস পাবে",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "১,৪০,০০০ টাকা হ্রাস পাবে",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "১,৪০,০০০ টাকা বৃদ্ধি পাবে",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "২০১৮ সালে XYZ Company-এর সম্পদ হ্রাস পেল ৫০,০০০ টাকা, এবং দায় হ্রাস পেলো ৯০,০০০ টাকা। তাহলে কোম্পানির Owner’s equity-তে কী পরিবর্তন আসবে?",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "50,000 - 5,000 - 7,500 + 9,000 = 46,500.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q049",
+      "num": 49,
+      "options": {
+        "A": {
+          "html": "৪৬,৫০০ টাকা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "৫০,০০০ টাকা",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "৪৫,০০০ টাকা",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "৩৭,৫০০ টাকা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "মোট চাঁদা প্রাপ্তি ৫০,০০০ টাকা, যার মধ্যে বিগত বছরের ৫,০০০ টাকা, পরবর্তী বছরের ৭,৫০০ টাকা, এবং চলতি বছরের অনাদায়ী চাঁদা ৯,০০০ টাকা অন্তর্ভুক্ত আছে। আয়-ব্যয় বিবরণীতে চলতি বছরের চাঁদা খাতে কত টাকা দেখাতে হবে?",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "12,000/200 = 60; double = 120.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q050",
+      "num": 50,
+      "options": {
+        "A": {
+          "html": "৬০",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "৭২",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "১২০",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "১০০",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "শ্রমিকের মূল মজুরি ১২,০০০ টাকা। ওভার টাইম স্বাভাবিক মজুরির দ্বিগুণ। স্বাভাবিক কর্মঘণ্টা হলো ২০০ ঘণ্টা। ওভার টাইম মজুরির হার ঘণ্টায় কত?",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": null,
+      "held": true,
+      "id": "GST_C_2020-21-Q051",
+      "num": 51,
+      "options": {
+        "A": {
+          "html": "সরল রৈখিক",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "কার্যভিত্তিক",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "কমিটি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "মেট্রিক্স",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোন ধরনের সংগঠন সমন্বয় অর্জনে বাধা সৃষ্টি করে?",
+        "latex_ok": true
+      },
+      "subject": "business_org_management",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "one-time project = single-use (একার্থক) plan.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q052",
+      "num": 52,
+      "options": {
+        "A": {
+          "html": "স্থায়ী",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "কৌশলগত",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "একার্থক",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "কার্যভিত্তিক",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "মেট্রোরেল নির্মাণ কোন ধরনের পরিকল্পনা?",
+        "latex_ok": true
+      },
+      "subject": "business_org_management",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "break-even point = no profit no loss.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q053",
+      "num": 53,
+      "options": {
+        "A": {
+          "html": "সমচ্ছেদ বিন্দু",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "পার্ট",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "পাই চার্ট",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "গ্যান্ট চার্ট",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোন নিয়ন্ত্রণ কৌশলের মাধ্যমে লাভ-ক্ষতির শূন্য স্তর বের করা হয়?",
+        "latex_ok": true
+      },
+      "subject": "business_org_management",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "budget = plan in numbers.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q054",
+      "num": 54,
+      "options": {
+        "A": {
+          "html": "নীতি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "লক্ষ্য",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "বাজেট",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "কৌশল",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "পরিকল্পনার সংখ্যাত্মক প্রকাশকে বলে",
+        "latex_ok": true
+      },
+      "subject": "business_org_management",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "choosing best alternative = decision making.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q055",
+      "num": 55,
+      "options": {
+        "A": {
+          "html": "পূর্বানুমান",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "পরিকল্পনা",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "নিয়ন্ত্রণ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সিদ্ধান্ত গ্রহণ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "একাধিক বিকল্প থেকে সর্বোত্তম বিকল্পটি বেছে নেওয়াকে বলা হয়",
+        "latex_ok": true
+      },
+      "subject": "business_org_management",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "sole owner has unlimited liability.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q056",
+      "num": 56,
+      "options": {
+        "A": {
+          "html": "পাবলিক লিমিটেড কোম্পানি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "একমালিকানা কারবার",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সমবায়",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "প্রাইভেট লিমিটেড কোম্পানি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "দায়ের দিক থেকে কোন ব্যবসায় সবচেয়ে বেশি ঝুঁকিপূর্ণ?",
+        "latex_ok": true
+      },
+      "subject": "business_org_management",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "business is profit-seeking, not charity.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q057",
+      "num": 57,
+      "options": {
+        "A": {
+          "html": "ঝুঁকি ও অনিশ্চয়তা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "পৌনঃপুনিকতা/চলমানতা",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "আইনগত বৈধতা",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "দানশীলতা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোনটি ব্যবসায়ের বৈশিষ্ট্য নয়?",
+        "latex_ok": true
+      },
+      "subject": "business_org_management",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "state losses are financed by government borrowing.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q058",
+      "num": 58,
+      "options": {
+        "A": {
+          "html": "বেকারত্ব",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "মোট জাতীয় উৎপাদন",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "মূল্যস্ফীতি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "জাতীয় ঋণ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "রাষ্ট্রীয় ব্যবসায়ের লোকসানের ফলে কোনটি বৃদ্ধি পায়?",
+        "latex_ok": true
+      },
+      "subject": "business_org_management",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "GST_C_2020-21-Q059",
+      "num": 59,
+      "options": {
+        "A": {
+          "html": "শ্রম : কাঁচামাল",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "আউটপুট : ইনপুট",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "শ্রম : মেশিন",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "মেশিন : কাঁচামাল",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "উৎপাদনশীলতার অনুপাত ব্যাখ্যা করা হয়",
+        "latex_ok": true
+      },
+      "subject": "business_org_management",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "postal service dates from the 18th century, before railways (1862).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q060",
+      "num": 60,
+      "options": {
+        "A": {
+          "html": "বাংলাদেশ রেলওয়ে",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "বাংলাদেশ বিমান",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "বাংলাদেশ ডাক বিভাগ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "বাংলাদেশ সড়ক পরিবহন সংস্থা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বাংলাদেশের সবচেয়ে পুরোনো রাষ্ট্রীয় প্রতিষ্ঠান কোনটি?",
+        "latex_ok": true
+      },
+      "subject": "business_org_management",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "sole proprietorship has no separate legal entity.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q061",
+      "num": 61,
+      "options": {
+        "A": {
+          "html": "একক মালিকানা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "সীমিত আয়তন",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "পৃথক স্বাধীন সত্ত্বা",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সহজ গঠন",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোনটি এক মালিকানা কারবারের বৈশিষ্ট্য বহির্ভূত?",
+        "latex_ok": true
+      },
+      "subject": "business_org_management",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "life cannot be valued, so life insurance is not indemnity.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q062",
+      "num": 62,
+      "options": {
+        "A": {
+          "html": "অগ্নি বীমা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "জীবন বীমা",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "যানবাহন বীমা",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "নৌ বীমা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোনটি ক্ষতিপূরণের চুক্তি নয়?",
+        "latex_ok": true
+      },
+      "subject": "business_org_management",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Bitcoin is a digital (crypto) currency.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q063",
+      "num": 63,
+      "options": {
+        "A": {
+          "html": "ক্রেডিট কার্ড",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ডেবিট কার্ড",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ডিজিটাল মুদ্রা",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "মোবাইল ফাইন্যান্সিয়াল সার্ভিস",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘বিট কয়েন’ কী?",
+        "latex_ok": true
+      },
+      "subject": "business_org_management",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "partnership limit: banking 10, other 20.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q064",
+      "num": 64,
+      "options": {
+        "A": {
+          "html": "১০ ও ১৫",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "১৫ ও ২০",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "১০ ও ২০",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "২০ ও ৩০",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "ব্যাংকিং ও অব্যাংকিং ব্যবসায়ের ক্ষেত্রে সর্বোচ্চ অংশীদারের সংখ্যা যথাক্রমে—",
+        "latex_ok": true
+      },
+      "subject": "business_org_management",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "statement in lieu of prospectus is filed with the Registrar.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q065",
+      "num": 65,
+      "options": {
+        "A": {
+          "html": "শেয়ার বিক্রয়",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "নিবন্ধকের নিকট জমাদান",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ঋণপত্র বিক্রয়",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "জনসমক্ষে প্রচার",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বিবরণ পত্রের বিকল্প বিবৃতি তৈরির উদ্দেশ্য কী?",
+        "latex_ok": true
+      },
+      "subject": "business_org_management",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "BSEC regulates the capital market.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q066",
+      "num": 66,
+      "options": {
+        "A": {
+          "html": "ঢাকা স্টক এক্সচেঞ্জ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "বাংলাদেশ ব্যাংক",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "অর্থ মন্ত্রণালয়",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "বাংলাদেশ সিকিউরিটিজ অ্যান্ড এক্সচেঞ্জ কমিশন",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কে মূলধন বাজার নিয়ন্ত্রণ করতে পারে?",
+        "latex_ok": true
+      },
+      "subject": "business_org_management",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "small personal-service trade suits sole ownership.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q067",
+      "num": 67,
+      "options": {
+        "A": {
+          "html": "নির্মাণ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "হাউজিং",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "রেস্টুরেন্ট",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "হাসপাতাল",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোন ব্যবসায়ের ক্ষেত্রে এক মালিকানা ব্যবসায় সবচেয়ে উত্তম?",
+        "latex_ok": true
+      },
+      "subject": "business_org_management",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "GST_C_2020-21-Q068",
+      "num": 68,
+      "options": {
+        "A": {
+          "html": "স্বত্বগত উপযোগ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "সেবাগত উপযোগ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সময়গত উপযোগ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "স্থানগত উপযোগ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "ব্যাংক কর্তৃক ঋণ মঞ্জুর: এটি কোন ধরনের উপযোগ সৃষ্টি করে?",
+        "latex_ok": true
+      },
+      "subject": "business_org_management",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "commerce covers exchange and its aids, not production (industry).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q069",
+      "num": 69,
+      "options": {
+        "A": {
+          "html": "বিনিময়",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "উৎপাদন",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "বাজারজাতকরণ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "পরিবহন",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোনটি বাণিজ্য নয়?",
+        "latex_ok": true
+      },
+      "subject": "business_org_management",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "MICR = Magnetic Ink Character Recognition.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q070",
+      "num": 70,
+      "options": {
+        "A": {
+          "html": "Managerial Identity Control Recognition",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Magnetic Ink Character Recognition",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Magnetic Input Character Recognition",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Managerial Input Cheque Recognition",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "MICR-এর পূর্ণরূপ কোনটি?",
+        "latex_ok": true
+      },
+      "subject": "business_org_management",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "seminar is off-the-job training.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q071",
+      "num": 71,
+      "options": {
+        "A": {
+          "html": "পদ পরিবর্তন",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "কোচিং",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সেমিনার",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "প্রবেশনা পদ্ধতি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোনটি কাজের মাধ্যমে প্রশিক্ষণ নয়?",
+        "latex_ok": true
+      },
+      "subject": "business_org_management",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "policy is a standing plan; others single-use.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q072",
+      "num": 72,
+      "options": {
+        "A": {
+          "html": "বাজেট",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "নীতি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "প্রকল্প",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "কর্মসূচি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোনটি স্থায়ী পরিকল্পনা?",
+        "latex_ok": true
+      },
+      "subject": "business_org_management",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "advancement is a motivator; pay, policy, security are hygiene.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q073",
+      "num": 73,
+      "options": {
+        "A": {
+          "html": "বেতন",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "পলিসি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "নিরাপত্তা",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "পদোন্নতি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোনটি হার্জবার্গের দ্বি-উৎপাদন তত্ত্বের প্রেষণামূলক উপাদান?",
+        "latex_ok": true
+      },
+      "subject": "business_org_management",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Theory Z by William Ouchi (1981).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q074",
+      "num": 74,
+      "options": {
+        "A": {
+          "html": "হেনরি ফেয়ল",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "উইলিয়াম ঔচি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ম্যাক গ্রেগর",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "রবার্ট ওয়েন",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘Z’ তত্ত্বের প্রবর্তক কে?",
+        "latex_ok": true
+      },
+      "subject": "business_org_management",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "physiological, safety, then social.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q075",
+      "num": 75,
+      "options": {
+        "A": {
+          "html": "সামাজিক চাহিদা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "জৈবিক চাহিদা",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "নিরাপত্তার চাহিদা",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "আত্মতৃপ্তির চাহিদা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "মাস্লোর চাহিদা তত্ত্বের তৃতীয় ধাপ কোনটি?",
+        "latex_ok": true
+      },
+      "subject": "business_org_management",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "A̅+B̅ = (AB)̅, so inner = (AB)̅ and its complement = AB.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q076",
+      "not_scored": "figure_missing",
+      "num": 76,
+      "options": {
+        "A": {
+          "html": "AB",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "(AB)̅",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "1",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "0",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "[(A̅ + B̅) + (AB)̅]̅ এর সরলীকৃত মান কত?",
+        "latex_ok": true
+      },
+      "subject": "ict",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "array stores same-type data.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q077",
+      "num": 77,
+      "options": {
+        "A": {
+          "html": "ফাইল",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "পয়েন্টার",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "স্ট্রাকচার",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "এ্যারে",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "C ভাষায় সমজাতীয় ডাটা সংরক্ষণের জন্য কোনটি ব্যবহৃত হয়?",
+        "latex_ok": true
+      },
+      "subject": "ict",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "A-B = A + 2's complement of B.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q078",
+      "num": 78,
+      "options": {
+        "A": {
+          "html": "যোগ করে",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "বিয়োগ করে",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ভাগ করে",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "গুণ করে",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "2’s Complement ব্যবহার করে কীভাবে বিয়োগ করা হয়?",
+        "latex_ok": true
+      },
+      "subject": "ict",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "connectivity is the backbone of the global village.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q079",
+      "num": 79,
+      "options": {
+        "A": {
+          "html": "হার্ডওয়্যার",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "সফট্ওয়্যার",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "কানেক্টিভিটি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ডাটা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "গ্লোবাল ভিলেজ-এর backbone কোনটি?",
+        "latex_ok": true
+      },
+      "subject": "ict",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "hex step 4: 4, 8, C, 10.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q080",
+      "num": 80,
+      "options": {
+        "A": {
+          "html": "D",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "F",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "10",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "22",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "4, 8, C, অনুক্রমটির পরের মান কত?",
+        "latex_ok": true
+      },
+      "subject": "ict",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "all nodes to a central switch = star.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q081",
+      "num": 81,
+      "options": {
+        "A": {
+          "html": "স্টার",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "রিং",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "বাস",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "মেশ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "RJ45 কানেক্টর ব্যবহার করে ৩০টি কম্পিউটার একটি সুইচের সাথে সংযোগ স্থাপন করা হলো। নেটওয়ার্কটিতে কোন টপোলজির ব্যবহার হয়েছে?",
+        "latex_ok": true
+      },
+      "subject": "ict",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": null,
+      "held": true,
+      "id": "GST_C_2020-21-Q082",
+      "num": 82,
+      "options": {
+        "A": {
+          "html": "১ম",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "২য়",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "৩য়",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "৪র্থ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোন প্রজন্মের মোবাইলে IP ডাটা নেটওয়ার্ক অন্তর্ভুক্ত করা হয়েছে?",
+        "latex_ok": true
+      },
+      "subject": "ict",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "encryption protects confidentiality.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q083",
+      "num": 83,
+      "options": {
+        "A": {
+          "html": "ইনডেক্সিং",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "এনক্রিপশান",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ডিক্রিপশান",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ইনফরমাটিক্স",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "ডাটার গোপনীয়তা নিশ্চিতে কোন প্রযুক্তি ব্যবহৃত হয়?",
+        "latex_ok": true
+      },
+      "subject": "ict",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "WiMAX = wireless MAN.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q084",
+      "num": 84,
+      "options": {
+        "A": {
+          "html": "স্যাটেলাইট",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "WiMAX",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Wi-Fi",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ইনফ্রারেড",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোনটি তারবিহীন MAN-এর সাথে সম্পর্কিত?",
+        "latex_ok": true
+      },
+      "subject": "ict",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "&lt;h1&gt; is the largest heading.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q085",
+      "num": 85,
+      "options": {
+        "A": {
+          "html": "&lt;h6&gt;",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "&lt;h3&gt;",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "&lt;h2&gt;",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "&lt;h1&gt;",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "সবচেয়ে বড়ো হেডিং ট্যাগ কোনটি?",
+        "latex_ok": true
+      },
+      "subject": "ict",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "LISP is the classic AI language.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q086",
+      "num": 86,
+      "options": {
+        "A": {
+          "html": "BASIC",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "LISP",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "FORTRAN",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "PASCAL",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কৃত্রিম বুদ্ধিমত্তা প্রয়োগ করার জন্য কোন প্রোগ্রামিং ভাষা ব্যবহার করা হয়?",
+        "latex_ok": true
+      },
+      "subject": "ict",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "web pages use HTTP.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q087",
+      "num": 87,
+      "options": {
+        "A": {
+          "html": "FTP",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "IP",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "TCP",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "HTTP",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "ইন্টারনেটে ওয়েবপেজ ব্রাউজ করতে কোন প্রটোকল ব্যবহার করা হয়?",
+        "latex_ok": true
+      },
+      "subject": "ict",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "counter counts clock pulses.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q088",
+      "num": 88,
+      "options": {
+        "A": {
+          "html": "রেজিস্টার",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "শিফ্ট রেজিস্টার",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "অ্যাডার",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "কাউন্টার",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "যে সিকুয়েন্সিয়াল সার্কিট ইনপুট পাল্‌সের সংখ্যা গণনা করতে পারে তাকে কী বলে?",
+        "latex_ok": true
+      },
+      "subject": "ict",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "IPv6 address = 128 bits.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q089",
+      "num": 89,
+      "options": {
+        "A": {
+          "html": "32",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "64",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "128",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "256",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "IPv6-এর IP এ্যাড্রেস কত বিটের?",
+        "latex_ok": true
+      },
+      "subject": "ict",
+      "svg": null
+    },
+    {
+      "accepted": [
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "GST_C_2020-21-Q090",
+      "num": 90,
+      "options": {
+        "A": {
+          "html": "রেডিও ওয়েভ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "মাইক্রোওয়েভ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ইনফ্রারেড",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "কোনোটিই নয়",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোনটি ইটের দেয়াল ভেদ করতে পারে না?",
+        "latex_ok": true
+      },
+      "subject": "ict",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "live, changing content = dynamic site.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q091",
+      "num": 91,
+      "options": {
+        "A": {
+          "html": "স্ট্যাটিক",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ডাইনামিক",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "রিমোট",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সবগুলো",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "ক্রিকেটের লাইভ স্কোর পেতে আমরা কোন ধরনের ওয়েবসাইট ব্যবহার করি?",
+        "latex_ok": true
+      },
+      "subject": "ict",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "interpreter translates line by line.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q092",
+      "num": 92,
+      "options": {
+        "A": {
+          "html": "কম্পাইলার",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ইন্টারপ্রেটার",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "লিংকার",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ডিবাগার",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোনটি সোর্স কোডকে এক লাইন করে মেশিন কোডে রূপান্তর করে?",
+        "latex_ok": true
+      },
+      "subject": "ict",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "VR uses 3D images.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q093",
+      "num": 93,
+      "options": {
+        "A": {
+          "html": "একমাত্রিক",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "দ্বিমাত্রিক",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ত্রিমাত্রিক",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "বহুমাত্রিক",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "ভার্চুয়াল রিয়েলিটিতে কোন ধরনের ইমেজ ব্যবহার করা হয়?",
+        "latex_ok": true
+      },
+      "subject": "ict",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "(250)8 = 168; 167 = 1010 0111.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q094",
+      "num": 94,
+      "options": {
+        "A": {
+          "html": "1010 0111",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "1010 0101",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "1011 0111",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "1101 1111",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোনটি (250)8 এর পূর্ববর্তী সংখ্যা?",
+        "latex_ok": true
+      },
+      "subject": "ict",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "gateway joins networks of different protocols.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q095",
+      "num": 95,
+      "options": {
+        "A": {
+          "html": "রিপিটার",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "গেটওয়ে",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ব্রিজ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "হাব",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "ভিন্ন ভিন্ন প্রটোকলের একাধিক নেটওয়ার্ককে সংযুক্ত করতে কোন ডিভাইস ব্যবহৃত হয়?",
+        "latex_ok": true
+      },
+      "subject": "ict",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "red + green = yellow.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q096",
+      "num": 96,
+      "options": {
+        "A": {
+          "html": "সাদা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "লাল",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "হলুদ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "মেজেন্টা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "RGB(255, 255, 0) কোন রং নির্দেশ করে?",
+        "latex_ok": true
+      },
+      "subject": "ict",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "do-while tests after the body.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q097",
+      "num": 97,
+      "options": {
+        "A": {
+          "html": "do-while",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "while",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "for",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সবকয়টি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোন লুপটি কমপক্ষে একবার চলবে?",
+        "latex_ok": true
+      },
+      "subject": "ict",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "getch() is a library function; int, break keywords; stdio.h header.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q098",
+      "num": 98,
+      "options": {
+        "A": {
+          "html": "int",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "break",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "getch()",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "stdio.h",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোনটি C ভাষায় ফাংশন নির্দেশ করে?",
+        "latex_ok": true
+      },
+      "subject": "ict",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "dynamic sites draw from a database.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q099",
+      "num": 99,
+      "options": {
+        "A": {
+          "html": "Static",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Dynamic",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Global",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Local",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোন ধরনের ওয়েবসাইট ডাটাবেসের সাথে সংযুক্ত থাকে?",
+        "latex_ok": true
+      },
+      "subject": "ict",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "dotted-decimal IPv4 address.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "GST_C_2020-21-Q100",
+      "num": 100,
+      "options": {
+        "A": {
+          "html": "URL",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Broadcast address",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "IP address",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Domain name",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "192.168.0.254 কী নির্দেশ করে?",
+        "latex_ok": true
+      },
+      "subject": "ict",
+      "svg": null
+    }
+  ],
+  "release": "v1",
+  "schema": "studyroom.bundle/1",
+  "set_label": null,
+  "source": {
+    "bn": "জিএসটি গুচ্ছভুক্ত বিশ্ববিদ্যালয়, ২০২০–২১ শিক্ষাবর্ষের ভর্তি পরীক্ষা, সি ইউনিট, বাণিজ্য (বাংলা ভার্সন)। ছাপা প্রশ্নের বই থেকে টাইপ করা; সরকারি কপি নয়।",
+    "en": "GST Cluster (General, Science and Technology Universities) admission test 2020–21, Unit C, Business Studies (Bangla Version). Typed from a printed question book; not an official copy."
+  },
+  "source_hash": "sha256:3617b18511466dc7b61a5cddd4c8bc17e1b6520525d860fdf5f86ceb729341da",
+  "subjects": [
+    "english",
+    "bangla",
+    "accounting",
+    "business_org_management",
+    "ict"
+  ],
+  "twin_note_code": null,
+  "unit": {
+    "bn": "সি ইউনিট, বাণিজ্য (বাংলা ভার্সন)",
+    "code": "C",
+    "en": "Unit C, Business Studies (Bangla Version)"
+  },
+  "university": {
+    "bn": "জিএসটি গুচ্ছভুক্ত বিশ্ববিদ্যালয়",
+    "code": "GST",
+    "en": "GST Cluster (General, Science and Technology Universities)"
+  }
+}

@@ -9,7 +9,7 @@ import re
 from app.importer.paths import content_dir
 
 DOCKERFILE = content_dir().parent / "infra" / "deploy" / "Dockerfile"
-READ_IN_PRODUCTION = {"catalog", "universities", "figures"}
+READ_IN_PRODUCTION = {"catalog", "universities", "figures", "file_papers"}
 
 
 def test_the_image_copies_every_content_folder_the_importer_reads() -> None:

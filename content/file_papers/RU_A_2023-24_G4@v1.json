@@ -1,0 +1,2812 @@
+{
+  "academic_year": {
+    "bn": "২০২৩–২৪",
+    "en": "2023–24"
+  },
+  "duration_min": 60,
+  "language": "bn",
+  "mark_per_correct": 1.25,
+  "negative_marking": 0.25,
+  "note_code": "RU_A_2023-24_G4",
+  "questions": [
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q001",
+      "not_scored": "display_broken",
+      "num": 1,
+      "options": {
+        "A": {
+          "html": "কদাপি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "কদাচার",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "কদাহারী",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "অখাদ্যভোজী",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "অখাদ্য ভোজন করে যে-",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Siraj's line in the court scene of 'সিরাজউদ্দৌলা' (\"আমার নালিশ আজ আমার নিজের বিরুদ্ধে\").",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q002",
+      "num": 2,
+      "options": {
+        "A": {
+          "html": "সিরাজের",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "জগৎশেঠের",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "মীরজাফরের",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "রায়দুর্লভের",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'আমার নালিশ আজ নিজের বিরুদ্ধে'- উক্তিটি কার?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "The boatman (মহাকাল) 'কোনো দিকে নাহি চায়': নির্লিপ্ত.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q003",
+      "num": 3,
+      "options": {
+        "A": {
+          "html": "বিষণ্ন",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "নিঃসঙ্গ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "নিরুপায়",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "নির্লিপ্ত",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোন বিশেষণটি 'সোনার তরী' কবিতার 'মাঝি' কে সবচেয়ে সার্থকভাবে রূপায়িত করে?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": null,
+      "held": true,
+      "id": "RU_A_2023-24_G4-Q004",
+      "num": 4,
+      "options": {
+        "A": {
+          "html": "সরল",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "জটিল",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "যৌগিক",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "মিশ্র",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'হয় রওয়ানা হও নতুবা গাড়িতে ওঠো'- কোন ধরনের বাক্য?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "সুত = পুত্র; 'বিদ্রোহী' line: আমি বিশ্ববিধাত্রীর বিদ্রোহী পুত্র.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q005",
+      "num": 5,
+      "options": {
+        "A": {
+          "html": "পুত্র",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "অনুসারী",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সূত্রধর",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "বিদ্রোহী সত্তা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'আমি বিদ্রোহী-সুত বিশ্ব-বিধাত্রীর!' কাব্য-পংক্তিতে ব্যবহৃত 'সুত' শব্দের অর্থ কী?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "হস্তী (literally 'having a hand') means only elephant: রূঢ়ি শব্দ (NCTB example list).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q006",
+      "num": 6,
+      "options": {
+        "A": {
+          "html": "যৌগিক শব্দ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "যোগরূঢ় শব্দ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "রূঢ়ি শব্দ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "কোনোটিই না",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'হস্তী' কোন শ্রেণির শব্দ?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "সাধিত ধাতু: নাম ধাতু, প্রযোজক ধাতু, কর্মবাচ্যের ধাতু = তিন প্রকার.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q007",
+      "num": 7,
+      "options": {
+        "A": {
+          "html": "পাঁচ প্রকার",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "তিন প্রকার",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ছয় প্রকার",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "চার প্রকার",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "অর্থ ও গঠনরীতির দিক থেকে সাধিত ধাতু কয় প্রকার?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "দৃষ্টিভঙ্গি পাল্টানো = মানসিকতা বদলানো.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q008",
+      "num": 8,
+      "options": {
+        "A": {
+          "html": "মানসিকতা অর্থে",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "দেখার কৌশল অর্থে",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ভিন্নতা অর্থে",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "দেখার পার্থক্য অর্থে",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'আমাদের দৃষ্টিভঙ্গি পাল্টাতে হবে'- উক্তিটিতে 'দৃষ্টিভঙ্গি' শব্দটি কোন অর্থে ব্যবহৃত হয়েছে?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "'যে মোরে দিয়েছে বিষে-ভরা বাণ, আমি দেই তারে বুকভরা গান' (প্রতিদান).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q009",
+      "not_scored": "display_broken",
+      "num": 9,
+      "options": {
+        "A": {
+          "html": "প্রেমময় প্রাণ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "[?] গান",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "বুকভরা গান",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "এক [?] ধান",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বিষে-ভরা বাণ-এর পরিবর্তে 'প্রতিদান' কবিতায় কী দেয়া হয়ে থাকে?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "প্র যে ভাত = প্রভাত: প্রাদি সমাস.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q010",
+      "num": 10,
+      "options": {
+        "A": {
+          "html": "উচ্ছৃঙ্খল",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "প্রভাত",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "প্রদীপ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "চতুর্ভুজ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "প্রাদি সমাস কোনটি?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "আত্ম + আনন্দ = আত্মানন্দ (অ + আ = আ).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q011",
+      "num": 11,
+      "options": {
+        "A": {
+          "html": "আত্মা + আনন্দ = আত্মানন্দ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "আত্ম + আনন্দ = আত্মানন্দ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "আত্মা + নন্দ = আত্মানন্দ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "আত্ম + নন্দ = আত্মানন্দ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "সঠিক উত্তর কোনটি?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "বুড়ো রহমান appears in 'মাসি-পিসি' (Manik Bandyopadhyay).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q012",
+      "num": 12,
+      "options": {
+        "A": {
+          "html": "অপরিচিতা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "মাসি-পিসি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "বিলাসী",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "রেইনকোট",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বুড়ো রহমান কোন গল্পের চরিত্র?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Bangla word order: কর্তা, কর্ম, ক্রিয়া.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q013",
+      "num": 13,
+      "options": {
+        "A": {
+          "html": "কর্তা, কর্ম ও ক্রিয়া",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "কর্তা, ক্রিয়া ও কর্ম",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ক্রিয়া, কর্ম ও কর্তা",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "কর্ম, ক্রিয়া ও কর্তা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বাংলা বাক্যগঠনের বিধান হলো-",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q014",
+      "not_scored": "display_broken",
+      "num": 14,
+      "options": {
+        "A": {
+          "html": "[?] পানে চেয়ে জেগেছিল তারা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "বন-[?] ওপারে বন-[?] ঘুরে",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "কেন যামিনী না যেতে জাগালে না",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "[?]",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'বিভাবরী' শব্দের প্রতিশব্দ পাওয়া যায় কোন চরণে?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q015",
+      "num": 15,
+      "options": {
+        "A": {
+          "html": "গ্রীষ্মঋতু",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "বর্ষাঋতু",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "শীতঋতু",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "বসন্তঋতু",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'পুষ্পারতি লভেনি কি ঋতুর রাজন'- 'ঋতুর রাজন' কী?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "'জীবন ও বৃক্ষ' (মোতাহের হোসেন চৌধুরী): tree's life 'কেবলই বৃদ্ধির ইতিহাস'.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q016",
+      "num": 16,
+      "options": {
+        "A": {
+          "html": "ফুলের ফোটায়",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "নদীর চলায়",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "মানুষের জীবনে",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "বৃক্ষের জীবনে",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'সেখানে কেবলই বৃদ্ধির ইতিহাস' -কোথায়?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "জীন ও পরী = জীন-পরী: মিলনার্থক দ্বন্দ্ব সমাস.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q017",
+      "num": 17,
+      "options": {
+        "A": {
+          "html": "বিপরীতার্থক",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "মিলনার্থক",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সমার্থক",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "বিরোধার্থক",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'জীন-পরী' কোন প্রকার দ্বন্দ্ব সমাসের উদাহরণ?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "কালপুরুষ = Orion, a নক্ষত্রপুঞ্জ.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q018",
+      "num": 18,
+      "options": {
+        "A": {
+          "html": "কালো রঙের মানুষ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "অনাদিকাল বাঁচে যে পুরুষ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ক্যালেন্ডারবিশেষ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "নক্ষত্রপুঞ্জবিশেষ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'কালপুরুষ' হলো-",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "'রেইনকোট': শহিদ মিনার হটাও, এগুলো পাকিস্তানের শরীরের কাঁটা.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q019",
+      "num": 19,
+      "options": {
+        "A": {
+          "html": "শহীদ মিনার",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "নুরুল হুদা",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "গেরিলা যোদ্ধা",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "রেইনকোট",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'রেইনকোট' গল্পে 'পাকিস্তানের শরীরের কাঁটা' কী?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "'লালসালু': Majid's voice is said to spread a hasnahena-like sweet scent.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q020",
+      "num": 20,
+      "options": {
+        "A": {
+          "html": "খালেক ব্যাপারীর",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "মাতবর রেহান আলীর",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "জোয়ান মদ্দ কালুর",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "পীর মজিদের",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "হাস্নাহেনার মিষ্টি-মধুর গন্ধ ছড়ায় কার কণ্ঠ?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "অসূর্যম্পশ্যা = যে নারী সূর্যের আলো দেখেনি.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q021",
+      "num": 21,
+      "options": {
+        "A": {
+          "html": "সূর্যের তাপ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "সূর্যহীন",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সূর্যের আলো দেখেনি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সূর্যকন্যা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'অসূর্যম্পশ্যা' শব্দের অর্থ কী?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "In 'বিড়াল' the cat (মার্জার) pleads for the poor's rights against the rich.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q022",
+      "not_scored": "display_broken",
+      "num": 22,
+      "options": {
+        "A": {
+          "html": "বিড়াল",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "কমলাকান্ত",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "[?]",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "নেপোলিয়ন",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'বিড়াল' রচনায় কোন চরিত্রের মাধ্যমে দারিদ্র্যের অধিকার ও সংগ্রামের কথা বলা হয়েছে?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Correct spelling পুষ্করিণী (ষ-এর পর ণ; ণত্ব বিধান).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q023",
+      "num": 23,
+      "options": {
+        "A": {
+          "html": "পুষ্করিনী",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "পুষ্করণী",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "পুস্করণী",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "পুষ্করিণী",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোনটি শুদ্ধ?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "পুনঃ + অপি = পুনরপি is regular বিসর্গ সন্ধি; আশ্চর্য, তস্কর, মনীষা are নিপাতনে সিদ্ধ.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q024",
+      "num": 24,
+      "options": {
+        "A": {
+          "html": "আশ্চর্য",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "তস্কর",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "পুনরপি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "মনীষা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোনটি নিপাতনে সিদ্ধ সন্ধির উদাহরণ নয়?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "অরবিন্দ = পদ্ম, not a synonym of পৃথিবী.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q025",
+      "num": 25,
+      "options": {
+        "A": {
+          "html": "ধরণী",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "বসুন্ধরা",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "অবনী",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "অরবিন্দ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোনটি 'পৃথিবী'র সমার্থক শব্দ নয়?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": null,
+      "held": true,
+      "id": "RU_A_2023-24_G4-Q026",
+      "num": 26,
+      "options": {
+        "A": {
+          "html": "মজিদের",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "পীর সাহেবের",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "খালেক ব্যাপারীর",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "রহিমার",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'কিসকা ওয়াস্তে জহুরকা নামাজ হয়া' উক্তিটি কার?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Gazi pir is revered as lord of tigers in the Sundarbans folk tradition (Banglapedia, গাজীর গান).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q027",
+      "num": 27,
+      "options": {
+        "A": {
+          "html": "দক্ষিণবঙ্গের জমিদার",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "খোয়াজখিজিরের শিষ্য",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "কুমিরের দেবতা",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "বাঘের অধিষ্ঠাতা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'গাজীর গান' -এর গাজী কে?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q028",
+      "num": 28,
+      "options": {
+        "A": {
+          "html": "ঘরকুনো",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "আত্মীয়",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "দূতী",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "গৃহকর্ত্রী",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'কুটিল কামিনীর মত কুট্টিনী কহিতে লাগিল উহা প্রসাধনী'- এখানে 'কুট্টিনী' অর্থ কী?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": null,
+      "held": true,
+      "id": "RU_A_2023-24_G4-Q029",
+      "num": 29,
+      "options": {
+        "A": {
+          "html": "Forests are the source of raw material.",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "The biological functions of the forests are significant.",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Natural forests still exist.",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Forest problems are to be discussed regularly.",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>Forests are one of the main elements of our natural heritage. The decline of forests over the last decades led to an increasing awareness and understanding of the serious imbalances which threaten them. People are becoming increasingly concerned about the major threats to forests, threats which know no frontiers other than those of geography or climate: air pollution, soil deterioration, the increasing number of forest fires and sometimes even the mismanagements of forest heritage.</p><p>Which one of the following contains true information about the extract?</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "'which threaten them' qualifies the noun 'imbalances': adjective clause.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q030",
+      "num": 30,
+      "options": {
+        "A": {
+          "html": "Adjective clause",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Noun clause",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Adverbial clause",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Co-ordinate clause",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>Forests are one of the main elements of our natural heritage. The decline of forests over the last decades led to an increasing awareness and understanding of the serious imbalances which threaten them. People are becoming increasingly concerned about the major threats to forests, threats which know no frontiers other than those of geography or climate: air pollution, soil deterioration, the increasing number of forest fires and sometimes even the mismanagements of forest heritage.</p><p>The clause 'which threaten them' in the extract is a/an-</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Verb of deterioration = deteriorate.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q031",
+      "num": 31,
+      "options": {
+        "A": {
+          "html": "Determine",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Degeneration",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Deteriorate",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Territory",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>Forests are one of the main elements of our natural heritage. The decline of forests over the last decades led to an increasing awareness and understanding of the serious imbalances which threaten them. People are becoming increasingly concerned about the major threats to forests, threats which know no frontiers other than those of geography or climate: air pollution, soil deterioration, the increasing number of forest fires and sometimes even the mismanagements of forest heritage.</p><p>Which one is the correct verb form of 'deterioration'?</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "The phrase is the subject of the sentence: noun phrase.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q032",
+      "num": 32,
+      "options": {
+        "A": {
+          "html": "Adverb",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Adjective",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Gerund",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Noun",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>Forests are one of the main elements of our natural heritage. The decline of forests over the last decades led to an increasing awareness and understanding of the serious imbalances which threaten them. People are becoming increasingly concerned about the major threats to forests, threats which know no frontiers other than those of geography or climate: air pollution, soil deterioration, the increasing number of forest fires and sometimes even the mismanagements of forest heritage.</p><p>The grammatical function of the phrase 'The decline of forests over the last decades' is that of a/an-</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "'forest' in 'a forest house' modifies 'house' (noun used as adjective).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q033",
+      "num": 33,
+      "options": {
+        "A": {
+          "html": "They stay in a forest house.",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "We like forests.",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Forests are lovely but sometimes dangerous.",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "This is a deep forest.",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>Forests are one of the main elements of our natural heritage. The decline of forests over the last decades led to an increasing awareness and understanding of the serious imbalances which threaten them. People are becoming increasingly concerned about the major threats to forests, threats which know no frontiers other than those of geography or climate: air pollution, soil deterioration, the increasing number of forest fires and sometimes even the mismanagements of forest heritage.</p><p>Which one uses 'forest' correctly as an adjective?</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": null,
+      "held": true,
+      "id": "RU_A_2023-24_G4-Q034",
+      "num": 34,
+      "options": {
+        "A": {
+          "html": "Forest management",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Importance of forests",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Concerns about the decline of natural forests",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Forests vs humans",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>Forests are one of the main elements of our natural heritage. The decline of forests over the last decades led to an increasing awareness and understanding of the serious imbalances which threaten them. People are becoming increasingly concerned about the major threats to forests, threats which know no frontiers other than those of geography or climate: air pollution, soil deterioration, the increasing number of forest fires and sometimes even the mismanagements of forest heritage.</p><p>Which of the following is the most suitable title for the extract?</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "frontiers = boundaries ('know no frontiers').",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q035",
+      "num": 35,
+      "options": {
+        "A": {
+          "html": "Frontline people",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Places in front",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Fashionable items",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Boundaries",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>Forests are one of the main elements of our natural heritage. The decline of forests over the last decades led to an increasing awareness and understanding of the serious imbalances which threaten them. People are becoming increasingly concerned about the major threats to forests, threats which know no frontiers other than those of geography or climate: air pollution, soil deterioration, the increasing number of forest fires and sometimes even the mismanagements of forest heritage.</p><p>Which one of the following is the appropriate meaning of 'frontiers' in the context of the extract?</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Only B is grammatical (threated, Threats is, Threating are wrong).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q036",
+      "num": 36,
+      "options": {
+        "A": {
+          "html": "They threated me.",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "I felt threatened.",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Threats is always stressful.",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Threating the children is bad.",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>Forests are one of the main elements of our natural heritage. The decline of forests over the last decades led to an increasing awareness and understanding of the serious imbalances which threaten them. People are becoming increasingly concerned about the major threats to forests, threats which know no frontiers other than those of geography or climate: air pollution, soil deterioration, the increasing number of forest fires and sometimes even the mismanagements of forest heritage.</p><p>Which one is grammatically correct?</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "perfidious = deceitful, untrustworthy.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q037",
+      "num": 37,
+      "options": {
+        "A": {
+          "html": "Loyal and trustworthy",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Deceptive and untrustworthy",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Eager and ambitious",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Brave and courageous",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Choose the correct meaning of 'perfidious':",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "myself here is a reflexive pronoun (object = subject).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q038",
+      "num": 38,
+      "options": {
+        "A": {
+          "html": "Relative pronoun",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Personal pronoun",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Reflexive pronoun",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Possessive pronoun",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "I taught <u>myself</u> French. The underlined word is a-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "carnivore = meat eater.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q039",
+      "num": 39,
+      "options": {
+        "A": {
+          "html": "Plant eater",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Fish eater",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Meat eater",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Vegetarian",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Lions are carnivores. Here 'carnivore' means-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "cursory glance = quick, hasty look.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q040",
+      "num": 40,
+      "options": {
+        "A": {
+          "html": "crude",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "critical",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "cursory",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "curious",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Even a ____ glance will reveal the mystery.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Only A is error-free (luggage uncountable; has-&gt;had; mind + coming).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q041",
+      "num": 41,
+      "options": {
+        "A": {
+          "html": "I was greeted with shouts of joy.",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "I have a luggage, but its not too heavy.",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "He felt that he has to do something.",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Would you mind come back later please?",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Find out the correct sentence:",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Proverb: don't regret what is past.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q042",
+      "num": 42,
+      "options": {
+        "A": {
+          "html": "Do not let the present rule your life.",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Do not let the past rule your life.",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Do not let others rule your life.",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Do not let the windfall rule your life.",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "What does the statement 'Do not cry over spilled milk' imply?",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "prolific = fertile, productive.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q043",
+      "num": 43,
+      "options": {
+        "A": {
+          "html": "unproductive",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "fertile",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "scarce",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "stagnant",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "One of the meanings of 'prolific' is-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "bear out = confirm, support.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q044",
+      "num": 44,
+      "options": {
+        "A": {
+          "html": "withstand",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "defeat",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "support firmly",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "withdraw",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'Bear out' means-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "hit the nail on the head = say/find exactly the right thing.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q045",
+      "num": 45,
+      "options": {
+        "A": {
+          "html": "To miss the target",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "To find the perfect solution or explanation",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "To intentionally cause harm",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "To avoid making mistakes",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "What does the expression 'hit the nail on the head' mean?",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "retrieval = getting something back, i.e. restored.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q046",
+      "num": 46,
+      "options": {
+        "A": {
+          "html": "done",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "invented",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "discovered",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "restored",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'Retrieval' is the process of getting something-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "pathological = compulsive, unable to be controlled (Cambridge sense); 'creating diseases' is pathogenic.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q047",
+      "num": 47,
+      "options": {
+        "A": {
+          "html": "impossible to control",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "under examination",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "arising from pathos",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "creating diseases",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Something pathological is-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "philology = study of the development of language.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q048",
+      "num": 48,
+      "options": {
+        "A": {
+          "html": "Philosophy",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Philanthropy",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Language",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Knowledge",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "A philologist deals with the development of-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Possessive relative pronoun before a noun: whose.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q049",
+      "num": 49,
+      "options": {
+        "A": {
+          "html": "The man whom car broke down called for help.",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "The man whose car broke down called for help.",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "The man who car broke down called for help.",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "The man which car broke down called for help.",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Identify the sentence with the correct use of a relative pronoun:",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Neither of + plural noun + singular verb.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q050",
+      "num": 50,
+      "options": {
+        "A": {
+          "html": "Neither of the books are interesting.",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Neither of the books is interesting.",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Neither of the book are interesting.",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Neither of the book is interesting.",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Choose the correct sentence:",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "antonym of abstract = tangible/concrete.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q051",
+      "num": 51,
+      "options": {
+        "A": {
+          "html": "Eradicate",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Dent",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Efface",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Tangible",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "What is the antonym of 'abstract'?",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "'Do not waste your time.' is a command: imperative.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q052",
+      "num": 52,
+      "options": {
+        "A": {
+          "html": "May she live long.",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "How beautiful the bird is!",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Do you like tea?",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Do not waste your time.",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which one is the imperative sentence?",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "put off = postpone.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q053",
+      "num": 53,
+      "options": {
+        "A": {
+          "html": "put on",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "put of",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "put away",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "put off",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "The chairman is ill and we'll have to ____ the meeting for a few days.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "auspicious (favourable) vs ominous (threatening).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q054",
+      "num": 54,
+      "options": {
+        "A": {
+          "html": "Promising",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Optimistic",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Opportune",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Ominous",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Choose the right antonym of 'auspicious':",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Subject pronoun 'I', polite order: My friend and I.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q055",
+      "num": 55,
+      "options": {
+        "A": {
+          "html": "Me and my friend went to the park.",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "My friend and me went to the park.",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "My friend and I went to the park.",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "I and my friend went to the park.",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Identify the correct sentence:",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "furniture is uncountable: some furniture.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q056",
+      "num": 56,
+      "options": {
+        "A": {
+          "html": "I need to buy a few furnitures.",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "I need to buy some furniture.",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "I need to buy furnitures.",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "None of the above",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which of the following is correct?",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "V20 = Vulnerable Twenty, climate-vulnerable countries' group.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q057",
+      "num": 57,
+      "options": {
+        "A": {
+          "html": "কৃষি উন্নয়ন",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "দারিদ্র্য বিমোচন",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "জলবায়ু পরিবর্তন",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "বিনিয়োগ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "V20 গ্রুপ কিসের সাথে সম্পর্কিত?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "'Virtue is knowledge' is Socrates' doctrine.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q058",
+      "num": 58,
+      "options": {
+        "A": {
+          "html": "প্লেটো",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "সক্রেটিস",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "মিলস",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "রাসেল",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'Virtue is knowledge'- এই উক্তিটি কার?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Tour de France is a cycle race.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q059",
+      "num": 59,
+      "options": {
+        "A": {
+          "html": "দৌড়",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "মোটর সাইকেল",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "বাই-সাইকেল",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "নৌকা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Tour de France-কোন ধরনের প্রতিযোগিতা?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "AP won the 2023 Pulitzer Prize for Public Service (Mariupol coverage).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q060",
+      "num": 60,
+      "options": {
+        "A": {
+          "html": "এএফপি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "রয়টার্স",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "এপি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "বিবিসি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "নিচের কোন বার্তা সংস্থা ২০২৩ সালে পুলিৎজার পুরস্কার পেয়েছে?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Mohiuddin Jahangir was a captain in the army (Sector 7).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q061",
+      "num": 61,
+      "options": {
+        "A": {
+          "html": "সেনাবাহিনী",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "বিমানবাহিনী",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "নৌবাহিনী",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "পুলিশবাহিনী",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বীরশ্রেষ্ঠ মহিউদ্দিন জাহাঙ্গীর কোন বাহিনীতে কর্মরত ছিলেন?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "GSI = Global Security Initiative (China, 2022).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q062",
+      "num": 62,
+      "options": {
+        "A": {
+          "html": "Global Sustainable Initative",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Global Surveillance Initiative",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Global Security Initiative",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Global Solar Initiative",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "GSI-এর পূর্ণরূপ কী?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": null,
+      "held": true,
+      "id": "RU_A_2023-24_G4-Q063",
+      "num": 63,
+      "options": {
+        "A": {
+          "html": "০",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "৭৫",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "২৪৭৫",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "কোনটিই নয়",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "২৫ + ৫ এর ১০ × ৫০ + ৫ − ৩০ = ?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "333 = national information and service helpline.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q064",
+      "num": 64,
+      "options": {
+        "A": {
+          "html": "১১১",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "৩৩৩",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "৯৯৯",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "৯১১",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "নিচের কোন নম্বরটিতে ডায়াল করলে বাংলাদেশে 'তথ্য সেবা' পাওয়া যায়?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": null,
+      "held": true,
+      "id": "RU_A_2023-24_G4-Q065",
+      "num": 65,
+      "options": {
+        "A": {
+          "html": "নেপাল",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ভুটান",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ব্রাজিল",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "পাকিস্তান",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বাংলাদেশ থেকে সবচেয়ে বেশি ঔষধ রপ্তানি হয় কোন দেশে?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Kamrul Hasan is known as 'পটুয়া'.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q066",
+      "num": 66,
+      "options": {
+        "A": {
+          "html": "এস এম সুলতান",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "জয়নুল আবেদিন",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "রফিকুন নবী",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "কামরুল হাসান",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বাংলাদেশের চিত্রকলায় কে 'পটুয়া' নামে পরিচিত?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Speaker gives the casting vote (Constitution art. 75).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q067",
+      "num": 67,
+      "options": {
+        "A": {
+          "html": "প্রধানমন্ত্রীর",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "চিফ হুইপের",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "স্পিকারের",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "বিরোধীদলীয় নেতার",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বাংলাদেশের জাতীয় সংসদে 'কাস্টিং ভোট' প্রদানের ক্ষমতা রয়েছে কার?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "2023 Ramon Magsaysay awardee from Bangladesh: Korvi Rakshand (JAAGO).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q068",
+      "num": 68,
+      "options": {
+        "A": {
+          "html": "ফাহমিদা ইসলাম",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "শারমিন ফারিন",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "করভি মিজান",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "করভি রাখসান্দ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বাংলাদেশের কোন ব্যক্তি ২০২৩ সালে 'র‍্যামোন ম্যাগসেসে' পুরস্কার পেয়েছেন?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Chashi Nazrul Islam directed 'হাঙর নদী গ্রেনেড' (1997).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q069",
+      "num": 69,
+      "options": {
+        "A": {
+          "html": "হুমায়ূন আহমেদ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "জহির রায়হান",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সেলিনা হোসেন",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "চাষী নজরুল ইসলাম",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'হাঙর নদী গ্রেনেড' চলচ্চিত্রটির পরিচালকের নাম কী?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "'মা-মেয়ের সংসার' is a story collection by Hasan Azizul Huq.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q070",
+      "num": 70,
+      "options": {
+        "A": {
+          "html": "শওকত ওসমান",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "হাসান আজিজুল হক",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সৈয়দ শামসুল হক",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ইমদাদুল হক মিলন",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'মা-মেয়ের সংসার'-এর রচয়িতা কে?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Saudi Arabia has no permanent river.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q071",
+      "num": 71,
+      "options": {
+        "A": {
+          "html": "ইরাক",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "সৌদি আরব",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সিরিয়া",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "মিশর",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "নদীবিহীন দেশের নাম-",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "persona non grata is a diplomatic term.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q072",
+      "num": 72,
+      "options": {
+        "A": {
+          "html": "রাজনীতিবিদ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "কূটনীতিবিদ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "খেলোয়াড়",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "লেখক",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'Persona non grata' কাদের সঙ্গে সম্পর্কিত?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Sputnik 1 (1957) was the first satellite to orbit.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q073",
+      "num": 73,
+      "options": {
+        "A": {
+          "html": "BlueWaker3",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Sputnik I",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "AMSAT-OSCAR7",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Vanguard I",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "প্রথম কৃত্রিম উপগ্রহ যা কক্ষপথে আবর্তিত হয়েছে তার নাম কী?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Santal village headman = মাঝি (মাঝি হাড়াম).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q074",
+      "num": 74,
+      "options": {
+        "A": {
+          "html": "মাঝি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "গুরু",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "শেখ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "বাংচাল",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "সাঁওতালদের গ্রামপ্রধানকে কী বলা হয়?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Secretariat is called the nerve centre of administration.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q075",
+      "num": 75,
+      "options": {
+        "A": {
+          "html": "মন্ত্রণালয়",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "জাতীয় সংসদ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "প্রধানমন্ত্রীর কার্যালয়",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সচিবালয়",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "নিচের কোনটিকে প্রশাসনের স্নায়ুকেন্দ্র বলা হয়?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q076",
+      "num": 76,
+      "options": {
+        "A": {
+          "html": "৫",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "৬",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "৪",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "৭",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'Smart Bangladesh'-এর স্তম্ভ কয়টি?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Bangabandhu spoke in Bangla at the 29th UNGA, 25 Sep 1974.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q077",
+      "num": 77,
+      "options": {
+        "A": {
+          "html": "২৭তম",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "২৮তম",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "২৯তম",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "৩০তম",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বঙ্গবন্ধু জাতিসংঘের কততম সাধারণ অধিবেশনে বাংলায় ভাষণ দিয়েছিলেন?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Old-age allowance introduced in FY 1997-98; of the options only 1998 fits.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q078",
+      "num": 78,
+      "options": {
+        "A": {
+          "html": "১৯৯৮",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "১৯৯৯",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "২০০৯",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "২০১০",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোন সালে বাংলাদেশ সরকার বয়স্কভাতা চালু করে?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Troy (Hisarlik) is in Turkey.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q079",
+      "num": 79,
+      "options": {
+        "A": {
+          "html": "গ্রিস",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ইটালি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "তুরস্ক",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "স্পেন",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "প্রাচীন 'ট্রয় নগরী' কোথায় অবস্থিত?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "IAEA headquarters: Vienna.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G4-Q080",
+      "num": 80,
+      "options": {
+        "A": {
+          "html": "প্যারিস",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "মেলবোর্ন",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ভিয়েনা",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "নাইরোবি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "IAEA-এর সদর দপ্তর কোথায় অবস্থিত?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    }
+  ],
+  "release": "v1",
+  "rules_source": {
+    "bn": "সময়, নম্বর ও নেগেটিভ মার্কিং: প্রথম আলো ইংরেজি, ৫ মার্চ ২০২৪",
+    "en": "Time, marks and negative marking: Prothom Alo English, 5 March 2024"
+  },
+  "schema": "studyroom.bundle/1",
+  "set_label": "Group 4",
+  "source": {
+    "bn": "রাজশাহী বিশ্ববিদ্যালয়, ২০২৩–২৪ শিক্ষাবর্ষের ভর্তি পরীক্ষা, এ ইউনিট, মানবিক (বাংলা ভার্সন)। ছাপা প্রশ্নের বই থেকে টাইপ করা; সরকারি কপি নয়।",
+    "en": "University of Rajshahi admission test 2023–24, Unit A, Humanities (Bangla Version). Typed from a printed question book; not an official copy."
+  },
+  "source_hash": "sha256:75173e50061dee65d45dc8946ce266d3efd07c64b85e2afd5dc2ea51ad8947a7",
+  "subjects": [
+    "bangla",
+    "english",
+    "gk"
+  ],
+  "twin_note_code": null,
+  "unit": {
+    "bn": "এ ইউনিট, মানবিক (বাংলা ভার্সন)",
+    "code": "A",
+    "en": "Unit A, Humanities (Bangla Version)"
+  },
+  "university": {
+    "bn": "রাজশাহী বিশ্ববিদ্যালয়",
+    "code": "RU",
+    "en": "University of Rajshahi"
+  }
+}

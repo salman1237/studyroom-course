@@ -124,6 +124,27 @@ void main() {
       expect(find.text("Time is up. Your answers were handed in."), findsNothing);
     });
 
+    for (final (locale, words) in [
+      (const Locale('en'), '71.25 out of 93.75'),
+      (const Locale('bn'), '৯৩.৭৫ নম্বরে ৭১.২৫'),
+    ]) {
+      testWidgets("a paper's own mark per right answer: out of its full marks (${locale.languageCode}, F115)", (
+        tester,
+      ) async {
+        final result = resultText(
+          mark: '71.25',
+          percent: '76.0',
+          scored: 75,
+          right: 60,
+          wrong: 15,
+          blank: 0,
+          fullMarks: '93.75', //
+        );
+        await open(tester, () => one(result: result), locale: locale);
+        expect(find.textContaining(words), findsOneWidget);
+      });
+    }
+
     testWidgets('in Bangla: Bangla digits and subject names', (tester) async {
       await open(tester, () => one(), locale: const Locale('bn'));
       expect(find.text('ফলাফল'), findsOneWidget);

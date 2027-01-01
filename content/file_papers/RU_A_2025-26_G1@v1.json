@@ -1,0 +1,2827 @@
+{
+  "academic_year": {
+    "bn": "২০২৫–২৬",
+    "en": "2025–26"
+  },
+  "duration_min": 60,
+  "language": "bn",
+  "mark_per_correct": 1.25,
+  "negative_marking": 0.25,
+  "note_code": "RU_A_2025-26_G1",
+  "questions": [
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Bankim founded and edited Bangadarshan (1872).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q001",
+      "num": 1,
+      "options": {
+        "A": {
+          "html": "বঙ্কিমচন্দ্র চট্টোপাধ্যায়",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "বুদ্ধদেব বসু",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "অক্ষয়কুমার দত্ত",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "জীবনানন্দ দাশ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘বঙ্গদর্শন’ পত্রিকার প্রতিষ্ঠাতা সম্পাদক ছিলেন-",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "তৎসম 'নি' here = আতিশয্য (নিদারুণ, নিপীড়ন).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q002",
+      "num": 2,
+      "options": {
+        "A": {
+          "html": "নিষেধ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "সম্যকভাবে",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "বাজে",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "আতিশয্য",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘নিপীড়ন’ শব্দে ‘নি’ উপসর্গটি কোন অর্থে যুক্ত হয়েছে?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "accepted": [
+        "A",
+        "B"
+      ],
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q003",
+      "num": 3,
+      "options": {
+        "A": {
+          "html": "মিশ্র",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "জটিল",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "যৌগিক",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সরল",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘মানুষের যখন পতন আসে তখন পদে পদে ভুল করে।’ এটি কোন ধরনের বাক্য?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "নির্বেদ = বৈরাগ্য, সংসারের প্রতি বিরাগ.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q004",
+      "num": 4,
+      "options": {
+        "A": {
+          "html": "ভেদাভেদ জ্ঞান নেই",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "সংবেদনহীন",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "নির্বোধ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সংসারের প্রতি বিরাগ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘নির্বেদ’ শব্দের অর্থ কী?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "'নেকলেস' (Rue des Martyrs), they lived on মার্টার স্ট্রিট.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q005",
+      "num": 5,
+      "options": {
+        "A": {
+          "html": "কলেজ স্ট্রিটে",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "রিপন স্ট্রিটে",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "মার্টার স্ট্রিটে",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ডালহৌসি স্ট্রিটে",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "লোইসেল পরিবার কোথায় বসবাস করত?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": null,
+      "held": true,
+      "id": "RU_A_2025-26_G1-Q006",
+      "num": 6,
+      "options": {
+        "A": {
+          "html": "মাত্রাবৃত্ত",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "অক্ষরবৃত্ত",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "মিশ্র",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "স্বরবৃত্ত",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "অমিত্রাক্ষর ছন্দ মূলত কোন ছন্দের উপর ভিত্তি করে গঠিত?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Rabindranath, 'শব্দতত্ত্ব' (1909).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q007",
+      "num": 7,
+      "options": {
+        "A": {
+          "html": "রাজা রামমোহন রায়",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "বঙ্কিমচন্দ্র চট্টোপাধ্যায়",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "রবীন্দ্রনাথ ঠাকুর",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ঈশ্বরচন্দ্র বিদ্যাসাগর",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘বাংলা শব্দতত্ত্ব’ গ্রন্থটির রচয়িতা কে?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "সমীভবন = দুটি ভিন্ন ব্যঞ্জন একরকম হওয়া (জন্ম &gt; জম্ম).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q008",
+      "num": 8,
+      "options": {
+        "A": {
+          "html": "ষত্ব বিধান",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "বিদেশি শব্দ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "দুটি ব্যঞ্জনের একরকম হওয়া",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "দুটি স্বর আলাদা হওয়া",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "সমীভবন কী?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Latitude = অক্ষাংশ.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q009",
+      "num": 9,
+      "options": {
+        "A": {
+          "html": "অক্ষাংশ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "দ্রাঘিমাংশ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "বিষুবরেখা",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "গোলার্ধ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘Latitude’ শব্দের পারিভাষিক অর্থ কোনটি?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": null,
+      "held": true,
+      "id": "RU_A_2025-26_G1-Q010",
+      "num": 10,
+      "options": {
+        "A": {
+          "html": "কালিফোর্নিয়া",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ডালাস",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সান জোসে",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "মেক্সিকো",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘ছবি’ কবিতায় কোনটির উল্লেখ নেই?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "কচুবনের কালাচাঁদ = অপদার্থ/নিষ্কর্মা ব্যক্তি.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q011",
+      "num": 11,
+      "options": {
+        "A": {
+          "html": "মাকাল ফল",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "অপদার্থ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "গোবরে পদ্মফুল",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "কলির কেষ্ট",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘কচুবনের কালাচাঁদ’ বাগধারার অর্থ-",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "correct spelling চুলের মূল্য (চুল উ-কার, মূল্য ঊ-কার).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q012",
+      "not_scored": "display_broken",
+      "num": 12,
+      "options": {
+        "A": {
+          "html": "চুলের মূল্য",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "চূলের মুল্য",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "চূলের মূল্য",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "চুলের মুল্য",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "নিম্নের সঠিক বানান কোনটি?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "অটবী = বন, অরণ্য.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q013",
+      "num": 13,
+      "options": {
+        "A": {
+          "html": "দ্বীপ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "বন",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "নদী",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "জল",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘অটবী’-এর প্রতিশব্দ কোনটি?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Jasimuddin's 'প্রতিদান' theme is পরার্থপরতা.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q014",
+      "num": 14,
+      "options": {
+        "A": {
+          "html": "পরার্থপরতা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "বুদ্ধিবৃত্তি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "পরিশ্রম",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সুশিক্ষা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘প্রতিদান’ কবিতায় কবি কীসের মাধ্যমে পৃথিবীকে বাসযোগ্য করতে চেয়েছেন?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Bilasi says it to Mrityunjoy in 'বিলাসী'.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q015",
+      "num": 15,
+      "options": {
+        "A": {
+          "html": "মৃত্যুঞ্জয়",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ন্যাড়া",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "বিলাসী",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "শ্রীকান্ত",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "“আমরা কেন মিছামিছি লোক ঠকাতে যাই।”- উক্তিটি কার?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "র-ফলা after a consonant mid-word is doubled: দেশোপ্‌প্রেম.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q016",
+      "num": 16,
+      "options": {
+        "A": {
+          "html": "দেশেপ্রেম",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "দ্যাশপ্রেম",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "দেশোপ্‌প্রেম",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "দেশোপ্রেম",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘দেশপ্রেম’ শব্দটির সঠিক উচ্চারণ কোনটি?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": null,
+      "held": true,
+      "id": "RU_A_2025-26_G1-Q017",
+      "num": 17,
+      "options": {
+        "A": {
+          "html": "তৎপুরুষ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "অব্যয়ীভাব",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "বহুব্রীহি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "কর্মধারয়",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘অনুতাপ’ শব্দটি কোন সমাস?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "প্রতীচী (পশ্চিম) vs প্রাচী/প্রাচ্য (পূর্ব).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q018",
+      "num": 18,
+      "options": {
+        "A": {
+          "html": "উন্মুক্ত",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "পাশ্চাত্য",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "আধুনিক",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "প্রাচ্য",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘প্রতীচী’ শব্দের বিপরীতার্থক শব্দ-",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "fire is the instrument, so করণে ৭মী (এ).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q019",
+      "num": 19,
+      "options": {
+        "A": {
+          "html": "অপাদানে ৩য়া",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "কর্মে ৩য়া",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "করণে ৭মী",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "অপাদানে ৭মী",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘অনলে পুড়িয়া গেল।’ এখানে ‘অনলে’ কোন কারকে কোন বিভক্তি?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q020",
+      "num": 20,
+      "options": {
+        "A": {
+          "html": "চক্রবর্তী মশায়",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "বুড়ি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "পাতানো মেয়ে",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "বুড়ির নাতজামাই",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘আহ্বান’ গল্পে নিষ্ঠুর চরিত্র কোনটি?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "জন্মে is the বিধেয় (what is said of পদ্মফুল).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q021",
+      "num": 21,
+      "options": {
+        "A": {
+          "html": "উদ্দেশ্য",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "সম্প্রসারণ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "বিধেয়",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ক্রিয়াজাত",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘পুকুরে পদ্মফুল জন্মে।’ এখানে জন্মে-",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Farrukh Ahmad's line; call to start life anew despite disaster.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q022",
+      "num": 22,
+      "options": {
+        "A": {
+          "html": "নদীতে নৌকা ভাসানোর",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "শস্যদানা সংগ্রহের",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "জীবন-মৃত্যুর দ্বন্দ্ব নিরসনের",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "নব উদ্যমে জীবন শুরু করার",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘জেগেছে তবু পরিপূর্ণ আহ্বান’- এই আহ্বান কীসের?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Bangla Academy Award 1979.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q023",
+      "num": 23,
+      "options": {
+        "A": {
+          "html": "১৯৭৭",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "১৯৭৮",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "১৯৭৯",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "১৯৮০",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "আবু জাফর ওবায়দুল্লাহ কত খ্রিষ্টাব্দে বাংলা একাডেমি পুরস্কার পান?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "'রেইনকোট' — people waiting at the আসাদ গেট bus stop.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q024",
+      "num": 24,
+      "options": {
+        "A": {
+          "html": "ধানমন্ডি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "আসাদগেট",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "গুলিস্তান",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "মতিঝিল",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "ঝিরঝির বৃষ্টিতে দাঁড়িয়ে কয়েকজন মানুষ কোথায় অপেক্ষা করছিল?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "বিধু = চন্দ্র, চাঁদ.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q025",
+      "not_scored": "display_broken",
+      "num": 25,
+      "options": {
+        "A": {
+          "html": "চন্দ্র",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "সূর্য",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "গ্রহ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "তারা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘[?] বিধুর বিধি [?] ললাটে’- এখানে বিধু কী অর্থে ব্যবহৃত হয়েছে?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "জ্ + ন = জ্ঞ (যজ্ + ন = যজ্ঞ, রাজ্ + নী = রাজ্ঞী).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q026",
+      "not_scored": "display_broken",
+      "num": 26,
+      "options": {
+        "A": {
+          "html": "যজ্ + ঞ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "যজ্ + [?]",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "যজ্ + ণ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "যজ্ + ন",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘যজ্ঞ’ শব্দের সন্ধিবিচ্ছেদ-",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "যৌগিক স্বর বর্ণ ঐ (অ+ই), ঔ (অ+উ).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q027",
+      "num": 27,
+      "options": {
+        "A": {
+          "html": "ঐ, ঔ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ই, উ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ঋ, এ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "আ, ও",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "নিম্নের কোন দুটি যৌগিক স্বরজ্ঞাপক বর্ণ?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "পশ্চাৎ (noun base) + ইম = পশ্চিম, সংস্কৃত তদ্ধিত.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q028",
+      "num": 28,
+      "options": {
+        "A": {
+          "html": "সংস্কৃত কৃৎ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "বাংলা তদ্ধিত",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "বাংলা কৃৎ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সংস্কৃত তদ্ধিত",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘পশ্চাৎ+ইম’ কোন প্রত্যয়?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "meritocracy = success by ability, i.e. fairness in opportunity.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q029",
+      "num": 29,
+      "options": {
+        "A": {
+          "html": "establish inherited privilege",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ensure faines in opportunity",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "admire hard work",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "recognize collective worth",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>The July Revolution of 2024 in Bangladesh marked a groundbreaking chapter in the nation's political landscape. Triggered by a controversial court ruling reinstating a discriminatory quota system in public service recruitment, the movement rapidly evolved from peaceful student protests into nationwide uprising for justice, meritocracy, and democratic accountability. Within days the movement gained momentum as students organized myriad modes of protests in Rangpur, Dhaka, Chattogram, Rajshahi, and other cities. The revolution becoming a symbol of youth power awakened a new political consciousness in the country and inspired hope for a fairer, more democratic future free from inequality and suppression of dissent.</p><p>Meritocracy is supposed to-</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "suppressing dissent is the mark of an autocratic regime.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q030",
+      "num": 30,
+      "options": {
+        "A": {
+          "html": "controversial court ruling",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "autocratic regime",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "quota system",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "economic disparity",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>The July Revolution of 2024 in Bangladesh marked a groundbreaking chapter in the nation's political landscape. Triggered by a controversial court ruling reinstating a discriminatory quota system in public service recruitment, the movement rapidly evolved from peaceful student protests into nationwide uprising for justice, meritocracy, and democratic accountability. Within days the movement gained momentum as students organized myriad modes of protests in Rangpur, Dhaka, Chattogram, Rajshahi, and other cities. The revolution becoming a symbol of youth power awakened a new political consciousness in the country and inspired hope for a fairer, more democratic future free from inequality and suppression of dissent.</p><p>Suppression of dissent is directly connected with-</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "passage: 'awakened a new political consciousness'.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q031",
+      "num": 31,
+      "options": {
+        "A": {
+          "html": "mass mobilization",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "a new political awareness",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "faith in youth power",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "a threat to autocratic government",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>The July Revolution of 2024 in Bangladesh marked a groundbreaking chapter in the nation's political landscape. Triggered by a controversial court ruling reinstating a discriminatory quota system in public service recruitment, the movement rapidly evolved from peaceful student protests into nationwide uprising for justice, meritocracy, and democratic accountability. Within days the movement gained momentum as students organized myriad modes of protests in Rangpur, Dhaka, Chattogram, Rajshahi, and other cities. The revolution becoming a symbol of youth power awakened a new political consciousness in the country and inspired hope for a fairer, more democratic future free from inequality and suppression of dissent.</p><p>The Revolution has become a turning point in the modern history of Bangladesh mainly for creating-</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "passage names discrimination, accountability and suppression of dissent.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q032",
+      "num": 32,
+      "options": {
+        "A": {
+          "html": "intolerance to dissent",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "lack of accountability",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "discrimination",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "all of the above",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>The July Revolution of 2024 in Bangladesh marked a groundbreaking chapter in the nation's political landscape. Triggered by a controversial court ruling reinstating a discriminatory quota system in public service recruitment, the movement rapidly evolved from peaceful student protests into nationwide uprising for justice, meritocracy, and democratic accountability. Within days the movement gained momentum as students organized myriad modes of protests in Rangpur, Dhaka, Chattogram, Rajshahi, and other cities. The revolution becoming a symbol of youth power awakened a new political consciousness in the country and inspired hope for a fairer, more democratic future free from inequality and suppression of dissent.</p><p>The July Revolution is the result of long standing-</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "main clause + relative clause 'that one has...' = complex.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q033",
+      "num": 33,
+      "options": {
+        "A": {
+          "html": "Simple sentence",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Complex sentence",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Compound sentence",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Conditional sentence",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "“Human rights are literally the rights that one has simply because one is a human being.” This is an example of-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Byron (1814).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q034",
+      "num": 34,
+      "options": {
+        "A": {
+          "html": "Lord Byron",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Emily Dickinson",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "William Shakespeare",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "John Keats",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "The poem, ‘She Walks in Beauty’ is composed by-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "gaudy = showy, flashy.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q035",
+      "num": 35,
+      "options": {
+        "A": {
+          "html": "Gain",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Victory",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Failure",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Flashy",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘Gaudy’ is closest in meaning to-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "by the time + past simple with past perfect main clause.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q036",
+      "num": 36,
+      "options": {
+        "A": {
+          "html": "ends",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "has ended",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ended",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "had been ending",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "By the time the seminar ____ , most of the participants had already left.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "acoustics = science of sound.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q037",
+      "num": 37,
+      "options": {
+        "A": {
+          "html": "musical effects",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "musical performance",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "properties of sound",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "hearing aid",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘Acoustics’ is the study of-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "pernicious = harmful.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q038",
+      "num": 38,
+      "options": {
+        "A": {
+          "html": "beautiful",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "obvious",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "harmful",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "small",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘Pernicious’ has the same meaning as-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Shavian = of G. B. Shaw.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q039",
+      "num": 39,
+      "options": {
+        "A": {
+          "html": "Showy",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Shawn",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Shawean",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Shavian",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "The Adjective of ‘Shaw’ is-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "D is the only grammatical one (C dangles, A lacks a connector).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q040",
+      "num": 40,
+      "options": {
+        "A": {
+          "html": "He submitted his resignation on Friday surprised his manager",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "His manager was surprised by his resignation submitting on friday",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Submitting his resignation on Friday, his manager was surprised",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "On Friday he submitted his resignation, surprising his manager",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Choose the option that best combines the given sentences: He submitted his resignation. He did this on Friday. His manager was surprised.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Edward Said (1978).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q041",
+      "num": 41,
+      "options": {
+        "A": {
+          "html": "Noam Chomsky",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Edward Said",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Talal Asad",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Amartya Sen",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Who is the author of Orientalism?",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Julius Caesar, Act 2 Scene 2.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q042",
+      "num": 42,
+      "options": {
+        "A": {
+          "html": "John Milton",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "John Donne",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "P B Shelley",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "William Shakespeare",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "“Cowards die many times before their deaths; the valiant never taste of death but once.” The quotation is from-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "magnum opus = greatest work.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q043",
+      "num": 43,
+      "options": {
+        "A": {
+          "html": "magnetic power banks",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "the best work of an artist",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "an authentic magnetic charger",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "a mega event",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘Magnum opus’ refers to-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "'news' takes singular verb; department (singular) -&gt; its.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q044",
+      "num": 44,
+      "options": {
+        "A": {
+          "html": "is, its",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "are, its",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "is, their",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "are, there",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "The news about the budget cuts ____ not good, and the department will have to adjust ___ plans.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "gregarious (sociable) vs three introvert words.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q045",
+      "num": 45,
+      "options": {
+        "A": {
+          "html": "recluse",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "reserved",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "gregarious",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "introspective",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "The odd one is-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "verb 'affect' after modal.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q046",
+      "num": 46,
+      "options": {
+        "A": {
+          "html": "effect",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "result",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "affect",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "distress",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "You opinion will not ____ my decision.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "correct is 'questionnaire'.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q047",
+      "num": 47,
+      "options": {
+        "A": {
+          "html": "Questionaire",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Bureaucracy",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Deceive",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Sovereignty",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "The word that is wrongly spelt-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "optative 'May you...' -&gt; wished that I might.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q048",
+      "num": 48,
+      "options": {
+        "A": {
+          "html": "My teacher wished that I might shine in life",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "My teacher prayed to me that I might shine in life",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "My teacher prayed for me",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "My teacher declared that I might shine in life",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Change the following into an indirect speech: My teacher said to me, “May you shine in life.”",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "take with a pinch of salt = not fully believe.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q049",
+      "num": 49,
+      "options": {
+        "A": {
+          "html": "to not completely believe somethng",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "to add taste to the curry",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "to produce salt",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "to taste salt",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "The idiom ‘Take with a pinch of salt’ means-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "specious = plausible-looking but false. (Underlined word: 'specious'.)",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q050",
+      "not_scored": "display_broken",
+      "num": 50,
+      "options": {
+        "A": {
+          "html": "broadly accepted",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "highly controversial",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "statistically accurate",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "obviously false but misleadingly possible",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "The researcher was careful not to draw specious conclusions from incomplete data. Choose the option that best matches the meaning of the underlined word.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "lucid pairs with convincing.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q051",
+      "num": 51,
+      "options": {
+        "A": {
+          "html": "obscure",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "lucid",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ambiguous",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "vague",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "His explanation was ____ and convincing.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "only A gives 'an endangered' and 'the urgency' (B drops the needed 'the', C/D wrong).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q052",
+      "num": 52,
+      "options": {
+        "A": {
+          "html": "A, an, the",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "The, an, no article",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "A, the, the",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "The, a, the",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "____ tiger is ____ endangered species, yet few understand ____ urgency for its protection.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "once in a blue moon = very rarely.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q053",
+      "num": 53,
+      "options": {
+        "A": {
+          "html": "coming very often",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "moonlit nights",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "happening very rarely",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "appearing in dreams",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "The expression ‘once in a blue moon’ means-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "accepted": [
+        "C",
+        "D"
+      ],
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q054",
+      "num": 54,
+      "options": {
+        "A": {
+          "html": "noun",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "verb",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "adjective",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "preposition",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Any painting by Van Gogh is <u>worth</u> a fortune. The underlined word is a/an-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "accepted": [
+        "A",
+        "B"
+      ],
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q055",
+      "num": 55,
+      "options": {
+        "A": {
+          "html": "for",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "in",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "since",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "from",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "I have not seen her ___ ages.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "imperative passive Let + object + be + V3 (+ to).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q056",
+      "num": 56,
+      "options": {
+        "A": {
+          "html": "I should be listened by you.",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Let me listen to you, please.",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "You should listen to me.",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Let me be listened to, please.",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘Please, listen to me’. The passive form of this sentence is-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Waterloo 1815, Napoleon's defeat.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q057",
+      "num": 57,
+      "options": {
+        "A": {
+          "html": "নেলসন ম্যান্ডেলা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "নেপোলিয়ান বোনাপার্ট",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "বেনিতো মুসোলিনী",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "এডলফ হিটলার",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘ওয়াটার লু’ যুদ্ধের সাথে কোন শাসকের নাম জড়িত?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Sirius (লুব্ধক) is the brightest night-sky star.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q058",
+      "num": 58,
+      "options": {
+        "A": {
+          "html": "ধ্রুবতারা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "লুব্ধক",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "প্রক্সিমা সেন্টোরাই",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "পুলহ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "আকাশের উজ্জ্বলতম নক্ষত্র কোনটি?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Lusaka.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q059",
+      "num": 59,
+      "options": {
+        "A": {
+          "html": "লুসাকা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "কাম্পালা",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "হারারে",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "বুজুমবুরা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "জাম্বিয়ার রাজধানী কোথায়?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "পুণ্ড্র is the oldest janapada of Bengal.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q060",
+      "num": 60,
+      "options": {
+        "A": {
+          "html": "গৌড়",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "হরিকেল",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "তাম্রলিপি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "পুণ্ড্র",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বাংলার সর্বপ্রাচীন জনপদের নাম কী?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "UN Day of Victims of Enforced Disappearances, 30 Aug.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q061",
+      "num": 61,
+      "options": {
+        "A": {
+          "html": "৩০ আগস্ট",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "৩০ সেপ্টেম্বর",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "৩০ নভেম্বর",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "৩০ ডিসেম্বর",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "আন্তর্জাতিক গুম প্রতিরোধ দিবস পালিত হয় কত তারিখে?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Lao kip, Laos.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q062",
+      "num": 62,
+      "options": {
+        "A": {
+          "html": "লাওস",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "লাইবেরিয়া",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "কলম্বিয়া",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "কম্বোডিয়া",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘লাও কিপ’ কোন দেশের মুদ্রা?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "International Centre for Diarrhoeal Disease Research.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q063",
+      "num": 63,
+      "options": {
+        "A": {
+          "html": "ক্যান্সার গবেষণা প্রতিষ্ঠান",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "জন্মনিয়ন্ত্রণ গবেষণা কেন্দ্র",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "উদরাময় গবেষণা কেন্দ্র",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "পোলিও গবেষণা কেন্দ্র",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘icddr,b’ কী ধরনের প্রতিষ্ঠান?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "jatka = hilsa under 25 cm (10 inch), catching banned.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q064",
+      "num": 64,
+      "options": {
+        "A": {
+          "html": "১৮",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "২০",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "২৫",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "২৩",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বাংলাদেশের মৎস আইনে কত সেন্টিমিটারের কম দৈর্ঘ্যের ইলিশ মাছ ধরা নিষিদ্ধ?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q065",
+      "num": 65,
+      "options": {
+        "A": {
+          "html": "অয়ন সেপিয়া",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ডেভিন",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সোফিয়া",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ডিয়েলা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বিশ্বের প্রথম কৃত্রিম বুদ্ধিমত্তা মন্ত্রীর নাম কী?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "batteries store chemical energy.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q066",
+      "num": 66,
+      "options": {
+        "A": {
+          "html": "তাপ শক্তি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "রাসায়নিক শক্তি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "আলোক শক্তি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "শব্দ শক্তি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "মোবাইল ফোনের ব্যাটারি কোন শক্তি সংরক্ষণ করে?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "EC's IT-supported postal ballot for expatriates (13th parliament election).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q067",
+      "num": 67,
+      "options": {
+        "A": {
+          "html": "ই-ভোটিং",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ই-মেইল",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "পোস্টাল ব্যালট",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সামাজিক যোগাযোগ মাধ্যম",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "জাতীয় সংসদ নির্বাচনে নিবন্ধিত প্রবাসী ভোটারগণ কোন পদ্ধতিতে ভোট দিতে পারবেন?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "national emblem designed by Kamrul Hassan.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q068",
+      "num": 68,
+      "options": {
+        "A": {
+          "html": "এন. এন. সাহা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "কামরুল হাসান",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "রফিকুন্নবী",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "জয়নুল আবেদিন",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বাংলাদেশের রাষ্ট্রীয় প্রতীক ডিজাইনের সাথে কার নাম জড়িত?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q069",
+      "num": 69,
+      "options": {
+        "A": {
+          "html": "জন স্টুয়ার্ট মিল",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "বার্ট্রান্ড রাসেল",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "প্লেটো",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সক্রেটিস",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘Know thyself’ -কার উক্তি?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q070",
+      "num": 70,
+      "options": {
+        "A": {
+          "html": "টাঙ্গাইল",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "রাজারবাগ পুলিশ লাইন",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "গাজীপুর",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ঢাকা বিশ্ববিদ্যালয়",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "মুক্তিযুদ্ধের প্রথম সশস্ত্র প্রতিরোধ কোথায় সংঘটিত হয়?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Churchill, Literature 1953 (Kissinger's was Peace).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q071",
+      "num": 71,
+      "options": {
+        "A": {
+          "html": "চার্চিল",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "রুজভেল্ট",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "কিসিঞ্জার",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "দ্য গল",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "একজন রাজনীতিবিদ যিনি সাহিত্যে নোবেল পুরস্কার পেয়েছেন-",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Expanded Programme on Immunization.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q072",
+      "num": 72,
+      "options": {
+        "A": {
+          "html": "Extended Program on Immunization",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Expanded Program on Immunization",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Essential Polio Immunization",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Extended Pediatric Immunization",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "EPI-এর পূর্ণরূপ কী?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "ICC admitted Timor-Leste and Zambia as Associates, July 2025.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q073",
+      "num": 73,
+      "options": {
+        "A": {
+          "html": "কিরিবাতি ও সিরিয়া",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "চীন ও জাপান",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ইরাক ও ইরান",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "পূর্ব তিমুর ও জাম্বিয়া",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "আন্তর্জাতিক ক্রিকেট কাউন্সিলের সর্বশেষ সহযোগী সদস্য দেশ-",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "lyric by Gobinda Haldar.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q074",
+      "num": 74,
+      "options": {
+        "A": {
+          "html": "শামসুর রাহমান",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "আবু জাফর ওবায়দুল্লাহ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "খান আতাউর রহমান",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "গোবিন্দ হালদার",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘এক সাগর রক্তের বিনিময়ে বাংলার স্বাধীনতা আনলে যারা’ -গানটির রচয়িতা কে?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "3x + 2x = 90, x = 18.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q075",
+      "num": 75,
+      "options": {
+        "A": {
+          "html": "১৬",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "১৮",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "২০",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "২৪",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "একটি সংখ্যার তিনগুণের সাথে দ্বিগুণ যোগ করলে ৯০ হয়। সংখ্যাটি কত?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Sarmila Bose, 'Dead Reckoning' (2011).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q076",
+      "num": 76,
+      "options": {
+        "A": {
+          "html": "মনিকা আলী",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "মাইকেল মাসকারেনহাস",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "অরুন্ধতী রায়",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "শর্মিলা বসু",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Dead Reckoning গ্রন্থের রচয়িতা কে?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Kachubari Krishtapur, Thakurgaon.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q077",
+      "num": 77,
+      "options": {
+        "A": {
+          "html": "উত্তর মকদোমপুর",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "বোতলার গড়",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "কচুবাড়ী কৃষ্টপুর",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "রাজারামপুর",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বাংলাদেশের প্রথম নিরক্ষরমুক্ত গ্রামের নাম-",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "TASS, Russia.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q078",
+      "num": 78,
+      "options": {
+        "A": {
+          "html": "রাশিয়া",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ফিলিপাইন",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "চীন",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ইসরাইল",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘তাস’ কোন দেশের সংবাদ সংস্থা?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Switzerland is not Scandinavian.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q079",
+      "num": 79,
+      "options": {
+        "A": {
+          "html": "ডেনমার্ক",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "সুইডেন",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "নরওয়ে",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সুইজারল্যান্ড",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোন দেশটি স্ক্যান্ডিনেভিয়ান নয়?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Nefertiti, queen of Egypt.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2025-26_G1-Q080",
+      "num": 80,
+      "options": {
+        "A": {
+          "html": "গ্রিসের",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "মিসরের",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ভারতের",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "পারস্যের",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "নেফারতিতি ছিলেন প্রাচীন ____ রানি।",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    }
+  ],
+  "release": "v1",
+  "rules_source": {
+    "bn": "সময়, নম্বর ও নেগেটিভ মার্কিং: admissionwar.com, ২০ নভেম্বর ২০২৫",
+    "en": "Time, marks and negative marking: admissionwar.com, 20 November 2025"
+  },
+  "schema": "studyroom.bundle/1",
+  "set_label": "Group 1",
+  "source": {
+    "bn": "রাজশাহী বিশ্ববিদ্যালয়, ২০২৫–২৬ শিক্ষাবর্ষের ভর্তি পরীক্ষা, এ ইউনিট, মানবিক (বাংলা ভার্সন)। ছাপা প্রশ্নের বই থেকে টাইপ করা; সরকারি কপি নয়।",
+    "en": "University of Rajshahi admission test 2025–26, Unit A, Humanities (Bangla Version). Typed from a printed question book; not an official copy."
+  },
+  "source_hash": "sha256:f625031992289b39cb476396dd5822f7d37cc9b711ddf850fd5d0b0e8e718183",
+  "subjects": [
+    "bangla",
+    "english",
+    "gk"
+  ],
+  "twin_note_code": null,
+  "unit": {
+    "bn": "এ ইউনিট, মানবিক (বাংলা ভার্সন)",
+    "code": "A",
+    "en": "Unit A, Humanities (Bangla Version)"
+  },
+  "university": {
+    "bn": "রাজশাহী বিশ্ববিদ্যালয়",
+    "code": "RU",
+    "en": "University of Rajshahi"
+  }
+}

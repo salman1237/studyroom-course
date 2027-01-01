@@ -18,10 +18,12 @@ import 'package:studyroom_course/features/exam/data/exam_screens_data.dart';
 import 'package:studyroom_course/features/exam/presentation/exam_screen.dart';
 import 'package:studyroom_course/features/onboarding/domain/targets.dart';
 import 'package:studyroom_course/features/onboarding/presentation/target_screen.dart';
+import 'package:studyroom_course/features/papers/data/catalog.dart';
 
 import '../../helpers/app_harness.dart';
 import '../../helpers/auth_fakes.dart';
 import '../../helpers/bank_fakes.dart';
+import '../../helpers/catalog_fixtures.dart';
 import '../../helpers/exam_fakes.dart';
 import '../../helpers/guide_fakes.dart';
 import '../../helpers/papers_fakes.dart';
@@ -287,6 +289,49 @@ void main() {
       expect(find.textContaining('no mock exams yet'), findsNothing);
       await tap(tester, key('bank-home-target'));
       expect(find.byType(TargetScreen), findsOneWidget);
+    });
+
+    group('its university has papers of some units by now (F115)', () {
+      setUp(
+        () => papers = FakePapersRepository(
+          courses: [
+            CourseSummary.fromJson({
+              ...courseJson(id: 'RU-A-bn', setCount: 6),
+              'university_code': 'RU',
+              'unit_code': 'A',
+            }),
+          ],
+          sets: {
+            'RU-A-bn': [testSet('RU_A_2025-26_G1', '2025-26')],
+          },
+        ),
+      );
+
+      testWidgets('Home and Past papers say so and lead to them; practice stays', (tester) async {
+        await open(tester);
+        expect(find.text('Part of it has mock exams now.'), findsOneWidget);
+        expect(find.textContaining('no mock exams yet'), findsNothing);
+        expect(key('bank-home-start'), findsOneWidget);
+        await go(tester, Routes.papers);
+        expect(find.text('Part of it has past papers now'), findsOneWidget);
+        await go(tester, Routes.home);
+        await tap(tester, key('bank-home-mocks'));
+        await tap(tester, key('target-RU'));
+        await tap(tester, key('target-unit-A'));
+        expect(target.courseId, 'RU-A-bn');
+        expect(find.byType(BankHome), findsNothing);
+      });
+
+      testWidgets('a student of another of its units can still choose it', (tester) async {
+        target = MemoryTargetStore();
+        await open(tester);
+        expect(key('target-bank-RU'), findsNothing, reason: 'it is above, with its papers');
+        await tap(tester, key('target-RU'));
+        expect(find.text('800 questions of all its units to practise, no mock exams yet'), findsOneWidget);
+        await tap(tester, key('target-other-unit'));
+        expect(target.courseId, 'bank:RU');
+        expect(find.byType(BankHome), findsOneWidget);
+      });
     });
 
     testWidgets('an exam still running comes first', (tester) async {

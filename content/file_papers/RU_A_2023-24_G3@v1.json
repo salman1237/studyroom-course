@@ -1,0 +1,2792 @@
+{
+  "academic_year": {
+    "bn": "২০২৩–২৪",
+    "en": "2023–24"
+  },
+  "duration_min": 60,
+  "language": "bn",
+  "mark_per_correct": 1.25,
+  "negative_marking": 0.25,
+  "note_code": "RU_A_2023-24_G3",
+  "questions": [
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "ভানু = সূর্য; শশী, বিধু, ইন্দু = চাঁদ.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q001",
+      "num": 1,
+      "options": {
+        "A": {
+          "html": "শশী",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ভানু",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "বিধু",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ইন্দু",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোনটি চাঁদের প্রতিশব্দ নয়?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "এক কথায়: আরাধনা করা হচ্ছে এমন = উপাস্যমান/আরাধ্যমান.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q002",
+      "num": 2,
+      "options": {
+        "A": {
+          "html": "উপাসনালয়",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "উপাস্য",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "উপাস্যমান",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "আরাধিত",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "আরাধনা করা হচ্ছে এমন-",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "গঠন অনুসারে শব্দ দুই প্রকার: মৌলিক ও সাধিত.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q003",
+      "num": 3,
+      "options": {
+        "A": {
+          "html": "৩",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "২",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "৪",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "৫",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "গঠনগত দিক বিবেচনায় শব্দকে কতভাগে ভাগ করা যায়?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "বাগধারা: আঁতের টান = নাড়ির টান, অন্তরের টান.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q004",
+      "num": 4,
+      "options": {
+        "A": {
+          "html": "জড়িয়ে ধরা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "মর্মের কথা",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "চমকে ওঠা",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "নাড়ির টান",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘আঁতের টান’- শব্দের অর্থ কী?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "জল দেয় যা = জলদ (মেঘ): যোগরূঢ়.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q005",
+      "num": 5,
+      "options": {
+        "A": {
+          "html": "যোগরূঢ় শব্দ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "যৌগিক শব্দ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "রূঢ়ি শব্দ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "মৌলিক শব্দ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘জলদ’ কোন শ্রেণির শব্দ?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": null,
+      "held": true,
+      "id": "RU_A_2023-24_G3-Q006",
+      "num": 6,
+      "options": {
+        "A": {
+          "html": "কবির নিজের জন্য",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "কবির কবিতার জন্য",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ভবিষ্যৎ পাঠকের জন্য",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "বাংলা ভাষার জন্য",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘যেথা পাই চিত্রময়ী বর্ণনার বাণী কুড়াইয়া আনি’- ‘ঐকতান’ কবিতায় কবি এসব কুড়িয়ে আনেন-",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "ই + উ = য-ফলা + উ: অভি + উদয় = অভ্যুদয়.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q007",
+      "num": 7,
+      "options": {
+        "A": {
+          "html": "অভ্যু + দয় = অভ্যুদয়",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "অভি + উদয় = অভ্যুদয়",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "অভ্যুঃ + দয় = অভ্যুদয়",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "অভ + দয় = অভ্যুদয়",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোনটি শুদ্ধ?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "ঋ, র, ষ-এর পর ণ: ণ-ত্ব বিধান.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q008",
+      "num": 8,
+      "options": {
+        "A": {
+          "html": "সমাসের",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "পদাশ্রয়ী অব্যয়ের",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ষ-ত্ব বিধানের",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ণ-ত্ব বিধানের",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "হরিণ, কৃপণ -এগুলো কীসের উদাহরণ?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "প্রভাবতী সম্ভাষণ মৌলিক; others are translations/adaptations.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q009",
+      "num": 9,
+      "options": {
+        "A": {
+          "html": "শকুন্তলা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "প্রভাবতীসম্ভাষণ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ভ্রান্তিবিলাস",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "বেতালপঞ্চবিংশতি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "ঈশ্বরচন্দ্র বিদ্যাসাগরের মৌলিক রচনা কোনটি?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": null,
+      "held": true,
+      "id": "RU_A_2023-24_G3-Q010",
+      "num": 10,
+      "options": {
+        "A": {
+          "html": "প্রতিলিপি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "নকল",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সংখ্যা",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ফটোকপি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘Copy’-র পরিভাষা কোনটি?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": null,
+      "held": true,
+      "id": "RU_A_2023-24_G3-Q011",
+      "num": 11,
+      "options": {
+        "A": {
+          "html": "অকারণে",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "অনর্থক",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "তৎক্ষণাৎ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "পরবর্তীতে",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘অমনি চারিধারে নয়ন উঁকি মারে’-এখানে ‘অমনি’ অর্থ কী?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q012",
+      "num": 12,
+      "options": {
+        "A": {
+          "html": "বুদ্ধগয়া",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "জেরুজালেম",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "বৃন্দাবন",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "মানবহৃদয়",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘এইখানে এসে লুটাইয়া পড়ে সকল রাজমুকুট’- কোথায়?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": null,
+      "held": true,
+      "id": "RU_A_2023-24_G3-Q013",
+      "num": 13,
+      "options": {
+        "A": {
+          "html": "চাষার দুক্ষু",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "বিড়াল",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "অপরিচিতা",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "আমার পথ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘সে ভাত/ নিমকহারাম’- কথাটি কোন রচনায় বলা হয়েছে?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "ছিন্ন যে বস্ত্র = ছিন্নবস্ত্র: কর্মধারয়.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q014",
+      "num": 14,
+      "options": {
+        "A": {
+          "html": "জন্মমৃত্যু",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "অকালমৃত্যু",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ছিন্নবস্ত্র",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ছেলে ধরা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "নিচের কোনটি কর্মধারয় সমাস?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "হ্ + ত = গ্ধ (cf. দুহ্ + ত = দুগ্ধ): বিমুহ্ + ত = বিমুগ্ধ.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q015",
+      "num": 15,
+      "options": {
+        "A": {
+          "html": "বিমুহ্ + ত",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "বি + মুগ্ধ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "বিমুহ্ + ত + অ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "বিমুগ + ধ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘বিমুগ্ধ’ শব্দের সন্ধিবিচ্ছেদ কী?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "ঊর্ণা নাভিতে যার = ঊর্ণনাভ (মাকড়সা): বহুব্রীহি.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q016",
+      "num": 16,
+      "options": {
+        "A": {
+          "html": "প্রাদি সমাস",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "দ্বিগু সমাস",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "বহুব্রীহি সমাস",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "কোনোটিই নয়",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘উর্ণনাভ’ শব্দের সমাস নির্ণয় কর-",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "বিলাসী says to ন্যাড়া: \"একলা যেতে ভয় করবে না তো?\"",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q017",
+      "num": 17,
+      "options": {
+        "A": {
+          "html": "‘ওরে বাপরে! আমি একলা থাকতে পারব না’",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "‘একলা যেতে ভয় করবে না তো?’",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "‘গেল গেল, গ্রামটা রসাতলে গেল’",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "‘কাগজ তো ইঁদুরেও আনতে পারে।’",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোনটি বিলাসীর উক্তি?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q018",
+      "num": 18,
+      "options": {
+        "A": {
+          "html": "রেডিও শুনে",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "সিপাহীদের মাধ্যমে",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "বন্দিদের কাছ থেকে",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "প্রহরীদের সাহায্যে",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "ভাষাসৈনিকদের শহীদ হওয়ার খবর বঙ্গবন্ধু কীভাবে পেয়েছিলেন?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": null,
+      "held": true,
+      "id": "RU_A_2023-24_G3-Q019",
+      "num": 19,
+      "options": {
+        "A": {
+          "html": "প্রশংসার্থে",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "নিন্দার্থে",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ব্যঙ্গার্থে",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "কুৎসা রটনায়",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘মহত্ত্বের কাহিনি অনেক আছে।’ এখানে ‘মহত্ত্ব’ ব্যবহৃত হয়েছে কী অর্থে?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q020",
+      "num": 20,
+      "options": {
+        "A": {
+          "html": "অক্ষম",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "অকাজের কাজী",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "কর্মহীন",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "কাজে পটু",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘কাজে ডাঁটো’-র অর্থ কী?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q021",
+      "num": 21,
+      "options": {
+        "A": {
+          "html": "ব্রিটিশ শাসনের নাগপাশ থেকে মুক্তির জন্য",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "দারিদ্র্য অবসানের জন্য",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সুপুরুষ হয়ে ওঠার জন্য",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "পাপবোধ থেকে মানুষের মুক্তি জন্য",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘আঠারো বছর বয়স’ কবিতাটি রচিত হয়েছে-",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "প ফ ব ভ ম ওষ্ঠ্য.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q022",
+      "num": 22,
+      "options": {
+        "A": {
+          "html": "ক, চ, ট, ত, প",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "প, ফ, ব, ভ, ম",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ত, থ, দ, ধ, ন",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "র, ল, ব, শ, হ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোনগুলো ওষ্ঠ্য ব্যঞ্জনধ্বনি?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "কচায়ন = কিচিরমিচির শব্দে ডাকাডাকি (√কচ্ + অয়ন).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q023",
+      "num": 23,
+      "options": {
+        "A": {
+          "html": "কিচিমিচি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "খ্যাচক্যাচি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "খ্যাচাখ্যাচি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "কচাল",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘পাখিরা এসে গোদাবরী তীরে প্রতিদিন শিমুল গাছে জড়ো হয়ে কচায়ন করে’- এখানে ‘কচায়ন’ শব্দের অর্থ কী?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Correct spelling: পুষ্করিণী.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q024",
+      "num": 24,
+      "options": {
+        "A": {
+          "html": "পুষ্করিনী",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "পুষ্করীণী",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "পুষ্করণী",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "পুষ্করিণী",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোনটি শুদ্ধ?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "হ্ব is pronounced ওভ: আহ্বান = [আওভান] (cf. জিহ্বা [জিউভা]).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q025",
+      "num": 25,
+      "options": {
+        "A": {
+          "html": "আহোবান",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "আহোব্‌বান",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "আহোভান",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "আওভান",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘আহ্বান’ শব্দের প্রমিত উচ্চারণ হলো-",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "শরৎচন্দ্র born at Debanandapur, Hooghly (1876).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q026",
+      "num": 26,
+      "options": {
+        "A": {
+          "html": "বঙ্কিমচন্দ্র",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "রবীন্দ্রনাথ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "বনফুল",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "শরৎচন্দ্র",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "প্রকৃতিবেষ্টিত ‘দেবানন্দপুর’ গ্রামটি কার জন্য বিখ্যাত?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "রাত্রিশেষ is Ahsan Habib's.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q027",
+      "num": 27,
+      "options": {
+        "A": {
+          "html": "ধূসর পাণ্ডুলিপি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "রাত্রিশেষ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ঝরাপালক",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "রূপসী বাংলা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "জীবনানন্দ দাশের কাব্য নয় কোনটি?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "লালসালু: বাহে মুলুক = উত্তরবঙ্গ (রংপুর অঞ্চল).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q028",
+      "num": 28,
+      "options": {
+        "A": {
+          "html": "উত্তরাখণ্ডকে",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "উত্তরপ্রদেশকে",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "উত্তর কোরিয়াকে",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "উত্তরবঙ্গকে",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘লালসালু’ উপন্যাসে ‘বাহে মুলুক’ বলতে কী বোঝানো হয়েছে?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "enervation = weakening, debilitation.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q029",
+      "num": 29,
+      "options": {
+        "A": {
+          "html": "debilitation",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "neuroimage",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "energization",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "fertilization of soil",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>For more than forty years the cost of food has been rising. It has now reached a point where a growing number of people believe that it is far too high, and that bringing it down will be one of the great challenges of the twenty-first century. That cost, however, is not in immediate cash. In the West at least, most food is now far cheaper to buy in relative terms than it was in 1960. The cost is in the collateral damage of the very methods of food production that have made the food cheaper: in the pollution of water, the enervation of soil, the destruction of wildlife, the harm to animal welfare and the threat to human health caused by modern industrial agriculture.</p><p>Which one of the following is the appropriate meaning of ‘enervation’ in the context of the extract?</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "rise (intransitive) for prices; plural subject 'prices' takes 'were'.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q030",
+      "num": 30,
+      "options": {
+        "A": {
+          "html": "The prices of everyday necessities were rising",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "The prices of everyday necessities were raising.",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "The rise in the prices were too much.",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "They were rising the flag.",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>For more than forty years the cost of food has been rising. It has now reached a point where a growing number of people believe that it is far too high, and that bringing it down will be one of the great challenges of the twenty-first century. That cost, however, is not in immediate cash. In the West at least, most food is now far cheaper to buy in relative terms than it was in 1960. The cost is in the collateral damage of the very methods of food production that have made the food cheaper: in the pollution of water, the enervation of soil, the destruction of wildlife, the harm to animal welfare and the threat to human health caused by modern industrial agriculture.</p><p>Which one is grammatically correct?</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "'cost' itself is the noun.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q031",
+      "num": 31,
+      "options": {
+        "A": {
+          "html": "Cost-effective",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Cost",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Costance",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Costly",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>For more than forty years the cost of food has been rising. It has now reached a point where a growing number of people believe that it is far too high, and that bringing it down will be one of the great challenges of the twenty-first century. That cost, however, is not in immediate cash. In the West at least, most food is now far cheaper to buy in relative terms than it was in 1960. The cost is in the collateral damage of the very methods of food production that have made the food cheaper: in the pollution of water, the enervation of soil, the destruction of wildlife, the harm to animal welfare and the threat to human health caused by modern industrial agriculture.</p><p>Which one is the correct noun form of ‘cost’?</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": null,
+      "held": true,
+      "id": "RU_A_2023-24_G3-Q032",
+      "num": 32,
+      "options": {
+        "A": {
+          "html": "Mutual degeneration",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Harming each other",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Fatalities",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Collective loss",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>For more than forty years the cost of food has been rising. It has now reached a point where a growing number of people believe that it is far too high, and that bringing it down will be one of the great challenges of the twenty-first century. That cost, however, is not in immediate cash. In the West at least, most food is now far cheaper to buy in relative terms than it was in 1960. The cost is in the collateral damage of the very methods of food production that have made the food cheaper: in the pollution of water, the enervation of soil, the destruction of wildlife, the harm to animal welfare and the threat to human health caused by modern industrial agriculture.</p><p>Which one is the equivalent of ‘collateral damage’?</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": null,
+      "held": true,
+      "id": "RU_A_2023-24_G3-Q033",
+      "num": 33,
+      "options": {
+        "A": {
+          "html": "Several species of wildlife are declining.",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "The taste of food has deteriorated in recent years.",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "The financial costs of environmental damage are widely recognized.",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "One of the costs is illness caused by food.",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>For more than forty years the cost of food has been rising. It has now reached a point where a growing number of people believe that it is far too high, and that bringing it down will be one of the great challenges of the twenty-first century. That cost, however, is not in immediate cash. In the West at least, most food is now far cheaper to buy in relative terms than it was in 1960. The cost is in the collateral damage of the very methods of food production that have made the food cheaper: in the pollution of water, the enervation of soil, the destruction of wildlife, the harm to animal welfare and the threat to human health caused by modern industrial agriculture.</p><p>Which one of the following contains true information about the extract?</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "C renders every word (not in immediate cash = তাৎক্ষণিক নগদে নয়); D drops 'cash', changing the meaning (the cost is real but not paid in money).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q034",
+      "num": 34,
+      "options": {
+        "A": {
+          "html": "সেই খরচ অবশ্য নগদের তাৎক্ষণিকতা নয়।",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "সেই খরচ অবশ্য তাৎক্ষণিক নগদে তা নয়।",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সেই খরচ অবশ্য তাৎক্ষণিক নগদে নয়।",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সেই খরচ অবশ্য তাৎক্ষণিক নয়।",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>For more than forty years the cost of food has been rising. It has now reached a point where a growing number of people believe that it is far too high, and that bringing it down will be one of the great challenges of the twenty-first century. That cost, however, is not in immediate cash. In the West at least, most food is now far cheaper to buy in relative terms than it was in 1960. The cost is in the collateral damage of the very methods of food production that have made the food cheaper: in the pollution of water, the enervation of soil, the destruction of wildlife, the harm to animal welfare and the threat to human health caused by modern industrial agriculture.</p><p>Which one is the acceptable translation of ‘That cost however, is not in immediate cash’?</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": null,
+      "held": true,
+      "id": "RU_A_2023-24_G3-Q035",
+      "num": 35,
+      "options": {
+        "A": {
+          "html": "Food and their tastes",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Cost of food",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "The nature of cost",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Costs of modern industrial agriculture",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>For more than forty years the cost of food has been rising. It has now reached a point where a growing number of people believe that it is far too high, and that bringing it down will be one of the great challenges of the twenty-first century. That cost, however, is not in immediate cash. In the West at least, most food is now far cheaper to buy in relative terms than it was in 1960. The cost is in the collateral damage of the very methods of food production that have made the food cheaper: in the pollution of water, the enervation of soil, the destruction of wildlife, the harm to animal welfare and the threat to human health caused by modern industrial agriculture.</p><p>Which of the following is the most suitable title for the extract?</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": null,
+      "held": true,
+      "id": "RU_A_2023-24_G3-Q036",
+      "num": 36,
+      "options": {
+        "A": {
+          "html": "Adjective phrase",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Noun phrase",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Adverbial phrase",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Adverbial adjunct",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>For more than forty years the cost of food has been rising. It has now reached a point where a growing number of people believe that it is far too high, and that bringing it down will be one of the great challenges of the twenty-first century. That cost, however, is not in immediate cash. In the West at least, most food is now far cheaper to buy in relative terms than it was in 1960. The cost is in the collateral damage of the very methods of food production that have made the food cheaper: in the pollution of water, the enervation of soil, the destruction of wildlife, the harm to animal welfare and the threat to human health caused by modern industrial agriculture.</p><p>The prepositional phrase ‘in immediate cash’ in the extract is used as a/an-</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "lean against = rest on for support.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q037",
+      "num": 37,
+      "options": {
+        "A": {
+          "html": "to",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "in",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "against",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "around",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Mita is leaning ___ the wall.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "recapitulate = restate, sum up; not regret.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q038",
+      "num": 38,
+      "options": {
+        "A": {
+          "html": "Recount",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Restate",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Regret",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Repeat",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which is not a synonym of ‘recapitulate’?",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "exponential (growth) = increasingly rapid.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q039",
+      "num": 39,
+      "options": {
+        "A": {
+          "html": "becoming more and more known",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "becoming more precise",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "becoming more and more rapid",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "becoming more apparent",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "The meaning of the word ‘exponential’ is-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "when pigs fly = never.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q040",
+      "num": 40,
+      "options": {
+        "A": {
+          "html": "Something is about to take place",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Future seems bright",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Something will never happen",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Something is alluring",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "What does the idiom ‘when pigs fly’ imply?",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "jump on the bandwagon = join a popular trend.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q041",
+      "num": 41,
+      "options": {
+        "A": {
+          "html": "Criticizing popular trends",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Joining a popular activity or trend",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Avoiding public attention",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Refusing to follow the crowd",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "What does the idiom ‘jump on the bandwagon’ mean?",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "vain -&gt; vanity.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q042",
+      "num": 42,
+      "options": {
+        "A": {
+          "html": "Vainly",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Vein",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Vanity",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Vain",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "What is the noun of the word ‘vain’?",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "'one of the + plural noun + which + plural verb': spots ... allow.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q043",
+      "num": 43,
+      "options": {
+        "A": {
+          "html": "spot, allow",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "spots, allows",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "spots, allow",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "spotlights, allows",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Kuakata is one of the unique ___ which ___ a visitor to watch both the sunrise and the sunset from the beach.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "querulous = complaining; complaisant = obliging, agreeable.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q044",
+      "num": 44,
+      "options": {
+        "A": {
+          "html": "Argumentative",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Complaisant",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Contentious",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Irritable",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which word is an antonym of ‘querulous’?",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "burn the midnight oil = work late at night.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q045",
+      "num": 45,
+      "options": {
+        "A": {
+          "html": "To work late into the night",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "To set something on fire at midnight",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "To waste time in the evening",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "To sleep early",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "What does the expression ‘burn the midnight oil’ mean?",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "superfluous = unnecessary, redundant.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q046",
+      "num": 46,
+      "options": {
+        "A": {
+          "html": "Necessary",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Redundant",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Crucial",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Essential",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which word is synonym for ‘superfluous’?",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "'For a moment' tells how long: adverbial.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q047",
+      "num": 47,
+      "options": {
+        "A": {
+          "html": "Adjective",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Noun phrase",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Determiner",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Adverbial",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<u>For a moment</u> the girl stood speechless. The underlined part is a/an-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "was + past participle (baked) + by agent.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q048",
+      "num": 48,
+      "options": {
+        "A": {
+          "html": "Sara bakes the cake",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "The cake was bake by Sara",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "The cake was baked by Sara",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "The cake was baking by Sara",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Choose the correct passive form:",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "ephemeral = short-lived, brief.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q049",
+      "num": 49,
+      "options": {
+        "A": {
+          "html": "Lasting",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Brief",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Eternal",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Continuous",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Choose the correct synonym for ‘ephemeral’.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "money goes on (is spent on) something.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q050",
+      "num": 50,
+      "options": {
+        "A": {
+          "html": "on",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "in",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "with",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "by",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Fifty percent of his monthly income goes ___ food.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "'Each of them' takes a singular verb: was given.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q051",
+      "num": 51,
+      "options": {
+        "A": {
+          "html": "One of the girls was beautiful.",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Either you or he was absent.",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Each of them were given prizes.",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "He and I are friends.",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Pick out the incorrect sentence-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "accepted": [
+        "A",
+        "D"
+      ],
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q052",
+      "num": 52,
+      "options": {
+        "A": {
+          "html": "Cynosure",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Margin",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Periphery",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Nexus",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "'Nelson Mandela is at the <u>epicenter</u> of our time, ours in South Africa, and yours, wherever you are.' Tae meaning of the underlined word is-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "mitigate = make less severe, alleviate.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q053",
+      "num": 53,
+      "options": {
+        "A": {
+          "html": "Intensify",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Aggravate",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Alleviate",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Complicate",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "What does the word ‘mitigate’ mean?",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "rare is an adjective.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q054",
+      "num": 54,
+      "options": {
+        "A": {
+          "html": "Adverb",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Adjective",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Preposition",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Noun",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "What part of speech is ‘rare’?",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Let's ... takes the tag 'shall we?'",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q055",
+      "num": 55,
+      "options": {
+        "A": {
+          "html": "shall we",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "will we",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "should we",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "can we",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Let's sit under these tress, ___?",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "'however' joining two independent clauses needs a semicolon before and a comma after; A is a comma splice, C and D run-ons.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q056",
+      "num": 56,
+      "options": {
+        "A": {
+          "html": "She likes oranges, however, she dislikes apples.",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "She likes oranges; however, she dislikes apples.",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "She likes oranges however she dislikes apples.",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "She likes oranges however, she dislikes apples.",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which sentence is punctuated correctly?",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Launched from Cape Canaveral on 11 May 2018 (US date; 12 May Bangladesh time). D is the only option with the right date.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q057",
+      "num": 57,
+      "options": {
+        "A": {
+          "html": "১০ মে, ২০১৭",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "১১ মে, ২০১৭",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "১০ মে, ২০১৮",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "১১ মে, ২০১৮",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোন তারিখে ‘বঙ্গবন্ধু স্যাটেলাইট-১’ উৎক্ষেপণ করা হয়?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": null,
+      "held": true,
+      "id": "RU_A_2023-24_G3-Q058",
+      "num": 58,
+      "options": {
+        "A": {
+          "html": "মোখা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "মিধিলি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "হামুন",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "কোনোটিই নয়",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বাংলাদেশে সর্বশেষ আঘাত হানা ঘূর্ণিঝড়টির নাম কী?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Five Eyes = intelligence alliance of Australia, Canada, NZ, UK, US.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q059",
+      "num": 59,
+      "options": {
+        "A": {
+          "html": "শান্তি জোট",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "গোয়েন্দা জোট",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "নিরপেক্ষ জোট",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "বেসামরিক জোট",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘Five Eyes (FVEY)’ কী?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Bhutan: first carbon-negative country.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q060",
+      "num": 60,
+      "options": {
+        "A": {
+          "html": "চীন",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ঘানা",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ভুটান",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "তুরস্ক",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "পৃথিবীতে কার্বন প্রভাবমুক্ত প্রথম দেশ কোনটি?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": null,
+      "held": true,
+      "id": "RU_A_2023-24_G3-Q061",
+      "num": 61,
+      "options": {
+        "A": {
+          "html": "প্লেটো",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "সক্রেটিস",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "এরিস্টটল",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "অগাস্ট কোঁত",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘আধুনিক শিক্ষার জনক’ বলা হয় কোন দার্শনিককে?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": null,
+      "held": true,
+      "id": "RU_A_2023-24_G3-Q062",
+      "num": 62,
+      "options": {
+        "A": {
+          "html": "যুক্তরাষ্ট্র",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "কানাডা",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "যুক্তরাজ্য",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "[?]",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোন দেশের [?] প্রথা/রীতিনীতির উপর ভিত্তি করে [?]?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "সূর্য দীঘল বাড়ি was directed by Sheikh Niamat Ali and Masihuddin Shaker.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q063",
+      "num": 63,
+      "options": {
+        "A": {
+          "html": "নারীর কথা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "মাটির ময়না",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "আদম সুরত",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সূর্য দীঘল বাড়ি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোনটি তারেক মাসুদ-এর চলচ্চিত্র নয়?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Singapore is not a G20 member.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q064",
+      "num": 64,
+      "options": {
+        "A": {
+          "html": "ফ্রান্স",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "জাপান",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ইন্দোনেশিয়া",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সিঙ্গাপুর",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "নিচের কোন দেশ জি ২০-এর সদস্য নয়?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Gazette notification issued 2 March 2022 (after cabinet approval 20 Feb 2022).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q065",
+      "num": 65,
+      "options": {
+        "A": {
+          "html": "১ মার্চ, ২০২২",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "২ মার্চ, ২০২২",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "৭ মার্চ, ২০২২",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "২৬ মার্চ, ২০২২",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘জয় বাংলা’কে কোন তারিখে বাংলাদেশের জাতীয় স্লোগান হিসেবে ঘোষণা করা হয়?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Rabindranath (ভানুসিংহ ঠাকুরের পদাবলী).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q066",
+      "num": 66,
+      "options": {
+        "A": {
+          "html": "কাজী নজরুল ইসলাম",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "রবীন্দ্রনাথ ঠাকুর",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "রামরাম বসু",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "প্রমথ চৌধুরী",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘ভানুসিংহ ঠাকুর’ কার ছদ্মনাম?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Captain M. Mansur Ali held finance in the Mujibnagar government.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q067",
+      "num": 67,
+      "options": {
+        "A": {
+          "html": "অধ্যাপক ইউসুফ আলী",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "এ এইচ এম কামারুজ্জামান",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "তাজউদ্দীন আহমদ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ক্যাপ্টেন এম মনসুর আলী",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "মুজিবনগর সরকারের অর্থমন্ত্রীর নাম কী?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Brick Lane (2003) by Monica Ali.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q068",
+      "num": 68,
+      "options": {
+        "A": {
+          "html": "অরুন্ধতী রায়",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "কিরণ দেশাই",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "কামিলা শামসি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "মনিকা আলী",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘Brick Lane’- উপন্যাসটির লেখক কে?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "National emblem designed by Kamrul Hassan.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q069",
+      "not_scored": "display_broken",
+      "num": 69,
+      "options": {
+        "A": {
+          "html": "কামরুল হাসান",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "মোহাম্মদ ইদ্রিস",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "[?]",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "শিবনারায়ণ রায়",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বাংলাদেশের জাতীয় প্রতীকে থাকা ‘ভাসমান শাপলা’ -এর ডিজাইনার কে?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "OTT = Over The Top.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q070",
+      "num": 70,
+      "options": {
+        "A": {
+          "html": "Over the Time",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Over the Train",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Over the Top",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Over the Treaty",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "OTT- এর পূর্ণরূপ কী?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "South Africa = Proteas.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q071",
+      "num": 71,
+      "options": {
+        "A": {
+          "html": "নিউজিল্যান্ড",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "অস্ট্রেলিয়া",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "দক্ষিণ আফ্রিকা",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ভারত",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোন দেশের ক্রিকেট দল ‘প্রোটিয়াস’ নামে পরিচিত?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Anthony Mascarenhas (1986).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q072",
+      "num": 72,
+      "options": {
+        "A": {
+          "html": "Mark Taylor",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Anthony Mascarenhas",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Mark Twain",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Robert Frost",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘Bangladesh: A Legacy of Blood’- এর লেখক কে?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Angle = abs(11×0 − 60×5)/2 = 150°.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q073",
+      "num": 73,
+      "options": {
+        "A": {
+          "html": "১৫০ ডিগ্রী",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "৮৫ ডিগ্রী",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "৮৪ ডিগ্রী",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "৮০ ডিগ্রী",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বিকাল ৫টায় ঘড়ির ঘণ্টা ও মিনিটের কাঁটার মধ্যে কোণের পরিমাণ কত ডিগ্রী হবে?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Kyoto Protocol (1997) on GHG emission cuts.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q074",
+      "num": 74,
+      "options": {
+        "A": {
+          "html": "গ্রিন পিস প্রটোকল",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "গ্রিন হাউস প্রটোকল",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "কিয়োটো প্রটোকল",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "রিওডি প্রটোকল",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "গ্রিনহাউজ গ্যাসের নির্গমন কমানোর জন্য স্বাক্ষরিত চুক্তির নাম কী?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Byomkesh Bakshi created by Sharadindu Bandyopadhyay.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q075",
+      "num": 75,
+      "options": {
+        "A": {
+          "html": "শরদিন্দু বন্দ্যোপাধ্যায়",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "নীহাররঞ্জন গুপ্ত",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "শীর্ষেন্দু মুখোপাধ্যায়",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সত্যজিৎ রায়",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘সত্যান্বেষী ব্যোমকেশ’-কোন লেখকের সৃষ্টি?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Halda: natural carp breeding ground, fertilized eggs collected commercially.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q076",
+      "num": 76,
+      "options": {
+        "A": {
+          "html": "কর্ণফুলি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "সাঙ্গু",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "তিতাস",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "হালদা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বাংলাদেশের কোন নদী থেকে বাণিজ্যিক ভিত্তিতে সর্বাধিক পরিমাণ মাছের রেণু সংগ্রহ করা হয়?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Remakri falls, Thanchi, Bandarban.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q077",
+      "num": 77,
+      "options": {
+        "A": {
+          "html": "রাঙামাটি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "খাগড়াছড়ি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "বান্দরবান",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সিলেট",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "রেমাক্রি জলপ্রপাত কোথায় অবস্থিত?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Rickshaws and rickshaw painting in Dhaka inscribed 6 Dec 2023.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q078",
+      "num": 78,
+      "options": {
+        "A": {
+          "html": "বাউল গান",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "মঙ্গল শোভাযাত্রা",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ঢাকার রিকশা ও রিকশাচিত্র",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সিলেটের শীতল পাটি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "৬ ডিসেম্বর, ২০২৩ তারিখে নিচের কোনটিকে UNESCO অধরা সাংস্কৃতিক ঐতিহ্য ঘোষণা করে?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "New York = Big Apple.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q079",
+      "num": 79,
+      "options": {
+        "A": {
+          "html": "শিকাগো",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "রোম",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "নিউইয়র্ক",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "প্যারিস",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোন শহরকে ‘Big Apple’ বলা হয়?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_A_2023-24_G3-Q080",
+      "num": 80,
+      "options": {
+        "A": {
+          "html": "এরিস্টটল",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "টিএইচ গ্রিন",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "গার্নার",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "নেপোলিয়ন",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘রাষ্ট্র সৃষ্টি হয়নি, গড়ে উঠেছে’ -এই উক্তিটি কার?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    }
+  ],
+  "release": "v1",
+  "rules_source": {
+    "bn": "সময়, নম্বর ও নেগেটিভ মার্কিং: প্রথম আলো ইংরেজি, ৫ মার্চ ২০২৪",
+    "en": "Time, marks and negative marking: Prothom Alo English, 5 March 2024"
+  },
+  "schema": "studyroom.bundle/1",
+  "set_label": "Group 3",
+  "source": {
+    "bn": "রাজশাহী বিশ্ববিদ্যালয়, ২০২৩–২৪ শিক্ষাবর্ষের ভর্তি পরীক্ষা, এ ইউনিট, মানবিক (বাংলা ভার্সন)। ছাপা প্রশ্নের বই থেকে টাইপ করা; সরকারি কপি নয়।",
+    "en": "University of Rajshahi admission test 2023–24, Unit A, Humanities (Bangla Version). Typed from a printed question book; not an official copy."
+  },
+  "source_hash": "sha256:f1a29985839e37f5f67ad784e3fa58b36172fd97412f29a35b53a27fc69761af",
+  "subjects": [
+    "bangla",
+    "english",
+    "gk"
+  ],
+  "twin_note_code": null,
+  "unit": {
+    "bn": "এ ইউনিট, মানবিক (বাংলা ভার্সন)",
+    "code": "A",
+    "en": "Unit A, Humanities (Bangla Version)"
+  },
+  "university": {
+    "bn": "রাজশাহী বিশ্ববিদ্যালয়",
+    "code": "RU",
+    "en": "University of Rajshahi"
+  }
+}

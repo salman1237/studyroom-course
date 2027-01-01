@@ -32,6 +32,7 @@ class SetRow:
     bonus_only_count: int
     duration_min: int
     negative_marking: Decimal
+    mark_per_correct: Decimal | None
 
 
 @dataclass(frozen=True)
@@ -102,6 +103,7 @@ async def sets_for_course(session: AsyncSession, course_id: str) -> list[SetRow]
             QuestionSetRelease.release,
             QuestionSetRelease.duration_min,
             QuestionSetRelease.negative_marking,
+            QuestionSetRelease.mark_per_correct,
             QuestionSetRelease.bundle["academic_year"],  # only this key leaves the DB, not the whole bundle
             twins.c.note_code,
             counts.c.total,
@@ -129,8 +131,21 @@ async def sets_for_course(session: AsyncSession, course_id: str) -> list[SetRow]
             bonus_only_count=int(bonus_only or 0),
             duration_min=duration_min,
             negative_marking=negative_marking,
+            mark_per_correct=mark_per_correct,
         )
-        for qs, release, duration_min, negative_marking, year_label, twin, total, held, bonus, bonus_only in rows
+        for (
+            qs,
+            release,
+            duration_min,
+            negative_marking,
+            mark_per_correct,
+            year_label,
+            twin,
+            total,
+            held,
+            bonus,
+            bonus_only,
+        ) in rows
     ]
 
 

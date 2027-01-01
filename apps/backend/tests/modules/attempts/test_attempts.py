@@ -215,7 +215,25 @@ async def test_the_answer_key_scores_full_marks_and_held_questions_never_count(
     answers = {qid: (a or "A") for qid, a in key().items()}  # held questions get an answer too
     got = (await post(http, answers=answers)).json()
     assert (got["mark"], got["percent"], got["scored_total"]) == ("58.00", "100.0", 58)
+    assert got["full_marks"] is None  # 1 each, as on every paper that says nothing else
     assert got["counts"] == {"right": 58, "wrong": 0, "blank": 0, "bonus": 0, "held": 2}
+
+
+async def test_a_papers_own_mark_per_right_answer_counts_and_says_out_of_how_many(
+    http: httpx.AsyncClient, c365: respx.MockRouter, db_session: AsyncSession, imported: None
+) -> None:
+    await db_session.execute(
+        update(QuestionSetRelease).where(QuestionSetRelease.note_code == BN).values(mark_per_correct=Decimal("1.25"))
+    )
+    await db_session.commit()
+    answers = {qid: (a or "A") for qid, a in key().items()}
+    first = next(qid for qid in answers if qid not in HELD)
+    answers[first] = wrong(answers[first])
+    got = (await post(http, answers=answers)).json()
+    # 57 right of 58 scored: 57 x 1.25 - 0.25 = 71.00 of 72.50
+    assert (got["mark"], got["full_marks"], got["scored_total"], got["percent"]) == ("71.00", "72.50", 58, "97.9")
+    again = (await http.get(f"/api/v1/attempts/{uuid.UUID(int=1)}", headers=AUTH)).json()
+    assert (again["mark"], again["full_marks"]) == ("71.00", "72.50")
 
 
 async def test_a_missing_answer_is_blank(http: httpx.AsyncClient, c365: respx.MockRouter, imported: None) -> None:

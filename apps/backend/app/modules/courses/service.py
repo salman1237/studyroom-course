@@ -89,6 +89,7 @@ class CourseService:
                     bonus_only_count=s.bonus_only_count,
                     duration_min=s.duration_min,
                     negative_marking=format(s.negative_marking, "f"),
+                    mark_per_correct=None if s.mark_per_correct is None else format(s.mark_per_correct, "f"),
                     twin_note_code=s.twin_note_code,
                     ranked=s.note_code in ranked,
                 )

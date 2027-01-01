@@ -151,6 +151,7 @@ def _result(attempt: Attempt, release: str, subject_order: list[str], corrected:
         mark=_text(attempt.mark),
         percent=_text(attempt.percent),
         scored_total=attempt.scored_total,
+        full_marks=_text(attempt.full_marks),
         counts=CountsOut.model_validate(attempt.counts),
         by_subject={k: SubjectOut.model_validate(v) for k, v in subjects},  # paper order
         grade_matches_client=_matches(attempt, corrected),
@@ -226,7 +227,13 @@ class AttemptService:
             release = await self._release(payload)
             rows = _graded_set(payload, await repo.questions(self._session, release.id))
             try:
-                graded = grade(graded_questions(rows), payload.answers, release.negative_marking, self._rules)
+                graded = grade(
+                    graded_questions(rows),
+                    payload.answers,
+                    release.negative_marking,
+                    self._rules,
+                    release.mark_per_correct,
+                )
             except GradingError as exc:  # ids and choices are checked before: only stored data or rules get here
                 log.error("grading_failed", attempt_id=str(payload.attempt_id), note_code=payload.note_code,
                           release=release.release, error=type(exc).__name__)  # fmt: skip

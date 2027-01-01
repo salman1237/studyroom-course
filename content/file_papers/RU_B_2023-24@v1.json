@@ -1,0 +1,2820 @@
+{
+  "academic_year": {
+    "bn": "২০২৩–২৪",
+    "en": "2023–24"
+  },
+  "duration_min": 60,
+  "language": "bn",
+  "mark_per_correct": 1.25,
+  "negative_marking": 0.25,
+  "note_code": "RU_B_2023-24",
+  "questions": [
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "dog days = hottest period of summer (Oxford).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q001",
+      "num": 1,
+      "options": {
+        "A": {
+          "html": "carefree",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "rainy days",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "misfortune",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "hot weather",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘Dog days’ means-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "passage: 'digital currency ... based on Blockchain technology'.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q002",
+      "num": 2,
+      "options": {
+        "A": {
+          "html": "AI technology",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Blockchain technology",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Computer technology",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Information technology",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>There will hardly be anyone who will be ignorant of the name of cryptocutency. For the last few years, cryptocurrency has become very popular all over the world. Its craze in Bangladesh has also increased very fast. It’s nothing but a digital currency that is based on Blockchain technology. Some popular cryptocurrencies are Bitcoin, Binance coin, Ethereum, XRP, etc.<br>The most important thing about this currency is that it’s completely decentralized, which means that there is no control of any country over it, that’s why many countries still consider it illegal, but recently India has considered it legal.<br>It’s such a currency that doesn’t exist in physical form, but with its help, you can buy any goods and also do investing and trade. When a transaction takes place, it’s monitored through powerful computers, which is called cryptocurrency mining in another language.</p><p>Cryptocurrency is based on-</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "passage: decentralized = no control of any country.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q003",
+      "num": 3,
+      "options": {
+        "A": {
+          "html": "regulated currency",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "currency sanctions",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "control of IMF",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "no control of any country",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>There will hardly be anyone who will be ignorant of the name of cryptocutency. For the last few years, cryptocurrency has become very popular all over the world. Its craze in Bangladesh has also increased very fast. It’s nothing but a digital currency that is based on Blockchain technology. Some popular cryptocurrencies are Bitcoin, Binance coin, Ethereum, XRP, etc.<br>The most important thing about this currency is that it’s completely decentralized, which means that there is no control of any country over it, that’s why many countries still consider it illegal, but recently India has considered it legal.<br>It’s such a currency that doesn’t exist in physical form, but with its help, you can buy any goods and also do investing and trade. When a transaction takes place, it’s monitored through powerful computers, which is called cryptocurrency mining in another language.</p><p>The meaning of ‘cryptocurrency is decentralized’-</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "passage: transactions monitored through powerful computers = mining.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q004",
+      "num": 4,
+      "options": {
+        "A": {
+          "html": "governing transactions by powerful computers",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "gold mining by powerful computers",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "cryptocurrency investment",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "money circulations by powerful computers",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>There will hardly be anyone who will be ignorant of the name of cryptocutency. For the last few years, cryptocurrency has become very popular all over the world. Its craze in Bangladesh has also increased very fast. It’s nothing but a digital currency that is based on Blockchain technology. Some popular cryptocurrencies are Bitcoin, Binance coin, Ethereum, XRP, etc.<br>The most important thing about this currency is that it’s completely decentralized, which means that there is no control of any country over it, that’s why many countries still consider it illegal, but recently India has considered it legal.<br>It’s such a currency that doesn’t exist in physical form, but with its help, you can buy any goods and also do investing and trade. When a transaction takes place, it’s monitored through powerful computers, which is called cryptocurrency mining in another language.</p><p>Cryptocurrency mining means-</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "crypto is used as exchange medium, store of value, unit of account: all.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q005",
+      "num": 5,
+      "options": {
+        "A": {
+          "html": "medium of exchange",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "store of value",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "unit of account",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "all",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>There will hardly be anyone who will be ignorant of the name of cryptocutency. For the last few years, cryptocurrency has become very popular all over the world. Its craze in Bangladesh has also increased very fast. It’s nothing but a digital currency that is based on Blockchain technology. Some popular cryptocurrencies are Bitcoin, Binance coin, Ethereum, XRP, etc.<br>The most important thing about this currency is that it’s completely decentralized, which means that there is no control of any country over it, that’s why many countries still consider it illegal, but recently India has considered it legal.<br>It’s such a currency that doesn’t exist in physical form, but with its help, you can buy any goods and also do investing and trade. When a transaction takes place, it’s monitored through powerful computers, which is called cryptocurrency mining in another language.</p><p>Cryptocurrency can serve as-</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "sales journal records credit sales only.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q006",
+      "num": 6,
+      "options": {
+        "A": {
+          "html": "সকল বিক্রয়",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "নগদ বিক্রয়",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "বাকিতে বিক্রয়",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "বিক্রয় ফেরত",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বিক্রয় বহিতে যা লিপিবদ্ধ হয়-",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "accepted": [
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_B_2023-24-Q007",
+      "num": 7,
+      "options": {
+        "A": {
+          "html": "সম্পদ হ্রাস, আয় বৃদ্ধি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "খরচ হ্রাস, সম্পদ বৃদ্ধি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সম্পদ হ্রাস, খরচ বৃদ্ধি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "আয় হ্রাস, সম্পদ বৃদ্ধি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "অগ্রিম খরচের সমন্বয়-",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "accrued revenue: asset up, revenue raises owner's equity.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q008",
+      "num": 8,
+      "options": {
+        "A": {
+          "html": "সম্পদ বৃদ্ধি ও মালিকানা স্বত্ব হ্রাস",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "সম্পদ বৃদ্ধি ও মালিকানা স্বত্ব বৃদ্ধি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সম্পদ বৃদ্ধি ও দায় হ্রাস",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "দায় বৃদ্ধি ও মালিকানা স্বত্ব বৃদ্ধি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "“সেবা প্রদান করা হয়েছে কিন্তু টাকা পাওয়া যায়নি” -মৌলিক হিসাব সমীকরণে লেনদেনটির প্রভাব-",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "closing entries zero temporary (revenue) accounts; others are real accounts.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q009",
+      "num": 9,
+      "options": {
+        "A": {
+          "html": "service revenue",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "advertising supplies",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "prepaid insurance",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "accumulated depreciation",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Closing এন্ট্রি সম্পন্ন করলে, যে হিসাবটির ব্যালেন্স শূন্য হয়ে যাবে-",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "should be credited 260 but debited 620: 260+620 = 880.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q010",
+      "num": 10,
+      "options": {
+        "A": {
+          "html": "২৬০",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "৩৬০",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "৬২০",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "৮৮০",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "ব্যাংক চার্জ ২৬০ টাকা নগদান বইতে ভুলক্রমে ৬২০ টাকা ডেবিট করা হয়েছে। নগদান বই ও ব্যাংক বিবরণীর উদ্বৃত্তের পার্থক্য কত হবে?",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_B_2023-24-Q011",
+      "num": 11,
+      "options": {
+        "A": {
+          "html": "ক্রয় ফেরত বহি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "বিক্রয় ফেরত বহি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ক্রয় বহি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "বিক্রয় বহি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "ডেবিট নোটের সাহায্যে কোনটি লেখা হয়?",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "old partners share 2/3 in 5:2 = 10/21, 4/21; new 1/3 = 7/21 -&gt; 10:4:7.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q012",
+      "num": 12,
+      "options": {
+        "A": {
+          "html": "৫ : ২ : ৩",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "১০ : ২ : ৬",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "১০ : ৪ : ৭",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "৪ : ২ : ১",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "দুইজন অংশীদারের মুনাফা বণ্টনের অনুপাত ৫:২। যদি ১/৩ অংশ বণ্টনের চুক্তিতে তৃতীয় অংশীদার আগমন করে, তবে মুনাফা বণ্টনের নতুন অনুপাত কত?",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "negative agreement: 'and neither do I'.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q013",
+      "num": 13,
+      "options": {
+        "A": {
+          "html": "I don’t too",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "neither I do",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "I do neither",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "neither do I",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "My family members do not like tea and ______.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "study of ancient societies = archaeology.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q014",
+      "num": 14,
+      "options": {
+        "A": {
+          "html": "History",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Anthology",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Anthropology",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Archaeology",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "The study of ancient societies:",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": null,
+      "held": true,
+      "id": "RU_B_2023-24-Q015",
+      "num": 15,
+      "options": {
+        "A": {
+          "html": "প্রাচী",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "দূরপ্রাচ্য",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "প্রতীচ্য",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "পাশ্চাত্য",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "প্রাচ্যের বিপরীত শব্দ-",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Katz: technical skill matters most at first-line (lowest) level.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q016",
+      "num": 16,
+      "options": {
+        "A": {
+          "html": "উচ্চ পর্যায়",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "মধ্যম পর্যায়",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "প্রথম পর্যায়",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সব পর্যায়ের ব্যবস্থাপকদের",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কারিগরি দক্ষতা বিশেষভাবে প্রয়োজন হয়-",
+        "latex_ok": true
+      },
+      "subject": "management",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Oxford: if rain keeps off, it does not fall.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q017",
+      "num": 17,
+      "options": {
+        "A": {
+          "html": "set back",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "stay out",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "stay away",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "keep off",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "I hope that the rain will ___ for out picnic tomorrow.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "infatuation (intense passion) vs apathy (lack of feeling).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q018",
+      "num": 18,
+      "options": {
+        "A": {
+          "html": "Celebration",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Separation",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Apathy",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Psychopath",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "The antonym of the word ‘infatuation’ is-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "lean against.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q019",
+      "num": 19,
+      "options": {
+        "A": {
+          "html": "before",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "for",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "against",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "by",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Javed was leaning ___ a lamp post.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "second conditional: if + past, would + base verb.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q020",
+      "num": 20,
+      "options": {
+        "A": {
+          "html": "would have, would drive",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "had, had driven",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "had, would drive",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "would have had, would drive",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "If I ___ a more reliable car, then I _____ to Dhaka rather than fly.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "turn down = reject.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q021",
+      "num": 21,
+      "options": {
+        "A": {
+          "html": "turned away",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "turned off",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "turned out",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "turned down",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "They ____ my proposal.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "accepted": [
+        "B",
+        "C",
+        "D"
+      ],
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_B_2023-24-Q022",
+      "num": 22,
+      "options": {
+        "A": {
+          "html": "smell",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "smells",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "smelled",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "seemed",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Something ___ very good.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "accepted": [
+        "A",
+        "B",
+        "D"
+      ],
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_B_2023-24-Q023",
+      "num": 23,
+      "options": {
+        "A": {
+          "html": "A man’s leg",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "A sheep’s heart",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "A table’s leg",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "A car door",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which one is correct?",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "two past actions with before: earlier one in past perfect (had sent).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q024",
+      "num": 24,
+      "options": {
+        "A": {
+          "html": "sent",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "would send",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "had sent",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "was sending",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Before you gave answers, sir ___ them to us.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "BEP needs fixed cost, variable cost and price, not total sales volume.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q025",
+      "num": 25,
+      "options": {
+        "A": {
+          "html": "স্থির ব্যয়",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "পরিবর্তনশীল ব্যয়",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "পণ্যের বিক্রয় মূল্য",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "মোট বিক্রয়ের পরিমাণ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "একটি কোম্পানির সমচ্ছেদ বিন্দু নির্ণয়ে নিম্নের যে তথ্যটি লাগে না-",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "CA:CL = 7:3, WC = 4 parts = 30,000 -&gt; CA = 52,500.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q026",
+      "num": 26,
+      "options": {
+        "A": {
+          "html": "৫২,৫০০",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "৭০,০০০",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "২,১০,০০০",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "৯০,০০০",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "একটি কোম্পানির চলতি মূলধন ৩০,০০০ টাকা এবং চলতি অনুপাত ৭:৩ হলে, কোম্পানির চলতি সম্পদের পরিমাণ ____ টাকা হবে।",
+        "latex_ok": true
+      },
+      "subject": "finance",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "(50,000-2,500)/10 = 4,750 x 6/12 = 2,375.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q027",
+      "num": 27,
+      "options": {
+        "A": {
+          "html": "২,৫০০",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "২,৩৭৫",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "৪,৭৫০",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "৫,০০০",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "১লা জুলাই ২০২০ সালে একটি মেশিন ৫০,০০০ টাকায় ক্রয় করা হয় যার আয়ুষ্কাল ১০ বছর এবং অবশিষ্ট মূল্য ২,৫০০ টাকা। হিসাববর্ষ ৩১শে ডিসেম্বর তারিখে সমাপ্ত হলে সরলরৈখিক পদ্ধতিতে মেশিনটির ২০২০ সালে অবচয় ____ টাকা হবে।",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "চিরুনি = চির্ + উনি; other splits are not words.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q028",
+      "num": 28,
+      "options": {
+        "A": {
+          "html": "চিরু + নি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "চির্ + উনি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "চিরুন + ই",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "চির + উন্নি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘চিরুনি’ শব্দটির সন্ধি বিচ্ছেদ-",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "বৈশিষ্ট্য = বিশিষ্ট + ষ্ণ্য প্রত্যয়.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q029",
+      "num": 29,
+      "options": {
+        "A": {
+          "html": "সন্ধিযোগে",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "সমাসযোগে",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "প্রত্যয়যোগে",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "উপসর্গযোগে",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘বৈশিষ্ট্য’ শব্দটি গঠিত হয়েছে-",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "EBT 1,50,000 (already after debenture interest) x 0.6 = 90,000; less pref. dividend 50,000 = 40,000 / 1,00,000 = 0.40.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q030",
+      "num": 30,
+      "options": {
+        "A": {
+          "html": "০.৩০",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "০.৪০",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "০.৮৪",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "০.৯০",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "এক পি কোম্পানি লিঃ এর ৮% হারে ২,০০,০০০ টাকার ডিবেঞ্চার, ১০% হারে ৫,০০,০০০ টাকার অগ্রাধিকার শেয়ার এবং প্রতিটি ১০ টাকা মূল্যের ১,০০,০০০ সাধারণ শেয়ার রয়েছে। যদি বছর শেষে কোম্পানির কর পূর্ববর্তী মুনাফা ১,৫০,০০০ টাকা হয় এবং কর হার ৪০% হয় তবে (সাধারণ) শেয়ার প্রতি আয় ____ টাকা।",
+        "latex_ok": true
+      },
+      "subject": "finance",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "goods drawn: drawings Dr, purchases Cr.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q031",
+      "num": 31,
+      "options": {
+        "A": {
+          "html": "উত্তোলন হিসাব ডে./ক্রয় হিসাব ক্রে.",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "উত্তোলন হিসাব ডে./মজুদ হিসাব ক্রে.",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "বিক্রয় হিসাব ডে./মজুদ হিসাব ক্রে.",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ক্রয় হিসাব ডে./উত্তোলন হিসাব ক্রে.",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "নিজ প্রয়োজনে ব্যবসায় হতে পণ্য উত্তোলন-",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "trial balance difference goes to suspense (অনিশ্চিত) account.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q032",
+      "num": 32,
+      "options": {
+        "A": {
+          "html": "পি/এল হিসাব",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "নামিক হিসাব",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "মূলধন হিসাব",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "অনিশ্চিত হিসাব",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "রেওয়ামিলের দু’দিকের পার্থক্য যে হিসাবের মাধ্যমে দেখানো হয়-",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "deposit in transit is added to the bank statement balance.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q033",
+      "num": 33,
+      "options": {
+        "A": {
+          "html": "ব্যাংক ব্যালেন্সের সাথে যোগ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ব্যাংক ব্যালেন্স থেকে বিয়োগ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "নগদান বহি-র ব্যালেন্স থেকে বিয়োগ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "নগদান বহি-র ব্যালেন্সের সাথে যোগ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "ব্যাংক সমন্বয় বিবরণীতে “Deposit in transit” কিভাবে সমন্বয় হবে?",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "depreciation charged to measure correct profit (matching).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q034",
+      "num": 34,
+      "options": {
+        "A": {
+          "html": "সম্পদের মূল্য হ্রাস করতে",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "আয় বৃদ্ধি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "কর বোঝা হ্রাস করতে",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সঠিক মুনাফা নির্ণয়ে",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "অবচয় ধার্য করা হয়-",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "constant tax rate: net profit rises by the same 10% (11,000 -&gt; 12,100; 6,600 -&gt; 7,260).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q035",
+      "num": 35,
+      "options": {
+        "A": {
+          "html": "১০% বাড়বে",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "১১% বাড়বে",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "৯.৯% বাড়বে",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "৬% বাড়বে",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "একটি ফার্মের নীট মুনাফা ৬,৬০০ টাকা, করের হার ৪০%। করপূর্ব মুনাফা ১০% বৃদ্ধি পেলে নীট মুনাফা-",
+        "latex_ok": true
+      },
+      "subject": "finance",
+      "svg": null
+    },
+    {
+      "accepted": [
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_B_2023-24-Q036",
+      "num": 36,
+      "options": {
+        "A": {
+          "html": "৳ ১২,০০০",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "৳ ৪৩,০০০",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "৳ ৪৩,০০০",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "৳ ৯,৫০০",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "একটি সম্পদের ক্রয়মূল্য ৫০,০০০ টাকা, স্থাপন ব্যয় ৫,০০০ টাকা, ভগ্নাবশেষ মূল্য ৭,০০০ টাকা এবং আয়ুষ্কাল ১২ বছর। সরলরৈখিক পদ্ধতিতে ৩ বছর পর সম্পদের বহি মূল্য-",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "subsidiary ledger posted daily from special journals.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q037",
+      "num": 37,
+      "options": {
+        "A": {
+          "html": "বার্ষিক",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "মাসিক",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সাপ্তাহিক",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "দৈনিক",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "ক্রয় বহি থেকে সাবসিডিয়ারি লেজারে যে ভিত্তিতে পোস্টিং করা হয়-",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_B_2023-24-Q038",
+      "num": 38,
+      "options": {
+        "A": {
+          "html": "নগদ প্রদান বহি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "বিক্রয় বহি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সাধারণ বহি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "নগদ গ্রহণ বহি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "ধারে বিক্রীত পণ্য ফেরত আসলে যে বহিতে লিপিবদ্ধ করা হয়-",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "jeopardy = peril.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q039",
+      "num": 39,
+      "options": {
+        "A": {
+          "html": "existing",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "peril",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "sluggish",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "protest",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "The synonym of ‘jeopardy’ is-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "DDB rate 25%: 2022 15,000; 2023 = 45,000 x 25% = 11,250.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q040",
+      "num": 40,
+      "options": {
+        "A": {
+          "html": "৳ ৬,৫০০",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "৳ ১১,২৫০",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "৳ ১,৫০০",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "৳ ৬,৫৬২",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "নোমান কোম্পানি ১ জানুয়ারী ২০২২ সালে একটি সরঞ্জাম ক্রয় করে। সরঞ্জামটির ক্রয়মূল্য ৬০,০০০ টাকা, আয়ুষ্কাল ৮ বছর এবং অবশিষ্ট মূল্য ৮,০০০ টাকা। ২০২৩ সালে দ্বিগুণ ক্রমহ্রাসমান জের পদ্ধতিতে সরঞ্জামটির অবচয়-",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_B_2023-24-Q041",
+      "num": 41,
+      "options": {
+        "A": {
+          "html": "৳ ৪৫,০০০",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "৳ ৪৬,০০০",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "৳ ৪৯,০০০",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "৳ ৫০,০০০",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "এবিসি কোম্পানি একটি পুরাতন মেশিন বিনিময় করেছে যার বহি মূল্য ৩৯,০০০ টাকা এবং ন্যায্য বাজার মূল্য ছিল ৩৫,০০০ টাকা। নতুন মেশিনটির মূল্য হিসাবে পুরাতন মেশিনসহ অতিরিক্ত ১০,০০০ টাকা পরিশোধ করা হয়েছে। এবিসি কোম্পানির বহিতে নতুন মেশিনটির মূল্য রেকর্ড হবে-",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "budget = plan expressed in numbers.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q042",
+      "num": 42,
+      "options": {
+        "A": {
+          "html": "লক্ষ্য",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "বাজেট",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "প্রকল্প",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "মিশন",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "পরিকল্পনার গাণিতিক প্রকাশ-",
+        "latex_ok": true
+      },
+      "subject": "management",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Table A = model articles of association.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q043",
+      "num": 43,
+      "options": {
+        "A": {
+          "html": "পরিমেল নিয়মাবলী",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "স্মারকলিপি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "বিবরণপত্র",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "অংশীদারী চুক্তি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘টেবিল এ’ সংশ্লিষ্ট বিষয়-",
+        "latex_ok": true
+      },
+      "subject": "management",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_B_2023-24-Q044",
+      "num": 44,
+      "options": {
+        "A": {
+          "html": "প্রাকৃতিক",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "অর্থনৈতিক",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সামাজিক",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সাংস্কৃতিক",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "মানব সম্পদ কোন ধরনের পরিবেশের উপাদান?",
+        "latex_ok": true
+      },
+      "subject": "management",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "bonus shares are issued free to existing holders.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q045",
+      "num": 45,
+      "options": {
+        "A": {
+          "html": "রাইট শেয়ার",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "বোনাস শেয়ার",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "অগ্রাধিকার শেয়ার",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সাধারণ শেয়ার",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "যে ধরণের শেয়ারের জন্য অর্থ প্রদান করতে হয় না-",
+        "latex_ok": true
+      },
+      "subject": "finance",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "promotion is not a training method; others are on/off-the-job methods.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q046",
+      "num": 46,
+      "options": {
+        "A": {
+          "html": "সেমিনার",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "শিক্ষানবিশ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "পদ পরিবর্তন",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "পদোন্নতি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "প্রশিক্ষণের পদ্ধতি নয়-",
+        "latex_ok": true
+      },
+      "subject": "management",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "e-retailing sells directly to final consumers.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q047",
+      "num": 47,
+      "options": {
+        "A": {
+          "html": "ই-ব্যবসায়",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ই-মার্কেটিং",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ই-রিটেইলিং",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ই-কমার্স",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "সম্পূর্ণ ভোক্তা সম্পর্কিত ব্যবসায়-",
+        "latex_ok": true
+      },
+      "subject": "management",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "pension insurance is a life insurance policy.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q048",
+      "num": 48,
+      "options": {
+        "A": {
+          "html": "সামাজিক",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "জীবন",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ব্যক্তিগত",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সম্পত্তি বীমা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "পেনশন বীমা, যে বীমা শ্রেণীর অন্তর্ভুক্ত-",
+        "latex_ok": true
+      },
+      "subject": "finance",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "patent grants exclusive right to the inventor.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q049",
+      "num": 49,
+      "options": {
+        "A": {
+          "html": "প্যাটেন্ট",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ট্রেডমার্ক",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "কপিরাইট",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "আইএসও",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "আবিষ্কারের মর্যাদা লাভের জন্য আবিষ্কারকে যে সনদ দেয়া হয়-",
+        "latex_ok": true
+      },
+      "subject": "management",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "toothpaste bought habitually with little effort: convenience good.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q050",
+      "num": 50,
+      "options": {
+        "A": {
+          "html": "বিশিষ্ট",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "সাধারণ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সুবিধাজনক",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "জরুরী পণ্য",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "টুথপেস্ট যে ধরণের পণ্য-",
+        "latex_ok": true
+      },
+      "subject": "marketing",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Companies Act 1994 s.4: banking max 10, other business max 20 partners.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q051",
+      "num": 51,
+      "options": {
+        "A": {
+          "html": "১০, ২০",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "১০, ১৫",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "১৫, ১০",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "২০, ১০",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "ব্যাংকিং ও অ-ব্যাংকিং ব্যবসায়ের ক্ষেত্রে সর্বোচ্চ অংশীদারের সংখ্যা যথাক্রমে-",
+        "latex_ok": true
+      },
+      "subject": "management",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "division of labour and specialisation mark functional organisation.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q052",
+      "num": 52,
+      "options": {
+        "A": {
+          "html": "সরলরৈখিক",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "কার্যভিত্তিক",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "পদস্থকর্মী",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "কমিটি সংগঠন",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "শ্রম বিভাজন ও বিশেষায়ণ যে সংগঠন কাঠামোর বৈশিষ্ট্য-",
+        "latex_ok": true
+      },
+      "subject": "management",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "human resource activates all other resources.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q053",
+      "num": 53,
+      "options": {
+        "A": {
+          "html": "ভূমি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "মূলধন",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "কার্যকরী মূলধন",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "মানব সম্পদ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "অন্য সব সম্পদকে কার্যকর করে যে সম্পদ-",
+        "latex_ok": true
+      },
+      "subject": "management",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "programme is single-use; policy, strategy, procedure are standing plans.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q054",
+      "num": 54,
+      "options": {
+        "A": {
+          "html": "নীতি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "কৌশল",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "প্রক্রিয়া",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "কর্মসূচি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "স্থায়ী পরিকল্পনা নয়-",
+        "latex_ok": true
+      },
+      "subject": "management",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "standardisation = setting quality standards.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q055",
+      "num": 55,
+      "options": {
+        "A": {
+          "html": "পণ্য বিভাজন",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "পণ্য নির্ধারণ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "মান নির্ধারণ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "পণ্য নির্দিষ্টকরণ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "প্রমিতকরণ বলতে বুঝায়-",
+        "latex_ok": true
+      },
+      "subject": "marketing",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "consultative direction improves planning quality via participation.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q056",
+      "num": 56,
+      "options": {
+        "A": {
+          "html": "পরিকল্পনার উৎকর্ষতা বৃদ্ধি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "দ্রুত সিদ্ধান্ত গ্রহণ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ব্যয় বৃদ্ধি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "নির্বাহীদের কর্তৃত্ব বৃদ্ধি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "পরামর্শমূলক নির্দেশনার সুবিধা-",
+        "latex_ok": true
+      },
+      "subject": "management",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "background action in past continuous with 'as'.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q057",
+      "num": 57,
+      "options": {
+        "A": {
+          "html": "was shining",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "shined",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "had shined",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "has shined",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "As the sun ____, I decided to go out.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "a sapling grows into a tree as a baby into an adult.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q058",
+      "num": 58,
+      "options": {
+        "A": {
+          "html": "Bush",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Tree",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Plant",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Seed",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Baby : Adult :: Sapling : _____",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "lower bank rate makes credit cheaper, money supply rises.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q059",
+      "num": 59,
+      "options": {
+        "A": {
+          "html": "হ্রাস পায়",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "বৃদ্ধি পায়",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "অপরিবর্তিত থাকে",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "উঠানামা করে",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "ব্যাংক হার হ্রাস পেলে বাজারে অর্থ সরবরাহ-",
+        "latex_ok": true
+      },
+      "subject": "finance",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": null,
+      "held": true,
+      "id": "RU_B_2023-24-Q060",
+      "num": 60,
+      "options": {
+        "A": {
+          "html": "চার্টার পার্টি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ঋণপত্র",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "এন্ট্রি বিল",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "আকাশ পথের বিল",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "আন্তর্জাতিক বাণিজ্যে মালিকানা সম্পদ হিসেবে ব্যবহৃত হয়-",
+        "latex_ok": true
+      },
+      "subject": "management",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "deferred shares are usually issued to promoters.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q061",
+      "num": 61,
+      "options": {
+        "A": {
+          "html": "পরিচালকের প্রতিনিধি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "প্রবর্তক",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "অবলেখক",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "পরিচালক",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "সাধারণত বিলম্বিত শেয়ার যাকে ইস্যু করা যায়-",
+        "latex_ok": true
+      },
+      "subject": "finance",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "debentures may be issued at par, discount or premium.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q062",
+      "num": 62,
+      "options": {
+        "A": {
+          "html": "সমমূল্যে",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "অবহারে",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "অধিহারে",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সবগুলি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "ঋণপত্র ইস্যু করা যায়-",
+        "latex_ok": true
+      },
+      "subject": "finance",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": null,
+      "held": true,
+      "id": "RU_B_2023-24-Q063",
+      "num": 63,
+      "options": {
+        "A": {
+          "html": "৳ ৫,০০০",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "৳ ১০,০০০",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "৳ ৩০,০০০",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "৳ ২০,০০০",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "মি. জাহিদ, স্কয়ার ফার্মা লিমিটেডের প্রতিটি ১০০ টাকা মূল্যমানের ১০০টি শেয়ার প্রিমিয়ামসহ প্রতি শেয়ার ২০০ টাকায় ক্রয় করেন। তাঁর দায় কত টাকা পর্যন্ত সীমাবদ্ধ?",
+        "latex_ok": true
+      },
+      "subject": "management",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "capital ratio 25:35:50; C = 22,000 x 50/110 = 10,000.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q064",
+      "num": 64,
+      "options": {
+        "A": {
+          "html": "৳ ৫,০০০",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "৳ ৭,০০০",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "৳ ১০,০০০",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "৳ ১১,০০০",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "লাভ-ক্ষতি মূলধন অনুপাতের বণ্টিত হবে এই শর্তে সমঝোতার ভিত্তিতে A, B, C তিন বন্ধু ব্যবসায় শুরু করে। বছরের শুরুতে তাদের মূলধন যথাক্রমে ২৫,০০০, ৩৫,০০০ ও ৫০,০০০ টাকা ছিল। মুনাফার পরিমান ২২,০০০ টাকা হলে C -এর প্রাপ্য মুনাফা-",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "money received today has present value equal to itself.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q065",
+      "num": 65,
+      "options": {
+        "A": {
+          "html": "৯০ টাকা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "১১০ টাকা",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "১০০ টাকা",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "৯০.৯০ টাকা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "তুমি যদি আজ ১০০ টাকা পাও এবং বাজারে সুদ হার ১০% হয় তবে ১০০ টাকার বর্তমান মূল্য-",
+        "latex_ok": true
+      },
+      "subject": "finance",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": null,
+      "held": true,
+      "id": "RU_B_2023-24-Q066",
+      "num": 66,
+      "options": {
+        "A": {
+          "html": "ঝুঁকি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "লোকসান",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ক্ষতিপূরণ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "কোনোটিই নয়",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বীমাতে ‘পেরিল’ শব্দটি যা বুঝাতে ব্যবহৃত হয়-",
+        "latex_ok": true
+      },
+      "subject": "finance",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "A 5,500, OE 4,250 -&gt; L 1,250; new A 6,750, L 2,300 -&gt; OE 4,450.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q067",
+      "num": 67,
+      "options": {
+        "A": {
+          "html": "৪,৪৫০",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "৫,৫০০",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "৩,০০০",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "৬,৭৫০",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "আর্থিক বছরের শুরুতে উদ্বৃত্তপত্রে সম্পত্তির পরিমাণ ছিল ৫,৫০০ টাকা এবং মালিকের মূলধন ছিল ৪,২৫০ টাকা। উক্ত বছরে সম্পত্তি বেড়েছে ১,২৫০ টাকা এবং দায় বেড়েছে ১,০৫০ টাকা। বছর শেষে মালিকের মূলধনের পরিমান ____ টাকা হবে।",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "COGAS = COGS + closing stock = 14,000 + 700 = 14,700.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q068",
+      "num": 68,
+      "options": {
+        "A": {
+          "html": "১৫,২০০",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "১৪,২০০",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "১৩,৮০০",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "১৪,৭০০",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "যদি প্রারম্ভিক মজুদ, সমাপনী মজুদ এবং বিক্রীত পণ্যের ব্যয় যথাক্রমে ৫০০ টাকা, ৭০০ টাকা, এবং ১৪,০০০ টাকা হয় তবে বিক্রয়যোগ্য পণ্যের ব্যয় ____ টাকা।",
+        "latex_ok": true
+      },
+      "subject": "accounting",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "অর্ক = সূর্য.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q069",
+      "num": 69,
+      "options": {
+        "A": {
+          "html": "বায়ু",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "সমুদ্র",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সূর্য্য",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "নভোমন্ডল",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘অর্ক’ শব্দের সমার্থ-",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Shamsur Rahman: 'নক্ষত্রের মতো ঝরে ... বর্ণমালা'.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q070",
+      "num": 70,
+      "options": {
+        "A": {
+          "html": "নক্ষত্র",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ফুল",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "রৌদ্র",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "রক্তের সাথে",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘ফেব্রুয়ারি ১৯৬৯’ কবিতায় বর্ণমালাকে তুলনা করা হয়েছে-",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "বিনে is an অনুসর্গ (post-position).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q071",
+      "num": 71,
+      "options": {
+        "A": {
+          "html": "উপসর্গ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "অনুসর্গ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "যোজক",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ক্রিয়া",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘তুমি বিনে আমার কেউ নেই।’ এখানে ‘বিনে’ একটি-",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Zend is the language of Avesta commentary.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q072",
+      "num": 72,
+      "options": {
+        "A": {
+          "html": "ভাষা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "জাতি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "গ্রন্থ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "গোষ্ঠী",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘জেন্দা’ কি?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_B_2023-24-Q073",
+      "num": 73,
+      "options": {
+        "A": {
+          "html": "হিন্দি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "তুর্কি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ফরাসি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ফারসি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘জিলাপি’ কোন ভাষা হতে আগত শব্দ?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Mir Jafar was called 'Clive's donkey'.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q074",
+      "num": 74,
+      "options": {
+        "A": {
+          "html": "রাজ বল্লভ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "উমিচাঁদ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "মির জাফর",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "মিরন",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "নবাব সিরাজের পতনের পর ‘ক্লাইভের গাধা’ পরিচিতি পায়-",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Abul Fazal's novel চৌচির.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q075",
+      "num": 75,
+      "options": {
+        "A": {
+          "html": "নাটক",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "প্রবন্ধ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "উপন্যাস",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ছোট গল্প",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘চৌচির’ কোন ধরনের রচনা?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "half of + plural noun takes plural verb.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q076",
+      "num": 76,
+      "options": {
+        "A": {
+          "html": "is",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "not",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "are",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "be",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Half of the glasses __ broken.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "neither of + plural noun takes singular verb.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q077",
+      "num": 77,
+      "options": {
+        "A": {
+          "html": "Neither of the statements are correct.",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Neither of the statements is correct.",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Neither os the statements are to be corrected.",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Neither of the statements were correct.",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Choose the correct sentence-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Nazrul's essay collection যুগবাণী.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q078",
+      "num": 78,
+      "options": {
+        "A": {
+          "html": "পত্রিকা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "কাব্যগ্রন্থ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "উপন্যাস",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "প্রবন্ধ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘যুগবাণী’ কোন ধরনের সাহিত্যকর্ম?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "বাক্ দ্বারা বিতণ্ডা: তৃতীয়া তৎপুরুষ.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_B_2023-24-Q079",
+      "num": 79,
+      "options": {
+        "A": {
+          "html": "তৃতীয়া তৎপুরুষ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "দ্বন্দ্ব",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "রূপক কর্মধারয়",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "মধ্যপদলোপী কর্মধারয়",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘বাগবিতণ্ডা’ শব্দটির সমাস-",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": null,
+      "held": true,
+      "id": "RU_B_2023-24-Q080",
+      "num": 80,
+      "options": {
+        "A": {
+          "html": "পৃথক আইনি স্বত্তা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "চিরস্থায়ী উত্তরাধিকার",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সাধারণ মিল",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "কৃত্রিম ব্যক্তি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোম্পানির ধারাবাহিকতা স্থিতিশীল হবার কারণ-",
+        "latex_ok": true
+      },
+      "subject": "management",
+      "svg": null
+    }
+  ],
+  "release": "v1",
+  "rules_source": {
+    "bn": "সময়, নম্বর ও নেগেটিভ মার্কিং: প্রথম আলো ইংরেজি, ৫ মার্চ ২০২৪",
+    "en": "Time, marks and negative marking: Prothom Alo English, 5 March 2024"
+  },
+  "schema": "studyroom.bundle/1",
+  "set_label": null,
+  "source": {
+    "bn": "রাজশাহী বিশ্ববিদ্যালয়, ২০২৩–২৪ শিক্ষাবর্ষের ভর্তি পরীক্ষা, বি ইউনিট, বাণিজ্য গ্রুপ (বাংলা ভার্সন)। ছাপা প্রশ্নের বই থেকে টাইপ করা; সরকারি কপি নয়।",
+    "en": "University of Rajshahi admission test 2023–24, Unit B, Business Studies group (Bangla Version). Typed from a printed question book; not an official copy."
+  },
+  "source_hash": "sha256:1eb9cbffc0b208eed7a988a229696f692787205bd21bfb48b46de28252707723",
+  "subjects": [
+    "english",
+    "accounting",
+    "bangla",
+    "management",
+    "finance",
+    "marketing"
+  ],
+  "twin_note_code": null,
+  "unit": {
+    "bn": "বি ইউনিট, বাণিজ্য গ্রুপ (বাংলা ভার্সন)",
+    "code": "B",
+    "en": "Unit B, Business Studies group (Bangla Version)"
+  },
+  "university": {
+    "bn": "রাজশাহী বিশ্ববিদ্যালয়",
+    "code": "RU",
+    "en": "University of Rajshahi"
+  }
+}

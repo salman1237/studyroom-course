@@ -31,6 +31,10 @@ def grade(rules: dict[str, Any], inp: dict[str, Any]) -> dict[str, Any]:
     neg = Decimal(inp["negative_marking"])
     per = Decimal(rules["mark_per_correct"])
     bonus_mark = Decimal(rules["bonus_mark"])
+    own = inp.get("mark_per_correct")  # a paper may give its own mark per right answer (F115); a bonus gives it too
+    worth = Decimal(own) if own is not None else Decimal(1)
+    if own is not None:
+        per = bonus_mark = worth
     md, pd = rules["mark_decimals"], rules["percent_decimals"]
     answers: dict[str, str | None] = inp["answers"]
     total = Decimal(0)
@@ -65,12 +69,13 @@ def grade(rules: dict[str, Any], inp: dict[str, Any]) -> dict[str, Any]:
     def pct(mark: Decimal, n: int) -> str:
         if n == 0:
             return q(Decimal(0), pd)
-        return q(max(Decimal(0), mark / Decimal(n) * 100), pd)
+        return q(max(Decimal(0), mark / (Decimal(n) * worth) * 100), pd)
 
     return {
         "mark": q(total, md),
         "percent": pct(total, scored),
         "scored_total": scored,
+        **({"full_marks": q(scored * worth, md)} if own is not None else {}),
         "counts": counts,
         "by_subject": {
             k: {"mark": q(v["mark"], md), "percent": pct(v["mark"], v["scored"]),
@@ -109,6 +114,8 @@ def main() -> int:
         errors.append("rules.json: bonus_without_key must be 'bonus_only' (Q-14)")
     if rules.get("multiple_keys") != "any_listed_is_right":
         errors.append("rules.json: multiple_keys must be 'any_listed_is_right' (F104)")
+    if rules.get("paper_mark_per_correct") != "from_bundle_if_given":
+        errors.append("rules.json: paper_mark_per_correct must be 'from_bundle_if_given' (F115)")
     if rules.get("precedence", [None])[0] != "held":
         errors.append("rules.json: 'held' must come first in precedence (held questions are never scored)")
     ids: set[str] = set()
@@ -119,9 +126,9 @@ def main() -> int:
         ids.add(cid)
         got = grade(rules, case["input"])
         exp = case["expected"]
-        for key in ("mark", "percent", "scored_total", "counts", "by_subject"):
-            if exp.get(key) != got[key]:
-                errors.append(f"{cid}: expected {key}={exp.get(key)!r}, reference gives {got[key]!r}")
+        for key in ("mark", "percent", "scored_total", "full_marks", "counts", "by_subject"):
+            if exp.get(key) != got.get(key):
+                errors.append(f"{cid}: expected {key}={exp.get(key)!r}, reference gives {got.get(key)!r}")
         for item in case["input"]["questions"]:  # the engines refuse a bad list of right options (F104): so must a case
             opts = item.get("options", ["A", "B", "C", "D"])  # F105: A-D, or A-E on a five-option question
             if opts not in (["A", "B", "C", "D"], ["A", "B", "C", "D", "E"]):

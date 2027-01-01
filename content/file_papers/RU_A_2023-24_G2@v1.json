@@ -1,0 +1,2818 @@
+{
+  "academic_year": {
+    "bn": "২০২৩–২৪",
+    "en": "2023–24"
+  },
+  "duration_min": 60,
+  "language": "bn",
+  "mark_per_correct": 1.25,
+  "negative_marking": 0.25,
+  "note_code": "RU_A_2023-24_G2",
+  "questions": [
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q001",
+      "not_scored": "display_broken",
+      "num": 1,
+      "options": {
+        "A": {
+          "html": "মহাকালের স্রোত",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "[?] নদীর জল",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ক ও খ দুটোই",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "উপরের কোনোটিই নয়",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘চারিদিকে বাঁকা জল করিতেছে খেলা’- ‘বাঁকা জল’ বলতে কী বোঝানো হয়েছে?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "বিলাসী শব্দার্থ: কলার কাঁদি = কলার ছড়া.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q002",
+      "num": 2,
+      "options": {
+        "A": {
+          "html": "কলার ছড়া",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "অকর্মণ্য ব্যক্তি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "উচ্ছিষ্ট খেয়া",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "কাঁটা জাতীয় গাছ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘কলার কাঁদি’ অর্থ-",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "‘আমার পথ’ নজরুলের ‘রুদ্র-মঙ্গল’ (1927) গ্রন্থভুক্ত.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q003",
+      "num": 3,
+      "options": {
+        "A": {
+          "html": "রাজবন্দীর জবানবন্দী",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "দুর্দিনের যাত্রী",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "রুদ্র-মঙ্গল",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "যুগবাণী",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘আমার পথ’ প্রবন্ধটি কোন গ্রন্থের অন্তর্ভুক্ত?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "নজরুল, ‘আমার পথ’: \"আমার কর্ণধার আমি\".",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q004",
+      "num": 4,
+      "options": {
+        "A": {
+          "html": "রোকেয়া সাখাওয়াত হোসেন",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "প্রমথ চৌধুরী",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সুকান্ত ভট্টাচার্য",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "কাজী নজরুল ইসলাম",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘আমার কর্ণধার আমি’- এ উক্তিটি কার?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "মাসি-পিসি: \"কানাইয়ের সাথে গোকুলের যে তিনজন পেয়াদা এসেছে\".",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q005",
+      "num": 5,
+      "options": {
+        "A": {
+          "html": "তিন",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "চার",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "পাঁচ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ছয়",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কানাইয়ের সঙ্গে গোকুলের কতজন পেয়াদা এসেছিল?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "\"আমার চেতনা যেন একটি শাদা সত্যিকার পাখি\".",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q006",
+      "num": 6,
+      "options": {
+        "A": {
+          "html": "চন্দ্র",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "পাখি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "পারুলতা",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "কাটা সুপারি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘লোক লোকান্তর’ কবিতায় কবির চেতনা কীসের রূপকে রূপকায়িত?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q007",
+      "not_scored": "display_broken",
+      "num": 7,
+      "options": {
+        "A": {
+          "html": "আনন্দের সুর",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "[?]",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ব্যর্থতার দীর্ঘশ্বাস",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "[?]",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘এ বয়স কালো লক্ষ দীর্ঘশ্বাসে’ -চরণটি দ্বারা কী বোঝানো হয়েছে?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q008",
+      "num": 8,
+      "options": {
+        "A": {
+          "html": "হৃদয়বিদারী অস্ত্র",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "প্রাণঘাতী অস্ত্র",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "মানবিকতার অস্ত্র",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ভালোবাসার অস্ত্র",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘সেই অস্ত্র’ কবিতায় কোন অস্ত্রের কথা বলা হয়েছে?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "ক থেকে ম পর্যন্ত ২৫টি বর্গীয় বর্ণ.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q009",
+      "num": 9,
+      "options": {
+        "A": {
+          "html": "৫টি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "২৫টি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "২০টি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "১৫টি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বাংলা ভাষায় বর্গীয় বর্ণ কয়টি?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "বিলাসী গল্পে দুই মানব-মানবীর প্রেমের মহিমা.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q010",
+      "num": 10,
+      "options": {
+        "A": {
+          "html": "বঞ্চনা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "বিরহ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "প্রেম",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "দায়িত্ববোধ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "মৃত্যুঞ্জয় ও বিলাসীর মধ্যে রূপায়িত হয়েছে-",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "সহিত + য = সাহিত্য: সহিতের ভাব, মিলন.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q011",
+      "num": 11,
+      "options": {
+        "A": {
+          "html": "কল্পনা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "গল্পকথা",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সহিতের ভাব ও মিলন",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "লিখিত চিন্তা-ভাবনা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘সাহিত্য’ শব্দের অর্থ-",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": null,
+      "held": true,
+      "id": "RU_A_2023-24_G2-Q012",
+      "num": 12,
+      "options": {
+        "A": {
+          "html": "ক্ষীণবল",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ক্ষণজীবী",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "কৃশপীড়িত",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ক্ষিপ্রতা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "অশুদ্ধ শব্দটি চিহ্নিত কর-",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "\"এই পথে আলো জ্বেলে-এ-পথেই পৃথিবীর ক্রমমুক্তি হবে; সে অনেক শতাব্দীর মনীষীর কাজ\".",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q013",
+      "num": 13,
+      "options": {
+        "A": {
+          "html": "শিক্ষার প্রসার ঘটানো",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "কবিতা রচনা করা",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "শিক্ষা প্রতিষ্ঠান তৈরি করা",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "পৃথিবীর ক্রমমুক্তি ঘটানো",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘সুচেতনা’ কবিতায় ‘অনেক শতাব্দীর মনীষীর কাজ’-",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "উপমিত কর্মধারয়: আঁখি পদ্মের ন্যায় (cf. মুখ চন্দ্রের ন্যায় = চন্দ্রমুখ).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q014",
+      "num": 14,
+      "options": {
+        "A": {
+          "html": "আঁখি পদ্মের ন্যায়",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "আঁখির মতো পদ্ম",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "পদ্ম রূপ আঁখি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "পদ্মের ন্যায় আঁখি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘পদ্মআঁখি’ শব্দের ব্যাসবাক্য কী?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "উ + ঈ = ব্ + ঈ: তনু + ঈ = তন্বী.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q015",
+      "num": 15,
+      "options": {
+        "A": {
+          "html": "তন + বী",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "তনু + ই",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "তন্ + বি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "তনু + ঈ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘তন্বী’ শব্দের সঠিক সন্ধি বিচ্ছেদ-",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "উত্তম + অঙ্গ = উত্তমাঙ্গ = মাথা.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q016",
+      "num": 16,
+      "options": {
+        "A": {
+          "html": "মাথা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "হৃৎপিণ্ড",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "পাকস্থলী",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "হাত-পা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "তোমার শরীরের উত্তমাঙ্গ কোনটি?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "হাট ও বাজার = হাটবাজার.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q017",
+      "num": 17,
+      "options": {
+        "A": {
+          "html": "একাদশ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "হাটবাজার",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সাম্যবাদ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "বিপদাপন্ন",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "নিচের কোনটি দ্বন্দ্ব সমাসের উদাহরণ?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "উদীচী = উত্তর দিক (প্রতীচী = পশ্চিম).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q018",
+      "num": 18,
+      "options": {
+        "A": {
+          "html": "পূর্বদিক",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "পশ্চিমদিক",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "উত্তরদিক",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "দক্ষিণদিক",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘মাগো যুগে যুগে চিরজয় তুমি উদীচী জ্যোতি’-এখানে ‘উদীচী’ অর্থ কী?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "ঘ ধ ভ মহাপ্রাণ.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q019",
+      "num": 19,
+      "options": {
+        "A": {
+          "html": "ঘ, ধ, ভ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ক, প, চ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ড, ট, ক",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ঙ, ঞ, ম",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "নিচের কোন গুচ্ছ মহাপ্রাণ ধ্বনির উদাহরণ?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q020",
+      "num": 20,
+      "options": {
+        "A": {
+          "html": "তুরঙ্গম",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "নীলিমা",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "গোলাপ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "বিশেষণ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোনটি যোগরূঢ় শব্দের দৃষ্টান্ত?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "accepted": [
+        "A",
+        "C"
+      ],
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q021",
+      "num": 21,
+      "options": {
+        "A": {
+          "html": "প্রলয়",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "অনাসৃষ্টি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ধ্বংস",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "অজস্র",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘সৃষ্টি’র বিপরীত শব্দ-",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "যেমন-তেমন পরস্পর-নির্ভর: সাপেক্ষ সর্বনাম.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q022",
+      "num": 22,
+      "options": {
+        "A": {
+          "html": "আত্মবাচক",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "সাপেক্ষ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "পারস্পরিক",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "অনির্দিষ্টজ্ঞাপক",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘যেমন কর্ম তেমন ফল’- বাক্যে ‘যেমন’ এবং ‘তেমন’ কোন ধরনের সর্বনাম?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "‘সব’ ও ‘রা’ দুই বহুবচন একসাথে: বাহুল্য.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q023",
+      "num": 23,
+      "options": {
+        "A": {
+          "html": "সেই মানুষেরা সবচেয়ে ভালো",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "সন্ধ্যা পাখিদের নীড়ে ফেরার সময়",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "সেইসব ছাত্রছাত্রীরা ভবিষ্যতে ভালো করে",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "পাহাড়ের মতো মেঘরাশি আকাশে ভাসে",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোন বাক্যে বহুবচনের বাহুল্যদোষ ঘটেছে?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q024",
+      "num": 24,
+      "options": {
+        "A": {
+          "html": "বাঙালির",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ক্রীতদাসের",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "শ্রমিকের",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "শোষিতের",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "পিঠে রক্তজবার মতো দাগ ছিলো কার?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Pakistani army called freedom fighters miscreants.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q025",
+      "num": 25,
+      "options": {
+        "A": {
+          "html": "পাকবাহিনী",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "মিত্রবাহিনী",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "রাজাকার",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "মুক্তিবাহিনী",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘রেইনকোট’ গল্পে ‘মিসক্রিয়েন্ট’ কারা?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Avesta: Zoroastrian (Persian fire-worshippers) scripture.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q026",
+      "num": 26,
+      "options": {
+        "A": {
+          "html": "পারস্যের অগ্নি-উপাসকের",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "জৈনদের",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ইহুদীদের",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "আর্যদের",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘আবেস্তা’ কাদের ধর্মগ্রন্থ?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "সন্ধি ধ্বনিতত্ত্বের আলোচ্য.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q027",
+      "num": 27,
+      "options": {
+        "A": {
+          "html": "ভাষাতত্ত্বে",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "ধ্বনিতত্ত্বে",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "রূপতত্ত্বে",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "বাক্যতত্ত্বে",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "সন্ধি ব্যাকরণের কোন অংশে আলোচিত হয়?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "মুসলমানীর গল্পে হবির খাঁ চরিত্র.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q028",
+      "num": 28,
+      "options": {
+        "A": {
+          "html": "গফুর",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "মেহের আলী",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "হবির খাঁ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "অপূর্ব",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোনটি রবীন্দ্রনাথের ‘মুসলমানির গল্প’র চরিত্র?",
+        "latex_ok": true
+      },
+      "subject": "bangla",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Extract focuses on evidence of intelligence in ants.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q029",
+      "num": 29,
+      "options": {
+        "A": {
+          "html": "Ants vs Humans",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Human Superiority",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Ant Intelligence",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Problems of human intelligence",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>When we think of intelligent members of the animal kingdom, the creatures that spring immediately to mind are apes and monkeys But in fact, the social lives of members of the insect kingdom are sufficiently complex to suggest more than a hint of intelligence. Among these, the world of the ant has come in for considerable scrutiny lately, and the idea that ants demonstrate sparks of cognition has certainly not been rejected by those involved in these investigations.</p><p>Which of the following is the most suitable title for the extract?</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "cognition -&gt; cognitive.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q030",
+      "num": 30,
+      "options": {
+        "A": {
+          "html": "Correction",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Recognizing",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Cognitivizing",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Cognitive",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>When we think of intelligent members of the animal kingdom, the creatures that spring immediately to mind are apes and monkeys But in fact, the social lives of members of the insect kingdom are sufficiently complex to suggest more than a hint of intelligence. Among these, the world of the ant has come in for considerable scrutiny lately, and the idea that ants demonstrate sparks of cognition has certainly not been rejected by those involved in these investigations.</p><p>Which one is the correct adjective form of ‘cognition’?</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "'spring to mind' = come up (in the mind).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q031",
+      "num": 31,
+      "options": {
+        "A": {
+          "html": "Joy",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Season",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Come up",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Small waterflow",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>When we think of intelligent members of the animal kingdom, the creatures that spring immediately to mind are apes and monkeys But in fact, the social lives of members of the insect kingdom are sufficiently complex to suggest more than a hint of intelligence. Among these, the world of the ant has come in for considerable scrutiny lately, and the idea that ants demonstrate sparks of cognition has certainly not been rejected by those involved in these investigations.</p><p>Which of the following is the appropriate meaning of ‘spring’ in the context of the extract?</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "investigate -&gt; investigator.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q032",
+      "num": 32,
+      "options": {
+        "A": {
+          "html": "Investor",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Investigator",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Investment",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Investination",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>When we think of intelligent members of the animal kingdom, the creatures that spring immediately to mind are apes and monkeys But in fact, the social lives of members of the insect kingdom are sufficiently complex to suggest more than a hint of intelligence. Among these, the world of the ant has come in for considerable scrutiny lately, and the idea that ants demonstrate sparks of cognition has certainly not been rejected by those involved in these investigations.</p><p>Which one is the agent noun of ‘investigation’?</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Extract: idea that ants show sparks of cognition is not rejected; others not stated.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q033",
+      "num": 33,
+      "options": {
+        "A": {
+          "html": "Ants use the same channels of communication as humans do",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Ants demonstrate certain sparks of intelligence which are like those of humans",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "City life is one factor that encourages the development of intelligence",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Ants are precursors to the evolution of humans",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>When we think of intelligent members of the animal kingdom, the creatures that spring immediately to mind are apes and monkeys But in fact, the social lives of members of the insect kingdom are sufficiently complex to suggest more than a hint of intelligence. Among these, the world of the ant has come in for considerable scrutiny lately, and the idea that ants demonstrate sparks of cognition has certainly not been rejected by those involved in these investigations.</p><p>Which of the following contains true information about the extract?</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "'sparks of cognition' is the object of 'demonstrate': noun phrase.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q034",
+      "num": 34,
+      "options": {
+        "A": {
+          "html": "Adjective phrase",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Noun phrase",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Adverbial phrase",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Adverbial adjunct",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>When we think of intelligent members of the animal kingdom, the creatures that spring immediately to mind are apes and monkeys But in fact, the social lives of members of the insect kingdom are sufficiently complex to suggest more than a hint of intelligence. Among these, the world of the ant has come in for considerable scrutiny lately, and the idea that ants demonstrate sparks of cognition has certainly not been rejected by those involved in these investigations.</p><p>The phrase ‘sparks of cognition’ in the extract is used as a/an-</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "come in for scrutiny = be examined closely: বেশ পর্যালোচনা হয়েছে.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q035",
+      "num": 35,
+      "options": {
+        "A": {
+          "html": "পিঁপড়ার জগৎ অনেক যাচাই-বাছাইয়ের জন্য এসেছে।",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "পিঁপড়াদের জগৎ নিয়ে বেশ পর্যালোচনা হয়েছে।",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "পিঁপড়াদের জগৎ নিয়ে বেশ সমালোচনা হয়েছে।",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "পিঁপড়াদের জগৎ বেশ খ্যাতি পেয়েছে।",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>When we think of intelligent members of the animal kingdom, the creatures that spring immediately to mind are apes and monkeys But in fact, the social lives of members of the insect kingdom are sufficiently complex to suggest more than a hint of intelligence. Among these, the world of the ant has come in for considerable scrutiny lately, and the idea that ants demonstrate sparks of cognition has certainly not been rejected by those involved in these investigations.</p><p>Which one is the acceptable translation of ‘the world of the ant has come in for considerable scrutiny’?</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "accepted": [
+        "B",
+        "D"
+      ],
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q036",
+      "num": 36,
+      "options": {
+        "A": {
+          "html": "The life comment was very serious.",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "The lively comment of the spectator was very entertaining.",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "The conversation was very live.",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "It was a live animal.",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "<p>When we think of intelligent members of the animal kingdom, the creatures that spring immediately to mind are apes and monkeys But in fact, the social lives of members of the insect kingdom are sufficiently complex to suggest more than a hint of intelligence. Among these, the world of the ant has come in for considerable scrutiny lately, and the idea that ants demonstrate sparks of cognition has certainly not been rejected by those involved in these investigations.</p><p>Which one is a correct expression?</p>",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "lip service = support in words only.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q037",
+      "num": 37,
+      "options": {
+        "A": {
+          "html": "remain sincere",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "act promptly",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "beautify lips",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "serve by words only",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘To pay lip service’ is to-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "regale = entertain, amuse, divert.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q038",
+      "num": 38,
+      "options": {
+        "A": {
+          "html": "Bore",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Tire",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Annoy",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Divert",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which is a synonym for ‘regale’?",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "scowl = frown angrily.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q039",
+      "num": 39,
+      "options": {
+        "A": {
+          "html": "look at someone in an angry way",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "smile at someone",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "express your disgust for something",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "express your love for someone",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘To scowl’ is to-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "'fast enough' modifies 'moving' (how): adverbial phrase.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q040",
+      "num": 40,
+      "options": {
+        "A": {
+          "html": "Adjective phrase",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Verb phrase",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Adverbial phrase",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Prepositional phrase",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "The train is moving <u>fast enough</u>. The underlined phrase is a/an-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "myriad = countless, numerous, of many elements; not mythical.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q041",
+      "num": 41,
+      "options": {
+        "A": {
+          "html": "Numerous",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Diverse",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Mythical",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Unnumerable",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which is not the meaning of ‘myriad’?",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": null,
+      "held": true,
+      "id": "RU_A_2023-24_G2-Q042",
+      "num": 42,
+      "options": {
+        "A": {
+          "html": "bitter",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "heart-rending",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "hopeless",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "significant",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "One of the meanings of ‘poignant’ is-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Negative subject 'nobody' takes a positive tag with 'they': have they?",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q043",
+      "num": 43,
+      "options": {
+        "A": {
+          "html": "has they",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "haven't they",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "hasn't they",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "have they",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Nobody has eaten yet, ___?",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Hardly had + past participle ... when + simple past.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q044",
+      "num": 44,
+      "options": {
+        "A": {
+          "html": "left",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "had left",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "have left",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "leaves",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Hardly had I reached the station when the university bus-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "pun = play on a word with two meanings.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q045",
+      "num": 45,
+      "options": {
+        "A": {
+          "html": "Pun",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Fun",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Wit",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Satire",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "A clever and amusing use of a word or phrase with two meanings is called-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "lie (intransitive) -&gt; lying; lay needs an object.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q046",
+      "num": 46,
+      "options": {
+        "A": {
+          "html": "The dog is laying in the sun.",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "The dog is lying in the sun.",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "The dog lays in the sun.",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "The dog laid in the sun.",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Choose the correct sentence.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "stubborn vs compliant.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q047",
+      "num": 47,
+      "options": {
+        "A": {
+          "html": "Willful",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Obstinate",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Inflexible",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Compliant",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Choose an antonym of ‘stubborn’:",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q048",
+      "num": 48,
+      "options": {
+        "A": {
+          "html": "When you come to Rajshahi, please see me.",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "He reached London on Friday.",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "An accident happened last week.",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "The book is belonged to me.",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which of the following options is incorrect?",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "'come home': home is adverbial, no preposition.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q049",
+      "num": 49,
+      "options": {
+        "A": {
+          "html": "to",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "in",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "upon",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "no preposition is required",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Father has not yet come ___ home.",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "'should dress': dress is the main verb.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q050",
+      "num": 50,
+      "options": {
+        "A": {
+          "html": "Conjunction",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Preposition",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Verb",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Noun",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "You should <u>dress</u> for cold weather today. The underlined word is a-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "A distance taken as one unit takes a singular verb; A, B, D have tense/number/voice errors.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q051",
+      "num": 51,
+      "options": {
+        "A": {
+          "html": "Five years has passed since I have seen my friend",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Ten thousands dollars are a fair price for this car",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Five kilometres is the distance from here to town",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "A terrible incident was happened yesterday",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which one is the correct sentence?",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Correct spelling: beseech.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q052",
+      "num": 52,
+      "options": {
+        "A": {
+          "html": "Besech",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Beseech",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Beseach",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Beseche",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Choose the correctly spelt word:",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "emancipation = liberation, freedom.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q053",
+      "num": 53,
+      "options": {
+        "A": {
+          "html": "servitude",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "thraldom",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "bondage",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "freedom",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "The synonym of ‘emancipation’ is-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "tongue-in-cheek = ironic, not serious: an amusing take.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q054",
+      "num": 54,
+      "options": {
+        "A": {
+          "html": "a kind of earnestness",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "a serious commitment",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "an amusing take",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "a strong conviction",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "There has been a certain <u>tongue-in-cheek</u> attitude over this matter. The underlined idiom expresses-",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "initiative is a noun or adjective (introductory, preliminary); no noun option, so adjective.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q055",
+      "num": 55,
+      "options": {
+        "A": {
+          "html": "Interjection",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Adjective",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Adverb",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Verb",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which part of speech is the word ‘Initiative’?",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "glaring = obvious; other pairs are opposites/unrelated.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q056",
+      "num": 56,
+      "options": {
+        "A": {
+          "html": "Glaring, obvious",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Bloated, shrunken",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Contingency, impossible",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Empower, forbid",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "Which pair of the words is synonymous?",
+        "latex_ok": true
+      },
+      "subject": "english",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Lyrics and tune by Abdul Latif.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q057",
+      "num": 57,
+      "options": {
+        "A": {
+          "html": "আব্দুল জব্বার",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "আলতাফ মাহমুদ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "আব্দুল লতিফ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সমর দাস",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘দাম দিয়ে কিনেছি বাংলা’ গানটির গীতিকার ও সুরকার কে?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "UN General Assembly adopted the UDHR on 10 Dec 1948.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q058",
+      "num": 58,
+      "options": {
+        "A": {
+          "html": "১৯৪৫",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "১৯৪৮",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "১৯৫০",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "১৯৭১",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কত সালে ‘Universal Declaration of Human Rights’ ঘোষিত হয়?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Martin Luther King Jr., Letter from Birmingham Jail (1963).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q059",
+      "num": 59,
+      "options": {
+        "A": {
+          "html": "উইলিয়াম গ্লাডস্টোন",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "বারাক ওবামা",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "মহাত্মা গান্ধী",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "মার্টিন লুথার কিং",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘Injustice anywhere is a threat to justice everywhere’ এটি কার উক্তি?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "(1/10)<sup>3</sup> = 1/1000 = 0.001.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q060",
+      "num": 60,
+      "options": {
+        "A": {
+          "html": "০.১",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "০.১১১",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "০.৩",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "০.০০১",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "০.১ × ০.১ × ০.১ = ?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Troposphere is the lowest layer.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q061",
+      "num": 61,
+      "options": {
+        "A": {
+          "html": "স্ট্র্যাটোমণ্ডল",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "এক্সোমণ্ডল",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ট্রপোমণ্ডল",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "তাপমণ্ডল",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "বায়ুমণ্ডলের সবচেয়ে নিচের স্তরের নাম কী?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": null,
+      "bonus_reason": null,
+      "explanation": null,
+      "held": true,
+      "id": "RU_A_2023-24_G2-Q062",
+      "num": 62,
+      "options": {
+        "A": {
+          "html": "[?]",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "হাড়িয়াভাঙ্গা",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "[?]",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "[?]",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "সুন্দরবনে বাংলাদেশ ও ভারতকে পৃথক করেছে কোন নদী?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Case withdrawn; released 22 Feb 1969.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q063",
+      "num": 63,
+      "options": {
+        "A": {
+          "html": "২১ ফেব্রুয়ারি, ১৯৬৯",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "২২ ফেব্রুয়ারি, ১৯৬৯",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "২১ ফেব্রুয়ারি, ১৯৭০",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "২২ ফেব্রুয়ারি, ১৯৭০",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "আগরতলা ষড়যন্ত্র মামলা প্রত্যাহারের পর বঙ্গবন্ধু কোন তারিখে জেল থেকে মুক্তি পান?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Modern Times (1936) by Charlie Chaplin.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q064",
+      "num": 64,
+      "options": {
+        "A": {
+          "html": "রোমান পোলানস্কি",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "আকিরা কুরোসাওয়া",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "চার্লি চ্যাপলিন",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ফেদেরিকো ফেলিনি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘Modern Times’ চলচ্চিত্রটির পরিচালকের নাম কী?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Scandinavia: Norway, Sweden, Denmark (+Finland, Iceland in Nordic sense); not the Netherlands.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q065",
+      "num": 65,
+      "options": {
+        "A": {
+          "html": "নরওয়ে",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "সুইডেন",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "নেদারল্যান্ডস",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ডেনমার্ক",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "নিচের কোনটি স্ক্যান্ডিনেভিয়ান দেশ নয়?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Bull's eye = centre of a shooting/archery target.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q066",
+      "num": 66,
+      "options": {
+        "A": {
+          "html": "গলফ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "শ্যুটিং",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "টেনিস",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "বিলিয়ার্ড",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘বুলস আই’ কোন খেলার সঙ্গে সম্পর্কিত?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "নীলদর্পণ দীনবন্ধু মিত্রের নাটক; others are Mir Mosharraf Hossain's.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q067",
+      "num": 67,
+      "options": {
+        "A": {
+          "html": "বসন্তকুমারী",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "এর উপায় কী?",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "নীলদর্পণ",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "জমীদার দর্পণ",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "নিচের কোনটি মীর মশাররফ হোসেন-এর নাটক নয়?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Ashalata Baidya commanded a women's unit (Sector 8/9).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q068",
+      "num": 68,
+      "options": {
+        "A": {
+          "html": "সেতারা বেগম",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "তারামন বিবি",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "কাঁকন বিবি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "আশালতা বৈদ্য",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "মুক্তিযুদ্ধের একমাত্র নারী কমান্ডারের নাম কী?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Great Hall of the People, Beijing (Chinese parliament building).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q069",
+      "num": 69,
+      "options": {
+        "A": {
+          "html": "যুক্তরাজ্য",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "যুক্তরাষ্ট্র",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "চীন",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "রাশিয়া",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘গ্রেট হল’ কোথায় অবস্থিত?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Iconic station (opened Nov 2023) designed by architect Md. Fayez Ullah.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q070",
+      "not_scored": "display_broken",
+      "num": 70,
+      "options": {
+        "A": {
+          "html": "মোহাম্মদ ফয়েজ উল্লাহ",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "মীর মনজুরুর রহমান",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "[?]",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "অনীক রেজা",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কক্সবাজার আইকনিক রেলস্টেশনের স্থপতির নাম কী?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Panama Canal separates North and South America.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q071",
+      "not_scored": "display_broken",
+      "num": 71,
+      "options": {
+        "A": {
+          "html": "সুয়েজ খাল",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "গ্র্যান্ড খাল",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "[?]",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "পানামা খাল",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোন খাল উত্তর আমেরিকাকে দক্ষিণ আমেরিকা থেকে বিচ্ছিন্ন করেছে?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "A",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "2018: BAU team led by Prof. Md. Samsul Alam decoded the hilsa genome.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q072",
+      "not_scored": "display_broken",
+      "num": 72,
+      "options": {
+        "A": {
+          "html": "মো. শামসুল আলম",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "মো. আবুল কালাম",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "[?]",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "ড. হাসিনা আকতার",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "নিচের কোন ব্যক্তি ইলিশ মাছের জিনোম আবিষ্কারের সঙ্গে যুক্ত ছিলেন?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "7 Jan 2024 = 12th parliamentary election.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q073",
+      "num": 73,
+      "options": {
+        "A": {
+          "html": "১০তম",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "১১তম",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "১২তম",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "১৩তম",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "৭ই জানুয়ারি, ২০২৪-এ জাতীয় সংসদের কততম নির্বাচন অনুষ্ঠিত হয়?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "CRI graphic novel series ‘মুজিব’ is based on বঙ্গবন্ধুর ‘অসমাপ্ত আত্মজীবনী’.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q074",
+      "num": 74,
+      "options": {
+        "A": {
+          "html": "কারাগারের রোজনামচা",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "অসমাপ্ত আত্মজীবনী",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "শেখ মুজিব আমার পিতা",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "স্মরণে বঙ্গবন্ধু",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "গ্রাফিক নভেল ‘মুজিব’ মূলত কোন বইটির ওপর ভিত্তি করে নির্মিত হয়েছে?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "B",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Partition annulled 12 Dec 1911 under Lord Hardinge.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q075",
+      "num": 75,
+      "options": {
+        "A": {
+          "html": "লর্ড বেন্টিঙ্ক",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "লর্ড হার্ডিঞ্জ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "লর্ড ডালহৌসি",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "লর্ড কার্জন",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কে বঙ্গভঙ্গ ব্যবস্থা রহিত করেন?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Tim Berners-Lee invented the WWW (1989).",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q076",
+      "num": 76,
+      "options": {
+        "A": {
+          "html": "বিল গেটস",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "মার্ক জাকারবার্গ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "স্টিভ জবস",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "টিম বার্নার্স লি",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "‘World Wide Web’ -এর প্রতিষ্ঠাতা কে?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": null,
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q077",
+      "num": 77,
+      "options": {
+        "A": {
+          "html": "৬.৫%",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "৬%",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "৫.৮%",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "৫.৫%",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "২০২২-২০২৩ অর্থবছরে বাংলাদেশের জিডিপি প্রবৃদ্ধির হার কত ছিল?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "D",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Four Asian Tigers: Singapore, Taiwan, South Korea, Hong Kong.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q078",
+      "num": 78,
+      "options": {
+        "A": {
+          "html": "চীন",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "বাংলাদেশ",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "ভারত",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "সিঙ্গাপুর",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "নিচের কোন দেশটিকে টাইগার ইকোনমির দেশ বলা হয়?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "Adopted 4 Nov 1972, effective 16 Dec 1972.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q079",
+      "num": 79,
+      "options": {
+        "A": {
+          "html": "২ নভেম্বর, ১৯৭২",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "৩ নভেম্বর, ১৯৭২",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "৪ নভেম্বর, ১৯৭২",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "৫ নভেম্বর, ১৯৭২",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "কোন তারিখে বাংলাদেশের জাতীয় সংবিধান গৃহীত হয়?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    },
+    {
+      "answer": "C",
+      "bonus_reason": null,
+      "explanation": {
+        "html": "RTGS = Real Time Gross Settlement.",
+        "latex_ok": true
+      },
+      "held": false,
+      "id": "RU_A_2023-24_G2-Q080",
+      "num": 80,
+      "options": {
+        "A": {
+          "html": "Railway Transaction Grouping System",
+          "latex_ok": true
+        },
+        "B": {
+          "html": "Realtime General System",
+          "latex_ok": true
+        },
+        "C": {
+          "html": "Realtime Gross Settlement",
+          "latex_ok": true
+        },
+        "D": {
+          "html": "Rapid Transaction Gross Settlement",
+          "latex_ok": true
+        }
+      },
+      "stem": {
+        "html": "RTGS-এর পূর্ণরূপ কী?",
+        "latex_ok": true
+      },
+      "subject": "gk",
+      "svg": null
+    }
+  ],
+  "release": "v1",
+  "rules_source": {
+    "bn": "সময়, নম্বর ও নেগেটিভ মার্কিং: প্রথম আলো ইংরেজি, ৫ মার্চ ২০২৪",
+    "en": "Time, marks and negative marking: Prothom Alo English, 5 March 2024"
+  },
+  "schema": "studyroom.bundle/1",
+  "set_label": "Group 2",
+  "source": {
+    "bn": "রাজশাহী বিশ্ববিদ্যালয়, ২০২৩–২৪ শিক্ষাবর্ষের ভর্তি পরীক্ষা, এ ইউনিট, মানবিক (বাংলা ভার্সন)। ছাপা প্রশ্নের বই থেকে টাইপ করা; সরকারি কপি নয়।",
+    "en": "University of Rajshahi admission test 2023–24, Unit A, Humanities (Bangla Version). Typed from a printed question book; not an official copy."
+  },
+  "source_hash": "sha256:3537b994fa1c364becf6a1483394f051335bc870f18f9f3c95bfc8cbf76361b1",
+  "subjects": [
+    "bangla",
+    "english",
+    "gk"
+  ],
+  "twin_note_code": null,
+  "unit": {
+    "bn": "এ ইউনিট, মানবিক (বাংলা ভার্সন)",
+    "code": "A",
+    "en": "Unit A, Humanities (Bangla Version)"
+  },
+  "university": {
+    "bn": "রাজশাহী বিশ্ববিদ্যালয়",
+    "code": "RU",
+    "en": "University of Rajshahi"
+  }
+}

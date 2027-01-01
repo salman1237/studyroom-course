@@ -84,6 +84,10 @@ class AttemptResult(BaseModel):
     mark: str | None = Field(description="Decimal string; mocks only (practice and drill are accuracy only)")
     percent: str | None = Field(description="Decimal string; mocks only")
     scored_total: int
+    full_marks: str | None = Field(
+        description="Mocks of a paper with its own mark per right answer (F115): what the scored questions are worth "
+        "together, as a decimal string. null: 1 each, so scored_total"
+    )
     counts: CountsOut
     by_subject: dict[str, SubjectOut]
     grade_matches_client: bool | None = Field(description="null when the client sent no result, or not a mock")

@@ -34,7 +34,7 @@ SCHEMA = "studyroom.grading/1"
 RULE_KEYS = frozenset({
     "schema", "$note", "mark_per_correct", "bonus_mark", "blank_mark", "negative_marking", "precedence",
     "mark_decimals", "percent_decimals", "rounding", "percent_floor", "readiness", "bonus_without_key",
-    "multiple_keys",
+    "multiple_keys", "paper_mark_per_correct",
 })  # fmt: skip
 
 Outcome = Literal["held", "right", "wrong", "blank", "bonus"]
@@ -86,6 +86,11 @@ class GradingRules:
             raise GradingError(f"rules bonus_without_key must be 'bonus_only', got {data.get('bonus_without_key')!r}")
         if data.get("multiple_keys") != "any_listed_is_right":
             raise GradingError(f"rules multiple_keys must be 'any_listed_is_right', got {data.get('multiple_keys')!r}")
+        if data.get("paper_mark_per_correct") != "from_bundle_if_given":
+            raise GradingError(
+                "rules paper_mark_per_correct must be 'from_bundle_if_given', "
+                f"got {data.get('paper_mark_per_correct')!r}"
+            )
         if data.get("rounding") != "half_up":
             raise GradingError(f"rules rounding must be 'half_up', got {data.get('rounding')!r}")
         if data.get("negative_marking") != "from_bundle":
@@ -176,6 +181,8 @@ class GradeResult:
     counts: Counts
     by_subject: dict[str, SubjectResult]  # in order of first appearance
     outcomes: dict[str, Outcome] = field(repr=False)  # per question id, for review and coverage
+    # the marks of every scored question together, on a paper with its own mark per right answer (F115); None: 1 each
+    full_marks_text: str | None = None
 
     def as_dict(self) -> dict[str, Any]:
         """The golden-case shape (`expected` in golden_cases.json)."""
@@ -183,6 +190,7 @@ class GradeResult:
             "mark": self.mark_text,
             "percent": self.percent_text,
             "scored_total": self.scored_total,
+            **({} if self.full_marks_text is None else {"full_marks": self.full_marks_text}),
             "counts": self.counts.as_dict(),
             "by_subject": {name: s.as_dict() for name, s in self.by_subject.items()},
         }
@@ -201,16 +209,25 @@ def half_up(value: Fraction, places: int) -> Decimal:
     return Decimal(whole).scaleb(-places)
 
 
-def _percent(mark: Decimal, scored: int, rules: GradingRules) -> str:
+def _percent(mark: Decimal, scored: int, worth: Decimal, rules: GradingRules) -> str:
     if scored == 0:  # every question held: no division (golden G07)
         return round_half_up(Decimal(0), rules.percent_decimals)
-    exact = max(Fraction(rules.percent_floor), Fraction(mark) * 100 / scored)
+    exact = max(Fraction(rules.percent_floor), Fraction(mark) * 100 / (scored * Fraction(worth)))
     return round_half_up(half_up(exact, rules.percent_decimals), rules.percent_decimals)
 
 
 def _span(options: Sequence[str]) -> str:
     """ "A-D", or "A-E" for a five-option question, as the error messages say."""
     return f"{options[0]}-{options[-1]}"
+
+
+def _check_paper_mark(value: Decimal, rules: GradingRules) -> None:
+    if not isinstance(value, Decimal):
+        raise GradingError(f"mark_per_correct must be a Decimal, got {type(value).__name__}")
+    if not value.is_finite() or value <= 0:
+        raise GradingError(f"mark_per_correct must be a finite decimal > 0, got {value}")
+    if not rules.fits(value):
+        raise GradingError(f"mark_per_correct {value} has more than {rules.mark_decimals} decimal places")
 
 
 def _check(
@@ -264,9 +281,18 @@ def grade(
     answers: Mapping[str, str | None],
     negative_marking: Decimal,
     rules: GradingRules,
+    mark_per_correct: Decimal | None = None,
 ) -> GradeResult:
-    """Grade one mock. A question missing from `answers` is blank. Raises GradingError on input it cannot grade."""
+    """Grade one mock. A question missing from `answers` is blank. Raises GradingError on input it cannot grade.
+    `mark_per_correct`: the paper's own mark per right answer, a bonus question's too (F115); None: the rules' marks."""
     _check(questions, answers, negative_marking, rules)
+    if mark_per_correct is not None:
+        _check_paper_mark(mark_per_correct, rules)
+    worth = (
+        Decimal(1) if mark_per_correct is None else mark_per_correct
+    )  # what one scored question adds to the full marks
+    right_mark = rules.mark_per_correct if mark_per_correct is None else mark_per_correct
+    bonus_mark = rules.bonus_mark if mark_per_correct is None else mark_per_correct
     total = Decimal(0)
     counts = {"right": 0, "wrong": 0, "blank": 0, "bonus": 0, "held": 0}
     subjects: dict[str, dict[str, Any]] = {}
@@ -281,16 +307,16 @@ def grade(
         if q.bonus and q.answer is None:  # bonus only (Q-14): +1 for everyone, never right, wrong or blank
             counts["bonus"] += 1
             outcomes[q.id] = "bonus"
-            total += rules.bonus_mark
-            s["mark"] += rules.bonus_mark
+            total += bonus_mark
+            s["mark"] += bonus_mark
             s["scored"] += 1
             continue
         outcome: Outcome = "blank" if choice is None else ("right" if q.is_right(choice) else "wrong")
         if q.bonus:
             counts["bonus"] += 1
-            mark = rules.bonus_mark
+            mark = bonus_mark
         else:
-            mark = {"blank": rules.blank_mark, "right": rules.mark_per_correct, "wrong": -negative_marking}[outcome]
+            mark = {"blank": rules.blank_mark, "right": right_mark, "wrong": -negative_marking}[outcome]
         counts[outcome] += 1
         outcomes[q.id] = outcome
         total += mark
@@ -301,14 +327,14 @@ def grade(
     return GradeResult(
         mark=total,
         mark_text=round_half_up(total, rules.mark_decimals),
-        percent_text=_percent(total, scored, rules),
+        percent_text=_percent(total, scored, worth, rules),
         scored_total=scored,
         counts=Counts(**counts),
         by_subject={
             name: SubjectResult(
                 mark=s["mark"],
                 mark_text=round_half_up(s["mark"], rules.mark_decimals),
-                percent_text=_percent(s["mark"], s["scored"], rules),
+                percent_text=_percent(s["mark"], s["scored"], worth, rules),
                 scored_total=s["scored"],
                 right=s["right"],
                 wrong=s["wrong"],
@@ -317,4 +343,5 @@ def grade(
             for name, s in subjects.items()
         },
         outcomes=outcomes,
+        full_marks_text=None if mark_per_correct is None else round_half_up(scored * worth, rules.mark_decimals),
     )

@@ -24,6 +24,7 @@ COPY apps/backend/alembic.ini ./
 COPY content/catalog /repo/content/catalog
 COPY content/universities /repo/content/universities
 COPY content/figures /repo/content/figures
+COPY content/file_papers /repo/content/file_papers
 RUN useradd --system --uid 10001 --no-create-home course
 USER course
 EXPOSE 8100

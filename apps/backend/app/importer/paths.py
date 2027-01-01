@@ -56,5 +56,13 @@ def bundles_dir() -> Path:
     return content_dir() / "bundles"
 
 
+def file_papers_file() -> Path:
+    return content_dir() / "catalog" / "file_papers.json"
+
+
+def file_papers_dir() -> Path:
+    return content_dir() / "file_papers"
+
+
 def universities_dir() -> Path:
     return content_dir() / "universities"

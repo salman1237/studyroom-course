@@ -140,6 +140,10 @@ class Bundle(_Strict):
     twin_note_code: str | None = Field(pattern=NOTE_CODE)
     duration_min: int = Field(ge=1, le=300)
     negative_marking: float = Field(ge=0, le=1)
+    # F115: the paper's own mark per right answer, and where its exam rules were found when the paper doesn't print
+    # them; absent from the JSON otherwise
+    mark_per_correct: float | None = Field(default=None, gt=0, le=10)
+    rules_source: Label | None = None
     source: Label
     subjects: list[str] = Field(min_length=1)
     questions: list[BundleQuestion] = Field(min_length=1)
@@ -167,6 +171,9 @@ class Bundle(_Strict):
     def to_json(self) -> str:
         """Pretty JSON, UTF-8, sorted keys (Content_Pipeline §4 step 8), ending in a newline."""
         data = self.model_dump(mode="json", by_alias=True)
+        for name in ("mark_per_correct", "rules_source"):
+            if data[name] is None:
+                del data[name]  # F115: only a paper of our own file carries them
         for question in data["questions"]:
             if question.get("accepted") is None:
                 question.pop("accepted", None)  # F104: only a several-keys question carries it
@@ -363,7 +370,7 @@ def _question(
     )
 
 
-def _load_not_scored(code: str) -> tuple[dict[str, str], frozenset[str]]:
+def load_not_scored(code: str) -> tuple[dict[str, str], frozenset[str]]:
     """The reviewed lists (content/catalog/not_scored.json, F106) for one set: question id → reason for questions the
     source shows broken, and the questions with the figure note that are answerable from their text (scored)."""
     path = not_scored_file()
@@ -470,7 +477,7 @@ def build_bundle(
     questions: list[BundleQuestion] = []
     subject_ids: list[str] = []
     try:
-        review_list, answerable = _load_not_scored(code)
+        review_list, answerable = load_not_scored(code)
         figure_note = _figure_note()
         figures = _load_figures(code)
     except (OSError, ValueError) as exc:

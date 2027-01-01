@@ -208,6 +208,20 @@ class _Page extends ConsumerWidget {
                       padding: const EdgeInsets.only(bottom: AppSpacing.xs),
                       child: Text(more.join(' · '), style: Theme.of(context).textTheme.bodyMedium),
                     ),
+                  // A paper that gives other than 1 mark per right answer, and where its rules were found (F115).
+                  if ([
+                        ?ownMarkText(context, details.paper.markPerCorrect),
+                        ?details.paper.rulesSourceIn(Localizations.localeOf(context).languageCode),
+                      ]
+                      case final rules when rules.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                      child: Text(
+                        rules.join(' · '),
+                        key: const Key('paper-rules'),
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                    ),
                   Text(
                     details.paper.sourceIn(Localizations.localeOf(context).languageCode),
                     style: Theme.of(context).textTheme.bodySmall,

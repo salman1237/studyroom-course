@@ -2600,6 +2600,177 @@
      }
     }
    }
+  },
+  {
+   "id": "G22_paper_mark_per_correct",
+   "description": "F115: a paper of 1.25 per right answer (RU: 80 questions, 100 marks), 0.25 off per wrong: 2 right, 1 wrong, 1 blank of 4 = 2.25 of 5 = 45.0%; the held question counts nowhere",
+   "input": {
+    "negative_marking": "0.25",
+    "mark_per_correct": "1.25",
+    "questions": [
+     {
+      "id": "q01",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q02",
+      "subject": "bangla",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q03",
+      "subject": "english",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q04",
+      "subject": "english",
+      "answer": "A",
+      "held": false,
+      "bonus": false
+     },
+     {
+      "id": "q05",
+      "subject": "english",
+      "answer": null,
+      "held": true,
+      "bonus": false
+     }
+    ],
+    "answers": {
+     "q01": "A",
+     "q02": "A",
+     "q03": "B",
+     "q05": "C"
+    }
+   },
+   "expected": {
+    "mark": "2.25",
+    "percent": "45.0",
+    "scored_total": 4,
+    "full_marks": "5.00",
+    "counts": {
+     "right": 2,
+     "wrong": 1,
+     "blank": 1,
+     "bonus": 0,
+     "held": 1
+    },
+    "by_subject": {
+     "bangla": {
+      "mark": "2.50",
+      "percent": "100.0",
+      "right": 2,
+      "wrong": 0,
+      "blank": 0
+     },
+     "english": {
+      "mark": "-0.25",
+      "percent": "0.0",
+      "right": 0,
+      "wrong": 1,
+      "blank": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "G23_paper_mark_bonus",
+   "description": "F115: on a paper of 1.25 per right answer a bonus question gives 1.25 to everyone, with a key (answered wrongly) and without one (left blank): 2.50 of 2.5",
+   "input": {
+    "negative_marking": "0.25",
+    "mark_per_correct": "1.25",
+    "questions": [
+     {
+      "id": "q01",
+      "subject": "gk",
+      "answer": "A",
+      "held": false,
+      "bonus": true
+     },
+     {
+      "id": "q02",
+      "subject": "gk",
+      "answer": null,
+      "held": false,
+      "bonus": true
+     }
+    ],
+    "answers": {
+     "q01": "B"
+    }
+   },
+   "expected": {
+    "mark": "2.50",
+    "percent": "100.0",
+    "scored_total": 2,
+    "full_marks": "2.50",
+    "counts": {
+     "right": 0,
+     "wrong": 1,
+     "blank": 0,
+     "bonus": 2,
+     "held": 0
+    },
+    "by_subject": {
+     "gk": {
+      "mark": "2.50",
+      "percent": "100.0",
+      "right": 0,
+      "wrong": 1,
+      "blank": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "G24_paper_mark_all_held",
+   "description": "F115: a paper of 1.25 per right answer whose every question is held: 0 of 0, percent 0, no division",
+   "input": {
+    "negative_marking": "0.25",
+    "mark_per_correct": "1.25",
+    "questions": [
+     {
+      "id": "q01",
+      "subject": "gk",
+      "answer": null,
+      "held": true,
+      "bonus": false
+     }
+    ],
+    "answers": {
+     "q01": "A"
+    }
+   },
+   "expected": {
+    "mark": "0.00",
+    "percent": "0.0",
+    "scored_total": 0,
+    "full_marks": "0.00",
+    "counts": {
+     "right": 0,
+     "wrong": 0,
+     "blank": 0,
+     "bonus": 0,
+     "held": 1
+    },
+    "by_subject": {
+     "gk": {
+      "mark": "0.00",
+      "percent": "0.0",
+      "right": 0,
+      "wrong": 0,
+      "blank": 0
+     }
+    }
+   }
   }
  ],
  "readiness": [

@@ -26,6 +26,7 @@ import '../../../core/widgets/sheet_hero.dart';
 import '../../../core/widgets/sheet_page.dart';
 import '../../../core/widgets/status_chip.dart';
 import '../../../domain/exact.dart';
+import '../../papers/presentation/paper_text.dart';
 import '../../../domain/grading.dart' show Outcome;
 import '../../exam/data/exam_controller.dart';
 import '../../exam/data/exam_screens_data.dart';
@@ -324,7 +325,7 @@ class _ScoreHero extends StatelessWidget {
                     Text(l10n.resultGot(percent), style: text.displaySmall),
                     const SizedBox(height: 3),
                     Text(
-                      l10n.resultOutOf(mark, localDigits('${result.scoredTotal}', language), time),
+                      l10n.resultOutOf(mark, shortDecimal(result.outOf, language), time),
                       style: text.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
                     ),
                   ],

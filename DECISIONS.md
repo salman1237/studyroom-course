@@ -1868,3 +1868,22 @@ DU and JU only. To build, after F112, as features of their own:
   bank needs an account; the demo shows neither). Names come from a file in the app, so Home says which one it is
   offline. The bank's page opens at the chosen one. Past papers and Progress say there are no mocks and lead to practice
   or another target. An exam still running from an earlier target comes first on Home.
+
+**D-089 (2027-01-01) RU and GST mocks only where the exam's rules were found (F115, Q-49).** The human chose, from three
+options that named the sources: build mocks for the sessions whose rules we have, not "the same rules for every year" and
+not "wait for the official circular".
+  - **RU 2023-24 (March 2024), units A, B, C:** 1 hour, 80 questions, 100 marks, one mark off per four wrong (Prothom Alo
+    English, 2024-03-05). The article names no session; the March 2024 dates are those of 2023-24.
+  - **RU 2025-26:** the same, 0.25 per wrong answer (admissionwar.com, a private site, updated 2025-11-20).
+  - **GST C 2020-21:** 1 hour, 100 questions, 100 marks, 0.25 per wrong answer (printed on the paper, in the client's file).
+  - Candidates: RU A 2023-24 groups 1-4, RU B 2023-24, RU A 2025-26 groups 1-2, GST C 2020-21. Each still has to pass our
+    import checks. RU B 2025-26 has 92 questions in the file, not 80, so it stays practice only, as all others do.
+  - 80 questions for 100 marks is 1.25 per right answer, so the mark per right answer becomes part of a paper, as negative
+    marking already is; 1 stays the default and every stored paper keeps its marks.
+  - The paper's page says where the rules come from. *Revisit when* the client sends the official circulars.
+  *After both reviews (the same day):* twelve questions whose key the content review doubts are held back as "under review",
+  never re-keyed by us (`under_review` in `file_papers.json`, each with why; the list goes to the file's makers). Two more are
+  unscored: an underline that is missing and an option misread from the scan. The picker offers "Another unit" under a
+  university whose other units have no papers, so a GST A or RU C student can still choose it, for practice only. A paper
+  the site only announces doesn't push ours out. **An app from before this marks these papers with 1 per right answer until
+  course-service's result replaces it**: there is no store release yet, so testers are told to update.
