@@ -61,14 +61,12 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   the shared phone lock, on a release-mode check copy with a made-up student: the sign-up page's StudyRoom line, the boards (everyone, my unit), the XP
   rules with the switch, night + text 2.0; 0 Flutter errors, no crash; font 1.0, night off. Not seen there: the XP chips after a bank practice and a mock
   (widget tests only). **BN to review:** `leaderboard…`, `xp…`, `bankEndBody`, `bankPracticeOnly`, `createAccountRoom`.
-- **F128 passing (2027-01-02, D-101): the main Campus365 server and the StudyRoom join.** Before it is pushed: the human's go (old APKs stop working, everyone signs in
-  again, `ADMIN_UIDS` may need the main server's uids) and the room's id (`C365_ROOM_ID`, a GitHub variable). Q-52.
+- **F128 and F131 pushed on the human's yes (2027-01-02, `5e91d50`): the main Campus365 server and the StudyRoom by its invite link (D-101, D-102).** The GitHub variable
+  `C365_ROOM_ID` holds the code of the link Abir mailed. **To check by the human, with the new APK:** a real sign-up, confirm, sign-in on the main server, and that the account
+  shows in the room; the console's sign-in (`ADMIN_UIDS`/`GUIDE_ADMIN_UIDS` may need the main server's uids). Not known yet: whether the room is public and joins
+  without approval (Q-52); its id would be safer than the invite. F131 was not reviewed by a second agent.
 - **F129 and F130 pushed and live (2027-01-02, `1645c9f`, on the human's word):** course-service answers `/leaderboard`; the release holds that APK and AAB, still on
   the beta Campus365 server. The check copy is off the phone.
-- **F131 passing (2027-01-02, D-102): the StudyRoom by its invite link, committed, not pushed.** The human's link came by mail (Abir's reply in the guide's thread; the code is at its end). Code and tests
-  done, full verification OK. Not reviewed by a second agent. **Doing next, only after the human's yes:** set the GitHub variable `C365_ROOM_ID` to that code and push F128 and F131
-  (what breaks at the switch: D-101). Asked of the human: that the room is public, free and joins without approval (it isn't in Campus365's public
-  list), and its id if they find it, as an invite can be reset.
 - **The publishing guide for the client's other IDE was mailed on the human's request (2027-01-02).** Waits for the human: section 3 of it (developer account, upload
   key, publisher and contact, reviewers' account, room). Noticed: `docs/release/store_listing.md` is older than the texts in that guide; `CLAUDE.md` and
   the campus365-call skill still name the beta address (the human edits them).
