@@ -312,8 +312,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
       expect(find.text('Please sign in again.'), findsNothing);
-      // Profile reads the weekly place for its leaderboard row
-      expect(api.calls, ['me test-token', 'leaderboard weekly test-token', 'logout test-token']);
+      // Profile's weekly place comes from course-service (F130), not from Campus365
+      expect(api.calls, ['me test-token', 'logout test-token']);
       expect(tokens.token, isNull);
     });
 

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:studyroom_course/core/api/course_api.dart';
 import 'package:studyroom_course/core/telemetry/event_log.dart';
+import 'package:studyroom_course/features/leaderboard/domain/xp_board.dart';
 import 'package:studyroom_course/features/papers/data/catalog.dart';
 import 'package:studyroom_course/features/result/data/correction_sync.dart';
 import 'package:studyroom_course/features/result/domain/correction.dart';
@@ -138,6 +139,52 @@ class FakeCourseApi implements CourseApi {
   Future<Map<Object?, Object?>> bank(String part, {required String token, Map<String, Object?> query = const {}}) {
     banks.add('$part $query $token');
     return onBank(part, query);
+  }
+
+  /// `GET /leaderboard` (F130): timeframe, or `timeframe unit` when a course is asked for, → the board; one missing is a
+  /// 4xx. [boardToken] is the only token accepted (else 401). Each call is recorded in [boardCalls].
+  Map<String, Future<XpBoard> Function()> boards = {};
+  String boardToken = 'test-token';
+  final boardCalls = <String>[];
+
+  @override
+  Future<XpBoard> leaderboard({
+    required String timeframe,
+    required int perPage,
+    required String token,
+    String? courseId,
+  }) {
+    boardCalls.add([timeframe, ?courseId, token].join(' '));
+    if (token != boardToken) return Future.error(const CourseApiUnauthorized('leaderboard', 401));
+    final answer = boards[courseId == null ? timeframe : '$timeframe unit'];
+    return answer == null ? Future.error(const CourseApiRequestError('leaderboard', 422)) : answer();
+  }
+
+  /// `GET /me/xp` (F130).
+  Future<MyXp> Function() onMyXp = () async =>
+      const MyXp(total: 1234, rules: XpRules(right: 2, fixed: 3, mock: 20, mockAgain: 10, both: 10, practiceADay: 300));
+
+  @override
+  Future<MyXp> myXp({required String token}) => onMyXp();
+
+  /// `POST /me/leaderboard` (F130): every choice is recorded; [onShowMe] answers (throw to fail).
+  final shown = <bool>[];
+  Future<void> Function() onShowMe = () async {};
+
+  @override
+  Future<void> showOnLeaderboard({required bool visible, required String token}) {
+    shown.add(visible);
+    return onShowMe();
+  }
+
+  /// `POST /bank/practices` (F130).
+  final practices = <String>[];
+  Future<Map<Object?, Object?>> Function(String payload) onPractice = (payload) async => {'xp': 0};
+
+  @override
+  Future<Map<Object?, Object?>> handInBankPractice(String payload, {required String token}) {
+    practices.add('$payload $token');
+    return onPractice(payload);
   }
 
   @override

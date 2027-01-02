@@ -3,7 +3,9 @@ import 'dart:math';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/auth/session.dart';
+import '../../result/data/attempt_sync.dart' show syncClockProvider;
 import '../domain/bank.dart';
+import 'bank_hand_in.dart';
 import 'bank_repository.dart';
 
 /// No question fits the choices.
@@ -17,11 +19,14 @@ final bankSeedProvider = Provider<String Function()>(
       () => '${Random().nextInt(1 << 32)}',
 );
 
-/// Runs a practice from the question bank. Nothing is stored or sent: not a mark, not readiness, not a mistake to fix,
-/// not the streak (F112). It ends with the session.
+/// Runs a practice from the question bank: not a mark, not readiness, not a mistake to fix, not the streak (F112). When
+/// it ends, what was answered is handed in for its XP (F130). It ends with the session.
 class BankController extends Notifier<BankRun?> {
   /// The newest request for questions; an older one that answers later opens nothing.
   int _ticket = 0;
+
+  /// When the practice shown was opened.
+  DateTime _startedAt = DateTime.fromMillisecondsSinceEpoch(0);
 
   @override
   BankRun? build() {
@@ -50,6 +55,7 @@ class BankController extends Notifier<BankRun?> {
     // The session is asked too: this notifier is rebuilt only when it is next read.
     if (ticket != _ticket || ref.read(sessionProvider).value is! SignedIn) return false;
     if (found.questions.isEmpty) throw const BankEmpty();
+    _startedAt = ref.read(syncClockProvider)();
     state = BankRun(choice: choice, seed: seed, page: page, total: found.total, questions: found.questions);
     return true;
   }
@@ -70,14 +76,19 @@ class BankController extends Notifier<BankRun?> {
   void next() {
     final run = state;
     if (run == null || run.finished || !run.currentDone) return;
-    state = run.last ? run.copyWith(finished: true) : run.copyWith(index: run.index + 1);
+    run.last ? _finish(run) : state = run.copyWith(index: run.index + 1);
   }
 
   /// Ends it early: what was answered is summed up; nothing answered leaves nothing to sum up.
   void end() {
     final run = state;
     if (run == null || run.finished) return;
-    state = run.answers.isEmpty ? null : run.copyWith(finished: true);
+    run.answers.isEmpty ? state = null : _finish(run);
+  }
+
+  void _finish(BankRun run) {
+    state = run.copyWith(finished: true);
+    ref.read(bankHandInProvider.notifier).add(run, _startedAt);
   }
 
   void clear() {

@@ -89,7 +89,7 @@ void main() {
       await tap(tester, key('hub-bank'));
       expect(find.byType(BankScreen), findsOneWidget);
       expect(screenTitle('Question bank'), findsOneWidget);
-      expect(find.textContaining('nothing here counts in your marks, readiness or streak'), findsOneWidget);
+      expect(find.textContaining('Nothing here counts in your marks, readiness or streak'), findsOneWidget);
     });
 
     testWidgets('the demo has no row; the page says to sign in and asks nothing', (tester) async {
@@ -331,12 +331,37 @@ void main() {
       expect(find.text(practiceNoteEn), findsOneWidget); // D-095
     });
 
-    testWidgets('nothing is kept: no session, nothing queued, no mock or answer on Home', (tester) async {
+    testWidgets('nothing is kept on the phone: no session, nothing queued, no mock or answer on Home', (tester) async {
       await open(tester);
       await start(tester);
       await tap(tester, key('bank-option-A'));
       expect(await tester.runAsync(() => db.select(db.examSessions).get()), isEmpty);
       expect(await tester.runAsync(() => db.select(db.examAnswers).get()), isEmpty);
+    });
+
+    testWidgets('the end says the XP it earned, or that it comes once online; nothing earned says nothing', (
+      tester,
+    ) async {
+      Future<void> practise() async {
+        await open(tester);
+        await start(tester);
+        await tap(tester, key('bank-option-B'));
+        ProviderScope.containerOf(tester.element(find.byType(BankRunScreen)))
+            .read(bankControllerProvider.notifier)
+            .end();
+        await tester.pumpAndSettle();
+      }
+
+      bank.onHandIn = (_) async => 12;
+      await practise();
+      expect(find.text('+12 XP'), findsOneWidget);
+      bank.onHandIn = (_) async => 0;
+      await practise();
+      expect(key('bank-xp'), findsNothing);
+      bank.onHandIn = (_) async => throw const CourseApiUnavailable('bank_practice');
+      await practise();
+      expect(find.text('Not connected: keep the app open and your XP will be added'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox()); // its timer ends with it
     });
 
     testWidgets('leaving asks; what was answered is summed up; nothing answered goes back to the choices', (
@@ -346,7 +371,7 @@ void main() {
       await start(tester);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      expect(find.text('Nothing here is kept.'), findsOneWidget);
+      expect(find.text("You'll see how you did so far."), findsOneWidget);
       await tap(tester, find.text('Keep going'));
       expect(find.text('Question 1 of 3'), findsOneWidget);
       await tester.binding.handlePopRoute();

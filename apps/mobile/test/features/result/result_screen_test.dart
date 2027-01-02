@@ -1,4 +1,6 @@
 // F039: the result screen (FR-5.1, Exam_Engine_Spec §5).
+import 'dart:convert';
+
 import 'dart:ui' show AccessibilityFeatures;
 
 import 'package:flutter/rendering.dart' show RenderParagraph;
@@ -145,6 +147,17 @@ void main() {
         expect(find.textContaining(words), findsOneWidget);
       });
     }
+
+    testWidgets('the XP it earned once the server has counted it (F130); none is not said', (tester) async {
+      String counted(int? xp) => jsonEncode({...jsonDecode(resultText()) as Map, 'xp': xp});
+      await open(tester, () => one(result: counted(54), source: 'server'));
+      expect(find.text('+54 XP'), findsOneWidget);
+      for (final xp in [0, null]) {
+        await tester.pumpWidget(const SizedBox());
+        await open(tester, () => one(result: counted(xp), source: 'server'));
+        expect(find.byKey(const ValueKey('result-xp')), findsNothing);
+      }
+    });
 
     testWidgets('in Bangla: Bangla digits and subject names', (tester) async {
       await open(tester, () => one(), locale: const Locale('bn'));

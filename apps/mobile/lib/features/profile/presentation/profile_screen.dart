@@ -245,7 +245,7 @@ class _Photo extends StatelessWidget {
   }
 }
 
-/// The Study Room leaderboard (FR-8.1, signed in only), with this week's place once Campus365 gives one.
+/// The leaderboard (FR-8.3, signed in only), with this week's place once there is one.
 class _LeaderboardRow extends ConsumerWidget {
   const _LeaderboardRow();
 
@@ -253,7 +253,7 @@ class _LeaderboardRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     if (ref.watch(sessionProvider).value is! SignedIn) return const SizedBox.shrink();
     final l10n = context.l10n;
-    final rank = ref.watch(leaderboardProvider(LeaderboardTimeframe.weekly)).value?.currentUser?.rank;
+    final rank = ref.watch(leaderboardProvider((timeframe: LeaderboardTimeframe.weekly, unit: false))).value?.me?.rank;
     return Column(
       children: [
         NavRow(

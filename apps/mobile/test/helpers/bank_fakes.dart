@@ -137,6 +137,16 @@ class FakeBankRepository implements BankRepository {
     final found = pages[page] ?? const [];
     return BankPage(questions: found, served: found.length, total: total);
   }
+
+  /// Every practice handed in (F130), and the XP it earns; throw a CourseApiException to fail it.
+  final handedIn = <String>[];
+  Future<int> Function(String payload) onHandIn = (payload) async => 0;
+
+  @override
+  Future<int> handIn(String payload, {required bool Function() mine}) {
+    handedIn.add(payload);
+    return onHandIn(payload);
+  }
 }
 
 /// A rich text, for a comparison.

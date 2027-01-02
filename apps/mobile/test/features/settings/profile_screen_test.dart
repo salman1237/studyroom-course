@@ -10,12 +10,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyroom_course/app/theme/icons.dart';
 import 'package:studyroom_course/core/api/campus365_api.dart';
+import 'package:studyroom_course/core/api/course_api.dart';
 import 'package:studyroom_course/core/db/app_database.dart';
 import 'package:studyroom_course/core/db/exam_store.dart';
 import 'package:studyroom_course/core/widgets/sheet_hero.dart';
 import 'package:studyroom_course/features/auth/presentation/sign_in_screen.dart';
 import 'package:studyroom_course/features/course_home/domain/home.dart';
 import 'package:studyroom_course/features/downloads/presentation/downloads_screen.dart';
+import 'package:studyroom_course/features/leaderboard/domain/xp_board.dart';
 import 'package:studyroom_course/features/leaderboard/presentation/leaderboard_screen.dart';
 import 'package:studyroom_course/features/onboarding/presentation/target_screen.dart';
 import 'package:studyroom_course/features/profile/data/profile_data.dart';
@@ -34,6 +36,7 @@ import '../../helpers/app_harness.dart';
 import '../../helpers/auth_fakes.dart';
 import '../../helpers/exam_fakes.dart';
 import '../../helpers/guide_fakes.dart';
+import '../../helpers/sync_fakes.dart';
 
 /// A store whose queue can't be read (a damaged database).
 class _UnreadableStore extends ExamStore {
@@ -46,10 +49,12 @@ class _UnreadableStore extends ExamStore {
 void main() {
   late AppDatabase db;
   late FakeCampus365Api api;
+  late FakeCourseApi course;
 
   setUp(() {
     db = memoryDatabase();
     api = FakeCampus365Api();
+    course = FakeCourseApi();
   });
 
   final threeMocks = FakeActivity(
@@ -77,6 +82,7 @@ void main() {
       textScale: textScale,
       token: demo ? null : 'test-token',
       api: api,
+      courseApi: course,
       database: db,
       activity: threeMocks,
       examStore: examStore,
@@ -147,9 +153,10 @@ void main() {
   testWidgets('the numbers: mocks taken in this course, answers and the day streak; the weekly place on its row', (
     tester,
   ) async {
-    api.leaderboards['weekly'] = () async => const Leaderboard(
-      entries: [],
-      currentUser: LeaderboardEntry(rank: 212, name: 'Test Student', points: 40, isCurrentUser: true),
+    course.boards['weekly'] = () async => const XpBoard(
+      places: [],
+      total: 212,
+      me: XpPlace(rank: 212, name: 'Test Student', points: 40, mine: true),
     );
     await open(tester);
     expect(tester.getSemantics(find.byKey(const Key('profile-stat-mocks'))).label, '3, mocks');
@@ -158,7 +165,7 @@ void main() {
     expect(tester.getSemantics(find.byKey(const Key('profile-stat-streak'))).label, '6, days in a row');
     final leaderboard = find.byKey(const Key('profile-leaderboard'));
     expect(find.descendant(of: leaderboard, matching: find.text('No. 212 this week')), findsOneWidget);
-    expect(api.calls, contains('leaderboard weekly test-token'));
+    expect(course.boardCalls, contains('weekly test-token'));
     await tap(tester, leaderboard);
     expect(find.byType(LeaderboardScreen), findsOneWidget);
   });
@@ -166,12 +173,13 @@ void main() {
   testWidgets('not ranked this week, or the leaderboard unreachable: no place on its row (no made-up number)', (
     tester,
   ) async {
-    api.leaderboards['weekly'] = () async => const Leaderboard(entries: []);
+    course.boards['weekly'] = () async => const XpBoard(places: [], total: 0);
     await open(tester);
     expect(find.byKey(const Key('profile-leaderboard')), findsOneWidget);
     expect(find.textContaining('this week'), findsNothing);
     await tester.pumpWidget(const SizedBox());
-    api = FakeCampus365Api()..leaderboards['weekly'] = () => Future.error(const Campus365Unavailable('leaderboard'));
+    api = FakeCampus365Api();
+    course.boards['weekly'] = () => Future.error(const CourseApiUnavailable('leaderboard'));
     await open(tester);
     expect(find.byKey(const Key('profile-leaderboard')), findsOneWidget);
     expect(find.textContaining('this week'), findsNothing);
@@ -269,7 +277,7 @@ void main() {
     expect(find.descendant(of: card, matching: find.text('Trying the demo, not signed in')), findsOneWidget);
     expect(find.descendant(of: card, matching: find.byIcon(AppIcons.person)), findsOneWidget);
     expect(find.byKey(const Key('profile-leaderboard')), findsNothing);
-    expect(api.calls.where((c) => c.startsWith('leaderboard')), isEmpty);
+    expect(course.boardCalls, isEmpty);
     expect(find.textContaining('In the demo your answers stay on this phone'), findsOneWidget);
     await tap(tester, find.text('Leave the demo'));
     expect(find.byType(SignInScreen), findsOneWidget);
@@ -277,9 +285,10 @@ void main() {
   });
 
   testWidgets('Bangla: the words, the target and the numbers in Bangla digits', (tester) async {
-    api.leaderboards['weekly'] = () async => const Leaderboard(
-      entries: [],
-      currentUser: LeaderboardEntry(rank: 212, name: 'Test Student', points: 40, isCurrentUser: true),
+    course.boards['weekly'] = () async => const XpBoard(
+      places: [],
+      total: 212,
+      me: XpPlace(rank: 212, name: 'Test Student', points: 40, mine: true),
     );
     await open(tester, locale: const Locale('bn'));
     expect(find.text('প্রোফাইল'), findsOneWidget);

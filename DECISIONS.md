@@ -2058,5 +2058,8 @@ the "no XP" of Q-02 and the Campus365 board of D-041 in the app).**
   - **Privacy:** other students see the username (never a whole email or phone number) and the XP, no user id. A student can leave the boards. Everything goes
     with "Delete my course data".
   - **Question-bank practice is stored from now on** (D-084 stored nothing): what was answered, right or wrong, how long.
+  - **In the app (F130):** a finished bank practice is handed in at once; without a connection it waits in memory while the app is open, tied to its
+    student (never sent for another), and is forgotten with "Delete my data". It is not kept on the phone: no answer goes into the plain
+    preferences, and losing one costs XP, never a mark. The board of "My unit" is the chosen target's; a bank target has none.
   *Revisit when* Campus365 has an endpoint for a service to add XP, or there are tens of thousands of students: a board sums its period for
   each request (one query); then keep totals per student and week.

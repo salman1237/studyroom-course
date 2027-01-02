@@ -1,5 +1,5 @@
-// F043: the Campus365 Study Room leaderboard screen with a fake Campus365 client: Weekly / Monthly / All time, the
-// student's own row, "Not available" on a shape the app doesn't read, offline, one refresh on a refused token, hidden
+// F130: Admission Aid's leaderboard with a fake course-service: Weekly / Monthly / All time, everyone or my unit, the
+// student's own row, what the next place needs, how XP is earned, leaving the board, "Not available" on a shape the app doesn't read, offline, one refresh on a refused token, hidden
 // in demo mode, Bangla, and text scale 2.0 on a 360×690 phone.
 import 'dart:ui' show AccessibilityFeatures;
 
@@ -11,41 +11,45 @@ import 'package:studyroom_course/app/router.dart';
 import 'package:studyroom_course/app/routes.dart';
 import 'package:studyroom_course/app/theme/tokens.dart';
 import 'package:studyroom_course/core/api/campus365_api.dart';
-import 'package:studyroom_course/core/telemetry/event_log.dart';
+import 'package:studyroom_course/core/api/course_api.dart';
 import 'package:studyroom_course/core/widgets/bubble_message.dart';
 import 'package:studyroom_course/app/theme/sheet.dart';
 import 'package:studyroom_course/core/widgets/pill_button.dart';
 import 'package:studyroom_course/core/widgets/status_chip.dart';
+import 'package:studyroom_course/core/widgets/switch_row.dart';
 import 'package:studyroom_course/features/auth/presentation/sign_in_screen.dart';
+import 'package:studyroom_course/features/leaderboard/domain/xp_board.dart';
 import 'package:studyroom_course/features/leaderboard/presentation/leaderboard_screen.dart';
 
 import '../../helpers/app_harness.dart';
 import '../../helpers/auth_fakes.dart';
 import '../../helpers/sync_fakes.dart';
 
-Leaderboard board({int count = 3, LeaderboardEntry? you, int? total = 57}) => Leaderboard(
-  entries: [
-    for (var i = 1; i <= count; i++) LeaderboardEntry(rank: i, name: 'Test Learner $i', points: 2000 - i * 100),
+XpBoard board({int count = 3, XpPlace? you, int total = 57, int? toNext, bool visible = true}) => XpBoard(
+  places: [
+    for (var i = 1; i <= count; i++) XpPlace(rank: i, name: 'Test Learner $i', points: 2000 - i * 100),
     if (you != null && you.rank <= count + 1) you,
   ],
-  currentUser: you,
-  totalParticipants: total,
+  me: you,
+  total: total,
+  toNext: toNext,
+  visible: visible,
 );
 
-const me = LeaderboardEntry(rank: 14, name: 'Test Student', points: 1234, isCurrentUser: true);
+const me = XpPlace(rank: 14, name: 'Test Student', points: 1234, mine: true);
 
 void main() {
   late FakeCampus365Api api;
+  late FakeCourseApi course;
   late MemoryTokenStore tokens;
 
   setUp(() {
-    api = FakeCampus365Api()
-      ..leaderboards = {
+    api = FakeCampus365Api();
+    course = FakeCourseApi()
+      ..boards = {
         'weekly': () async => board(you: me),
-        'monthly': () async => board(
-          count: 2,
-          you: const LeaderboardEntry(rank: 3, name: 'Test Student', points: 300, isCurrentUser: true),
-        ),
+        'monthly': () async =>
+            board(count: 2, you: const XpPlace(rank: 3, name: 'Test Student', points: 300, mine: true)),
         // 'all' is not served: a 4xx, "Not available"
       };
     tokens = MemoryTokenStore('test-token');
@@ -58,7 +62,7 @@ void main() {
     WidgetTester tester, {
     Locale locale = const Locale('en'),
     double textScale = 1,
-    EventLog log = const DeveloperEventLog(),
+    MemoryTargetStore? target,
   }) async {
     await tester.pumpWidget(const SizedBox());
     await pumpApp(
@@ -67,7 +71,8 @@ void main() {
       textScale: textScale,
       api: api,
       tokens: tokens,
-      overrides: [eventLogProvider.overrideWithValue(log)],
+      courseApi: course,
+      target: target,
     );
     container(tester).read(routerProvider).push(Routes.leaderboard);
     await tester.pumpAndSettle();
@@ -96,98 +101,126 @@ void main() {
   testWidgets('weekly: the rows, the student\'s own place, the participants, the source', (tester) async {
     await open(tester);
     expect(find.text('Leaderboard'), findsOneWidget);
-    expect(find.text('The same leaderboard as Campus365 Study Room'), findsOneWidget);
-    expectYou(tester, 'Rank 14: you, 1,234 points', rank: '14', points: '1,234');
+    expect(find.text('XP from your mocks and practice in this app'), findsOneWidget);
+    expectYou(tester, 'Rank 14: you, 1,234 XP', rank: '14', points: '1,234');
     expect(find.text('57 students on this leaderboard'), findsOneWidget);
-    expect(row('Rank 1: Test Learner 1, 1,900 points'), findsOneWidget);
-    expect(row('Rank 3: Test Learner 3, 1,700 points'), findsOneWidget);
+    expect(row('Rank 1: Test Learner 1, 1,900 XP'), findsOneWidget);
+    expect(row('Rank 3: Test Learner 3, 1,700 XP'), findsOneWidget);
     expect(find.byType(StatusChip), findsNothing); // not in the first rows: at the foot only
-    expect(api.calls.where((c) => c.startsWith('leaderboard')), ['leaderboard weekly test-token']);
+    expect(course.boardCalls, ['weekly test-token']);
   });
 
   testWidgets('monthly: the student\'s own row marked "You"; all time not served: Not available', (tester) async {
     await open(tester);
     await tab(tester, 'Month');
-    expect(row('Rank 3: you, 300 points'), findsNWidgets(2)); // in the list, and at the foot
-    expect(tester.getSemantics(find.byKey(const ValueKey('leaderboard-place-3'))).label, 'Rank 3: you, 300 points');
+    expect(row('Rank 3: you, 300 XP'), findsNWidgets(2)); // in the list, and at the foot
+    expect(tester.getSemantics(find.byKey(const ValueKey('leaderboard-place-3'))).label, 'Rank 3: you, 300 XP');
     await tab(tester, 'All time');
     expect(find.text("This leaderboard isn't available right now."), findsOneWidget);
-    expect(api.calls, contains('leaderboard all test-token'));
-  });
-
-  testWidgets('the student\'s row known only from current_user_entry is still marked "You"', (tester) async {
-    api.leaderboards['weekly'] = () async => const Leaderboard(
-      entries: [
-        LeaderboardEntry(rank: 1, name: 'Test Learner 1', points: 900, userId: 'u-1'),
-        LeaderboardEntry(rank: 2, name: 'Test Student', points: 800, userId: 'u-2'), // no is_current_user flag
-      ],
-      currentUser: LeaderboardEntry(rank: 2, name: 'Test Student', points: 800, userId: 'u-2'),
-    );
-    await open(tester);
-    expect(row('Rank 2: you, 800 points'), findsNWidgets(2)); // the row and the foot
-    expect(row('Rank 1: Test Learner 1, 900 points'), findsOneWidget);
+    expect(course.boardCalls, contains('all test-token'));
   });
 
   testWidgets('another student with the same name and a tied rank is not marked "You"', (tester) async {
-    api.leaderboards['weekly'] = () async => const Leaderboard(
-      entries: [
-        LeaderboardEntry(rank: 2, name: 'Test Student', points: 800, userId: 'u-other'),
-        LeaderboardEntry(rank: 2, name: 'Test Student', points: 800, userId: 'u-me'),
+    course.boards['weekly'] = () async => const XpBoard(
+      places: [
+        XpPlace(rank: 2, name: 'Test Student', points: 800),
+        XpPlace(rank: 2, name: 'Test Student', points: 800, mine: true),
       ],
-      currentUser: LeaderboardEntry(rank: 2, name: 'Test Student', points: 800, userId: 'u-me'),
+      me: XpPlace(rank: 2, name: 'Test Student', points: 800, mine: true),
+      total: 2,
     );
     await open(tester);
-    expect(row('Rank 2: you, 800 points'), findsNWidgets(2)); // the row and the foot
-    expect(row('Rank 2: Test Student, 800 points'), findsOneWidget);
+    expect(row('Rank 2: you, 800 XP'), findsNWidgets(2)); // the row and the foot
+    expect(row('Rank 2: Test Student, 800 XP'), findsOneWidget);
   });
 
-  testWidgets('without a user_id, only is_current_user marks a row "You"', (tester) async {
-    api.leaderboards['weekly'] = () async => const Leaderboard(
-      entries: [LeaderboardEntry(rank: 2, name: 'Test Student', points: 800)],
-      currentUser: LeaderboardEntry(rank: 2, name: 'Test Student', points: 800),
-    );
+  testWidgets('over the own place: how much the next one needs; at the top, so', (tester) async {
+    course.boards
+      ..['weekly'] = (() async => board(you: me, toNext: 1250))
+      ..['monthly'] = (() async => board(you: me));
     await open(tester);
-    expect(row('Rank 2: Test Student, 800 points'), findsOneWidget);
-    expectYou(tester, 'Rank 2: you, 800 points', rank: '2', points: '800');
+    expect(find.text('1,250 more XP to reach the next place'), findsOneWidget);
+    await tab(tester, 'Month');
+    expect(find.text("You're at the top!"), findsOneWidget);
+  });
+
+  testWidgets('my unit: asked for the chosen course; a target from the question bank has no unit', (tester) async {
+    course.boards['weekly unit'] = () async => board(you: me, total: 4);
+    await open(tester);
+    await tester.tap(find.descendant(of: find.byKey(const Key('leaderboard-scope')), matching: find.text('My unit')));
+    await tester.pumpAndSettle();
+    expect(course.boardCalls.last, 'weekly DU-A-bn test-token');
+    expect(find.text('4 students on this leaderboard'), findsOneWidget);
+    expect(find.text('XP earned for your unit in this app'), findsOneWidget);
+    await open(tester, target: MemoryTargetStore('bank:RU'));
+    expect(find.byType(LeaderboardScreen), findsOneWidget);
+    expect(find.byKey(const Key('leaderboard-scope')), findsNothing);
+  });
+
+  group('how XP is earned', () {
+    Future<void> how(WidgetTester tester) async {
+      final button = find.byKey(const Key('leaderboard-how'));
+      await tester.ensureVisible(button);
+      await tester.pumpAndSettle();
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('each rule with what course-service gives for it', (tester) async {
+      await open(tester);
+      await how(tester);
+      for (final points in ['+2 XP', '+3 XP', '+20 XP']) {
+        expect(find.text(points), findsOneWidget);
+      }
+      expect(find.text('+10 XP'), findsNWidgets(2));
+      expect(find.textContaining('up to 300 XP a day'), findsOneWidget);
+    });
+
+    testWidgets('leaving the board: saved there, then the board is asked again and says so', (tester) async {
+      await open(tester);
+      await how(tester);
+      course.boards['weekly'] = () async => board(visible: false);
+      await tester.tap(find.byKey(const Key('leaderboard-show-me')));
+      await tester.pumpAndSettle();
+      expect(course.shown, [false]);
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+      expect(find.text("You're hidden from the leaderboard. Your XP still counts."), findsOneWidget);
+    });
+
+    testWidgets("a choice that couldn't be saved stays as it was, and says so", (tester) async {
+      course.onShowMe = () async => throw const CourseApiUnavailable('show_me');
+      await open(tester);
+      await how(tester);
+      final showMe = find.byKey(const Key('leaderboard-show-me'));
+      await tester.tap(showMe);
+      await tester.pumpAndSettle();
+      expect(find.text("That wasn't saved. Try again."), findsOneWidget);
+      expect(tester.widget<SwitchRow>(showMe).value, isTrue);
+    });
   });
 
   testWidgets('a shape the app does not read: Not available, and Try again asks again', (tester) async {
     var shaped = false;
-    api.leaderboards['weekly'] = () async =>
-        shaped ? board(you: me) : throw const Campus365ShapeError('leaderboard', 200);
+    course.boards['weekly'] = () async =>
+        shaped ? board(you: me) : throw const CourseApiRequestError('leaderboard', 200);
     await open(tester);
     expect(find.text("This leaderboard isn't available right now."), findsOneWidget);
     shaped = true;
     await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();
-    expectYou(tester, 'Rank 14: you, 1,234 points', rank: '14', points: '1,234');
-  });
-
-  testWidgets('a shape error is logged as c365_shape_error with the endpoint only; a 4xx or offline is not', (
-    tester,
-  ) async {
-    final log = SpyEventLog();
-    api.leaderboards['weekly'] = () async => throw const Campus365ShapeError('leaderboard', 200);
-    api.leaderboards['monthly'] = () async => throw const Campus365RequestError('leaderboard', 422);
-    api.leaderboards['all'] = () async => throw const Campus365Unavailable('leaderboard');
-    await open(tester, log: log);
-    for (final tab in ['Month', 'All time']) {
-      await tester.tap(period(tab));
-      await tester.pumpAndSettle();
-    }
-    expect([for (final (name, _) in log.events) name], ['c365_shape_error']);
-    expect(log.events.single.$2, {'endpoint': 'leaderboard'});
+    expectYou(tester, 'Rank 14: you, 1,234 XP', rank: '14', points: '1,234');
   });
 
   testWidgets('offline: said so, with Try again', (tester) async {
-    api.leaderboards['weekly'] = () async => throw const Campus365Unavailable('leaderboard');
+    course.boards['weekly'] = () async => throw const CourseApiUnavailable('leaderboard');
     await open(tester);
     expect(find.text("The leaderboard needs internet. Connect and try again."), findsOneWidget);
     expect(find.text('Try again'), findsOneWidget);
   });
 
   testWidgets('not ranked and an empty board', (tester) async {
-    api.leaderboards['weekly'] = () async => board(count: 0, total: null);
+    course.boards['weekly'] = () async => board(count: 0, total: 0);
     await open(tester);
     expect(find.text("You're not on this leaderboard yet."), findsOneWidget);
     expect(find.text('No one is on this leaderboard yet.'), findsOneWidget);
@@ -196,21 +229,21 @@ void main() {
 
   group('a refused token (Rule I4)', () {
     testWidgets('refreshed once, stored, and the call retried with the fresh token', (tester) async {
+      course.boardToken = 'fresh-token';
       api
-        ..leaderboardToken = 'fresh-token'
         ..onRefresh = (() async => 'fresh-token')
         ..meByToken['fresh-token'] = (() async => testUser);
       await open(tester);
-      expectYou(tester, 'Rank 14: you, 1,234 points', rank: '14', points: '1,234');
+      expectYou(tester, 'Rank 14: you, 1,234 XP', rank: '14', points: '1,234');
       expect(api.calls.where((c) => c.startsWith('refresh')), ['refresh test-token']); // once, for every tab
       expect(await tokens.read(), 'fresh-token');
       await tab(tester, 'Month');
-      expect(api.calls, contains('leaderboard monthly fresh-token'));
+      expect(course.boardCalls, contains('monthly fresh-token'));
       expect(api.calls.where((c) => c.startsWith('refresh')), hasLength(1));
     });
 
     testWidgets('the refresh refused: back to sign-in with "Please sign in again", the token cleared', (tester) async {
-      api.leaderboardToken = 'never';
+      course.boardToken = 'never';
       await open(tester);
       expect(find.byType(SignInScreen), findsOneWidget);
       expect(find.text('Please sign in again.'), findsOneWidget);
@@ -218,23 +251,18 @@ void main() {
     });
 
     testWidgets('refused again after the refresh: no second refresh, back to sign-in', (tester) async {
-      api
-        ..leaderboardToken = 'never'
-        ..onRefresh = () async => 'fresh-token';
+      course.boardToken = 'never';
+      api.onRefresh = () async => 'fresh-token';
       await open(tester);
       expect(api.calls.where((c) => c.startsWith('refresh')), ['refresh test-token']);
-      expect(api.calls.where((c) => c.startsWith('leaderboard weekly')), [
-        'leaderboard weekly test-token',
-        'leaderboard weekly fresh-token',
-      ]);
+      expect(course.boardCalls, ['weekly test-token', 'weekly fresh-token']);
       expect(find.byType(SignInScreen), findsOneWidget);
       expect(await tokens.read(), isNull);
     });
 
     testWidgets('Campus365 unreachable for the refresh: offline, still signed in', (tester) async {
-      api
-        ..leaderboardToken = 'fresh-token'
-        ..onRefresh = () async => throw const Campus365Unavailable('refresh');
+      course.boardToken = 'fresh-token';
+      api.onRefresh = () async => throw const Campus365Unavailable('refresh');
       await open(tester);
       expect(find.text("The leaderboard needs internet. Connect and try again."), findsOneWidget);
       expect(await tokens.read(), 'test-token');
@@ -243,7 +271,7 @@ void main() {
 
   group('demo mode (hidden)', () {
     Future<void> demo(WidgetTester tester) async {
-      await pumpApp(tester, token: null, api: api);
+      await pumpApp(tester, token: null, api: api, courseApi: course);
       final tryDemo = find.text('Look around first');
       await tester.ensureVisible(tryDemo);
       await tester.tap(tryDemo);
@@ -259,12 +287,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Sign in with your Campus365 account to see the leaderboard.'), findsOneWidget);
       expect(find.text('Try again'), findsNothing);
-      expect(api.calls.where((c) => c.startsWith('leaderboard')), isEmpty);
+      expect(course.boardCalls, isEmpty);
     });
   });
 
   testWidgets('signed in: Progress opens the leaderboard', (tester) async {
-    await pumpApp(tester, api: api, tokens: tokens);
+    await pumpApp(tester, api: api, tokens: tokens, courseApi: course);
     container(tester).read(routerProvider).go(Routes.progress);
     await tester.pumpAndSettle();
     final link = find.byKey(const Key('leaderboard-link'));
@@ -292,14 +320,14 @@ void main() {
     await tester.pump();
     expect(page(), 1);
     await tester.pumpAndSettle();
-    expect(row('Rank 3: you, 300 points'), findsWidgets);
+    expect(row('Rank 3: you, 300 XP'), findsWidgets);
   });
 
   testWidgets('in Bangla: Bangla digits and words', (tester) async {
     await open(tester, locale: const Locale('bn'));
-    expectYou(tester, '১৪ নম্বর: তুমি, ১,২৩৪ পয়েন্ট', rank: '১৪', points: '১,২৩৪');
+    expectYou(tester, '১৪ নম্বর: তুমি, ১,২৩৪ XP', rank: '১৪', points: '১,২৩৪');
     expect(find.text('৫৭ জন শিক্ষার্থী এই লিডারবোর্ডে'), findsOneWidget);
-    expect(row('১ নম্বর: Test Learner 1, ১,৯০০ পয়েন্ট'), findsOneWidget);
+    expect(row('১ নম্বর: Test Learner 1, ১,৯০০ XP'), findsOneWidget);
     expect(period('সপ্তাহ'), findsOneWidget);
   });
 
@@ -308,13 +336,13 @@ void main() {
       tester.view.physicalSize = const Size(360, 690);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      api.leaderboards['weekly'] = () async => Leaderboard(
-        entries: [
+      course.boards['weekly'] = () async => XpBoard(
+        places: [
           for (var i = 1; i <= 5; i++)
-            LeaderboardEntry(rank: i * 1000, name: 'A rather long display name number $i', points: 1234567),
+            XpPlace(rank: i * 1000, name: 'A rather long display name number $i', points: 1234567),
         ],
-        currentUser: const LeaderboardEntry(rank: 12345, name: 'Test Student', points: 1234567),
-        totalParticipants: 123456,
+        me: const XpPlace(rank: 12345, name: 'Test Student', points: 1234567),
+        total: 123456,
       );
       await open(tester, locale: Locale(language), textScale: 2);
       expect(tester.takeException(), isNull);
@@ -356,7 +384,7 @@ void main() {
         );
         await tab(tester, 'Month');
         expect((label('Week'), label('Month')), (other, chosen));
-        expect(row('Rank 3: you, 300 points'), findsWidgets);
+        expect(row('Rank 3: you, 300 XP'), findsWidgets);
         // the boards still swipe, and the choice follows
         await tester.fling(find.byType(TabBarView), const Offset(-300, 0), 1000);
         await tester.pumpAndSettle();
@@ -371,10 +399,8 @@ void main() {
         (tester) async {
           tester.platformDispatcher.platformBrightnessTestValue = brightness;
           addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
-          api.leaderboards['weekly'] = () async => board(
-            count: 4,
-            you: const LeaderboardEntry(rank: 5, name: 'Test Student', points: 85, isCurrentUser: true),
-          );
+          course.boards['weekly'] = () async =>
+              board(count: 4, you: const XpPlace(rank: 5, name: 'Test Student', points: 85, mine: true));
           await open(tester);
           double bubble(int rank) => tester
               .getSize(
@@ -409,22 +435,23 @@ void main() {
     testWidgets('no large bubbles when the board does not start with 1, 2, 3 (ties): every place a row', (
       tester,
     ) async {
-      api.leaderboards['weekly'] = () async => const Leaderboard(
-        entries: [
-          LeaderboardEntry(rank: 1, name: 'Test Learner 1', points: 900),
-          LeaderboardEntry(rank: 1, name: 'Test Learner 2', points: 900),
-          LeaderboardEntry(rank: 3, name: 'Test Learner 3', points: 800),
+      course.boards['weekly'] = () async => const XpBoard(
+        places: [
+          XpPlace(rank: 1, name: 'Test Learner 1', points: 900),
+          XpPlace(rank: 1, name: 'Test Learner 2', points: 900),
+          XpPlace(rank: 3, name: 'Test Learner 3', points: 800),
         ],
+        total: 3,
       );
       await open(tester);
       expect(find.byKey(const ValueKey('leaderboard-place-1')), findsNothing);
-      expect(row('Rank 1: Test Learner 1, 900 points'), findsOneWidget);
-      expect(row('Rank 1: Test Learner 2, 900 points'), findsOneWidget);
-      expect(row('Rank 3: Test Learner 3, 800 points'), findsOneWidget);
+      expect(row('Rank 1: Test Learner 1, 900 XP'), findsOneWidget);
+      expect(row('Rank 1: Test Learner 2, 900 XP'), findsOneWidget);
+      expect(row('Rank 3: Test Learner 3, 800 XP'), findsOneWidget);
     });
 
     testWidgets('offline: said in words with Try again', (tester) async {
-      api.leaderboards['weekly'] = () async => throw const Campus365Unavailable('leaderboard');
+      course.boards['weekly'] = () async => throw const CourseApiUnavailable('leaderboard');
       await open(tester);
       expect(find.byType(BubbleMessage), findsOneWidget);
       expect(find.widgetWithText(PillButton, 'Try again'), findsOneWidget);
@@ -441,14 +468,14 @@ void main() {
       await open(tester, textScale: 2); // 1, 2, 3: large bubbles at the usual text size
       expect(find.byKey(const ValueKey('leaderboard-place-1')), findsNothing);
       expect(find.byKey(const ValueKey('leaderboard-row-1')), findsOneWidget);
-      api.leaderboards['weekly'] = () async => Leaderboard(
-        entries: [
-          const LeaderboardEntry(rank: 1, name: 'Test Learner 1', points: 2000),
+      course.boards['weekly'] = () async => XpBoard(
+        places: [
+          const XpPlace(rank: 1, name: 'Test Learner 1', points: 2000),
           for (var i = 2; i <= 4; i++)
-            LeaderboardEntry(rank: i * 1000, name: 'A rather long display name number $i', points: 1234567),
+            XpPlace(rank: i * 1000, name: 'A rather long display name number $i', points: 1234567),
         ],
-        currentUser: null,
-        totalParticipants: 123456,
+        me: null,
+        total: 123456,
       );
       await open(tester, textScale: 2);
       expect(tester.takeException(), isNull);

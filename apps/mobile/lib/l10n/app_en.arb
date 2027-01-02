@@ -156,7 +156,7 @@
   "@bankMixed": {
     "description": "No subject chosen."
   },
-  "bankPracticeOnly": "For practice only: nothing here counts in your marks, readiness or streak. A question whose answer isn't verified yet says so.",
+  "bankPracticeOnly": "A verified question you get right for the first time earns XP. Nothing here counts in your marks, readiness or streak. A question whose answer isn't verified yet says so.",
   "@bankPracticeOnly": {
     "description": "Note on the bank's pages."
   },
@@ -204,7 +204,7 @@
   "@bankPassage": {
     "description": "Over a passage the question is about."
   },
-  "bankEndBody": "Nothing here is kept.",
+  "bankEndBody": "You'll see how you did so far.",
   "@bankEndBody": {
     "description": "Asked before ending a practice early."
   },
@@ -1424,7 +1424,7 @@
   "@leaderboardAllTime": {
     "description": "Leaderboard tab."
   },
-  "leaderboardSource": "The same leaderboard as Campus365 Study Room",
+  "leaderboardSource": "XP from your mocks and practice in this app",
   "@leaderboardSource": {
     "description": "Leaderboard: where the board comes from."
   },
@@ -1438,7 +1438,7 @@
   },
   "leaderboardOffline": "The leaderboard needs internet. Connect and try again.",
   "@leaderboardOffline": {
-    "description": "Leaderboard: Campus365 can't be reached."
+    "description": "Leaderboard: the server can't be reached."
   },
   "leaderboardUnavailable": "This leaderboard isn't available right now.",
   "@leaderboardUnavailable": {
@@ -1466,7 +1466,7 @@
       }
     }
   },
-  "leaderboardRowSemantics": "Rank {rank}: {name}, {points} points",
+  "leaderboardRowSemantics": "Rank {rank}: {name}, {points} XP",
   "@leaderboardRowSemantics": {
     "description": "Leaderboard: screen-reader label of a row.",
     "placeholders": {
@@ -1481,13 +1481,110 @@
       }
     }
   },
-  "leaderboardRowYouSemantics": "Rank {rank}: you, {points} points",
+  "leaderboardRowYouSemantics": "Rank {rank}: you, {points} XP",
   "@leaderboardRowYouSemantics": {
     "description": "Leaderboard: screen-reader label of the student's own row.",
     "placeholders": {
       "rank": {
         "type": "String"
       },
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "leaderboardSourceUnit": "XP earned for your unit in this app",
+  "@leaderboardSourceUnit": {
+    "description": "Leaderboard of one unit: where the XP comes from."
+  },
+  "leaderboardEveryone": "Everyone",
+  "@leaderboardEveryone": {
+    "description": "Leaderboard: everyone's board."
+  },
+  "leaderboardMyUnit": "My unit",
+  "@leaderboardMyUnit": {
+    "description": "Leaderboard: only XP earned for the student's target unit."
+  },
+  "leaderboardToNext": "{points} more XP to reach the next place",
+  "@leaderboardToNext": {
+    "description": "Leaderboard: over the student's own place.",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "leaderboardFirst": "You're at the top!",
+  "@leaderboardFirst": {
+    "description": "Leaderboard: nobody is above the student."
+  },
+  "leaderboardHidden": "You're hidden from the leaderboard. Your XP still counts.",
+  "@leaderboardHidden": {
+    "description": "Leaderboard: the student left the boards."
+  },
+  "leaderboardShowMe": "Show me on the leaderboard",
+  "@leaderboardShowMe": {
+    "description": "Switch in the XP sheet."
+  },
+  "leaderboardShowMeHint": "Others see only your username and XP",
+  "@leaderboardShowMeHint": {
+    "description": "Under the switch."
+  },
+  "leaderboardShowFailed": "That wasn't saved. Try again.",
+  "@leaderboardShowFailed": {
+    "description": "The switch couldn't be saved."
+  },
+  "xpAmount": "{points} XP",
+  "@xpAmount": {
+    "description": "An amount of XP, already formatted.",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "xpEarned": "+{xp} XP",
+  "@xpEarned": {
+    "description": "XP just earned, or what a rule gives.",
+    "placeholders": {
+      "xp": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "xpWaiting": "Not connected: keep the app open and your XP will be added",
+  "@xpWaiting": {
+    "description": "After a bank practice that couldn't be sent yet."
+  },
+  "xpHowTitle": "How do I earn XP?",
+  "@xpHowTitle": {
+    "description": "Button and title of the sheet with the XP rules."
+  },
+  "xpRuleRight": "a practice question right for the first time",
+  "@xpRuleRight": {
+    "description": "XP rule, after '+2 XP'."
+  },
+  "xpRuleFixed": "a question you got wrong before, right for the first time",
+  "@xpRuleFixed": {
+    "description": "XP rule."
+  },
+  "xpRuleMock": "your first mock of a paper, plus half your percentage",
+  "@xpRuleMock": {
+    "description": "XP rule."
+  },
+  "xpRuleMockAgain": "the same paper again, once a day",
+  "@xpRuleMockAgain": {
+    "description": "XP rule."
+  },
+  "xpRuleBoth": "a mock and a practice on the same day",
+  "@xpRuleBoth": {
+    "description": "XP rule."
+  },
+  "xpRuleLimits": "Practice questions earn up to {points} XP a day. An answer that isn't verified yet earns nothing, nor does a mock with fewer than a quarter of its questions answered.",
+  "@xpRuleLimits": {
+    "description": "Under the XP rules.",
+    "placeholders": {
       "points": {
         "type": "String"
       }

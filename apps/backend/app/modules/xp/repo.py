@@ -244,7 +244,8 @@ async def board(
 
 
 async def on_board(session: AsyncSession, uid: str) -> bool:
-    return bool(await session.scalar(select(Learner.on_board).where(Learner.uid == uid)))
+    """Shown unless they left; one whose data was just deleted has no row and has not left."""
+    return await session.scalar(select(Learner.on_board).where(Learner.uid == uid)) is not False
 
 
 async def set_on_board(session: AsyncSession, uid: str, visible: bool) -> None:

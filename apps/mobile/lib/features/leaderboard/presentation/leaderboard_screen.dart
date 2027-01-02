@@ -8,7 +8,7 @@ import '../../../app/theme/icons.dart';
 import '../../../app/theme/motion.dart';
 import '../../../app/theme/sheet.dart';
 import '../../../app/theme/tokens.dart';
-import '../../../core/api/campus365_api.dart';
+import '../../../core/auth/session.dart';
 import '../../../core/bubbles/bubble_glyphs.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/bubble_message.dart';
@@ -16,25 +16,32 @@ import '../../../core/widgets/page_top.dart';
 import '../../../core/widgets/pill_button.dart';
 import '../../../core/widgets/segmented_choice.dart';
 import '../../../core/widgets/status_chip.dart';
+import '../../onboarding/data/target_controller.dart';
+import '../../onboarding/domain/targets.dart' show bankTargetCode;
 import '../data/leaderboard_data.dart';
+import '../domain/xp_board.dart';
+import 'how_xp_sheet.dart';
 
-/// The Campus365 Study Room leaderboard (FR-8.1): Weekly / Monthly / All time (a segmented choice, F097), the
-/// student's own row, read-only. Signed in only; in demo mode it says to sign in and calls nothing. Names and points
-/// are shown as Campus365 sends them (Campus365_Integration §8: never "fixed" here).
-class LeaderboardScreen extends StatefulWidget {
+/// Admission Aid's leaderboard (FR-8.3, F130): XP this week, this month or ever (a segmented choice, F097), everyone's or
+/// the student's own unit's; their own place and how far the next one is; how XP is earned. Signed in only; in demo mode
+/// it says to sign in and calls nothing.
+class LeaderboardScreen extends ConsumerStatefulWidget {
   const LeaderboardScreen({super.key});
 
   @override
-  State<LeaderboardScreen> createState() => _LeaderboardScreenState();
+  ConsumerState<LeaderboardScreen> createState() => _LeaderboardScreenState();
 }
 
 /// The period as a segmented choice, over boards that still swipe: the
 /// choice and the swipe move together. Under Reduce Motion a chosen board is in place at once (the controller is
 /// made again, at the same period, when the setting changes).
-class _LeaderboardScreenState extends State<LeaderboardScreen> with TickerProviderStateMixin {
+class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> with TickerProviderStateMixin {
   static const _timeframes = [LeaderboardTimeframe.weekly, LeaderboardTimeframe.monthly, LeaderboardTimeframe.allTime];
 
   TabController? _controller;
+
+  /// Only XP earned for the student's own unit.
+  bool _unit = false;
 
   TabController get _tabs => _controller!;
 
@@ -77,6 +84,24 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> with TickerProvid
       LeaderboardTimeframe.monthly: l10n.leaderboardMonthly,
       LeaderboardTimeframe.allTime: l10n.leaderboardAllTime,
     };
+    final target = ref.watch(targetProvider).value;
+    // A target from the question bank has no unit, and signed out there is nothing to choose.
+    final hasUnit = target != null && bankTargetCode(target) == null && ref.watch(sessionProvider).value is SignedIn;
+    // Whose XP: over each board, scrolling with it, so a small screen with large text has room for the places.
+    final scope = !hasUnit
+        ? null
+        : Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.md),
+            child: SegmentedChoice<bool>(
+              key: const Key('leaderboard-scope'),
+              options: [
+                SegmentOption(value: false, label: l10n.leaderboardEveryone),
+                SegmentOption(value: true, label: l10n.leaderboardMyUnit),
+              ],
+              selected: _unit,
+              onChanged: (unit) => setState(() => _unit = unit),
+            ),
+          );
     return Scaffold(
       body: SafeArea(
         bottom: false,
@@ -96,7 +121,10 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> with TickerProvid
               ),
             ),
             Expanded(
-              child: TabBarView(controller: _tabs, children: [for (final t in _timeframes) _Board(t)]),
+              child: TabBarView(
+                controller: _tabs,
+                children: [for (final t in _timeframes) _Board((timeframe: t, unit: hasUnit && _unit), scope: scope)],
+              ),
             ),
           ],
         ),
@@ -106,16 +134,17 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> with TickerProvid
 }
 
 class _Board extends ConsumerWidget {
-  const _Board(this.timeframe);
+  const _Board(this.board, {required this.scope});
 
-  final LeaderboardTimeframe timeframe;
+  final BoardKey board;
+  final Widget? scope;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    return switch (ref.watch(leaderboardProvider(timeframe))) {
-      AsyncData(:final value) => _Rows(value),
-      AsyncError(:final error) => _Problem(timeframe, error),
+    return switch (ref.watch(leaderboardProvider(board))) {
+      AsyncData(:final value) => _Rows(value, unit: board.unit, scope: scope),
+      AsyncError(:final error) => _Problem(board, error, scope: scope),
       _ => Center(
         child: Semantics(label: l10n.leaderboardLoading, child: const CircularProgressIndicator()),
       ),
@@ -124,9 +153,11 @@ class _Board extends ConsumerWidget {
 }
 
 class _Problem extends ConsumerWidget {
-  const _Problem(this.timeframe, this.error);
+  const _Problem(this.board, this.error, {required this.scope});
 
-  final LeaderboardTimeframe timeframe;
+  final Widget? scope;
+
+  final BoardKey board;
   final Object error;
 
   @override
@@ -135,25 +166,31 @@ class _Problem extends ConsumerWidget {
     final signedOut = error is LeaderboardSignedOut;
     return Center(
       child: SingleChildScrollView(
-        child: BubbleMessage(
-          picture: switch (error) {
-            LeaderboardSignedOut() => BubblePictures.trophy,
-            LeaderboardOffline() => BubblePictures.cloud,
-            _ => BubblePictures.cross,
-          },
-          announce: !signedOut,
-          title: switch (error) {
-            LeaderboardSignedOut() => l10n.leaderboardSignIn,
-            LeaderboardOffline() => l10n.leaderboardOffline,
-            _ => l10n.leaderboardUnavailable,
-          },
-          action: signedOut
-              ? null
-              : PillButton(
-                  label: l10n.tryAgain,
-                  expand: false,
-                  onPressed: () => ref.invalidate(leaderboardProvider(timeframe)),
-                ),
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: Column(
+          children: [
+            ?scope,
+            BubbleMessage(
+              picture: switch (error) {
+                LeaderboardSignedOut() => BubblePictures.trophy,
+                LeaderboardOffline() => BubblePictures.cloud,
+                _ => BubblePictures.cross,
+              },
+              announce: !signedOut,
+              title: switch (error) {
+                LeaderboardSignedOut() => l10n.leaderboardSignIn,
+                LeaderboardOffline() => l10n.leaderboardOffline,
+                _ => l10n.leaderboardUnavailable,
+              },
+              action: signedOut
+                  ? null
+                  : PillButton(
+                      label: l10n.tryAgain,
+                      expand: false,
+                      onPressed: () => ref.invalidate(leaderboardProvider(board)),
+                    ),
+            ),
+          ],
         ),
       ),
     );
@@ -161,9 +198,12 @@ class _Problem extends ConsumerWidget {
 }
 
 class _Rows extends StatelessWidget {
-  const _Rows(this.board);
+  const _Rows(this.board, {required this.unit, required this.scope});
 
-  final Leaderboard board;
+  final Widget? scope;
+
+  final XpBoard board;
+  final bool unit;
 
   @override
   Widget build(BuildContext context) {
@@ -171,12 +211,8 @@ class _Rows extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final muted = BrandColors.of(context).muted;
     final number = NumberFormat.decimalPattern(Localizations.localeOf(context).toLanguageTag());
-    final you = board.currentUser;
-    final total = board.totalParticipants;
-    bool mine(LeaderboardEntry entry) =>
-        entry.isCurrentUser || (you?.userId != null && you?.userId?.toLowerCase() == entry.userId?.toLowerCase());
     // The first three as large bubbles, when they are the first three and their names have room.
-    final entries = board.entries;
+    final entries = board.places;
     final podium =
         entries.length >= 3 &&
         [for (final e in entries.take(3)) e.rank].join() == '123' &&
@@ -187,6 +223,7 @@ class _Rows extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, AppSpacing.sm, 20, AppSpacing.xl),
             children: [
+              ?scope,
               if (entries.isEmpty) BubbleMessage(picture: BubblePictures.trophy, title: l10n.leaderboardEmpty),
               if (podium)
                 Padding(
@@ -197,23 +234,32 @@ class _Rows extends StatelessWidget {
                       for (final i in const [1, 0, 2])
                         Expanded(
                           flex: i == 0 ? 6 : 5,
-                          child: _Place(entry: entries[i], mine: mine(entries[i]), number: number),
+                          child: _Place(entry: entries[i], mine: entries[i].mine, number: number),
                         ),
                     ],
                   ),
                 ),
-              for (final entry in entries.skip(podium ? 3 : 0)) _Row(entry: entry, mine: mine(entry), number: number),
+              for (final entry in entries.skip(podium ? 3 : 0)) _Row(entry: entry, mine: entry.mine, number: number),
               const SizedBox(height: AppSpacing.lg),
-              if (total != null)
+              if (_largeText(context)) _Next(board, number),
+              if (entries.isNotEmpty)
                 Text(
-                  l10n.leaderboardParticipants(total),
+                  l10n.leaderboardParticipants(board.total),
                   textAlign: TextAlign.center,
                   style: text.bodyMedium?.copyWith(color: muted),
                 ),
               Text(
-                l10n.leaderboardSource,
+                unit ? l10n.leaderboardSourceUnit : l10n.leaderboardSource,
                 textAlign: TextAlign.center,
                 style: text.bodySmall?.copyWith(color: muted),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              PillButton(
+                key: const Key('leaderboard-how'),
+                label: l10n.xpHowTitle,
+                icon: AppIcons.xp,
+                tone: PillTone.secondary,
+                onPressed: () => showHowXpSheet(context, visible: board.visible),
               ),
             ],
           ),
@@ -221,18 +267,47 @@ class _Rows extends StatelessWidget {
         SafeArea(
           top: false,
           minimum: const EdgeInsets.only(bottom: AppSpacing.md),
-          child: Padding(padding: const EdgeInsets.fromLTRB(20, AppSpacing.sm, 20, 0), child: _You(you, number)),
+          child: Padding(padding: const EdgeInsets.fromLTRB(20, AppSpacing.sm, 20, 0), child: _You(board, number)),
         ),
       ],
     );
   }
 }
 
-/// The student's own place, in the pen's ink at the foot.
-class _You extends StatelessWidget {
-  const _You(this.you, this.number);
+bool _largeText(BuildContext context) => MediaQuery.textScalerOf(context).scale(1) > 1.35;
 
-  final LeaderboardEntry? you;
+/// What the next place needs, or that nobody is above; nothing for a student who isn't on the board.
+class _Next extends StatelessWidget {
+  const _Next(this.board, this.number);
+
+  final XpBoard board;
+  final NumberFormat number;
+
+  @override
+  Widget build(BuildContext context) {
+    if (board.me == null) return const SizedBox.shrink();
+    final l10n = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 0, 4, AppSpacing.sm),
+      child: Text(
+        switch (board.toNext) {
+          final points? => l10n.leaderboardToNext(number.format(points)),
+          null => l10n.leaderboardFirst,
+        },
+        key: const Key('leaderboard-next'),
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.titleSmall,
+      ),
+    );
+  }
+}
+
+/// The student's own place, in the pen's ink at the foot, with what the next place needs over it (at a large text size
+/// that stands in the list instead).
+class _You extends StatelessWidget {
+  const _You(this.board, this.number);
+
+  final XpBoard board;
   final NumberFormat number;
 
   @override
@@ -240,14 +315,13 @@ class _You extends StatelessWidget {
     final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final sheet = SheetColors.read(context);
-    final you = this.you;
+    final you = board.me;
     final style = text.titleLarge?.copyWith(color: sheet.onPen);
-    return Semantics(
+    final none = board.visible ? l10n.leaderboardNotRanked : l10n.leaderboardHidden;
+    final place = Semantics(
       key: const Key('leaderboard-you'),
       container: true,
-      label: you == null
-          ? l10n.leaderboardNotRanked
-          : l10n.leaderboardRowYouSemantics(number.format(you.rank), number.format(you.points)),
+      label: you == null ? none : l10n.leaderboardRowYouSemantics(number.format(you.rank), number.format(you.points)),
       excludeSemantics: true,
       child: Container(
         constraints: const BoxConstraints(minHeight: 60),
@@ -258,7 +332,7 @@ class _You extends StatelessWidget {
                 alignment: AlignmentDirectional.centerStart,
                 widthFactor: 1,
                 heightFactor: 1,
-                child: Text(l10n.leaderboardNotRanked, style: text.titleMedium?.copyWith(color: sheet.onPen)),
+                child: Text(none, style: text.titleMedium?.copyWith(color: sheet.onPen)),
               )
             // The points go under at a large text size.
             : Align(
@@ -280,12 +354,17 @@ class _You extends StatelessWidget {
                         ),
                         style: style,
                       ),
-                      Text(number.format(you.points), style: style),
+                      Text(l10n.xpAmount(number.format(you.points)), style: style),
                     ],
                   ),
                 ),
               ),
       ),
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [if (!_largeText(context)) _Next(board, number), place],
     );
   }
 }
@@ -294,7 +373,7 @@ class _You extends StatelessWidget {
 class _Place extends StatelessWidget {
   const _Place({required this.entry, required this.mine, required this.number});
 
-  final LeaderboardEntry entry;
+  final XpPlace entry;
   final bool mine;
   final NumberFormat number;
 
@@ -337,7 +416,7 @@ class _Place extends StatelessWidget {
             textAlign: TextAlign.center,
             style: text.titleSmall,
           ),
-          Text(points, style: text.titleSmall?.copyWith(color: BrandColors.of(context).muted)),
+          Text(l10n.xpAmount(points), style: text.titleSmall?.copyWith(color: BrandColors.of(context).muted)),
         ],
       ),
     );
@@ -348,7 +427,7 @@ class _Place extends StatelessWidget {
 class _Row extends StatelessWidget {
   const _Row({required this.entry, required this.mine, required this.number});
 
-  final LeaderboardEntry entry;
+  final XpPlace entry;
   final bool mine;
   final NumberFormat number;
 
@@ -400,7 +479,7 @@ class _Row extends StatelessWidget {
                       if (mine) StatusChip(label: l10n.leaderboardYou, icon: AppIcons.person, tone: ChipTone.brand),
                     ],
                   ),
-                  Text(points, style: text.titleMedium),
+                  Text(l10n.xpAmount(points), style: text.titleMedium),
                 ],
               ),
             ),

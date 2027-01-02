@@ -29,12 +29,13 @@ import '../../exam/data/exam_screens_data.dart';
 import '../../exam/presentation/exam_text.dart';
 import '../../practice/presentation/answered_foot.dart';
 import '../data/bank_controller.dart';
+import '../data/bank_hand_in.dart';
 import '../domain/bank.dart';
 import 'bank_screen.dart';
 
 /// A practice from the question bank (F112): one question at a time, the answer and the explanation after each, as in a
 /// drill; "Answer not verified yet" stands on every question whose answer isn't Campus365's own, before and after it is
-/// answered. Nothing is kept; the end sums up what was done here.
+/// answered. The end sums up what was done here and says the XP it earned.
 class BankRunScreen extends ConsumerStatefulWidget {
   const BankRunScreen({super.key});
 
@@ -464,6 +465,7 @@ class _Summary extends StatelessWidget {
                         Figure(value: n(count(BankOutcome.wrong)), label: l10n.resultWrong, color: colors.wrong),
                         Figure(value: n(count(BankOutcome.skipped)), label: l10n.drillSkipped),
                       ]),
+                      const _Earned(),
                       const SizedBox(height: AppSpacing.xl),
                       if (run.unverified > 0) ...[
                         Notice(message: l10n.bankSummaryUnverified(run.unverified)),
@@ -494,6 +496,39 @@ class _Summary extends StatelessWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// What the practice earned, once course-service has counted it; or that it will be counted later.
+class _Earned extends ConsumerWidget {
+  const _Earned();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final chip = switch (ref.watch(bankHandInProvider)) {
+      (state: HandInState.done, :final xp) when xp > 0 => StatusChip(
+        key: const Key('bank-xp'),
+        label: l10n.xpEarned(xp),
+        icon: AppIcons.xp,
+        tone: ChipTone.brand,
+      ),
+      (state: HandInState.waiting, xp: _) => StatusChip(
+        key: const Key('bank-xp-waiting'),
+        label: l10n.xpWaiting,
+        icon: AppIcons.cloudUpload,
+        tone: ChipTone.warning,
+      ),
+      _ => null,
+    };
+    if (chip == null) return const SizedBox.shrink();
+    return Semantics(
+      liveRegion: true,
+      child: Padding(
+        padding: const EdgeInsets.only(top: AppSpacing.lg),
+        child: Align(alignment: AlignmentDirectional.centerStart, child: chip),
       ),
     );
   }

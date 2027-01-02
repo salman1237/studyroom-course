@@ -1,6 +1,7 @@
-// F112: the bank's calls carry the held token, renewed once when refused; a practice keeps nothing and never repeats a
-// question before all have come.
+// F112: the bank's calls carry the held token, renewed once when refused; a practice keeps nothing on the phone and never
+// repeats a question before all have come. F130: a finished practice is handed in once for its XP, later when offline.
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,9 +11,12 @@ import 'package:studyroom_course/core/auth/private_data.dart';
 import 'package:studyroom_course/core/auth/session.dart';
 import 'package:studyroom_course/core/auth/token_store.dart';
 import 'package:studyroom_course/core/db/exam_store.dart';
+import 'package:studyroom_course/core/db/target_store.dart';
 import 'package:studyroom_course/features/bank/data/bank_controller.dart';
+import 'package:studyroom_course/features/bank/data/bank_hand_in.dart';
 import 'package:studyroom_course/features/bank/data/bank_repository.dart';
 import 'package:studyroom_course/features/bank/domain/bank.dart';
+import 'package:studyroom_course/features/onboarding/data/target_controller.dart';
 
 import '../../helpers/app_harness.dart';
 import '../../helpers/auth_fakes.dart';
@@ -40,6 +44,7 @@ void main() {
         uidStoreProvider.overrideWithValue(MemoryTokenStore()),
         privateDataProvider.overrideWithValue(SpyPrivateData(tokens)),
         examStoreProvider.overrideWithValue(ExamStore(memoryDatabase())),
+        targetStoreProvider.overrideWithValue(MemoryTargetStore('DU-A-bn')),
         if (bank != null) bankRepositoryProvider.overrideWithValue(bank),
         bankSeedProvider.overrideWith((ref) {
           var n = 0;
@@ -135,7 +140,7 @@ void main() {
     late FakeBankRepository bank;
     setUp(() => bank = FakeBankRepository());
 
-    test('answers once each, skips, and ends after the last; nothing is stored or sent', () async {
+    test('answers once each, skips, and ends after the last; nothing is stored on the phone', () async {
       final container = await signedIn(bank: bank);
       final controller = container.read(bankControllerProvider.notifier);
       await controller.start(const BankChoice(subject: 'physics'));
@@ -219,6 +224,132 @@ void main() {
         expect((choice.subject, choice.verifiedOnly), ('bangla', true));
       });
     }
+
+    group('the hand-in (F130)', () {
+      /// Opens a practice and ends it after one answer.
+      Future<void> practise(ProviderContainer container) async {
+        final controller = container.read(bankControllerProvider.notifier);
+        await controller.start(const BankChoice());
+        controller
+          ..answer('B')
+          ..end();
+      }
+
+      test('what was answered, skips too, under an id of its own, for the chosen target; its XP', () async {
+        bank.onHandIn = (_) async => 4;
+        final container = await signedIn(bank: bank);
+        await container.read(targetProvider.future);
+        final controller = container.read(bankControllerProvider.notifier);
+        await controller.start(const BankChoice());
+        controller
+          ..answer('B')
+          ..next()
+          ..answer(null)
+          ..end();
+        expect(container.read(bankHandInProvider)?.state, HandInState.sending);
+        await pumpEventQueue();
+        final sent = jsonDecode(bank.handedIn.single) as Map<String, Object?>;
+        expect(sent['answers'], {'q1': 'B', 'q2': null});
+        expect(sent['course_id'], 'DU-A-bn');
+        expect(sent['practice_id'], matches(RegExp(r'^[0-9a-f-]{36}$')));
+        expect(sent['seconds'], isA<int>());
+        expect(container.read(bankHandInProvider), (state: HandInState.done, xp: 4));
+      });
+
+      test('nothing answered: nothing is handed in', () async {
+        final container = await signedIn(bank: bank);
+        final controller = container.read(bankControllerProvider.notifier);
+        await controller.start(const BankChoice());
+        controller.end();
+        await pumpEventQueue();
+        expect(bank.handedIn, isEmpty);
+      });
+
+      // in widget tests time is the test's own
+      testWidgets('offline: sent again later, the very same, before the next one; then its XP', (tester) async {
+        final container = await signedIn(bank: bank);
+        var online = false;
+        bank.onHandIn = (_) async => online ? 2 : throw const CourseApiUnavailable('bank_practice');
+        await practise(container);
+        await tester.pump();
+        expect(container.read(bankHandInProvider)?.state, HandInState.waiting);
+        online = true;
+        await tester.pump(const Duration(seconds: 31));
+        expect(container.read(bankHandInProvider), (state: HandInState.done, xp: 2));
+        expect(bank.handedIn, hasLength(2));
+        expect(bank.handedIn.first, bank.handedIn.last);
+        await tester.pump(const Duration(hours: 1));
+        expect(bank.handedIn, hasLength(2));
+      });
+
+      testWidgets('refused: dropped, never sent again', (tester) async {
+        final container = await signedIn(bank: bank);
+        bank.onHandIn = (_) async => throw const CourseApiRequestError('bank_practice', 422);
+        await practise(container);
+        await tester.pump(const Duration(hours: 7));
+        expect(container.read(bankHandInProvider)?.state, HandInState.refused);
+        expect(bank.handedIn, hasLength(1));
+      });
+
+      testWidgets('signed out while it waits: never sent with the next student', (tester) async {
+        final container = await signedIn(bank: bank);
+        bank.onHandIn = (_) async => throw const CourseApiUnavailable('bank_practice');
+        await practise(container);
+        await tester.pump();
+        final session = container.read(sessionProvider.notifier);
+        await session.signOut();
+        c365.meByToken['test-token'] = () async => const Campus365User(uid: 'another-uid', username: 'another');
+        await session.signIn(email: testEmail, password: testPassword);
+        await tester.pump(const Duration(hours: 7));
+        expect(bank.handedIn, hasLength(1));
+      });
+
+      testWidgets(
+        'signed out while it is on its way, and another student signs in before it fails: not sent for them',
+        (tester) async {
+          final container = await signedIn(bank: bank);
+          final answer = Completer<int>();
+          bank.onHandIn = (_) => answer.future;
+          await practise(container);
+          await tester.pump();
+          final session = container.read(sessionProvider.notifier);
+          await session.signOut();
+          c365.meByToken['test-token'] = () async => const Campus365User(uid: 'another-uid', username: 'another');
+          await session.signIn(email: testEmail, password: testPassword);
+          answer.completeError(const CourseApiUnavailable('bank_practice'));
+          await tester.pump();
+          expect(container.read(bankHandInProvider), isNull);
+          await tester.pump(const Duration(hours: 7));
+          expect(bank.handedIn, hasLength(1));
+        },
+      );
+
+      test('the token read belongs to another student by then: nothing leaves the phone', () async {
+        final container = await signedIn();
+        final repository = container.read(bankRepositoryProvider);
+        await expectLater(repository.handIn('{}', mine: () => false), throwsA(isA<CourseApiUnauthorized>()));
+        expect(api.practices, isEmpty);
+        api.onPractice = (_) async => {'xp': 6};
+        expect(await repository.handIn('{}', mine: () => true), 6);
+        expect(api.practices, ['{} test-token']);
+      });
+
+      testWidgets('forgotten when the student deletes their data; the app coming back sends what waits', (
+        tester,
+      ) async {
+        final container = await signedIn(bank: bank);
+        bank.onHandIn = (_) async => throw const CourseApiUnavailable('bank_practice');
+        await practise(container);
+        await tester.pump();
+        final handIn = container.read(bankHandInProvider.notifier)..retry();
+        await tester.pump();
+        expect(bank.handedIn, hasLength(2));
+        await handIn.drop();
+        handIn.retry();
+        await tester.pump(const Duration(hours: 7));
+        expect(bank.handedIn, hasLength(2));
+      });
+    });
 
     test('the session ends while the first questions are on their way: nothing is left in memory', () async {
       final container = await signedIn(bank: bank);

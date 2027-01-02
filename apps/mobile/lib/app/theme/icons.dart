@@ -81,6 +81,7 @@ abstract final class AppIcons {
   static const IconData trendFlat = LucideIcons.moveRight;
   static const IconData trendUp = LucideIcons.trendingUp;
   static const IconData trophy = LucideIcons.trophy;
+  static const IconData xp = LucideIcons.zap;
   static const IconData universities = LucideIcons.graduationCap;
   static const IconData visibility = LucideIcons.eye;
   static const IconData visibilityOff = LucideIcons.eyeOff;

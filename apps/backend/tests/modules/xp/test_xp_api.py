@@ -334,6 +334,7 @@ async def test_deleting_my_data_deletes_my_xp_and_bank_practice(
     assert (await http.delete("/api/v1/me", headers=AUTH)).status_code == 204
     for table in (XpEvent, BankPractice, BankPracticeAnswer):
         assert await db_session.scalar(select(func.count()).select_from(table)) == 0
+    assert (await board(http))["visible"] is True  # they didn't leave the board
 
 
 @pytest.mark.parametrize(

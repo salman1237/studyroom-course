@@ -13,6 +13,7 @@ final class AttemptResult {
     required this.timeTakenSeconds,
     this.onTime,
     this.fullMarks,
+    this.xp,
   });
 
   factory AttemptResult.fromJson(Object? json) {
@@ -39,6 +40,7 @@ final class AttemptResult {
         null => null,
         _ => throw const FormatException('result: on_time'),
       },
+      xp: json['xp'] is int ? json['xp'] as int : null,
     );
   }
 
@@ -63,6 +65,9 @@ final class AttemptResult {
   /// A ranked mock's (F050): handed in by its end and received within the upload window, so it counts as ranked;
   /// null for any other attempt.
   final bool? onTime;
+
+  /// What it earned (F129), once course-service has counted it; null from the phone's own grading.
+  final int? xp;
 
   /// Exact values of [mark] and [percent] (checked when read, so never null).
   Exact get markValue => Exact.tryParse(mark)!;

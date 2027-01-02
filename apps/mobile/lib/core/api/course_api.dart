@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../features/leaderboard/domain/xp_board.dart';
 import '../../features/papers/data/catalog.dart';
 import '../../features/result/domain/correction.dart';
 import '../auth/token_store.dart';
@@ -298,6 +299,55 @@ class CourseApi {
   }) async {
     const endpoint = 'bank';
     return _object(endpoint, await _get(endpoint, '/api/v1/bank/$part', query: query, token: token));
+  }
+
+  /// `POST /api/v1/bank/practices` with [payload] (F129): hands in a practice from the question bank; its counts and XP.
+  /// Sending the same one again is fine. [token] as in [submitAttempt].
+  Future<Map<Object?, Object?>> handInBankPractice(String payload, {required String token}) async {
+    const endpoint = 'bank_practice';
+    final response = await _send(endpoint, '/api/v1/bank/practices', body: payload, token: token);
+    _check(endpoint, response.statusCode ?? 0);
+    return _object(endpoint, response.data);
+  }
+
+  /// `GET /api/v1/leaderboard` (F129): students by XP; [courseId]: only XP earned for that course's unit.
+  Future<XpBoard> leaderboard({
+    required String timeframe,
+    required int perPage,
+    required String token,
+    String? courseId,
+  }) => _parsed(
+    'leaderboard',
+    '/api/v1/leaderboard',
+    XpBoard.fromJson,
+    token: token,
+    query: {'timeframe': timeframe, 'per_page': perPage, 'course_id': ?courseId},
+  );
+
+  /// `GET /api/v1/me/xp` (F129).
+  Future<MyXp> myXp({required String token}) => _parsed('my_xp', '/api/v1/me/xp', MyXp.fromJson, token: token);
+
+  /// `POST /api/v1/me/leaderboard` (204, F129): be on the leaderboards or not.
+  Future<void> showOnLeaderboard({required bool visible, required String token}) async {
+    const endpoint = 'show_me';
+    final body = jsonEncode({'visible': visible});
+    final response = await _send(endpoint, '/api/v1/me/leaderboard', body: body, token: token);
+    _check(endpoint, response.statusCode ?? 0);
+  }
+
+  Future<T> _parsed<T>(
+    String endpoint,
+    String path,
+    T Function(Object? json) parse, {
+    required String token,
+    Map<String, Object?>? query,
+  }) async {
+    final body = _object(endpoint, await _get(endpoint, path, query: query, token: token));
+    try {
+      return parse(body);
+    } on FormatException {
+      throw CourseApiRequestError(endpoint, 200);
+    }
   }
 
   /// `DELETE /api/v1/me` (204, F060): deletes the student's course data on course-service (attempts with their answers

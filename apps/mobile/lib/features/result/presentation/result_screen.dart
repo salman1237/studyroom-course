@@ -324,6 +324,10 @@ class _ScoreHero extends StatelessWidget {
                       l10n.resultOutOf(mark, shortDecimal(result.outOf, language), time),
                       style: text.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
                     ),
+                    if (result.xp case final xp? when xp > 0) ...[
+                      const SizedBox(height: 10),
+                      _InkPill(key: const ValueKey('result-xp'), icon: AppIcons.xp, label: l10n.xpEarned(xp)),
+                    ],
                   ],
                 ),
               ),
@@ -340,25 +344,33 @@ class _BestPill extends StatelessWidget {
   const _BestPill();
 
   @override
+  Widget build(BuildContext context) =>
+      _InkPill(key: const ValueKey('result-best'), icon: AppIcons.trophy, label: context.l10n.resultPersonalBest);
+}
+
+/// A few words in a pill of the sheet's ink.
+class _InkPill extends StatelessWidget {
+  const _InkPill({required this.icon, required this.label, super.key});
+
+  final IconData icon;
+  final String label;
+
+  @override
   Widget build(BuildContext context) {
     final sheet = SheetColors.read(context);
     final dark = Theme.of(context).brightness == Brightness.dark;
     final (ground, ink) = dark ? (sheet.heroDot, SheetPalette.onSheet) : (SheetPalette.onSheet, Colors.white);
     return DecoratedBox(
-      key: const ValueKey('result-best'),
       decoration: ShapeDecoration(color: ground, shape: const StadiumBorder()),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 5),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(AppIcons.trophy, size: MediaQuery.textScalerOf(context).scale(16), color: ink),
+            Icon(icon, size: MediaQuery.textScalerOf(context).scale(16), color: ink),
             const SizedBox(width: 5),
             Flexible(
-              child: Text(
-                context.l10n.resultPersonalBest,
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(color: ink),
-              ),
+              child: Text(label, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: ink)),
             ),
           ],
         ),

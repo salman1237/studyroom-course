@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../bank/data/bank_hand_in.dart';
 import '../../../core/api/course_api.dart';
 import '../../../core/auth/session.dart';
 import '../../../core/db/exam_store.dart';
@@ -17,6 +18,7 @@ class DeleteMyData {
     required this._store,
     required this._sync,
     required this._session,
+    required this._dropPractices,
     required this._onChanged,
   });
 
@@ -24,6 +26,7 @@ class DeleteMyData {
   final ExamStore _store;
   final AttemptSync _sync;
   final SessionController _session;
+  final Future<void> Function() _dropPractices;
   final void Function() _onChanged;
 
   /// Throws [CourseApiUnauthorized] when the student isn't signed in, or the token is refused after a refresh (the
@@ -31,6 +34,7 @@ class DeleteMyData {
   /// deleted); `Campus365Unavailable` when the refresh can't reach Campus365 (nothing deleted); the store's error when
   /// the phone can't be wiped after the server deleted.
   Future<void> run() => _sync.hold(() async {
+    await _dropPractices(); // none that waits is stored again after the delete (F130)
     final held = await _session.currentToken();
     if (held == null) throw const CourseApiUnauthorized('delete_me');
     try {
@@ -56,6 +60,7 @@ final deleteMyDataProvider = Provider<DeleteMyData>(
     store: ref.watch(examStoreProvider),
     sync: ref.watch(attemptSyncProvider),
     session: ref.read(sessionProvider.notifier),
+    dropPractices: () => ref.read(bankHandInProvider.notifier).drop(),
     onChanged: () => ref.read(syncRevisionProvider.notifier).bump(),
   ),
 );

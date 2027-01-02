@@ -4,6 +4,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/course_api.dart';
+import '../../../core/api/course_call.dart';
 import '../../../core/auth/session.dart';
 import '../../papers/data/catalog.dart' show CatalogShapeError, Label;
 import '../domain/bank.dart';
@@ -18,6 +19,10 @@ abstract interface class BankRepository {
 
   /// Page [page] (from 1) of the questions that fit [choice], [BankChoice.count] a page, in [seed]'s order.
   Future<BankPage> questions(BankChoice choice, {required String seed, required int page});
+
+  /// Hands in a finished practice ([payload], a `BankPracticeIn`) and returns the XP it earned. Sending the same one
+  /// again is fine. [mine]: false when its student is no longer the one signed in: then nothing is sent.
+  Future<int> handIn(String payload, {required bool Function() mine});
 }
 
 /// Every call carries the token the session holds; one course-service refuses is renewed once and the call repeated;
@@ -29,21 +34,7 @@ class RemoteBankRepository implements BankRepository {
   final SessionController _session;
 
   Future<T> _read<T>(String part, Map<String, Object?> query, T Function(Map<Object?, Object?> json) parse) async {
-    final held = await _session.currentToken();
-    if (held == null) throw const CourseApiUnauthorized('bank');
-    Map<Object?, Object?> json;
-    try {
-      json = await _api.bank(part, query: query, token: held.token);
-    } on CourseApiUnauthorized {
-      final fresh = await _session.renew(held);
-      if (fresh == null) rethrow; // the refresh was refused: the session has ended
-      try {
-        json = await _api.bank(part, query: query, token: fresh.token);
-      } on CourseApiUnauthorized {
-        await _session.expireIf(fresh);
-        rethrow;
-      }
-    }
+    final json = await courseCall(_session, 'bank', (token) => _api.bank(part, query: query, token: token));
     try {
       return parse(json);
     } on BankShapeError {
@@ -61,6 +52,20 @@ class RemoteBankRepository implements BankRepository {
   @override
   Future<BankPage> questions(BankChoice choice, {required String seed, required int page}) =>
       _read('questions', {...choice.query, 'seed': seed, 'page': page, 'per_page': choice.count}, BankPage.fromJson);
+
+  @override
+  Future<int> handIn(String payload, {required bool Function() mine}) async {
+    final json = await courseCall(
+      _session,
+      'bank_practice',
+      (token) => _api.handInBankPractice(payload, token: token),
+      still: mine,
+    );
+    return switch (json['xp']) {
+      final int xp => xp,
+      _ => throw const CourseApiRequestError('bank_practice', 200),
+    };
+  }
 }
 
 final bankRepositoryProvider = Provider<BankRepository>(
