@@ -30,6 +30,7 @@ export type StudentItem = components["schemas"]["StudentItem"];
 export type StudentDetail = components["schemas"]["StudentDetail"];
 export type StudentAttempt = components["schemas"]["StudentAttempt"];
 export type StudentCourseProgress = components["schemas"]["StudentCourseProgress"];
+export type Performance = components["schemas"]["Performance"];
 export type DeletionRecord = components["schemas"]["DeletionRecord"];
 export type DeletionPage = components["schemas"]["DeletionPage"];
 export type AccountDeletionItem = components["schemas"]["AccountDeletionItem"];

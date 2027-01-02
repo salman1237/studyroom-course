@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/leaderboard/domain/xp_board.dart';
 import '../../features/papers/data/catalog.dart';
+import '../../features/progress/domain/performance.dart';
 import '../../features/result/domain/correction.dart';
 import '../../features/result/domain/past_attempt.dart';
 import '../auth/token_store.dart';
@@ -340,6 +341,10 @@ class CourseApi {
 
   /// `GET /api/v1/me/xp` (F129).
   Future<MyXp> myXp({required String token}) => _parsed('my_xp', '/api/v1/me/xp', MyXp.fromJson, token: token);
+
+  /// `GET /api/v1/me/performance` (F133).
+  Future<Performance> performance({required String token}) =>
+      _parsed('performance', '/api/v1/me/performance', Performance.fromJson, token: token);
 
   /// `POST /api/v1/me/leaderboard` (204, F129): be on the leaderboards or not.
   Future<void> showOnLeaderboard({required bool visible, required String token}) async {

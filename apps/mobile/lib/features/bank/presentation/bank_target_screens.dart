@@ -9,14 +9,19 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/routes.dart';
 import '../../../app/theme/icons.dart';
 import '../../../app/theme/tokens.dart';
+import '../../../core/api/campus365_api.dart';
+import '../../../core/api/course_api.dart';
 import '../../../core/bubbles/bubble_glyphs.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/bubble_message.dart';
 import '../../../core/widgets/nav_row.dart';
 import '../../../core/widgets/pill_button.dart';
+import '../../../core/widgets/round_icon_button.dart';
 import '../../../core/widgets/tab_title.dart';
 import '../../papers/data/papers_repository.dart';
 import '../../practice/data/drill_controller.dart';
+import '../../progress/data/performance_data.dart';
+import '../../progress/presentation/performance_section.dart';
 import '../data/bank_repository.dart';
 import 'bank_screen.dart';
 
@@ -90,23 +95,92 @@ class BankPapers extends StatelessWidget {
       _NoMocks(code: code, title: context.l10n.papersTitle, message: context.l10n.bankNoPapersTitle, papersToo: true);
 }
 
-/// Progress: nothing to count without mocks.
-class BankProgress extends StatelessWidget {
+/// Progress: no mocks and no readiness here; what the student has practised stands instead once there is some (F133).
+class BankProgress extends ConsumerWidget {
   const BankProgress(this.code, {super.key});
 
   final String code;
 
   @override
-  Widget build(BuildContext context) =>
-      _NoMocks(code: code, title: context.l10n.progressTitle, message: context.l10n.bankNoProgressTitle);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final view = ref.watch(performanceProvider);
+    if (view.isLoading && !view.hasValue && !view.hasError) {
+      return Scaffold(
+        body: TabFrame(
+          title: l10n.progressTitle,
+          child: Center(
+            child: Semantics(label: l10n.progressLoading, child: const CircularProgressIndicator()),
+          ),
+        ),
+      );
+    }
+    if (view.error case final error?) {
+      final offline = error is CourseApiUnavailable || error is Campus365Unavailable;
+      return Scaffold(
+        body: TabFrame(
+          title: l10n.progressTitle,
+          child: Center(
+            child: SingleChildScrollView(
+              child: BubbleMessage(
+                picture: offline ? BubblePictures.cloud : BubblePictures.cross,
+                announce: true,
+                title: offline ? l10n.performanceOffline : l10n.homeLoadFailed,
+                action: PillButton(
+                  label: l10n.tryAgain,
+                  expand: false,
+                  onPressed: () => ref.invalidate(performanceProvider),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+    final performance = view.value;
+    if (performance == null || performance.answered == 0) {
+      return _NoMocks(
+        code: code,
+        title: l10n.progressTitle,
+        message: l10n.bankNoProgressTitle,
+        body: l10n.bankNoProgressBody,
+      );
+    }
+    return Scaffold(
+      body: SafeArea(
+        bottom: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, AppSpacing.sm, 20, AppSpacing.xl),
+          children: [
+            TabTitle(
+              l10n.progressTitle,
+              trailing: [
+                RoundIconButton(
+                  key: const Key('leaderboard-link'),
+                  icon: AppIcons.trophy,
+                  tooltip: l10n.leaderboardOpen,
+                  onPressed: () => context.push(Routes.leaderboard),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            PerformanceView(performance),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _NoMocks extends ConsumerWidget {
-  const _NoMocks({required this.code, required this.title, required this.message, this.papersToo = false});
+  const _NoMocks({required this.code, required this.title, required this.message, this.body, this.papersToo = false});
 
   final String code;
   final String title;
   final String message;
+
+  /// Under [message]; null: that it has no papers.
+  final String? body;
 
   /// Say here that some units of the university have papers by now.
   final bool papersToo;
@@ -123,7 +197,7 @@ class _NoMocks extends ConsumerWidget {
             child: BubbleMessage(
               picture: BubblePictures.university,
               title: papers ? l10n.bankHasMocksTitle : message,
-              body: papers ? l10n.bankSomeUnitsBody : l10n.bankNoPapersBody,
+              body: papers ? l10n.bankSomeUnitsBody : body ?? l10n.bankNoPapersBody,
               action: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [

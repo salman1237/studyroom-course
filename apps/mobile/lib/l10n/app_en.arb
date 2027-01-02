@@ -62,7 +62,7 @@
   "@bankNoPapersTitle": {
     "description": "Past papers of a target without papers."
   },
-  "bankNoProgressTitle": "Nothing to count here yet: there are no mock exams, and question bank practice isn't counted",
+  "bankNoProgressTitle": "Nothing to show yet",
   "@bankNoProgressTitle": {
     "description": "Progress of a target without papers."
   },
@@ -1407,6 +1407,42 @@
   "progressSubjectsNone": "No answers yet: only blanks or questions under review so far.",
   "@progressSubjectsNone": {
     "description": "Progress: mocks exist but none had an answer that counts."
+  },
+  "performanceTitle": "All your practice",
+  "@performanceTitle": {
+    "description": "Progress: everything stored on the server, in every course"
+  },
+  "performanceAnswered": "questions answered",
+  "@performanceAnswered": {
+    "description": "Under a number"
+  },
+  "performanceAccuracy": "right",
+  "@performanceAccuracy": {
+    "description": "Under a percentage"
+  },
+  "performanceMinutes": "minutes",
+  "@performanceMinutes": {
+    "description": "Under a number: time studied"
+  },
+  "performanceDays": "active days in 30",
+  "@performanceDays": {
+    "description": "Under a number"
+  },
+  "performanceSubjects": "By subject, everything together",
+  "@performanceSubjects": {
+    "description": "Heading over the subjects"
+  },
+  "performanceNote": "Mocks, drills and the question bank, saved in your account. Answers that aren't verified yet are left out of the percentages.",
+  "@performanceNote": {
+    "description": "Under the subjects"
+  },
+  "bankNoProgressBody": "Practise from the question bank, and how you do in each subject shows here. There are no mocks for this one yet, so no readiness either.",
+  "@bankNoProgressBody": {
+    "description": "Progress of a target without mocks, before the first answer"
+  },
+  "performanceOffline": "Your progress is saved in your account. Connect to the internet to see it.",
+  "@performanceOffline": {
+    "description": "Progress of a target without mocks, offline"
   },
   "leaderboardTitle": "Leaderboard",
   "@leaderboardTitle": {

@@ -38,6 +38,7 @@ from app.modules.attempts.models import MODES
 from app.modules.auth.service import CurrentLearner, uid_hash
 from app.modules.courses.models import Course
 from app.modules.learners.models import LearnerDeletion
+from app.modules.performance.service import PerformanceService
 from app.modules.privacy import repo as privacy_repo
 from app.modules.progress.service import CourseNotFoundError, ProgressService
 
@@ -160,6 +161,7 @@ class StudentsService:
             except CourseNotFoundError:  # no longer offered (inactive or gone): its attempts still list below
                 shown = None
             by_course.append(StudentCourseProgress(course=_ref(course_id, courses), progress=shown))
+        performance = await PerformanceService(self._session).of(learner.uid)
         return StudentDetail(
             uid=learner.uid,
             username=learner.username,
@@ -171,6 +173,7 @@ class StudentsService:
             recent_attempts=[_attempt(a) for a in recent],
             reports=StudentReports(open=open_reports, total=all_reports),
             ranked=ranked,
+            performance=performance,
         )
 
     async def delete_data(self, uid: str, confirm: str, admin: CurrentLearner) -> DeletionRecord:

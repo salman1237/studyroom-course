@@ -6,6 +6,7 @@ import 'package:studyroom_course/core/telemetry/event_log.dart';
 import 'package:studyroom_course/features/leaderboard/domain/xp_board.dart';
 import 'package:studyroom_course/features/papers/data/catalog.dart';
 import 'package:studyroom_course/features/result/data/correction_sync.dart';
+import 'package:studyroom_course/features/progress/domain/performance.dart';
 import 'package:studyroom_course/features/result/domain/correction.dart';
 import 'package:studyroom_course/features/result/domain/past_attempt.dart';
 
@@ -176,6 +177,17 @@ class FakeCourseApi implements CourseApi {
     if (token != boardToken) return Future.error(const CourseApiUnauthorized('leaderboard', 401));
     final answer = boards[courseId == null ? timeframe : '$timeframe unit'];
     return answer == null ? Future.error(const CourseApiRequestError('leaderboard', 422)) : answer();
+  }
+
+  /// `GET /me/performance` (F133): what it answers; by default there is none to show.
+  Future<Performance> Function() onPerformance = () async =>
+      const Performance(answered: 0, accuracy: null, minutes: 0, activeDays: 0, subjects: []);
+  var performances = 0;
+
+  @override
+  Future<Performance> performance({required String token}) {
+    performances++;
+    return onPerformance();
   }
 
   /// `GET /me/xp` (F130).

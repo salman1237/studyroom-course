@@ -26,6 +26,7 @@ from app.modules.bank.api import router as bank_router
 from app.modules.corrections.api import router as corrections_router
 from app.modules.courses.api import router as courses_router
 from app.modules.health.api import router as health_router
+from app.modules.performance.api import router as performance_router
 from app.modules.privacy.api import router as privacy_router
 from app.modules.privacy.service import RefusedSignIns
 from app.modules.progress.api import router as progress_router
@@ -99,6 +100,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(courses_router, prefix=API_PREFIX)
     app.include_router(attempts_router, prefix=API_PREFIX)
     app.include_router(progress_router, prefix=API_PREFIX)
+    app.include_router(performance_router, prefix=API_PREFIX)
     app.include_router(corrections_router, prefix=API_PREFIX)
     app.include_router(privacy_router, prefix=API_PREFIX)
     app.include_router(guide_router, prefix=API_PREFIX)

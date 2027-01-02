@@ -2645,6 +2645,26 @@
         "title": "CourseSummary",
         "type": "object"
       },
+      "DayPerformance": {
+        "properties": {
+          "answered": {
+            "title": "Answered",
+            "type": "integer"
+          },
+          "day": {
+            "description": "In Bangladesh",
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          }
+        },
+        "required": [
+          "day",
+          "answered"
+        ],
+        "title": "DayPerformance",
+        "type": "object"
+      },
       "DeleteStudentData": {
         "additionalProperties": false,
         "properties": {
@@ -3708,6 +3728,45 @@
         "title": "MockMark",
         "type": "object"
       },
+      "MockPerformance": {
+        "properties": {
+          "average": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mean percent of all mocks, 1 decimal; null before the first",
+            "title": "Average"
+          },
+          "best": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Best percent, 1 decimal",
+            "title": "Best"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "count",
+          "average",
+          "best"
+        ],
+        "title": "MockPerformance",
+        "type": "object"
+      },
       "MyXp": {
         "properties": {
           "rules": {
@@ -3835,6 +3894,94 @@
           "total"
         ],
         "title": "PaperImportPage",
+        "type": "object"
+      },
+      "Performance": {
+        "properties": {
+          "accuracy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null before any answer",
+            "title": "Accuracy"
+          },
+          "active_days": {
+            "description": "Days with an answer among the last 30, today included",
+            "title": "Active Days",
+            "type": "integer"
+          },
+          "answered": {
+            "description": "Right or wrong in mocks, drills and bank practice; blank, held and questions whose answer is not verified are not in it",
+            "title": "Answered",
+            "type": "integer"
+          },
+          "bank_practices": {
+            "title": "Bank Practices",
+            "type": "integer"
+          },
+          "by_subject": {
+            "description": "Most answered first",
+            "items": {
+              "$ref": "#/components/schemas/SubjectPerformance"
+            },
+            "title": "By Subject",
+            "type": "array"
+          },
+          "days": {
+            "description": "Those days, oldest first",
+            "items": {
+              "$ref": "#/components/schemas/DayPerformance"
+            },
+            "title": "Days",
+            "type": "array"
+          },
+          "drills": {
+            "description": "Drill attempts handed in, one per paper a drill drew from",
+            "title": "Drills",
+            "type": "integer"
+          },
+          "minutes": {
+            "description": "Time in attempts and bank practices; an untimed one counts at most 180 minutes",
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "mocks": {
+            "$ref": "#/components/schemas/MockPerformance"
+          },
+          "right": {
+            "title": "Right",
+            "type": "integer"
+          },
+          "unverified": {
+            "description": "Bank questions answered whose answer is not verified: never in the accuracy",
+            "title": "Unverified",
+            "type": "integer"
+          },
+          "xp": {
+            "title": "Xp",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "answered",
+          "right",
+          "accuracy",
+          "unverified",
+          "minutes",
+          "mocks",
+          "drills",
+          "bank_practices",
+          "active_days",
+          "days",
+          "by_subject",
+          "xp"
+        ],
+        "title": "Performance",
         "type": "object"
       },
       "Profile": {
@@ -5185,6 +5332,10 @@
             "title": "Last Seen At",
             "type": "string"
           },
+          "performance": {
+            "$ref": "#/components/schemas/Performance",
+            "description": "Everything stored of them, as their app shows it (F133)"
+          },
           "ranked": {
             "description": "Ranked mocks started (F050)",
             "title": "Ranked",
@@ -5232,7 +5383,8 @@
           "courses",
           "recent_attempts",
           "reports",
-          "ranked"
+          "ranked",
+          "performance"
         ],
         "title": "StudentDetail",
         "type": "object"
@@ -5388,6 +5540,35 @@
           "blank"
         ],
         "title": "SubjectOut",
+        "type": "object"
+      },
+      "SubjectPerformance": {
+        "properties": {
+          "accuracy": {
+            "description": "right / answered x 100, 1 decimal",
+            "title": "Accuracy",
+            "type": "string"
+          },
+          "answered": {
+            "title": "Answered",
+            "type": "integer"
+          },
+          "right": {
+            "title": "Right",
+            "type": "integer"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subject",
+          "answered",
+          "right",
+          "accuracy"
+        ],
+        "title": "SubjectPerformance",
         "type": "object"
       },
       "SubjectProgress": {
@@ -9657,6 +9838,53 @@
         "summary": "Show Me",
         "tags": [
           "xp"
+        ]
+      }
+    },
+    "/api/v1/me/performance": {
+      "get": {
+        "description": "Everything I have done in every course: mocks, drills and question-bank practice, by subject and by day.",
+        "operationId": "my_performance_api_v1_me_performance_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Performance"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Performance",
+        "tags": [
+          "progress"
         ]
       }
     },

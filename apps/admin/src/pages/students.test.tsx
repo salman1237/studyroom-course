@@ -52,6 +52,23 @@ function detail(changes: Partial<StudentDetail> = {}): StudentDetail {
         },
       },
     ],
+    performance: {
+      answered: 1240,
+      right: 806,
+      accuracy: "65.0",
+      unverified: 17,
+      minutes: 930,
+      mocks: { count: 4, average: "58.3", best: "68.1" },
+      drills: 5,
+      bank_practices: 12,
+      active_days: 9,
+      days: [{ day: "2026-12-25", answered: 90 }],
+      by_subject: [
+        { subject: "higher_math", answered: 700, right: 490, accuracy: "70.0" },
+        { subject: "physics", answered: 540, right: 316, accuracy: "58.5" },
+      ],
+      xp: 1512,
+    },
     recent_attempts: [
       {
         attempt_id: "aaaaaaaa-0000-4000-8000-000000000001",
@@ -249,6 +266,31 @@ describe("one student", () => {
     expect(link).toHaveAttribute("aria-current", "true");
   });
 
+  it("shows their performance over mocks, drills and the question bank, by subject", async () => {
+    signedIn();
+    renderApp(`/students/${STUDENT_UID}`);
+    const card = await screen.findByRole("region", { name: "Performance" });
+    for (const [name, value] of [
+      ["Questions answered", "1,257"],
+      ["Accuracy", "65.0%"],
+      ["Mock average / best", "58.3% / 68.1%"],
+      ["Bank practices", "12"],
+      ["Active days, last 30", "9"],
+      ["XP", "1,512"],
+    ] as const) {
+      const label = within(card).getAllByText(name)[0] as HTMLElement;
+      expect(label.parentElement).toHaveTextContent(value);
+    }
+    const rows = within(within(card).getByRole("table", { name: "Performance by subject" })).getAllByRole(
+      "row",
+    );
+    expect(rows.map((r) => r.textContent)).toEqual([
+      "SubjectAnsweredRightAccuracy",
+      "Higher math70049070.0%",
+      "Physics54031658.5%",
+    ]);
+  });
+
   it("shows a course no longer offered and a student with no username", async () => {
     signedIn({
       [`GET /api/v1/admin/students/${STUDENT_UID}`]: json(
@@ -298,7 +340,7 @@ describe("deleting a student's course data", () => {
     const danger = await screen.findByRole("region", { name: "Delete this student's course data" });
     expect(
       within(danger).getByText(
-        /11 attempts with their answers, 2 question reports, 1 ranked mock record and the student record/,
+        /11 attempts with their answers, 2 question reports, 1 ranked mock record, 12 question-bank practices, their XP and the student record/,
       ),
     ).toBeInTheDocument();
     await user.click(within(danger).getByRole("button", { name: "Delete course data…" }));

@@ -7,6 +7,7 @@ import {
   api,
   ApiError,
   type DeletionRecord,
+  type Performance,
   type StudentAttempt,
   type StudentCourseProgress,
   type StudentDetail,
@@ -74,6 +75,84 @@ function Course({ item }: { item: StudentCourseProgress }) {
             <dd>{formatNumber(progress.readiness_inputs.minutes_last_7_days)}</dd>
           </div>
         </dl>
+      )}
+    </section>
+  );
+}
+
+/** What the subject is called here: its id in words ("higher_math" → "Higher math"). */
+function subjectName(id: string): string {
+  const words = id.replaceAll("_", " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/** Everything stored of the student, in every course: mocks, drills and question-bank practice (F133). */
+function PerformanceCard({ performance: p }: { performance: Performance }) {
+  return (
+    <section className="card stack-14" aria-labelledby="performance-title">
+      <div className="stack-6">
+        <h3 id="performance-title">Performance</h3>
+        <span className="muted">
+          Mocks, drills and question-bank practice together. Accuracy leaves out answers that are not verified
+          yet ({formatNumber(p.unverified)}).
+        </span>
+      </div>
+      <dl className="mini-tiles">
+        <div>
+          <dt>Questions answered</dt>
+          <dd>{formatNumber(p.answered + p.unverified)}</dd>
+        </div>
+        <div>
+          <dt>Accuracy</dt>
+          <dd>{percent(p.accuracy)}</dd>
+        </div>
+        <div>
+          <dt>Mock average / best</dt>
+          <dd>
+            {percent(p.mocks.average)} / {percent(p.mocks.best)}
+          </dd>
+        </div>
+        <div>
+          <dt>Bank practices</dt>
+          <dd>{formatNumber(p.bank_practices)}</dd>
+        </div>
+        <div>
+          <dt>Minutes studied</dt>
+          <dd>{formatNumber(p.minutes)}</dd>
+        </div>
+        <div>
+          <dt>Active days, last 30</dt>
+          <dd>{formatNumber(p.active_days)}</dd>
+        </div>
+        <div>
+          <dt>XP</dt>
+          <dd>{formatNumber(p.xp)}</dd>
+        </div>
+      </dl>
+      {p.by_subject.length === 0 ? null : (
+        <div className="table-scroll">
+          <table className="data-table">
+            <caption className="sr-only">Performance by subject</caption>
+            <thead>
+              <tr>
+                <th scope="col">Subject</th>
+                <th scope="col">Answered</th>
+                <th scope="col">Right</th>
+                <th scope="col">Accuracy</th>
+              </tr>
+            </thead>
+            <tbody>
+              {p.by_subject.map((s) => (
+                <tr key={s.subject}>
+                  <td>{subjectName(s.subject)}</td>
+                  <td>{formatNumber(s.answered)}</td>
+                  <td>{formatNumber(s.right)}</td>
+                  <td>{percent(s.accuracy)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </section>
   );
@@ -178,8 +257,9 @@ function DeleteData({
             "attempt",
           )}{" "}
           with their answers, {counted(student.reports.total, "question report")},{" "}
-          {counted(student.ranked, "ranked mock record")} and the student record. Their Campus365 account
-          isn't touched. Can't be undone.
+          {counted(student.ranked, "ranked mock record")},{" "}
+          {counted(student.performance.bank_practices, "question-bank practice")}, their XP and the student
+          record. Their Campus365 account isn't touched. Can't be undone.
         </p>
       </div>
       {open ? (
@@ -285,6 +365,8 @@ export function StudentView({
               </div>
             </dl>
           </section>
+
+          <PerformanceCard performance={s.performance} />
 
           {s.courses.length === 0 ? (
             <p className="muted">No course yet: this student hasn't handed in an attempt.</p>

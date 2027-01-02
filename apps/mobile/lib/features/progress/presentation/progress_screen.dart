@@ -13,11 +13,9 @@ import '../../../core/bubbles/bubble_field.dart';
 import '../../../core/bubbles/bubble_glyphs.dart';
 import '../../../core/l10n/digits.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../core/subjects/subject_badge.dart';
 import '../../../core/subjects/subject_look.dart';
 import '../../../core/widgets/bubble_message.dart';
 import '../../../core/widgets/figure_row.dart';
-import '../../../core/widgets/fill_bar.dart';
 import '../../../core/widgets/notice.dart';
 import '../../../core/widgets/pill_button.dart';
 import '../../../core/widgets/round_icon_button.dart';
@@ -34,6 +32,8 @@ import '../../result/presentation/result_screen.dart' show markText;
 import '../data/progress_data.dart';
 import '../domain/progress.dart';
 import 'answer_calendar.dart';
+import 'performance_section.dart';
+import 'subject_bars.dart';
 
 /// Progress (FR-7.1–FR-7.4; Redesign 3.0, F109): readiness (an estimate) in bubbles on the student's sheet with its
 /// three inputs, the weakest subject to practise (only after 10 answers in it), seven weeks of answers as a calendar
@@ -125,8 +125,15 @@ class _Progress extends StatelessWidget {
                 const SizedBox(height: 30),
                 _Mocks(progress),
                 const SizedBox(height: 30),
-                _Subjects(progress.activity.subjects),
+                SubjectBars(
+                  key: const Key('subjects-card'),
+                  progress.activity.subjects,
+                  title: l10n.progressSubjectsTitle,
+                  note: l10n.progressSubjectsNote,
+                ),
+                const SizedBox(height: 30),
               ],
+              const PerformanceSection(),
             ],
           ),
         ),
@@ -355,82 +362,6 @@ class _WeeksHeading extends ConsumerWidget {
             icon: AppIcons.streak,
             tone: ChipTone.warning,
           ),
-      ],
-    );
-  }
-}
-
-/// Every subject's share right; a tap practises it.
-class _Subjects extends ConsumerWidget {
-  const _Subjects(this.subjects);
-
-  final List<SubjectTally> subjects;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
-    final muted = BrandColors.of(context).muted;
-    final language = Localizations.localeOf(context).languageCode;
-    final names = ref.watch(subjectNamesProvider).value;
-    return Column(
-      key: const Key('subjects-card'),
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Semantics(header: true, child: Text(l10n.progressSubjectsTitle, style: text.titleLarge)),
-        const SizedBox(height: AppSpacing.xs),
-        if (subjects.isEmpty) Text(l10n.progressSubjectsNone, style: text.bodyLarge),
-        for (final s in subjects)
-          MergeSemantics(
-            child: Semantics(
-              button: true,
-              child: InkWell(
-                onTap: () => context.go(Routes.practiceIn(s.subject)),
-                borderRadius: BorderRadius.circular(18),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 9),
-                  child: Row(
-                    children: [
-                      SubjectBadge(s.subject),
-                      const SizedBox(width: 13),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Wrap(
-                              alignment: WrapAlignment.spaceBetween,
-                              spacing: AppSpacing.sm,
-                              children: [
-                                Text(subjectName(names, s.subject, language), style: text.titleMedium),
-                                Text(
-                                  l10n.practicePercent(_percent(s.percent!, language)),
-                                  key: Key('progress-percent-${s.subject}'),
-                                  style: text.titleMedium,
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 5),
-                            FillBar(
-                              key: Key('progress-bar-${s.subject}'),
-                              value: s.right / s.answered,
-                              color: SubjectLook.of(s.subject).colors(context).fill,
-                            ),
-                            const SizedBox(height: AppSpacing.xs),
-                            Text(
-                              l10n.progressSubjectCounts(s.right, s.answered),
-                              style: text.bodySmall?.copyWith(color: muted),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        const SizedBox(height: AppSpacing.xs),
-        Text(l10n.progressSubjectsNote, style: text.bodySmall?.copyWith(color: muted)),
       ],
     );
   }

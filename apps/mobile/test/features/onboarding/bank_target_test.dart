@@ -28,6 +28,7 @@ import '../../helpers/exam_fakes.dart';
 import '../../helpers/guide_fakes.dart';
 import '../../helpers/papers_fakes.dart';
 import '../../helpers/real_fonts.dart';
+import '../../helpers/sync_fakes.dart';
 
 void main() {
   late MemoryTargetStore target;
@@ -61,6 +62,7 @@ void main() {
     database: database,
     guide: guide,
     examClock: now == null ? null : FakeExamClock(now),
+    courseApi: FakeCourseApi(), // nothing practised yet (F133)
   );
 
   ProviderContainer container(WidgetTester tester) =>
@@ -233,7 +235,7 @@ void main() {
 
     for (final (route, words) in [
       (Routes.papers, 'There are no past papers here to take as a mock yet'),
-      (Routes.progress, "Nothing to count here yet: there are no mock exams, and question bank practice isn't counted"),
+      (Routes.progress, 'Nothing to show yet'),
     ]) {
       testWidgets('$route says there are no mocks, and leads to practice or another target', (tester) async {
         await open(tester);

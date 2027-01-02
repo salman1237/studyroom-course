@@ -69,7 +69,16 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   the beta Campus365 server. The check copy is off the phone.
 - **F132 (2027-01-02, D-103, the client's request): everyone who signs in joins the StudyRoom; a student's history comes back from course-service; bank practice waits on
   the phone until sent.** Reviewed: three blockers (a correction seen on one phone only, a delete undone by a history read, practice lost by a failed delete) and the other
-  points fixed. **BN to review:** `signInRoom`, `xpWaiting`. Next: F133 (performance), built in a copy meanwhile.
+  points fixed. **BN to review:** `signInRoom`, `xpWaiting`.
+- **F133 (2027-01-02, D-104, the client's request): a student's performance over everything stored,** on Progress (also for a target without mocks) and in the console.
+  Reviewed: two blockers (offline said "nothing to count"; console and app differed by the unverified ones) and the other points fixed. **BN to review:** `performance…`,
+  `bankNoProgress…`.
+- **Device check of F132 and F133, 2027-01-02:** TMRV07P5G / Android 16 (BS88823AA14C0601334), under the shared phone lock, on a release-mode check copy with a made-up
+  student: the sign-in page's StudyRoom line; signed in with nothing on the phone, two mocks and a drill came back (readiness, averages, subjects, the weakest); 0 Flutter
+  errors, no crash. Not looked at there: "All your practice" and the large text (widget tests only). Both released after it.
+- **Seen by the human on 2027-01-02 with the `5e91d50` APK on the main server:** sign-in, a mock and its XP work; an account that was there before did not join the room (only
+  accounts made in the app did): F132 joins everyone. The room's id is in a photo they sent, three characters unreadable: asked for, as it is safer than the invite.
+- **Asked by the human next (2027-01-02):** every account on the leaderboard, also with no XP yet; preferences kept over a sign-out; which MCQs students do well and badly on.
 - **The publishing guide for the client's other IDE was mailed on the human's request (2027-01-02).** Waits for the human: section 3 of it (developer account, upload
   key, publisher and contact, reviewers' account, room). Noticed: `docs/release/store_listing.md` is older than the texts in that guide; `CLAUDE.md` and
   the campus365-call skill still name the beta address (the human edits them).

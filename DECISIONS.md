@@ -2097,3 +2097,13 @@ open to all. *Revisit when* the room's id is known.
   - **Bank practice waits on the phone** until handed in (a table of its own, schema 8), also over a restart: replaces D-100's "in memory".
   - **Campus365 keeps none of this:** its StudyRoom analytics count only sets made inside a room with its AI, and no endpoint takes a result from
     another service (D-100's check of all 808). So course-service is the one record of a student's answers.
+
+**D-104 (2027-01-02) A student's performance over everything (F133, asked by the client).**
+  - **One summary on course-service** (`GET /me/performance`), worked out from the stored answers each time it is asked: mocks, drills and question-bank practice of
+    every course. The app shows it on Progress under the course's own numbers, and the staff console for each student: the same numbers.
+  - **Accuracy counts right and wrong only:** blank, held and bonus questions are out, and so are bank questions whose answer is not verified; those are
+    still counted as answered, and the page says so. It is never a mark and doesn't touch readiness.
+  - **Time:** an untimed drill or practice counts 180 minutes at most (Q-15). **Days** are Bangladesh's: a mock or drill on the day it was handed in, a bank
+    practice on the day it reached course-service, so several done offline can count as one day.
+  - **A target without mocks** had "practice isn't counted" on Progress; it now shows this summary, or says it needs the internet.
+  *Revisit when* students have tens of thousands of answers: then keep the counts.

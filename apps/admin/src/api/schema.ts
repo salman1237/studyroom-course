@@ -863,6 +863,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/performance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Performance
+         * @description Everything I have done in every course: mocks, drills and question-bank practice, by subject and by day.
+         */
+        get: operations["my_performance_api_v1_me_performance_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/progress": {
         parameters: {
             query?: never;
@@ -2181,6 +2201,17 @@ export interface components {
             /** University Code */
             university_code: string;
         };
+        /** DayPerformance */
+        DayPerformance: {
+            /** Answered */
+            answered: number;
+            /**
+             * Day
+             * Format: date
+             * @description In Bangladesh
+             */
+            day: string;
+        };
         /** DeleteStudentData */
         DeleteStudentData: {
             /**
@@ -2662,6 +2693,21 @@ export interface components {
              */
             submitted_at: string;
         };
+        /** MockPerformance */
+        MockPerformance: {
+            /**
+             * Average
+             * @description Mean percent of all mocks, 1 decimal; null before the first
+             */
+            average: string | null;
+            /**
+             * Best
+             * @description Best percent, 1 decimal
+             */
+            best: string | null;
+            /** Count */
+            count: number;
+        };
         /** MyXp */
         MyXp: {
             rules: components["schemas"]["XpRulesOut"];
@@ -2713,6 +2759,56 @@ export interface components {
             per_page: number;
             /** Total */
             total: number;
+        };
+        /** Performance */
+        Performance: {
+            /**
+             * Accuracy
+             * @description null before any answer
+             */
+            accuracy: string | null;
+            /**
+             * Active Days
+             * @description Days with an answer among the last 30, today included
+             */
+            active_days: number;
+            /**
+             * Answered
+             * @description Right or wrong in mocks, drills and bank practice; blank, held and questions whose answer is not verified are not in it
+             */
+            answered: number;
+            /** Bank Practices */
+            bank_practices: number;
+            /**
+             * By Subject
+             * @description Most answered first
+             */
+            by_subject: components["schemas"]["SubjectPerformance"][];
+            /**
+             * Days
+             * @description Those days, oldest first
+             */
+            days: components["schemas"]["DayPerformance"][];
+            /**
+             * Drills
+             * @description Drill attempts handed in, one per paper a drill drew from
+             */
+            drills: number;
+            /**
+             * Minutes
+             * @description Time in attempts and bank practices; an untimed one counts at most 180 minutes
+             */
+            minutes: number;
+            mocks: components["schemas"]["MockPerformance"];
+            /** Right */
+            right: number;
+            /**
+             * Unverified
+             * @description Bank questions answered whose answer is not verified: never in the accuracy
+             */
+            unverified: number;
+            /** Xp */
+            xp: number;
         };
         /** Profile */
         Profile: {
@@ -3330,6 +3426,8 @@ export interface components {
              * Format: date-time
              */
             last_seen_at: string;
+            /** @description Everything stored of them, as their app shows it (F133) */
+            performance: components["schemas"]["Performance"];
             /**
              * Ranked
              * @description Ranked mocks started (F050)
@@ -3416,6 +3514,20 @@ export interface components {
             right: number;
             /** Wrong */
             wrong: number;
+        };
+        /** SubjectPerformance */
+        SubjectPerformance: {
+            /**
+             * Accuracy
+             * @description right / answered x 100, 1 decimal
+             */
+            accuracy: string;
+            /** Answered */
+            answered: number;
+            /** Right */
+            right: number;
+            /** Subject */
+            subject: string;
         };
         /** SubjectProgress */
         SubjectProgress: {
@@ -6121,6 +6233,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    my_performance_api_v1_me_performance_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Performance"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
             /** @description Service Unavailable */

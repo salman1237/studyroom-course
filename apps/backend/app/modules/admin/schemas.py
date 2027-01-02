@@ -6,6 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.modules.performance.schemas import Performance
 from app.modules.progress.schemas import Progress
 
 
@@ -345,6 +346,7 @@ class StudentDetail(_Out):
     recent_attempts: list[StudentAttempt] = Field(description="The latest 20, newest handed in first")
     reports: StudentReports
     ranked: int = Field(description="Ranked mocks started (F050)")
+    performance: Performance = Field(description="Everything stored of them, as their app shows it (F133)")
 
 
 class DeleteStudentData(BaseModel):

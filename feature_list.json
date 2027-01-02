@@ -2569,7 +2569,15 @@
       "depends_on": [
         "F132"
       ],
-      "state": "not_started"
+      "state": "passing",
+      "started_at": "2027-01-02T13:34:06",
+      "evidence": {
+        "verified_at": "2027-01-02T13:50:59",
+        "command": "cd apps/backend && uv run pytest tests/modules/performance tests/modules/admin/test_students.py -q && cd ../mobile && flutter test test/features/progress test/features/bank",
+        "commit": "192ea4e",
+        "dirty": true,
+        "full_check": true
+      }
     }
   ]
 }
