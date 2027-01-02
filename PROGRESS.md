@@ -54,6 +54,8 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   to apply: SUST"; Android may hold it back to save battery); 0 Flutter errors, no crash; the copy removed, font 1.0, night off.
   **BN to review:** the `reminder…` strings. Waits for the human: a push service
   (Firebase) for what the phone can't know alone (admit cards, changed dates, results, new papers).
+- **F129 passing (2027-01-02, D-100): XP and Admission Aid's own leaderboards on course-service** (the client's request: no AI). Bank practice is stored from now
+  on. Reviewed: one blocker (XP cut by the daily limit was lost) and the other points fixed. Next: F130 (the app), F128 (main Campus365 server, StudyRoom).
 - **GST today:** 2020-21 to 2025-26, units A-C, for practice; one mock (C 2020-21). C 2021-22 and C 2022-23 wait for their rules.
 - **Next: more mocks. The data team's form was checked on 2027-01-01:**
   - *The 50 new papers* are 47 (three come twice), exported from the same master SQL as our bank. By their own sheet most are

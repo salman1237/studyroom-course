@@ -550,6 +550,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/bank/practices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Hand In Bank Practice
+         * @description Store a practice from the question bank and what it earned. Never a mark, never readiness. Sending the same
+         *     `practice_id` again returns what is stored; another student's is 409 `practice_conflict`.
+         */
+        post: operations["hand_in_bank_practice_api_v1_bank_practices_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/bank/questions": {
         parameters: {
             query?: never;
@@ -713,6 +734,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/leaderboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Leaderboard
+         * @description Students by XP, most first: since Sunday, since the 1st (Bangladesh time), or ever. Usernames only.
+         *     404 `course_not_found`.
+         */
+        get: operations["leaderboard_api_v1_leaderboard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -801,6 +843,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/leaderboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Show Me
+         * @description Show me on the leaderboards, or not. My XP stays.
+         */
+        post: operations["show_me_api_v1_me_leaderboard_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/progress": {
         parameters: {
             query?: never;
@@ -813,6 +875,26 @@ export interface paths {
          * @description My progress in a course: accuracy by subject, mocks, best/last mark per set, readiness and its inputs.
          */
         get: operations["my_progress_api_v1_me_progress_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/xp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Xp
+         * @description My XP and what earns how much.
+         */
+        get: operations["my_xp_api_v1_me_xp_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1546,6 +1628,11 @@ export interface components {
             submitted_at: string;
             /** Time Taken Seconds */
             time_taken_seconds: number;
+            /**
+             * Xp
+             * @description What it earned (F129); null in a list
+             */
+            xp?: number | null;
         };
         /** AttemptIn */
         AttemptIn: {
@@ -1651,6 +1738,11 @@ export interface components {
             submitted_at: string;
             /** Time Taken Seconds */
             time_taken_seconds: number;
+            /**
+             * Xp
+             * @description What it earned (F129); null in a list
+             */
+            xp?: number | null;
         };
         /** AttemptsByDay */
         AttemptsByDay: {
@@ -1685,6 +1777,52 @@ export interface components {
             name: string;
             /** Questions */
             questions: number;
+        };
+        /** BankPracticeIn */
+        BankPracticeIn: {
+            /**
+             * Answers
+             * @description Each question shown and done; null: skipped
+             */
+            answers: {
+                [key: string]: ("A" | "B" | "C" | "D" | "E") | null;
+            };
+            /**
+             * Course Id
+             * @description The student's target
+             */
+            course_id?: string | null;
+            /**
+             * Practice Id
+             * Format: uuid
+             * @description Made by the app; sending it again returns what is stored
+             */
+            practice_id: string;
+            /**
+             * Seconds
+             * @description How long it took
+             * @default 0
+             */
+            seconds: number;
+        };
+        /** BankPracticeOut */
+        BankPracticeOut: {
+            /**
+             * Practice Id
+             * Format: uuid
+             */
+            practice_id: string;
+            /** Right */
+            right: number;
+            /** Skipped */
+            skipped: number;
+            /** Wrong */
+            wrong: number;
+            /**
+             * Xp
+             * @description What it earned; questions whose answer is not verified yet earn nothing
+             */
+            xp: number;
         };
         /** BankQuestionOut */
         BankQuestionOut: {
@@ -1799,6 +1937,50 @@ export interface components {
              * @description Of those, the ones whose answer is Campus365's own
              */
             verified: number;
+        };
+        /** BoardEntry */
+        BoardEntry: {
+            /** Is Current User */
+            is_current_user: boolean;
+            /**
+             * Rank
+             * @description Equal points share a rank
+             */
+            rank: number;
+            /** Total Points */
+            total_points: number;
+            /** Username */
+            username: string;
+        };
+        /** BoardOut */
+        BoardOut: {
+            /** @description Mine, on whichever page; null: no XP yet, or hidden */
+            current_user_entry: components["schemas"]["BoardEntry"] | null;
+            /** Entries */
+            entries: components["schemas"]["BoardEntry"][];
+            /**
+             * Points To Next
+             * @description What I need to reach the next student above; null: none above
+             */
+            points_to_next: number | null;
+            /**
+             * Timeframe
+             * @enum {string}
+             */
+            timeframe: "weekly" | "monthly" | "all";
+            /** Total Participants */
+            total_participants: number;
+            /**
+             * Unit
+             * @description Whose XP counts, e.g. DU-A; null: everything
+             * @example DU-A
+             */
+            unit: string | null;
+            /**
+             * Visible
+             * @description Whether I am shown on the boards
+             */
+            visible: boolean;
         };
         /**
          * Campus
@@ -2470,6 +2652,18 @@ export interface components {
              */
             submitted_at: string;
         };
+        /** MyXp */
+        MyXp: {
+            rules: components["schemas"]["XpRulesOut"];
+            /** Today */
+            today: number;
+            /** Total */
+            total: number;
+            /** Visible */
+            visible: boolean;
+            /** Week */
+            week: number;
+        };
         /** PaperCounts */
         PaperCounts: {
             /**
@@ -2675,6 +2869,11 @@ export interface components {
             submitted_at: string;
             /** Time Taken Seconds */
             time_taken_seconds: number;
+            /**
+             * Xp
+             * @description What it earned (F129); null in a list
+             */
+            xp?: number | null;
         };
         /** RankedStart */
         RankedStart: {
@@ -3343,6 +3542,11 @@ export interface components {
             /** Error Type */
             type: string;
         };
+        /** VisibleIn */
+        VisibleIn: {
+            /** Visible */
+            visible: boolean;
+        };
         /** WithdrawnSet */
         WithdrawnSet: {
             /** Note Code */
@@ -3352,6 +3556,21 @@ export interface components {
              * @description The status it took: `WITHDRAWN` (gone from the catalogue) or the bank's own; null if not recorded
              */
             status: string | null;
+        };
+        /** XpRulesOut */
+        XpRulesOut: {
+            /** Both */
+            both: number;
+            /** Fixed */
+            fixed: number;
+            /** Mock */
+            mock: number;
+            /** Mock Again */
+            mock_again: number;
+            /** Practice A Day */
+            practice_a_day: number;
+            /** Right */
+            right: number;
         };
     };
     responses: never;
@@ -5142,6 +5361,66 @@ export interface operations {
             };
         };
     };
+    hand_in_bank_practice_api_v1_bank_practices_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BankPracticeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankPracticeOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     list_questions_api_v1_bank_questions_get: {
         parameters: {
             query: {
@@ -5512,6 +5791,68 @@ export interface operations {
             };
         };
     };
+    leaderboard_api_v1_leaderboard_get: {
+        parameters: {
+            query?: {
+                timeframe?: "weekly" | "monthly" | "all";
+                /** @description Only its unit; left out: everyone */
+                course_id?: string | null;
+                page?: number;
+                per_page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BoardOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     get_me_api_v1_me_get: {
         parameters: {
             query?: never;
@@ -5729,6 +6070,55 @@ export interface operations {
             };
         };
     };
+    show_me_api_v1_me_leaderboard_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisibleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     my_progress_api_v1_me_progress_get: {
         parameters: {
             query: {
@@ -5774,6 +6164,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    my_xp_api_v1_me_xp_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyXp"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
             /** @description Service Unavailable */

@@ -28,6 +28,9 @@ Effective `{{EFFECTIVE_DATE}}`.
   you started and handed in, and your marks. For a ranked mock, the start time is recorded on our server when you
   start it. We use this to show your results, reviews and progress, and to re-mark an attempt when an answer key is
   corrected.
+- **Practice from the question bank.** Which questions you answered, what you chose, and how long it took.
+- **XP and the leaderboard.** What you earned for your practice. Other students see your username and your XP on the
+  leaderboard, nothing else. You can leave the leaderboard at any time on its page; your XP then shows only to you.
 - **Questions you report.** When you report a question (for example a wrong answer key), we store the question, the
   reason you chose and the note you wrote, so our staff can check it.
 - **Crash reports, only if you say yes.** The app asks you first and sends nothing until you agree. If you agree, a
@@ -46,7 +49,8 @@ created on the phone and are never sent anywhere. Signing out removes your sign-
 results and reviews from the phone (downloaded papers stay; they are public content).
 
 ### Who else is involved
-- **Campus365** runs your account and the Study Room leaderboard. Its own privacy policy applies to your account.
+- **Campus365** runs your account. An account made in this app also joins the public Admission Aid StudyRoom on
+  Campus365, where its members can see you as a member; you can leave it there. Its own privacy policy applies to both.
 - **Sentry** receives crash reports, only if you agreed.
 - Our server runs on a rented server (VPS). Data travels encrypted (HTTPS).
 
@@ -72,7 +76,7 @@ results and reviews from the phone (downloaded papers stay; they are public cont
 - **Your account, without the app:** https://admissionaid.salmandev.io/delete-account does the same, except that it can't
   reach your phone: sign out in the app or uninstall it to remove what is kept there.
 - **Only your course data, in the app:** Settings → *Delete my course data*. This deletes, on our server, every attempt you took (with your
-  answers and any re-marking, ranked mocks included), your reported questions and your user record, and deletes your
+  answers and any re-marking, ranked mocks included), your question-bank practice, your XP, your reported questions and your user record, and deletes your
   mocks, results and progress from the phone. You stay signed in. It cannot be undone.
 - **Only your course data, without the app:** email `{{CONTACT_EMAIL}}` from the email address of your Campus365 account, with the subject
   "Delete my Admission Aid data" and your Campus365 username. We check with Campus365 that the account is yours
@@ -104,6 +108,9 @@ If this policy changes, we update this page and its date. Questions: `{{CONTACT_
 - **আপনার অনুশীলন।** আপনি যে মক টেস্ট ও ড্রিল দেন: কোন প্রশ্নপত্র, প্রতিটি প্রশ্নে আপনার বেছে নেওয়া উত্তর, কখন শুরু ও জমা
   দিয়েছেন, আর আপনার নম্বর। র‍্যাঙ্কড মক শুরু করলে শুরুর সময় তখনই আমাদের সার্ভারে লেখা হয়। এগুলো দিয়ে আমরা আপনার ফল,
   রিভিউ ও অগ্রগতি দেখাই, আর কোনো উত্তরমালা সংশোধন হলে আবার নম্বর দিই।
+- **প্রশ্নব্যাংক থেকে অনুশীলন।** কোন প্রশ্নের উত্তর দিয়েছেন, কী বেছে নিয়েছেন, আর কত সময় লেগেছে।
+- **XP ও লিডারবোর্ড।** অনুশীলন করে আপনি যা অর্জন করেছেন। লিডারবোর্ডে অন্য শিক্ষার্থীরা শুধু আপনার ইউজারনেম আর XP
+  দেখে, আর কিছু নয়। লিডারবোর্ডের পাতা থেকে যেকোনো সময় নিজেকে সরিয়ে নিতে পারেন; তখন আপনার XP শুধু আপনিই দেখবেন।
 - **আপনি যে প্রশ্ন রিপোর্ট করেন।** কোনো প্রশ্ন রিপোর্ট করলে (যেমন ভুল উত্তর), আমরা প্রশ্নটি, আপনার বেছে নেওয়া কারণ ও
   আপনার লেখা নোট রাখি, যাতে আমাদের কর্মীরা যাচাই করতে পারেন।
 - **ক্র্যাশ রিপোর্ট, শুধু আপনি রাজি হলে।** অ্যাপ আগে আপনাকে জিজ্ঞেস করে, রাজি না হওয়া পর্যন্ত কিছুই পাঠায় না। রাজি হলে,
@@ -121,8 +128,9 @@ If this policy changes, we update this page and its date. Questions: `{{CONTACT_
 সাইন-ইন টোকেন, লক্ষ্য, আর মক, ফল ও রিভিউ ফোন থেকে মুছে যায় (ডাউনলোড করা প্রশ্নপত্র থাকে, সেগুলো সবার জন্য উন্মুক্ত)।
 
 ### আর কারা যুক্ত
-- **Campus365** আপনার অ্যাকাউন্ট ও Study Room লিডারবোর্ড চালায়। আপনার অ্যাকাউন্টের ক্ষেত্রে তাদের নিজস্ব গোপনীয়তা নীতি
-  প্রযোজ্য।
+- **Campus365** আপনার অ্যাকাউন্ট চালায়। এই অ্যাপ থেকে খোলা অ্যাকাউন্ট Campus365-এর উন্মুক্ত Admission Aid StudyRoom-এও যোগ হয়,
+  সেখানকার সদস্যরা আপনাকে সদস্য হিসেবে দেখতে পায়; চাইলে সেখান থেকে বেরিয়ে যেতে পারেন। দুটোর ক্ষেত্রেই তাদের নিজস্ব গোপনীয়তা
+  নীতি প্রযোজ্য।
 - **Sentry** ক্র্যাশ রিপোর্ট পায়, শুধু আপনি রাজি হলে।
 - আমাদের সার্ভার একটি ভাড়া করা সার্ভারে (VPS) চলে। তথ্য এনক্রিপ্ট হয়ে (HTTPS) আসা-যাওয়া করে।
 
@@ -145,7 +153,7 @@ If this policy changes, we update this page and its date. Questions: `{{CONTACT_
 - **অ্যাকাউন্ট, অ্যাপ ছাড়া:** https://admissionaid.salmandev.io/delete-account একই কাজ করে, তবে এটা আপনার ফোন পর্যন্ত
   পৌঁছায় না: ফোনে যা আছে তা মুছতে অ্যাপে সাইন আউট করুন বা অ্যাপটা আনইনস্টল করুন।
 - **শুধু কোর্সের তথ্য, অ্যাপে:** সেটিংস → *আমার কোর্সের তথ্য মোছো*। এতে আমাদের সার্ভার থেকে আপনার দেওয়া সব পরীক্ষা (উত্তর ও
-  পুনর্মূল্যায়নসহ, র‍্যাঙ্কড মকও), রিপোর্ট করা প্রশ্ন ও আপনার ইউজার রেকর্ড মুছে যায়, আর ফোন থেকেও আপনার মক, ফল ও অগ্রগতি
+  পুনর্মূল্যায়নসহ, র‍্যাঙ্কড মকও), প্রশ্নব্যাংকের অনুশীলন, XP, রিপোর্ট করা প্রশ্ন ও আপনার ইউজার রেকর্ড মুছে যায়, আর ফোন থেকেও আপনার মক, ফল ও অগ্রগতি
   মুছে যায়। আপনি সাইন ইন থাকবেন। এটি আর ফেরানো যায় না।
 - **শুধু কোর্সের তথ্য, অ্যাপ ছাড়া:** আপনার Campus365 অ্যাকাউন্টের ইমেইল থেকে `{{CONTACT_EMAIL}}`-এ "Delete my Admission Aid data" বিষয়
   লিখে, আপনার Campus365 ইউজারনেমসহ ইমেইল করুন। কিছু মোছার আগে আমরা Campus365-এর কাছে যাচাই করি অ্যাকাউন্টটি আপনার কি

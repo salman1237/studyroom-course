@@ -2035,3 +2035,28 @@ default, never asked at launch").**
   - **A daily reminder chosen before stays as it was.** One who had turned it off can't be told from one who never touched it: on.
   - **Not built:** "admit card is out", "date changed", "result published", "new papers": the phone can't know them alone; they need a
     push service (Firebase), the human's decision and account.
+
+**D-100 (2027-01-02) XP and the leaderboards are Admission Aid's own, counted by course-service (F129, F130; asked by the client, replaces
+the "no XP" of Q-02 and the Campus365 board of D-041 in the app).**
+  - **Why not Campus365's board:** none of its 808 endpoints lets another service give XP. The only one that changes points is for admins
+    (`POST /admin/leaderboard/{user_id}/adjust`): course-service would have to hold an admin's sign-in, and our points would swamp its
+    global ranking (5 to 10 for a whole chapter or course).
+  - **What earns:** a practice question right for the first time 2, the same after a mistake 3, a paper's first mock 20 and half its percentage, the same
+    paper again 10 (once a day), a mock and a practice on one day 10. Practice questions earn at most 300 a day. `app/domain/xp.py`; the app
+    reads the numbers from `GET /me/xp`.
+  - **Each thing once:** a ledger with one row per question, paper or day. Nothing is earned twice by sending it again. What the daily limit
+    leaves out can be earned another day. A paper and its twin in the other language are one mock (D-060); their questions are two, as
+    nothing says which is which.
+  - **Only verified answers earn XP.** An answer not verified yet is practised as before and earns nothing: a wrong key must not pay.
+  - **A mock with under a quarter of its questions answered earns nothing.** Not more is asked: leaving a question blank is right when a wrong answer
+    costs marks.
+  - **Work counts when course-service receives it**, so a phone's clock can't choose the week. Weeks start on Sunday, as Campus365's, in
+    Bangladesh time.
+  - **XP is never a mark:** grading, readiness and progress don't know it. A correction later changes marks, not XP.
+  - **Not proof against cheating:** the answers of a paper are on the phone. The daily limit and "once" keep the gain small; a prize
+    would need ranked mocks (F050).
+  - **Privacy:** other students see the username (never a whole email or phone number) and the XP, no user id. A student can leave the boards. Everything goes
+    with "Delete my course data".
+  - **Question-bank practice is stored from now on** (D-084 stored nothing): what was answered, right or wrong, how long.
+  *Revisit when* Campus365 has an endpoint for a service to add XP, or there are tens of thousands of students: a board sums its period for
+  each request (one query); then keep totals per student and week.

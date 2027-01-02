@@ -36,6 +36,7 @@ from app.modules.universities.admin_api import install_no_store
 from app.modules.universities.admin_api import page_router as guide_admin_page_router
 from app.modules.universities.admin_api import router as guide_admin_router
 from app.modules.universities.api import router as guide_router
+from app.modules.xp.api import router as xp_router
 
 API_PREFIX = "/api/v1"
 # A checked copy of content/grading/rules.json (scripts/sync_assets.py): the image ships only app/ (D-026).
@@ -107,6 +108,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(reports_admin_router, prefix=API_PREFIX)
     app.include_router(admin_router, prefix=API_PREFIX)
     app.include_router(bank_router, prefix=API_PREFIX)
+    app.include_router(xp_router, prefix=API_PREFIX)
     app.include_router(guide_admin_page_router)
     app.include_router(google_return_router)
     return app

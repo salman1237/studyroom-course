@@ -2451,6 +2451,53 @@
         "dirty": true,
         "full_check": true
       }
+    },
+    {
+      "id": "F128",
+      "phase": "P1",
+      "module": "campus365",
+      "app": "both",
+      "behavior": "The app and course-service use the main Campus365 server (api.campus365.app); its OpenAPI is the snapshot; a student who makes an account in this app joins the Admission Aid StudyRoom by themselves at their first sign-in, told so on the sign-up page; nothing is joined until the room's id is set",
+      "fr": "FR-1, human request 2027-01-02 (main server, StudyRoom)",
+      "verification": "cd apps/mobile && flutter test test/features/auth test/core",
+      "depends_on": [
+        "F116"
+      ],
+      "state": "not_started"
+    },
+    {
+      "id": "F129",
+      "phase": "P1",
+      "module": "xp",
+      "app": "backend",
+      "behavior": "XP counted by course-service from stored work (practice questions right for the first time, mistakes put right, mocks, a mock and a practice on one day; a daily practice limit), each thing once; question-bank practice is stored per student; weekly, monthly and all-time leaderboards for everyone and per unit with usernames only, which a student can leave; no AI",
+      "fr": "FR-8, FR-15, human request 2027-01-02 (XP and ranking)",
+      "verification": "cd apps/backend && uv run pytest tests/modules/xp tests/domain/test_xp.py -q",
+      "depends_on": [
+        "F111"
+      ],
+      "state": "passing",
+      "started_at": "2027-01-02T11:57:05",
+      "evidence": {
+        "verified_at": "2027-01-02T12:13:45",
+        "command": "cd apps/backend && uv run pytest tests/modules/xp tests/domain/test_xp.py -q",
+        "commit": "d7d445d",
+        "dirty": true,
+        "full_check": true
+      }
+    },
+    {
+      "id": "F130",
+      "phase": "P1",
+      "module": "xp",
+      "app": "mobile",
+      "behavior": "The app's leaderboard is Admission Aid's own (week, month, all time; everyone or my unit), says how many XP the next place needs and how XP is earned, and lets a student leave the board; bank practice is sent to course-service, also later when there is no internet; XP earned shows after a practice and a mock; EN and BN",
+      "fr": "FR-8, human request 2027-01-02 (XP and ranking)",
+      "verification": "cd apps/mobile && flutter test test/features/leaderboard test/features/bank test/features/result",
+      "depends_on": [
+        "F129"
+      ],
+      "state": "not_started"
     }
   ]
 }

@@ -73,8 +73,9 @@ Full rules: `docs/Exam_Engine_Spec.md`.
 ## FR-8 Leaderboard
 | Id | Phase | Requirement |
 |---|---|---|
-| FR-8.1 | D | Show the Campus365 **Study Room leaderboard** (`GET /api/v1/study-libraries/leaderboard?timeframe=`) with Weekly / Monthly / All time tabs and the student's own row. Read-only. Hidden in guest mode. |
-| FR-8.2 | P1 | Course XP is sent to Campus365 so it appears on the same leaderboard (blocked on Q-02). |
+| FR-8.1 | D | Show the Campus365 **Study Room leaderboard** (`GET /api/v1/study-libraries/leaderboard?timeframe=`) with Weekly / Monthly / All time tabs and the student's own row. Read-only. Hidden in guest mode. **Replaced by FR-8.3 (client, 2027-01-02).** |
+| FR-8.2 | later | Course XP is sent to Campus365 so it appears there too: needs an endpoint Campus365 does not have (Q-02, D-100). |
+| FR-8.3 | P1 | **Admission Aid's own leaderboard** (F129, F130): XP counted by course-service from stored work, no AI; weekly, monthly, all time; everyone or my unit; usernames only; a student can leave it. |
 
 ## FR-9 Settings
 | Id | Phase | Requirement |

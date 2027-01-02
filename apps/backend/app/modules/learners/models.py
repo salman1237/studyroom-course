@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, Index, Integer, Text, func, text
+from sqlalchemy import Boolean, CheckConstraint, Index, Integer, Text, func, text, true
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -17,6 +17,8 @@ class Learner(Base):
     username: Mapped[str | None] = mapped_column(Text)
     first_seen_at: Mapped[datetime] = mapped_column(server_default=func.now())
     last_seen_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    # false: the student took their name off the leaderboards (F129); their XP still counts for them
+    on_board: Mapped[bool] = mapped_column(Boolean, server_default=true())
 
 
 class LearnerDeletion(Base):

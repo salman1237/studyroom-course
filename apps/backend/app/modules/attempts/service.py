@@ -41,6 +41,8 @@ from app.modules.content.models import Question, QuestionSetRelease
 from app.modules.corrections import repo as corrections_repo
 from app.modules.corrections.service import regrade_new_attempt
 from app.modules.ranked.policy import ranked_family
+from app.modules.xp.repo import points_of
+from app.modules.xp.service import award_attempt
 
 log = structlog.get_logger()
 _DB_DOWN = (OperationalError, InterfaceError, OSError, TimeoutError)  # retryable; constraint errors are bugs (500)
@@ -257,6 +259,7 @@ class AttemptService:
                 return await self._replay(stored, learner, digest)
             # On an older release (a phone that was offline when a correction came): re-graded at once (F052).
             regraded = await regrade_new_attempt(self._session, payload.attempt_id, self._rules)
+            xp = await award_attempt(self._session, payload.attempt_id)  # with the marks as they stand now
             await self._session.commit()
             if regraded:
                 stored = await repo.get_attempt(self._session, payload.attempt_id)
@@ -266,6 +269,7 @@ class AttemptService:
             else:
                 order = (await repo.subject_orders(self._session, {release.id})).get(release.id, [])
                 out = _result(Attempt(**values), release.release, order)  # what was committed; no read-back to fail
+            out.xp = xp
         except _DB_DOWN as exc:
             await self._db_down(exc)
         log.info("attempt_stored", attempt_id=str(payload.attempt_id), mode=payload.mode, note_code=payload.note_code)
@@ -291,7 +295,9 @@ class AttemptService:
             # another learner's id is answered the same way: no hint that it exists
             raise AttemptConflictError("This attempt_id was already used for a different attempt.")
         log.info("attempt_replayed", attempt_id=str(existing.attempt_id))
-        return await self._stored(existing)
+        out = await self._stored(existing)
+        out.xp = await points_of(self._session, learner.uid, existing.attempt_id)
+        return out
 
     async def _release(self, payload: AttemptIn) -> QuestionSetRelease:
         release = await repo.get_release(self._session, payload.note_code, payload.release)
@@ -307,6 +313,7 @@ class AttemptService:
             if attempt is None or attempt.uid != learner.uid:  # someone else's attempt is "not found"
                 raise AttemptNotFoundError(f"No attempt {attempt_id}.")
             result = await self._stored(attempt)
+            result.xp = await points_of(self._session, learner.uid, attempt_id)
             rows = await repo.answers_with_num(self._session, attempt)
         except _DB_DOWN as exc:
             await self._db_down(exc)

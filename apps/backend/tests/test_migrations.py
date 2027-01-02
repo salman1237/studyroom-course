@@ -38,6 +38,9 @@ DATA_MODEL_TABLES = {
     "bank_question",
     "bank_appearance",
     "bank_written",
+    "bank_practice",
+    "bank_practice_answer",
+    "xp_event",
 }
 
 

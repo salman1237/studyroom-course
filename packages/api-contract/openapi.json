@@ -1334,6 +1334,18 @@
           "time_taken_seconds": {
             "title": "Time Taken Seconds",
             "type": "integer"
+          },
+          "xp": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What it earned (F129); null in a list",
+            "title": "Xp"
           }
         },
         "required": [
@@ -1588,6 +1600,18 @@
           "time_taken_seconds": {
             "title": "Time Taken Seconds",
             "type": "integer"
+          },
+          "xp": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What it earned (F129); null in a list",
+            "title": "Xp"
           }
         },
         "required": [
@@ -1679,6 +1703,109 @@
           "questions"
         ],
         "title": "BankChapter",
+        "type": "object"
+      },
+      "BankPracticeIn": {
+        "properties": {
+          "answers": {
+            "description": "Each question shown and done; null: skipped",
+            "maxProperties": 50,
+            "minProperties": 1,
+            "patternProperties": {
+              "^[^\\x00-\\x1f]+$": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "A",
+                      "B",
+                      "C",
+                      "D",
+                      "E"
+                    ],
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "propertyNames": {
+              "maxLength": 80,
+              "minLength": 1
+            },
+            "title": "Answers",
+            "type": "object"
+          },
+          "course_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "pattern": "^[A-Za-z0-9_\\-]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The student's target",
+            "title": "Course Id"
+          },
+          "practice_id": {
+            "description": "Made by the app; sending it again returns what is stored",
+            "format": "uuid",
+            "title": "Practice Id",
+            "type": "string"
+          },
+          "seconds": {
+            "default": 0,
+            "description": "How long it took",
+            "maximum": 86400.0,
+            "minimum": 0.0,
+            "title": "Seconds",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "practice_id",
+          "answers"
+        ],
+        "title": "BankPracticeIn",
+        "type": "object"
+      },
+      "BankPracticeOut": {
+        "properties": {
+          "practice_id": {
+            "format": "uuid",
+            "title": "Practice Id",
+            "type": "string"
+          },
+          "right": {
+            "title": "Right",
+            "type": "integer"
+          },
+          "skipped": {
+            "title": "Skipped",
+            "type": "integer"
+          },
+          "wrong": {
+            "title": "Wrong",
+            "type": "integer"
+          },
+          "xp": {
+            "description": "What it earned; questions whose answer is not verified yet earn nothing",
+            "title": "Xp",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "practice_id",
+          "right",
+          "wrong",
+          "skipped",
+          "xp"
+        ],
+        "title": "BankPracticeOut",
         "type": "object"
       },
       "BankQuestionOut": {
@@ -1955,6 +2082,113 @@
           "verified"
         ],
         "title": "BankUniversity",
+        "type": "object"
+      },
+      "BoardEntry": {
+        "properties": {
+          "is_current_user": {
+            "title": "Is Current User",
+            "type": "boolean"
+          },
+          "rank": {
+            "description": "Equal points share a rank",
+            "title": "Rank",
+            "type": "integer"
+          },
+          "total_points": {
+            "title": "Total Points",
+            "type": "integer"
+          },
+          "username": {
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rank",
+          "username",
+          "total_points",
+          "is_current_user"
+        ],
+        "title": "BoardEntry",
+        "type": "object"
+      },
+      "BoardOut": {
+        "properties": {
+          "current_user_entry": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BoardEntry"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mine, on whichever page; null: no XP yet, or hidden"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/BoardEntry"
+            },
+            "title": "Entries",
+            "type": "array"
+          },
+          "points_to_next": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What I need to reach the next student above; null: none above",
+            "title": "Points To Next"
+          },
+          "timeframe": {
+            "enum": [
+              "weekly",
+              "monthly",
+              "all"
+            ],
+            "title": "Timeframe",
+            "type": "string"
+          },
+          "total_participants": {
+            "title": "Total Participants",
+            "type": "integer"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Whose XP counts, e.g. DU-A; null: everything",
+            "examples": [
+              "DU-A"
+            ],
+            "title": "Unit"
+          },
+          "visible": {
+            "description": "Whether I am shown on the boards",
+            "title": "Visible",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "timeframe",
+          "unit",
+          "entries",
+          "current_user_entry",
+          "total_participants",
+          "points_to_next",
+          "visible"
+        ],
+        "title": "BoardOut",
         "type": "object"
       },
       "Campus": {
@@ -3450,6 +3684,38 @@
         "title": "MockMark",
         "type": "object"
       },
+      "MyXp": {
+        "properties": {
+          "rules": {
+            "$ref": "#/components/schemas/XpRulesOut"
+          },
+          "today": {
+            "title": "Today",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "visible": {
+            "title": "Visible",
+            "type": "boolean"
+          },
+          "week": {
+            "title": "Week",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "week",
+          "today",
+          "visible",
+          "rules"
+        ],
+        "title": "MyXp",
+        "type": "object"
+      },
       "PaperCounts": {
         "additionalProperties": false,
         "properties": {
@@ -3925,6 +4191,18 @@
           "time_taken_seconds": {
             "title": "Time Taken Seconds",
             "type": "integer"
+          },
+          "xp": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What it earned (F129); null in a list",
+            "title": "Xp"
           }
         },
         "required": [
@@ -5578,6 +5856,19 @@
         "title": "ValidationError",
         "type": "object"
       },
+      "VisibleIn": {
+        "properties": {
+          "visible": {
+            "title": "Visible",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "visible"
+        ],
+        "title": "VisibleIn",
+        "type": "object"
+      },
       "WithdrawnSet": {
         "additionalProperties": false,
         "properties": {
@@ -5603,6 +5894,44 @@
           "status"
         ],
         "title": "WithdrawnSet",
+        "type": "object"
+      },
+      "XpRulesOut": {
+        "properties": {
+          "both": {
+            "title": "Both",
+            "type": "integer"
+          },
+          "fixed": {
+            "title": "Fixed",
+            "type": "integer"
+          },
+          "mock": {
+            "title": "Mock",
+            "type": "integer"
+          },
+          "mock_again": {
+            "title": "Mock Again",
+            "type": "integer"
+          },
+          "practice_a_day": {
+            "title": "Practice A Day",
+            "type": "integer"
+          },
+          "right": {
+            "title": "Right",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "right",
+          "fixed",
+          "mock",
+          "mock_again",
+          "both",
+          "practice_a_day"
+        ],
+        "title": "XpRulesOut",
         "type": "object"
       }
     },
@@ -8097,6 +8426,83 @@
         ]
       }
     },
+    "/api/v1/bank/practices": {
+      "post": {
+        "description": "Store a practice from the question bank and what it earned. Never a mark, never readiness. Sending the same\n`practice_id` again returns what is stored; another student's is 409 `practice_conflict`.",
+        "operationId": "hand_in_bank_practice_api_v1_bank_practices_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BankPracticeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankPracticeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Hand In Bank Practice",
+        "tags": [
+          "xp"
+        ]
+      }
+    },
     "/api/v1/bank/questions": {
       "get": {
         "description": "Practice questions with their answers, shuffled by `seed`: the pages of one seed never repeat a question. For\npractice only, never a mark. A question whose `verified` is false must be shown with the words that its answer is\nnot verified yet. Nothing about the student is stored. 404 `bank_university_not_found`.",
@@ -8749,6 +9155,134 @@
         ]
       }
     },
+    "/api/v1/leaderboard": {
+      "get": {
+        "description": "Students by XP, most first: since Sunday, since the 1st (Bangladesh time), or ever. Usernames only.\n404 `course_not_found`.",
+        "operationId": "leaderboard_api_v1_leaderboard_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "timeframe",
+            "required": false,
+            "schema": {
+              "default": "weekly",
+              "enum": [
+                "weekly",
+                "monthly",
+                "all"
+              ],
+              "title": "Timeframe",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only its unit; left out: everyone",
+            "in": "query",
+            "name": "course_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z0-9_\\-]+$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only its unit; left out: everyone",
+              "title": "Course Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 1000,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "per_page",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Per Page",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BoardOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Leaderboard",
+        "tags": [
+          "xp"
+        ]
+      }
+    },
     "/api/v1/me": {
       "delete": {
         "description": "Deletes my course data: every attempt with its answers and corrections, and my learner row. Campus365 keeps my\naccount. 204, also when there was nothing to delete; 503 `db_unavailable` when the database can't be reached.",
@@ -9030,6 +9564,66 @@
         ]
       }
     },
+    "/api/v1/me/leaderboard": {
+      "post": {
+        "description": "Show me on the leaderboards, or not. My XP stays.",
+        "operationId": "show_me_api_v1_me_leaderboard_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VisibleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Show Me",
+        "tags": [
+          "xp"
+        ]
+      }
+    },
     "/api/v1/me/progress": {
       "get": {
         "description": "My progress in a course: accuracy by subject, mocks, best/last mark per set, readiness and its inputs.",
@@ -9107,6 +9701,53 @@
         "summary": "My Progress",
         "tags": [
           "progress"
+        ]
+      }
+    },
+    "/api/v1/me/xp": {
+      "get": {
+        "description": "My XP and what earns how much.",
+        "operationId": "my_xp_api_v1_me_xp_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyXp"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Xp",
+        "tags": [
+          "xp"
         ]
       }
     },

@@ -11,6 +11,7 @@ from app.modules.learners.models import AccountDeletionRequest, Learner, Learner
 from app.modules.ranked.models import RankedAttempt
 from app.modules.reports.models import QuestionReport
 from app.modules.universities.models import GuideChange, GuideUniversity
+from app.modules.xp.models import BankPractice, BankPracticeAnswer, XpEvent
 
 __all__ = [
     "AccountDeletionRequest",
@@ -19,6 +20,8 @@ __all__ = [
     "AttemptCorrection",
     "BankAppearance",
     "BankExam",
+    "BankPractice",
+    "BankPracticeAnswer",
     "BankQuestion",
     "BankWritten",
     "Base",
@@ -34,4 +37,5 @@ __all__ = [
     "QuestionSetRelease",
     "RankedAttempt",
     "University",
+    "XpEvent",
 ]

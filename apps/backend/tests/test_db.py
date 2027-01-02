@@ -120,7 +120,8 @@ async def test_each_test_is_rolled_back(db_session: AsyncSession, run: int) -> N
 
 
 async def test_learner_stores_no_personal_data(db_session: AsyncSession) -> None:
-    assert set(await columns(db_session, "learner")) == {"uid", "username", "first_seen_at", "last_seen_at"}
+    allowed = {"uid", "username", "first_seen_at", "last_seen_at", "on_board"}  # on_board: a setting (F129)
+    assert set(await columns(db_session, "learner")) == allowed
 
 
 async def test_timestamps_are_timestamptz(db_session: AsyncSession) -> None:
