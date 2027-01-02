@@ -162,17 +162,26 @@ void main() {
     expect(joins(), isEmpty);
   });
 
-  test('the call: the documented path, the token, no body; a refusal is an error', () async {
-    final http = FakeAdapter(json(200, {'anything': true}));
-    final real = Campus365Api.forBase('https://c365.test');
-    real.dio.httpClientAdapter = http;
-    await real.joinStudyRoom('test-token', 'room-1');
-    final sent = http.requests.single;
-    expect((sent.method, sent.uri.path), ('POST', '/api/v1/study-libraries/room-1/join'));
-    expect((sent.headers['Authorization'], sent.data), ('Bearer test-token', null));
-    http.reply = json(404, {});
-    await expectLater(real.joinStudyRoom('test-token', 'room-1'), throwsA(isA<Campus365RequestError>()));
-  });
+  for (final (what, room, path) in [
+    (
+      'its id',
+      '00000000-0000-4000-8000-000000000009',
+      '/api/v1/study-libraries/00000000-0000-4000-8000-000000000009/join',
+    ),
+    ("its invite link's code", 'Test_Invite-Code0123456789', '/api/v1/study-libraries/join/Test_Invite-Code0123456789'),
+  ]) {
+    test('the call by $what: the documented path, the token, no body; a refusal is an error', () async {
+      final http = FakeAdapter(json(200, {'anything': true}));
+      final real = Campus365Api.forBase('https://c365.test');
+      real.dio.httpClientAdapter = http;
+      await real.joinStudyRoom('test-token', room);
+      final sent = http.requests.single;
+      expect((sent.method, sent.uri.path), ('POST', path));
+      expect((sent.headers['Authorization'], sent.data), ('Bearer test-token', null));
+      http.reply = json(404, {});
+      await expectLater(real.joinStudyRoom('test-token', room), throwsA(isA<Campus365RequestError>()));
+    });
+  }
 
   test('the app uses the main Campus365 server unless a build says otherwise', () {
     expect(AppConfig.fromEnvironment().c365ApiBase, 'https://api.campus365.app');

@@ -2076,3 +2076,8 @@ the "no XP" of Q-02 and the Campus365 board of D-041 in the app).**
   - **Only an account made in this app joins**, once, at its first sign-in (the sign-up needs the email confirmed first), and the sign-up page says
     so. Someone who already had a Campus365 account, or comes with Google, doesn't join by themselves: nobody told them, and joining shows them to the members.
   - **A failed join is silent** and tried again at the next launch. The phone keeps the new account's username until then.
+
+**D-102 (2027-01-02) The StudyRoom may be given by its invite link (F131).** The human sent the room's invite link, and its id can't be read from it
+without signing in; Campus365's public list doesn't name the room. So `C365_ROOM_ID` takes either. **The id is better:** an invite can be reset on Campus365
+(`/invite/reset`), and then no installed app joins any more until an update. The code is in every APK, so it is no secret: fine for a room that is
+open to all. *Revisit when* the room's id is known.

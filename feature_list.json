@@ -2514,6 +2514,27 @@
         "dirty": true,
         "full_check": true
       }
+    },
+    {
+      "id": "F131",
+      "phase": "P1",
+      "module": "campus365",
+      "app": "mobile",
+      "behavior": "The Admission Aid StudyRoom can be given to the app build as its id or as the code of its invite link (C365_ROOM_ID): an account made in this app joins through the documented route for each; a value that is neither stops the release build",
+      "fr": "FR-1, human request 2027-01-02 (StudyRoom; its invite link came by mail)",
+      "verification": "cd apps/mobile && flutter test test/features/auth test/core",
+      "depends_on": [
+        "F128"
+      ],
+      "state": "passing",
+      "started_at": "2027-01-02T12:56:21",
+      "evidence": {
+        "verified_at": "2027-01-02T13:02:15",
+        "command": "cd apps/mobile && flutter test test/features/auth test/core",
+        "commit": "b211fef",
+        "dirty": true,
+        "full_check": true
+      }
     }
   ]
 }

@@ -63,8 +63,12 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   (widget tests only). **BN to review:** `leaderboard…`, `xp…`, `bankEndBody`, `bankPracticeOnly`, `createAccountRoom`.
 - **F128 passing (2027-01-02, D-101): the main Campus365 server and the StudyRoom join.** Before it is pushed: the human's go (old APKs stop working, everyone signs in
   again, `ADMIN_UIDS` may need the main server's uids) and the room's id (`C365_ROOM_ID`, a GitHub variable). Q-52.
-- **Not pushed yet: F128, F129, F130.** F129 and F130 work with the beta server and can go first (`1645c9f`). The check copy
-  `app.campus365.admissionaid.check` is still on the phone, with its files in `/data/local/tmp/zzp`.
+- **F129 and F130 pushed and live (2027-01-02, `1645c9f`, on the human's word):** course-service answers `/leaderboard`; the release holds that APK and AAB, still on
+  the beta Campus365 server. The check copy is off the phone.
+- **F131 passing (2027-01-02, D-102): the StudyRoom by its invite link, committed, not pushed.** The human's link came by mail (Abir's reply in the guide's thread; the code is at its end). Code and tests
+  done, full verification OK. Not reviewed by a second agent. **Doing next, only after the human's yes:** set the GitHub variable `C365_ROOM_ID` to that code and push F128 and F131
+  (what breaks at the switch: D-101). Asked of the human: that the room is public, free and joins without approval (it isn't in Campus365's public
+  list), and its id if they find it, as an invite can be reset.
 - **The publishing guide for the client's other IDE was mailed on the human's request (2027-01-02).** Waits for the human: section 3 of it (developer account, upload
   key, publisher and contact, reviewers' account, room). Noticed: `docs/release/store_listing.md` is older than the texts in that guide; `CLAUDE.md` and
   the campus365-call skill still name the beta address (the human edits them).
