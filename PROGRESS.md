@@ -86,6 +86,8 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 - **F135 (2027-01-02, D-106, the client's request): question insights in the console**, and a student's own wrong questions on their page. Reviewed: first answers, today's key,
   questions under review, pictures and passages, staff left out, all with tests. Not looked at in a browser with real answers.
 - **F136 (2027-01-02, D-107): the StudyRoom by its invite, its id as the fallback** (the human mailed both). Reviewed; its points are fixed. After the push `C365_ROOM_ID` gets both.
+- **Checked on the phone (2027-01-02, check copy, made-up student, Bangla):** the leaderboard with students on 0 XP, "All your practice" (F133), and F134's sign-out and sign-in: the
+  unit chosen before came back without asking. Not looked at there: a changed language or reminder coming back, a real join (F136: tests only). Not pushed yet.
 - **The publishing guide for the client's other IDE was mailed on the human's request (2027-01-02).** Waits for the human: section 3 of it (developer account, upload
   key, publisher and contact, reviewers' account, room). Noticed: `docs/release/store_listing.md` is older than the texts in that guide; `CLAUDE.md` and
   the campus365-call skill still name the beta address (the human edits them).
