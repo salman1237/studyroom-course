@@ -47,8 +47,12 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   the phone look below.
 - **F127 passing (2027-01-02, D-099): reminders every 3 hours, on from the first launch** (the human's yes to the texts). Two review rounds, all
   eight points fixed (`next_reminder_test.dart` now tests what is handed to the plugin; `nextReminder` is gone with the repeating notification).
-  **Released on the human's word on 2027-01-02 before the phone look of F126 and F127, which is still to do** (the link carries about 20 KB/s: the
-  check copy goes over in pieces). **BN to review:** the `reminder…` strings. Waits for the human: a push service
+  **Released on the human's word on 2027-01-02 as `6abd8ca`; CI and the release build passed.** **Device check of F126 and F127, 2027-01-02:**
+  TMRV07P5G / Android 16 (BS88823AA14C0601334), under the shared phone lock, on a release-mode check copy (made-up student, real guide): the
+  permission question at the first launch; 60 alarms from 15:00 on; "every 3 hours" and the other choices in Settings (BN, EN, night + text 2.0);
+  North South University's introduction, facilities and directions (BN, night + text 2.0); the Dates tab; **the 15:00 reminder came at 15:11** ("last day
+  to apply: SUST"; Android may hold it back to save battery); 0 Flutter errors, no crash; the copy removed, font 1.0, night off.
+  **BN to review:** the `reminder…` strings. Waits for the human: a push service
   (Firebase) for what the phone can't know alone (admit cards, changed dates, results, new papers).
 - **GST today:** 2020-21 to 2025-26, units A-C, for practice; one mock (C 2020-21). C 2021-22 and C 2022-23 wait for their rules.
 - **Next: more mocks. The data team's form was checked on 2027-01-01:**
@@ -1210,6 +1214,8 @@ Earlier (phase D, done):
 - Q-04 (study-room leaderboard timeframes and shape) before F043.
 
 ## Noticed (out of scope for the active feature)
+- 2027-01-02 (phone look of F126): a university's page opens on "Admission" also when that part is empty (82 universities now have an
+  introduction, many without admission facts); it could open on "Overview" then. Told to the human; not built.
 - 2026-12-28 (F104 reviews): the admin view of a reported question shows only `answer` (reports/service.py:86), so
   for an "A,B,D" question staff see A as the key; show `accepted` there. Several explanations in the JU sets start
   with the bank's internal review notes ("J2 held review:", "Settled 19 Dec:"), which students will read: only the
