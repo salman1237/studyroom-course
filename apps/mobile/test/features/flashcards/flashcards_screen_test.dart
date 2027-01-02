@@ -144,13 +144,14 @@ void main() {
     });
   }
 
-  testWidgets('a held question never becomes a card; the source line; no explanation said so', (tester) async {
+  testWidgets('a held question never becomes a card; its test and the note; no explanation said so', (tester) async {
     await open(tester);
     await openDeck(tester, subject: 'Chemistry');
     expect(find.text('0 of 1 known'), findsOneWidget, reason: 'q4 is held: only q3');
     expect(find.textContaining('Question q3', findRichText: true), findsOneWidget);
     await tapText(tester, 'Show the answer');
-    expect(find.text('From: Test University admission test $noteCode'), findsOneWidget);
+    expect(find.text('From: ${noteCode.split('_').take(3).join(' ')}'), findsOneWidget);
+    expect(find.text(practiceNoteEn), findsOneWidget); // D-095
     expect(label('Option C, Correct answer'), findsOneWidget);
     expect(find.text('There is no explanation for this question.'), findsOneWidget);
   });

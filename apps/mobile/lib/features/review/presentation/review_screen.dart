@@ -18,6 +18,7 @@ import '../../../core/widgets/notice.dart';
 import '../../../core/widgets/option_bubble.dart';
 import '../../../core/widgets/page_top.dart';
 import '../../../core/widgets/pill_button.dart';
+import '../../../core/widgets/practice_note.dart';
 import '../../../core/widgets/rich_question.dart';
 import '../../../core/widgets/status_chip.dart';
 import '../../../domain/grading.dart' show Outcome;
@@ -146,8 +147,6 @@ class _ReviewState extends ConsumerState<_Review> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final brand = BrandColors.of(context);
     final language = Localizations.localeOf(context).languageCode;
     final names = ref.watch(subjectNamesProvider).value;
     final paper = widget.view.paper;
@@ -204,8 +203,7 @@ class _ReviewState extends ConsumerState<_Review> {
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
-        // Where the paper comes from, as the bundle words it (FR-3.4, Rule A4).
-        Text(paper.sourceIn(language), style: theme.textTheme.bodySmall?.copyWith(color: brand.muted)),
+        const PracticeNote(),
       ],
     );
     Widget card(ReviewItem item) => _Question(

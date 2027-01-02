@@ -7,7 +7,7 @@ import '../core/db/app_database.dart';
 import 'theme/sheet.dart';
 
 /// A choice from Settings kept on the phone (a drift preference, Data_Model §2) and applied at once, without a restart
-/// (FR-9.1). `null` follows the phone. The saved value is read once at launch; a choice made before it arrives wins.
+/// (FR-9.1). `null` is the default. The saved value is read once at launch; a choice made before it arrives wins.
 abstract class SavedChoice<T extends Object> extends Notifier<T?> {
   SavedChoice(this._key);
 
@@ -28,7 +28,7 @@ abstract class SavedChoice<T extends Object> extends Notifier<T?> {
     try {
       saved = await ref.read(appDatabaseProvider).preference(_key);
     } on Object {
-      return; // unreadable: follow the phone
+      return; // unreadable: the default
     }
     if (_chosen || !ref.mounted || saved == null) return;
     state = parse(saved);
@@ -47,15 +47,23 @@ abstract class SavedChoice<T extends Object> extends Notifier<T?> {
   }
 }
 
-/// The app language chosen in Settings; `null` follows the device (EN or BN, else EN).
+/// The app's language until the student chooses one: Bangla, whatever the phone's language (D-095).
+const defaultLocale = Locale('bn');
+
+/// The app language chosen in Settings; [defaultLocale] until one is chosen.
 class AppLocale extends SavedChoice<Locale> {
   AppLocale() : super(Preference.language);
 
   @override
+  Locale? build() {
+    super.build(); // starts reading the saved one
+    return defaultLocale;
+  }
+
+  @override
   Locale? parse(String saved) => switch (saved) {
     'en' => const Locale('en'),
-    'bn' => const Locale('bn'),
-    _ => null,
+    _ => defaultLocale,
   };
 
   @override
@@ -97,14 +105,3 @@ class AppSheetColor extends SavedChoice<SheetColor> {
 }
 
 final appSheetColorProvider = NotifierProvider<AppSheetColor, SheetColor?>(AppSheetColor.new);
-
-/// The first device language the app supports (by language code), else English. Flutter's default would fall back to
-/// the first supported locale, which gen-l10n sorts as Bangla.
-Locale resolveAppLocale(List<Locale>? deviceLocales, Iterable<Locale> supported) {
-  for (final device in deviceLocales ?? const <Locale>[]) {
-    for (final candidate in supported) {
-      if (candidate.languageCode == device.languageCode) return candidate;
-    }
-  }
-  return const Locale('en');
-}

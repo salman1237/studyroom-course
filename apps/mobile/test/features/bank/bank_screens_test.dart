@@ -293,6 +293,7 @@ void main() {
       for (final letter in ['ক', 'খ', 'গ', 'ঘ']) {
         expect(find.text(letter), findsOneWidget);
       }
+      expect(find.text(practiceNoteEn), findsOneWidget); // D-095
     });
 
     testWidgets('nothing is kept: no session, nothing queued, no mock or answer on Home', (tester) async {

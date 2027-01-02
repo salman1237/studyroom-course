@@ -82,8 +82,6 @@ final class ExamPaper {
     required this.rulesSourceEn,
     required this.rulesSourceBn,
     required this.questions,
-    required this.sourceEn,
-    required this.sourceBn,
     required this.answersWithheld,
   });
 
@@ -102,10 +100,6 @@ final class ExamPaper {
     if (language != 'bn' && language != 'en') throw ExamPaperError('$noteCode: language');
     final duration = data['duration_min'];
     if (duration is! int || duration <= 0) throw ExamPaperError('$noteCode: duration_min');
-    final source = data['source'];
-    if (source is! Map || source['en'] is! String || source['bn'] is! String) {
-      throw ExamPaperError('$noteCode: source'); // every screen of the paper shows it (FR-3.4, Rule A4)
-    }
     final rules = data['rules_source'];
     if (rules != null && (rules is! Map || rules['en'] is! String || rules['bn'] is! String)) {
       throw ExamPaperError('$noteCode: rules_source');
@@ -131,8 +125,6 @@ final class ExamPaper {
       rulesSourceEn: (rules as Map?)?['en'] as String?,
       rulesSourceBn: rules?['bn'] as String?,
       questions: List.unmodifiable(questions),
-      sourceEn: source['en'] as String,
-      sourceBn: source['bn'] as String,
       answersWithheld: withheld == true,
     );
   }
@@ -153,16 +145,17 @@ final class ExamPaper {
   final String? rulesSourceBn;
   final List<ExamQuestion> questions;
 
-  /// Where the paper comes from, as the bundle words it (never "official", Rule A4).
-  final String sourceEn;
-  final String sourceBn;
-
   /// A ranked-only paper as served before its student hands in (F050): no answers, explanations or bonus reasons. It
   /// is only ever run as a ranked mock, never graded, reviewed or drilled on the phone.
   final bool answersWithheld;
 
-  /// The source line in [languageCode] (`bn` or anything else → English).
-  String sourceIn(String languageCode) => languageCode == 'bn' ? sourceBn : sourceEn;
+  /// The test by university, unit and session, as the bank's tags name it: "DU A 2025-26" for `DU_A_2025-26_EN`. What
+  /// follows the session (a set, a group, the language) is left out.
+  String get testName {
+    final parts = noteCode.split('_');
+    final session = parts.indexWhere(RegExp(r'^\d{4}-\d{2}$').hasMatch);
+    return (session < 0 ? parts : parts.take(session + 1)).join(' ');
+  }
 
   String? rulesSourceIn(String languageCode) => languageCode == 'bn' ? rulesSourceBn : rulesSourceEn;
 

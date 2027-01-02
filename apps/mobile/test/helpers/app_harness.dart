@@ -46,6 +46,12 @@ class SeenOnboarding extends OnboardingController {
   bool build() => true;
 }
 
+/// The one note under every question, paper and result (D-095).
+const practiceNoteEn =
+    'These practice questions were collected from the internet and prepared with AI. AI can make mistakes, so please check with your books too.';
+const practiceNoteBn =
+    'অনুশীলনের এই প্রশ্নগুলো ইন্টারনেট থেকে সংগ্রহ করে AI-এর সাহায্যে প্রস্তুত করা। AI ভুল করতে পারে, তাই বইয়ের সঙ্গেও মিলিয়ে নিও।';
+
 /// An empty on-device database in memory, closed when the test ends (the real one needs the phone's file system).
 AppDatabase memoryDatabase() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;

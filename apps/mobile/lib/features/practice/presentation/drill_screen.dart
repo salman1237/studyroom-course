@@ -21,6 +21,7 @@ import '../../../core/widgets/figure_row.dart';
 import '../../../core/widgets/foot_bar.dart';
 import '../../../core/widgets/notice.dart';
 import '../../../core/widgets/pill_button.dart';
+import '../../../core/widgets/practice_note.dart';
 import '../../../core/widgets/rich_question.dart';
 import '../../../core/widgets/round_icon_button.dart';
 import '../../../core/widgets/sheet_hero.dart';
@@ -300,9 +301,11 @@ class _Question extends ConsumerWidget {
                       ],
                       const SizedBox(height: AppSpacing.md),
                       Text(
-                        l10n.drillFrom(q.paper.sourceIn(language)),
+                        l10n.drillFrom(localDigits(q.paper.testName, language)),
                         style: theme.textTheme.bodySmall?.copyWith(color: brand.muted),
                       ),
+                      const SizedBox(height: AppSpacing.xs),
+                      const PracticeNote(),
                     ],
                   ),
                 ),

@@ -6,7 +6,7 @@ import '../../exam/domain/exam_paper.dart';
 /// The question counts a subject drill offers (FR-6.1).
 const drillCounts = [10, 20, 30];
 
-/// One question of a drill with the paper it comes from (its source line is shown with it, Rule A4).
+/// One question of a drill with the paper it comes from (its test is named with it, D-095).
 final class DrillQuestion {
   const DrillQuestion({required this.paper, required this.question});
 

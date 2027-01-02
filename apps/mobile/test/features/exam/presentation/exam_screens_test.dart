@@ -179,7 +179,8 @@ void main() {
       expect(find.text('2025–26 admission test · Bangla version'), findsOneWidget);
       expect(find.text('−0.25 for each wrong answer'), findsOneWidget);
       expect(find.text('1 question not scored'), findsOneWidget);
-      expect(find.text('Test University admission test DU_A_2025-26'), findsOneWidget); // the bundle's source line
+      expect(find.text(practiceNoteEn), findsOneWidget); // the one note, not the paper's own source line (D-095)
+      expect(find.textContaining('Test University admission test'), findsNothing);
       expect(find.text('The clock never stops'), findsOneWidget);
       expect(find.text('Tap again to empty the bubble.'), findsOneWidget);
       expect(find.widgetWithText(FilledButton, 'Start'), findsOneWidget);
@@ -203,7 +204,7 @@ void main() {
       await openStart(tester, 'DU_A_2025-26');
       expect(find.text('৪৫ মিনিট, ৫ প্রশ্ন'), findsOneWidget);
       expect(find.text('২০২৫–২৬ ভর্তি পরীক্ষা · বাংলা ভার্সন'), findsOneWidget);
-      expect(find.text('পরীক্ষা বিশ্ববিদ্যালয় DU_A_2025-26'), findsOneWidget); // the source line in Bangla
+      expect(find.text(practiceNoteBn), findsOneWidget);
       expect(find.text('প্রতিটি ভুল উত্তরে −০.২৫'), findsOneWidget);
       expect(find.widgetWithText(FilledButton, 'শুরু করো'), findsOneWidget);
     });
@@ -225,13 +226,14 @@ void main() {
       expect(filledNumbers(tester), 0);
       expect(find.textContaining('Physics'), findsOneWidget); // the subject chip, by name
       expect(find.text('Question q1'), findsOneWidget);
-      final source = find.text('Test University admission test DU_A_2025-26');
-      await reveal(tester, source); // under every question (FR-3.4, Rule A4)
-      expect(source, findsOneWidget);
+      final note = find.text(practiceNoteEn);
+      await reveal(tester, note); // under every question (FR-3.4)
+      expect(note, findsOneWidget);
+      expect(find.textContaining('Test University admission test'), findsNothing);
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
-      await reveal(tester, source);
-      expect(source, findsOneWidget);
+      await reveal(tester, note);
+      expect(note, findsOneWidget);
     });
 
     for (final scale in [1.0, 2.0]) {
@@ -293,13 +295,13 @@ void main() {
       });
     }
 
-    testWidgets('the exam screen in Bangla: the source line in Bangla, the header in Bangla digits', (tester) async {
+    testWidgets('the exam screen in Bangla: the note in Bangla, the header in Bangla digits', (tester) async {
       await pump(tester, locale: const Locale('bn'));
       await start(tester);
       expect(find.bySemanticsLabel('পদার্থবিজ্ঞান, প্রশ্ন ১/৫'), findsOneWidget);
-      final source = find.text('পরীক্ষা বিশ্ববিদ্যালয় DU_A_2025-26');
-      await reveal(tester, source);
-      expect(source, findsOneWidget);
+      final note = find.text(practiceNoteBn);
+      await reveal(tester, note);
+      expect(note, findsOneWidget);
     });
 
     testWidgets('while another exam runs it offers that exam, not Start', (tester) async {
@@ -431,7 +433,7 @@ void main() {
       expect(find.text('−0.25 for each wrong answer'), findsOneWidget);
       final held = questions.where((q) => q['held'] == true).length;
       expect(find.text('$held questions not scored'), findsOneWidget);
-      expect(find.text((real['source'] as Map)['en'] as String), findsOneWidget);
+      expect(find.text(practiceNoteEn), findsOneWidget);
       await tapStart(tester);
       await tester.pumpAndSettle();
       expect(at(questions.first['num']! as int, questions.last['num']! as int), findsOneWidget);

@@ -92,7 +92,7 @@ enum Preference {
   /// The course id the student chose (`DU-A-bn`); cleared at sign-out.
   targetCourseId,
 
-  /// The app language chosen in Settings (`en` / `bn`); none follows the phone. Kept at sign-out (not private).
+  /// The app language chosen in Settings (`en` / `bn`); none is Bangla (D-095). Kept at sign-out (not private).
   language,
 
   /// The theme chosen in Settings (`light` / `dark`); none follows the phone. Kept at sign-out (not private).

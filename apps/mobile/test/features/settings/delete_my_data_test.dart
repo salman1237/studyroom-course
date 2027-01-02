@@ -28,7 +28,7 @@ void main() {
 
   Future<void> open(
     WidgetTester tester, {
-    Locale? locale,
+    Locale locale = const Locale('en'),
     bool demo = false,
     double textScale = 1,
     ExamStore? examStore,
@@ -54,7 +54,7 @@ void main() {
       api: c365,
       examStore: examStore,
     );
-    final bn = locale?.languageCode == 'bn';
+    final bn = locale.languageCode == 'bn';
     if (demo) {
       final tryDemo = find.text(bn ? 'আগে একটু ঘুরে দেখি' : 'Look around first');
       await tester.ensureVisible(tryDemo);

@@ -21,7 +21,7 @@
 - **A3** Negative marking, duration and question count come from each set's bundle. Never hard-code
   0.25 or 90 minutes.
 - **A4** Never call a question an "official" paper or imply that a university made, runs or approves this app.
-  Use "past admission question" and show the source line from the bundle.
+  Use "past admission question" and show the common note (`PracticeNote`, D-095). The bundle keeps its own source line.
 - **A5** Grading changes only through the `grading-rules` skill: `content/grading/rules.json` → golden cases →
   both engines.
 

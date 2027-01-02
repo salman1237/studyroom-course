@@ -23,6 +23,18 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   the five keys we hold back, each with why, in `content/catalog/file_papers.json` (`under_review`).
 - **The GitHub release also holds an app bundle (the human's request, 2027-01-02, D-094):** `admission-aid-<sha>.aab`, the
   store build without the demo, debug-signed until there is an upload key (F066).
+- **F123 passing (2027-01-02, D-095):** Bangla first, "শুরু করো" on the sign-in page, one common note in place of each source line.
+  Both reviews' points fixed. **Device check 2027-01-02:** TMRV07P5G / Android 16 (BS88823AA14C0601334, system language English), on the
+  check copy: opens in Bangla; the note under a demo exam question, also night + text 2.0; English chosen in Settings is kept after a
+  restart; 0 Flutter errors, no crash; the copy removed, font 1.0, night off. **BN to review:** `practiceNote`, `settingsSources`.
+  Noticed: `.claude/agents/exam-content-reviewer.md:25` still asks for the source line (the human edits agent files); onboarding says
+  "Real questions, just as they were set" beside a note that says "prepared with AI".
+- **The client's 1988-2026 archive was analysed, not loaded (2027-01-02; the human decides):** all of both shared Drive folders is in
+  `~/Downloads` (unpacked in `Campus365_v2.3_2027-01-01/extracted`). It holds 51,351 MCQs: the 38,553 that are live (same keys) and
+  12,798 from before 2015. By our rules 9,952 of the new ones are ready, **none verified**, 35 with an explanation; 2,846 kept back. After a load:
+  42,872 ready, 916 live questions get a higher "came N times". 14 live questions would be kept back as "maths_flattened" by their
+  older listings: look at these before a load. A random 70 of the 9,185 web ones solved by hand: 7 wrong or with no single right option, 3 doubtful.
+  No file says "62,000 MCQs", the number the human was told. Pictures: 508 questions have one, 232 are kept back only for it.
 - **Next: more mocks. The data team's form was checked on 2027-01-01:**
   - *The 50 new papers* are 47 (three come twice), exported from the same master SQL as our bank. By their own sheet most are
     incomplete or mix several shifts, and are renumbered from 1. Seven are whole: BUTEX 2024-25 and ACAS 2023-24 (every

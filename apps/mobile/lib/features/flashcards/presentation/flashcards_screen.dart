@@ -23,6 +23,7 @@ import '../../../core/widgets/notice.dart';
 import '../../../core/widgets/option_bubble.dart';
 import '../../../core/widgets/page_top.dart';
 import '../../../core/widgets/pill_button.dart';
+import '../../../core/widgets/practice_note.dart';
 import '../../../core/widgets/rich_question.dart';
 import '../../../core/widgets/step_bubbles.dart';
 import '../../exam/data/exam_screens_data.dart';
@@ -360,7 +361,9 @@ class _Card extends ConsumerWidget {
         if (stem != null) RichQuestion(stem, style: text.bodyMedium?.copyWith(height: 1.5)),
         if (figure != null) ...[const SizedBox(height: AppSpacing.sm), figure],
         const SizedBox(height: AppSpacing.sm),
-        Text(l10n.drillFrom(card.paper.sourceIn(language)), style: text.bodySmall),
+        Text(l10n.drillFrom(localDigits(card.paper.testName, language)), style: text.bodySmall),
+        const SizedBox(height: AppSpacing.xs),
+        PracticeNote(color: text.bodySmall?.color),
       ],
     );
 

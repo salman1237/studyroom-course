@@ -20,22 +20,23 @@ void main() {
 
   Future<void> settle() => Future<void>.delayed(const Duration(milliseconds: 20));
 
-  test('nothing saved: both follow the phone', () async {
+  test('nothing saved: Bangla (D-095), and the light of the phone', () async {
     final c = container();
     c.read(appLocaleProvider);
     c.read(appThemeModeProvider);
     await settle();
-    expect((c.read(appLocaleProvider), c.read(appThemeModeProvider)), (null, null));
+    expect((c.read(appLocaleProvider), c.read(appThemeModeProvider)), (defaultLocale, null));
+    expect(defaultLocale, const Locale('bn'));
   });
 
   test('a saved choice is read at launch', () async {
-    await db.setPreference(Preference.language, 'bn');
+    await db.setPreference(Preference.language, 'en');
     await db.setPreference(Preference.theme, 'dark');
     final c = container();
     c.read(appLocaleProvider);
     c.read(appThemeModeProvider);
     await settle();
-    expect(c.read(appLocaleProvider), const Locale('bn'));
+    expect(c.read(appLocaleProvider), const Locale('en'));
     expect(c.read(appThemeModeProvider), ThemeMode.dark);
   });
 
@@ -63,13 +64,14 @@ void main() {
     expect(await db.preference(Preference.language), 'en');
   });
 
-  test('an unknown saved value follows the phone', () async {
+  test('an unknown saved value is the default', () async {
     await db.setPreference(Preference.language, 'fr');
     await db.setPreference(Preference.theme, 'sepia');
     final c = container();
     c.read(appLocaleProvider);
     c.read(appThemeModeProvider);
     await settle();
-    expect((c.read(appLocaleProvider), c.read(appThemeModeProvider)), (null, null));
+    expect((c.read(appLocaleProvider), c.read(appThemeModeProvider)), (defaultLocale, null));
+    expect(defaultLocale, const Locale('bn'));
   });
 }

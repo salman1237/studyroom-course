@@ -1,7 +1,7 @@
 {
   "$note": "WIP=1. States: not_started -> active -> passing | blocked. Only `python scripts/feature.py verify <ID>` (or a human `approve` for manual items) may set passing; hook-enforced. Size: one session per item. Phase P1 is locked until a human runs `feature.py gate P1 --by <name>` after the client approves the demo.",
   "project": "StudyRoom Admission Course",
-  "updated": "2027-01-01",
+  "updated": "2027-01-02",
   "gates": {
     "P1": {
       "requires_phase": "D",
@@ -2341,6 +2341,27 @@
         "verified_at": "2027-01-01T23:20:40",
         "command": "cd apps/backend && uv run pytest tests/importer -q",
         "commit": "eb192f9",
+        "dirty": true,
+        "full_check": true
+      }
+    },
+    {
+      "id": "F123",
+      "phase": "P1",
+      "module": "app",
+      "app": "mobile",
+      "behavior": "The app opens in Bangla unless the student chooses English in Settings; the Bangla sign-in page is titled \"শুরু করো\"; instead of each paper's own source line, every question, paper and result shows one common note: collected from the internet and prepared with AI, AI can make mistakes, check with your books; a drill or card still names its test by university, unit and session; EN and BN",
+      "fr": "FR-3.4, FR-9.1 as changed by the client (human request 2027-01-02, D-095)",
+      "verification": "cd apps/mobile && flutter test test/app test/app_smoke_test.dart test/features/settings test/features/exam test/features/review test/features/practice test/features/flashcards test/features/bank test/features/auth test/features/result test/features/papers",
+      "depends_on": [
+        "F121"
+      ],
+      "state": "passing",
+      "started_at": "2027-01-02T05:19:30",
+      "evidence": {
+        "verified_at": "2027-01-02T05:48:30",
+        "command": "cd apps/mobile && flutter test test/app test/app_smoke_test.dart test/features/settings test/features/exam test/features/review test/features/practice test/features/flashcards test/features/bank test/features/auth test/features/result test/features/papers",
+        "commit": "b41ae05",
         "dirty": true,
         "full_check": true
       }

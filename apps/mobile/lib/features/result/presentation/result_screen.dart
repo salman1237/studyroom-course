@@ -21,6 +21,7 @@ import '../../../core/widgets/notice.dart';
 import '../../../core/widgets/option_bubble.dart';
 import '../../../core/widgets/page_top.dart';
 import '../../../core/widgets/pill_button.dart';
+import '../../../core/widgets/practice_note.dart';
 import '../../../core/widgets/round_icon_button.dart';
 import '../../../core/widgets/sheet_hero.dart';
 import '../../../core/widgets/sheet_page.dart';
@@ -149,10 +150,8 @@ class _Marked extends StatelessWidget {
                       if (canReview(view)) ...[const SizedBox(height: 26), _QuestionMap(view)],
                       const SizedBox(height: 30),
                       _BySubject(result: result, digits: (value) => localDigits('$value', language)),
-                      if (view.paper case final paper?) ...[
-                        const SizedBox(height: AppSpacing.lg),
-                        Text(paper.sourceIn(language), style: Theme.of(context).textTheme.bodySmall),
-                      ],
+                      const SizedBox(height: AppSpacing.lg),
+                      const PracticeNote(),
                     ],
                   ),
                 ),
@@ -180,7 +179,6 @@ class _NotMarked extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final language = Localizations.localeOf(context).languageCode;
     return SheetPage(
       child: Column(
         children: [
@@ -223,10 +221,8 @@ class _NotMarked extends StatelessWidget {
                             ),
                             const SizedBox(height: AppSpacing.lg),
                             _Status(status: view.status, ink: SheetColors.read(context).onHero),
-                            if (view.paper case final paper?) ...[
-                              const SizedBox(height: AppSpacing.lg),
-                              Text(paper.sourceIn(language), style: text.bodySmall),
-                            ],
+                            const SizedBox(height: AppSpacing.lg),
+                            PracticeNote(color: text.bodySmall?.color),
                           ],
                         ),
                       ),

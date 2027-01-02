@@ -67,7 +67,7 @@ void main() {
   group('sign in', () {
     for (final (locale, title, line) in const [
       (Locale('en'), 'Come on in', 'With your Campus365 account'),
-      (Locale('bn'), 'ঢুকে পড়ো', 'তোমার Campus365 অ্যাকাউন্ট দিয়ে'),
+      (Locale('bn'), 'শুরু করো', 'তোমার Campus365 অ্যাকাউন্ট দিয়ে'),
     ]) {
       testWidgets('the sheet (${locale.languageCode}): 365 in bubbles, a heading and whose account it is', (
         tester,

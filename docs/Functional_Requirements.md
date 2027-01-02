@@ -29,7 +29,7 @@
 | FR-3.1 | D | **Past papers list** for the target: year, set label (JU), question count, duration, best score, and an "Updated" badge when a set's release changed; language, negative marking, bonus and held counts, the source and the other version on the paper's own page (Redesign 3.0, D-086). |
 | FR-3.2 | D | A set's bundle downloads once and works offline (airplane mode). The list shows which sets are downloaded. |
 | FR-3.3 | D | Questions render Bangla, English, maths (LaTeX from MathML) and simple formatting correctly, at text scale 1.0–2.0. |
-| FR-3.4 | D | Every question shows its source line ("Past admission question, <university> <year>") and never claims to be official (Rule A4). |
+| FR-3.4 | D | Every question, paper and result shows one common note (D-095, the client, 2027-01-02): collected from the internet, prepared with AI, AI can make mistakes, check with your books. A drill question, a flashcard and a bank question also name their test (university, unit, session). Nothing claims to be official (Rule A4). |
 | FR-3.5 | P1 | **Downloads screen:** storage used per set, delete a download. |
 
 ## FR-4 Exam (timed mock)
@@ -79,7 +79,7 @@ Full rules: `docs/Exam_Engine_Spec.md`.
 ## FR-9 Settings
 | Id | Phase | Requirement |
 |---|---|---|
-| FR-9.1 | D | Language (English / বাংলা), theme (light / dark / system), change target, sign out, and About (version, disclaimer, sources). Since F099 (D-082) About is its own screen, opened from Profile; Settings keeps the rest. |
+| FR-9.1 | D | Language (বাংলা / English; Bangla until the student chooses, whatever the phone's language, D-095), theme (light / dark / system), change target, sign out, and About (version, disclaimer, sources). Since F099 (D-082) About is its own screen, opened from Profile; Settings keeps the rest. |
 | FR-9.2 | P1 | Daily study reminder (local notification, chosen time). |
 | FR-9.3 | P1 | Delete my course data (calls `DELETE /api/v1/me` on course-service). |
 | FR-9.4 | P1 | Delete my account: in the app (Settings) and on a public page without the app. The course data is deleted at once, staff have Campus365 delete the account and close the request in the console (F118, F119). |

@@ -60,7 +60,6 @@ class SettingsScreen extends ConsumerWidget {
                     key: const Key('settings-language'),
                     provider: appLocaleProvider,
                     options: [
-                      SegmentOption(value: null, label: l10n.settingsLanguageSystem),
                       // each language's own name, drawn and read out in that language
                       SegmentOption(
                         value: const Locale('bn'),
@@ -194,8 +193,8 @@ class _SheetChoice extends ConsumerWidget {
   }
 }
 
-/// One of a few values (null: follow the phone) as segments, applied when tapped. A value that can't be saved still
-/// applies, and a snack bar says so.
+/// One of a few values (for the theme, null: follow the phone) as segments, applied when tapped. A value that can't be
+/// saved still applies, and a snack bar says so.
 class _Choice<T extends Object> extends ConsumerWidget {
   const _Choice({required this.provider, required this.options, required this.save, super.key});
 

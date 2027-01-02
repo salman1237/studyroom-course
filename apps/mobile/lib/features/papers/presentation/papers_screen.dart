@@ -67,7 +67,7 @@ final papersListProvider = FutureProvider.autoDispose<PapersList>((ref) async {
 
 /// Past papers (FR-3.1, FR-3.2) as a shelf of covers (Redesign 3.0, F109): each with its year in bubbles, its set,
 /// size, best score or that its mock runs, its bookmark, and whether it is on this phone; search, chips and sort (F093).
-/// A cover opens the paper's page, which has the rest (its marking, held questions, twin and source line).
+/// A cover opens the paper's page, which has the rest (its marking, held questions, twin and the common note).
 class PapersScreen extends ConsumerWidget {
   const PapersScreen({super.key});
 

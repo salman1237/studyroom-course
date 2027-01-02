@@ -23,6 +23,7 @@ import '../../../core/widgets/notice.dart';
 import '../../../core/widgets/option_bubble.dart';
 import '../../../core/widgets/page_top.dart';
 import '../../../core/widgets/pill_button.dart';
+import '../../../core/widgets/practice_note.dart';
 import '../../../core/widgets/rich_question.dart';
 import '../../../core/widgets/round_icon_button.dart';
 import '../data/exam_controller.dart';
@@ -412,8 +413,7 @@ class _Running extends ConsumerWidget {
                     answered,
                   ],
                   const SizedBox(height: AppSpacing.lg),
-                  // Where the paper comes from, as the bundle words it (FR-3.4, Rule A4).
-                  Text(paper.sourceIn(language), style: theme.textTheme.bodySmall),
+                  const PracticeNote(),
                 ],
               ),
             ),

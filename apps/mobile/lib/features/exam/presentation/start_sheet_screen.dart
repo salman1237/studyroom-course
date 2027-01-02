@@ -16,6 +16,7 @@ import '../../../core/widgets/icon_line.dart';
 import '../../../core/widgets/notice.dart';
 import '../../../core/widgets/page_top.dart';
 import '../../../core/widgets/pill_button.dart';
+import '../../../core/widgets/practice_note.dart';
 import '../../papers/presentation/paper_text.dart';
 import '../../ranked/data/ranked_starter.dart';
 import '../../ranked/domain/ranked_start.dart';
@@ -24,7 +25,7 @@ import '../data/exam_screens_data.dart';
 import '../domain/exam_paper.dart';
 
 /// The start sheet (FR-4.1): the paper's duration, negative marking and question count (from the bundle the exam will
-/// run, with its source line), how the timer and answers work, then Start. Start saves the exam on the phone (F037) and opens question 1. While another exam runs it offers
+/// run, with the common note), how the timer and answers work, then Start. Start saves the exam on the phone (F037) and opens question 1. While another exam runs it offers
 /// that exam instead (one at a time, Data_Model §2).
 class StartSheetScreen extends ConsumerStatefulWidget {
   const StartSheetScreen({required this.noteCode, super.key});
@@ -213,7 +214,7 @@ class _Sheet extends StatelessWidget {
                   ),
                 ],
                 const SizedBox(height: AppSpacing.md),
-                Text(paper.sourceIn(language), style: theme.textTheme.bodySmall),
+                const PracticeNote(),
               ],
             ),
           ),

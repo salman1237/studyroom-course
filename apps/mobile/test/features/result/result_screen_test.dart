@@ -107,6 +107,7 @@ void main() {
       expect(find.text('Result'), findsOneWidget);
       expectMark(tester, '61.75', 'Mark 61.75, 68.6%');
       expect(find.text('You got 68.6%'), findsOneWidget);
+      expect(find.text(practiceNoteEn), findsOneWidget); // D-095
       expect(find.text('61.75 out of 90 · took 43:00'), findsOneWidget);
       for (final (label, count) in [('Right', 66), ('Wrong', 17), ('Blank', 7)]) {
         expect(find.bySemanticsLabel('$count, $label'), findsOneWidget, reason: label);

@@ -345,7 +345,8 @@ void main() {
       await open(tester);
       await startDrill(tester);
       expect(find.text('Question 1 of 2'), findsOneWidget);
-      expect(find.text('From: Test University admission test DU_A_2025-26'), findsOneWidget); // Rule A4
+      expect(find.text('From: DU A 2025-26'), findsOneWidget);
+      expect(find.text(practiceNoteEn), findsOneWidget); // D-095
       expect(find.text('Next'), findsNothing);
       final id = shown(tester);
       final key = id == 'q1' ? 'A' : 'B';

@@ -40,7 +40,7 @@ void main() {
 
   Future<void> open(
     WidgetTester tester, {
-    Locale? locale,
+    Locale locale = const Locale('en'),
     String? token = 'test-token',
     double textScale = 1,
     List<Override> overrides = const [],
@@ -56,24 +56,22 @@ void main() {
       overrides: overrides,
     );
     if (demo) {
-      await tester.ensureVisible(find.text(locale?.languageCode == 'bn' ? 'আগে একটু ঘুরে দেখি' : 'Look around first'));
-      await tester.tap(find.text(locale?.languageCode == 'bn' ? 'আগে একটু ঘুরে দেখি' : 'Look around first'));
+      await tester.ensureVisible(find.text(locale.languageCode == 'bn' ? 'আগে একটু ঘুরে দেখি' : 'Look around first'));
+      await tester.tap(find.text(locale.languageCode == 'bn' ? 'আগে একটু ঘুরে দেখি' : 'Look around first'));
       await tester.pumpAndSettle();
     }
-    await openProfile(tester, bn: locale?.languageCode == 'bn');
-    await tester.tap(find.byTooltip(locale?.languageCode == 'bn' ? 'সেটিংস' : 'Settings'));
+    await openProfile(tester, bn: locale.languageCode == 'bn');
+    await tester.tap(find.byTooltip(locale.languageCode == 'bn' ? 'সেটিংস' : 'Settings'));
     await tester.pumpAndSettle();
     expect(find.byType(SettingsScreen), findsOneWidget);
   }
 
-  /// The [index]th "Same as the phone" (0: language, 1: theme), scrolled into view first.
-  Future<void> tapPhone(WidgetTester tester, int index) async {
+  /// The theme's "Like phone", scrolled into view first.
+  Future<void> tapPhone(WidgetTester tester) async {
     final down = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down);
-    await tester.drag(down.last, const Offset(0, 2000)); // to the top: both are near it
+    await tester.drag(down.last, const Offset(0, 2000)); // to the top: it is near it
     await tester.pumpAndSettle();
-    // the element itself: once scrolled, the other one may no longer be built, so an index would shift
-    final element = find.text('Like phone').evaluate().elementAt(index);
-    final row = find.byElementPredicate((e) => identical(e, element));
+    final row = find.text('Like phone');
     await tester.ensureVisible(row);
     await tester.pumpAndSettle();
     await tester.tap(row);
@@ -163,16 +161,13 @@ void main() {
     await tapText(tester, 'English');
     expect(language(tester), 'en');
     expect(await db.preference(Preference.language), 'en');
-    await tapPhone(tester, 0);
-    expect(await db.preference(Preference.language), isNull);
-    expect(language(tester), 'en'); // the test phone is in English
   });
 
   testWidgets('each language is named in its own language and read out in it (screen readers)', (tester) async {
     await open(tester);
     expect(tester.widget<Text>(find.text('বাংলা')).locale, const Locale('bn'));
     expect(tester.widget<Text>(find.text('English')).locale, const Locale('en'));
-    expect(tester.widget<Text>(find.text('Like phone').first).locale, isNull); // in the app's language
+    expect(tester.widget<Text>(find.text('Like phone')).locale, isNull); // in the app's language
   });
 
   testWidgets('language and theme as segments (F099): a radio group each, one checked, the language names in theirs', (
@@ -189,10 +184,9 @@ void main() {
       'settings-language',
       label,
     ).getSemanticsData().attributedLabel.attributes.whereType<LocaleStringAttribute>().single;
-    // the test phone follows its own language and theme: "Same as the phone" is checked in both
-    for (final key in ['settings-language', 'settings-theme']) {
+    for (final (key, checked) in [('settings-language', 'English'), ('settings-theme', 'Like phone')]) {
       expect(
-        node(key, 'Like phone'),
+        node(key, checked),
         isSemantics(isInMutuallyExclusiveGroup: true, isChecked: true, hasCheckedState: true, isButton: true),
         reason: key,
       );
@@ -201,7 +195,7 @@ void main() {
     expect(localeOf('বাংলা').locale, const Locale('bn'));
     expect(localeOf('English').locale, const Locale('en'));
     expect(
-      node('settings-language', 'Like phone').getSemanticsData().attributedLabel.attributes,
+      node('settings-theme', 'Like phone').getSemanticsData().attributedLabel.attributes,
       isEmpty,
       reason: 'in the app\'s language',
     );
@@ -230,10 +224,23 @@ void main() {
   }
 
   testWidgets('a saved language is used from launch', (tester) async {
-    await db.setPreference(Preference.language, 'bn');
+    await db.setPreference(Preference.language, 'en');
     await pumpApp(tester, locale: null, database: db, target: target);
     expect(find.byType(CourseHomeScreen), findsOneWidget);
-    expect(find.byTooltip('প্রোফাইল'), findsOneWidget);
+    expect(find.byTooltip('Profile'), findsOneWidget);
+  });
+
+  testWidgets('the language has two choices, Bangla and English: none follows the phone (D-095)', (tester) async {
+    await open(tester);
+    final choice = find.byKey(const Key('settings-language'));
+    for (final name in ['বাংলা', 'English']) {
+      expect(
+        find.descendant(of: choice, matching: find.text(name)),
+        findsOneWidget,
+        reason: name,
+      );
+    }
+    expect(find.descendant(of: choice, matching: find.text('Like phone')), findsNothing);
   });
 
   testWidgets('theme: dark and light at once, saved; Same as the phone follows the phone', (tester) async {
@@ -250,7 +257,7 @@ void main() {
     addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
     await tester.pumpAndSettle();
     expect(brightness(), Brightness.light); // chosen, not the phone's
-    await tapPhone(tester, 1);
+    await tapPhone(tester);
     expect(brightness(), Brightness.dark);
     expect(await db.preference(Preference.theme), isNull);
   });

@@ -21,6 +21,7 @@ import '../../../core/widgets/icon_line.dart';
 import '../../../core/widgets/notice.dart';
 import '../../../core/widgets/page_top.dart';
 import '../../../core/widgets/pill_button.dart';
+import '../../../core/widgets/practice_note.dart';
 import '../../../core/widgets/round_icon_button.dart';
 import '../../../core/widgets/sheet_hero.dart';
 import '../../../core/widgets/sheet_page.dart';
@@ -222,10 +223,7 @@ class _Page extends ConsumerWidget {
                         style: Theme.of(context).textTheme.bodyMedium,
                       ),
                     ),
-                  Text(
-                    details.paper.sourceIn(Localizations.localeOf(context).languageCode),
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
+                  const PracticeNote(),
                 ],
               ),
             ),

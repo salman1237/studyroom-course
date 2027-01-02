@@ -99,7 +99,7 @@ void main() {
       await open(tester);
       expect(find.text('DU Unit-A (Science), Bangla version'), findsOneWidget);
       expect(find.text('2025–26 admission test'), findsOneWidget);
-      expect(find.text('Test University admission test DU_A_2025-26'), findsOneWidget); // Rule A4: the source line
+      expect(find.text(practiceNoteEn), findsOneWidget); // D-095
       // From the bundle (5 questions, q4 held), not from the listing (60, 2 held), as the start sheet shows them.
       expect(
         (tile(tester, 'paper-fact-questions').value, tile(tester, 'paper-fact-questions').label),
@@ -403,7 +403,7 @@ void main() {
       activity.value = CourseActivity(mocks: [testMock('DU_A_2025-26', '62.5', 1), testMock('DU_A_2025-26', '50', 2)]);
       await open(tester, locale: const Locale('bn'));
       expect(find.text('২০২৫–২৬ ভর্তি পরীক্ষা'), findsOneWidget);
-      expect(find.text('পরীক্ষা বিশ্ববিদ্যালয় DU_A_2025-26'), findsOneWidget);
+      expect(find.text(practiceNoteBn), findsOneWidget);
       expect((tile(tester, 'paper-fact-questions').value, tile(tester, 'paper-fact-questions').label), ('৫', 'প্রশ্ন'));
       expect(tile(tester, 'paper-fact-minutes').value, '৪৫');
       expect(tile(tester, 'paper-fact-scored').value, '৪');

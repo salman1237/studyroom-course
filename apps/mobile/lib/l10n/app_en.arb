@@ -1216,9 +1216,13 @@
       }
     }
   },
+  "@practiceNote": {
+    "description": "The one note under every question, paper and result (D-095)."
+  },
+  "practiceNote": "These practice questions were collected from the internet and prepared with AI. AI can make mistakes, so please check with your books too.",
   "drillFrom": "From: {source}",
   "@drillFrom": {
-    "description": "Drill: the paper this question comes from (its source line, Rule A4).",
+    "description": "Drill, flashcard: the test this question comes from, by university, unit and session, e.g. DU A 2025-26.",
     "placeholders": {
       "source": {
         "type": "String"
@@ -1491,7 +1495,6 @@
   },
   "settingsTitle": "Settings",
   "settingsLanguage": "Language",
-  "settingsLanguageSystem": "Like phone",
   "settingsLanguageEnglish": "English",
   "@settingsLanguageEnglish": {
     "description": "The language's own name, the same in both languages."
@@ -1520,7 +1523,7 @@
   "settingsDisclaimerTitle": "Please note",
   "settingsDisclaimer": "Admission Aid is made by Campus365. Campus365 is not affiliated with the University of Dhaka or any other university. Readiness is an estimate from your practice on this phone, not a forecast of your admission result.",
   "settingsSourcesTitle": "Where the questions come from",
-  "settingsSources": "The questions are real past admission test papers from Campus365: most from its question bank (publications.campus365.pro), some typed from printed question books or solution sheets. Each paper's own source line is shown with its questions. Answer keys are checked by Campus365; questions under review are not scored.",
+  "settingsSources": "The questions are from past admission tests, provided by Campus365: most from its question bank (publications.campus365.pro), some typed from printed question books or solution sheets. They were prepared with AI, which can make mistakes, so please check with your books too. An answer that isn't verified yet says so; questions under review are not scored.",
   "settingsLicences": "Open-source licences",
   "@settingsLicences": {
     "description": "Settings, About: opens the licences of the fonts and packages the app uses."

@@ -17,6 +17,7 @@ import '../../../core/widgets/figure_row.dart';
 import '../../../core/widgets/foot_bar.dart';
 import '../../../core/widgets/notice.dart';
 import '../../../core/widgets/pill_button.dart';
+import '../../../core/widgets/practice_note.dart';
 import '../../../core/widgets/rich_question.dart';
 import '../../../core/widgets/round_icon_button.dart';
 import '../../../core/widgets/sheet_hero.dart';
@@ -340,6 +341,8 @@ class _Question extends ConsumerWidget {
                           },
                         ),
                       ],
+                      const SizedBox(height: AppSpacing.md),
+                      const PracticeNote(),
                     ],
                   ),
                 ),

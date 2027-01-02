@@ -88,6 +88,7 @@ void main() {
       finder,
       150,
       scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first,
+      maxScrolls: 80, // at text scale 2.0 the page is long
     );
     await tester.pumpAndSettle();
   }
@@ -105,7 +106,7 @@ void main() {
     ) async {
       await open(tester);
       expect(find.text('Your answers'), findsOneWidget);
-      expect(find.text('Test University admission test DU_A_2025-26'), findsOneWidget); // the source (Rule A4)
+      expect(find.text(practiceNoteEn), findsOneWidget); // D-095
       await reveal(tester, find.byKey(const ValueKey('review-question-1')));
       expect(find.bySemanticsLabel('Question 1'), findsOneWidget);
       expect(label('Right'), findsOneWidget); // the result screen's word

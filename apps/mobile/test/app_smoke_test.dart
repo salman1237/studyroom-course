@@ -14,7 +14,7 @@ import 'helpers/app_harness.dart';
 const _en = ['Home', 'Papers', 'Practice', 'Progress', 'Unis'];
 const _bn = ['হোম', 'প্রশ্নপত্র', 'অনুশীলন', 'অগ্রগতি', 'বিশ্ববিদ্যালয়'];
 
-/// The app follows the device language when no language is chosen in Settings.
+/// A phone set to [deviceLocales], no language chosen in Settings.
 Future<void> pumpWithDeviceLocales(WidgetTester tester, List<Locale> deviceLocales) async {
   tester.platformDispatcher.localesTestValue = deviceLocales;
   addTearDown(tester.platformDispatcher.clearLocalesTestValue);
@@ -92,25 +92,29 @@ void main() {
     });
   }
 
-  group('device language (nothing chosen in Settings)', () {
+  group('nothing chosen in Settings: Bangla, whatever the phone speaks (D-095)', () {
     testWidgets('Bangla device shows Bangla', (tester) async {
       await pumpWithDeviceLocales(tester, const [Locale('bn', 'BD')]);
       expect(navLabel('হোম'), findsOneWidget);
+      expect(navLabel('Home'), findsNothing);
     });
 
-    testWidgets('English device shows English', (tester) async {
+    testWidgets('English device shows Bangla too', (tester) async {
       await pumpWithDeviceLocales(tester, const [Locale('en', 'GB')]);
-      expect(navLabel('Home'), findsOneWidget);
-    });
-
-    testWidgets('unsupported device language falls back to English, not Bangla', (tester) async {
-      await pumpWithDeviceLocales(tester, const [Locale('hi', 'IN')]);
-      expect(navLabel('Home'), findsOneWidget);
-    });
-
-    testWidgets('a supported language later in the device list wins over the fallback', (tester) async {
-      await pumpWithDeviceLocales(tester, const [Locale('hi', 'IN'), Locale('bn', 'BD')]);
       expect(navLabel('হোম'), findsOneWidget);
+      expect(navLabel('Home'), findsNothing);
+    });
+
+    testWidgets('unsupported device language shows Bangla', (tester) async {
+      await pumpWithDeviceLocales(tester, const [Locale('hi', 'IN')]);
+      expect(navLabel('হোম'), findsOneWidget);
+      expect(navLabel('Home'), findsNothing);
+    });
+
+    testWidgets('English later in the device list changes nothing', (tester) async {
+      await pumpWithDeviceLocales(tester, const [Locale('hi', 'IN'), Locale('en', 'GB')]);
+      expect(navLabel('হোম'), findsOneWidget);
+      expect(navLabel('Home'), findsNothing);
     });
   });
 

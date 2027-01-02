@@ -1960,3 +1960,15 @@ answer where Prothom Alo (2021-09-21, read by us and again by the reviewer) says
   - **Version code = the workflow's run number**, because Play refuses a code it has seen. The APK keeps pubspec's.
   - **Signed with the debug key**, as CI has no upload key (D-067), and the release notes say so: Play refuses it as it is.
   *Revisit when* the human has the upload key and wants CI to sign the bundle with it (repository secrets, set by them).
+
+**D-095 (2027-01-02) Bangla first, and one common note in place of each paper's source line (F123, asked by the client).**
+  - **Language:** the app opens in Bangla whatever the phone speaks, until the student chooses English in Settings. "Like phone" is
+    gone from the language choice (the theme keeps it): with Bangla as the default it would be a second default. A language
+    already chosen in Settings is kept.
+  - **The note** (`PracticeNote`, key `practiceNote`) replaces the bundle's source line on the exam, start sheet, paper page, result,
+    review, drill and flashcard, and is new under bank questions: collected from the internet, prepared with AI, AI can make
+    mistakes, check with your books. The bundles keep their source line; the app no longer reads it.
+  - **A drill question and a flashcard still name their test** ("DU A 2025-26", from the note code): they mix papers, and the
+    client asked for these tags on practice questions (F121).
+  - **"Answer not verified yet" stays** on the bank questions it is true of: the note is general, this is about one answer.
+  - **About** says the same as the note; it no longer says that Campus365 checked every key, which isn't so for the bank.

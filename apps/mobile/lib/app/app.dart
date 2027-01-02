@@ -59,9 +59,8 @@ class _AppState extends ConsumerState<App> {
       theme: themeFor(Brightness.light, sheet),
       darkTheme: themeFor(Brightness.dark, sheet),
       themeMode: ref.watch(appThemeModeProvider) ?? ThemeMode.system,
-      locale: ref.watch(appLocaleProvider),
+      locale: ref.watch(appLocaleProvider) ?? defaultLocale,
       supportedLocales: AppLocalizations.supportedLocales,
-      localeListResolutionCallback: (deviceLocales, supported) => resolveAppLocale(deviceLocales, supported),
       // gen-l10n's list: the app's strings plus material_ui's Material/Cupertino/Widgets delegates (D-017).
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       // the daily reminder's words follow the app's language (F059)

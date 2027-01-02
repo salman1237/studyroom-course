@@ -36,11 +36,21 @@ void main() {
           expect(q.bonus, j['bonus_reason'] != null);
           expect(q.json, j);
         }
-        final source = json['source']! as Map<String, Object?>;
-        expect((paper.sourceIn('en'), paper.sourceIn('bn')), (source['en'], source['bn']));
         expect(paper.heldCount, items.where((j) => j['held'] == true).length);
       });
     }
+
+    test('the test is named by university, unit and session, whatever set or language follows', () {
+      for (final (code, name) in [
+        ('DU_A_2025-26', 'DU A 2025-26'),
+        ('DU_A_2025-26_EN', 'DU A 2025-26'),
+        ('JU_A_2024-25_S2', 'JU A 2024-25'),
+        ('RU_B_2020-21_G1', 'RU B 2020-21'),
+        ('DU_C_2024-25_CANCELLED', 'DU C 2024-25'),
+      ]) {
+        expect(ExamPaper.parse(paperText(noteCode: code)).testName, name);
+      }
+    });
 
     test('DU_A_2025-26 has 6 held questions and −0.25', () {
       final paper = ExamPaper.parse(File('assets/demo/DU_A_2025-26@v2-2026-12-13.json').readAsStringSync());
@@ -79,8 +89,6 @@ void main() {
       refuses(edit((j) => j['negative_marking'] = -0.25), 'negative marking below 0');
       refuses(edit((j) => j['negative_marking'] = '0.25'), 'negative marking as text');
       refuses(edit((j) => j['negative_marking'] = 1e-7), 'a number with no plain decimal text');
-      refuses(edit((j) => j.remove('source')), 'no source line (FR-3.4, Rule A4)');
-      refuses(edit((j) => j['source'] = {'en': 'x'}), 'a source line without Bangla');
     });
 
     test('question fields', () {
