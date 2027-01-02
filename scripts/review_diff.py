@@ -208,7 +208,7 @@ def review(files: dict[str, dict[str, list[tuple[int, str]]]], deleted: list[str
                re.search(r"(negative|penalty|minus)\w*\s*[:=]\s*-?0?\.(25|2)\b|duration\w*\s*[:=]\s*(90|45|60)\b", s, re.I):
                 add(Finding("ERROR", path, ln, "hard-coded negative marking or duration",
                             "Rule A3: they come from each set's bundle.", "Read bundle.negative_marking / bundle.duration_min."))
-            if path.startswith("apps/") and not is_c365_client and not is_config and "betapi.campus365.app" in s:
+            if path.startswith("apps/") and not is_c365_client and not is_config and re.search(r"\b(betapi|api)\.campus365\.app", s):
                 add(Finding("WARN", path, ln, "Campus365 URL hard-coded", "Use C365_API_BASE / --dart-define.",
                             "Read the base URL from config."))
             if is_code and not is_test and not is_c365_client and re.search(r"campus365\.app/api/v1|['\"]/api/v1/(auth|study-libraries|leaderboard)", s):

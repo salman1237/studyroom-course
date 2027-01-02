@@ -53,19 +53,30 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      # A wrong id would fail silently for every student (F128)
+      - name: Check the StudyRoom's id (empty, or a UUID)
+        env:
+          C365_ROOM_ID: ${{ vars.C365_ROOM_ID }}
+        run: |
+          [[ -z "$C365_ROOM_ID" || "$C365_ROOM_ID" =~ ^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$ ]] \
+            || { echo "C365_ROOM_ID must be the room's UUID"; exit 1; }
+
       - name: Build the release APK
         env:
           DEMO_MODE: ${{ vars.DEMO_MODE || 'true' }}
-          C365_API_BASE: ${{ vars.C365_API_BASE || 'https://betapi.campus365.app' }}
+          C365_API_BASE: ${{ vars.C365_API_BASE || 'https://api.campus365.app' }}
           COURSE_API_BASE: ${{ vars.COURSE_API_BASE || 'https://api-studyroom.salmandev.io' }}
           # F062: crash reports go to this Sentry project; unset: none are sent and the app never asks
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+          # F128: the Admission Aid StudyRoom's id; unset: no student joins one and the app says nothing of it
+          C365_ROOM_ID: ${{ vars.C365_ROOM_ID }}
         run: |
           flutter build apk --release \
             --dart-define=DEMO_MODE="$DEMO_MODE" \
             --dart-define=C365_API_BASE="$C365_API_BASE" \
             --dart-define=COURSE_API_BASE="$COURSE_API_BASE" \
-            --dart-define=SENTRY_DSN="$SENTRY_DSN"
+            --dart-define=SENTRY_DSN="$SENTRY_DSN" \
+            --dart-define=C365_ROOM_ID="$C365_ROOM_ID"
           short="${GITHUB_SHA::7}"
           echo "APK_NAME=admission-aid-${short}.apk" >> "$GITHUB_ENV"
           echo "SHORT_SHA=${short}" >> "$GITHUB_ENV"
@@ -74,16 +85,19 @@ jobs:
       - name: Build the app bundle (default branch only)
         if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
         env:
-          C365_API_BASE: ${{ vars.C365_API_BASE || 'https://betapi.campus365.app' }}
+          C365_API_BASE: ${{ vars.C365_API_BASE || 'https://api.campus365.app' }}
           COURSE_API_BASE: ${{ vars.COURSE_API_BASE || 'https://api-studyroom.salmandev.io' }}
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+          # F128: the Admission Aid StudyRoom's id; unset: no student joins one and the app says nothing of it
+          C365_ROOM_ID: ${{ vars.C365_ROOM_ID }}
         run: |
           flutter build appbundle --release \
             --build-number="$GITHUB_RUN_NUMBER" \
             --dart-define=DEMO_MODE=false \
             --dart-define=C365_API_BASE="$C365_API_BASE" \
             --dart-define=COURSE_API_BASE="$COURSE_API_BASE" \
-            --dart-define=SENTRY_DSN="$SENTRY_DSN"
+            --dart-define=SENTRY_DSN="$SENTRY_DSN" \
+            --dart-define=C365_ROOM_ID="$C365_ROOM_ID"
           echo "AAB_NAME=admission-aid-${SHORT_SHA}.aab" >> "$GITHUB_ENV"
           cp build/app/outputs/bundle/release/app-release.aab "admission-aid-${SHORT_SHA}.aab"
 

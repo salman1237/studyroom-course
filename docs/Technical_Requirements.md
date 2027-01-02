@@ -56,7 +56,8 @@ Names only; values live in `.env` (not committed). Defaults in `.env.example` ar
 |---|---|---|
 | `APP_ENV` | `local` | local / ci / staging / production |
 | `DATABASE_URL` | `postgresql+asyncpg://course:course@localhost:5433/course` | async DSN |
-| `C365_API_BASE` | `https://betapi.campus365.app` | Campus365 API base URL (beta for the demo) |
+| `C365_API_BASE` | `https://api.campus365.app` | Campus365 API base URL (the main server, F128) |
+| `C365_ROOM_ID` | empty | App build only: the Admission Aid StudyRoom's id on Campus365 (F128) |
 | `C365_ME_CACHE_SECONDS` | `60` | TTL for token validation cache (per worker process; the admin panel never uses it, D-065) |
 | `WEB_CONCURRENCY` | `4` (Dockerfile) | uvicorn worker processes; one misses NFR-P1 at 50 concurrent users (F065, D-065) |
 | `C365_TIMEOUT_SECONDS` | `10` | outbound HTTP timeout |

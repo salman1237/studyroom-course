@@ -3720,6 +3720,10 @@
   "@createAccountPrivacy": {
     "description": "Under the sign-up button"
   },
+  "createAccountRoom": "You'll also join the free Admission Aid StudyRoom on Campus365, where other members can see you. You can leave it there at any time.",
+  "@createAccountRoom": {
+    "description": "Under the sign-up button: the account joins a StudyRoom at its first sign-in"
+  },
   "createAccountRefused": "Campus365 didn't accept this. The email or username may already be in use. Try another username, or sign in if you have an account.",
   "@createAccountRefused": {
     "description": "Sign-up refused; the reason is not known"

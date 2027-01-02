@@ -195,6 +195,15 @@ class FakeCampus365Api implements Campus365Api {
     return onLogout();
   }
 
+  /// `POST /study-libraries/{id}/join` (F128): recorded in [calls]; [onJoin] answers (throw to fail).
+  Answer<void> onJoin = () async {};
+
+  @override
+  Future<void> joinStudyRoom(String token, String roomId) {
+    calls.add('join $roomId $token');
+    return onJoin();
+  }
+
   /// timeframe → the leaderboard served for it; one missing is a 4xx (`Campus365RequestError`). [leaderboardToken]
   /// is the only token accepted (else 401).
   Map<String, Answer<Leaderboard>> leaderboards = {};

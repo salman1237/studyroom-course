@@ -123,6 +123,9 @@ enum Preference {
   /// The colour of the student's sheet chosen in Settings (a `SheetColor` name, F109); none: pencil yellow. A setting
   /// of this phone, kept at sign-out (not private).
   sheetColor,
+
+  /// The username of an account made in this app that hasn't joined the StudyRoom yet (F128); cleared once it has.
+  joinRoomAs,
 }
 
 /// A mock as started on this phone (Exam_Engine_Spec §3, FR-4.4/4.5). Private: wiped at sign-out (Rule B6). At most

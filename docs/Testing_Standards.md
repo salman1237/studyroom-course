@@ -95,7 +95,7 @@ changes `apps/mobile`** is installed and checked on the physical Android phone c
    must also carry port 8100 back to the build machine (`ssh -R 5038:localhost:5037 -L 8100:localhost:8100 ...`).
    Check it from the phone before blaming the app: `adb -s <id> shell curl -sS http://localhost:8100/api/v1/health`
    (if the phone has no `curl`, open that URL in the phone's browser). Campus365 calls use the
-   beta API (`--dart-define=C365_API_BASE=https://betapi.campus365.app`) with a **test** account, never a personal one.
+   main API (the default) with a **test** account, never a personal one.
 3. **Build and install** the debug APK:
    ```bash
    cd apps/mobile

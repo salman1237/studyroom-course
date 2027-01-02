@@ -3,9 +3,9 @@
 **Read when:** anything calls the Campus365 API: sign-in, token validation, leaderboard, or (later) sync.
 
 ## 1. Facts from the spec
-- **Base URL (demo):** `https://betapi.campus365.app` (beta). Production URL: Q-01.
-- **Spec snapshot:** `packages/campus365-openapi/openapi.beta.json`, fetched 2026-12-23 from
-  `https://betapi.campus365.app/openapi.json` (OpenAPI 3.1, "Campus365 API" v1, 804 paths). It is public; no
+- **Base URL:** `https://api.campus365.app`, the main server (F128, D-101). Beta: `https://betapi.campus365.app`, only when a build says so.
+- **Spec snapshot:** `packages/campus365-openapi/openapi.beta.json`, the main server's of 2027-01-02
+  (`https://api.campus365.app/openapi.json`, OpenAPI 3.1, "Campus365 API" v1, 808 paths). It is public; no
   sign-in is needed to read it. Refresh it with `bash scripts/refresh_campus365_spec.sh` and review the diff.
 - **Auth scheme:** HTTP Bearer (`AccessTokenBearer`). Send `Authorization: Bearer <access token>`.
 - **Many responses are typed `any`** in the spec (login, refresh, study-room endpoints). Their shape is **not
@@ -20,7 +20,8 @@
 | Refresh | `POST /api/v1/auth/refresh` | Bearer (a still-valid token) | `any`. "Sliding session: exchange a still-valid access token for a fresh one." An expired token cannot be refreshed. |
 | Current user | `GET /api/v1/auth/me` | Bearer | `CurrentUserModel`: `uid*`, `username*`, `first_name*`, `last_name*`, `email*`, `role*`, `is_verified*`, `phone`, `address`, `dob`, `is_active`, `has_password`, `timezone`, `profile_picture` |
 | Sign out | `POST /api/v1/auth/logout` | Bearer | `any` |
-| Study Room leaderboard | `GET /api/v1/study-libraries/leaderboard` | `timeframe` (string, default `weekly`), `page`, `per_page` | `any` (Q-04: the allowed timeframe values and the shape) |
+| Study Room leaderboard | `GET /api/v1/study-libraries/leaderboard` | `timeframe` (string, default `weekly`), `page`, `per_page` | `any` (Q-04: the allowed timeframe values and the shape). Not shown in the app any more (F130) |
+| Join a StudyRoom (F128) | `POST /api/v1/study-libraries/{plan_id}/join` | none | `any`, not read: a 2xx is joined, 409 taken as a member already. Only for an account made in this app, once, at its first sign-in; `plan_id` is the build's `C365_ROOM_ID` (empty: nothing is joined) |
 | Global learning leaderboard (not used in D) | `GET /api/v1/leaderboard/{timeframe}` | `weekly` · `monthly` · `mastery`; `page`, `per_page` ≤ 100 | `LeaderboardResponse` (`period`, `entries[]`, `total_participants`, `pagination`, `current_user_entry`). Points come from chapters/courses/learning profiles, not from Study Room. |
 | Health | `GET /health` | none | used by the app to tell "Campus365 down" apart from "no internet" |
 

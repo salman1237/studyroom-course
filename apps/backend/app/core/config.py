@@ -30,7 +30,7 @@ class Settings(BaseSettings):
 
     app_env: Literal["local", "ci", "staging", "production"] = "local"
     database_url: str = LOCAL_DATABASE_URL
-    c365_api_base: str = "https://betapi.campus365.app"
+    c365_api_base: str = "https://api.campus365.app"
     c365_me_cache_seconds: int = 60
     c365_timeout_seconds: float = 10.0
     publications_base: str = "https://publications.campus365.pro"

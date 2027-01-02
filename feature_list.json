@@ -2463,7 +2463,15 @@
       "depends_on": [
         "F116"
       ],
-      "state": "not_started"
+      "state": "passing",
+      "started_at": "2027-01-02T12:27:28",
+      "evidence": {
+        "verified_at": "2027-01-02T12:33:00",
+        "command": "cd apps/mobile && flutter test test/features/auth test/core",
+        "commit": "1645c9f",
+        "dirty": true,
+        "full_check": true
+      }
     },
     {
       "id": "F129",

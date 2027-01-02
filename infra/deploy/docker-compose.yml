@@ -33,7 +33,7 @@ services:
       APP_ENV: production
       DATABASE_URL: postgresql+asyncpg://course:${POSTGRES_PASSWORD}@postgres:5432/course
       LOG_LEVEL: INFO
-      C365_API_BASE: https://betapi.campus365.app
+      C365_API_BASE: https://api.campus365.app
       PUBLICATIONS_BASE: https://publications.campus365.pro
       ADMIN_UIDS: ${ADMIN_UIDS:-}
       GUIDE_ADMIN_UIDS: ${GUIDE_ADMIN_UIDS:-}

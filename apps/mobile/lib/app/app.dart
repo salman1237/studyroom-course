@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/analytics/crash_reporting.dart';
 import '../core/auth/session.dart';
+import '../features/auth/data/study_room.dart';
 import '../features/bank/data/bank_hand_in.dart';
 import '../features/reminders/presentation/reminder_settings.dart';
 import '../features/result/data/attempt_sync.dart';
@@ -54,6 +55,13 @@ class _AppState extends ConsumerState<App> {
     final sheet = ref.watch(appSheetColorProvider) ?? SheetColor.pencil;
     ref.listen(sessionProvider, (previous, next) {
       if (next.value is SignedIn && previous?.value is! SignedIn) _sync();
+      if (next.value case SignedIn(:final user?)
+          when switch (previous?.value) {
+            SignedIn(user: final before) => before?.uid != user.uid,
+            _ => true,
+          }) {
+        unawaited(ref.read(studyRoomProvider).signedIn(user));
+      }
     });
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,

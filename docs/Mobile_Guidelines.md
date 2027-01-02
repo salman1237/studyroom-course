@@ -53,7 +53,7 @@ lib/
 | `/progress` | Progress | |
 | `/universities` | Universities: the admission routine and every university (F076) | the fifth tab (Q-33); from course-service's public guide, or the copy stored on this phone |
 | `/universities/:universityId` | A university's page in the guide (F076) | inside the Universities tab; every section with its sources and checked dates |
-| `/leaderboard` | Campus365 Study Room leaderboard | full screen, opened from Progress and Profile; hidden in demo mode |
+| `/leaderboard` | Admission Aid's leaderboard (F130) | full screen, opened from Progress and Profile; hidden in demo mode |
 | `/profile` | Profile | full screen, opened from the avatar on Course home: admit card with the target and numbers, sync, leaderboard, links, sign out (D-086) |
 | `/profile/about` | About | full screen, from Profile: version, sources, disclaimer, licences (F099, D-082) |
 | `/settings` | Settings | full screen, opened from Profile's gear (D-042, D-045, D-082) |
@@ -150,7 +150,8 @@ https://claude.ai/artifact/RGahfxroMHGczbeFzmXr8h). It replaces the Campus365 we
 - `--dart-define=COURSE_API_BASE=http://10.0.2.2:8100` for the Android emulator against local course-service.
 - `--dart-define=COURSE_API_BASE=http://localhost:8100` on a **physical phone**, after `adb -s <id> reverse tcp:8100 tcp:8100`
   (`docs/Testing_Standards.md` §9).
-- `--dart-define=C365_API_BASE=https://betapi.campus365.app`.
+- `--dart-define=C365_API_BASE=https://api.campus365.app` (the default).
+- `--dart-define=C365_ROOM_ID=<id>`: the StudyRoom an account made here joins (F128); empty: none.
 - `--dart-define=COURSE_API_BASE=https://api-studyroom.salmandev.io`: the deployed course-service (D-066); a phone
   reaches it directly, no tunnel needed.
 - Demo APK: `flutter build apk --release --dart-define=DEMO_MODE=true ...`. Release signing (F066, D-067): with an
@@ -167,5 +168,5 @@ https://claude.ai/artifact/RGahfxroMHGczbeFzmXr8h). It replaces the Campus365 we
   account's Actions storage allows (best effort). The release also holds the store build as an app bundle
   (`admission-aid-<sha>.aab`, D-094): no demo entry, version code = the workflow's run number, debug-signed, so Google
   Play refuses it until it is signed with the upload key. The
-  defines come from repository variables `DEMO_MODE`, `C365_API_BASE`, `COURSE_API_BASE` (defaults: demo, beta,
+  defines come from repository variables `DEMO_MODE`, `C365_API_BASE`, `COURSE_API_BASE` (defaults: demo, the main server,
   `https://api-studyroom.salmandev.io`, the deployed course-service, D-066).

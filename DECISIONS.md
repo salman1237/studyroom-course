@@ -2063,3 +2063,16 @@ the "no XP" of Q-02 and the Campus365 board of D-041 in the app).**
     preferences, and losing one costs XP, never a mark. The board of "My unit" is the chosen target's; a bank target has none.
   *Revisit when* Campus365 has an endpoint for a service to add XP, or there are tens of thousands of students: a board sums its period for
   each request (one query); then keep totals per student and week.
+
+**D-101 (2027-01-02) The main Campus365 server, and the Admission Aid StudyRoom (F128, asked by the client; answers Q-01).**
+  - **`https://api.campus365.app` is the default** of the app, course-service, its deployment and the release build. Its OpenAPI (808 paths) is the
+    snapshot now; everything we use is the same as on beta. It answers course-service from its own server as beta does.
+  - **Tokens of beta are not valid there:** everyone signs in again. An account only on beta has to be made on the main server; course
+    data belongs to a uid, so it follows only if the uid is the same (two test students had any).
+  - **What breaks at the switch:** an app built for beta can't use course-service any more (its tokens are refused), so everyone installs the new APK;
+    mocks not sent yet by a student whose uid differs on the main server are removed when they sign in, so send them before. The console's staff need
+    their uids of the main server in `ADMIN_UIDS`. Two people had used the app when this was decided.
+  - **The StudyRoom is made by the human** (no agent signs in to Campus365). Its id comes at build time (`C365_ROOM_ID`).
+  - **Only an account made in this app joins**, once, at its first sign-in (the sign-up needs the email confirmed first), and the sign-up page says
+    so. Someone who already had a Campus365 account, or comes with Google, doesn't join by themselves: nobody told them, and joining shows them to the members.
+  - **A failed join is silent** and tried again at the next launch. The phone keeps the new account's username until then.

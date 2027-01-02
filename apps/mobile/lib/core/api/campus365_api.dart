@@ -342,6 +342,15 @@ class Campus365Api {
     _check(endpoint, status);
   }
 
+  /// `POST /api/v1/study-libraries/{plan_id}/join` (F128): the student joins a StudyRoom open to all. Its answer is typed
+  /// `any` and not read: any 2xx is joined.
+  Future<void> joinStudyRoom(String token, String roomId) async {
+    const endpoint = 'join_room';
+    final path = '/api/v1/study-libraries/${Uri.encodeComponent(roomId)}/join';
+    final response = await _send(endpoint, () => _dio.post<Object?>(path, options: _auth(endpoint, token)));
+    _checkAuthed(endpoint, response.statusCode ?? 0);
+  }
+
   /// The most rows one page may ask for (the documented global leaderboard's limit; the study-room one is `any`).
   static const leaderboardPerPageMax = 100;
 

@@ -4,9 +4,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/tokens.dart';
 import '../../../core/api/campus365_api.dart';
+import '../../../core/config/app_config.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/notice.dart';
 import '../../../core/widgets/pill_button.dart';
+import '../data/study_room.dart';
 import 'account_fields.dart';
 import 'account_page.dart';
 
@@ -67,8 +69,12 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
             ),
           );
       TextInput.finishAutofillContext(); // the phone may save the new password
+      await ref.read(studyRoomProvider).accountMade(_username.text);
     } on Campus365Exception catch (e) {
       error = e;
+      // No answer, or a server error: the account may have been made all the same. It joins only if it signs in here.
+      final mayExist = e is Campus365NoReply || (e is Campus365Unavailable && e.status != null && e.status != 429);
+      if (mayExist) await ref.read(studyRoomProvider).accountMade(_username.text);
     }
     if (!mounted) return;
     setState(() {
@@ -192,6 +198,15 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
           textAlign: TextAlign.center,
           style: theme.textTheme.bodySmall?.copyWith(color: BrandColors.of(context).muted),
         ),
+        if (ref.watch(appConfigProvider).studyRoomId.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            l10n.createAccountRoom,
+            key: const Key('sign-up-room'),
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall?.copyWith(color: BrandColors.of(context).muted),
+          ),
+        ],
       ],
     );
   }

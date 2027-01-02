@@ -4,7 +4,7 @@
 # Review the diff, update docs/Campus365_Integration.md if an endpoint we use changed, then commit.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-BASE="${1:-https://betapi.campus365.app}"
+BASE="${1:-https://api.campus365.app}"
 OUT="$ROOT/packages/campus365-openapi/openapi.beta.json"
 TMP="$(mktemp)"
 curl -fsS -A "studyroom-course-harness" "$BASE/openapi.json" -o "$TMP"

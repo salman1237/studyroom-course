@@ -40,7 +40,7 @@ bash scripts/verify.sh all           # everything incl. smoke and e2e (needs Doc
 | Feedback | `scripts/verify.sh` (3 layers), `scripts/feature.py verify`, `scripts/review_diff.py`, CI |
 
 ## External systems
-- Campus365 API (beta): `https://betapi.campus365.app` — spec snapshot in `packages/campus365-openapi/`.
+- Campus365 API: `https://api.campus365.app` — spec snapshot in `packages/campus365-openapi/`.
 - Question bank: `https://publications.campus365.pro`.
 
 Private repository: it contains the client's question content. Do not make it public.

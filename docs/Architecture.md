@@ -17,7 +17,7 @@
                    │     └──────────┬───────────────┘        └──────────────────────────────┘
                    ▼                │ GET /auth/me (validate token, cached)
             ┌────────────────────────────────────────┐
-            │ Campus365 API  betapi.campus365.app    │   identity, leaderboards, (later) XP sync
+            │ Campus365 API  api.campus365.app       │   identity, leaderboards, (later) XP sync
             └────────────────────────────────────────┘
 ```
 
