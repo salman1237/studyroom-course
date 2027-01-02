@@ -10,6 +10,7 @@ import 'package:studyroom_course/core/api/course_api.dart';
 import 'package:studyroom_course/core/auth/private_data.dart';
 import 'package:studyroom_course/core/auth/session.dart';
 import 'package:studyroom_course/core/auth/token_store.dart';
+import 'package:studyroom_course/core/db/app_database.dart';
 import 'package:studyroom_course/core/db/exam_store.dart';
 import 'package:studyroom_course/core/db/target_store.dart';
 import 'package:studyroom_course/features/bank/data/bank_controller.dart';
@@ -35,7 +36,8 @@ void main() {
     tokens = MemoryTokenStore('test-token');
   });
 
-  Future<ProviderContainer> signedIn({BankRepository? bank}) async {
+  /// [db]: the phone's storage (default: a fresh one in memory).
+  Future<ProviderContainer> signedIn({BankRepository? bank, AppDatabase? db}) async {
     final container = ProviderContainer(
       overrides: [
         campus365ApiProvider.overrideWithValue(c365),
@@ -43,7 +45,7 @@ void main() {
         tokenStoreProvider.overrideWithValue(tokens),
         uidStoreProvider.overrideWithValue(MemoryTokenStore()),
         privateDataProvider.overrideWithValue(SpyPrivateData(tokens)),
-        examStoreProvider.overrideWithValue(ExamStore(memoryDatabase())),
+        examStoreProvider.overrideWithValue(ExamStore(db ?? memoryDatabase())),
         targetStoreProvider.overrideWithValue(MemoryTargetStore('DU-A-bn')),
         if (bank != null) bankRepositoryProvider.overrideWithValue(bank),
         bankSeedProvider.overrideWith((ref) {
@@ -334,6 +336,53 @@ void main() {
         expect(api.practices, ['{} test-token']);
       });
 
+      testWidgets('a delete that fails (offline) keeps what waits, and it goes later', (tester) async {
+        final container = await signedIn(bank: bank);
+        bank.onHandIn = (_) async => throw const CourseApiUnavailable('bank_practice');
+        await practise(container);
+        await tester.pump();
+        final handIn = container.read(bankHandInProvider.notifier);
+        bank.onHandIn = (_) async => 2;
+        await expectLater(
+          handIn.hold(() async => throw const CourseApiUnavailable('delete_me')),
+          throwsA(isA<CourseApiUnavailable>()),
+        );
+        await tester.pump();
+        expect(container.read(bankHandInProvider), (state: HandInState.done, xp: 2));
+      });
+
+      testWidgets('kept on the phone: sent by the next launch after the app was closed offline', (tester) async {
+        final db = memoryDatabase();
+        bank.onHandIn = (_) async => throw const CourseApiUnavailable('bank_practice');
+        final closed = await signedIn(bank: bank, db: db);
+        await practise(closed);
+        await tester.pump();
+        closed.dispose();
+        bank.onHandIn = (_) async => 2;
+        final next = await signedIn(bank: bank, db: db);
+        next.read(bankHandInProvider.notifier).retry();
+        await tester.pump();
+        expect(next.read(bankHandInProvider), (state: HandInState.done, xp: 2));
+        expect(bank.handedIn, hasLength(2));
+        expect(bank.handedIn.first, bank.handedIn.last);
+        expect(await next.read(examStoreProvider).practicesWaiting(), isFalse);
+      });
+
+      test(
+        'a refused token keeps it for the next sign-in of the same student; another student never sees it',
+        () async {
+          final store = ExamStore(memoryDatabase());
+          await store.addPractice('{"practice_id":"p1"}', ownerUid: 'one');
+          await store.addPractice('{"practice_id":"p2"}', ownerUid: null);
+          await store.claimUnowned('one');
+          expect((await store.nextPractice('one'))!.payload, contains('p1'));
+          expect(await store.nextPractice('two'), isNull);
+          expect(await store.unsentPractice(), isTrue); // signing out says it would be lost
+          await store.keepOnlyOwner('two');
+          expect(await store.practicesWaiting(), isFalse);
+        },
+      );
+
       testWidgets('forgotten when the student deletes their data; the app coming back sends what waits', (
         tester,
       ) async {
@@ -344,7 +393,10 @@ void main() {
         final handIn = container.read(bankHandInProvider.notifier)..retry();
         await tester.pump();
         expect(bank.handedIn, hasLength(2));
-        await handIn.drop();
+        await handIn.hold(() async {
+          handIn.retry(); // the app comes back meanwhile
+          await container.read(examStoreProvider).clear();
+        });
         handIn.retry();
         await tester.pump(const Duration(hours: 7));
         expect(bank.handedIn, hasLength(2));

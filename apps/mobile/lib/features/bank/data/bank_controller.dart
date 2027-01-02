@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -88,7 +89,7 @@ class BankController extends Notifier<BankRun?> {
 
   void _finish(BankRun run) {
     state = run.copyWith(finished: true);
-    ref.read(bankHandInProvider.notifier).add(run, _startedAt);
+    unawaited(ref.read(bankHandInProvider.notifier).add(run, _startedAt));
   }
 
   void clear() {

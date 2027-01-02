@@ -7,6 +7,7 @@ import 'package:studyroom_course/features/leaderboard/domain/xp_board.dart';
 import 'package:studyroom_course/features/papers/data/catalog.dart';
 import 'package:studyroom_course/features/result/data/correction_sync.dart';
 import 'package:studyroom_course/features/result/domain/correction.dart';
+import 'package:studyroom_course/features/result/domain/past_attempt.dart';
 
 /// course-service's attempts routes, faked: every call is recorded (the body exactly as sent); [onSubmit] answers a
 /// POST (default: a graded result for the payload, as course-service would) and [onAttempt] a GET.
@@ -139,6 +140,23 @@ class FakeCourseApi implements CourseApi {
   Future<Map<Object?, Object?>> bank(String part, {required String token, Map<String, Object?> query = const {}}) {
     banks.add('$part $query $token');
     return onBank(part, query);
+  }
+
+  /// `GET /attempts` (F132): the student's attempts on course-service, newest first, served in pages; each call's page and
+  /// token in [listed]. [onAttempt] and [onBundle] answer for each one.
+  List<PastAttempt> history = [];
+  final listed = <String>[];
+  Future<void> Function() onList = () async {};
+
+  @override
+  Future<({List<PastAttempt> items, int total})> attempts({
+    required int page,
+    required int perPage,
+    required String token,
+  }) async {
+    listed.add('$page $token');
+    await onList();
+    return (items: history.skip((page - 1) * perPage).take(perPage).toList(), total: history.length);
   }
 
   /// `GET /leaderboard` (F130): timeframe, or `timeframe unit` when a course is asked for, → the board; one missing is a

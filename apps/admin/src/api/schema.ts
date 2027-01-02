@@ -1586,6 +1586,11 @@ export interface components {
             };
             counts: components["schemas"]["CountsOut"];
             /**
+             * Course Id
+             * @description The paper's course (F132), in a list; else null
+             */
+            course_id?: string | null;
+            /**
              * Full Marks
              * @description Mocks of a paper with its own mark per right answer (F115): what the scored questions are worth together, as a decimal string. null: 1 each, so scored_total
              */
@@ -1695,6 +1700,11 @@ export interface components {
                 [key: string]: components["schemas"]["SubjectOut"];
             };
             counts: components["schemas"]["CountsOut"];
+            /**
+             * Course Id
+             * @description The paper's course (F132), in a list; else null
+             */
+            course_id?: string | null;
             /**
              * Full Marks
              * @description Mocks of a paper with its own mark per right answer (F115): what the scored questions are worth together, as a decimal string. null: 1 each, so scored_total
@@ -2821,6 +2831,11 @@ export interface components {
                 [key: string]: components["schemas"]["SubjectOut"];
             };
             counts: components["schemas"]["CountsOut"];
+            /**
+             * Course Id
+             * @description The paper's course (F132), in a list; else null
+             */
+            course_id?: string | null;
             /**
              * Full Marks
              * @description Mocks of a paper with its own mark per right answer (F115): what the scored questions are worth together, as a decimal string. null: 1 each, so scored_total

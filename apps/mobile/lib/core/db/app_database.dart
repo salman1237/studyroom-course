@@ -124,8 +124,9 @@ enum Preference {
   /// of this phone, kept at sign-out (not private).
   sheetColor,
 
-  /// The username of an account made in this app that hasn't joined the StudyRoom yet (F128); cleared once it has.
-  joinRoomAs,
+  /// Which accounts joined the StudyRoom from this phone (F132), as one-way marks in a JSON list, so each joins once and
+  /// none is named. Kept at sign-out.
+  joinedRoom,
 }
 
 /// A mock as started on this phone (Exam_Engine_Spec §3, FR-4.4/4.5). Private: wiped at sign-out (Rule B6). At most
@@ -242,8 +243,31 @@ class CorrectionNotices extends Table {
   Set<Column<Object>> get primaryKey => {attemptId};
 }
 
+/// A finished question-bank practice not handed in yet (F130, F132): it goes once course-service has it. Private: wiped at
+/// sign-out, and never sent for anyone but [ownerUid].
+@DataClassName('PendingPractice')
+class PendingPractices extends Table {
+  IntColumn get id => integer().autoIncrement()();
+
+  /// As an exam's owner: null when the uid wasn't known yet.
+  TextColumn get ownerUid => text().nullable()();
+
+  /// The `POST /bank/practices` body, built once and resent unchanged (its `practice_id` makes that safe).
+  TextColumn get payload => text()();
+}
+
 @DriftDatabase(
-  tables: [Bundles, CatalogCache, Preferences, ExamSessions, ExamAnswers, AttemptResults, SyncQueue, CorrectionNotices],
+  tables: [
+    Bundles,
+    CatalogCache,
+    Preferences,
+    ExamSessions,
+    ExamAnswers,
+    AttemptResults,
+    SyncQueue,
+    CorrectionNotices,
+    PendingPractices,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   /// Tests open `NativeDatabase.memory()`.
@@ -253,8 +277,9 @@ class AppDatabase extends _$AppDatabase {
 
   /// 1: bundles, catalog_cache (F032). 2: preferences (F031). 3: exam_sessions, exam_answers, attempt_results (F037).
   /// 4: exam_sessions.boot_count, boot_ms (F037, D-035). 5: exam_sessions.owner_uid, sync_queue (F039, D-037). 6: correction_notices (F052, D-047).
+  /// 7: exam_sessions.clock_offset_ms (F050). 8: pending_practices (F132).
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -276,6 +301,7 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 5) await m.createTable(syncQueue);
       if (from < 6) await m.createTable(correctionNotices);
+      if (from < 8) await m.createTable(pendingPractices);
     },
     beforeOpen: (details) => customStatement('PRAGMA foreign_keys = ON'),
   );

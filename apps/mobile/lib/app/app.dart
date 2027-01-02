@@ -10,6 +10,7 @@ import '../features/bank/data/bank_hand_in.dart';
 import '../features/reminders/presentation/reminder_settings.dart';
 import '../features/result/data/attempt_sync.dart';
 import '../features/result/data/correction_sync.dart';
+import '../features/result/data/history_sync.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'locale.dart';
 import 'router.dart';
@@ -46,7 +47,8 @@ class _AppState extends ConsumerState<App> {
   void _sync() {
     if (ref.read(sessionProvider).value is! SignedIn) return;
     final corrections = ref.read(correctionSyncProvider);
-    unawaited(ref.read(attemptSyncProvider).run().then((_) => corrections.run()));
+    final history = ref.read(historySyncProvider); // what this phone doesn't have of them (F132)
+    unawaited(ref.read(attemptSyncProvider).run().then((_) => corrections.run()).then((_) => history.run()));
     ref.read(bankHandInProvider.notifier).retry(); // a practice that waits for its XP (F130)
   }
 

@@ -12,5 +12,8 @@ typedef Unsent = ({int mocks, bool practice});
 final unsentProvider = FutureProvider.autoDispose<Unsent>((ref) async {
   ref.watch(syncRevisionProvider);
   final store = ref.watch(examStoreProvider);
-  return (mocks: await store.queuedCount(), practice: await store.queuedCount(modes: const ['drill']) > 0);
+  return (
+    mocks: await store.queuedCount(),
+    practice: await store.queuedCount(modes: const ['drill']) > 0 || await store.practicesWaiting(),
+  );
 }, retry: (_, _) => null);

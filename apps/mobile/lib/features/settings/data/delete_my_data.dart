@@ -5,6 +5,7 @@ import '../../../core/api/course_api.dart';
 import '../../../core/auth/session.dart';
 import '../../../core/db/exam_store.dart';
 import '../../result/data/attempt_sync.dart';
+import '../../result/data/history_sync.dart';
 
 /// Delete my course data (FR-9.3, F060, D-050): on course-service first (`DELETE /api/v1/me`), then on this phone (every
 /// exam, drill, answer, result, queued send and correction notice: [ExamStore.clear]). With the attempt sync held, so
@@ -18,7 +19,7 @@ class DeleteMyData {
     required this._store,
     required this._sync,
     required this._session,
-    required this._dropPractices,
+    required this._quietly,
     required this._onChanged,
   });
 
@@ -26,15 +27,18 @@ class DeleteMyData {
   final ExamStore _store;
   final AttemptSync _sync;
   final SessionController _session;
-  final Future<void> Function() _dropPractices;
+
+  /// Runs the delete with no practice handed in and no history read back meanwhile (F132).
+  final Future<void> Function(Future<void> Function() work) _quietly;
   final void Function() _onChanged;
 
   /// Throws [CourseApiUnauthorized] when the student isn't signed in, or the token is refused after a refresh (the
   /// session then ends); another [CourseApiException] when course-service can't be reached or refuses (nothing
   /// deleted); `Campus365Unavailable` when the refresh can't reach Campus365 (nothing deleted); the store's error when
   /// the phone can't be wiped after the server deleted.
-  Future<void> run() => _sync.hold(() async {
-    await _dropPractices(); // none that waits is stored again after the delete (F130)
+  Future<void> run() => _sync.hold(() => _quietly(_delete));
+
+  Future<void> _delete() async {
     final held = await _session.currentToken();
     if (held == null) throw const CourseApiUnauthorized('delete_me');
     try {
@@ -51,7 +55,7 @@ class DeleteMyData {
     }
     await _store.clear();
     _onChanged();
-  });
+  }
 }
 
 final deleteMyDataProvider = Provider<DeleteMyData>(
@@ -60,7 +64,7 @@ final deleteMyDataProvider = Provider<DeleteMyData>(
     store: ref.watch(examStoreProvider),
     sync: ref.watch(attemptSyncProvider),
     session: ref.read(sessionProvider.notifier),
-    dropPractices: () => ref.read(bankHandInProvider.notifier).drop(),
+    quietly: (work) => ref.read(historySyncProvider).hold(() => ref.read(bankHandInProvider.notifier).hold(work)),
     onChanged: () => ref.read(syncRevisionProvider.notifier).bump(),
   ),
 );

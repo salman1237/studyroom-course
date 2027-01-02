@@ -49,8 +49,8 @@ created on the phone and are never sent anywhere. Signing out removes your sign-
 results and reviews from the phone (downloaded papers stay; they are public content).
 
 ### Who else is involved
-- **Campus365** runs your account. An account made in this app also joins the public Admission Aid StudyRoom on
-  Campus365, where its members can see you as a member; you can leave it there. Its own privacy policy applies to both.
+- **Campus365** runs your account. When you sign in to this app, your account also joins the Admission Aid
+  StudyRoom on Campus365, where its members can see you as a member; you can leave it there. Its own privacy policy applies to both.
 - **Sentry** receives crash reports, only if you agreed.
 - Our server runs on a rented server (VPS). Data travels encrypted (HTTPS).
 
@@ -128,7 +128,7 @@ If this policy changes, we update this page and its date. Questions: `{{CONTACT_
 সাইন-ইন টোকেন, লক্ষ্য, আর মক, ফল ও রিভিউ ফোন থেকে মুছে যায় (ডাউনলোড করা প্রশ্নপত্র থাকে, সেগুলো সবার জন্য উন্মুক্ত)।
 
 ### আর কারা যুক্ত
-- **Campus365** আপনার অ্যাকাউন্ট চালায়। এই অ্যাপ থেকে খোলা অ্যাকাউন্ট Campus365-এর উন্মুক্ত Admission Aid StudyRoom-এও যোগ হয়,
+- **Campus365** আপনার অ্যাকাউন্ট চালায়। এই অ্যাপে সাইন ইন করলে আপনি Campus365-এর Admission Aid StudyRoom-এও যোগ দেন,
   সেখানকার সদস্যরা আপনাকে সদস্য হিসেবে দেখতে পায়; চাইলে সেখান থেকে বেরিয়ে যেতে পারেন। দুটোর ক্ষেত্রেই তাদের নিজস্ব গোপনীয়তা
   নীতি প্রযোজ্য।
 - **Sentry** ক্র্যাশ রিপোর্ট পায়, শুধু আপনি রাজি হলে।

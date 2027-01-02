@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../features/leaderboard/domain/xp_board.dart';
 import '../../features/papers/data/catalog.dart';
 import '../../features/result/domain/correction.dart';
+import '../../features/result/domain/past_attempt.dart';
 import '../auth/token_store.dart';
 import '../config/app_config.dart';
 
@@ -243,6 +244,19 @@ class CourseApi {
     return await _get(endpoint, '/api/v1/attempts/$attemptId', token: token) ??
         (throw const CourseApiRequestError(endpoint, 200));
   }
+
+  /// `GET /api/v1/attempts` (F132): one page of my attempts in every course, newest first.
+  Future<({List<PastAttempt> items, int total})> attempts({
+    required int page,
+    required int perPage,
+    required String token,
+  }) => _parsed(
+    'attempts_list',
+    '/api/v1/attempts',
+    pastAttempts,
+    token: token,
+    query: {'page': page, 'per_page': perPage},
+  );
 
   /// `GET /api/v1/me/corrections`: my attempts re-graded after a corrected release that this app hasn't marked seen
   /// (F052), newest first. [token] as in [submitAttempt].

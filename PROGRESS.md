@@ -67,6 +67,9 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   without approval (Q-52); its id would be safer than the invite. F131 was not reviewed by a second agent.
 - **F129 and F130 pushed and live (2027-01-02, `1645c9f`, on the human's word):** course-service answers `/leaderboard`; the release holds that APK and AAB, still on
   the beta Campus365 server. The check copy is off the phone.
+- **F132 (2027-01-02, D-103, the client's request): everyone who signs in joins the StudyRoom; a student's history comes back from course-service; bank practice waits on
+  the phone until sent.** Reviewed: three blockers (a correction seen on one phone only, a delete undone by a history read, practice lost by a failed delete) and the other
+  points fixed. **BN to review:** `signInRoom`, `xpWaiting`. Next: F133 (performance), built in a copy meanwhile.
 - **The publishing guide for the client's other IDE was mailed on the human's request (2027-01-02).** Waits for the human: section 3 of it (developer account, upload
   key, publisher and contact, reviewers' account, room). Noticed: `docs/release/store_listing.md` is older than the texts in that guide; `CLAUDE.md` and
   the campus365-call skill still name the beta address (the human edits them).

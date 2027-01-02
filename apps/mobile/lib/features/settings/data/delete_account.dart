@@ -4,6 +4,7 @@ import '../../bank/data/bank_hand_in.dart';
 import '../../../core/api/course_api.dart';
 import '../../../core/auth/session.dart';
 import '../../result/data/attempt_sync.dart';
+import '../../result/data/history_sync.dart';
 
 /// The request is in, but this phone couldn't be cleared.
 class PhoneNotCleared implements Exception {
@@ -15,17 +16,20 @@ class PhoneNotCleared implements Exception {
 /// The attempt sync is held meanwhile, so nothing queued is sent after the deletion. A refused token is refreshed once
 /// (Rule I4). Asking twice is harmless: the first request stays.
 class DeleteAccount {
-  DeleteAccount({required this._api, required this._sync, required this._session, required this._dropPractices});
+  DeleteAccount({required this._api, required this._sync, required this._session, required this._quietly});
 
   final CourseApi _api;
   final AttemptSync _sync;
   final SessionController _session;
-  final Future<void> Function() _dropPractices;
+
+  /// Runs the delete with no practice handed in and no history read back meanwhile (F132).
+  final Future<void> Function(Future<void> Function() work) _quietly;
 
   /// Throws [CourseApiUnauthorized] when the session has ended, another [CourseApiException] or `Campus365Unavailable`
   /// when it wasn't asked (the student stays signed in and the phone keeps everything), [PhoneNotCleared] after it was.
-  Future<void> run() => _sync.hold(() async {
-    await _dropPractices(); // none that waits is stored again after the delete (F130)
+  Future<void> run() => _sync.hold(() => _quietly(_delete));
+
+  Future<void> _delete() async {
     final held = await _session.currentToken();
     if (held == null) throw const CourseApiUnauthorized('delete_account');
     try {
@@ -45,7 +49,7 @@ class DeleteAccount {
     } on Object {
       throw const PhoneNotCleared(); // an Error from the store too: the request is in, and the student must hear so
     }
-  });
+  }
 }
 
 final deleteAccountProvider = Provider<DeleteAccount>(
@@ -53,6 +57,6 @@ final deleteAccountProvider = Provider<DeleteAccount>(
     api: ref.watch(courseApiProvider),
     sync: ref.watch(attemptSyncProvider),
     session: ref.read(sessionProvider.notifier),
-    dropPractices: () => ref.read(bankHandInProvider.notifier).drop(),
+    quietly: (work) => ref.read(historySyncProvider).hold(() => ref.read(bankHandInProvider.notifier).hold(work)),
   ),
 );

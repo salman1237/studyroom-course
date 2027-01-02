@@ -338,8 +338,60 @@ class ExamStore {
     return (await query.getSingle()).read(count) ?? 0;
   }
 
-  /// Practice answers a sign-out would lose: a drill attempt still queued, or a drill left open (not the demo's).
+  /// Brings back an attempt course-service holds (F132): taken on another phone, or wiped here at sign-out. Stored as one
+  /// it has answered: synced, with [exam]'s paper, [answers] and its result. False, and nothing written, when it is on the
+  /// phone already.
+  Future<bool> restore(ExamSessionsCompanion exam, List<ExamAnswersCompanion> answers, String resultJson) =>
+      _db.transaction(() async {
+        final id = exam.attemptId.value;
+        if (await this.exam(id) != null) return false;
+        await _db.into(_db.examSessions).insert(exam.copyWith(status: Value(ExamStatus.synced.name)));
+        await _db.batch((b) => b.insertAll(_db.examAnswers, answers));
+        await _db
+            .into(_db.attemptResults)
+            .insert(AttemptResultsCompanion.insert(attemptId: id, resultJson: resultJson, source: 'server'));
+        return true;
+      });
+
+  /// Every exam on this phone: its id in lower case → the release of its paper when course-service graded it, else null.
+  Future<Map<String, String?>> releases() async {
+    final e = _db.examSessions;
+    final query = _db.selectOnly(e)..addColumns([e.attemptId, e.release, e.status]);
+    return {
+      for (final row in await query.get())
+        row.read(e.attemptId)!.toLowerCase(): row.read(e.status) == ExamStatus.synced.name ? row.read(e.release) : null,
+    };
+  }
+
+  /// Removes one exam with its answers and result: brought back just as its student signed out.
+  Future<void> remove(String attemptId) =>
+      (_db.delete(_db.examSessions)..where((e) => e.attemptId.equals(attemptId))).go();
+
+  /// Attempts came back: the study streak reads again.
+  void restored() => _changed(_answered);
+
+  /// Keeps a finished question-bank practice until course-service has it (F132).
+  Future<void> addPractice(String payload, {required String? ownerUid}) => _db
+      .into(_db.pendingPractices)
+      .insert(PendingPracticesCompanion.insert(payload: payload, ownerUid: Value(ownerUid)));
+
+  /// The oldest practice of [uid] still to hand in.
+  Future<PendingPractice?> nextPractice(String uid) =>
+      (_db.select(_db.pendingPractices)
+            ..where((p) => p.ownerUid.equals(uid))
+            ..orderBy([(p) => OrderingTerm.asc(p.id)])
+            ..limit(1))
+          .getSingleOrNull();
+
+  Future<void> removePractice(int id) => (_db.delete(_db.pendingPractices)..where((p) => p.id.equals(id))).go();
+
+  /// Whether a question-bank practice still has to be handed in.
+  Future<bool> practicesWaiting() async => await (_db.select(_db.pendingPractices)..limit(1)).getSingleOrNull() != null;
+
+  /// Practice answers a sign-out would lose: a drill attempt or a bank practice still to be sent, or a drill left open
+  /// (not the demo's).
   Future<bool> unsentPractice() async {
+    if (await practicesWaiting()) return true;
     if (await queuedCount(modes: const ['drill']) > 0) return true;
     final open = await (_db.select(
       _db.examSessions,
@@ -460,20 +512,27 @@ class ExamStore {
     await (_db.delete(
       _db.examSessions,
     )..where((e) => e.demo.equals(false) & (e.ownerUid.isNull() | e.ownerUid.equals(uid).not()))).go();
+    await (_db.delete(_db.pendingPractices)..where((p) => p.ownerUid.isNull() | p.ownerUid.equals(uid).not())).go();
     _changed(_cleared);
     _changed(_answered);
   }
 
   /// A launch check that reached Campus365 with the stored token: exams started before the uid was known are this
   /// student's (no one else signed in since: a sign-in by someone else removes them).
-  Future<void> claimUnowned(String uid) => (_db.update(
-    _db.examSessions,
-  )..where((e) => e.demo.equals(false) & e.ownerUid.isNull())).write(ExamSessionsCompanion(ownerUid: Value(uid)));
+  Future<void> claimUnowned(String uid) async {
+    await (_db.update(
+      _db.examSessions,
+    )..where((e) => e.demo.equals(false) & e.ownerUid.isNull())).write(ExamSessionsCompanion(ownerUid: Value(uid)));
+    await (_db.update(
+      _db.pendingPractices,
+    )..where((p) => p.ownerUid.isNull())).write(PendingPracticesCompanion(ownerUid: Value(uid)));
+  }
 
   /// Sign-out (Rule B6): every exam, answer and result on the phone.
   Future<void> clear() async {
     await _db.transaction(() async {
       await _db.delete(_db.syncQueue).go();
+      await _db.delete(_db.pendingPractices).go();
       await _db.delete(_db.correctionNotices).go();
       await _db.delete(_db.attemptResults).go();
       await _db.delete(_db.examAnswers).go();

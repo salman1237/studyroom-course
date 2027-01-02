@@ -1,5 +1,5 @@
-// F128: an account made in this app joins the Admission Aid StudyRoom on Campus365 at its first sign-in here, told so on
-// the sign-up page; no other account does; nothing at all while the room's id isn't set.
+// F128, F132: whoever signs in joins the Admission Aid StudyRoom on Campus365 in the background, once per account, told so
+// on the sign-in and sign-up pages; nothing at all while the room isn't set.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyroom_course/core/api/campus365_api.dart';
@@ -42,7 +42,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> makeAccount(WidgetTester tester, {String username = 'Test-Student', bool answered = true}) async {
+  Future<void> makeAccount(WidgetTester tester, {String username = 'Test-Student'}) async {
     await tap(tester, find.byKey(const Key('create-account')));
     for (final (label, value) in [
       ('First name', 'Test'),
@@ -55,7 +55,7 @@ void main() {
       await tester.enterText(field(label), value);
     }
     await tap(tester, find.widgetWithText(FilledButton, 'Create account'));
-    if (answered) await tap(tester, find.text('Go to sign in'));
+    await tap(tester, find.text('Go to sign in'));
   }
 
   Future<void> signIn(WidgetTester tester) async {
@@ -70,20 +70,75 @@ void main() {
       if (c.startsWith('join')) c,
   ];
 
-  testWidgets('made here, then signed in: joined once, not again at the next launch', (tester) async {
+  testWidgets('whoever signs in joins, once: not again at the next launch nor after signing out and in', (
+    tester,
+  ) async {
+    await launch(tester);
+    expect(joins(), isEmpty);
+    await signIn(tester);
+    expect(joins(), ['join room-1 test-token']);
+    await launch(tester);
+    tokens.token = null;
+    await launch(tester);
+    await signIn(tester);
+    expect(joins(), hasLength(1));
+  });
+
+  testWidgets('signed in already when the app is updated: joined at the launch', (tester) async {
+    tokens.token = 'test-token';
+    await launch(tester);
+    expect(joins(), ['join room-1 test-token']);
+  });
+
+  testWidgets('an account made here joins once it signs in, not before', (tester) async {
     await launch(tester);
     await makeAccount(tester);
     expect(joins(), isEmpty, reason: 'only once the email is confirmed and the student signs in');
     await signIn(tester);
-    expect(joins(), ['join room-1 test-token']);
-    await launch(tester);
     expect(joins(), hasLength(1));
+  });
+
+  testWidgets('two students on one phone: each joins once, however often they take turns; none is named', (
+    tester,
+  ) async {
+    const another = Campus365User(uid: 'another-uid', username: 'another');
+    await launch(tester);
+    for (final user in [testUser, another, testUser, another]) {
+      tokens.token = null;
+      api.meByToken['test-token'] = () async => user;
+      await launch(tester);
+      await signIn(tester);
+    }
+    expect(joins(), hasLength(2));
+    final kept = await db.preference(Preference.joinedRoom);
+    for (final name in [testUser.username, testUser.uid, another.username, another.uid]) {
+      expect(kept, isNot(contains(name)));
+    }
+  });
+
+  testWidgets('another account on this phone, or another room, joins too', (tester) async {
+    await launch(tester);
+    await signIn(tester);
+    tokens.token = null;
+    api.meByToken['test-token'] = () async => const Campus365User(uid: 'another-uid', username: 'another');
+    await launch(tester);
+    await signIn(tester);
+    expect(joins(), hasLength(2));
+    await launch(
+      tester,
+      config: const AppConfig(
+        courseApiBase: 'http://course.test',
+        c365ApiBase: 'https://c365.test',
+        demoMode: true,
+        studyRoomId: 'room-2',
+      ),
+    );
+    expect(joins().last, 'join room-2 test-token');
   });
 
   testWidgets('a join that fails is tried again at the next launch; the student sees nothing of it', (tester) async {
     api.onJoin = () async => throw const Campus365Unavailable('join_room', 503);
     await launch(tester);
-    await makeAccount(tester);
     await signIn(tester);
     expect(joins(), hasLength(1));
     expect(find.byType(SignInScreen), findsNothing);
@@ -97,46 +152,17 @@ void main() {
   testWidgets('a member already (409): done', (tester) async {
     api.onJoin = () async => throw const Campus365RequestError('join_room', 409);
     await launch(tester);
-    await makeAccount(tester);
     await signIn(tester);
     await launch(tester);
     expect(joins(), hasLength(1));
   });
 
-  testWidgets('no answer to the sign-up: the account may be there, and joins once it signs in', (tester) async {
-    api.onSignUp = () async => throw const Campus365NoReply('signup');
-    await launch(tester);
-    await makeAccount(tester, answered: false);
+  testWidgets('a sign-in that is refused, and the demo, join nothing', (tester) async {
+    api.onLogin = () async => throw const Campus365InvalidCredentials('login', 401);
     await launch(tester);
     await signIn(tester);
-    expect(joins(), ['join room-1 test-token']);
-  });
-
-  testWidgets('a sign-up that was refused or never sent joins nothing', (tester) async {
-    for (final error in const [
-      Campus365Refused('signup', 409),
-      Campus365Unavailable('signup'),
-      Campus365Unavailable('signup', 429),
-    ]) {
-      tokens.token = null;
-      api.onSignUp = () async => throw error;
-      await launch(tester);
-      await makeAccount(tester, answered: false);
-      await launch(tester);
-      await signIn(tester);
-      expect(joins(), isEmpty, reason: '$error');
-    }
-  });
-
-  testWidgets('an account that was there before never joins, nor does another than the one made here', (tester) async {
-    await launch(tester);
-    await signIn(tester);
-    expect(joins(), isEmpty);
-    await tester.pumpWidget(const SizedBox());
-    tokens.token = null;
-    await launch(tester);
-    await makeAccount(tester, username: 'somebody-else');
-    await signIn(tester);
+    expect(find.byType(SignInScreen), findsOneWidget);
+    await tap(tester, find.text('Look around first'));
     expect(joins(), isEmpty);
   });
 
@@ -144,11 +170,15 @@ void main() {
     (const Locale('en'), 'free Admission Aid StudyRoom'),
     (const Locale('bn'), 'ফ্রি Admission Aid StudyRoom'),
   ]) {
-    testWidgets('the sign-up page says so, and nothing without a room (${locale.languageCode})', (tester) async {
+    testWidgets('the sign-in and sign-up pages say so, and nothing without a room (${locale.languageCode})', (
+      tester,
+    ) async {
       await launch(tester, locale: locale);
-      await tap(tester, find.byKey(const Key('create-account')));
       expect(find.textContaining(words), findsOneWidget);
+      await tap(tester, find.byKey(const Key('create-account')));
+      expect(find.textContaining(words).hitTestable(), findsWidgets);
       await launch(tester, locale: locale, config: testConfig);
+      expect(find.byKey(const Key('sign-in-room')), findsNothing);
       await tap(tester, find.byKey(const Key('create-account')));
       expect(find.byKey(const Key('sign-up-room')), findsNothing);
     });
@@ -156,9 +186,8 @@ void main() {
 
   testWidgets('without a room nothing is joined', (tester) async {
     await launch(tester, config: testConfig);
-    await makeAccount(tester);
     await signIn(tester);
-    await launch(tester);
+    await launch(tester, config: testConfig);
     expect(joins(), isEmpty);
   });
 

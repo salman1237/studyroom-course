@@ -8,7 +8,6 @@ import '../../../core/config/app_config.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/notice.dart';
 import '../../../core/widgets/pill_button.dart';
-import '../data/study_room.dart';
 import 'account_fields.dart';
 import 'account_page.dart';
 
@@ -69,12 +68,8 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
             ),
           );
       TextInput.finishAutofillContext(); // the phone may save the new password
-      await ref.read(studyRoomProvider).accountMade(_username.text);
     } on Campus365Exception catch (e) {
       error = e;
-      // No answer, or a server error: the account may have been made all the same. It joins only if it signs in here.
-      final mayExist = e is Campus365NoReply || (e is Campus365Unavailable && e.status != null && e.status != 429);
-      if (mayExist) await ref.read(studyRoomProvider).accountMade(_username.text);
     }
     if (!mounted) return;
     setState(() {

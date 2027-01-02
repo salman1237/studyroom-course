@@ -1553,7 +1553,7 @@
       }
     }
   },
-  "xpWaiting": "Not connected: keep the app open and your XP will be added",
+  "xpWaiting": "Saved. Your XP will be added once you're connected",
   "@xpWaiting": {
     "description": "After a bank practice that couldn't be sent yet."
   },
@@ -2775,6 +2775,10 @@
   "@onboardingProgressTitle": {"description": "Introduction step 3 heading"},
   "onboardingProgressBody": "Every answer fills a bubble on your sheet. One look tells you what to brush up.",
   "@onboardingProgressBody": {"description": "Introduction step 3"},
+  "signInRoom": "By signing in you also join the free Admission Aid StudyRoom on Campus365. Other members can see you there, and you can leave at any time.",
+  "@signInRoom": {
+    "description": "Sign-in page, when the build has a StudyRoom"
+  },
   "signInPrivacy": "Your password goes only to Campus365. It is not kept here.",
   "@signInPrivacy": {"description": "Under the Sign in button"},
   "targetChangeLater": "You can change it at any time",

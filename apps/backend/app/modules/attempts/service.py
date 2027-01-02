@@ -331,11 +331,15 @@ class AttemptService:
                 self._session, learner.uid, course_id=course_id, note_code=note_code,
                 offset=(page - 1) * per_page, limit=per_page,
             )  # fmt: skip
-            orders = await repo.subject_orders(self._session, {a.release_id for a, _ in rows})
-            corrected = await corrections_repo.corrected_attempt_ids(self._session, {a.attempt_id for a, _ in rows})
+            orders = await repo.subject_orders(self._session, {a.release_id for a, _, _ in rows})
+            corrected = await corrections_repo.corrected_attempt_ids(self._session, {a.attempt_id for a, _, _ in rows})
         except _DB_DOWN as exc:
             await self._db_down(exc)
-        items = [_result(a, r, orders.get(a.release_id, []), a.attempt_id in corrected) for a, r in rows]
+        items = []
+        for a, release, course in rows:
+            item = _result(a, release, orders.get(a.release_id, []), a.attempt_id in corrected)
+            item.course_id = course
+            items.append(item)
         return AttemptPage(items=items, page=page, per_page=per_page, total=total)
 
 

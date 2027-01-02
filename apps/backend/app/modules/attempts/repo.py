@@ -90,7 +90,7 @@ async def answers_with_num(session: AsyncSession, attempt: Attempt) -> list[tupl
 
 async def list_attempts(
     session: AsyncSession, uid: str, *, course_id: str | None, note_code: str | None, offset: int, limit: int
-) -> tuple[list[tuple[Attempt, str]], int]:
+) -> tuple[list[tuple[Attempt, str, str]], int]:
     where = [Attempt.uid == uid]
     if note_code is not None:
         where.append(Attempt.note_code == note_code)
@@ -98,11 +98,12 @@ async def list_attempts(
         where.append(Attempt.note_code.in_(select(QuestionSet.note_code).where(QuestionSet.course_id == course_id)))
     total = await session.scalar(select(func.count()).select_from(Attempt).where(*where))
     rows = await session.execute(
-        select(Attempt, QuestionSetRelease.release)
+        select(Attempt, QuestionSetRelease.release, QuestionSet.course_id)
         .join(QuestionSetRelease, QuestionSetRelease.id == Attempt.release_id)
+        .join(QuestionSet, QuestionSet.note_code == Attempt.note_code)
         .where(*where)
         .order_by(Attempt.submitted_at.desc(), Attempt.attempt_id)
         .offset(offset)
         .limit(limit)
     )
-    return [(attempt, release) for attempt, release in rows], int(total or 0)
+    return [(attempt, release, course) for attempt, release, course in rows], int(total or 0)

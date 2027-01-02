@@ -2791,6 +2791,224 @@ class CorrectionNoticesCompanion extends UpdateCompanion<StoredCorrectionNotice>
   }
 }
 
+class $PendingPracticesTable extends PendingPractices with TableInfo<$PendingPracticesTable, PendingPractice> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PendingPracticesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
+  );
+  static const VerificationMeta _ownerUidMeta = const VerificationMeta('ownerUid');
+  @override
+  late final GeneratedColumn<String> ownerUid = GeneratedColumn<String>(
+    'owner_uid',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _payloadMeta = const VerificationMeta('payload');
+  @override
+  late final GeneratedColumn<String> payload = GeneratedColumn<String>(
+    'payload',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, ownerUid, payload];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'pending_practices';
+  @override
+  VerificationContext validateIntegrity(Insertable<PendingPractice> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('owner_uid')) {
+      context.handle(_ownerUidMeta, ownerUid.isAcceptableOrUnknown(data['owner_uid']!, _ownerUidMeta));
+    }
+    if (data.containsKey('payload')) {
+      context.handle(_payloadMeta, payload.isAcceptableOrUnknown(data['payload']!, _payloadMeta));
+    } else if (isInserting) {
+      context.missing(_payloadMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PendingPractice map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PendingPractice(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      ownerUid: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}owner_uid']),
+      payload: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}payload'])!,
+    );
+  }
+
+  @override
+  $PendingPracticesTable createAlias(String alias) {
+    return $PendingPracticesTable(attachedDatabase, alias);
+  }
+}
+
+class PendingPractice extends DataClass implements Insertable<PendingPractice> {
+  final int id;
+
+  /// As an exam's owner: null when the uid wasn't known yet.
+  final String? ownerUid;
+
+  /// The `POST /bank/practices` body, built once and resent unchanged (its `practice_id` makes that safe).
+  final String payload;
+  const PendingPractice({required this.id, this.ownerUid, required this.payload});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    if (!nullToAbsent || ownerUid != null) {
+      map['owner_uid'] = Variable<String>(ownerUid);
+    }
+    map['payload'] = Variable<String>(payload);
+    return map;
+  }
+
+  PendingPracticesCompanion toCompanion(bool nullToAbsent) {
+    return PendingPracticesCompanion(
+      id: Value(id),
+      ownerUid: ownerUid == null && nullToAbsent ? const Value.absent() : Value(ownerUid),
+      payload: Value(payload),
+    );
+  }
+
+  factory PendingPractice.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PendingPractice(
+      id: serializer.fromJson<int>(json['id']),
+      ownerUid: serializer.fromJson<String?>(json['ownerUid']),
+      payload: serializer.fromJson<String>(json['payload']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'ownerUid': serializer.toJson<String?>(ownerUid),
+      'payload': serializer.toJson<String>(payload),
+    };
+  }
+
+  PendingPractice copyWith({int? id, Value<String?> ownerUid = const Value.absent(), String? payload}) =>
+      PendingPractice(
+        id: id ?? this.id,
+        ownerUid: ownerUid.present ? ownerUid.value : this.ownerUid,
+        payload: payload ?? this.payload,
+      );
+  PendingPractice copyWithCompanion(PendingPracticesCompanion data) {
+    return PendingPractice(
+      id: data.id.present ? data.id.value : this.id,
+      ownerUid: data.ownerUid.present ? data.ownerUid.value : this.ownerUid,
+      payload: data.payload.present ? data.payload.value : this.payload,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PendingPractice(')
+          ..write('id: $id, ')
+          ..write('ownerUid: $ownerUid, ')
+          ..write('payload: $payload')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, ownerUid, payload);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PendingPractice &&
+          other.id == this.id &&
+          other.ownerUid == this.ownerUid &&
+          other.payload == this.payload);
+}
+
+class PendingPracticesCompanion extends UpdateCompanion<PendingPractice> {
+  final Value<int> id;
+  final Value<String?> ownerUid;
+  final Value<String> payload;
+  const PendingPracticesCompanion({
+    this.id = const Value.absent(),
+    this.ownerUid = const Value.absent(),
+    this.payload = const Value.absent(),
+  });
+  PendingPracticesCompanion.insert({
+    this.id = const Value.absent(),
+    this.ownerUid = const Value.absent(),
+    required String payload,
+  }) : payload = Value(payload);
+  static Insertable<PendingPractice> custom({
+    Expression<int>? id,
+    Expression<String>? ownerUid,
+    Expression<String>? payload,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (ownerUid != null) 'owner_uid': ownerUid,
+      if (payload != null) 'payload': payload,
+    });
+  }
+
+  PendingPracticesCompanion copyWith({Value<int>? id, Value<String?>? ownerUid, Value<String>? payload}) {
+    return PendingPracticesCompanion(
+      id: id ?? this.id,
+      ownerUid: ownerUid ?? this.ownerUid,
+      payload: payload ?? this.payload,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (ownerUid.present) {
+      map['owner_uid'] = Variable<String>(ownerUid.value);
+    }
+    if (payload.present) {
+      map['payload'] = Variable<String>(payload.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PendingPracticesCompanion(')
+          ..write('id: $id, ')
+          ..write('ownerUid: $ownerUid, ')
+          ..write('payload: $payload')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2802,6 +3020,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $AttemptResultsTable attemptResults = $AttemptResultsTable(this);
   late final $SyncQueueTable syncQueue = $SyncQueueTable(this);
   late final $CorrectionNoticesTable correctionNotices = $CorrectionNoticesTable(this);
+  late final $PendingPracticesTable pendingPractices = $PendingPracticesTable(this);
   late final Index oneRunningExam = Index(
     'one_running_exam',
     'CREATE UNIQUE INDEX one_running_exam ON exam_sessions (status) WHERE status = \'running\'',
@@ -2818,6 +3037,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     attemptResults,
     syncQueue,
     correctionNotices,
+    pendingPractices,
     oneRunningExam,
   ];
   @override
@@ -4920,6 +5140,126 @@ typedef $$CorrectionNoticesTableProcessedTableManager =
       StoredCorrectionNotice,
       PrefetchHooks Function({bool attemptId})
     >;
+typedef $$PendingPracticesTableCreateCompanionBuilder = PendingPracticesCompanion Function({
+  Value<int> id,
+  Value<String?> ownerUid,
+  required String payload,
+});
+typedef $$PendingPracticesTableUpdateCompanionBuilder = PendingPracticesCompanion Function({
+  Value<int> id,
+  Value<String?> ownerUid,
+  Value<String> payload,
+});
+
+class $$PendingPracticesTableFilterComposer extends Composer<_$AppDatabase, $PendingPracticesTable> {
+  $$PendingPracticesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get ownerUid =>
+      $composableBuilder(column: $table.ownerUid, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get payload =>
+      $composableBuilder(column: $table.payload, builder: (column) => ColumnFilters(column));
+}
+
+class $$PendingPracticesTableOrderingComposer extends Composer<_$AppDatabase, $PendingPracticesTable> {
+  $$PendingPracticesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get ownerUid =>
+      $composableBuilder(column: $table.ownerUid, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get payload =>
+      $composableBuilder(column: $table.payload, builder: (column) => ColumnOrderings(column));
+}
+
+class $$PendingPracticesTableAnnotationComposer extends Composer<_$AppDatabase, $PendingPracticesTable> {
+  $$PendingPracticesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get ownerUid => $composableBuilder(column: $table.ownerUid, builder: (column) => column);
+
+  GeneratedColumn<String> get payload => $composableBuilder(column: $table.payload, builder: (column) => column);
+}
+
+class $$PendingPracticesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PendingPracticesTable,
+          PendingPractice,
+          $$PendingPracticesTableFilterComposer,
+          $$PendingPracticesTableOrderingComposer,
+          $$PendingPracticesTableAnnotationComposer,
+          $$PendingPracticesTableCreateCompanionBuilder,
+          $$PendingPracticesTableUpdateCompanionBuilder,
+          (PendingPractice, BaseReferences<_$AppDatabase, $PendingPracticesTable, PendingPractice>),
+          PendingPractice,
+          PrefetchHooks Function()
+        > {
+  $$PendingPracticesTableTableManager(_$AppDatabase db, $PendingPracticesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$PendingPracticesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$PendingPracticesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$PendingPracticesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<String?> ownerUid = const Value.absent(),
+            Value<String> payload = const Value.absent(),
+          }) => PendingPracticesCompanion(id: id, ownerUid: ownerUid, payload: payload),
+          createCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<String?> ownerUid = const Value.absent(),
+            required String payload,
+          }) => PendingPracticesCompanion.insert(id: id, ownerUid: ownerUid, payload: payload),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PendingPracticesTable, PendingPractice>(table),
+                  BaseReferences<_$AppDatabase, $PendingPracticesTable, PendingPractice>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PendingPracticesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PendingPracticesTable,
+      PendingPractice,
+      $$PendingPracticesTableFilterComposer,
+      $$PendingPracticesTableOrderingComposer,
+      $$PendingPracticesTableAnnotationComposer,
+      $$PendingPracticesTableCreateCompanionBuilder,
+      $$PendingPracticesTableUpdateCompanionBuilder,
+      (PendingPractice, BaseReferences<_$AppDatabase, $PendingPracticesTable, PendingPractice>),
+      PendingPractice,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -4933,4 +5273,6 @@ class $AppDatabaseManager {
   $$SyncQueueTableTableManager get syncQueue => $$SyncQueueTableTableManager(_db, _db.syncQueue);
   $$CorrectionNoticesTableTableManager get correctionNotices =>
       $$CorrectionNoticesTableTableManager(_db, _db.correctionNotices);
+  $$PendingPracticesTableTableManager get pendingPractices =>
+      $$PendingPracticesTableTableManager(_db, _db.pendingPractices);
 }

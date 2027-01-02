@@ -21,7 +21,7 @@
 | Current user | `GET /api/v1/auth/me` | Bearer | `CurrentUserModel`: `uid*`, `username*`, `first_name*`, `last_name*`, `email*`, `role*`, `is_verified*`, `phone`, `address`, `dob`, `is_active`, `has_password`, `timezone`, `profile_picture` |
 | Sign out | `POST /api/v1/auth/logout` | Bearer | `any` |
 | Study Room leaderboard | `GET /api/v1/study-libraries/leaderboard` | `timeframe` (string, default `weekly`), `page`, `per_page` | `any` (Q-04: the allowed timeframe values and the shape). Not shown in the app any more (F130) |
-| Join a StudyRoom (F128, F131) | `POST /api/v1/study-libraries/{plan_id}/join` or `POST /api/v1/study-libraries/join/{token}` | none | `any`, not read: a 2xx is joined, 409 taken as a member already. Only for an account made in this app, once, at its first sign-in. The build's `C365_ROOM_ID` is the room's id (a UUID) or the code of its invite link; empty: nothing is joined |
+| Join a StudyRoom (F128, F131) | `POST /api/v1/study-libraries/{plan_id}/join` or `POST /api/v1/study-libraries/join/{token}` | none | `any`, not read: a 2xx is joined, 409 taken as a member already. For whoever signs in to the app, in the background, once per account on a phone (F132). The build's `C365_ROOM_ID` is the room's id (a UUID) or the code of its invite link; empty: nothing is joined |
 | Global learning leaderboard (not used in D) | `GET /api/v1/leaderboard/{timeframe}` | `weekly` · `monthly` · `mastery`; `page`, `per_page` ≤ 100 | `LeaderboardResponse` (`period`, `entries[]`, `total_participants`, `pagination`, `current_user_entry`). Points come from chapters/courses/learning profiles, not from Study Room. |
 | Health | `GET /health` | none | used by the app to tell "Campus365 down" apart from "no internet" |
 

@@ -1251,6 +1251,18 @@
           "counts": {
             "$ref": "#/components/schemas/CountsOut"
           },
+          "course_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The paper's course (F132), in a list; else null",
+            "title": "Course Id"
+          },
           "full_marks": {
             "anyOf": [
               {
@@ -1516,6 +1528,18 @@
           },
           "counts": {
             "$ref": "#/components/schemas/CountsOut"
+          },
+          "course_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The paper's course (F132), in a list; else null",
+            "title": "Course Id"
           },
           "full_marks": {
             "anyOf": [
@@ -4102,6 +4126,18 @@
           },
           "counts": {
             "$ref": "#/components/schemas/CountsOut"
+          },
+          "course_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The paper's course (F132), in a list; else null",
+            "title": "Course Id"
           },
           "full_marks": {
             "anyOf": [

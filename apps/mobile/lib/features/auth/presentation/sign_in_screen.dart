@@ -180,6 +180,15 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                               textAlign: TextAlign.center,
                               style: theme.textTheme.bodySmall?.copyWith(color: BrandColors.of(context).muted),
                             ),
+                            if (ref.watch(appConfigProvider).studyRoomId.isNotEmpty) ...[
+                              const SizedBox(height: AppSpacing.sm),
+                              Text(
+                                l10n.signInRoom,
+                                key: const Key('sign-in-room'),
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.bodySmall?.copyWith(color: BrandColors.of(context).muted),
+                              ),
+                            ],
                             GoogleButton(enabled: !_busy),
                             const SizedBox(height: AppSpacing.sm),
                             TextButton(

@@ -2535,6 +2535,41 @@
         "dirty": true,
         "full_check": true
       }
+    },
+    {
+      "id": "F132",
+      "phase": "P1",
+      "module": "result",
+      "app": "both",
+      "behavior": "Whoever signs in to the app (email, Google or an account made here) joins the Admission Aid StudyRoom in the background, once per account on a phone, told so on the sign-in page; being a member already is fine. A signed-in student's mocks and drills saved on course-service come back to the phone (another phone, or after signing out), so results, reviews, mistakes, streak and progress are theirs again; bank practice not sent yet is kept on the phone until it is",
+      "fr": "FR-5.4, FR-7, human request 2027-01-02 (join for everyone; progress saved and fetched)",
+      "verification": "cd apps/mobile && flutter test test/features/auth test/features/result test/features/bank test/core",
+      "depends_on": [
+        "F130",
+        "F131"
+      ],
+      "state": "passing",
+      "started_at": "2027-01-02T13:14:34",
+      "evidence": {
+        "verified_at": "2027-01-02T13:33:31",
+        "command": "cd apps/mobile && flutter test test/features/auth test/features/result test/features/bank test/core",
+        "commit": "21741ab",
+        "dirty": true,
+        "full_check": true
+      }
+    },
+    {
+      "id": "F133",
+      "phase": "P1",
+      "module": "performance",
+      "app": "both",
+      "behavior": "A student's performance over everything stored on course-service (mocks, drills and question-bank practice): answered, right, accuracy by subject, time, active days and XP, from GET /me/performance; shown on Progress, also for a target without mocks, and for each student in the staff console",
+      "fr": "FR-7, human request 2027-01-02 (students' performance)",
+      "verification": "cd apps/backend && uv run pytest tests/modules/performance tests/modules/admin/test_students.py -q && cd ../mobile && flutter test test/features/progress test/features/bank",
+      "depends_on": [
+        "F132"
+      ],
+      "state": "not_started"
     }
   ]
 }

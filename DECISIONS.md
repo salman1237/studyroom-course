@@ -2081,3 +2081,19 @@ the "no XP" of Q-02 and the Campus365 board of D-041 in the app).**
 without signing in; Campus365's public list doesn't name the room. So `C365_ROOM_ID` takes either. **The id is better:** an invite can be reset on Campus365
 (`/invite/reset`), and then no installed app joins any more until an update. The code is in every APK, so it is no secret: fine for a room that is
 open to all. *Revisit when* the room's id is known.
+
+**D-103 (2027-01-02) Everyone who signs in joins the StudyRoom, and a student's history comes back to the phone (F132, asked by the client).**
+  - **The join is for every sign-in** (D-101 had it only for accounts made in the app): email, Google, or signed in already when the app is updated (they joined
+    without seeing the note: a few testers, at the client's word). In the background, silent, once per account on a phone; being a member is fine. The sign-in page
+    says so, as joining shows the student to the members. Who leaves the room is not put back, except after a reinstall or on another phone. The phone keeps a
+    one-way mark of each account that joined, no name.
+  - **The history comes back:** everything a phone shows (results, reviews, mistakes, streak, readiness, progress) is worked out from what it stores, and
+    sign-out wipes that, so a second phone or a new sign-in started empty though course-service had it all. Now the newest 100 mocks and 200 drills (one per paper a
+    drill drew from) it lacks are read back with their papers, after each sign-in and launch. A paper the phone had no copy of stays as a download, so its
+    mistakes can be practised. Not brought back: an exam or drill left open, saved papers and the chosen target (phone only), and ranked papers whose
+    answers are withheld.
+  - **Corrections on two phones:** a correction is announced once per account, so a second phone would keep the old key and mark. The listed release is
+    compared with the phone's: an attempt on an older one is re-read, with the usual notice.
+  - **Bank practice waits on the phone** until handed in (a table of its own, schema 8), also over a restart: replaces D-100's "in memory".
+  - **Campus365 keeps none of this:** its StudyRoom analytics count only sets made inside a room with its AI, and no endpoint takes a result from
+    another service (D-100's check of all 808). So course-service is the one record of a student's answers.

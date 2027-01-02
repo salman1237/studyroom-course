@@ -360,7 +360,7 @@ void main() {
       expect(key('bank-xp'), findsNothing);
       bank.onHandIn = (_) async => throw const CourseApiUnavailable('bank_practice');
       await practise();
-      expect(find.text('Not connected: keep the app open and your XP will be added'), findsOneWidget);
+      expect(find.text("Saved. Your XP will be added once you're connected"), findsOneWidget);
       await tester.pumpWidget(const SizedBox()); // its timer ends with it
     });
 

@@ -92,6 +92,7 @@ class AttemptResult(BaseModel):
     by_subject: dict[str, SubjectOut]
     grade_matches_client: bool | None = Field(description="null when the client sent no result, or not a mock")
     xp: int | None = Field(default=None, description="What it earned (F129); null in a list")
+    course_id: str | None = Field(default=None, description="The paper's course (F132), in a list; else null")
 
 
 class AnswerOut(BaseModel):

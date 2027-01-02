@@ -38,7 +38,7 @@
 | GET | `/api/v1/courses/{course_id}` | bearer | D | F018 | course detail + sets (code, year, set label, language, counts, duration, negative marking, release, `ranked`: a ranked-only paper, F050) |
 | GET | `/api/v1/sets/{note_code}/bundle` | bearer | D | F018 | the full bundle (phase D includes answers + explanations); ETag/304; `?release=` a stored release (F052), served even after the question bank withdrew the set to a learner with an attempt on it (F079). A ranked-only set (F050), or its language twin, comes with every `answer`, `explanation` and `bonus_reason` null and `answers_withheld: true` until I have handed in its ranked mock (in either language); its ETag then starts `"W-`, so it never revalidates the full one |
 | POST | `/api/v1/attempts` | bearer | D | F020 | submit a mock/practice attempt → graded result; 409 `ranked_only` for a ranked-only set (F050), 422 for `mode: ranked` |
-| GET | `/api/v1/attempts` | bearer | D | F020 | my attempts (filter `course_id`, `note_code`) |
+| GET | `/api/v1/attempts` | bearer | D | F020 | my attempts (filter `course_id`, `note_code`); each item names its `course_id` (F132) |
 | GET | `/api/v1/attempts/{attempt_id}` | bearer | D | F020 | one attempt with per-question outcomes |
 | GET | `/api/v1/me/progress?course_id=` | bearer | D | F021 | accuracy by subject, mocks, best/last per set, readiness inputs |
 | GET | `/api/v1/me/corrections?course_id=` | bearer | P1 | F052 | my re-graded attempts the app has not stored yet |

@@ -649,6 +649,7 @@ async def test_the_list_holds_only_my_attempts_newest_first_and_filters(
     listed = (await http.get("/api/v1/attempts", headers=AUTH)).json()
     assert [i["attempt_id"] for i in listed["items"]] == [str(uuid.UUID(int=n)) for n in (2, 3, 1)]
     assert listed["total"] == 3
+    assert {i["course_id"] for i in listed["items"]} == {"DU-B-bn"}  # so a phone can bring them back (F132)
     paged = (await http.get("/api/v1/attempts?per_page=1&page=2", headers=AUTH)).json()
     assert [i["attempt_id"] for i in paged["items"]] == [str(uuid.UUID(int=3))] and paged["total"] == 3
     for query, total in [("course_id=DU-B-bn", 3), ("course_id=DU-A-en", 0), (f"note_code={BN}", 3),
