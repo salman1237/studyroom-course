@@ -1972,3 +1972,17 @@ answer where Prothom Alo (2021-09-21, read by us and again by the reviewer) says
     client asked for these tags on practice questions (F121).
   - **"Answer not verified yet" stays** on the bank questions it is true of: the note is general, this is about one answer.
   - **About** says the same as the note; it no longer says that Campus365 checked every key, which isn't so for the bank.
+
+**D-096 (2027-01-02) The client's whole archive in the question bank, and verified answers first (F124, the human's yes).**
+The same delivery has a second file, 1988-2026: the 38,553 live questions with the same keys, and 12,798 from before 2015.
+  - **Loaded by the same rules.** 51,351 questions, 42,876 ready (16,929 verified), 8,475 kept back. None of the 9,942 new ready ones
+    is verified, 35 have an explanation. Of the live ready questions 687 get a higher
+    count of tests, as older ones are now known, and one (C365-ADM-022191) loses its only tag.
+  - **Practice starts with "Verified answers only" on**, since 60% of the ready questions are not verified: of 70 new ones taken at random and
+    solved by hand, six had a wrong key or no right option, and four were doubtful or had no single right one. The switch says how many of
+    the chosen subject are verified; a choice with none says to switch it off. "Answer not verified yet" stays on the rest.
+  - **Those ten are kept back** (`_KEPT_BACK`); no key is changed. The others like them are not known: only a check of the keys finds them.
+  - **Fourteen live questions stay in view** (`_READ_WHOLE`): an older paper of the archive wrote one formula as MathML, and the rule
+    would have hidden them. Each was read and solved by hand. The rule itself stays as strict for every other question.
+  - **Four leave**: RU 2020-21 questions our own mocks hold under review since F122 (a held question of ours is held here too).
+  *Revisit when* the data team has checked the keys before 2015 against printed papers.

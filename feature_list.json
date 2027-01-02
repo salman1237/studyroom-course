@@ -2365,6 +2365,28 @@
         "dirty": true,
         "full_check": true
       }
+    },
+    {
+      "id": "F124",
+      "phase": "P1",
+      "module": "bank",
+      "app": "mobile",
+      "behavior": "The question bank holds the client's whole archive, 1988-2026 (51,351 questions; the live ones keep their keys and stay in view), and practice starts with \"Verified answers only\" on: the switch says how many of the questions have a verified answer, and when none fits it says to switch it off for the rest; EN and BN",
+      "fr": "The client's whole archive, and verified answers first (human request 2027-01-02, D-096)",
+      "verification": "cd apps/backend && uv run pytest tests/importer/test_bank.py -q && cd ../mobile && flutter test test/features/bank test/features/onboarding",
+      "depends_on": [
+        "F121",
+        "F123"
+      ],
+      "state": "passing",
+      "started_at": "2027-01-02T05:51:58",
+      "evidence": {
+        "verified_at": "2027-01-02T06:07:38",
+        "command": "cd apps/backend && uv run pytest tests/importer/test_bank.py -q && cd ../mobile && flutter test test/features/bank test/features/onboarding",
+        "commit": "a2bf173",
+        "dirty": true,
+        "full_check": true
+      }
     }
   ]
 }

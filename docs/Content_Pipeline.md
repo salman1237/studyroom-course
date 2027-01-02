@@ -319,7 +319,8 @@ admin fills them in the panel (Q-37, D-058).
 
 ## 11. The question bank from the client's master SQL (P1, F110, D-084)
 A second source beside the publications site: one `.sql` file the client gave on 2026-12-31 (88,797,416 bytes, not in git:
-`campus365_bd_university_admission_2015_2026_master.sql`). It fills the `bank_*` tables and nothing else: papers students
+`campus365_bd_university_admission_2015_2026_master.sql`); since F124 (D-096) the whole archive of the client's v2.3 delivery,
+`campus365_bd_university_admission_all_years_1988_2026_master.sql` (126,407,570 bytes). It fills the `bank_*` tables and nothing else: papers students
 take for marks still come only from §1-§9.
 
 ```bash
@@ -343,11 +344,12 @@ uv run python -m app.importer bank FILE --originals ZIP   # the same, with keys 
     number in one paper have equal keys in 60% or more of the pairs (by chance a quarter).
   - `answers_disagree`: a cross-check of the file names another answer. `differs_from_our_key`: our paper has the same
     question and options with another key; ours is the one that counts.
-  - `reviewed`: read by eye and wrong in a way no rule sees (`_KEPT_BACK` in the importer, three questions).
+  - `reviewed`: read by eye and wrong in a way no rule sees (`_KEPT_BACK` in the importer).
   - `option_missing`, `options_equal`, `unreadable` ("[?]"), `figure_missing` (the file names pictures but doesn't carry
     them), `context_missing` (a passage or an underline that isn't there).
   - `maths_flattened`: "1 3" for a third, "k m s -1", "4.13x1016", LaTeX without its dollar signs; and in papers whose maths was MathML,
-    every science question whose options are bare formulas, as a lost root ("58" for the root of 58) can't be seen.
+    every science question whose options are bare formulas, as a lost root ("58" for the root of 58) can't be seen. Fourteen
+    read and solved by hand are exempt from this last rule (`_READ_WHOLE`, D-096).
 - An explanation is stored only when somebody wrote it for that question: not the template "study cards", not the makers'
   notes ("own solve agrees"), not one text shared by different questions.
 - `in_papers`: a current release of ours has the same stem and options (letters and digits compared).

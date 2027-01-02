@@ -176,6 +176,15 @@ def test_a_formula_that_came_through_mathml_is_kept_back_as_a_lost_root_cannot_b
     assert one(tmp_path, **formula)["problems"] == []
 
 
+def test_a_question_read_by_hand_stays_in_view_but_every_other_rule_still_holds(tmp_path: Path) -> None:
+    formula = {"stem": "What is r?", "a": "59", "b": "58", "c": "57", "d": "56"}
+    maths = {"stem": "Solve it", "rich": "<math><mi>x</mi></math>"}
+    read_whole = read(master(tmp_path, {"C365-ADM-035091": formula, "Q2": maths}), {}).questions
+    assert read_whole[0]["problems"] == []
+    lost = read(master(tmp_path, {"C365-ADM-035091": {**formula, "a": "x 2"}, "Q2": maths}), {}).questions
+    assert lost[0]["problems"] == ["maths_flattened"]
+
+
 @pytest.mark.parametrize("option", ["CO2", "Ca(OH)2", "C6H12O6", "3p orbital", "p53", "2n + 1", "10 m", "5\u00d720 cm"])
 def test_formulas_and_products_read_as_printed(tmp_path: Path, option: str) -> None:
     assert one(tmp_path, b=option)["problems"] == []

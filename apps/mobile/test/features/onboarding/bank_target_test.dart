@@ -157,7 +157,7 @@ void main() {
       await tap(tester, key('bank-home-start'));
       expect(find.byType(BankSetupScreen), findsOneWidget);
       await tap(tester, key('bank-start'));
-      expect(bank.calls.last, startsWith('questions {university: RU}'));
+      expect(bank.calls.last, startsWith('questions {university: RU, verified_only: true}'));
     });
 
     testWidgets('course-service is never asked for it as a course, on any tab', (tester) async {

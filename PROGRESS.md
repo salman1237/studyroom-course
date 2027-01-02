@@ -29,12 +29,20 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   restart; 0 Flutter errors, no crash; the copy removed, font 1.0, night off. **BN to review:** `practiceNote`, `settingsSources`.
   Noticed: `.claude/agents/exam-content-reviewer.md:25` still asks for the source line (the human edits agent files); onboarding says
   "Real questions, just as they were set" beside a note that says "prepared with AI".
-- **The client's 1988-2026 archive was analysed, not loaded (2027-01-02; the human decides):** all of both shared Drive folders is in
-  `~/Downloads` (unpacked in `Campus365_v2.3_2027-01-01/extracted`). It holds 51,351 MCQs: the 38,553 that are live (same keys) and
-  12,798 from before 2015. By our rules 9,952 of the new ones are ready, **none verified**, 35 with an explanation; 2,846 kept back. After a load:
-  42,872 ready, 916 live questions get a higher "came N times". 14 live questions would be kept back as "maths_flattened" by their
-  older listings: look at these before a load. A random 70 of the 9,185 web ones solved by hand: 7 wrong or with no single right option, 3 doubtful.
-  No file says "62,000 MCQs", the number the human was told. Pictures: 508 questions have one, 232 are kept back only for it.
+- **F124 passing (2027-01-02, D-096): the client's 1988-2026 archive in the bank, verified answers first (the human's yes).** Both shared
+  Drive folders are in `~/Downloads` (unpacked in `Campus365_v2.3_2027-01-01/extracted`). 51,351 questions, 42,876 ready by a dry
+  run against the live papers; no live key changes. Both reviews' points fixed.
+  **Device check 2027-01-02:** the same phone, check copy with made-up questions: the switch on at first with its count, BN, night, text 2.0; 0
+  Flutter errors; the copy removed. **Left: the live load** (backup: `~/Downloads/live_bank_backup_2027-01-02.sql.gz`). **BN to review:**
+  `bankVerifiedOf`, `bankNoneVerified`.
+  Noticed: the chapter rows on the bank's setup page count all questions while the switch is on (the API has no verified count per
+  chapter). No file says "62,000 MCQs", the number the human was told. Pictures: 508 questions have one, 232 are kept back only for it.
+- **The client's 96 university profiles were compared with our guide, nothing merged (2027-01-02; waits for the human's yes):** 80 are ours
+  too, 16 are exams, clusters or colleges. New: places of 36, Bangla names of 32, routes of 80, halls of 62. The file names no source per
+  fact. **Its seven JU exam dates are wrong** (official schedule of 21 Dec: D 10-11, E 11, IBA 12, A 12-13, C1 13, B 14, C 17-18 January); GST,
+  DU, RU, JnU and RUET agree with others. Ten websites are old addresses of renamed universities. The 192 "logos and banners" are drawn from
+  one template (initials in a shield), not the universities' own logos or photos.
+- **GST today:** 2020-21 to 2025-26, units A-C, for practice; one mock (C 2020-21). C 2021-22 and C 2022-23 wait for their rules.
 - **Next: more mocks. The data team's form was checked on 2027-01-01:**
   - *The 50 new papers* are 47 (three come twice), exported from the same master SQL as our bank. By their own sheet most are
     incomplete or mix several shifts, and are renumbered from 1. Seven are whole: BUTEX 2024-25 and ACAS 2023-24 (every

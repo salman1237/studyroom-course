@@ -131,6 +131,19 @@ _MISJOINED_SHARE = 0.6
 _KEPT_BACK = frozenset({
     "C365-ADM-000944", "C365-ADM-001613", "C365-ADM-004939", "C365-ADM-005094", "C365-ADM-005781", "C365-ADM-010430",
     "C365-ADM-014927", "C365-ADM-016731", "C365-ADM-050280",
+    # 2027-01-02, from a sample of the archive before 2015: six wrong, four doubtful or with no single right option
+    # (F124, D-096)
+    "C365-ADM-027649", "C365-ADM-027782", "C365-ADM-030741", "C365-ADM-034304", "C365-ADM-039943", "C365-ADM-043520",
+    "C365-ADM-043962", "C365-ADM-047461", "C365-ADM-049378", "C365-ADM-050964",
+})  # fmt: skip
+
+# In view since 2026-12-31, and the archive adds an older paper whose maths was MathML: read and solved by hand on
+# 2027-01-02, nothing is lost in their options and every key is right (F124, D-096). The other rules still hold for
+# them.
+_READ_WHOLE = frozenset({
+    "C365-ADM-019193", "C365-ADM-019202", "C365-ADM-019228", "C365-ADM-020151", "C365-ADM-027191", "C365-ADM-029409",
+    "C365-ADM-029434", "C365-ADM-031298", "C365-ADM-033492", "C365-ADM-033514", "C365-ADM-035091", "C365-ADM-041765",
+    "C365-ADM-044651", "C365-ADM-045957",
 })  # fmt: skip
 
 
@@ -483,7 +496,8 @@ def _rows(db: sqlite3.Connection, ours: dict[str, list[OurQuestion]], papers: Or
             )
         options: dict[str, str | None] = {letter: q[f"option_{letter.lower()}"] for letter in LETTERS}
         key = q["correct_key"] if q["correct_key"] in LETTERS else None
-        problems = problems_of(q, code=code, from_mathml=bool(exams_of[qid] & mathml))
+        from_mathml = bool(exams_of[qid] & mathml) and qid not in _READ_WHOLE
+        problems = problems_of(q, code=code, from_mathml=from_mathml)
         if media[qid]:
             problems.append("figure_missing")  # the file names its pictures but doesn't carry them
         if qid in _KEPT_BACK:

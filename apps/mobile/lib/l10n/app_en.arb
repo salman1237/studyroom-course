@@ -216,6 +216,10 @@
   "@bankQuestions": {"description": "How many questions the bank has of something.", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
   "bankSummaryUnverified": "{count, plural, one{The answer of {count} of these isn't verified yet} other{The answers of {count} of these aren't verified yet}}",
   "@bankSummaryUnverified": {"description": "At the end of a practice.", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
+  "bankVerifiedOf": "{verified} of {all} questions have a verified answer",
+  "@bankVerifiedOf": {"description": "Under the switch Verified answers only: of this subject (or all), how many.", "placeholders": {"verified": {"type": "int", "format": "decimalPattern"}, "all": {"type": "int", "format": "decimalPattern"}}},
+  "bankNoneVerified": "No question with a verified answer fits this choice. Switch off “Verified answers only” to see the others.",
+  "@bankNoneVerified": {"description": "Start found nothing while only verified answers are asked for (D-096)."},
   "bankToPractise": "questions to practise",
   "@bankToPractise": {
     "description": "Under the big number of questions in bubbles."

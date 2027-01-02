@@ -44,7 +44,9 @@ class _BankSetupScreenState extends ConsumerState<BankSetupScreen> {
   int _count = drillCounts.first;
   String? _language;
   String? _chapter;
-  bool _verifiedOnly = false;
+
+  /// On at first: most of the bank is not verified yet, and the student decides to see it (D-096).
+  bool _verifiedOnly = true;
   bool _starting = false;
   String? _error;
 
@@ -55,6 +57,7 @@ class _BankSetupScreenState extends ConsumerState<BankSetupScreen> {
       _error = null;
     });
     final l10n = context.l10n;
+    final verifiedOnly = _verifiedOnly; // as asked for, whatever is switched while it loads
     try {
       final opened = await ref
           .read(bankControllerProvider.notifier)
@@ -64,14 +67,14 @@ class _BankSetupScreenState extends ConsumerState<BankSetupScreen> {
               subject: widget.subject,
               chapter: _chapter,
               language: _language,
-              verifiedOnly: _verifiedOnly,
+              verifiedOnly: verifiedOnly,
               repeat: widget.repeat,
               count: _count,
             ),
           );
       if (opened && mounted) await context.push(Routes.bankRun);
     } on BankEmpty {
-      _error = l10n.bankNone;
+      _error = verifiedOnly ? l10n.bankNoneVerified : l10n.bankNone;
     } on Object catch (error) {
       if (mounted) _error = bankProblem(context, error);
     }
@@ -94,15 +97,13 @@ class _BankSetupScreenState extends ConsumerState<BankSetupScreen> {
         ? l10n.bankMixed
         : subjectName(ref.watch(subjectNamesProvider).value, subject, language);
     final signedIn = ref.watch(sessionProvider).value is SignedIn;
-    final chapters = !signedIn || subject == null
-        ? const <BankChapter>[]
-        : ref
-                  .watch(bankSubjectsProvider((university: widget.university, repeat: widget.repeat)))
-                  .value
-                  ?.where((s) => s.id == subject)
-                  .firstOrNull
-                  ?.chapters ??
-              const <BankChapter>[];
+    final subjects = signedIn
+        ? ref.watch(bankSubjectsProvider((university: widget.university, repeat: widget.repeat))).value
+        : null;
+    final chosen = subjects?.where((s) => subject == null || s.id == subject).toList() ?? const <BankSubject>[];
+    final chapters = subject == null ? const <BankChapter>[] : chosen.firstOrNull?.chapters ?? const <BankChapter>[];
+    final verified = chosen.fold(0, (n, s) => n + s.verified);
+    final all = chosen.fold(0, (n, s) => n + s.questions);
     Widget heading(String words) => Padding(
       padding: const EdgeInsets.only(top: 26, bottom: AppSpacing.md),
       child: Semantics(container: true, header: true, child: Text(words, style: text.titleLarge)),
@@ -162,7 +163,7 @@ class _BankSetupScreenState extends ConsumerState<BankSetupScreen> {
                           key: const Key('bank-verified-only'),
                           icon: AppIcons.checkCircle,
                           title: l10n.bankVerifiedOnly,
-                          hint: l10n.bankVerifiedOnlyHint,
+                          hint: all == 0 ? l10n.bankVerifiedOnlyHint : l10n.bankVerifiedOf(verified, all),
                           value: _verifiedOnly,
                           onChanged: (v) => _set(() => _verifiedOnly = v),
                         ),

@@ -51,6 +51,8 @@
   "bankBack": "প্রশ্নব্যাংকে ফেরো",
   "bankQuestions": "{count, plural, other{{count}টা প্রশ্ন}}",
   "bankSummaryUnverified": "{count, plural, other{এর মধ্যে {count}টার উত্তর এখনো যাচাই হয়নি}}",
+  "bankVerifiedOf": "{all}টা প্রশ্নের মধ্যে {verified}টার উত্তর যাচাই করা",
+  "bankNoneVerified": "এই বাছাইয়ে উত্তর যাচাই করা এমন কোনো প্রশ্ন নেই। বাকিগুলো দেখতে “শুধু যাচাই করা উত্তর” বন্ধ করো।",
   "bankToPractise": "প্রশ্ন, অনুশীলনের জন্য",
   "homeTitle": "কোর্স হোম",
   "papersTitle": "প্রশ্নপত্র",

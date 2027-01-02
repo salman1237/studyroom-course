@@ -12,6 +12,7 @@ import 'package:studyroom_course/app/routes.dart';
 import 'package:studyroom_course/core/api/campus365_api.dart';
 import 'package:studyroom_course/core/api/course_api.dart';
 import 'package:studyroom_course/core/db/app_database.dart';
+import 'package:studyroom_course/core/widgets/switch_row.dart';
 import 'package:studyroom_course/features/bank/data/bank_controller.dart';
 import 'package:studyroom_course/features/bank/domain/bank.dart';
 import 'package:studyroom_course/features/bank/presentation/bank_run_screen.dart';
@@ -116,7 +117,7 @@ void main() {
       expect(find.bySemanticsLabel('800 questions'), findsOneWidget);
       expect(bank.calls, ['universities', 'subjects null', 'subjects RU']);
       await start(tester);
-      expect(bank.calls.last, 'questions {university: RU, subject: physics} x10 seed p1');
+      expect(bank.calls.last, 'questions {university: RU, subject: physics, verified_only: true} x10 seed p1');
     });
 
     testWidgets('all subjects mixed: no chapters to choose, no subject asked', (tester) async {
@@ -125,7 +126,7 @@ void main() {
       expect(find.byType(BankSetupScreen), findsOneWidget);
       expect(find.text('Chapter'), findsNothing);
       await tap(tester, key('bank-start'));
-      expect(bank.calls.last, 'questions {} x10 seed p1');
+      expect(bank.calls.last, 'questions {verified_only: true} x10 seed p1');
     });
 
     testWidgets('a chapter, a language, 20 questions, verified answers only: all asked for', (tester) async {
@@ -135,12 +136,43 @@ void main() {
       await tap(tester, key('bank-chapter-তরঙ্গ (Waves)'));
       await tap(tester, find.text('Bangla'));
       await tap(tester, key('count-20'));
-      await tap(tester, key('bank-verified-only'));
       await tap(tester, key('bank-start'));
       expect(
         bank.calls.last,
         'questions {subject: physics, chapter: তরঙ্গ (Waves), language: bn, verified_only: true} x20 seed p1',
       );
+    });
+
+    testWidgets('verified answers only is on at first and says how many there are; off asks for all (D-096)', (
+      tester,
+    ) async {
+      await open(tester);
+      await tap(tester, key('bank-subject-physics'));
+      final row = key('bank-verified-only');
+      expect(tester.widget<SwitchRow>(row).value, isTrue);
+      expect(
+        find.descendant(of: row, matching: find.text('500 of 700 questions have a verified answer')),
+        findsOneWidget,
+      );
+      await tap(tester, row);
+      expect(tester.widget<SwitchRow>(row).value, isFalse);
+      await tap(tester, key('bank-start'));
+      expect(bank.calls.last, 'questions {subject: physics} x10 seed p1');
+    });
+
+    testWidgets('verified answers only in Bangla: the count, and what to do when there is none', (tester) async {
+      bank.pages = {};
+      await open(tester, locale: const Locale('bn'));
+      await tap(tester, key('bank-subject-physics'));
+      expect(find.text('৭০০টা প্রশ্নের মধ্যে ৫০০টার উত্তর যাচাই করা'), findsOneWidget);
+      await tap(tester, key('bank-start'));
+      expect(find.textContaining('“শুধু যাচাই করা উত্তর” বন্ধ করো').hitTestable(), findsOneWidget);
+    });
+
+    testWidgets('all subjects mixed: the count of all of them', (tester) async {
+      await open(tester);
+      await tap(tester, key('bank-mixed'));
+      expect(find.text('800 of 1,200 questions have a verified answer'), findsOneWidget);
     });
   });
 
@@ -160,7 +192,10 @@ void main() {
       expect(find.descendant(of: key('bank-setup-asked'), matching: find.text('Repeated')), findsOneWidget);
       expect(find.text('9 questions'), findsOneWidget);
       await tap(tester, key('bank-start'));
-      expect(bank.calls.last, 'questions {university: RU, subject: physics, asked: repeated} x10 seed p1');
+      expect(
+        bank.calls.last,
+        'questions {university: RU, subject: physics, verified_only: true, asked: repeated} x10 seed p1',
+      );
     });
 
     testWidgets('once, all subjects mixed; then all again', (tester) async {
@@ -169,7 +204,7 @@ void main() {
       expect(find.textContaining('in one test only'), findsOneWidget);
       await tap(tester, key('bank-mixed'));
       await tap(tester, key('bank-start'));
-      expect(bank.calls.last, 'questions {asked: once} x10 seed p1');
+      expect(bank.calls.last, 'questions {verified_only: true, asked: once} x10 seed p1');
       await open(tester);
       expect(find.bySemanticsLabel('1,900 questions'), findsOneWidget);
     });
@@ -422,6 +457,10 @@ void main() {
       await open(tester);
       await tap(tester, key('bank-subject-bangla'));
       await tap(tester, key('bank-start'));
+      expect(find.textContaining('Switch off “Verified answers only”').hitTestable(), findsOneWidget);
+      await tap(tester, key('bank-verified-only'));
+      expect(find.textContaining('Switch off'), findsNothing);
+      await tap(tester, key('bank-start'));
       expect(find.text('No question fits this choice. Change it a little.').hitTestable(), findsOneWidget);
       await tap(tester, key('count-20'));
       expect(find.text('No question fits this choice. Change it a little.'), findsNothing);
@@ -441,7 +480,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('All universities'), findsOneWidget);
     await start(tester);
-    expect(bank.calls.last, 'questions {subject: physics} x10 seed p1');
+    expect(bank.calls.last, 'questions {subject: physics, verified_only: true} x10 seed p1');
   });
 
   testWidgets('TalkBack: a university, a subject and a chapter read with their counts, each one control', (
