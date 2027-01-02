@@ -47,7 +47,8 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   the phone look below.
 - **F127 passing (2027-01-02, D-099): reminders every 3 hours, on from the first launch** (the human's yes to the texts). Two review rounds, all
   eight points fixed (`next_reminder_test.dart` now tests what is handed to the plugin; `nextReminder` is gone with the repeating notification).
-  **Left for F126 and F127: the phone look, then push** (the link carries about 20 KB/s: the check copy goes over in pieces). **BN to review:** the `reminder…` strings. Waits for the human: a push service
+  **Released on the human's word on 2027-01-02 before the phone look of F126 and F127, which is still to do** (the link carries about 20 KB/s: the
+  check copy goes over in pieces). **BN to review:** the `reminder…` strings. Waits for the human: a push service
   (Firebase) for what the phone can't know alone (admit cards, changed dates, results, new papers).
 - **GST today:** 2020-21 to 2025-26, units A-C, for practice; one mock (C 2020-21). C 2021-22 and C 2022-23 wait for their rules.
 - **Next: more mocks. The data team's form was checked on 2027-01-01:**
