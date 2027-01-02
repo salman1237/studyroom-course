@@ -34,11 +34,22 @@
       "wikipedia"
     ]
   },
-  "halls": {
-    "count": 4,
+  "campus": {
     "sources": [
-      "wikipedia"
-    ]
+      "campus365"
+    ],
+    "intro": {
+      "en": "Founded in 2008 in Rajapur, Pabna, for engineering, science and the humanities.",
+      "bn": "২০০৮ সালে পাবনার রাজাপুরে প্রতিষ্ঠিত; প্রকৌশল, বিজ্ঞান ও মানবিক বিষয় পড়ানো হয়।"
+    },
+    "facilities": {
+      "en": "Library, labs, medical centre, architecture studio and university buses.",
+      "bn": "গ্রন্থাগার, ল্যাব, মেডিকেল সেন্টার, স্থাপত্য স্টুডিও ও নিজস্ব বাস।"
+    },
+    "directions": {
+      "en": "Take Pabna Express/Shyamoli bus from Dhaka Gabtoli (5 hrs) straight to Rajapur / PUST Main Gate on the Dhaka-Pabna highway.",
+      "bn": "ঢাকা গাবতলী/কল্যাণপুর থেকে পাবনা এক্সপ্রেস/শ্যামলী বাসে ৫ ঘণ্টায় সরাসরি পাবনা-ঢাকা মহাসড়কের রাজাপুর পাবিপ্রবি গেট।"
+    }
   },
   "units": [
     {
@@ -111,6 +122,12 @@
       "circular_url": "https://gstadmission.ac.bd/"
     }
   ],
+  "halls": {
+    "count": 4,
+    "sources": [
+      "wikipedia"
+    ]
+  },
   "sources": [
     {
       "id": "wikipedia",
@@ -134,6 +151,12 @@
       "id": "palo-gst",
       "title": "Prothom Alo: GST cluster test in March, application dates changed (7 December 2026)",
       "url": "https://www.prothomalo.com/education/admission/qikhwfrv9p",
+      "checked": "2027-01-02"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
       "checked": "2027-01-02"
     }
   ]

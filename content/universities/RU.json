@@ -34,6 +34,23 @@
       "wikipedia"
     ]
   },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "Founded in 1953, on the 753-acre Motihar campus in Rajshahi.",
+      "bn": "১৯৫৩ সালে প্রতিষ্ঠিত; রাজশাহীর মতিহারে ৭৫৩ একরের ক্যাম্পাস।"
+    },
+    "facilities": {
+      "en": "Library, medical centre, swimming pool, stadium and museum.",
+      "bn": "গ্রন্থাগার, মেডিকেল সেন্টার, সুইমিং পুল, স্টেডিয়াম ও জাদুঘর।"
+    },
+    "directions": {
+      "en": "Take Banalata/Silkcity/Padma/Dhumketu Express train from Dhaka Kamalapur to Rajshahi Station (4.5–5.5 hrs), then 15 mins by auto to RU Main Gate; or take Dhaka–Rajshahi coach directly to Binodpur/Kazla Gate.",
+      "bn": "ঢাকা কমলাপুর থেকে বনলতা/সিল্কসিটি/পদ্মা/ধূমকেতু এক্সপ্রেস ট্রেনে সরাসরি রাজশাহী স্টেশন (৪.৫–৫.৫ ঘণ্টা), সেখান থেকে অটোরিকশায় ১৫ মিনিটে রাবি মেইন গেট। অথবা গাবতলী/কল্যাণপুর থেকে রাজশাহীগামী বাসে সরাসরি বিনোদপুর/কাজলা গেট নামুন।"
+    }
+  },
   "units": [
     {
       "id": "A",
@@ -90,6 +107,15 @@
       "exam_date": "2027-02-13"
     }
   ],
+  "halls": {
+    "note": {
+      "en": "17 halls: 11 for boys, 6 for girls.",
+      "bn": "১৭টি হল: ছাত্রদের ১১টি, ছাত্রীদের ৬টি।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "wikipedia",
@@ -114,6 +140,12 @@
       "title": "University of Rajshahi undergraduate admission 2026-2027",
       "url": "https://admission.ru.ac.bd/",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
     }
   ]
 }

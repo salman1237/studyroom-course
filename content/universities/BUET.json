@@ -34,6 +34,49 @@
       "wikipedia"
     ]
   },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "It goes back to the Dhaka Survey School of 1876 and became a university of engineering and architecture in 1962.",
+      "bn": "১৮৭৬ সালের ঢাকা সার্ভে স্কুল থেকে এর শুরু; ১৯৬২ সালে প্রকৌশল ও স্থাপত্যের বিশ্ববিদ্যালয়।"
+    },
+    "facilities": {
+      "en": "Library, labs, medical centre, auditorium, gymnasium and swimming pool.",
+      "bn": "গ্রন্থাগার, ল্যাব, মেডিকেল সেন্টার, অডিটোরিয়াম, জিমনেসিয়াম ও সুইমিং পুল।"
+    },
+    "directions": {
+      "en": "Take Dhaka Metro Rail (MRT Line-6) to \"Dhaka University\" station, then 5–10 mins by rickshaw to Palashi / BUET Main Gate; walking distance from Azimpur, New Market, or Shahbagh.",
+      "bn": "ঢাকা মেট্রোরেল (MRT Line-6) দিয়ে \"ঢাকা বিশ্ববিদ্যালয়\" বা \"বাংলাদেশ সচিবালয়\" স্টেশনে নেমে রিকশায় ৫–১০ মিনিটে পলাশী/বুয়েট মেইন গেট। আজিমপুর, নিউমার্কেট বা শাহবাগ থেকে হাঁটাপথ বা ৫ মিনিটের রিকশা দূরত্ব।"
+    }
+  },
+  "units": [
+    {
+      "id": "BSC",
+      "name": {
+        "en": "Undergraduate admission test",
+        "bn": "স্নাতক ভর্তি পরীক্ষা"
+      },
+      "session": "2026-27",
+      "sources": [
+        "bdnews-buet"
+      ],
+      "exam_date": "2027-02-01",
+      "application_opens": "2026-12-01",
+      "application_closes": "2027-01-07",
+      "circular_url": "https://ugadmission.buet.ac.bd/"
+    }
+  ],
+  "halls": {
+    "note": {
+      "en": "8 halls.",
+      "bn": "৮টি হল।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "rankings": [
     {
       "name": "QS World University Rankings",
@@ -68,23 +111,6 @@
       ]
     }
   ],
-  "units": [
-    {
-      "id": "BSC",
-      "name": {
-        "en": "Undergraduate admission test",
-        "bn": "স্নাতক ভর্তি পরীক্ষা"
-      },
-      "session": "2026-27",
-      "sources": [
-        "bdnews-buet"
-      ],
-      "exam_date": "2027-02-01",
-      "application_opens": "2026-12-01",
-      "application_closes": "2027-01-07",
-      "circular_url": "https://ugadmission.buet.ac.bd/"
-    }
-  ],
   "sources": [
     {
       "id": "wikipedia",
@@ -108,6 +134,12 @@
       "id": "bdnews-buet",
       "title": "bdnews24: BUET admission test on 1 February (23 November 2026)",
       "url": "https://bangla.bdnews24.com/campus/vsvcep6g7u",
+      "checked": "2027-01-02"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
       "checked": "2027-01-02"
     }
   ]

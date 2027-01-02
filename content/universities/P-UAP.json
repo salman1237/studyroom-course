@@ -2,7 +2,7 @@
   "id": "P-UAP",
   "name": {
     "en": "University of Asia Pacific",
-    "bn": "University of Asia Pacific"
+    "bn": "ইউনিভার্সিটি অব এশিয়া প্যাসিফিক"
   },
   "profile": {
     "ownership": "private",
@@ -14,12 +14,57 @@
       "uni-list"
     ]
   },
+  "location": {
+    "division": "Dhaka",
+    "district": "Dhaka",
+    "address": {
+      "en": "74/A Green Road, Farmgate, Dhaka-1205",
+      "bn": "৭৪/এ গ্রিন রোড, ফার্মগেট, ঢাকা-১২০৫"
+    },
+    "lat": 23.7549,
+    "lng": 90.3892,
+    "sources": [
+      "campus365"
+    ]
+  },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "Founded in 1996, on Green Road, Dhaka; civil engineering, architecture, pharmacy and CSE among its subjects.",
+      "bn": "১৯৯৬ সালে প্রতিষ্ঠিত; অবস্থান ঢাকার গ্রিন রোডে। পুরকৌশল, স্থাপত্য, ফার্মেসি ও সিএসইসহ নানা বিষয় পড়ানো হয়।"
+    },
+    "facilities": {
+      "en": "Library, labs, auditorium and architecture studio.",
+      "bn": "গ্রন্থাগার, ল্যাব, অডিটোরিয়াম ও স্থাপত্য স্টুডিও।"
+    },
+    "directions": {
+      "en": "5-min walk down Green Road from Dhaka Metro Rail \"Farmgate\" station.",
+      "bn": "ঢাকা মেট্রোরেল (MRT Line-6) দিয়ে সরাসরি \"ফার্মগেট\" স্টেশনে নেমে গ্রিন রোড ধরে ৫ মিনিট হাঁটলেই ইউএপি ক্যাম্পাস।"
+    }
+  },
+  "halls": {
+    "note": {
+      "en": "Students stay in hostels and shared flats in Green Road, Farmgate, Panthapath and Kalabagan.",
+      "bn": "শিক্ষার্থীরা থাকে গ্রিন রোড, ফার্মগেট, পান্থপথ ও কলাবাগান এলাকার হোস্টেল ও মেসে।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "uni-list",
       "title": "List of universities in Bangladesh - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
     }
   ]
 }

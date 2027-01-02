@@ -785,7 +785,7 @@ class HomeDates extends ConsumerWidget {
         ...routine.where((e) => e.university.id == universityCode),
         ...routine.where((e) => e.university.id != universityCode),
       ]).take(2))
-        day.first,
+        (day.first, shared: day.map((e) => e.university.id).toSet().length > 1),
     ];
     return Column(
       key: const Key('home-link-dates'),
@@ -793,7 +793,7 @@ class HomeDates extends ConsumerWidget {
       children: [
         Semantics(header: true, child: Text(l10n.homeDatesTitle, style: theme.textTheme.titleLarge)),
         const SizedBox(height: AppSpacing.xs),
-        for (final entry in next)
+        for (final (entry, :shared) in next)
           MergeSemantics(
             child: InkWell(
               onTap: () => context.push(Routes.university(entry.university.id)),
@@ -817,7 +817,7 @@ class HomeDates extends ConsumerWidget {
                         children: [
                           Text(
                             '${l10n.routineKind(entry.kind)}: '
-                            '${(entry.university.shortName ?? entry.university.name).of(language)}',
+                            '${shared ? l10n.uniTestGst : (entry.university.shortName ?? entry.university.name).of(language)}',
                             style: theme.textTheme.titleMedium,
                           ),
                           Text(

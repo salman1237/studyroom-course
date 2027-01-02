@@ -21,6 +21,36 @@
       "gst-2026"
     ]
   },
+  "location": {
+    "division": "Barishal",
+    "district": "Pirojpur",
+    "address": {
+      "en": "Pirojpur Sadar, Pirojpur-8500",
+      "bn": "পিরোজপুর সদর, পিরোজপুর-৮৫০০"
+    },
+    "lat": 22.5791,
+    "lng": 89.9759,
+    "sources": [
+      "campus365"
+    ]
+  },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "A public science and technology university in Pirojpur.",
+      "bn": "পিরোজপুরের সরকারি বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়।"
+    },
+    "facilities": {
+      "en": "Library and labs.",
+      "bn": "গ্রন্থাগার ও ল্যাব।"
+    },
+    "directions": {
+      "en": "Take Padma Bridge highway bus from Dhaka (4.5–5 hrs) to Pirojpur, or overnight launch from Sadarghat to Hularhat.",
+      "bn": "ঢাকা গাবতলী/সায়দাবাদ থেকে পদ্মা সেতু হয়ে বাসে ৪.৫–৫ ঘণ্টায় পিরোজপুর বাসস্ট্যান্ড; অথবা সদরঘাট থেকে লঞ্চে হুলারহাট।"
+    }
+  },
   "units": [
     {
       "id": "A",
@@ -92,6 +122,15 @@
       "circular_url": "https://gstadmission.ac.bd/"
     }
   ],
+  "halls": {
+    "note": {
+      "en": "Students stay in hostels and shared flats in Pirojpur town.",
+      "bn": "শিক্ষার্থীরা থাকে পিরোজপুর শহর এলাকার হোস্টেল ও মেসে।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "wikipedia",
@@ -115,6 +154,12 @@
       "id": "palo-gst",
       "title": "Prothom Alo: GST cluster test in March, application dates changed (7 December 2026)",
       "url": "https://www.prothomalo.com/education/admission/qikhwfrv9p",
+      "checked": "2027-01-02"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
       "checked": "2027-01-02"
     }
   ]

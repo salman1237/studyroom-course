@@ -34,6 +34,23 @@
       "wikipedia"
     ]
   },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "Founded in 2006 in Trishal, Mymensingh, and named after the national poet Kazi Nazrul Islam.",
+      "bn": "২০০৬ সালে ময়মনসিংহের ত্রিশালে প্রতিষ্ঠিত; নাম জাতীয় কবি কাজী নজরুল ইসলামের নামে।"
+    },
+    "facilities": {
+      "en": "Library, labs, gymnasium and university buses.",
+      "bn": "গ্রন্থাগার, ল্যাব, জিমনেসিয়াম ও নিজস্ব বাস।"
+    },
+    "directions": {
+      "en": "Take Dhaka Mohakhali–Mymensingh bus (Ena/Alam Asia, 2.5 hrs) to Trishal Bus Stand, then 10 mins auto to Namapara campus.",
+      "bn": "ঢাকা মহাখালী থেকে ময়মনসিংহগামী বাসে (এনা/আলম এশিয়া) ২.৫ ঘণ্টায় ত্রিশাল বাসস্ট্যান্ড নেমে অটোতে ১০ মিনিটে নামাপাড়া ক্যাম্পাস।"
+    }
+  },
   "units": [
     {
       "id": "A",
@@ -105,6 +122,15 @@
       "circular_url": "https://gstadmission.ac.bd/"
     }
   ],
+  "halls": {
+    "note": {
+      "en": "4 halls; also hostels in Trishal.",
+      "bn": "৪টি হল; ত্রিশালেও ছাত্রাবাস আছে।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "wikipedia",
@@ -128,6 +154,12 @@
       "id": "palo-gst",
       "title": "Prothom Alo: GST cluster test in March, application dates changed (7 December 2026)",
       "url": "https://www.prothomalo.com/education/admission/qikhwfrv9p",
+      "checked": "2027-01-02"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
       "checked": "2027-01-02"
     }
   ]

@@ -2,7 +2,7 @@
   "id": "P-GUB",
   "name": {
     "en": "Green University of Bangladesh",
-    "bn": "Green University of Bangladesh"
+    "bn": "গ্রিন ইউনিভার্সিটি অব বাংলাদেশ"
   },
   "profile": {
     "ownership": "private",
@@ -14,12 +14,57 @@
       "uni-list"
     ]
   },
+  "location": {
+    "division": "Dhaka",
+    "district": "Narayanganj",
+    "address": {
+      "en": "Purbachal American City, Kanchan, Rupganj, Narayanganj",
+      "bn": "পূর্বাচল আমেরিকান সিটি, কাঞ্চন, রূপগঞ্জ, নারায়ণগঞ্জ"
+    },
+    "lat": 23.8295,
+    "lng": 90.5668,
+    "sources": [
+      "campus365"
+    ]
+  },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "Its campus is at Purbachal American City, Narayanganj.",
+      "bn": "ক্যাম্পাস নারায়ণগঞ্জের পূর্বাচল আমেরিকান সিটিতে।"
+    },
+    "facilities": {
+      "en": "Library, labs, sports ground and university buses.",
+      "bn": "গ্রন্থাগার, ল্যাব, খেলার মাঠ ও নিজস্ব বাস।"
+    },
+    "directions": {
+      "en": "25–30 mins from Kuril via 300-ft Purbachal Expressway on GUB shuttle buses.",
+      "bn": "ঢাকা কুড়িল ৩০০ ফিট এক্সপ্রেসওয়ে হয়ে জিইউবি-র নিজস্ব শাটল বাসে ২৫–৩০ মিনিটে পূর্বাচল আমেরিকান সিটি স্থায়ী ক্যাম্পাস।"
+    }
+  },
+  "halls": {
+    "note": {
+      "en": "Separate hostels for boys and girls near the campus.",
+      "bn": "ক্যাম্পাসের কাছে ছাত্র ও ছাত্রীদের আলাদা হোস্টেল।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "uni-list",
       "title": "List of universities in Bangladesh - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
     }
   ]
 }

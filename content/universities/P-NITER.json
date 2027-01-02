@@ -1,0 +1,68 @@
+{
+  "id": "P-NITER",
+  "name": {
+    "en": "National Institute of Textile Engineering & Research",
+    "bn": "ন্যাশনাল ইনস্টিটিউট অব টেক্সটাইল ইঞ্জিনিয়ারিং অ্যান্ড রিসার্চ"
+  },
+  "short_name": {
+    "en": "NITER",
+    "bn": "নিটার"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "engineering",
+    "established": 2010,
+    "website": "https://www.niter.edu.bd/",
+    "wikipedia": "https://en.wikipedia.org/wiki/National_Institute_of_Textile_Engineering_and_Research",
+    "sources": [
+      "campus365"
+    ]
+  },
+  "location": {
+    "division": "Dhaka",
+    "district": "Dhaka",
+    "address": {
+      "en": "Nayarhat, Savar, Dhaka-1350",
+      "bn": "নয়ারহাট, সাভার, ঢাকা-১৩৫০"
+    },
+    "lat": 23.9135,
+    "lng": 90.2339,
+    "sources": [
+      "campus365"
+    ]
+  },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "An institute for textile engineering in Savar, run by the government and industry together and affiliated with the University of Dhaka.",
+      "bn": "সাভারে টেক্সটাইল প্রকৌশলের প্রতিষ্ঠান; সরকার ও শিল্পখাত মিলে চালায়, ঢাকা বিশ্ববিদ্যালয়ের অধিভুক্ত।"
+    },
+    "facilities": {
+      "en": "Library, labs, medical centre, sports ground and university buses.",
+      "bn": "গ্রন্থাগার, ল্যাব, মেডিকেল সেন্টার, খেলার মাঠ ও নিজস্ব বাস।"
+    },
+    "directions": {
+      "en": "Take Nabinagar/Aricha-bound bus from Gabtoli directly to Nayarhat NITER Gate (50–65 mins).",
+      "bn": "গাবতলী বা সাভার থেকে নবীনগর/আরিচাগামী বাসে সরাসরি নয়ারহাট নিটার গেট (গাবতলী থেকে ৫০–৬৫ মিনিট)।"
+    }
+  },
+  "halls": {
+    "note": {
+      "en": "Separate hostels for boys and girls on the campus.",
+      "bn": "ক্যাম্পাসে ছাত্র ও ছাত্রীদের আলাদা হোস্টেল।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
+  "sources": [
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
+    }
+  ]
+}

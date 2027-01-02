@@ -34,6 +34,23 @@
       "wikipedia"
     ]
   },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "Founded in 1970 in Savar, a residential public university on a green campus with lakes.",
+      "bn": "১৯৭০ সালে সাভারে প্রতিষ্ঠিত আবাসিক সরকারি বিশ্ববিদ্যালয়; সবুজ ক্যাম্পাসে আছে লেক।"
+    },
+    "facilities": {
+      "en": "Library, medical centre, gymnasium, cafeteria and university buses.",
+      "bn": "গ্রন্থাগার, মেডিকেল সেন্টার, জিমনেসিয়াম, ক্যাফেটেরিয়া ও নিজস্ব বাস।"
+    },
+    "directions": {
+      "en": "Board Savar/Nabinagar-bound buses (Savar Paribahan, Thikana, Itihash, Moumita, D-Link) from Gabtoli, Kalyanpur, Farmgate, or Gulistan directly to JU Main Gate / Dairy Gate (45–75 mins).",
+      "bn": "ঢাকার গাবতলী, কল্যাণপুর, ফার্মগেট বা গুলিস্তান থেকে সাভার/নবীনগর/মানিকগঞ্জগামী বাসে (সাভার পরিবহন, ঠিকানা, ইতিহাস, মৌমিতা, ডি-লিংক) সরাসরি জাহাঙ্গীরনগর বিশ্ববিদ্যালয় প্রধান ফটক (ডেইরি গেট) নামুন (৪৫–৭৫ মিনিট)।"
+    }
+  },
   "units": [
     {
       "id": "A",
@@ -169,6 +186,15 @@
       "circular_url": "https://api.juadmission.org/storage/uploads/2026-2027/circular/notice_9_179787132419d0.pdf"
     }
   ],
+  "halls": {
+    "note": {
+      "en": "21 halls for boys and girls.",
+      "bn": "২১টি হল, ছাত্র ও ছাত্রীদের আলাদা।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "wikipedia",
@@ -198,6 +224,12 @@
       "id": "ju-circular",
       "title": "JU first-year admission, revised circular, 2026-27",
       "url": "https://api.juadmission.org/storage/uploads/2026-2027/circular/notice_1_1795929159993e.pdf",
+      "checked": "2027-01-02"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
       "checked": "2027-01-02"
     }
   ]

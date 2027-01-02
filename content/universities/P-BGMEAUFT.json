@@ -2,7 +2,7 @@
   "id": "P-BGMEAUFT",
   "name": {
     "en": "BGMEA University of Fashion & Technology",
-    "bn": "BGMEA University of Fashion & Technology"
+    "bn": "বিজিএমইএ ইউনিভার্সিটি অব ফ্যাশন অ্যান্ড টেকনোলজি"
   },
   "profile": {
     "ownership": "private",
@@ -14,12 +14,57 @@
       "uni-list"
     ]
   },
+  "location": {
+    "division": "Dhaka",
+    "district": "Dhaka",
+    "address": {
+      "en": "Nishatnagar, Turag, Dhaka-1230",
+      "bn": "নিশাতনগর, তুরাগ, ঢাকা-১২৩০"
+    },
+    "lat": 23.8902,
+    "lng": 90.3827,
+    "sources": [
+      "campus365"
+    ]
+  },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "Founded in 2012 by BGMEA, in Turag, Dhaka, for fashion, apparel and textiles.",
+      "bn": "২০১২ সালে বিজিএমইএ প্রতিষ্ঠা করে; অবস্থান ঢাকার তুরাগে। ফ্যাশন, পোশাক ও টেক্সটাইল পড়ানো হয়।"
+    },
+    "facilities": {
+      "en": "Library, labs, auditorium and swimming pool.",
+      "bn": "গ্রন্থাগার, ল্যাব, অডিটোরিয়াম ও সুইমিং পুল।"
+    },
+    "directions": {
+      "en": "10 mins from Dhaka Metro Rail \"Uttara North\" station or Abdullahpur to Nishatnagar, Turag.",
+      "bn": "ঢাকা মেট্রোরেল \"উত্তরা উত্তর\" স্টেশন বা আব্দুল্লাহপুর থেকে কামারপাড়া নিশাতনগর রোডে ১০ মিনিটে বিইউএফটি স্থায়ী ক্যাম্পাস।"
+    }
+  },
+  "halls": {
+    "note": {
+      "en": "Students stay in hostels and shared flats in Uttara (Sectors 10, 12 and 14) and Kamarpara.",
+      "bn": "শিক্ষার্থীরা থাকে উত্তরা (সেক্টর ১০, ১২ ও ১৪) ও কামারপাড়া এলাকার হোস্টেল ও মেসে।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "uni-list",
       "title": "List of universities in Bangladesh - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
     }
   ]
 }

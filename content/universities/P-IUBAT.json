@@ -2,7 +2,7 @@
   "id": "P-IUBAT",
   "name": {
     "en": "International University of Business Agriculture and Technology",
-    "bn": "International University of Business Agriculture and Technology"
+    "bn": "আইইউবিএটি"
   },
   "profile": {
     "ownership": "private",
@@ -14,12 +14,57 @@
       "uni-list"
     ]
   },
+  "location": {
+    "division": "Dhaka",
+    "district": "Dhaka",
+    "address": {
+      "en": "4 Embankment Drive Road, Sector-10, Uttara, Dhaka-1230",
+      "bn": "৪ এমব্যাংকমেন্ট ড্রাইভ রোড, সেক্টর-১০, উত্তরা, ঢাকা-১২৩০"
+    },
+    "lat": 23.8883,
+    "lng": 90.3908,
+    "sources": [
+      "campus365"
+    ]
+  },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "In Sector 10, Uttara, Dhaka; engineering, agriculture and nursing among its subjects.",
+      "bn": "অবস্থান ঢাকার উত্তরা ১০ নম্বর সেক্টরে। প্রকৌশল, কৃষি ও নার্সিংসহ নানা বিষয় পড়ানো হয়।"
+    },
+    "facilities": {
+      "en": "Library, labs, research farm and university buses.",
+      "bn": "গ্রন্থাগার, ল্যাব, গবেষণা খামার ও নিজস্ব বাস।"
+    },
+    "directions": {
+      "en": "5–10 mins from Dhaka Metro Rail \"Uttara North\" station or Abdullahpur via Kamarpara Road to Sector-10.",
+      "bn": "ঢাকা মেট্রোরেল (MRT Line-6) \"উত্তরা উত্তর\" স্টেশন বা আব্দুল্লাহপুর কামারপাড়া রোড দিয়ে ৫–১০ মিনিটে সেক্টর-১০ আইইউবিএটি গেট।"
+    }
+  },
+  "halls": {
+    "note": {
+      "en": "Hostels for boys and girls run by the university near the campus.",
+      "bn": "ক্যাম্পাসের কাছে বিশ্ববিদ্যালয় পরিচালিত ছাত্র ও ছাত্রী হোস্টেল।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "uni-list",
       "title": "List of universities in Bangladesh - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
     }
   ]
 }

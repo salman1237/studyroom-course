@@ -2,7 +2,7 @@
   "id": "P-IIUC",
   "name": {
     "en": "International Islamic University, Chittagong",
-    "bn": "International Islamic University, Chittagong"
+    "bn": "আন্তর্জাতিক ইসলামী বিশ্ববিদ্যালয় চট্টগ্রাম"
   },
   "profile": {
     "ownership": "private",
@@ -14,12 +14,57 @@
       "uni-list"
     ]
   },
+  "location": {
+    "division": "Chattogram",
+    "district": "Chattogram",
+    "address": {
+      "en": "Kumira, Sitakunda, Chattogram-4318",
+      "bn": "কুমিরা, সীতাকুণ্ড, চট্টগ্রাম-৪৩১৮"
+    },
+    "lat": 22.4959,
+    "lng": 91.7209,
+    "sources": [
+      "campus365"
+    ]
+  },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "Founded in 1995, with a residential campus in Kumira, Chattogram.",
+      "bn": "১৯৯৫ সালে প্রতিষ্ঠিত; চট্টগ্রামের কুমিরায় আবাসিক ক্যাম্পাস।"
+    },
+    "facilities": {
+      "en": "Library, labs, medical centre, central mosque and university buses.",
+      "bn": "গ্রন্থাগার, ল্যাব, মেডিকেল সেন্টার, কেন্দ্রীয় মসজিদ ও নিজস্ব বাস।"
+    },
+    "directions": {
+      "en": "Directly on Dhaka–Chattogram Highway at Kumira (30 mins north of A.K. Khan Gate via IIUC's bus fleet).",
+      "bn": "ঢাকা–চট্টগ্রাম মহাসড়কে সীতাকুণ্ড কুমিরা (চট্টগ্রাম এ.কে. খান গেট থেকে ৩০ মিনিট উত্তরে) — আইআইইউসির নিজস্ব বাসে চট্টগ্রাম শহর থেকে সরাসরি।"
+    }
+  },
+  "halls": {
+    "note": {
+      "en": "6 halls on the Kumira campus, separate for boys and girls.",
+      "bn": "৬টি হল, কুমিরা ক্যাম্পাসে; ছাত্র ও ছাত্রীদের আলাদা।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "uni-list",
       "title": "List of universities in Bangladesh - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
     }
   ]
 }

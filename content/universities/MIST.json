@@ -19,6 +19,36 @@
       "uni-list"
     ]
   },
+  "location": {
+    "division": "Dhaka",
+    "district": "Dhaka",
+    "address": {
+      "en": "Mirpur Cantonment, Dhaka-1216",
+      "bn": "মিরপুর সেনানিবাস, ঢাকা-১২১৬"
+    },
+    "lat": 23.8378,
+    "lng": 90.3579,
+    "sources": [
+      "campus365"
+    ]
+  },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "An engineering institute run by the armed forces, in Mirpur Cantonment, Dhaka.",
+      "bn": "সশস্ত্র বাহিনী পরিচালিত প্রকৌশল শিক্ষা প্রতিষ্ঠান, ঢাকার মিরপুর সেনানিবাসে।"
+    },
+    "facilities": {
+      "en": "Library, labs and medical centre.",
+      "bn": "গ্রন্থাগার, ল্যাব ও মেডিকেল সেন্টার।"
+    },
+    "directions": {
+      "en": "Take Dhaka Metro Rail (MRT Line-6) to \"Pallabi\" station, then 10–15 mins by rickshaw/auto to Mirpur Cantonment MIST Gate.",
+      "bn": "ঢাকা মেট্রোরেল (MRT Line-6) দিয়ে \"পল্লবী\" স্টেশনে নেমে রিকশা/অটোতে ১০–১৫ মিনিটে মিরপুর সেনানিবাস এমআইএসটি গেট।"
+    }
+  },
   "units": [
     {
       "id": "A",
@@ -99,6 +129,15 @@
       "circular_url": "https://admission.mist.ac.bd/"
     }
   ],
+  "halls": {
+    "note": {
+      "en": "One hall inside the cantonment, with separate wings for boys and girls.",
+      "bn": "সেনানিবাসের ভেতরে একটি হল, ছাত্র ও ছাত্রীদের আলাদা উইং।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "wikipedia",
@@ -116,6 +155,12 @@
       "id": "mist-portal",
       "title": "MIST undergraduate admission portal, 2026-27",
       "url": "https://admission.mist.ac.bd/",
+      "checked": "2027-01-02"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
       "checked": "2027-01-02"
     }
   ]

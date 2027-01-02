@@ -2,7 +2,7 @@
   "id": "P-NUBTK",
   "name": {
     "en": "Northern University of Business and Technology Khulna",
-    "bn": "Northern University of Business and Technology Khulna"
+    "bn": "নর্দান ইউনিভার্সিটি অব বিজনেস অ্যান্ড টেকনোলজি খুলনা"
   },
   "profile": {
     "ownership": "private",
@@ -14,12 +14,57 @@
       "uni-list"
     ]
   },
+  "location": {
+    "division": "Khulna",
+    "district": "Khulna",
+    "address": {
+      "en": "Shib Bari Circle, Sonadanga, Khulna-9100",
+      "bn": "শিববাড়ি মোড়, সোনাডাঙ্গা, খুলনা-৯১০০"
+    },
+    "lat": 22.82,
+    "lng": 89.5535,
+    "sources": [
+      "campus365"
+    ]
+  },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "At Shib Bari Circle, in the centre of Khulna.",
+      "bn": "খুলনা শহরের কেন্দ্রে শিববাড়ি মোড়ে অবস্থিত।"
+    },
+    "facilities": {
+      "en": "Library, labs and architecture studio.",
+      "bn": "গ্রন্থাগার, ল্যাব ও স্থাপত্য স্টুডিও।"
+    },
+    "directions": {
+      "en": "5–10 mins by auto from Khulna Railway Station or Sonadanga Bus Terminal to Shib Bari Circle.",
+      "bn": "খুলনা রেলস্টেশন বা সোনাডাঙ্গা বাস টার্মিনাল থেকে অটোতে ৫–১০ মিনিটে শিববাড়ি মোড় ক্যাম্পাস।"
+    }
+  },
+  "halls": {
+    "note": {
+      "en": "Students stay in hostels and shared flats in Shib Bari, Sonadanga and Boyra, Khulna.",
+      "bn": "শিক্ষার্থীরা থাকে খুলনার শিববাড়ি, সোনাডাঙ্গা ও বয়রা এলাকার হোস্টেল ও মেসে।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "uni-list",
       "title": "List of universities in Bangladesh - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
     }
   ]
 }

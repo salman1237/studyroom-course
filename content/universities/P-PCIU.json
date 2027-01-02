@@ -2,7 +2,7 @@
   "id": "P-PCIU",
   "name": {
     "en": "Port City International University",
-    "bn": "Port City International University"
+    "bn": "পোর্ট সিটি ইন্টারন্যাশনাল ইউনিভার্সিটি, চট্টগ্রাম"
   },
   "profile": {
     "ownership": "private",
@@ -14,12 +14,57 @@
       "uni-list"
     ]
   },
+  "location": {
+    "division": "Chattogram",
+    "district": "Chattogram",
+    "address": {
+      "en": "7-14 Nikunja Housing Society, South Khulshi, Chattogram-4225",
+      "bn": "৭-১৪ নিকুঞ্জ হাউজিং সোসাইটি, দক্ষিণ খুলশী, চট্টগ্রাম-৪২২৫"
+    },
+    "lat": 22.3568,
+    "lng": 91.8056,
+    "sources": [
+      "campus365"
+    ]
+  },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "In South Khulshi, Chattogram; engineering, textile, fashion, law and business among its subjects.",
+      "bn": "অবস্থান চট্টগ্রামের দক্ষিণ খুলশীতে। প্রকৌশল, টেক্সটাইল, ফ্যাশন, আইন ও ব্যবসায়সহ নানা বিষয় পড়ানো হয়।"
+    },
+    "facilities": {
+      "en": "Library and labs.",
+      "bn": "গ্রন্থাগার ও ল্যাব।"
+    },
+    "directions": {
+      "en": "5–10 mins from Chattogram GEC Circle or Tigerpass to South Khulshi.",
+      "bn": "চট্টগ্রাম জিইসি মোড় বা টাইগারপাস থেকে ৫–১০ মিনিটে দক্ষিণ খুলশী পিসিআইইউ ক্যাম্পাস।"
+    }
+  },
+  "halls": {
+    "note": {
+      "en": "Students stay in hostels and shared flats in South Khulshi, Lalkhan Bazar and GEC Circle.",
+      "bn": "শিক্ষার্থীরা থাকে দক্ষিণ খুলশী, লালখান বাজার ও জিইসি মোড় এলাকার হোস্টেল ও মেসে।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "uni-list",
       "title": "List of universities in Bangladesh - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
     }
   ]
 }

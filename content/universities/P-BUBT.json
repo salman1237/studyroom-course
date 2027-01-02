@@ -2,7 +2,7 @@
   "id": "P-BUBT",
   "name": {
     "en": "Bangladesh University of Business and Technology",
-    "bn": "Bangladesh University of Business and Technology"
+    "bn": "বাংলাদেশ ইউনিভার্সিটি অব বিজনেস অ্যান্ড টেকনোলজি"
   },
   "profile": {
     "ownership": "private",
@@ -14,12 +14,57 @@
       "uni-list"
     ]
   },
+  "location": {
+    "division": "Dhaka",
+    "district": "Dhaka",
+    "address": {
+      "en": "Plot 77-78 Road 9, Rupnagar, Mirpur-2, Dhaka-1216",
+      "bn": "প্লট ৭৭-৭৮, রোড ৯, রূপনগর, মিরপুর-২, ঢাকা-১২১৬"
+    },
+    "lat": 23.8117,
+    "lng": 90.3571,
+    "sources": [
+      "campus365"
+    ]
+  },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "Founded in 2003, in Rupnagar, Mirpur, Dhaka.",
+      "bn": "২০০৩ সালে প্রতিষ্ঠিত; অবস্থান ঢাকার মিরপুরের রূপনগরে।"
+    },
+    "facilities": {
+      "en": "Library, labs, medical centre and cafeteria.",
+      "bn": "গ্রন্থাগার, ল্যাব, মেডিকেল সেন্টার ও ক্যাফেটেরিয়া।"
+    },
+    "directions": {
+      "en": "10 mins by auto/rickshaw from Dhaka Metro Rail \"Mirpur-10\" or \"Mirpur-11\" station to Rupnagar.",
+      "bn": "ঢাকা মেট্রোরেল (MRT Line-6) \"মিরপুর ১০\" বা \"মিরপুর ১১\" স্টেশন থেকে রিকশা/অটোতে ১০ মিনিটে রূপনগর বিইউবিটি।"
+    }
+  },
+  "halls": {
+    "note": {
+      "en": "Students stay in hostels and shared flats in Rupnagar, Mirpur 1 and Mirpur 2.",
+      "bn": "শিক্ষার্থীরা থাকে রূপনগর, মিরপুর ১ ও মিরপুর ২ এলাকার হোস্টেল ও মেসে।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "uni-list",
       "title": "List of universities in Bangladesh - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
     }
   ]
 }

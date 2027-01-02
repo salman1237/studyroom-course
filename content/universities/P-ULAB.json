@@ -2,7 +2,7 @@
   "id": "P-ULAB",
   "name": {
     "en": "University of Liberal Arts Bangladesh",
-    "bn": "University of Liberal Arts Bangladesh"
+    "bn": "ইউনিভার্সিটি অব লিবারেল আর্টস বাংলাদেশ"
   },
   "profile": {
     "ownership": "private",
@@ -14,12 +14,57 @@
       "uni-list"
     ]
   },
+  "location": {
+    "division": "Dhaka",
+    "district": "Dhaka",
+    "address": {
+      "en": "688 Beribadh Road, Mohammadpur, Dhaka-1207",
+      "bn": "৬৮৮ বেড়িবাঁধ সড়ক, মোহাম্মদপুর, ঢাকা-১২০৭"
+    },
+    "lat": 23.7535,
+    "lng": 90.3548,
+    "sources": [
+      "campus365"
+    ]
+  },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "Founded in 2004, in Mohammadpur, Dhaka; media studies and the liberal arts among its subjects.",
+      "bn": "২০০৪ সালে প্রতিষ্ঠিত; অবস্থান ঢাকার মোহাম্মদপুরে। মিডিয়া স্টাডিজ ও লিবারেল আর্টসসহ নানা বিষয় পড়ানো হয়।"
+    },
+    "facilities": {
+      "en": "Library, sports ground and media studio.",
+      "bn": "গ্রন্থাগার, খেলার মাঠ ও মিডিয়া স্টুডিও।"
+    },
+    "directions": {
+      "en": "10 mins from Mohammadpur Bus Stand or Dhanmondi-27 toward Beribadh Road, Ramchandrapur.",
+      "bn": "ধানমন্ডি ২৭ বা মোহাম্মদপুর বাসস্ট্যান্ড থেকে বসিলা/বেড়িবাঁধ রোডে ১০ মিনিটে রামচন্দ্রপুর ইউল্যাব স্থায়ী ক্যাম্পাস।"
+    }
+  },
+  "halls": {
+    "note": {
+      "en": "Students stay in hostels and shared flats in Mohammadpur, Bosila and Dhanmondi.",
+      "bn": "শিক্ষার্থীরা থাকে মোহাম্মদপুর, বসিলা ও ধানমন্ডি এলাকার হোস্টেল ও মেসে।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "uni-list",
       "title": "List of universities in Bangladesh - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
     }
   ]
 }

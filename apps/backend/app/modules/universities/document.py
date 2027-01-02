@@ -102,6 +102,20 @@ class Unit(_Sourced):
         return self
 
 
+class Campus(_Sourced):
+    """What the place is like, in a few words (F126)."""
+
+    intro: Text | None = Field(default=None, description="What the university is, without claims nobody can check")
+    facilities: Text | None = None
+    directions: Text | None = Field(default=None, description="How to get there, as one text")
+
+    @model_validator(mode="after")
+    def _some_fact(self) -> Self:
+        if self.intro is None and self.facilities is None and self.directions is None:
+            raise ValueError("campus needs an intro, facilities or directions (leave the section out otherwise)")
+        return self
+
+
 class Halls(_Sourced):
     count: int | None = Field(default=None, ge=0)
     capacity: int | None = Field(default=None, ge=0, description="Students the halls hold")
@@ -157,6 +171,7 @@ class University(_Strict):
     short_name: Text | None = Field(default=None, description="Absent when no source gives an abbreviation")
     profile: Profile
     location: Location | None = None
+    campus: Campus | None = None
     units: list[Unit] = Field(default_factory=list)
     halls: Halls | None = None
     departments: Departments | None = None
@@ -175,7 +190,8 @@ class University(_Strict):
         if len(units) != len(set(units)):
             raise ValueError("unit ids must be unique")
         known = set(ids)
-        sections: list[_Sourced | None] = [self.profile, self.location, self.halls, self.departments, self.living]
+        sections: list[_Sourced | None] = [self.profile, self.location, self.campus, self.halls]
+        sections += [self.departments, self.living]
         sections += [*self.units, *self.rankings, *self.transport]
         cited = {ref for section in sections if section is not None for ref in section.sources}
         unknown = sorted(cited - known)

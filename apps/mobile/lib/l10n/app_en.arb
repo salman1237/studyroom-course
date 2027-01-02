@@ -2109,6 +2109,10 @@
   "@uniSectionLiving": {
     "description": "University page section."
   },
+  "uniSectionAbout": "About it",
+  "@uniSectionAbout": {"description": "University page: what it is and what the campus has (F126)."},
+  "uniCampusHas": "On the campus: {things}",
+  "@uniCampusHas": {"description": "What the campus has, a sentence from the guide.", "placeholders": {"things": {"type": "String"}}},
   "uniSectionDepartments": "Departments",
   "@uniSectionDepartments": {
     "description": "University page section."

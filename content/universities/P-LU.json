@@ -2,7 +2,7 @@
   "id": "P-LU",
   "name": {
     "en": "Leading University",
-    "bn": "Leading University"
+    "bn": "লিডিং ইউনিভার্সিটি, সিলেট"
   },
   "profile": {
     "ownership": "private",
@@ -14,12 +14,57 @@
       "uni-list"
     ]
   },
+  "location": {
+    "division": "Sylhet",
+    "district": "Sylhet",
+    "address": {
+      "en": "Ragib Nagar, Kamal Bazar, South Surma, Sylhet-3112",
+      "bn": "রাগীব নগর, কামাল বাজার, দক্ষিণ সুরমা, সিলেট-৩১১২"
+    },
+    "lat": 24.8692,
+    "lng": 91.805,
+    "sources": [
+      "campus365"
+    ]
+  },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "At Ragib Nagar, South Surma, Sylhet.",
+      "bn": "সিলেটের দক্ষিণ সুরমার রাগীব নগরে অবস্থিত।"
+    },
+    "facilities": {
+      "en": "Library, labs and university buses.",
+      "bn": "গ্রন্থাগার, ল্যাব ও নিজস্ব বাস।"
+    },
+    "directions": {
+      "en": "20 mins from Sylhet Railway Station / Kadamtali along Kamal Bazar Road to Ragib Nagar.",
+      "bn": "সিলেট রেলস্টেশন বা কদমতলী বাস টার্মিনাল থেকে দক্ষিণ সুরমা কামাল বাজার রোডে ২০ মিনিটে রাগীব নগর ক্যাম্পাস।"
+    }
+  },
+  "halls": {
+    "note": {
+      "en": "Students stay in hostels and shared flats in Kamal Bazar and Sylhet city.",
+      "bn": "শিক্ষার্থীরা থাকে কামাল বাজার ও সিলেট শহর এলাকার হোস্টেল ও মেসে।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "uni-list",
       "title": "List of universities in Bangladesh - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
     }
   ]
 }

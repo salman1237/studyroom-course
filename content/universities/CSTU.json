@@ -21,6 +21,36 @@
       "gst-2026"
     ]
   },
+  "location": {
+    "division": "Chattogram",
+    "district": "Chandpur",
+    "address": {
+      "en": "Kholishaduli, Wapda Gate, Chandpur-3600",
+      "bn": "খলিশাডুলি, ওয়াপদা গেট, চাঁদপুর-৩৬০০"
+    },
+    "lat": 23.2225,
+    "lng": 90.6631,
+    "sources": [
+      "campus365"
+    ]
+  },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "A public science and technology university in Chandpur.",
+      "bn": "চাঁদপুরের সরকারি বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়।"
+    },
+    "facilities": {
+      "en": "Library and labs.",
+      "bn": "গ্রন্থাগার ও ল্যাব।"
+    },
+    "directions": {
+      "en": "Take daytime express launch from Dhaka Sadarghat (3 hrs) to Chandpur Ghat + 15 mins auto to Wapda Gate; or bus from Sayedabad (3 hrs).",
+      "bn": "ঢাকা সদরঘাট থেকে লঞ্চে ৩ ঘণ্টায় চাঁদপুর লঞ্চঘাট, সেখান থেকে অটোতে ১৫ মিনিটে ওয়াপদা গেট ক্যাম্পাস; অথবা সায়দাবাদ থেকে পদ্মা এক্সপ্রেস বাসে ৩ ঘণ্টা।"
+    }
+  },
   "units": [
     {
       "id": "A",
@@ -92,6 +122,15 @@
       "circular_url": "https://gstadmission.ac.bd/"
     }
   ],
+  "halls": {
+    "note": {
+      "en": "Students stay in hostels and shared flats in Chandpur town.",
+      "bn": "শিক্ষার্থীরা থাকে চাঁদপুর শহর এলাকার হোস্টেল ও মেসে।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "wikipedia",
@@ -115,6 +154,12 @@
       "id": "palo-gst",
       "title": "Prothom Alo: GST cluster test in March, application dates changed (7 December 2026)",
       "url": "https://www.prothomalo.com/education/admission/qikhwfrv9p",
+      "checked": "2027-01-02"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
       "checked": "2027-01-02"
     }
   ]

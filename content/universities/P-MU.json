@@ -2,7 +2,7 @@
   "id": "P-MU",
   "name": {
     "en": "Metropolitan University",
-    "bn": "Metropolitan University"
+    "bn": "মেট্রোপলিটন ইউনিভার্সিটি, সিলেট"
   },
   "profile": {
     "ownership": "private",
@@ -14,12 +14,57 @@
       "uni-list"
     ]
   },
+  "location": {
+    "division": "Sylhet",
+    "district": "Sylhet",
+    "address": {
+      "en": "Bateshwar, Sylhet-3104",
+      "bn": "বটেশ্বর, সিলেট-৩১০৪"
+    },
+    "lat": 24.9228,
+    "lng": 91.9721,
+    "sources": [
+      "campus365"
+    ]
+  },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "Founded in 2003, in Bateshwar, Sylhet; CSE, software engineering, law and business among its subjects.",
+      "bn": "২০০৩ সালে প্রতিষ্ঠিত; অবস্থান সিলেটের বটেশ্বরে। সিএসই, সফটওয়্যার ইঞ্জিনিয়ারিং, আইন ও ব্যবসায়সহ নানা বিষয় পড়ানো হয়।"
+    },
+    "facilities": {
+      "en": "Library, labs, sports ground and university buses.",
+      "bn": "গ্রন্থাগার, ল্যাব, খেলার মাঠ ও নিজস্ব বাস।"
+    },
+    "directions": {
+      "en": "20 mins east from Sylhet city (Tilagarh) along Jaflong Road to Bateshwar permanent campus.",
+      "bn": "সিলেট শহর (জিন্দাবাজার/টিলাগড়) থেকে জাফলং রোডে ২০ মিনিটে বটেশ্বর মেট্রোপলিটন ইউনিভার্সিটি ক্যাম্পাস।"
+    }
+  },
+  "halls": {
+    "note": {
+      "en": "Students stay in hostels and shared flats in Sylhet city and Bateshwar.",
+      "bn": "শিক্ষার্থীরা থাকে সিলেট শহর ও বটেশ্বর এলাকার হোস্টেল ও মেসে।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "uni-list",
       "title": "List of universities in Bangladesh - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
     }
   ]
 }

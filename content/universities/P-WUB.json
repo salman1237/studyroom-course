@@ -2,7 +2,7 @@
   "id": "P-WUB",
   "name": {
     "en": "World University of Bangladesh",
-    "bn": "World University of Bangladesh"
+    "bn": "ওয়ার্ল্ড ইউনিভার্সিটি অব বাংলাদেশ"
   },
   "profile": {
     "ownership": "private",
@@ -14,12 +14,57 @@
       "uni-list"
     ]
   },
+  "location": {
+    "division": "Dhaka",
+    "district": "Dhaka",
+    "address": {
+      "en": "Avenue 6 & Lake Drive Road, Sector 17/H, Uttara, Dhaka-1230",
+      "bn": "এভিনিউ ৬ ও লেক ড্রাইভ রোড, সেক্টর ১৭/এইচ, উত্তরা, ঢাকা-১২৩০"
+    },
+    "lat": 23.8615,
+    "lng": 90.3692,
+    "sources": [
+      "campus365"
+    ]
+  },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "Founded in 2003, in Sector 17, Uttara, Dhaka.",
+      "bn": "২০০৩ সালে প্রতিষ্ঠিত; অবস্থান ঢাকার উত্তরা ১৭ নম্বর সেক্টরে।"
+    },
+    "facilities": {
+      "en": "Library and labs.",
+      "bn": "গ্রন্থাগার ও ল্যাব।"
+    },
+    "directions": {
+      "en": "5 mins from Dhaka Metro Rail \"Uttara South\" or \"Uttara Center\" station in Uttara Sector 17.",
+      "bn": "ঢাকা মেট্রোরেল (MRT Line-6) \"উত্তরা দক্ষিণ\" বা \"উত্তরা সেন্টার\" স্টেশন থেকে ৫ মিনিটে সেক্টর ১৭ ডব্লিউইউবি ক্যাম্পাস।"
+    }
+  },
+  "halls": {
+    "note": {
+      "en": "Students stay in hostels and shared flats in Uttara, Sectors 11 to 17.",
+      "bn": "শিক্ষার্থীরা থাকে উত্তরা ১১ থেকে ১৭ নম্বর সেক্টর এলাকার হোস্টেল ও মেসে।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "uni-list",
       "title": "List of universities in Bangladesh - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
     }
   ]
 }

@@ -2,7 +2,7 @@
   "id": "P-NUB",
   "name": {
     "en": "Northern University, Bangladesh",
-    "bn": "Northern University, Bangladesh"
+    "bn": "নর্দান ইউনিভার্সিটি বাংলাদেশ"
   },
   "profile": {
     "ownership": "private",
@@ -14,12 +14,57 @@
       "uni-list"
     ]
   },
+  "location": {
+    "division": "Dhaka",
+    "district": "Dhaka",
+    "address": {
+      "en": "111/2 Kawlar Jame Mosjid Road, Ashkona, Dakshinkhan, Dhaka-1230",
+      "bn": "১১১/২ কাওলার জামে মসজিদ রোড, আশকোনা, দক্ষিণখান, ঢাকা-১২৩০"
+    },
+    "lat": 23.8522,
+    "lng": 90.4139,
+    "sources": [
+      "campus365"
+    ]
+  },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "Founded in 2002, in Ashkona, near Dhaka airport.",
+      "bn": "২০০২ সালে প্রতিষ্ঠিত; অবস্থান ঢাকা বিমানবন্দরের কাছে আশকোনায়।"
+    },
+    "facilities": {
+      "en": "Library and labs.",
+      "bn": "গ্রন্থাগার ও ল্যাব।"
+    },
+    "directions": {
+      "en": "5 mins by auto/rickshaw from Hazrat Shahjalal Airport / Hajj Camp to Ashkona NUB Campus.",
+      "bn": "হযরত শাহজালাল আন্তর্জাতিক বিমানবন্দর গোলচত্বর (হজ্জ ক্যাম্প) থেকে রিকশা/অটোতে ৫ মিনিটে আশকোনা এনইউবি ক্যাম্পাস।"
+    }
+  },
+  "halls": {
+    "note": {
+      "en": "Students stay in hostels and shared flats in Ashkona, Uttara and Khilkhet.",
+      "bn": "শিক্ষার্থীরা থাকে আশকোনা, উত্তরা ও খিলক্ষেত এলাকার হোস্টেল ও মেসে।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "uni-list",
       "title": "List of universities in Bangladesh - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
     }
   ]
 }

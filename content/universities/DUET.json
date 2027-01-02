@@ -32,6 +32,32 @@
       "wikipedia"
     ]
   },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "A public engineering university in Gazipur for those who have a Diploma in Engineering.",
+      "bn": "ডিপ্লোমা ইন ইঞ্জিনিয়ারিং পাস শিক্ষার্থীদের জন্য গাজীপুরের সরকারি প্রকৌশল বিশ্ববিদ্যালয়।"
+    },
+    "facilities": {
+      "en": "Library, labs, medical centre, auditorium and sports ground.",
+      "bn": "গ্রন্থাগার, ল্যাব, মেডিকেল সেন্টার, অডিটোরিয়াম ও খেলার মাঠ।"
+    },
+    "directions": {
+      "en": "Take train from Dhaka to Joydebpur Junction then 10 mins auto to Shimultali/DUET; or bus from Mohakhali/Abdullahpur to Gazipur Shib Bari.",
+      "bn": "ঢাকা থেকে ট্রেনে জয়দেবপুর জংশন নেমে অটোতে ১০ মিনিটে শিমুলতলী/ডুয়েট গেট; অথবা মহাখালী/আব্দুল্লাহপুর থেকে গাজীপুর শিববাড়ি বাসে গিয়ে ৫ মিনিট।"
+    }
+  },
+  "halls": {
+    "note": {
+      "en": "6 halls: 5 for boys, 1 for girls.",
+      "bn": "৬টি হল: ছাত্রদের ৫টি, ছাত্রীদের ১টি।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "wikipedia",
@@ -44,6 +70,12 @@
       "title": "List of universities in Bangladesh - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
     }
   ]
 }

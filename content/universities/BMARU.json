@@ -32,6 +32,19 @@
       "wikipedia"
     ]
   },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "Founded in 2013, the country's public university for maritime studies.",
+      "bn": "২০১৩ সালে প্রতিষ্ঠিত মেরিটাইম শিক্ষার সরকারি বিশ্ববিদ্যালয়।"
+    },
+    "directions": {
+      "en": "Take Dhaka Metro Rail (MRT Line-6) to \"Pallabi\" station (5-min walk/rickshaw to Mirpur-12 campus).",
+      "bn": "ঢাকা মেট্রোরেল (MRT Line-6) দিয়ে সরাসরি \"পল্লবী\" স্টেশনে নেমে হাঁটাপথ বা ৫ মিনিটে মিরপুর ১২ ক্যাম্পাস।"
+    }
+  },
   "halls": {
     "count": 3,
     "sources": [
@@ -50,6 +63,12 @@
       "title": "List of universities in Bangladesh - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
     }
   ]
 }

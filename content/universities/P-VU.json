@@ -2,7 +2,7 @@
   "id": "P-VU",
   "name": {
     "en": "Varendra University",
-    "bn": "Varendra University"
+    "bn": "বরেন্দ্র বিশ্ববিদ্যালয়, রাজশাহী"
   },
   "profile": {
     "ownership": "private",
@@ -14,12 +14,57 @@
       "uni-list"
     ]
   },
+  "location": {
+    "division": "Rajshahi",
+    "district": "Rajshahi",
+    "address": {
+      "en": "Kharkhari Bypass, Chandrima, Rajshahi-6204",
+      "bn": "খড়খড়ি বাইপাস, চন্দ্রিমা, রাজশাহী-৬২০৪"
+    },
+    "lat": 24.3982,
+    "lng": 88.6512,
+    "sources": [
+      "campus365"
+    ]
+  },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "Founded in 2012, on the Kharkhari Bypass, Rajshahi.",
+      "bn": "২০১২ সালে প্রতিষ্ঠিত; অবস্থান রাজশাহীর খড়খড়ি বাইপাসে।"
+    },
+    "facilities": {
+      "en": "Library, labs and university buses.",
+      "bn": "গ্রন্থাগার, ল্যাব ও নিজস্ব বাস।"
+    },
+    "directions": {
+      "en": "15–20 mins by auto or VU shuttle bus from Rajshahi Railway Station or Talaimari to Kharkhari Bypass.",
+      "bn": "রাজশাহী রেলস্টেশন বা তালাইমারী/বিনোদপুর থেকে অটো বা বিশ্ববিদ্যালয়ের নিজস্ব বাসে ১৫–২০ মিনিটে খড়খড়ি বাইপাস ক্যাম্পাস।"
+    }
+  },
+  "halls": {
+    "note": {
+      "en": "Students stay in hostels and shared flats in Kazla, Talaimari and Shaheb Bazar, Rajshahi.",
+      "bn": "শিক্ষার্থীরা থাকে রাজশাহীর কাজলা, তালাইমারী ও সাহেব বাজার এলাকার হোস্টেল ও মেসে।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "uni-list",
       "title": "List of universities in Bangladesh - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
     }
   ]
 }

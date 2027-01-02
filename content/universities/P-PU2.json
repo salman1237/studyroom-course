@@ -2,7 +2,7 @@
   "id": "P-PU2",
   "name": {
     "en": "Primeasia University",
-    "bn": "Primeasia University"
+    "bn": "প্রাইমএশিয়া ইউনিভার্সিটি"
   },
   "profile": {
     "ownership": "private",
@@ -14,12 +14,57 @@
       "uni-list"
     ]
   },
+  "location": {
+    "division": "Dhaka",
+    "district": "Dhaka",
+    "address": {
+      "en": "Star Tower, 12 Kemal Ataturk Avenue, Banani C/A, Dhaka-1213",
+      "bn": "স্টার টাওয়ার, ১২ কামাল আতাতুর্ক এভিনিউ, বনানী বাণিজ্যিক এলাকা, ঢাকা-১২১৩"
+    },
+    "lat": 23.7937,
+    "lng": 90.4066,
+    "sources": [
+      "campus365"
+    ]
+  },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "Founded in 2003, in Banani, Dhaka; textile engineering, pharmacy, microbiology and biochemistry among its subjects.",
+      "bn": "২০০৩ সালে প্রতিষ্ঠিত; অবস্থান ঢাকার বনানীতে। টেক্সটাইল, ফার্মেসি, মাইক্রোবায়োলজি ও বায়োকেমিস্ট্রিসহ নানা বিষয় পড়ানো হয়।"
+    },
+    "facilities": {
+      "en": "Library and labs.",
+      "bn": "গ্রন্থাগার ও ল্যাব।"
+    },
+    "directions": {
+      "en": "3-min walk from Banani Bus Stop / Kamal Ataturk Avenue (10 mins from Mohakhali).",
+      "bn": "বনানী বাসস্টপ থেকে ৩ মিনিট হাঁটলেই কামাল আতাতুর্ক এভিনিউ (মহাখালী থেকে ১০ মিনিট)।"
+    }
+  },
+  "halls": {
+    "note": {
+      "en": "Students stay in hostels and shared flats in Banani, Mohakhali and Niketan.",
+      "bn": "শিক্ষার্থীরা থাকে বনানী, মহাখালী ও নিকেতন এলাকার হোস্টেল ও মেসে।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "uni-list",
       "title": "List of universities in Bangladesh - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
     }
   ]
 }

@@ -334,6 +334,36 @@ void main() {
       expect(find.byType(UniversitiesScreen), findsOneWidget);
     });
 
+    testWidgets('a day the GST universities share is named after the test, not after one of them', (tester) async {
+      await pumpApp(
+        tester,
+        papers: FakePapersRepository(),
+        activity: activity,
+        clock: () => now,
+        guide: FakeGuideRepository.of(
+          guideJson([
+            for (final id in ['BU', 'IU'])
+              university(
+                id,
+                extra: {
+                  'profile': {
+                    'ownership': 'public',
+                    'category': 'general',
+                    'admission_test': 'gst',
+                    'sources': ['s1'],
+                  },
+                  'sources': [source('s1'), source('circ')],
+                  'units': [unit('A', exam: '2027-03-27')],
+                },
+              ),
+          ]),
+        ),
+      );
+      final dates = find.byKey(const Key('home-link-dates'));
+      await _scrollTo(tester, dates);
+      expect(find.descendant(of: dates, matching: find.text('Exam: GST cluster test')), findsOneWidget);
+    });
+
     testWidgets("a university's units that share a day are one line, so two different dates are shown", (tester) async {
       await pumpApp(
         tester,

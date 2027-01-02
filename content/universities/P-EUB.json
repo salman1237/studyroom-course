@@ -2,7 +2,7 @@
   "id": "P-EUB",
   "name": {
     "en": "Eastern University, Bangladesh",
-    "bn": "Eastern University, Bangladesh"
+    "bn": "ইস্টার্ন ইউনিভার্সিটি"
   },
   "profile": {
     "ownership": "private",
@@ -14,12 +14,57 @@
       "uni-list"
     ]
   },
+  "location": {
+    "division": "Dhaka",
+    "district": "Dhaka",
+    "address": {
+      "en": "Road 6, Block B, Ashulia Model Town, Savar, Dhaka-1345",
+      "bn": "রোড ৬, ব্লক বি, আশুলিয়া মডেল টাউন, সাভার, ঢাকা-১৩৪৫"
+    },
+    "lat": 23.8732,
+    "lng": 90.3358,
+    "sources": [
+      "campus365"
+    ]
+  },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "Founded in 2003, at Ashulia Model Town, Savar.",
+      "bn": "২০০৩ সালে প্রতিষ্ঠিত; অবস্থান সাভারের আশুলিয়া মডেল টাউনে।"
+    },
+    "facilities": {
+      "en": "Library, labs and university buses.",
+      "bn": "গ্রন্থাগার, ল্যাব ও নিজস্ব বাস।"
+    },
+    "directions": {
+      "en": "Direct university shuttle buses from Mirpur-1, Dhanmondi, and Uttara to Ashulia Model Town.",
+      "bn": "মিরপুর-১, উত্তরা বা ধানমন্ডি থেকে ইস্টার্ন ইউনিভার্সিটির নিজস্ব বাসে আশুলিয়া মডেল টাউন ক্যাম্পাস।"
+    }
+  },
+  "halls": {
+    "note": {
+      "en": "Students stay in hostels and shared flats in Ashulia Model Town, Uttara and Mirpur.",
+      "bn": "শিক্ষার্থীরা থাকে আশুলিয়া মডেল টাউন, উত্তরা ও মিরপুর এলাকার হোস্টেল ও মেসে।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "uni-list",
       "title": "List of universities in Bangladesh - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
     }
   ]
 }

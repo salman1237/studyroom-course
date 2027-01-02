@@ -34,6 +34,23 @@
       "wikipedia"
     ]
   },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "A public science and technology university in Jashore, with its own genome centre.",
+      "bn": "যশোরের সরকারি বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়; আছে নিজস্ব জিনোম সেন্টার।"
+    },
+    "facilities": {
+      "en": "Library, labs, medical centre, auditorium and gymnasium.",
+      "bn": "গ্রন্থাগার, ল্যাব, মেডিকেল সেন্টার, অডিটোরিয়াম ও জিমনেসিয়াম।"
+    },
+    "directions": {
+      "en": "Padma Bridge bus from Dhaka to Jashore (4 hrs) or 45-min flight to Jashore Airport, then 20 mins auto to Ambot-tala / JUST Main Gate.",
+      "bn": "ঢাকা থেকে পদ্মা সেতু হয়ে বাসে ৪ ঘণ্টায় যশোর পালবাড়ি/মণিহার (অথবা ঢাকা-যশোর ফ্লাইট ৪৫ মিনিট); যশোর শহর থেকে অটো/বাসে ২০ মিনিটে আমবটতলা যবিপ্রবি গেট।"
+    }
+  },
   "units": [
     {
       "id": "A",
@@ -105,6 +122,15 @@
       "circular_url": "https://gstadmission.ac.bd/"
     }
   ],
+  "halls": {
+    "note": {
+      "en": "4 halls: 2 for boys, 2 for girls.",
+      "bn": "৪টি হল: ছাত্রদের ২টি, ছাত্রীদের ২টি।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "wikipedia",
@@ -128,6 +154,12 @@
       "id": "palo-gst",
       "title": "Prothom Alo: GST cluster test in March, application dates changed (7 December 2026)",
       "url": "https://www.prothomalo.com/education/admission/qikhwfrv9p",
+      "checked": "2027-01-02"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
       "checked": "2027-01-02"
     }
   ]

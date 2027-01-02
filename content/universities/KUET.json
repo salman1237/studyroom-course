@@ -34,11 +34,22 @@
       "wikipedia"
     ]
   },
-  "halls": {
-    "count": 7,
+  "campus": {
     "sources": [
-      "wikipedia"
-    ]
+      "campus365"
+    ],
+    "intro": {
+      "en": "It began as Khulna Engineering College in 1967 and became a university in 2003.",
+      "bn": "১৯৬৭ সালে খুলনা প্রকৌশল কলেজ হিসেবে শুরু, ২০০৩ সালে বিশ্ববিদ্যালয়।"
+    },
+    "facilities": {
+      "en": "Library, labs, medical centre, auditorium, swimming pool, sports ground and university buses.",
+      "bn": "গ্রন্থাগার, ল্যাব, মেডিকেল সেন্টার, অডিটোরিয়াম, সুইমিং পুল, খেলার মাঠ ও নিজস্ব বাস।"
+    },
+    "directions": {
+      "en": "Take Padma Bridge highway coaches (Sohagh/Hanif/Eagle/Tungipara Express) from Dhaka straight to Fulbarigate, Khulna (4.5–5.5 hrs), 5 mins from KUET Gate; or train to Khulna Station then 20 mins north to Fulbarigate.",
+      "bn": "ঢাকা থেকে পদ্মা সেতু হয়ে সোহাগ/হানিফ/ঈগল/টুঙ্গিপাড়া এক্সপ্রেস বাসে খুলনা ফুলবাড়ীগেট (৪.৫–৫.৫ ঘণ্টা), সেখান থেকে ৫ মিনিটে কুয়েট ক্যাম্পাস। অথবা সুন্দরবন/চিত্রা/জাহানাবাদ এক্সপ্রেস ট্রেনে খুলনা স্টেশন নেমে ২০ মিনিটে ফুলবাড়ীগেট।"
+    }
   },
   "units": [
     {
@@ -62,6 +73,12 @@
       "circular_url": "https://admission.kuet.ac.bd/"
     }
   ],
+  "halls": {
+    "count": 7,
+    "sources": [
+      "wikipedia"
+    ]
+  },
   "sources": [
     {
       "id": "wikipedia",
@@ -85,6 +102,12 @@
       "id": "kuet-circular",
       "title": "KUET first-year admission circular, 2026-27 (a copy of the signed notice)",
       "url": "https://admissioncircular.bd/assets/uploads/circulars/kuet-admission-circular-2026-2027.pdf",
+      "checked": "2027-01-02"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
       "checked": "2027-01-02"
     }
   ]

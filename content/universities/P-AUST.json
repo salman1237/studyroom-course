@@ -2,7 +2,7 @@
   "id": "P-AUST",
   "name": {
     "en": "Ahsanullah University of Science and Technology",
-    "bn": "Ahsanullah University of Science and Technology"
+    "bn": "আহছানউল্লা বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়"
   },
   "profile": {
     "ownership": "private",
@@ -14,12 +14,57 @@
       "uni-list"
     ]
   },
+  "location": {
+    "division": "Dhaka",
+    "district": "Dhaka",
+    "address": {
+      "en": "141 & 142 Love Road, Tejgaon I/A, Dhaka-1208",
+      "bn": "১৪১ ও ১৪২ লাভ রোড, তেজগাঁও শিল্প এলাকা, ঢাকা-১২০৮"
+    },
+    "lat": 23.7638,
+    "lng": 90.4067,
+    "sources": [
+      "campus365"
+    ]
+  },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "Founded in 1995 by Dhaka Ahsania Mission, in Tejgaon, Dhaka; engineering and architecture among its subjects.",
+      "bn": "১৯৯৫ সালে ঢাকা আহছানিয়া মিশন প্রতিষ্ঠা করে; অবস্থান তেজগাঁওয়ে। প্রকৌশল ও স্থাপত্যসহ নানা বিষয় পড়ানো হয়।"
+    },
+    "facilities": {
+      "en": "Library, labs, auditorium and architecture studio.",
+      "bn": "গ্রন্থাগার, ল্যাব, অডিটোরিয়াম ও স্থাপত্য স্টুডিও।"
+    },
+    "directions": {
+      "en": "5 mins on Love Road from Tejgaon Satrasta (near BUTEX) or Hatirjheel; 10 mins from Farmgate Metro station.",
+      "bn": "তেজগাঁও সাতরাস্তা (বুটেক্স মোড়) বা হাতিরঝিল পুলিশ প্লাজা থেকে লাভ রোডে ৫ মিনিটে অস্ট মেইন ক্যাম্পাস; ফার্মগেট মেট্রো থেকে ১০ মিনিট।"
+    }
+  },
+  "halls": {
+    "note": {
+      "en": "Students stay in hostels and shared flats in Tejgaon, Moghbazar, Niketan and Farmgate.",
+      "bn": "শিক্ষার্থীরা থাকে তেজগাঁও, মগবাজার, নিকেতন ও ফার্মগেট এলাকার হোস্টেল ও মেসে।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "uni-list",
       "title": "List of universities in Bangladesh - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
     }
   ]
 }

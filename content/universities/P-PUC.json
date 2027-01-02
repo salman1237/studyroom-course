@@ -2,7 +2,7 @@
   "id": "P-PUC",
   "name": {
     "en": "Premier University, Chittagong",
-    "bn": "Premier University, Chittagong"
+    "bn": "প্রিমিয়ার ইউনিভার্সিটি, চট্টগ্রাম"
   },
   "profile": {
     "ownership": "private",
@@ -14,12 +14,57 @@
       "uni-list"
     ]
   },
+  "location": {
+    "division": "Chattogram",
+    "district": "Chattogram",
+    "address": {
+      "en": "541 O.R. Nizam Road, GEC Circle, Chattogram-4000",
+      "bn": "৫৪১ ও. আর. নিজাম রোড, জিইসি মোড়, চট্টগ্রাম-৪০০০"
+    },
+    "lat": 22.3591,
+    "lng": 91.8215,
+    "sources": [
+      "campus365"
+    ]
+  },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "At GEC Circle, in the centre of Chattogram.",
+      "bn": "চট্টগ্রাম শহরের কেন্দ্রে জিইসি মোড়ে অবস্থিত।"
+    },
+    "facilities": {
+      "en": "Library, auditorium and architecture studio.",
+      "bn": "গ্রন্থাগার, অডিটোরিয়াম ও স্থাপত্য স্টুডিও।"
+    },
+    "directions": {
+      "en": "Located directly at GEC Circle (O.R. Nizam Road) in central Chattogram.",
+      "bn": "চট্টগ্রাম শহরের কেন্দ্রে জিইসি মোড়ে (ও.আর. নিজাম রোড)।"
+    }
+  },
+  "halls": {
+    "note": {
+      "en": "Students stay in hostels and shared flats in GEC Circle, Chawkbazar and Dampara.",
+      "bn": "শিক্ষার্থীরা থাকে জিইসি মোড়, চকবাজার ও দামপাড়া এলাকার হোস্টেল ও মেসে।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "uni-list",
       "title": "List of universities in Bangladesh - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
     }
   ]
 }

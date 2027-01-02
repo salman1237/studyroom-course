@@ -34,6 +34,23 @@
       "wikipedia"
     ]
   },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "It began as an engineering college in 1964 and became a university in 2003, in Kazla, Rajshahi.",
+      "bn": "১৯৬৪ সালে প্রকৌশল কলেজ হিসেবে শুরু, ২০০৩ সালে বিশ্ববিদ্যালয়; অবস্থান রাজশাহীর কাজলায়।"
+    },
+    "facilities": {
+      "en": "Library, labs, medical centre, auditorium, gymnasium and university buses.",
+      "bn": "গ্রন্থাগার, ল্যাব, মেডিকেল সেন্টার, অডিটোরিয়াম, জিমনেসিয়াম ও নিজস্ব বাস।"
+    },
+    "directions": {
+      "en": "Take Banalata/Padma/Silkcity train to Rajshahi Station then 10–15 mins auto to Talaimari/RUET Gate; or Dhaka–Rajshahi bus directly to Talaimari Mor.",
+      "bn": "ঢাকা থেকে বনলতা/পদ্মা/সিল্কসিটি ট্রেনে রাজশাহী স্টেশন নেমে অটোরিকশায় ১০–১৫ মিনিটে তালাইমারী/রুয়েট গেট; অথবা ঢাকা–রাজশাহী বাসে তালাইমারী মোড় নেমে ৫ মিনিটে রুয়েট।"
+    }
+  },
   "units": [
     {
       "id": "KA",
@@ -76,6 +93,15 @@
       }
     }
   ],
+  "halls": {
+    "note": {
+      "en": "7 halls: 6 for boys, 1 for girls.",
+      "bn": "৭টি হল: ছাত্রদের ৬টি, ছাত্রীদের ১টি।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "wikipedia",
@@ -100,6 +126,12 @@
       "title": "RUET first-year undergraduate admission circular, session 2026-2027 (2 December 2026)",
       "url": "https://www.ruet.ac.bd/public/storage/notices/notice-of-undergraduate-admission-2026-27.pdf",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
     }
   ]
 }

@@ -2,7 +2,7 @@
   "id": "P-EWU",
   "name": {
     "en": "East West University",
-    "bn": "East West University"
+    "bn": "ইস্ট ওয়েস্ট ইউনিভার্সিটি"
   },
   "profile": {
     "ownership": "private",
@@ -14,12 +14,57 @@
       "uni-list"
     ]
   },
+  "location": {
+    "division": "Dhaka",
+    "district": "Dhaka",
+    "address": {
+      "en": "A/2 Jahurul Islam Avenue, Aftabnagar, Dhaka-1212",
+      "bn": "এ/২ জহুরুল ইসলাম এভিনিউ, আফতাবনগর, ঢাকা-১২১২"
+    },
+    "lat": 23.7685,
+    "lng": 90.4255,
+    "sources": [
+      "campus365"
+    ]
+  },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "Founded in 1996, in Aftabnagar, Dhaka.",
+      "bn": "১৯৯৬ সালে প্রতিষ্ঠিত; অবস্থান ঢাকার আফতাবনগরে।"
+    },
+    "facilities": {
+      "en": "Library, labs and cafeteria.",
+      "bn": "গ্রন্থাগার, ল্যাব ও ক্যাফেটেরিয়া।"
+    },
+    "directions": {
+      "en": "5 mins east from Rampura Bridge into Aftabnagar Main Road (walking distance from Merul Badda / Banasree).",
+      "bn": "রামপুরা ব্রিজ থেকে পূর্বদিকে আফতাবনগর গেটে নেমে রিকশা/হাঁটাপথে ৫ মিনিটে ইস্ট ওয়েস্ট ইউনিভার্সিটি।"
+    }
+  },
+  "halls": {
+    "note": {
+      "en": "Students stay in hostels and shared flats in Aftabnagar, Banasree and Rampura.",
+      "bn": "শিক্ষার্থীরা থাকে আফতাবনগর, বনশ্রী ও রামপুরা এলাকার হোস্টেল ও মেসে।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "uni-list",
       "title": "List of universities in Bangladesh - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
     }
   ]
 }

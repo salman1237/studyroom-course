@@ -1,0 +1,68 @@
+{
+  "id": "P-IUT",
+  "name": {
+    "en": "Islamic University of Technology",
+    "bn": "ইসলামিক ইউনিভার্সিটি অব টেকনোলজি"
+  },
+  "short_name": {
+    "en": "IUT",
+    "bn": "আইইউটি"
+  },
+  "profile": {
+    "ownership": "private",
+    "category": "engineering",
+    "established": 1978,
+    "website": "https://www.iutoic-dhaka.edu/",
+    "wikipedia": "https://en.wikipedia.org/wiki/Islamic_University_of_Technology",
+    "sources": [
+      "campus365"
+    ]
+  },
+  "location": {
+    "division": "Dhaka",
+    "district": "Gazipur",
+    "address": {
+      "en": "Board Bazar, Gazipur-1704",
+      "bn": "বোর্ড বাজার, গাজীপুর-১৭০৪"
+    },
+    "lat": 23.9481,
+    "lng": 90.3792,
+    "sources": [
+      "campus365"
+    ]
+  },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "Founded in 1978 and run by the Organisation of Islamic Cooperation (OIC), for engineering and technology.",
+      "bn": "১৯৭৮ সালে প্রতিষ্ঠিত, পরিচালনা করে ইসলামি সহযোগিতা সংস্থা (ওআইসি)। পড়ানো হয় প্রকৌশল ও প্রযুক্তি।"
+    },
+    "facilities": {
+      "en": "Labs, medical centre, auditorium, swimming pool and central mosque.",
+      "bn": "ল্যাব, মেডিকেল সেন্টার, অডিটোরিয়াম, সুইমিং পুল ও কেন্দ্রীয় মসজিদ।"
+    },
+    "directions": {
+      "en": "From Dhaka Airport or Uttara Abdullahpur, take Gazipur-bound bus (BRT/Balaka/Gazipur Paribahan) or CNG for 25–40 mins directly to Board Bazar / IUT Main Gate.",
+      "bn": "ঢাকা এয়ারপোর্ট বা উত্তরা আব্দুল্লাহপুর থেকে গাজীপুর/টঙ্গীগামী বাস (বিআরটি/বলাকা/গাজীপুর পরিবহন) বা সিএনজিতে ২৫–৪০ মিনিটে সরাসরি বোর্ড বাজার আইইউটি গেট।"
+    }
+  },
+  "halls": {
+    "note": {
+      "en": "Halls for boys and girls on the campus.",
+      "bn": "ক্যাম্পাসে ছাত্র ও ছাত্রীদের হল আছে।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
+  "sources": [
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
+    }
+  ]
+}

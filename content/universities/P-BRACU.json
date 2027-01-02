@@ -2,7 +2,7 @@
   "id": "P-BRACU",
   "name": {
     "en": "BRAC University",
-    "bn": "BRAC University"
+    "bn": "ব্র্যাক বিশ্ববিদ্যালয়"
   },
   "profile": {
     "ownership": "private",
@@ -14,12 +14,57 @@
       "uni-list"
     ]
   },
+  "location": {
+    "division": "Dhaka",
+    "district": "Dhaka",
+    "address": {
+      "en": "Kha 224 Pragati Sarani, Merul Badda, Dhaka-1212",
+      "bn": "খ ২২৪ প্রগতি সরণি, মেরুল বাড্ডা, ঢাকা-১২১২"
+    },
+    "lat": 23.7732,
+    "lng": 90.4247,
+    "sources": [
+      "campus365"
+    ]
+  },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "Founded in 2001 by Sir Fazle Hasan Abed, in Merul Badda, Dhaka.",
+      "bn": "২০০১ সালে স্যার ফজলে হাসান আবেদ প্রতিষ্ঠা করেন; অবস্থান ঢাকার মেরুল বাড্ডায়।"
+    },
+    "facilities": {
+      "en": "Library, labs, auditorium and gymnasium.",
+      "bn": "গ্রন্থাগার, ল্যাব, অডিটোরিয়াম ও জিমনেসিয়াম।"
+    },
+    "directions": {
+      "en": "Located directly on Pragati Sarani at Merul Badda (next to Hatirjheel Water Taxi Ghat, 5–10 mins from Rampura Bridge or Mohakhali/Gulshan-1).",
+      "bn": "রামপুরা ব্রিজ বা নতুন বাজার থেকে প্রগতি সরণি দিয়ে ৫–১০ মিনিটে মেরুল বাড্ডা ব্র্যাক বিশ্ববিদ্যালয় প্রধান ফটক (হাতিরঝিল ওয়াটার ট্যাক্সি ঘাটের পাশেই)।"
+    }
+  },
+  "halls": {
+    "note": {
+      "en": "One semester at the residential campus in Savar; otherwise hostels and flats in Merul Badda, Aftabnagar and Niketan.",
+      "bn": "একটি সেমিস্টার সাভারের আবাসিক ক্যাম্পাসে; বাকি সময় মেরুল বাড্ডা, আফতাবনগর ও নিকেতনের হোস্টেল ও ফ্ল্যাটে।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "uni-list",
       "title": "List of universities in Bangladesh - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
     }
   ]
 }

@@ -32,6 +32,28 @@
       "wikipedia"
     ]
   },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "Founded in 2019, the country's public university for aviation and aerospace.",
+      "bn": "২০১৯ সালে প্রতিষ্ঠিত এভিয়েশন ও অ্যারোস্পেসের সরকারি বিশ্ববিদ্যালয়।"
+    },
+    "directions": {
+      "en": "Dhaka office at Tejgaon Old Airport (10 mins from Bijoy Sarani Metro); main campus in Lalmonirhat (Lalmoni Express train or Saidpur Airport).",
+      "bn": "ঢাকা পুরাতন বিমানবন্দর তেজগাঁও (ফার্মগেট/বিজয় সরণি মেট্রো থেকে ১০ মিনিট) এবং লালমনিরহাট সদর ক্যাম্পাস (লালমনি এক্সপ্রেস ট্রেন বা সৈয়দপুর বিমানবন্দর)।"
+    }
+  },
+  "halls": {
+    "note": {
+      "en": "Halls for boys and girls on the Lalmonirhat campus.",
+      "bn": "লালমনিরহাট ক্যাম্পাসে ছাত্র ও ছাত্রীদের হল আছে।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "wikipedia",
@@ -44,6 +66,12 @@
       "title": "List of universities in Bangladesh - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
     }
   ]
 }

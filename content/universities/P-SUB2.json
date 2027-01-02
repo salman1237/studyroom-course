@@ -2,7 +2,7 @@
   "id": "P-SUB2",
   "name": {
     "en": "Stamford University Bangladesh",
-    "bn": "Stamford University Bangladesh"
+    "bn": "স্ট্যামফোর্ড ইউনিভার্সিটি বাংলাদেশ"
   },
   "profile": {
     "ownership": "private",
@@ -14,12 +14,57 @@
       "uni-list"
     ]
   },
+  "location": {
+    "division": "Dhaka",
+    "district": "Dhaka",
+    "address": {
+      "en": "51 Siddeswari Road, Ramna, Dhaka-1217",
+      "bn": "৫১ সিদ্ধেশ্বরী রোড, রমনা, ঢাকা-১২১৭"
+    },
+    "lat": 23.7442,
+    "lng": 90.4087,
+    "sources": [
+      "campus365"
+    ]
+  },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "Founded in 2002, in Siddeswari, Dhaka; film and media, pharmacy, engineering and law among its subjects.",
+      "bn": "২০০২ সালে প্রতিষ্ঠিত; অবস্থান ঢাকার সিদ্ধেশ্বরীতে। ফিল্ম ও মিডিয়া, ফার্মেসি, প্রকৌশল ও আইনসহ নানা বিষয় পড়ানো হয়।"
+    },
+    "facilities": {
+      "en": "Library, labs, auditorium, cafeteria and media studio.",
+      "bn": "গ্রন্থাগার, ল্যাব, অডিটোরিয়াম, ক্যাফেটেরিয়া ও মিডিয়া স্টুডিও।"
+    },
+    "directions": {
+      "en": "5 mins from Mouchak, Malibagh Mor, or Shantinagar on Siddeswari Road.",
+      "bn": "মৌচাক/মালিবাগ মোড় বা শান্তিনগর থেকে ৫ মিনিটে সিদ্ধেশ্বরী স্ট্যামফোর্ড ক্যাম্পাস।"
+    }
+  },
+  "halls": {
+    "note": {
+      "en": "Students stay in hostels and shared flats in Siddeswari, Malibagh, Shantinagar and Mouchak.",
+      "bn": "শিক্ষার্থীরা থাকে সিদ্ধেশ্বরী, মালিবাগ, শান্তিনগর ও মৌচাক এলাকার হোস্টেল ও মেসে।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "uni-list",
       "title": "List of universities in Bangladesh - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
     }
   ]
 }

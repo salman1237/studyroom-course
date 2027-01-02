@@ -42,11 +42,9 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 - **F125 passing (2027-01-02, D-097): exam dates 2026-27 for 32 more universities**, each from its notice; a second reader compared every fact
   with the scans: PASS. Content only, no app change. **BN to review:** the new exam notes. Next F126: the "Add" rows of the client's
   profiles (places, Bangla names, directions, halls, introductions, IUT, NITER: the human's yes), then reminders every 3 hours (texts with the human).
-- **The client's 96 university profiles were compared with our guide, nothing merged (2027-01-02; waits for the human's yes):** 80 are ours
-  too, 16 are exams, clusters or colleges. New: places of 36, Bangla names of 32, routes of 80, halls of 62. The file names no source per
-  fact. **Its seven JU exam dates are wrong** (official schedule of 21 Dec: D 10-11, E 11, IBA 12, A 12-13, C1 13, B 14, C 17-18 January); GST,
-  DU, RU, JnU and RUET agree with others. Ten websites are old addresses of renamed universities. The 192 "logos and banners" are drawn from
-  one template (initials in a shield), not the universities' own logos or photos.
+- **F126 passing (2027-01-02, D-098): the client's university directory in the guide**, the rows the human approved. The review's points fixed
+  (a metro station that doesn't exist, two travel times that disagreed). **BN to review:** the 82 `campus` texts, `uniCampusHas`. Then
+  F127: a reminder every 3 hours (default), by next exam, form deadline and practice; the texts were sent to the human, who hasn't answered yet.
 - **GST today:** 2020-21 to 2025-26, units A-C, for practice; one mock (C 2020-21). C 2021-22 and C 2022-23 wait for their rules.
 - **Next: more mocks. The data team's form was checked on 2027-01-01:**
   - *The 50 new papers* are 47 (three come twice), exported from the same master SQL as our bank. By their own sheet most are

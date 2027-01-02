@@ -2,7 +2,7 @@
   "id": "P-UU",
   "name": {
     "en": "Uttara University",
-    "bn": "Uttara University"
+    "bn": "উত্তরা ইউনিভার্সিটি"
   },
   "profile": {
     "ownership": "private",
@@ -14,12 +14,57 @@
       "uni-list"
     ]
   },
+  "location": {
+    "division": "Dhaka",
+    "district": "Dhaka",
+    "address": {
+      "en": "Holding 77, Beribadh Road, Turag, Uttara, Dhaka-1230",
+      "bn": "হোল্ডিং ৭৭, বেড়িবাঁধ সড়ক, তুরাগ, উত্তরা, ঢাকা-১২৩০"
+    },
+    "lat": 23.8763,
+    "lng": 90.3545,
+    "sources": [
+      "campus365"
+    ]
+  },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "Founded in 2003, on Beribadh Road, Uttara, Dhaka.",
+      "bn": "২০০৩ সালে প্রতিষ্ঠিত; অবস্থান ঢাকার উত্তরার বেড়িবাঁধ সড়কে।"
+    },
+    "facilities": {
+      "en": "Library, labs, auditorium and university buses.",
+      "bn": "গ্রন্থাগার, ল্যাব, অডিটোরিয়াম ও নিজস্ব বাস।"
+    },
+    "directions": {
+      "en": "10 mins from Dhaka Metro Rail \"Uttara North\" or \"Uttara Center\" station to Beribadh Road.",
+      "bn": "ঢাকা মেট্রোরেল \"উত্তরা উত্তর\" বা \"উত্তরা সেন্টার\" স্টেশন থেকে ১০ মিনিটে তুরাগ বেড়িবাঁধ স্থায়ী ক্যাম্পাস।"
+    }
+  },
+  "halls": {
+    "note": {
+      "en": "Students stay in hostels and shared flats in Uttara, Sectors 10 to 14.",
+      "bn": "শিক্ষার্থীরা থাকে উত্তরা ১০ থেকে ১৪ নম্বর সেক্টর এলাকার হোস্টেল ও মেসে।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "uni-list",
       "title": "List of universities in Bangladesh - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
     }
   ]
 }

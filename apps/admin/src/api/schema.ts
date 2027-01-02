@@ -1801,6 +1801,22 @@ export interface components {
             verified: number;
         };
         /**
+         * Campus
+         * @description What the place is like, in a few words (F126).
+         */
+        Campus: {
+            /** @description How to get there, as one text */
+            directions?: components["schemas"]["Text"] | null;
+            facilities?: components["schemas"]["Text"] | null;
+            /** @description What the university is, without claims nobody can check */
+            intro?: components["schemas"]["Text"] | null;
+            /**
+             * Sources
+             * @description Ids of the document's sources this section comes from
+             */
+            sources: string[];
+        };
+        /**
          * ClientResult
          * @description What the app's own grading showed (Dart engine); compared, never trusted.
          */
@@ -3251,6 +3267,7 @@ export interface components {
         };
         /** University */
         University: {
+            campus?: components["schemas"]["Campus"] | null;
             departments?: components["schemas"]["Departments"] | null;
             halls?: components["schemas"]["Halls"] | null;
             /**

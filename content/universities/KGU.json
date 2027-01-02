@@ -34,6 +34,23 @@
       "wikipedia"
     ]
   },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "A public university in Kishoreganj.",
+      "bn": "কিশোরগঞ্জের সরকারি বিশ্ববিদ্যালয়।"
+    },
+    "facilities": {
+      "en": "Library and labs.",
+      "bn": "গ্রন্থাগার ও ল্যাব।"
+    },
+    "directions": {
+      "en": "Take Egarosindhur/Kishoreganj Express train from Dhaka Kamalapur (3.5 hrs) or Ananya/Jatayat bus from Mohakhali (3 hrs).",
+      "bn": "ঢাকা কমলাপুর থেকে এগারোসিন্দুর/কিশোরগঞ্জ এক্সপ্রেস ট্রেনে ৩.৫ ঘণ্টায় কিশোরগঞ্জ স্টেশন; অথবা মহাখালী থেকে অনন্যা/যাতায়াত বাসে ৩ ঘণ্টা।"
+    }
+  },
   "units": [
     {
       "id": "A",
@@ -105,6 +122,15 @@
       "circular_url": "https://gstadmission.ac.bd/"
     }
   ],
+  "halls": {
+    "note": {
+      "en": "Halls are being built; students live in messes and hostels in Kishoreganj town.",
+      "bn": "হল তৈরি হচ্ছে; শিক্ষার্থীরা থাকে কিশোরগঞ্জ শহরের মেস ও হোস্টেলে।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "wikipedia",
@@ -128,6 +154,12 @@
       "id": "palo-gst",
       "title": "Prothom Alo: GST cluster test in March, application dates changed (7 December 2026)",
       "url": "https://www.prothomalo.com/education/admission/qikhwfrv9p",
+      "checked": "2027-01-02"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
       "checked": "2027-01-02"
     }
   ]

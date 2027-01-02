@@ -428,6 +428,8 @@
   "uniSectionLocation": "অবস্থান",
   "uniSectionTravel": "কীভাবে যাবে",
   "uniSectionLiving": "হল ও থাকা-খাওয়া",
+  "uniSectionAbout": "পরিচিতি",
+  "uniCampusHas": "ক্যাম্পাসে আছে: {things}",
   "uniSectionDepartments": "বিভাগসমূহ",
   "uniSectionRankings": "র‍্যাংকিং",
   "uniSectionLinks": "লিংক ও হেল্পলাইন",

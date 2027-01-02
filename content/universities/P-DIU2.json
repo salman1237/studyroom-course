@@ -2,7 +2,7 @@
   "id": "P-DIU2",
   "name": {
     "en": "Daffodil International University",
-    "bn": "Daffodil International University"
+    "bn": "ড্যাফোডিল ইন্টারন্যাশনাল ইউনিভার্সিটি"
   },
   "profile": {
     "ownership": "private",
@@ -14,12 +14,57 @@
       "uni-list"
     ]
   },
+  "location": {
+    "division": "Dhaka",
+    "district": "Dhaka",
+    "address": {
+      "en": "Daffodil Smart City, Birulia, Savar, Dhaka-1216",
+      "bn": "ড্যাফোডিল স্মার্ট সিটি, বিরুলিয়া, সাভার, ঢাকা-১২১৬"
+    },
+    "lat": 23.8769,
+    "lng": 90.3202,
+    "sources": [
+      "campus365"
+    ]
+  },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "Founded in 2002, at Daffodil Smart City in Birulia, Savar.",
+      "bn": "২০০২ সালে প্রতিষ্ঠিত; অবস্থান সাভারের বিরুলিয়ায় ড্যাফোডিল স্মার্ট সিটিতে।"
+    },
+    "facilities": {
+      "en": "Labs, swimming pool, sports ground and university buses.",
+      "bn": "ল্যাব, সুইমিং পুল, খেলার মাঠ ও নিজস্ব বাস।"
+    },
+    "directions": {
+      "en": "Direct DIU shuttle buses from Dhanmondi, Mirpur, Uttara, Savar, and Tongi; 20 mins from Mirpur-1 via Birulia Bridge.",
+      "bn": "ঢাকার ধানমন্ডি, মিরপুর, উত্তরা, সাভার ও টঙ্গী থেকে ডিআইইউ-এর নিজস্ব বাসে সরাসরি বিরুলিয়া স্মার্ট সিটি ক্যাম্পাস; অথবা মিরপুর-১ থেকে বিরুলিয়া ব্রিজ হয়ে ২০ মিনিট।"
+    }
+  },
+  "halls": {
+    "note": {
+      "en": "5 halls on the campus, separate for boys and girls.",
+      "bn": "৫টি হল, ক্যাম্পাসেই; ছাত্র ও ছাত্রীদের আলাদা।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "uni-list",
       "title": "List of universities in Bangladesh - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
     }
   ]
 }

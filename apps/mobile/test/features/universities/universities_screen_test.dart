@@ -188,6 +188,77 @@ Future<void> section(WidgetTester tester, String label) async {
 
 void main() {
   group('admission routine', () {
+    testWidgets("the student's own exam in a line many universities share: marked, and it opens the student's own", (
+      tester,
+    ) async {
+      // the target is DU's Unit A; BU comes first by name
+      await openTab(
+        tester,
+        guide: FakeGuideRepository.of(
+          guideJson([
+            for (final id in ['BU', 'DU'])
+              university(
+                id,
+                extra: {
+                  'profile': {
+                    'ownership': 'public',
+                    'category': 'general',
+                    'admission_test': 'gst',
+                    'sources': ['s1'],
+                  },
+                  'sources': [source('s1'), source('circ')],
+                  'units': [unit('A', exam: '2027-03-27')],
+                },
+              ),
+          ]),
+        ),
+      );
+      final mine = find.byKey(const Key('uni-your-exam'));
+      expect(find.descendant(of: mine, matching: find.text('Your exam')), findsOneWidget);
+      expect(
+        find.descendant(of: mine, matching: find.text('GST cluster test, 2 universities · Unit A')),
+        findsOneWidget,
+      );
+      await tester.tap(mine);
+      await tester.pumpAndSettle();
+      expect(find.text('University DU'), findsWidgets);
+    });
+
+    for (final bn in [false, true]) {
+      testWidgets(
+        'a day of the GST test is one line for all its universities, with their number (F126, ${bn ? 'bn' : 'en'})',
+        (tester) async {
+          await openTab(
+            tester,
+            locale: Locale(bn ? 'bn' : 'en'),
+            guide: FakeGuideRepository.of(
+              guideJson([
+                for (final id in ['BU', 'IU', 'JUST'])
+                  university(
+                    id,
+                    extra: {
+                      'profile': {
+                        'ownership': 'public',
+                        'category': 'general',
+                        'admission_test': 'gst',
+                        'sources': ['s1'],
+                      },
+                      'sources': [source('s1'), source('circ')],
+                      'units': [unit('A', exam: '2027-03-27'), unit('B', exam: '2027-03-20')],
+                    },
+                  ),
+              ]),
+            ),
+          );
+          final line = bn
+              ? 'জিএসটি গুচ্ছ পরীক্ষা, ৩টা বিশ্ববিদ্যালয় · ইউনিট A'
+              : 'GST cluster test, 3 universities · Unit A';
+          expect(find.text(line), findsOneWidget);
+          expect(find.textContaining('BU'), findsNothing);
+        },
+      );
+    }
+
     testWidgets('upcoming dates by date, with what happens and how many days are left (en)', (tester) async {
       await openTab(tester);
       expect(screenTitle('Universities'), findsOneWidget);
@@ -415,6 +486,54 @@ void main() {
         reason: "no count of departments here: 'Show all 10' under their own source",
       );
     });
+
+    for (final bn in [false, true]) {
+      testWidgets(
+        'what it is, what the campus has and how to get there, each under its source (F126, ${bn ? 'bn' : 'en'})',
+        (tester) async {
+          const campus = {
+            'intro': {'en': 'Founded in 1990 in a small town.', 'bn': '১৯৯০ সালে ছোট এক শহরে প্রতিষ্ঠিত।'},
+            'facilities': {'en': 'Library and labs.', 'bn': 'গ্রন্থাগার ও ল্যাব।'},
+            'directions': {'en': 'A bus to the main gate.', 'bn': 'মেইন গেট পর্যন্ত বাস।'},
+            'sources': ['dir'],
+          };
+          await openTab(
+            tester,
+            locale: Locale(bn ? 'bn' : 'en'),
+            guide: FakeGuideRepository.of(
+              guideJson([
+                university(
+                  'P-X',
+                  en: 'Example University',
+                  extra: {
+                    'sources': [source('s1'), source('dir', title: 'Campus365: university directory')],
+                    'campus': campus,
+                  },
+                ),
+              ]),
+            ),
+          );
+          await tester.tap(find.text(bn ? 'সব বিশ্ববিদ্যালয়' : 'All universities'));
+          await tester.pumpAndSettle();
+          await tester.tap(find.byKey(const ValueKey('P-X')));
+          await tester.pumpAndSettle();
+          await section(tester, bn ? 'এক নজরে' : 'Overview');
+          expect(find.text(bn ? 'পরিচিতি' : 'About it'), findsOneWidget);
+          expect(
+            find.text(bn ? '১৯৯০ সালে ছোট এক শহরে প্রতিষ্ঠিত।' : 'Founded in 1990 in a small town.'),
+            findsOneWidget,
+          );
+          expect(
+            find.text(bn ? 'ক্যাম্পাসে আছে: গ্রন্থাগার ও ল্যাব।' : 'On the campus: Library and labs.'),
+            findsOneWidget,
+          );
+          expect(find.textContaining('Campus365: university directory'), findsOneWidget);
+          await section(tester, bn ? 'থাকা ও যাতায়াত' : 'Living and travel');
+          await scrollTo(tester, find.text(bn ? 'মেইন গেট পর্যন্ত বাস।' : 'A bus to the main gate.'));
+          expect(find.textContaining(bn ? 'আনুমানিক' : 'approximate'), findsNothing); // no costs, no word on them
+        },
+      );
+    }
 
     testWidgets('location opens the maps app at the university; travel shows approximate costs', (tester) async {
       final links = await openDu(tester);

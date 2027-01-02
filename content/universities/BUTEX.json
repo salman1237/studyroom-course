@@ -32,11 +32,22 @@
       "wikipedia"
     ]
   },
-  "halls": {
-    "count": 4,
+  "campus": {
     "sources": [
-      "wikipedia"
-    ]
+      "campus365"
+    ],
+    "intro": {
+      "en": "A public university for textile engineering in Tejgaon, Dhaka; a university since 2010.",
+      "bn": "ঢাকার তেজগাঁওয়ে টেক্সটাইল প্রকৌশলের সরকারি বিশ্ববিদ্যালয়; ২০১০ সাল থেকে বিশ্ববিদ্যালয়।"
+    },
+    "facilities": {
+      "en": "Library, labs, medical centre and auditorium.",
+      "bn": "গ্রন্থাগার, ল্যাব, মেডিকেল সেন্টার ও অডিটোরিয়াম।"
+    },
+    "directions": {
+      "en": "Take Dhaka Metro Rail to \"Farmgate\" or \"Bijoy Sarani\" station, then 10 mins to Tejgaon Satrasta / BUTEX Campus; 10 mins from Mohakhali or Moghbazar.",
+      "bn": "ঢাকা মেট্রোরেল (MRT Line-6) দিয়ে \"ফার্মগেট\" বা \"বিজয় সরণি\" স্টেশনে নেমে রিকশা/বাসে ১০ মিনিটে তেজগাঁও সাতরাস্তা বুটেক্স ক্যাম্পাস। মহাখালী বা মগবাজার থেকেও ১০ মিনিট।"
+    }
   },
   "units": [
     {
@@ -61,6 +72,12 @@
       "circular_url": "https://www.butex.edu.bd/wp-content/uploads/2026/11/20261119_%E0%A6%AD%E0%A6%B0%E0%A7%8D%E0%A6%A4%E0%A6%BF-%E0%A6%AC%E0%A6%BF%E0%A6%9C%E0%A7%8D%E0%A6%9E%E0%A6%AA%E0%A7%8D%E0%A6%A4%E0%A6%BF.pdf"
     }
   ],
+  "halls": {
+    "count": 4,
+    "sources": [
+      "wikipedia"
+    ]
+  },
   "sources": [
     {
       "id": "wikipedia",
@@ -78,6 +95,12 @@
       "id": "butex-circular",
       "title": "BUTEX admission circular, 2026-27 (19 November 2026)",
       "url": "https://www.butex.edu.bd/wp-content/uploads/2026/11/20261119_%E0%A6%AD%E0%A6%B0%E0%A7%8D%E0%A6%A4%E0%A6%BF-%E0%A6%AC%E0%A6%BF%E0%A6%9C%E0%A7%8D%E0%A6%9E%E0%A6%AA%E0%A7%8D%E0%A6%A4%E0%A6%BF.pdf",
+      "checked": "2027-01-02"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
       "checked": "2027-01-02"
     }
   ]

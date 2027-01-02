@@ -34,6 +34,23 @@
       "wikipedia"
     ]
   },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "Founded in 2006 in Khulshi, Chattogram, for veterinary and animal sciences, food science and fisheries.",
+      "bn": "২০০৬ সালে চট্টগ্রামের খুলশীতে প্রতিষ্ঠিত; পড়ানো হয় ভেটেরিনারি, প্রাণিসম্পদ, খাদ্যবিজ্ঞান ও মৎস্যবিজ্ঞান।"
+    },
+    "facilities": {
+      "en": "Labs and veterinary hospital.",
+      "bn": "ল্যাব ও ভেটেরিনারি হাসপাতাল।"
+    },
+    "directions": {
+      "en": "Located 10 mins from Chattogram GEC Circle or A.K. Khan Gate on Zakir Hossain Road, Khulshi.",
+      "bn": "চট্টগ্রাম জিইসি মোড় বা এ.কে. খান মোড় থেকে জাকির হোসেন রোডে ১০ মিনিটে খুলশী সিভাসু ক্যাম্পাস।"
+    }
+  },
   "halls": {
     "count": 4,
     "sources": [
@@ -58,6 +75,12 @@
       "title": "কৃষি গুচ্ছ ভর্তি ব্যবস্থা (বাংলাদেশ) - বাংলা উইকিপিডিয়া",
       "url": "https://bn.wikipedia.org/wiki/%E0%A6%95%E0%A7%83%E0%A6%B7%E0%A6%BF_%E0%A6%97%E0%A7%81%E0%A6%9A%E0%A7%8D%E0%A6%9B_%E0%A6%AD%E0%A6%B0%E0%A7%8D%E0%A6%A4%E0%A6%BF_%E0%A6%AC%E0%A7%8D%E0%A6%AF%E0%A6%AC%E0%A6%B8%E0%A7%8D%E0%A6%A5%E0%A6%BE_%28%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE%E0%A6%A6%E0%A7%87%E0%A6%B6%29",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
     }
   ]
 }

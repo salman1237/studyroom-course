@@ -34,6 +34,23 @@
       "wikipedia"
     ]
   },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "A public agricultural university in Salna, Gazipur.",
+      "bn": "গাজীপুরের সালনায় সরকারি কৃষি বিশ্ববিদ্যালয়।"
+    },
+    "facilities": {
+      "en": "Library, labs and auditorium.",
+      "bn": "গ্রন্থাগার, ল্যাব ও অডিটোরিয়াম।"
+    },
+    "directions": {
+      "en": "Take any Mymensingh-bound bus from Dhaka Mohakhali or Abdullahpur past Gazipur Chowrasta directly to Salna GAU Gate (1.5–2 hrs).",
+      "bn": "ঢাকা মহাখালী বা আব্দুল্লাহপুর থেকে ময়মনসিংহগামী যেকোনো বাসে গাজীপুর চৌরাস্তা পার হয়ে সরাসরি সালনা/কৃষি বিশ্ববিদ্যালয় গেট (১.৫–২ ঘণ্টা)।"
+    }
+  },
   "halls": {
     "count": 6,
     "sources": [
@@ -58,6 +75,12 @@
       "title": "কৃষি গুচ্ছ ভর্তি ব্যবস্থা (বাংলাদেশ) - বাংলা উইকিপিডিয়া",
       "url": "https://bn.wikipedia.org/wiki/%E0%A6%95%E0%A7%83%E0%A6%B7%E0%A6%BF_%E0%A6%97%E0%A7%81%E0%A6%9A%E0%A7%8D%E0%A6%9B_%E0%A6%AD%E0%A6%B0%E0%A7%8D%E0%A6%A4%E0%A6%BF_%E0%A6%AC%E0%A7%8D%E0%A6%AF%E0%A6%AC%E0%A6%B8%E0%A7%8D%E0%A6%A5%E0%A6%BE_%28%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE%E0%A6%A6%E0%A7%87%E0%A6%B6%29",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
     }
   ]
 }

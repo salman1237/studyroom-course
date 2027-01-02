@@ -34,6 +34,23 @@
       "wikipedia"
     ]
   },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "A public science, agriculture and technology university in Dumki, Patuakhali.",
+      "bn": "পটুয়াখালীর দুমকিতে বিজ্ঞান, কৃষি ও প্রযুক্তির সরকারি বিশ্ববিদ্যালয়।"
+    },
+    "facilities": {
+      "en": "Library, medical centre, auditorium, gymnasium and research farm.",
+      "bn": "গ্রন্থাগার, মেডিকেল সেন্টার, অডিটোরিয়াম, জিমনেসিয়াম ও গবেষণা খামার।"
+    },
+    "directions": {
+      "en": "Take Padma Bridge highway bus from Dhaka (4.5 hrs) to Lebukhali/Dumki PSTU Square, or overnight launch from Sadarghat.",
+      "bn": "ঢাকা থেকে পদ্মা সেতু হয়ে পটুয়াখালী/কুয়াকাটাগামী বাসে ৪.৫ ঘণ্টায় লেবুখালী/দুমকি পবিপ্রবি স্কয়ার; অথবা সদরঘাট থেকে পটুয়াখালী/বগা লঞ্চে।"
+    }
+  },
   "units": [
     {
       "id": "A",
@@ -105,6 +122,15 @@
       "circular_url": "https://gstadmission.ac.bd/"
     }
   ],
+  "halls": {
+    "note": {
+      "en": "8 halls, at Dumki and the Barishal campus.",
+      "bn": "৮টি হল, দুমকি ও বরিশাল ক্যাম্পাস মিলিয়ে।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "wikipedia",
@@ -128,6 +154,12 @@
       "id": "palo-gst",
       "title": "Prothom Alo: GST cluster test in March, application dates changed (7 December 2026)",
       "url": "https://www.prothomalo.com/education/admission/qikhwfrv9p",
+      "checked": "2027-01-02"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
       "checked": "2027-01-02"
     }
   ]

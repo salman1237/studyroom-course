@@ -34,6 +34,23 @@
       "wikipedia"
     ]
   },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "The first public science and technology university in the Chittagong Hill Tracts, in Rangamati.",
+      "bn": "পার্বত্য চট্টগ্রামের প্রথম সরকারি বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়, রাঙামাটিতে।"
+    },
+    "facilities": {
+      "en": "Library, labs and university buses.",
+      "bn": "গ্রন্থাগার, ল্যাব ও নিজস্ব বাস।"
+    },
+    "directions": {
+      "en": "Take Dhaka–Rangamati coach to Vedvedi then 15 mins auto to Jhagrabil campus, or 2-hr bus from Chattogram Oxygen Mor.",
+      "bn": "ঢাকা সায়দাবাদ/ফকিরাপুল থেকে শ্যামলী/হানিফ/সেন্টমার্টিন বাসে সরাসরি রাঙামাটি ভেদভেদী নেমে অটোতে ১৫ মিনিটে ঝগড়াবিল ক্যাম্পাস; অথবা চট্টগ্রাম অক্সিজেন থেকে রাঙামাটি বাসে ২ ঘণ্টা।"
+    }
+  },
   "units": [
     {
       "id": "A",
@@ -105,6 +122,15 @@
       "circular_url": "https://gstadmission.ac.bd/"
     }
   ],
+  "halls": {
+    "note": {
+      "en": "Hostels on the campus and in Rangamati town.",
+      "bn": "ক্যাম্পাসে ও রাঙামাটি শহরে ছাত্রাবাস আছে।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "wikipedia",
@@ -128,6 +154,12 @@
       "id": "palo-gst",
       "title": "Prothom Alo: GST cluster test in March, application dates changed (7 December 2026)",
       "url": "https://www.prothomalo.com/education/admission/qikhwfrv9p",
+      "checked": "2027-01-02"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
       "checked": "2027-01-02"
     }
   ]

@@ -30,6 +30,23 @@
       "wikipedia"
     ]
   },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "Founded in 2018, a general public university in Netrokona.",
+      "bn": "২০১৮ সালে প্রতিষ্ঠিত নেত্রকোণার সাধারণ সরকারি বিশ্ববিদ্যালয়।"
+    },
+    "facilities": {
+      "en": "Library, labs and university buses.",
+      "bn": "গ্রন্থাগার, ল্যাব ও নিজস্ব বাস।"
+    },
+    "directions": {
+      "en": "Take Haor/Mohanganj Express train from Dhaka Kamalapur or bus from Mohakhali (4 hrs) to Netrokona.",
+      "bn": "ঢাকা কমলাপুর থেকে হাওর/মোহনগঞ্জ এক্সপ্রেস ট্রেনে নেত্রকোণা স্টেশন অথবা মহাখালী থেকে শাহজালাল/নেত্রকোণা বাসে ৪ ঘণ্টা।"
+    }
+  },
   "units": [
     {
       "id": "A",
@@ -101,6 +118,15 @@
       "circular_url": "https://gstadmission.ac.bd/"
     }
   ],
+  "halls": {
+    "note": {
+      "en": "Halls are being built; students live in hostels in Netrokona town.",
+      "bn": "হল তৈরি হচ্ছে; শিক্ষার্থীরা থাকে নেত্রকোণা শহরের হোস্টেলে।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "wikipedia",
@@ -124,6 +150,12 @@
       "id": "palo-gst",
       "title": "Prothom Alo: GST cluster test in March, application dates changed (7 December 2026)",
       "url": "https://www.prothomalo.com/education/admission/qikhwfrv9p",
+      "checked": "2027-01-02"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
       "checked": "2027-01-02"
     }
   ]

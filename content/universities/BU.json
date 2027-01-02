@@ -34,11 +34,22 @@
       "wikipedia"
     ]
   },
-  "halls": {
-    "count": 4,
+  "campus": {
     "sources": [
-      "wikipedia"
-    ]
+      "campus365"
+    ],
+    "intro": {
+      "en": "Founded in 2011 by the Kirtonkhola river; the general public university of Barishal division.",
+      "bn": "২০১১ সালে কীর্তনখোলা নদীর তীরে প্রতিষ্ঠিত বরিশাল বিভাগের সাধারণ সরকারি বিশ্ববিদ্যালয়।"
+    },
+    "facilities": {
+      "en": "Library, labs, medical centre and university buses.",
+      "bn": "গ্রন্থাগার, ল্যাব, মেডিকেল সেন্টার ও নিজস্ব বাস।"
+    },
+    "directions": {
+      "en": "Take Padma Bridge express bus from Dhaka (3.5–4 hrs) directly to BU Mor, or overnight river launch from Sadarghat to Barishal Ghat + 15 mins auto.",
+      "bn": "ঢাকা থেকে পদ্মা সেতু হয়ে বাসে ৩.৫–৪ ঘণ্টায় বরিশাল রূপাতলী/বরিশাল বিশ্ববিদ্যালয় মোড়; অথবা সদরঘাট থেকে রাতের লঞ্চে বরিশাল ঘাট নেমে ১৫ মিনিট।"
+    }
   },
   "units": [
     {
@@ -111,6 +122,12 @@
       "circular_url": "https://gstadmission.ac.bd/"
     }
   ],
+  "halls": {
+    "count": 4,
+    "sources": [
+      "wikipedia"
+    ]
+  },
   "sources": [
     {
       "id": "wikipedia",
@@ -134,6 +151,12 @@
       "id": "palo-gst",
       "title": "Prothom Alo: GST cluster test in March, application dates changed (7 December 2026)",
       "url": "https://www.prothomalo.com/education/admission/qikhwfrv9p",
+      "checked": "2027-01-02"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
       "checked": "2027-01-02"
     }
   ]

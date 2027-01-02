@@ -122,6 +122,16 @@ export const SECTIONS: Record<string, Spec> = {
     },
     true,
   ),
+  campus: obj(
+    "Campus",
+    {
+      intro: bi("What it is", true),
+      facilities: bi("What the campus has", true),
+      directions: bi("How to get there (one text)", true),
+      sources: SOURCES,
+    },
+    true,
+  ),
   units: list(
     "Admission units",
     obj("", {

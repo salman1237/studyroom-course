@@ -65,6 +65,23 @@
       "wikipedia"
     ]
   },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "Founded in 2008 and run by the armed forces, in Mirpur Cantonment, Dhaka.",
+      "bn": "২০০৮ সালে প্রতিষ্ঠিত, সশস্ত্র বাহিনীর পরিচালনায়; অবস্থান ঢাকার মিরপুর সেনানিবাসে।"
+    },
+    "facilities": {
+      "en": "Library, medical centre, cafeteria and university buses.",
+      "bn": "গ্রন্থাগার, মেডিকেল সেন্টার, ক্যাফেটেরিয়া ও নিজস্ব বাস।"
+    },
+    "directions": {
+      "en": "Take Dhaka Metro Rail (MRT Line-6) to \"Pallabi\" station, then 10 mins by auto/rickshaw to Mirpur Cantonment BUP Gate.",
+      "bn": "ঢাকা মেট্রোরেল (MRT Line-6) দিয়ে \"পল্লবী\" স্টেশনে নেমে অটো/রিকশায় ১০ মিনিটে মিরপুর ক্যান্টনমেন্ট বিইউপি মেইন গেট।"
+    }
+  },
   "units": [
     {
       "id": "FASS",
@@ -223,6 +240,12 @@
       "title": "BUP admission portal",
       "url": "https://admission.bup.edu.bd/",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
     }
   ]
 }

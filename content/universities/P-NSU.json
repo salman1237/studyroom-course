@@ -2,7 +2,7 @@
   "id": "P-NSU",
   "name": {
     "en": "North South University",
-    "bn": "North South University"
+    "bn": "নর্থ সাউথ ইউনিভার্সিটি"
   },
   "profile": {
     "ownership": "private",
@@ -14,12 +14,57 @@
       "uni-list"
     ]
   },
+  "location": {
+    "division": "Dhaka",
+    "district": "Dhaka",
+    "address": {
+      "en": "Plot 15, Block B, Bashundhara R/A, Dhaka-1229",
+      "bn": "প্লট ১৫, ব্লক বি, বসুন্ধরা আবাসিক এলাকা, ঢাকা-১২২৯"
+    },
+    "lat": 23.8151,
+    "lng": 90.4255,
+    "sources": [
+      "campus365"
+    ]
+  },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "Founded in 1992, the country's first private university, in Bashundhara, Dhaka.",
+      "bn": "১৯৯২ সালে প্রতিষ্ঠিত দেশের প্রথম বেসরকারি বিশ্ববিদ্যালয়, ঢাকার বসুন্ধরায়।"
+    },
+    "facilities": {
+      "en": "Library, labs, medical centre, auditorium, gymnasium and swimming pool.",
+      "bn": "গ্রন্থাগার, ল্যাব, মেডিকেল সেন্টার, অডিটোরিয়াম, জিমনেসিয়াম ও সুইমিং পুল।"
+    },
+    "directions": {
+      "en": "Reach Bashundhara Gate / Jamuna Future Park on Pragati Sarani (15–20 mins from Dhaka Airport), then 5–10 mins by rickshaw/shuttle inside Bashundhara Block B.",
+      "bn": "কুড়িল বিশ্বরোড বা প্রগতি সরণি (যমুনা ফিউচার পার্ক / বসুন্ধরা গেট) নেমে রিকশা/শাটলে ৫–১০ মিনিটে বসুন্ধরা ব্লক-বি এনএসইউ ক্যাম্পাস। বিমানবন্দর থেকে ১৫–২০ মিনিট।"
+    }
+  },
+  "halls": {
+    "note": {
+      "en": "No hall of its own; students stay in hostels and shared flats in Bashundhara.",
+      "bn": "নিজস্ব হল নেই; শিক্ষার্থীরা থাকে বসুন্ধরার হোস্টেল ও ফ্ল্যাটে।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "uni-list",
       "title": "List of universities in Bangladesh - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
     }
   ]
 }

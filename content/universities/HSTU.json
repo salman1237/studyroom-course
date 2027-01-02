@@ -65,6 +65,32 @@
       "wikipedia"
     ]
   },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "Founded in 1999 in Dinajpur, for science, engineering and agriculture.",
+      "bn": "১৯৯৯ সালে দিনাজপুরে প্রতিষ্ঠিত বিজ্ঞান, প্রকৌশল ও কৃষির বিশ্ববিদ্যালয়।"
+    },
+    "facilities": {
+      "en": "Library, medical centre, auditorium, research farm and university buses.",
+      "bn": "গ্রন্থাগার, মেডিকেল সেন্টার, অডিটোরিয়াম, গবেষণা খামার ও নিজস্ব বাস।"
+    },
+    "directions": {
+      "en": "Take Ekota/Drutajan/Panchagarh Express train to Dinajpur or Dhaka–Dinajpur coach directly to Basherhat / HSTU Gate.",
+      "bn": "ঢাকা কমলাপুর থেকে একতা/দ্রুতযান/পঞ্চগড় এক্সপ্রেস ট্রেনে দিনাজপুর স্টেশন অথবা গাবতলী থেকে দিনাজপুর বাসে বাঁশেরহাট (সরাসরি হাবিপ্রবি গেট)।"
+    }
+  },
+  "halls": {
+    "note": {
+      "en": "8 halls, one of them for students from abroad.",
+      "bn": "৮টি হল, এর একটি বিদেশি শিক্ষার্থীদের।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "wikipedia",
@@ -89,6 +115,12 @@
       "title": "HSTU admission portal",
       "url": "https://admission.hstu.ac.bd/",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
     }
   ]
 }

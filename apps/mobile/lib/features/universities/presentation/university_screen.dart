@@ -209,6 +209,18 @@ List<Widget> _overview(BuildContext context, University u) {
         null => null,
       },
     ),
+    if (u.campus case final campus? when campus.intro != null || campus.facilities != null)
+      _Section(
+        title: l10n.uniSectionAbout,
+        sources: u.sourcesOf(campus.sources),
+        children: [
+          if (campus.intro case final intro?) _Block(Text(intro.of(language))),
+          if (campus.facilities case final has?) ...[
+            if (campus.intro != null) const SizedBox(height: AppSpacing.sm),
+            _IconLine(icon: AppIcons.building, text: l10n.uniCampusHas(has.of(language))),
+          ],
+        ],
+      ),
     _Section(
       title: l10n.uniSectionDepartments,
       sources: u.departments == null ? const [] : u.sourcesOf(u.departments!.sources),
@@ -271,16 +283,21 @@ List<Widget> _travel(BuildContext context, WidgetRef ref, University u) {
     ),
     _Section(
       title: l10n.uniSectionTravel,
-      sources: u.sourcesOf({for (final r in u.transport) ...r.sources}.toList()),
-      children: u.transport.isEmpty
+      sources: u.sourcesOf(
+        {for (final r in u.transport) ...r.sources, if (u.campus?.directions != null) ...u.campus!.sources}.toList(),
+      ),
+      children: u.transport.isEmpty && u.campus?.directions == null
           ? null
           : [
+              if (u.campus?.directions case final how?) ...[
+                _Block(Text(how.of(language))),
+                if (u.transport.isNotEmpty) const Divider(height: AppSpacing.lg),
+              ],
               for (final (i, route) in u.transport.indexed) ...[
                 if (i > 0) const Divider(height: AppSpacing.lg),
                 _RouteTile(route),
               ],
-              const SizedBox(height: AppSpacing.sm),
-              _Note(l10n.uniApproximate),
+              if (u.transport.isNotEmpty) ...[const SizedBox(height: AppSpacing.sm), _Note(l10n.uniApproximate)],
             ],
     ),
   ];

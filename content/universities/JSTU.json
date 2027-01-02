@@ -34,6 +34,23 @@
       "wikipedia"
     ]
   },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "A public science and technology university in Melandaha, Jamalpur.",
+      "bn": "জামালপুরের মেলান্দহে সরকারি বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়।"
+    },
+    "facilities": {
+      "en": "Library, labs, medical centre and university buses.",
+      "bn": "গ্রন্থাগার, ল্যাব, মেডিকেল সেন্টার ও নিজস্ব বাস।"
+    },
+    "directions": {
+      "en": "Take Tista/Brahmaputra/Jamuna/Jamalpur Express train from Dhaka Kamalapur to Melandaha Bazar or Jamalpur Station + 10 mins auto.",
+      "bn": "ঢাকা কমলাপুর থেকে তিস্তা/ব্রহ্মপুত্র/যমুনা/জামালপুর এক্সপ্রেস ট্রেনে জামালপুর বা মেলান্দহ বাজার স্টেশন নেমে অটোতে ১০ মিনিট।"
+    }
+  },
   "units": [
     {
       "id": "A",
@@ -105,6 +122,15 @@
       "circular_url": "https://gstadmission.ac.bd/"
     }
   ],
+  "halls": {
+    "note": {
+      "en": "2 halls: one for boys, one for girls.",
+      "bn": "২টি হল: ছাত্রদের ১টি, ছাত্রীদের ১টি।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "wikipedia",
@@ -128,6 +154,12 @@
       "id": "palo-gst",
       "title": "Prothom Alo: GST cluster test in March, application dates changed (7 December 2026)",
       "url": "https://www.prothomalo.com/education/admission/qikhwfrv9p",
+      "checked": "2027-01-02"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
       "checked": "2027-01-02"
     }
   ]

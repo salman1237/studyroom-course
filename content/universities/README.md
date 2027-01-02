@@ -5,11 +5,12 @@ The schema is `apps/backend/app/modules/universities/document.py`; `uv run pytho
 every file, and `uv run python -m app.importer guide` loads them into course-service (all or nothing).
 
 Rules (Q-36):
-- Every section (`profile`, `location`, each unit, `halls`, `departments`, each ranking, each route, `living`) names
+- Every section (`profile`, `location`, `campus`, each unit, `halls`, `departments`, each ranking, each route, `living`) names
   its `sources`; each source has a URL and the date it was `checked`. Official circulars and university websites
   first, then Wikipedia or the UGC annual report, then reputable news.
 - A fact nobody could source is left out (no null placeholders, no guesses). The app shows "not yet collected".
 - Third-party admission portals are only a pointer to where to look: their text is never copied.
+- `campus` (F126): `intro`, `facilities` and `directions` in a few words, without claims nobody can check ("top", "#1").
 - Text a student reads is `{"en": …, "bn": …}`. Costs are whole taka and approximate, dated by their source.
 - Dates are ISO (`2027-01-20`); a unit's `session` is `2026-27`.
 - `short_name` and `profile.admission_test` are left out when no source gives them. `name.bn` repeats the English

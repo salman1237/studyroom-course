@@ -34,6 +34,23 @@
       "wikipedia"
     ]
   },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "Founded in 1979, between Kushtia and Jhenaidah; the first public university founded after independence.",
+      "bn": "১৯৭৯ সালে কুষ্টিয়া ও ঝিনাইদহের মাঝে প্রতিষ্ঠিত; স্বাধীনতার পর প্রথম সরকারি বিশ্ববিদ্যালয়।"
+    },
+    "facilities": {
+      "en": "Library, medical centre, gymnasium, central mosque and university buses.",
+      "bn": "গ্রন্থাগার, মেডিকেল সেন্টার, জিমনেসিয়াম, কেন্দ্রীয় মসজিদ ও নিজস্ব বাস।"
+    },
+    "directions": {
+      "en": "Take Kushtia/Jhenaidah highway bus (SB/Royal/Hanif) from Dhaka Gabtoli directly to Islamic University Gate on Kushtia-Khulna Highway (4.5–5.5 hrs).",
+      "bn": "ঢাকা গাবতলী থেকে কুষ্টিয়া/ঝিনাইদহগামী বাসে (এসবি/রয়েল/হানিফ) সরাসরি ইসলামী বিশ্ববিদ্যালয় গেট (কুষ্টিয়া-খুলনা মহাসড়ক, ৪.৫–৫.৫ ঘণ্টা)।"
+    }
+  },
   "units": [
     {
       "id": "A",
@@ -105,6 +122,15 @@
       "circular_url": "https://gstadmission.ac.bd/"
     }
   ],
+  "halls": {
+    "note": {
+      "en": "8 halls: 5 for boys, 3 for girls.",
+      "bn": "৮টি হল: ছাত্রদের ৫টি, ছাত্রীদের ৩টি।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "wikipedia",
@@ -128,6 +154,12 @@
       "id": "palo-gst",
       "title": "Prothom Alo: GST cluster test in March, application dates changed (7 December 2026)",
       "url": "https://www.prothomalo.com/education/admission/qikhwfrv9p",
+      "checked": "2027-01-02"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
       "checked": "2027-01-02"
     }
   ]

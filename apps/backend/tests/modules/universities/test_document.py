@@ -86,6 +86,17 @@ def test_empty_or_unreachable_facts_are_refused() -> None:
     assert "exam_date is before application_closes" in invalid(lambda d: d["units"][0].update(exam_date="2027-01-10"))
 
 
+def test_the_campus_section_needs_a_fact_and_a_known_source() -> None:
+    intro = {"en": "Founded in 1990.", "bn": "১৯৯০ সালে প্রতিষ্ঠিত।"}
+    d = doc()
+    d["campus"] = {"intro": intro, "sources": ["site"]}
+    u = University.model_validate(d)
+    assert u.campus is not None and u.campus.facilities is None
+    assert "facilities" not in entry(u).doc["campus"], "absent, never null"
+    assert "campus needs an intro" in invalid(lambda d: d.update(campus={"sources": ["site"]}))
+    assert "unknown source ids: nope" in invalid(lambda d: d.update(campus={"intro": intro, "sources": ["nope"]}))
+
+
 def test_every_section_names_a_source() -> None:
     assert "sources" in invalid(lambda d: d["location"].update(sources=[]))
     assert "sources" in invalid(lambda d: d["units"][0].pop("sources"))

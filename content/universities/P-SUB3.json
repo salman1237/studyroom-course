@@ -2,7 +2,7 @@
   "id": "P-SUB3",
   "name": {
     "en": "State University of Bangladesh",
-    "bn": "State University of Bangladesh"
+    "bn": "স্টেট ইউনিভার্সিটি অব বাংলাদেশ"
   },
   "profile": {
     "ownership": "private",
@@ -14,12 +14,48 @@
       "uni-list"
     ]
   },
+  "location": {
+    "division": "Dhaka",
+    "district": "Narayanganj",
+    "address": {
+      "en": "696 Kendua, Kanchan, Rupganj, Narayanganj (South Purbachal)",
+      "bn": "৬৯৬ কেন্দুয়া, কাঞ্চন, রূপগঞ্জ, নারায়ণগঞ্জ (দক্ষিণ পূর্বাচল)"
+    },
+    "lat": 23.8165,
+    "lng": 90.5562,
+    "sources": [
+      "campus365"
+    ]
+  },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "Founded in 2002, at South Purbachal; pharmacy, food engineering, architecture and law among its subjects.",
+      "bn": "২০০২ সালে প্রতিষ্ঠিত; অবস্থান দক্ষিণ পূর্বাচলে। ফার্মেসি, ফুড ইঞ্জিনিয়ারিং, স্থাপত্য ও আইনসহ নানা বিষয় পড়ানো হয়।"
+    },
+    "facilities": {
+      "en": "Library and labs.",
+      "bn": "গ্রন্থাগার ও ল্যাব।"
+    },
+    "directions": {
+      "en": "25–30 mins from Kuril via 300-ft road via university shuttle buses.",
+      "bn": "কুড়িল ৩০০ ফিট রোড বা স্টাফ কোয়ার্টার থেকে কাঞ্চন দক্ষিণ পূর্বাচল ক্যাম্পাসে নিজস্ব বাসে ২৫–৩০ মিনিট।"
+    }
+  },
   "sources": [
     {
       "id": "uni-list",
       "title": "List of universities in Bangladesh - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
     }
   ]
 }

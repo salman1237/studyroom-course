@@ -2,7 +2,7 @@
   "id": "P-MIU",
   "name": {
     "en": "Manarat International University",
-    "bn": "Manarat International University"
+    "bn": "মানারাত ইন্টারন্যাশনাল ইউনিভার্সিটি"
   },
   "profile": {
     "ownership": "private",
@@ -14,12 +14,57 @@
       "uni-list"
     ]
   },
+  "location": {
+    "division": "Dhaka",
+    "district": "Dhaka",
+    "address": {
+      "en": "Ashulia Model Town, Khagan, Savar, Dhaka-1345",
+      "bn": "আশুলিয়া মডেল টাউন, খাগান, সাভার, ঢাকা-১৩৪৫"
+    },
+    "lat": 23.8758,
+    "lng": 90.3315,
+    "sources": [
+      "campus365"
+    ]
+  },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "Founded in 2001, at Ashulia Model Town, Savar.",
+      "bn": "২০০১ সালে প্রতিষ্ঠিত; অবস্থান সাভারের আশুলিয়া মডেল টাউনে।"
+    },
+    "facilities": {
+      "en": "Library, labs, auditorium and university buses.",
+      "bn": "গ্রন্থাগার, ল্যাব, অডিটোরিয়াম ও নিজস্ব বাস।"
+    },
+    "directions": {
+      "en": "20–25 mins from Mirpur-1 or Uttara to Ashulia Model Town permanent campus.",
+      "bn": "মিরপুর-১ বা উত্তরা থেকে বিরুলিয়া-আশুলিয়া মডেল টাউনে ২০–২৫ মিনিটে এমআইইউ ক্যাম্পাস।"
+    }
+  },
+  "halls": {
+    "note": {
+      "en": "Hostels near the Ashulia campus.",
+      "bn": "আশুলিয়া ক্যাম্পাসের কাছে হোস্টেল।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "uni-list",
       "title": "List of universities in Bangladesh - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
     }
   ]
 }

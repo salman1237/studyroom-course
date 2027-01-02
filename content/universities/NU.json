@@ -32,6 +32,19 @@
       "wikipedia"
     ]
   },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "Founded in 1992; students study at its affiliated colleges all over the country.",
+      "bn": "১৯৯২ সালে প্রতিষ্ঠিত; শিক্ষার্থীরা পড়ে সারা দেশের অধিভুক্ত কলেজে।"
+    },
+    "directions": {
+      "en": "Headquarters at Board Bazar, Gazipur (right next to IUT, 30 mins from Dhaka Airport); classes held at local affiliated colleges nationwide.",
+      "bn": "মূল ক্যাম্পাস: ঢাকা এয়ারপোর্ট/উত্তরা থেকে গাজীপুরগামী বাসে বোর্ড বাজার (আইইউটির পাশেই); ক্লাস ও পরীক্ষা নিজ নিজ জেলার অধিভুক্ত কলেজে।"
+    }
+  },
   "sources": [
     {
       "id": "wikipedia",
@@ -44,6 +57,12 @@
       "title": "List of universities in Bangladesh - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
     }
   ]
 }

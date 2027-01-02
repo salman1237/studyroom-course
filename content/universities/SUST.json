@@ -34,6 +34,23 @@
       "wikipedia"
     ]
   },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "The country's first science and technology university, in Sylhet.",
+      "bn": "দেশের প্রথম বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়, সিলেটে।"
+    },
+    "facilities": {
+      "en": "Library, labs, medical centre, auditorium and university buses.",
+      "bn": "গ্রন্থাগার, ল্যাব, মেডিকেল সেন্টার, অডিটোরিয়াম ও নিজস্ব বাস।"
+    },
+    "directions": {
+      "en": "Take Parabat/Joyontika/Upaban/Kalni train or Dhaka–Sylhet coach to Sylhet Station/Kadamtali, then 20–25 mins by CNG to Kumargaon SUST 1km Gate.",
+      "bn": "ঢাকা কমলাপুর থেকে পারাবত/জয়ন্তিকা/উপবন/কালনী ট্রেনে সিলেট স্টেশন অথবা এনা/হানিফ/গ্রিনলাইন বাসে কদমতলী টার্মিনাল; সেখান থেকে সিএনজিতে ২০–২৫ মিনিটে কুমারগাঁও শাবিপ্রবি ১ কিমি রোড।"
+    }
+  },
   "units": [
     {
       "id": "A",
@@ -47,8 +64,8 @@
       ],
       "exam_date": "2027-01-17",
       "exam_note": {
-        "en": "2:30 to 4:00 PM. Architecture has one more hour and a fee of 1,400 taka.",
-        "bn": "বিকাল ২:৩০ থেকে ৪:০০। আর্কিটেকচারে আরও এক ঘণ্টা, ফি ১,৪০০ টাকা।"
+        "en": "2:30 to 4:00 PM. Architecture has one more hour and a fee of 1,400 taka. A centre in Dhaka costs 300 taka more.",
+        "bn": "বিকাল ২:৩০ থেকে ৪:০০। আর্কিটেকচারে আরও এক ঘণ্টা, ফি ১,৪০০ টাকা। ঢাকার কেন্দ্রে দিলে আরও ৩০০ টাকা।"
       },
       "application_fee_bdt": 1250,
       "application_opens": "2026-12-20",
@@ -67,8 +84,8 @@
       ],
       "exam_date": "2027-01-18",
       "exam_note": {
-        "en": "2:30 to 4:00 PM.",
-        "bn": "বিকাল ২:৩০ থেকে ৪:০০।"
+        "en": "2:30 to 4:00 PM. A centre in Dhaka costs 300 taka more.",
+        "bn": "বিকাল ২:৩০ থেকে ৪:০০। ঢাকার কেন্দ্রে দিলে আরও ৩০০ টাকা।"
       },
       "application_fee_bdt": 1250,
       "application_opens": "2026-12-20",
@@ -76,6 +93,15 @@
       "circular_url": "https://admission.sust.edu.bd/circular_bng_2026.pdf"
     }
   ],
+  "halls": {
+    "note": {
+      "en": "6 halls; also messes in Akhalia and Modina Market.",
+      "bn": "৬টি হল; আখালিয়া ও মদিনা মার্কেটে মেসও আছে।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "wikipedia",
@@ -99,6 +125,12 @@
       "id": "sust-circular",
       "title": "SUST first-year admission circular, 2026-27 (17 December 2026)",
       "url": "https://admission.sust.edu.bd/circular_bng_2026.pdf",
+      "checked": "2027-01-02"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
       "checked": "2027-01-02"
     }
   ]

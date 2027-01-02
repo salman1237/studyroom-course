@@ -2,7 +2,7 @@
   "id": "P-EDU",
   "name": {
     "en": "East Delta University",
-    "bn": "East Delta University"
+    "bn": "ইস্ট ডেল্টা ইউনিভার্সিটি, চট্টগ্রাম"
   },
   "profile": {
     "ownership": "private",
@@ -14,12 +14,57 @@
       "uni-list"
     ]
   },
+  "location": {
+    "division": "Chattogram",
+    "district": "Chattogram",
+    "address": {
+      "en": "Abdullah Al Noman Road, Noman Society, East Nasirabad, Khulshi, Chattogram-4209",
+      "bn": "আবদুল্লাহ আল নোমান রোড, নোমান সোসাইটি, পূর্ব নাসিরাবাদ, খুলশী, চট্টগ্রাম-৪২০৯"
+    },
+    "lat": 22.3688,
+    "lng": 91.8075,
+    "sources": [
+      "campus365"
+    ]
+  },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "Founded in 2006, on a hill in Khulshi, Chattogram.",
+      "bn": "২০০৬ সালে প্রতিষ্ঠিত; চট্টগ্রামের খুলশীতে পাহাড়ের ওপর ক্যাম্পাস।"
+    },
+    "facilities": {
+      "en": "Library, labs and university buses.",
+      "bn": "গ্রন্থাগার, ল্যাব ও নিজস্ব বাস।"
+    },
+    "directions": {
+      "en": "10 mins from Chattogram GEC Circle or Gate-2 to Noman Society, East Nasirabad.",
+      "bn": "চট্টগ্রাম জিইসি মোড় বা ২নং গেট থেকে পূর্ব নাসিরাবাদ নোমান সোসাইটি হয়ে ১০ মিনিটে ইডিইউ স্থায়ী ক্যাম্পাস।"
+    }
+  },
+  "halls": {
+    "note": {
+      "en": "Students stay in hostels and shared flats in Khulshi, Nasirabad and GEC Circle.",
+      "bn": "শিক্ষার্থীরা থাকে খুলশী, নাসিরাবাদ ও জিইসি মোড় এলাকার হোস্টেল ও মেসে।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "uni-list",
       "title": "List of universities in Bangladesh - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
     }
   ]
 }

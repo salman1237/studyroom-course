@@ -34,40 +34,63 @@
       "wikipedia"
     ]
   },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "Founded in 1991 in Gollamari, Khulna.",
+      "bn": "১৯৯১ সালে খুলনার গল্লামারীতে প্রতিষ্ঠিত।"
+    },
+    "facilities": {
+      "en": "Library, labs, medical centre, gymnasium and university buses.",
+      "bn": "গ্রন্থাগার, ল্যাব, মেডিকেল সেন্টার, জিমনেসিয়াম ও নিজস্ব বাস।"
+    },
+    "directions": {
+      "en": "Take Padma Bridge highway bus from Dhaka to Sonadanga/Gollamari, Khulna (4.5 hrs; 3 mins from Gollamari Mor to KU Gate); or train to Khulna Station + 15 mins auto.",
+      "bn": "ঢাকা থেকে পদ্মা সেতু হয়ে বাসে সরাসরি খুলনা গল্লামারী/সোনাডাঙ্গা (৪.৫ ঘণ্টা); গল্লামারী মোড় থেকে ৩ মিনিটে খুবি মেইন গেট। অথবা ট্রেনে খুলনা স্টেশন নেমে অটোতে ১৫ মিনিট।"
+    }
+  },
   "units": [
     {
       "id": "A",
       "name": {
-        "en": "Unit A",
-        "bn": "এ ইউনিট"
+        "en": "Unit A (Science, Engineering and Technology)",
+        "bn": "এ ইউনিট (বিজ্ঞান, প্রকৌশল ও প্রযুক্তিবিদ্যা)"
       },
       "session": "2026-27",
       "sources": [
-        "ku-schedule"
+        "ku-schedule",
+        "ku-rules-a"
       ],
       "exam_date": "2027-02-04",
       "exam_note": {
         "en": "10:00 to 11:30 AM (be there at 9:30), in Khulna, Dhaka and Rajshahi. Drawing for Architecture: 11:40 AM to 12:40 PM.",
         "bn": "সকাল ১০:০০ থেকে ১১:৩০ (৯:৩০-এ পরিচয় যাচাই); কেন্দ্র খুলনা, ঢাকা ও রাজশাহী। স্থাপত্যের ড্রইং: সকাল ১১:৪০ থেকে দুপুর ১২:৪০।"
       },
-      "circular_url": "https://admission.ku.ac.bd/"
+      "circular_url": "https://admission.ku.ac.bd/api/public/circulars/A",
+      "application_opens": "2026-12-10",
+      "application_closes": "2027-01-10"
     },
     {
       "id": "B",
       "name": {
-        "en": "Unit B",
-        "bn": "বি ইউনিট"
+        "en": "Unit B (Life Science)",
+        "bn": "বি ইউনিট (জীববিজ্ঞান)"
       },
       "session": "2026-27",
       "sources": [
-        "ku-schedule"
+        "ku-schedule",
+        "ku-rules-b"
       ],
       "exam_date": "2027-02-04",
       "exam_note": {
         "en": "3:00 to 4:30 PM (be there at 2:30), in Khulna, Dhaka and Rajshahi.",
         "bn": "বেলা ৩:০০ থেকে ৪:৩০ (২:৩০-এ পরিচয় যাচাই); কেন্দ্র খুলনা, ঢাকা ও রাজশাহী।"
       },
-      "circular_url": "https://admission.ku.ac.bd/"
+      "circular_url": "https://admission.ku.ac.bd/api/public/circulars/B",
+      "application_opens": "2026-12-10",
+      "application_closes": "2027-01-10"
     },
     {
       "id": "C",
@@ -77,33 +100,48 @@
       },
       "session": "2026-27",
       "sources": [
-        "ku-schedule"
+        "ku-schedule",
+        "ku-rules-c"
       ],
       "exam_date": "2027-02-05",
       "exam_note": {
         "en": "10:00 to 11:30 AM (be there at 9:30), in Khulna, Dhaka and Rajshahi. Drawing for Fine Arts: 11:40 AM to 12:40 PM.",
         "bn": "সকাল ১০:০০ থেকে ১১:৩০ (৯:৩০-এ পরিচয় যাচাই); কেন্দ্র খুলনা, ঢাকা ও রাজশাহী। চারুকলার ড্রইং: সকাল ১১:৪০ থেকে দুপুর ১২:৪০।"
       },
-      "circular_url": "https://admission.ku.ac.bd/"
+      "circular_url": "https://admission.ku.ac.bd/api/public/circulars/C",
+      "application_opens": "2026-12-10",
+      "application_closes": "2027-01-10"
     },
     {
       "id": "D",
       "name": {
-        "en": "Unit D",
-        "bn": "ডি ইউনিট"
+        "en": "Unit D (Management and Business Administration)",
+        "bn": "ডি ইউনিট (ব্যবস্থাপনা ও ব্যবসায় প্রশাসন)"
       },
       "session": "2026-27",
       "sources": [
-        "ku-schedule"
+        "ku-schedule",
+        "ku-rules-d"
       ],
       "exam_date": "2027-02-05",
       "exam_note": {
         "en": "3:00 to 4:30 PM (be there at 2:30), in Khulna and Dhaka only.",
         "bn": "বেলা ৩:০০ থেকে ৪:৩০ (২:৩০-এ পরিচয় যাচাই); কেন্দ্র শুধু খুলনা ও ঢাকা।"
       },
-      "circular_url": "https://admission.ku.ac.bd/"
+      "circular_url": "https://admission.ku.ac.bd/api/public/circulars/D",
+      "application_opens": "2026-12-10",
+      "application_closes": "2027-01-10"
     }
   ],
+  "halls": {
+    "note": {
+      "en": "5 halls: 3 for boys, 2 for girls; also messes in Gollamari and Nirala.",
+      "bn": "৫টি হল: ছাত্রদের ৩টি, ছাত্রীদের ২টি; গল্লামারী ও নিরালায় মেসও আছে।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "wikipedia",
@@ -127,6 +165,36 @@
       "id": "ku-schedule",
       "title": "Khulna University admission test dates and times, 2026-27 (rescheduled)",
       "url": "https://admission.ku.ac.bd/api/public/notices/8/document",
+      "checked": "2027-01-02"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
+    },
+    {
+      "id": "ku-rules-a",
+      "title": "Khulna University, Unit A: admission rules 2026-27",
+      "url": "https://admission.ku.ac.bd/api/public/circulars/A",
+      "checked": "2027-01-02"
+    },
+    {
+      "id": "ku-rules-b",
+      "title": "Khulna University, Unit B: admission rules 2026-27",
+      "url": "https://admission.ku.ac.bd/api/public/circulars/B",
+      "checked": "2027-01-02"
+    },
+    {
+      "id": "ku-rules-c",
+      "title": "Khulna University, Unit C: admission rules 2026-27",
+      "url": "https://admission.ku.ac.bd/api/public/circulars/C",
+      "checked": "2027-01-02"
+    },
+    {
+      "id": "ku-rules-d",
+      "title": "Khulna University, Unit D: admission rules 2026-27",
+      "url": "https://admission.ku.ac.bd/api/public/circulars/D",
       "checked": "2027-01-02"
     }
   ]

@@ -58,6 +58,23 @@
       "wikipedia"
     ]
   },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "Founded in 1921, the University of Dhaka is the country's oldest university.",
+      "bn": "১৯২১ সালে প্রতিষ্ঠিত ঢাকা বিশ্ববিদ্যালয় দেশের প্রাচীনতম বিশ্ববিদ্যালয়।"
+    },
+    "facilities": {
+      "en": "Library, labs, medical centre, gymnasium, swimming pool and university buses.",
+      "bn": "গ্রন্থাগার, ল্যাব, মেডিকেল সেন্টার, জিমনেসিয়াম, সুইমিং পুল ও নিজস্ব বাস।"
+    },
+    "directions": {
+      "en": "Take Dhaka Metro Rail (MRT Line-6) directly to \"Dhaka University\" or \"Shahbagh\" station. From Kamalapur Station, Gabtoli, Sayedabad, or Mohakhali, take any Shahbagh/Nilkhet-bound city bus or CNG (20–45 mins).",
+      "bn": "ঢাকা মেট্রোরেল (MRT Line-6) দিয়ে সরাসরি \"ঢাকা বিশ্ববিদ্যালয়\" বা \"শাহবাগ\" স্টেশনে নামুন। কমলাপুর রেলস্টেশন বা সায়দাবাদ/গাবতলী/মহাখালী থেকে শাহবাগ/নীলক্ষেতগামী যেকোনো সিটি বাস বা সিএনজিতে ২০–৪৫ মিনিটে ক্যাম্পাসে পৌঁছানো যায়।"
+    }
+  },
   "units": [
     {
       "id": "A",
@@ -233,6 +250,12 @@
       "title": "University of Dhaka website",
       "url": "https://www.du.ac.bd/",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
     }
   ]
 }

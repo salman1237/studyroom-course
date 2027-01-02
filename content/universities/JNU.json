@@ -34,6 +34,23 @@
       "wikipedia"
     ]
   },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "It grew out of Jagannath College (1858) and became a public university in 2005, in Old Dhaka.",
+      "bn": "১৮৫৮ সালের জগন্নাথ কলেজ থেকে ২০০৫ সালে বিশ্ববিদ্যালয় হয়েছে; অবস্থান পুরান ঢাকায়।"
+    },
+    "facilities": {
+      "en": "Library, labs, medical centre and university buses.",
+      "bn": "গ্রন্থাগার, ল্যাব, মেডিকেল সেন্টার ও নিজস্ব বাস।"
+    },
+    "directions": {
+      "en": "Take any Sadarghat / Victoria Park-bound bus from Gulistan or Shahbagh (15–25 mins) directly to Bahadur Shah Park / JnU Main Gate.",
+      "bn": "গুলিস্তান বা শাহবাগ থেকে ভিক্টোরিয়া পার্ক/সদরঘাটগামী বাসে ১৫–২৫ মিনিটে সরাসরি বাহাদুর শাহ পার্ক ও জগন্নাথ বিশ্ববিদ্যালয় গেট।"
+    }
+  },
   "units": [
     {
       "id": "A",
@@ -136,6 +153,15 @@
       ]
     }
   ],
+  "halls": {
+    "note": {
+      "en": "One hall for girls; halls for boys are being built at the new campus in Keraniganj. Many students live in messes in Old Dhaka.",
+      "bn": "ছাত্রীদের একটি হল আছে; ছাত্রদের হল তৈরি হচ্ছে কেরানীগঞ্জের নতুন ক্যাম্পাসে। অনেকে থাকে পুরান ঢাকার মেসে।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "wikipedia",
@@ -160,6 +186,12 @@
       "title": "Jagannath University undergraduate admission test 2026-27",
       "url": "https://admission.jnu.ac.bd/",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
     }
   ]
 }

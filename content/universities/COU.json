@@ -30,6 +30,23 @@
       "wikipedia"
     ]
   },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "Founded in 2006 in Kotbari, Cumilla, near Shalban Bihar.",
+      "bn": "২০০৬ সালে কুমিল্লার কোটবাড়িতে, শালবন বিহারের কাছে প্রতিষ্ঠিত।"
+    },
+    "facilities": {
+      "en": "Library, labs, medical centre and university buses.",
+      "bn": "গ্রন্থাগার, ল্যাব, মেডিকেল সেন্টার ও নিজস্ব বাস।"
+    },
+    "directions": {
+      "en": "Take Tisha/Asia Line bus from Dhaka Sayedabad/Kamalapur (2–2.5 hrs) to Kotbari Bishwa Road, Cumilla, then 10 mins auto to CoU.",
+      "bn": "ঢাকা সায়দাবাদ/কমলাপুর থেকে তিশা/এশিয়া লাইন বাসে ২–২.৫ ঘণ্টায় কুমিল্লা কোটবাড়ি বিশ্বরোড, সেখান থেকে অটোতে ১০ মিনিটে কুবি ক্যাম্পাস।"
+    }
+  },
   "halls": {
     "count": 5,
     "sources": [
@@ -54,6 +71,12 @@
       "title": "List of admission tests to colleges and universities - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_admission_tests_to_colleges_and_universities",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
     }
   ]
 }

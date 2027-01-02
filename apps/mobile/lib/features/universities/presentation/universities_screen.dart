@@ -161,7 +161,19 @@ class _UniversitiesScreenState extends ConsumerState<UniversitiesScreen> {
         );
         month = heading;
       }
-      items.add(_RoutineRow(entries: group, today: today, mine: mine != null && group.contains(mine)));
+      final isMine = mine != null && group.contains(mine);
+      items.add(
+        _RoutineRow(
+          entries: isMine
+              ? [
+                  ...group.where((e) => e.university.id == mine.university.id), // the student's own leads its line
+                  ...group.where((e) => e.university.id != mine.university.id),
+                ]
+              : group,
+          today: today,
+          mine: isMine,
+        ),
+      );
     }
     return [
       ...items,
@@ -319,7 +331,7 @@ bool _roomForMonogram(BuildContext context) => MediaQuery.textScalerOf(context).
 class _RoutineRow extends StatelessWidget {
   const _RoutineRow({required this.entries, required this.today, required this.mine});
 
-  /// One day's units of one university.
+  /// One day's units of one university, or of all that share the GST test.
   final List<RoutineEntry> entries;
   final GuideDate today;
   final bool mine;
@@ -330,9 +342,12 @@ class _RoutineRow extends StatelessWidget {
     final language = Localizations.localeOf(context).languageCode;
     final entry = entries.first;
     final u = entry.university;
-    final units = entries.length > 1 && entries.length == u.units.length
+    final shared = entries.map((e) => e.university.id).toSet().length; // more than one: the GST test
+    final own = entries.where((e) => e.university.id == u.id).toList();
+    final units = own.length > 1 && own.length == u.units.length
         ? l10n.uniAllUnits
-        : entries.map((e) => e.unit.name.of(language)).join(', ');
+        : own.map((e) => e.unit.name.of(language)).join(', ');
+    final who = shared > 1 ? '${l10n.uniTestGst}, ${l10n.uniCount(shared)}' : null;
     final days = entry.date.daysFrom(today);
     final row = Builder(
       builder: (context) {
@@ -356,7 +371,7 @@ class _RoutineRow extends StatelessWidget {
                   ),
                   const SizedBox(width: AppSpacing.md),
                   if (_roomForMonogram(context)) ...[
-                    ExcludeSemantics(child: UniversityMonogram(u, size: 46)),
+                    ExcludeSemantics(child: who == null ? UniversityMonogram(u, size: 46) : const _SharedSeal()),
                     const SizedBox(width: AppSpacing.md),
                   ],
                   Expanded(
@@ -365,7 +380,7 @@ class _RoutineRow extends StatelessWidget {
                       children: [
                         Text(mine ? l10n.uniYourExam : l10n.routineKind(entry.kind), style: text.titleMedium),
                         Text(
-                          '${u.shortOf(language) ?? u.name.of(language)} · $units',
+                          '${who ?? u.shortOf(language) ?? u.name.of(language)} · $units',
                           style: text.bodyMedium?.copyWith(height: 1.3),
                         ),
                       ],
@@ -389,13 +404,15 @@ class _RoutineRow extends StatelessWidget {
       },
     );
     return Semantics(
-      key: ValueKey('routine-${u.id}-${entry.kind.name}-${entry.date.asDateTime.toIso8601String().substring(0, 10)}'),
+      key: ValueKey(
+        'routine-${who == null ? u.id : 'gst'}-${entry.kind.name}-${entry.date.asDateTime.toIso8601String().substring(0, 10)}',
+      ),
       container: true,
       button: true,
       // In words, the date whole: the row shows the day under its month's heading.
       label: [
         mine ? l10n.uniYourExam : l10n.routineKind(entry.kind),
-        u.name.of(language),
+        who ?? u.name.of(language),
         units,
         guideDate(entry.date, language),
         l10n.daysUntil(days),
@@ -405,6 +422,22 @@ class _RoutineRow extends StatelessWidget {
       child: mine
           ? SheetHero(key: const Key('uni-your-exam'), padding: EdgeInsets.zero, child: row)
           : Material(type: MaterialType.transparency, child: row),
+    );
+  }
+}
+
+/// In place of a university's seal on a day many share: a building, no one's short name.
+class _SharedSeal extends StatelessWidget {
+  const _SharedSeal();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      width: 46,
+      height: 46,
+      decoration: BoxDecoration(color: colors.primaryContainer, shape: BoxShape.circle),
+      child: Icon(AppIcons.universities, color: colors.onPrimaryContainer, size: 21),
     );
   }
 }

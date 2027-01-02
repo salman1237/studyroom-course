@@ -1999,3 +1999,20 @@ none of its rows is used as a source.
   - **Left out:** JU's application window (closed, and two closing dates seen), KU's fee and CU's times (not in an official document we read),
     ACAS and medical (held or not read).
   *Revisit when* a university changes its schedule: nothing watches their sites.
+
+**D-098 (2027-01-02) What of the client's university directory goes into the guide (F126, the human's yes to the rows marked "Add").**
+  - **Added, with the source "Campus365: university directory"**, since the file names none per fact: for 80 universities what it is, what the
+    campus has (not AAUB, BMARU, BOU and NU), how to get there (new section `campus`: `intro`, `facilities`, `directions`, each `{en, bn}`) and, where we had nothing, a
+    note on halls; the place of 36 and the Bangla names of 32; IUT and NITER as new pages.
+  - **Rewritten, not copied:** the introductions leave out what nobody can check ("#1", "premier", "session-jam free"); facilities are only kinds of
+    things (a library, labs), the same list in both languages; hall notes give numbers, no names, as many names in the file have changed since.
+  - **Kept ours:** founding years (7 differ), websites (10 differ, several old names), hall counts (6 differ), places we had.
+  - **Not taken:** phones and emails (no source, many of one pattern), rankings, seats, exam dates (D-097), and the 192 "logos and banners", which are
+    drawn from one template: no real logo or photo among them.
+  - **Directions are one text**, not `transport` routes: the file mixes bus, train and rickshaw in one sentence, and a route has one mode.
+  - **From F125's review:** KU's application window (each unit's own rules on admission.ku.ac.bd) and SUST's 300 taka more for a Dhaka centre
+    (its circular).
+  - **IUT and NITER stand under "private"**: the guide knows public and private only. IUT is run by the OIC, NITER by government and
+    industry together; their introductions say so.
+  - **GST's days are one line in the Dates list** for all its universities: F125 put them on 23 pages, and the list showed each 23 times.
+  *Revisit when* the client sends real photos with the right to use them, or a source per fact.

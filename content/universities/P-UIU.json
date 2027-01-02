@@ -2,7 +2,7 @@
   "id": "P-UIU",
   "name": {
     "en": "United International University",
-    "bn": "United International University"
+    "bn": "ইউনাইটেড ইন্টারন্যাশনাল ইউনিভার্সিটি"
   },
   "profile": {
     "ownership": "private",
@@ -14,12 +14,57 @@
       "uni-list"
     ]
   },
+  "location": {
+    "division": "Dhaka",
+    "district": "Dhaka",
+    "address": {
+      "en": "United City, Madani Avenue, Badda, Dhaka-1212",
+      "bn": "ইউনাইটেড সিটি, মাদানী এভিনিউ, বাড্ডা, ঢাকা-১২১২"
+    },
+    "lat": 23.7978,
+    "lng": 90.4497,
+    "sources": [
+      "campus365"
+    ]
+  },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "Founded in 2003, at United City, Madani Avenue, Dhaka.",
+      "bn": "২০০৩ সালে প্রতিষ্ঠিত; অবস্থান ঢাকার মাদানী এভিনিউর ইউনাইটেড সিটিতে।"
+    },
+    "facilities": {
+      "en": "Library, labs, auditorium, sports ground and university buses.",
+      "bn": "গ্রন্থাগার, ল্যাব, অডিটোরিয়াম, খেলার মাঠ ও নিজস্ব বাস।"
+    },
+    "directions": {
+      "en": "10 mins east along Madani Avenue from Natun Bazar via UIU shuttle buses or auto-rickshaw.",
+      "bn": "নতুন বাজার (গুলশান-২/বাড্ডা লিংক) থেকে মাদানী এভিনিউ দিয়ে ইউআইইউ-এর নিজস্ব শাটল বাস বা অটোতে ১০ মিনিটে ইউনাইটেড সিটি ক্যাম্পাস।"
+    }
+  },
+  "halls": {
+    "note": {
+      "en": "Hostels approved by the university on Madani Avenue, in Satarkul and Natun Bazar.",
+      "bn": "মাদানী এভিনিউ, সাতারকুল ও নতুন বাজারে বিশ্ববিদ্যালয় অনুমোদিত হোস্টেল।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "uni-list",
       "title": "List of universities in Bangladesh - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
     }
   ]
 }

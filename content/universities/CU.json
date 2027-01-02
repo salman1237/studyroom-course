@@ -34,11 +34,22 @@
       "wikipedia"
     ]
   },
-  "halls": {
-    "count": 14,
+  "campus": {
     "sources": [
-      "wikipedia"
-    ]
+      "campus365"
+    ],
+    "intro": {
+      "en": "Founded in 1966, on a 2,312-acre campus in the hills, with its own shuttle train from the city.",
+      "bn": "১৯৬৬ সালে প্রতিষ্ঠিত; পাহাড়ঘেরা ২,৩১২ একরের ক্যাম্পাস, শহর থেকে নিজস্ব শাটল ট্রেন।"
+    },
+    "facilities": {
+      "en": "Library, medical centre, stadium, botanical garden, museum and shuttle train.",
+      "bn": "গ্রন্থাগার, মেডিকেল সেন্টার, স্টেডিয়াম, বোটানিক্যাল গার্ডেন, জাদুঘর ও শাটল ট্রেন।"
+    },
+    "directions": {
+      "en": "Travel from Dhaka to Chattogram by Subarna/Sonar Bangla Express or coach. From Chattogram Bottoli or Sholoshahar station, take the dedicated CU Shuttle Train (50 mins) straight to Campus Station, or take a bus from Oxygen Mor to CU Gate-1.",
+      "bn": "ঢাকা থেকে সুবর্ণ/সোনার বাংলা/কক্সবাজার/তূর্ণা ট্রেন বা বাসে চট্টগ্রাম শহর (বটতলী স্টেশন / এ.কে. খান / দামপাড়া)। চট্টগ্রাম বটতলী বা ষোলশহর স্টেশন থেকে চবির নিজস্ব শাটল ট্রেনে ৫০ মিনিটে সরাসরি ক্যাম্পাস স্টেশন; অথবা অক্সিজেন মোড় থেকে হাটহাজারী রোডের বাসে ১নং গেট।"
+    }
   },
   "units": [
     {
@@ -166,6 +177,12 @@
       "circular_url": "https://cu-admission.sgp1.digitaloceanspaces.com/storage/documents/AdmissionCircular_1796794481.pdf"
     }
   ],
+  "halls": {
+    "count": 14,
+    "sources": [
+      "wikipedia"
+    ]
+  },
   "sources": [
     {
       "id": "wikipedia",
@@ -189,6 +206,12 @@
       "id": "cu-circular",
       "title": "CU first-year admission circular, 2026-27 (8 December 2026)",
       "url": "https://cu-admission.sgp1.digitaloceanspaces.com/storage/documents/AdmissionCircular_1796794481.pdf",
+      "checked": "2027-01-02"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
       "checked": "2027-01-02"
     }
   ]

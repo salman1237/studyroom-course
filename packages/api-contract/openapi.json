@@ -1957,6 +1957,58 @@
         "title": "BankUniversity",
         "type": "object"
       },
+      "Campus": {
+        "additionalProperties": false,
+        "description": "What the place is like, in a few words (F126).",
+        "properties": {
+          "directions": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Text"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How to get there, as one text"
+          },
+          "facilities": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Text"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "intro": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Text"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the university is, without claims nobody can check"
+          },
+          "sources": {
+            "description": "Ids of the document's sources this section comes from",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Sources",
+            "type": "array"
+          }
+        },
+        "required": [
+          "sources"
+        ],
+        "title": "Campus",
+        "type": "object"
+      },
       "ClientResult": {
         "additionalProperties": false,
         "description": "What the app's own grading showed (Dart engine); compared, never trusted.",
@@ -5228,6 +5280,16 @@
       "University": {
         "additionalProperties": false,
         "properties": {
+          "campus": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Campus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "departments": {
             "anyOf": [
               {

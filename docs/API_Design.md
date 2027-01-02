@@ -240,7 +240,7 @@ whatever the address holds; its script passes `code`, `state` and `error` on to 
 **University guide (F074, FR-21).** A university's document is `apps/backend/app/modules/universities/document.py`: `id`
 (its code, `DU`; private universities `P-NSU`), `name` `{en, bn}`, `short_name` `{en, bn}` (absent when no source gives
 one; null in the list), `profile` (ownership, category, admission test (absent/null when unsourced), established,
-website, Wikipedia, helplines), `location` (division, district, address, lat/lng), `units` (session, seats, fee,
+website, Wikipedia, helplines), `location` (division, district, address, lat/lng), `campus` (intro, facilities, directions: F126), `units` (session, seats, fee,
 application window, exam date, circular), `halls`, `departments`, `rankings`, `transport` (mode, origin, description,
 cost range in taka), `living` (monthly cost range), and `sources` (title, URL, date checked). Every section names its
 sources; absent facts are absent keys, never nulls. Loaded from `content/universities/` (`python -m app.importer guide`).

@@ -34,6 +34,23 @@
       "wikipedia"
     ]
   },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "It goes back to the Bengal Agricultural Institute of 1938 and became a university in 2001, in Dhaka.",
+      "bn": "১৯৩৮ সালের বেঙ্গল অ্যাগ্রিকালচারাল ইনস্টিটিউট থেকে এর শুরু; ২০০১ সালে বিশ্ববিদ্যালয়, ঢাকায়।"
+    },
+    "facilities": {
+      "en": "Library, medical centre, auditorium, gymnasium and research farm.",
+      "bn": "গ্রন্থাগার, মেডিকেল সেন্টার, অডিটোরিয়াম, জিমনেসিয়াম ও গবেষণা খামার।"
+    },
+    "directions": {
+      "en": "Take Dhaka Metro Rail (MRT Line-6) to \"Agargaon\" station (5-min rickshaw/walk to SAU Gate); 10 mins from Farmgate or Shyamoli.",
+      "bn": "ঢাকা মেট্রোরেল (MRT Line-6) দিয়ে \"আগারগাঁও\" স্টেশনে নেমে হাঁটাপথ বা ৫ মিনিট রিকশায় শেরেবাংলা কৃষি বিশ্ববিদ্যালয় মেইন গেট। ফার্মগেট/শ্যামলী থেকেও ১০ মিনিট।"
+    }
+  },
   "halls": {
     "count": 7,
     "sources": [
@@ -58,6 +75,12 @@
       "title": "কৃষি গুচ্ছ ভর্তি ব্যবস্থা (বাংলাদেশ) - বাংলা উইকিপিডিয়া",
       "url": "https://bn.wikipedia.org/wiki/%E0%A6%95%E0%A7%83%E0%A6%B7%E0%A6%BF_%E0%A6%97%E0%A7%81%E0%A6%9A%E0%A7%8D%E0%A6%9B_%E0%A6%AD%E0%A6%B0%E0%A7%8D%E0%A6%A4%E0%A6%BF_%E0%A6%AC%E0%A7%8D%E0%A6%AF%E0%A6%AC%E0%A6%B8%E0%A7%8D%E0%A6%A5%E0%A6%BE_%28%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE%E0%A6%A6%E0%A7%87%E0%A6%B6%29",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
     }
   ]
 }

@@ -252,6 +252,30 @@ class Location {
   }
 }
 
+/// What the place is like (F126): what it is, what the campus has, and how to get there, each only when the guide says.
+class Campus {
+  const Campus({required this.sources, this.intro, this.facilities, this.directions});
+
+  final GuideText? intro;
+  final GuideText? facilities;
+  final GuideText? directions;
+  final List<String> sources;
+
+  static Campus? parse(Object? json, Set<String> known) {
+    if (json is! Map) return null;
+    final sources = _sourceIds(json['sources'], known);
+    final campus = Campus(
+      intro: GuideText.parse(json['intro']),
+      facilities: GuideText.parse(json['facilities']),
+      directions: GuideText.parse(json['directions']),
+      sources: sources ?? const [],
+    );
+    final empty = campus.intro == null && campus.facilities == null && campus.directions == null;
+    if (sources == null || empty) return null;
+    return campus;
+  }
+}
+
 class AdmissionUnit {
   const AdmissionUnit({
     required this.id,
@@ -428,6 +452,7 @@ class University {
     required this.sources,
     this.shortName,
     this.location,
+    this.campus,
     this.units = const [],
     this.halls,
     this.departments,
@@ -443,6 +468,7 @@ class University {
   final GuideText? shortName;
   final Profile profile;
   final Location? location;
+  final Campus? campus;
   final List<AdmissionUnit> units;
   final Halls? halls;
   final Departments? departments;
@@ -470,6 +496,7 @@ class University {
       shortName: GuideText.parse(json['short_name']),
       profile: profile,
       location: Location.parse(json['location'], known),
+      campus: Campus.parse(json['campus'], known),
       units: _list(json['units'], (u) => AdmissionUnit.parse(u, known)),
       halls: Halls.parse(json['halls'], known),
       departments: Departments.parse(json['departments'], known),
@@ -608,11 +635,13 @@ bool applicationOpen(AdmissionUnit unit, GuideDate today) {
 }
 
 /// The [routine]'s entries of one day, one kind and one university together, in the routine's order: "DU, applications
-/// open, all units" is one line, not six.
+/// open, all units" is one line, not six. The GST universities share one test, so its day is one line for all of them
+/// (F126), not one for each of the twenty-three.
 List<List<RoutineEntry>> routineDays(List<RoutineEntry> routine) {
   final groups = <(GuideDate, RoutineKind, String), List<RoutineEntry>>{};
   for (final e in routine) {
-    groups.putIfAbsent((e.date, e.kind, e.university.id), () => []).add(e);
+    final whose = e.university.profile.admissionTest == AdmissionTest.gst ? 'gst' : e.university.id;
+    groups.putIfAbsent((e.date, e.kind, whose), () => []).add(e);
   }
   return groups.values.toList();
 }

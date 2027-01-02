@@ -34,11 +34,22 @@
       "wikipedia"
     ]
   },
-  "halls": {
-    "count": 5,
+  "campus": {
     "sources": [
-      "wikipedia"
-    ]
+      "campus365"
+    ],
+    "intro": {
+      "en": "A public science and technology university in Gopalganj.",
+      "bn": "গোপালগঞ্জের সরকারি বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়।"
+    },
+    "facilities": {
+      "en": "Library, labs, medical centre and university buses.",
+      "bn": "গ্রন্থাগার, ল্যাব, মেডিকেল সেন্টার ও নিজস্ব বাস।"
+    },
+    "directions": {
+      "en": "Take Padma Bridge express bus (Tungipara/Emad/Dola) from Dhaka Gulistan/Sayedabad (2.5–3 hrs) to Ghonapara/Gobra campus.",
+      "bn": "ঢাকা গুলিস্তান/সায়দাবাদ থেকে পদ্মা সেতু হয়ে টুঙ্গিপাড়া/ইমাদ/দোলা বাসে ২.৫–৩ ঘণ্টায় গোপালগঞ্জ ঘোনাপাড়া/গোবরা ক্যাম্পাস।"
+    }
   },
   "units": [
     {
@@ -111,6 +122,12 @@
       "circular_url": "https://gstadmission.ac.bd/"
     }
   ],
+  "halls": {
+    "count": 5,
+    "sources": [
+      "wikipedia"
+    ]
+  },
   "sources": [
     {
       "id": "wikipedia",
@@ -134,6 +151,12 @@
       "id": "palo-gst",
       "title": "Prothom Alo: GST cluster test in March, application dates changed (7 December 2026)",
       "url": "https://www.prothomalo.com/education/admission/qikhwfrv9p",
+      "checked": "2027-01-02"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
       "checked": "2027-01-02"
     }
   ]

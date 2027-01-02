@@ -34,6 +34,23 @@
       "wikipedia"
     ]
   },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "Founded in 2008 in Rangpur and named after the writer Begum Rokeya.",
+      "bn": "২০০৮ সালে রংপুরে প্রতিষ্ঠিত; নাম লেখক বেগম রোকেয়ার নামে।"
+    },
+    "facilities": {
+      "en": "Library, medical centre and sports ground.",
+      "bn": "গ্রন্থাগার, মেডিকেল সেন্টার ও খেলার মাঠ।"
+    },
+    "directions": {
+      "en": "Take Dhaka–Rangpur coach to Modern Mor then 5 mins auto to Park Mor / BRUR Gate; or Rangpur Express train to Rangpur Station.",
+      "bn": "ঢাকা গাবতলী/কল্যাণপুর থেকে রংপুরগামী বাসে (এসআর/আগমনী/হানিফ) রংপুর মডার্ণ মোড় নেমে অটোতে ৫ মিনিটে পার্ক মোড় বেরোবি ক্যাম্পাস; অথবা রংপুর এক্সপ্রেস ট্রেনে রংপুর স্টেশন।"
+    }
+  },
   "units": [
     {
       "id": "A",
@@ -105,6 +122,15 @@
       "circular_url": "https://gstadmission.ac.bd/"
     }
   ],
+  "halls": {
+    "note": {
+      "en": "4 halls; also hostels around Park Mor.",
+      "bn": "৪টি হল; পার্ক মোড় এলাকায়ও ছাত্রাবাস আছে।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "wikipedia",
@@ -128,6 +154,12 @@
       "id": "palo-gst",
       "title": "Prothom Alo: GST cluster test in March, application dates changed (7 December 2026)",
       "url": "https://www.prothomalo.com/education/admission/qikhwfrv9p",
+      "checked": "2027-01-02"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
       "checked": "2027-01-02"
     }
   ]

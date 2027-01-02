@@ -2,7 +2,7 @@
   "id": "P-AIUB",
   "name": {
     "en": "American International University-Bangladesh",
-    "bn": "American International University-Bangladesh"
+    "bn": "আমেরিকান ইন্টারন্যাশনাল ইউনিভার্সিটি-বাংলাদেশ"
   },
   "profile": {
     "ownership": "private",
@@ -14,12 +14,57 @@
       "uni-list"
     ]
   },
+  "location": {
+    "division": "Dhaka",
+    "district": "Dhaka",
+    "address": {
+      "en": "408/1 Kuratoli, Khilkhet, Dhaka-1229",
+      "bn": "৪০৮/১ কুড়াতলী, খিলক্ষেত, ঢাকা-১২২৯"
+    },
+    "lat": 23.8221,
+    "lng": 90.4274,
+    "sources": [
+      "campus365"
+    ]
+  },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "Founded in 1994, in Kuratoli, Dhaka.",
+      "bn": "১৯৯৪ সালে প্রতিষ্ঠিত; অবস্থান ঢাকার কুড়াতলীতে।"
+    },
+    "facilities": {
+      "en": "Library, labs, medical centre and sports ground.",
+      "bn": "গ্রন্থাগার, ল্যাব, মেডিকেল সেন্টার ও খেলার মাঠ।"
+    },
+    "directions": {
+      "en": "5 mins east from Kuril Flyover along Kuratoli / 300-ft Purbachal Link Road (10 mins from Dhaka Airport).",
+      "bn": "ঢাকা এয়ারপোর্ট রোড বা প্রগতি সরণি দিয়ে কুড়িল ফ্লাইওভার নেমে ৩০০ ফিট/কুড়াতলী রোডে ৫ মিনিটে এআইইউবি স্থায়ী ক্যাম্পাস।"
+    }
+  },
+  "halls": {
+    "note": {
+      "en": "Students stay in hostels and shared flats in Kuratoli, Kuril and Bashundhara.",
+      "bn": "শিক্ষার্থীরা থাকে কুড়াতলী, কুড়িল ও বসুন্ধরা এলাকার হোস্টেল ও মেসে।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "uni-list",
       "title": "List of universities in Bangladesh - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
     }
   ]
 }

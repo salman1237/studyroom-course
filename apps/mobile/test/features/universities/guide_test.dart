@@ -478,6 +478,41 @@ void main() {
       expect(routineDays(const []), isEmpty);
     });
 
+    test('the GST universities share one line for a day of their test (F126)', () {
+      Map<String, Object?> gst(String id) => university(
+        id,
+        extra: {
+          'profile': {
+            'ownership': 'public',
+            'category': 'general',
+            'admission_test': 'gst',
+            'sources': ['s1'],
+          },
+          'units': [unit('A', closes: '2027-01-15', exam: '2027-03-27'), unit('B', closes: '2027-01-15')],
+        },
+      );
+      final guide = Guide.parse(
+        guideJson([
+          gst('BU'),
+          gst('IU'),
+          university(
+            'DU',
+            extra: {
+              'units': [unit('A', closes: '2027-01-15')],
+            },
+          ),
+        ]),
+      ).universities;
+      final days = routineDays(admissionRoutine(guide, today));
+      expect(
+        [
+          for (final d in days)
+            '${d.first.date} ${d.first.kind.name} ${[for (final e in d) e.university.id + e.unit.id].join(' ')}',
+        ],
+        ['2027-01-15 applicationCloses BUA BUB IUA IUB', '2027-01-15 applicationCloses DUA', '2027-03-27 exam BUA IUA'],
+      );
+    });
+
     test("a unit's exam: today or later, the next one; none for another unit, an unknown one or a passed date", () {
       GuideDate? exam(String university, String unit, [GuideDate on = today]) => unitExam(guide, university, unit, on);
       expect(exam('DU', 'A'), const GuideDate(2026, 12, 12), reason: 'today still counts');

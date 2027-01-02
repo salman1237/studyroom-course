@@ -2408,6 +2408,27 @@
         "dirty": true,
         "full_check": true
       }
+    },
+    {
+      "id": "F126",
+      "phase": "P1",
+      "module": "universities",
+      "app": "both",
+      "behavior": "A university's page tells what it is, what the campus has, how to get there and where students stay, from the client's directory and labelled as theirs: 80 universities, with the place of 36 and the Bangla names of 32 that had none, and IUT and NITER new; no claim nobody can check; EN and BN",
+      "fr": "The client's university directory, the rows approved (human request 2027-01-02, D-098)",
+      "verification": "python3 scripts/check_universities.py && cd apps/backend && uv run pytest tests/modules/universities -q && cd ../mobile && flutter test test/features/universities",
+      "depends_on": [
+        "F125"
+      ],
+      "state": "passing",
+      "started_at": "2027-01-02T06:57:45",
+      "evidence": {
+        "verified_at": "2027-01-02T07:12:09",
+        "command": "python3 scripts/check_universities.py && cd apps/backend && uv run pytest tests/modules/universities -q && cd ../mobile && flutter test test/features/universities",
+        "commit": "a66b5bc",
+        "dirty": true,
+        "full_check": true
+      }
     }
   ]
 }

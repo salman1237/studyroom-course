@@ -32,6 +32,19 @@
       "wikipedia"
     ]
   },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "Founded in 1992, the country's public university for open and distance learning.",
+      "bn": "১৯৯২ সালে প্রতিষ্ঠিত উন্মুক্ত ও দূরশিক্ষণের সরকারি বিশ্ববিদ্যালয়।"
+    },
+    "directions": {
+      "en": "30–40 mins north of Dhaka Airport/Uttara by Gazipur bus directly to Board Bazar BOU Campus.",
+      "bn": "ঢাকা এয়ারপোর্ট/উত্তরা থেকে গাজীপুরগামী বাসে ৩০–৪০ মিনিটে বোর্ড বাজার বাউবি মেইন ক্যাম্পাস।"
+    }
+  },
   "sources": [
     {
       "id": "wikipedia",
@@ -44,6 +57,12 @@
       "title": "List of universities in Bangladesh - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
     }
   ]
 }

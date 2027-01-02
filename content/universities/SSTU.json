@@ -20,6 +20,36 @@
       "gst-2026"
     ]
   },
+  "location": {
+    "division": "Sylhet",
+    "district": "Sunamganj",
+    "address": {
+      "en": "Shantiganj, Sunamganj-3000",
+      "bn": "শান্তিগঞ্জ, সুনামগঞ্জ-৩০০০"
+    },
+    "lat": 25.0044,
+    "lng": 91.4258,
+    "sources": [
+      "campus365"
+    ]
+  },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "A public science and technology university in Shantiganj, Sunamganj.",
+      "bn": "সুনামগঞ্জের শান্তিগঞ্জে সরকারি বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়।"
+    },
+    "facilities": {
+      "en": "Library and labs.",
+      "bn": "গ্রন্থাগার ও ল্যাব।"
+    },
+    "directions": {
+      "en": "Take Dhaka–Sunamganj bus directly to Shantiganj (6–7 hrs), or 1-hr bus west from Sylhet.",
+      "bn": "ঢাকা সায়দাবাদ/মহাখালী থেকে এনা/শ্যামলী/মামুন বাসে সরাসরি সুনামগঞ্জ শান্তিগঞ্জ (৬–৭ ঘণ্টা); অথবা সিলেট শহর থেকে বাসে ১ ঘণ্টা।"
+    }
+  },
   "units": [
     {
       "id": "A",
@@ -91,6 +121,15 @@
       "circular_url": "https://gstadmission.ac.bd/"
     }
   ],
+  "halls": {
+    "note": {
+      "en": "Students stay in hostels and shared flats in Shantiganj and Sunamganj town.",
+      "bn": "শিক্ষার্থীরা থাকে শান্তিগঞ্জ ও সুনামগঞ্জ শহর এলাকার হোস্টেল ও মেসে।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "wikipedia",
@@ -114,6 +153,12 @@
       "id": "palo-gst",
       "title": "Prothom Alo: GST cluster test in March, application dates changed (7 December 2026)",
       "url": "https://www.prothomalo.com/education/admission/qikhwfrv9p",
+      "checked": "2027-01-02"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
       "checked": "2027-01-02"
     }
   ]

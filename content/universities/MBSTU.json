@@ -34,15 +34,22 @@
       "wikipedia"
     ]
   },
-  "halls": {
-    "count": 9,
-    "note": {
-      "en": "7 on the main campus and 2 on the Sirajganj campus",
-      "bn": "মূল ক্যাম্পাসে ৭টি এবং সিরাজগঞ্জ ক্যাম্পাসে ২টি"
-    },
+  "campus": {
     "sources": [
-      "wikipedia"
-    ]
+      "campus365"
+    ],
+    "intro": {
+      "en": "Founded in 1999 in Santosh, Tangail, and named after Mawlana Bhashani.",
+      "bn": "১৯৯৯ সালে টাঙ্গাইলের সন্তোষে প্রতিষ্ঠিত; নাম মওলানা ভাসানীর নামে।"
+    },
+    "facilities": {
+      "en": "Library, labs, medical centre and university buses.",
+      "bn": "গ্রন্থাগার, ল্যাব, মেডিকেল সেন্টার ও নিজস্ব বাস।"
+    },
+    "directions": {
+      "en": "Take Nirala/Sokal-Sondha bus from Dhaka Mohakhali (2.5 hrs) to Tangail Bus Stand, then 15 mins auto to Santosh MBSTU campus.",
+      "bn": "ঢাকা মহাখালী থেকে নিরালা/সকাল-সন্ধ্যা বাসে ২.৫ ঘণ্টায় টাঙ্গাইল নতুন বাসস্ট্যান্ড, সেখান থেকে অটোতে ১৫ মিনিটে সন্তোষ মাভাবিপ্রবি ক্যাম্পাস।"
+    }
   },
   "units": [
     {
@@ -115,6 +122,16 @@
       "circular_url": "https://gstadmission.ac.bd/"
     }
   ],
+  "halls": {
+    "count": 9,
+    "note": {
+      "en": "7 on the main campus and 2 on the Sirajganj campus",
+      "bn": "মূল ক্যাম্পাসে ৭টি এবং সিরাজগঞ্জ ক্যাম্পাসে ২টি"
+    },
+    "sources": [
+      "wikipedia"
+    ]
+  },
   "sources": [
     {
       "id": "wikipedia",
@@ -138,6 +155,12 @@
       "id": "palo-gst",
       "title": "Prothom Alo: GST cluster test in March, application dates changed (7 December 2026)",
       "url": "https://www.prothomalo.com/education/admission/qikhwfrv9p",
+      "checked": "2027-01-02"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
       "checked": "2027-01-02"
     }
   ]

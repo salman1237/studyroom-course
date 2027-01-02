@@ -34,11 +34,22 @@
       "wikipedia"
     ]
   },
-  "halls": {
-    "count": 9,
+  "campus": {
     "sources": [
-      "wikipedia"
-    ]
+      "campus365"
+    ],
+    "intro": {
+      "en": "It began as an engineering college in 1968 and became a university in 2003, near Chattogram.",
+      "bn": "১৯৬৮ সালে প্রকৌশল কলেজ হিসেবে শুরু, ২০০৩ সালে বিশ্ববিদ্যালয়; অবস্থান চট্টগ্রামের কাছে।"
+    },
+    "facilities": {
+      "en": "Library, labs, medical centre, sports ground and university buses.",
+      "bn": "গ্রন্থাগার, ল্যাব, মেডিকেল সেন্টার, খেলার মাঠ ও নিজস্ব বাস।"
+    },
+    "directions": {
+      "en": "Travel from Dhaka to Chattogram (Bahaddarhat / Kaptai Rastar Matha), then take a Kaptai/CUET-bound bus or CNG for 35–45 mins straight to CUET Main Gate.",
+      "bn": "ঢাকা থেকে ট্রেন বা বাসে চট্টগ্রাম বহদ্দারহাট বা কাপ্তাই রাস্তার মাথা। কাপ্তাই রাস্তার মাথা থেকে কাপ্তাই/চুয়েটগামী বাস বা সিএনজিতে ৩৫–৪৫ মিনিটে সরাসরি চুয়েট মেইন গেট।"
+    }
   },
   "units": [
     {
@@ -61,6 +72,12 @@
       "circular_url": "https://admissioncuet.ac.bd/"
     }
   ],
+  "halls": {
+    "count": 9,
+    "sources": [
+      "wikipedia"
+    ]
+  },
   "sources": [
     {
       "id": "wikipedia",
@@ -84,6 +101,12 @@
       "id": "bdnews-cuet",
       "title": "bdnews24: CUET admission test on 23 January (29 December 2026)",
       "url": "https://bangla.bdnews24.com/ctg/nli5ppnmw1",
+      "checked": "2027-01-02"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
       "checked": "2027-01-02"
     }
   ]

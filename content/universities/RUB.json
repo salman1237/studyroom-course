@@ -30,6 +30,23 @@
       "wikipedia"
     ]
   },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "In Shahjadpur, Sirajganj, a place tied to the memory of Rabindranath Tagore.",
+      "bn": "রবীন্দ্রনাথ ঠাকুরের স্মৃতিবিজড়িত সিরাজগঞ্জের শাহজাদপুরে অবস্থিত।"
+    },
+    "facilities": {
+      "en": "Library, labs and auditorium.",
+      "bn": "গ্রন্থাগার, ল্যাব ও অডিটোরিয়াম।"
+    },
+    "directions": {
+      "en": "Take Dhaka–Pabna/Shahjadpur bus from Gabtoli/Mohakhali (3.5–4 hrs) directly to Shahjadpur BSCIC Bus Stand.",
+      "bn": "ঢাকা মহাখালী/গাবতলী থেকে পাবনা/শাহজাদপুরগামী বাসে (পাবনা এক্সপ্রেস/অভি/শ্যামলী) ৩.৫–৪ ঘণ্টায় সরাসরি শাহজাদপুর বিসিক বাসস্ট্যান্ড।"
+    }
+  },
   "units": [
     {
       "id": "A",
@@ -101,6 +118,15 @@
       "circular_url": "https://gstadmission.ac.bd/"
     }
   ],
+  "halls": {
+    "note": {
+      "en": "Halls for boys and girls run by the university, and messes in Shahjadpur.",
+      "bn": "বিশ্ববিদ্যালয় পরিচালিত ছাত্র ও ছাত্রী হল, আর শাহজাদপুরের মেস।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "wikipedia",
@@ -124,6 +150,12 @@
       "id": "palo-gst",
       "title": "Prothom Alo: GST cluster test in March, application dates changed (7 December 2026)",
       "url": "https://www.prothomalo.com/education/admission/qikhwfrv9p",
+      "checked": "2027-01-02"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
       "checked": "2027-01-02"
     }
   ]

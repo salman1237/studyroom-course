@@ -32,6 +32,32 @@
       "wikipedia"
     ]
   },
+  "campus": {
+    "sources": [
+      "campus365"
+    ],
+    "intro": {
+      "en": "A public medical university and hospital in Shahbagh, Dhaka, for postgraduate study.",
+      "bn": "ঢাকার শাহবাগে স্নাতকোত্তর চিকিৎসা শিক্ষার সরকারি বিশ্ববিদ্যালয় ও হাসপাতাল।"
+    },
+    "facilities": {
+      "en": "Library and labs.",
+      "bn": "গ্রন্থাগার ও ল্যাব।"
+    },
+    "directions": {
+      "en": "Exit directly at \"Shahbagh\" station on Dhaka Metro Rail (MRT Line-6) right in front of the main gate.",
+      "bn": "ঢাকা মেট্রোরেল (MRT Line-6) দিয়ে সরাসরি \"শাহবাগ\" স্টেশনে নামলেই গেটের সামনেই ক্যাম্পাস।"
+    }
+  },
+  "halls": {
+    "note": {
+      "en": "A doctors' dormitory and a hostel for nursing students in Shahbagh.",
+      "bn": "শাহবাগে চিকিৎসকদের ডরমিটরি ও নার্সিং শিক্ষার্থীদের হোস্টেল আছে।"
+    },
+    "sources": [
+      "campus365"
+    ]
+  },
   "sources": [
     {
       "id": "wikipedia",
@@ -44,6 +70,12 @@
       "title": "List of universities in Bangladesh - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "campus365",
+      "title": "Campus365: university directory, 1 January 2027",
+      "url": "https://campus365.app/",
+      "checked": "2027-01-02"
     }
   ]
 }
