@@ -4,8 +4,12 @@ name: Release APK
 # that APK (one rolling release, tag `latest`, marked Latest); a push to any other branch keeps its APK as a workflow
 # artifact only, so a work-in-progress branch never replaces what is shared.
 #
+# The release also holds the store build as an app bundle (.aab, D-094), default branch only: no demo entry, and this
+# workflow's run number as its version code, so each one is higher than the last. Google Play refuses it until it is
+# signed with the upload key.
+#
 # Signing: release builds use the upload key when one is configured (android/app/build.gradle.kts, D-067). This
-# workflow sets none, so its APK is debug-signed: a demo build that installs on a phone, never a Play Store build.
+# workflow sets none, so its APK and its app bundle are debug-signed: the APK is a demo build that installs on a phone.
 # Signing keys are never committed.
 # Build-time config comes from repository variables (Settings → Secrets and variables → Actions → Variables), with the
 # defaults below: DEMO_MODE, C365_API_BASE, COURSE_API_BASE (the deployed course-service, D-066). No secret is needed
@@ -67,6 +71,22 @@ jobs:
           echo "SHORT_SHA=${short}" >> "$GITHUB_ENV"
           cp build/app/outputs/flutter-apk/app-release.apk "admission-aid-${short}.apk"
 
+      - name: Build the app bundle (default branch only)
+        if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        env:
+          C365_API_BASE: ${{ vars.C365_API_BASE || 'https://betapi.campus365.app' }}
+          COURSE_API_BASE: ${{ vars.COURSE_API_BASE || 'https://api-studyroom.salmandev.io' }}
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+        run: |
+          flutter build appbundle --release \
+            --build-number="$GITHUB_RUN_NUMBER" \
+            --dart-define=DEMO_MODE=false \
+            --dart-define=C365_API_BASE="$C365_API_BASE" \
+            --dart-define=COURSE_API_BASE="$COURSE_API_BASE" \
+            --dart-define=SENTRY_DSN="$SENTRY_DSN"
+          echo "AAB_NAME=admission-aid-${SHORT_SHA}.aab" >> "$GITHUB_ENV"
+          cp build/app/outputs/bundle/release/app-release.aab "admission-aid-${SHORT_SHA}.aab"
+
       # Other branches only (the default branch's APK is in the release). Best effort: a full Actions storage quota
       # must not stop the build or the release.
       - name: Keep the APK with this run (other branches)
@@ -78,7 +98,7 @@ jobs:
           path: apps/mobile/${{ env.APK_NAME }}
           retention-days: 14
 
-      - name: Replace the latest release with this APK (default branch only)
+      - name: Replace the latest release with this APK and app bundle (default branch only)
         if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
         env:
           GH_TOKEN: ${{ github.token }}
@@ -88,10 +108,10 @@ jobs:
           {
             echo "Built from ${GITHUB_SHA} on ${GITHUB_REF_NAME} by run ${GITHUB_RUN_NUMBER}."
             echo
-            echo "- DEMO_MODE=${DEMO_MODE}; signed with the debug key (a demo build, not for the Play Store)."
-            echo "- Install: download the APK on the phone and allow installing from this source."
+            echo "- **${APK_NAME}**: to install on a phone. Download it there and allow installing from this source. DEMO_MODE=${DEMO_MODE}; signed with the debug key."
+            echo "- **${AAB_NAME}**: the app bundle for Google Play (version code ${GITHUB_RUN_NUMBER}, no demo entry). A phone can't install it. It is signed with the debug key too, so Play refuses it until it is signed with the upload key."
           } > release-notes.md
-          gh release create latest "${APK_NAME}" \
+          gh release create latest "${APK_NAME}" "${AAB_NAME}" \
             --target "${GITHUB_SHA}" \
             --title "Latest build (${SHORT_SHA})" \
             --notes-file release-notes.md \

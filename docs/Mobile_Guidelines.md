@@ -164,6 +164,8 @@ https://claude.ai/artifact/RGahfxroMHGczbeFzmXr8h). It replaces the Campus365 we
   git, logs or the transcript.
 - CI (`.github/workflows/release-apk.yml`, D-043): every push builds that APK; a push to the default branch replaces
   the repo's `latest` release with it (`admission-aid-<sha>.apk`), other branches keep it as a run artifact when the
-  account's Actions storage allows (best effort). The
+  account's Actions storage allows (best effort). The release also holds the store build as an app bundle
+  (`admission-aid-<sha>.aab`, D-094): no demo entry, version code = the workflow's run number, debug-signed, so Google
+  Play refuses it until it is signed with the upload key. The
   defines come from repository variables `DEMO_MODE`, `C365_API_BASE`, `COURSE_API_BASE` (defaults: demo, beta,
   `https://api-studyroom.salmandev.io`, the deployed course-service, D-066).

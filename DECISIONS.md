@@ -1953,3 +1953,10 @@ answer where Prothom Alo (2021-09-21, read by us and again by the reviewer) says
   - **A blank is no underline:** "____" in a stem was taken for a marked word, so a missing underline could pass unseen. Fixed;
     the eight earlier papers come out the same, byte for byte.
   *Revisit when* the data team gives the page each rule was read on.
+
+**D-094 (2027-01-02) The GitHub release also holds an app bundle (asked by the human).** `release-apk.yml` builds
+`flutter build appbundle --release` after the APK, on the default branch only, and puts `admission-aid-<sha>.aab` beside it.
+  - **It is the store build of the checklist, not the demo:** `DEMO_MODE=false`; the same API addresses as the APK.
+  - **Version code = the workflow's run number**, because Play refuses a code it has seen. The APK keeps pubspec's.
+  - **Signed with the debug key**, as CI has no upload key (D-067), and the release notes say so: Play refuses it as it is.
+  *Revisit when* the human has the upload key and wants CI to sign the bundle with it (repository secrets, set by them).

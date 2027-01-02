@@ -21,6 +21,8 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   1.25 per right answer, **0.20** off per wrong one. They count 75, 66, 77 and 78 of their 80 questions. Both reviews done, their
   points applied. **Live and checked there (23:24 UTC): the 4 papers with 0.20, the 11,482 older questions unchanged** (the same 5 sets fail as before). For the data team:
   the five keys we hold back, each with why, in `content/catalog/file_papers.json` (`under_review`).
+- **The GitHub release also holds an app bundle (the human's request, 2027-01-02, D-094):** `admission-aid-<sha>.aab`, the
+  store build without the demo, debug-signed until there is an upload key (F066).
 - **Next: more mocks. The data team's form was checked on 2027-01-01:**
   - *The 50 new papers* are 47 (three come twice), exported from the same master SQL as our bank. By their own sheet most are
     incomplete or mix several shifts, and are renumbered from 1. Seven are whole: BUTEX 2024-25 and ACAS 2023-24 (every
