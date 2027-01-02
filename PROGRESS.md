@@ -82,7 +82,9 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 - **F132 and F133 pushed and live (2027-01-02, `d1ffb8c`); CI and the release build passed.**
 - **F134 (2027-01-02, D-105, the client's request): every account on the leaderboard; a student's choices kept with their account.** Reviewed: four blockers (on a shared phone one
   student's settings reached another's account, saved papers lost after a failed read, a deleted account's row made again at its sign-out) and the other points: that part
-  was written again around "only what this student changed". **BN to review:** `leaderboardStart`. Next: F135 (question insights), built in `/dev/shm/w135` meanwhile.
+  was written again around "only what this student changed". **BN to review:** `leaderboardStart`.
+- **F135 (2027-01-02, D-106, the client's request): question insights in the console**, and a student's own wrong questions on their page. Reviewed: first answers, today's key,
+  questions under review, pictures and passages, staff left out, all with tests. Not looked at in a browser with real answers.
 - **The publishing guide for the client's other IDE was mailed on the human's request (2027-01-02).** Waits for the human: section 3 of it (developer account, upload
   key, publisher and contact, reviewers' account, room). Noticed: `docs/release/store_listing.md` is older than the texts in that guide; `CLAUDE.md` and
   the campus365-call skill still name the beta address (the human edits them).

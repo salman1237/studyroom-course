@@ -42,6 +42,14 @@ export const SECTIONS: readonly Section[] = [
     blurb: "Find a student, see their course data, and handle deletion requests.",
   },
   {
+    id: "insights",
+    path: "/insights",
+    label: "Question insights",
+    dot: "#FB7185",
+    feature: "F135",
+    blurb: "Which questions students do well and badly on, in the papers and the question bank.",
+  },
+  {
     id: "guide",
     path: "/guide",
     label: "University guide",

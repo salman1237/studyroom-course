@@ -270,6 +270,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/insights/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Question Insights
+         * @description The questions students get wrong, or right, the most. Each student counts once per question, with their first
+         *     answer. Questions under review, or no longer in the current paper or bank, are left out.
+         */
+        get: operations["question_insights_api_v1_admin_insights_questions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/insights/students/{uid}/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Student Questions
+         * @description The questions one student has answered wrong, those still wrong first. An unknown student has none.
+         */
+        get: operations["student_questions_api_v1_admin_insights_students__uid__questions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/me": {
         parameters: {
             query?: never;
@@ -1582,6 +1623,50 @@ export interface components {
             unit: string;
             /** University */
             university: string;
+        };
+        /**
+         * AskedQuestion
+         * @description A question as imported, with its key. Read-only (Rule A1).
+         */
+        AskedQuestion: {
+            /** Chapter */
+            chapter: string | null;
+            /** Id */
+            id: string;
+            /**
+             * Note Code
+             * @description Its paper; null for the question bank
+             */
+            note_code: string | null;
+            /** Num */
+            num: number | null;
+            /** Options */
+            options: components["schemas"]["ReportedOption"][];
+            /** @description The text it asks about, when it has one */
+            passage: components["schemas"]["ReportedField"] | null;
+            /**
+             * Right
+             * @description Every right option
+             */
+            right: string[];
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "papers" | "bank";
+            stem: components["schemas"]["ReportedField"];
+            /** Subject */
+            subject: string;
+            /**
+             * Svg
+             * @description A diagram of the whole question, when the source has one
+             */
+            svg: string | null;
+            /**
+             * Verified
+             * @description Whether the key is Campus365's own; a paper's always is
+             */
+            verified: boolean;
         };
         /** AttemptCounts */
         AttemptCounts: {
@@ -2916,6 +3001,55 @@ export interface components {
              */
             sets: components["schemas"]["SetProgress"][];
         };
+        /** QuestionInsight */
+        QuestionInsight: {
+            /**
+             * Accuracy
+             * @description correct / students x 100, 1 decimal
+             */
+            accuracy: string;
+            /** Correct */
+            correct: number;
+            /**
+             * Picked
+             * @description Option -> students who chose it first
+             */
+            picked: {
+                [key: string]: number;
+            };
+            question: components["schemas"]["AskedQuestion"];
+            /**
+             * Students
+             * @description Students who answered it; each counts once, with their first answer
+             */
+            students: number;
+            /**
+             * Top Wrong
+             * @description The wrong option chosen most; null when nobody was wrong
+             */
+            top_wrong: string | null;
+        };
+        /** QuestionInsights */
+        QuestionInsights: {
+            /** Items */
+            items: components["schemas"]["QuestionInsight"][];
+            /** Page */
+            page: number;
+            /** Per Page */
+            per_page: number;
+            /**
+             * Subjects
+             * @description Subjects with such a question, whatever subject was asked for
+             */
+            subjects: string[];
+            /** Total */
+            total: number;
+            /**
+             * Universities
+             * @description Codes the filter takes
+             */
+            universities: string[];
+        };
         /** RankedList */
         RankedList: {
             /**
@@ -3534,6 +3668,41 @@ export interface components {
              * @description Most recently seen first; console admins and guide editors left out
              */
             items: components["schemas"]["StudentItem"][];
+            /** Page */
+            page: number;
+            /** Per Page */
+            per_page: number;
+            /** Total */
+            total: number;
+        };
+        /** StudentQuestion */
+        StudentQuestion: {
+            /** Correct */
+            correct: number;
+            /**
+             * Last At
+             * Format: date-time
+             */
+            last_at: string;
+            /**
+             * Mastered
+             * @description Their latest answer is right
+             */
+            mastered: boolean;
+            question: components["schemas"]["AskedQuestion"];
+            /**
+             * Wrong
+             * @description Times this student answered it wrong
+             */
+            wrong: number;
+        };
+        /** StudentQuestions */
+        StudentQuestions: {
+            /**
+             * Items
+             * @description Still wrong first, then the most often wrong
+             */
+            items: components["schemas"]["StudentQuestion"][];
             /** Page */
             page: number;
             /** Per Page */
@@ -4637,6 +4806,133 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    question_insights_api_v1_admin_insights_questions_get: {
+        parameters: {
+            query?: {
+                source?: "papers" | "bank";
+                order?: "hardest" | "easiest";
+                subject?: string | null;
+                university?: string | null;
+                /** @description Answered by at least this many students */
+                at_least?: number;
+                page?: number;
+                per_page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionInsights"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    student_questions_api_v1_admin_insights_students__uid__questions_get: {
+        parameters: {
+            query?: {
+                source?: "papers" | "bank";
+                page?: number;
+                per_page?: number;
+            };
+            header?: never;
+            path: {
+                uid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentQuestions"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -31,6 +31,11 @@ export type StudentDetail = components["schemas"]["StudentDetail"];
 export type StudentAttempt = components["schemas"]["StudentAttempt"];
 export type StudentCourseProgress = components["schemas"]["StudentCourseProgress"];
 export type Performance = components["schemas"]["Performance"];
+export type QuestionInsights = components["schemas"]["QuestionInsights"];
+export type QuestionInsight = components["schemas"]["QuestionInsight"];
+export type AskedQuestion = components["schemas"]["AskedQuestion"];
+export type StudentQuestions = components["schemas"]["StudentQuestions"];
+export type InsightSource = AskedQuestion["source"];
 export type DeletionRecord = components["schemas"]["DeletionRecord"];
 export type DeletionPage = components["schemas"]["DeletionPage"];
 export type AccountDeletionItem = components["schemas"]["AccountDeletionItem"];
@@ -160,6 +165,36 @@ export const api = {
       token,
       ...(signal ? { signal } : {}),
     }),
+  questionInsights:
+    (asked: {
+      source: InsightSource;
+      order: "hardest" | "easiest";
+      subject: string;
+      university: string;
+      atLeast: number;
+      page: number;
+      perPage: number;
+    }) =>
+    (token: string, signal?: AbortSignal) =>
+      request<QuestionInsights>(
+        `/admin/insights/questions?${new URLSearchParams({
+          source: asked.source,
+          order: asked.order,
+          ...(asked.subject ? { subject: asked.subject } : {}),
+          ...(asked.university ? { university: asked.university } : {}),
+          at_least: String(asked.atLeast),
+          page: String(asked.page),
+          per_page: String(asked.perPage),
+        }).toString()}`,
+        { token, ...(signal ? { signal } : {}) },
+      ),
+  studentQuestions:
+    (uid: string, source: InsightSource, page: number, perPage: number) =>
+    (token: string, signal?: AbortSignal) =>
+      request<StudentQuestions>(
+        `/admin/insights/students/${encodeURIComponent(uid)}/questions?source=${source}&page=${page}&per_page=${perPage}`,
+        { token, ...(signal ? { signal } : {}) },
+      ),
   deleteStudentData: (token: string, uid: string, confirm: string) =>
     request<DeletionRecord>(`/admin/students/${encodeURIComponent(uid)}/deletion`, {
       method: "POST",

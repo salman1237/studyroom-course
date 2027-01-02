@@ -14,8 +14,9 @@ import {
 } from "../../api/client";
 import { useAdminApi } from "../../api/useApi";
 import { useAuth } from "../../auth/AuthContext";
-import { counted, formatDateTime, formatNumber } from "../../lib/format";
+import { counted, formatDateTime, formatNumber, subjectName } from "../../lib/format";
 import { Badge, LoadView } from "../content/common";
+import { StudentMistakes } from "../insights/StudentMistakes";
 
 export const MODE_NAME: Record<string, string> = {
   mock: "Mock",
@@ -78,12 +79,6 @@ function Course({ item }: { item: StudentCourseProgress }) {
       )}
     </section>
   );
-}
-
-/** What the subject is called here: its id in words ("higher_math" → "Higher math"). */
-function subjectName(id: string): string {
-  const words = id.replaceAll("_", " ");
-  return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 /** Everything stored of the student, in every course: mocks, drills and question-bank practice (F133). */
@@ -373,6 +368,8 @@ export function StudentView({
           ) : (
             s.courses.map((c) => <Course key={c.course.id} item={c} />)
           )}
+
+          <StudentMistakes uid={s.uid} round={round} />
 
           <section className="card stack-14" aria-labelledby="attempts-title">
             <div className="stack-6">

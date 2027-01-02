@@ -116,6 +116,8 @@ const RECORD: DeletionRecord = {
 
 const NO_DELETIONS = { items: [], page: 1, per_page: 20, total: 0 };
 
+const NO_MISTAKES = { items: [], page: 1, per_page: 5, total: 0 };
+
 function signedIn(routes: Parameters<typeof fakeApi>[0] = {}) {
   window.sessionStorage.setItem(TOKEN_KEY, "test-token");
   return fakeApi({
@@ -123,6 +125,7 @@ function signedIn(routes: Parameters<typeof fakeApi>[0] = {}) {
     "GET /api/v1/admin/me": json(200, ADMIN),
     "GET /api/v1/admin/students": json(200, PAGE),
     [`GET /api/v1/admin/students/${STUDENT_UID}`]: json(200, detail()),
+    [`GET /api/v1/admin/insights/students/${STUDENT_UID}/questions`]: json(200, NO_MISTAKES),
     "GET /api/v1/admin/deletions": json(200, NO_DELETIONS),
     "GET /api/v1/admin/account-deletions": json(200, { items: [], page: 1, per_page: 20, total: 0 }),
     ...routes,
@@ -289,6 +292,45 @@ describe("one student", () => {
       "Higher math70049070.0%",
       "Physics54031658.5%",
     ]);
+  });
+
+  it("lists the questions they get wrong, still wrong first, from papers or the bank", async () => {
+    const field = (html: string) => ({ html, latex_ok: true });
+    const question = {
+      source: "papers",
+      id: "q7",
+      note_code: "DU_B_2025-26",
+      num: 7,
+      subject: "bangla",
+      chapter: null,
+      passage: null,
+      stem: field("Which one?"),
+      svg: null,
+      options: [{ letter: "A", field: field("one") }],
+      right: ["A"],
+      verified: true,
+    };
+    const { calls } = signedIn({
+      [`GET /api/v1/admin/insights/students/${STUDENT_UID}/questions`]: (call) =>
+        json(
+          200,
+          call.search.includes("source=bank")
+            ? NO_MISTAKES
+            : {
+                items: [{ question, wrong: 2, correct: 0, mastered: false, last_at: "2026-12-25T05:40:00Z" }],
+                page: 1,
+                per_page: 5,
+                total: 1,
+              },
+        ),
+    });
+    renderApp(`/students/${STUDENT_UID}`);
+    const user = userEvent.setup();
+    const card = await screen.findByRole("article", { name: "DU_B_2025-26 · Q7" });
+    expect(card).toHaveTextContent("Wrong 2 times, right 0 times; last answered 25 Dec, 11:40 Still wrong");
+    await user.selectOptions(screen.getByLabelText("From"), "bank");
+    expect(await screen.findByText("No wrong answer here so far.")).toBeInTheDocument();
+    expect(calls.at(-1)?.search).toBe("?source=bank&page=1&per_page=5");
   });
 
   it("shows a course no longer offered and a student with no username", async () => {

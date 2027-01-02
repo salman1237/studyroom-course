@@ -2120,3 +2120,9 @@ open to all. *Revisit when* the room's id is known.
     When the account can't be read at a sign-in (at most four seconds are waited), a choice made meanwhile wins and saved papers are put together. Two phones in
     use at once: the last change wins, and the other phone sees it at its next sign-in.
   - **Not kept:** a mock or drill left open at a sign-out (the app warns first), and the question bank's last filters.
+
+**D-106 (2027-01-02) Which questions students do well and badly on (F135, asked by the client).** Worked out from the answers course-service already stores, no AI, on a console page
+"Question insights" and on each student's page. Rules: each student counts once per question, with their **first** answer (a repeat shows memory, not difficulty); the answer is marked
+by **today's** key, so a corrected key never shows a good question as hard; questions under review or gone from the current paper are left out, and so is an older release whose
+wording or options changed; staff accounts are not counted; a question printed in several papers is counted for each paper apart. No student is named in the questions' figures.
+*Scale:* read straight from the stored answers, fine for today's numbers. When it gets slow, a table of first answers filled at submit, and a statement timeout on this page.

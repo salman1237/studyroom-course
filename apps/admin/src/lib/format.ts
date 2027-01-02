@@ -49,3 +49,9 @@ export function greeting(iso: string): string {
   if (hour < 17) return "Good afternoon";
   return "Good evening";
 }
+
+/** What a subject is called in the console: its id in words ("higher_math" → "Higher math"). */
+export function subjectName(id: string): string {
+  const words = id.replaceAll("_", " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}

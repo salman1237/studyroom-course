@@ -7,6 +7,7 @@ import { Shell } from "./layout/Shell";
 import { Brand } from "./layout/Brand";
 import { Content } from "./pages/Content";
 import { DeleteAccount } from "./pages/DeleteAccount";
+import { Insights } from "./pages/Insights";
 import { NotFound } from "./pages/NotFound";
 import { Overview } from "./pages/Overview";
 import { Guide } from "./pages/Guide";
@@ -85,6 +86,8 @@ export function App() {
             <Route key={section.id} path="guide/*" element={<Guide />} />
           ) : section.id === "students" ? (
             <Route key={section.id} path="students/:uid?" element={<Students />} />
+          ) : section.id === "insights" ? (
+            <Route key={section.id} path="insights" element={<Insights />} />
           ) : section.id === "docs" ? (
             <Route key={section.id} path="docs/*" element={<Docs />} />
           ) : (

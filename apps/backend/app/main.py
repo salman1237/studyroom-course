@@ -26,6 +26,7 @@ from app.modules.bank.api import router as bank_router
 from app.modules.corrections.api import router as corrections_router
 from app.modules.courses.api import router as courses_router
 from app.modules.health.api import router as health_router
+from app.modules.insights.api import router as insights_router
 from app.modules.performance.api import router as performance_router
 from app.modules.preferences.api import router as preferences_router
 from app.modules.privacy.api import router as privacy_router
@@ -111,6 +112,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(reports_router, prefix=API_PREFIX)
     app.include_router(reports_admin_router, prefix=API_PREFIX)
     app.include_router(admin_router, prefix=API_PREFIX)
+    app.include_router(insights_router, prefix=API_PREFIX)
     app.include_router(bank_router, prefix=API_PREFIX)
     app.include_router(xp_router, prefix=API_PREFIX)
     app.include_router(guide_admin_page_router)

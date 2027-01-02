@@ -2611,7 +2611,15 @@
       "depends_on": [
         "F133"
       ],
-      "state": "not_started"
+      "state": "passing",
+      "started_at": "2027-01-02T14:18:55",
+      "evidence": {
+        "verified_at": "2027-01-02T14:27:10",
+        "command": "cd apps/backend && uv run pytest tests/modules/insights -q && cd ../admin && npx vitest run src/pages/insights.test.tsx",
+        "commit": "e8e9d70",
+        "dirty": true,
+        "full_check": true
+      }
     }
   ]
 }

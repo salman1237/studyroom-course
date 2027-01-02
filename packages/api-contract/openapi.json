@@ -1157,6 +1157,123 @@
         "title": "Asked",
         "type": "object"
       },
+      "AskedQuestion": {
+        "description": "A question as imported, with its key. Read-only (Rule A1).",
+        "properties": {
+          "chapter": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chapter"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "note_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its paper; null for the question bank",
+            "title": "Note Code"
+          },
+          "num": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Num"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/ReportedOption"
+            },
+            "title": "Options",
+            "type": "array"
+          },
+          "passage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReportedField"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The text it asks about, when it has one"
+          },
+          "right": {
+            "description": "Every right option",
+            "items": {
+              "type": "string"
+            },
+            "title": "Right",
+            "type": "array"
+          },
+          "source": {
+            "enum": [
+              "papers",
+              "bank"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "stem": {
+            "$ref": "#/components/schemas/ReportedField"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          },
+          "svg": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A diagram of the whole question, when the source has one",
+            "title": "Svg"
+          },
+          "verified": {
+            "description": "Whether the key is Campus365's own; a paper's always is",
+            "title": "Verified",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "source",
+          "id",
+          "note_code",
+          "num",
+          "subject",
+          "chapter",
+          "passage",
+          "stem",
+          "svg",
+          "options",
+          "right",
+          "verified"
+        ],
+        "title": "AskedQuestion",
+        "type": "object"
+      },
       "AttemptCounts": {
         "additionalProperties": false,
         "properties": {
@@ -4224,6 +4341,106 @@
         "title": "Progress",
         "type": "object"
       },
+      "QuestionInsight": {
+        "properties": {
+          "accuracy": {
+            "description": "correct / students x 100, 1 decimal",
+            "title": "Accuracy",
+            "type": "string"
+          },
+          "correct": {
+            "title": "Correct",
+            "type": "integer"
+          },
+          "picked": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "Option -> students who chose it first",
+            "title": "Picked",
+            "type": "object"
+          },
+          "question": {
+            "$ref": "#/components/schemas/AskedQuestion"
+          },
+          "students": {
+            "description": "Students who answered it; each counts once, with their first answer",
+            "title": "Students",
+            "type": "integer"
+          },
+          "top_wrong": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The wrong option chosen most; null when nobody was wrong",
+            "title": "Top Wrong"
+          }
+        },
+        "required": [
+          "question",
+          "students",
+          "correct",
+          "accuracy",
+          "picked",
+          "top_wrong"
+        ],
+        "title": "QuestionInsight",
+        "type": "object"
+      },
+      "QuestionInsights": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/QuestionInsight"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "per_page": {
+            "title": "Per Page",
+            "type": "integer"
+          },
+          "subjects": {
+            "description": "Subjects with such a question, whatever subject was asked for",
+            "items": {
+              "type": "string"
+            },
+            "title": "Subjects",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "universities": {
+            "description": "Codes the filter takes",
+            "items": {
+              "type": "string"
+            },
+            "title": "Universities",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "per_page",
+          "total",
+          "subjects",
+          "universities"
+        ],
+        "title": "QuestionInsights",
+        "type": "object"
+      },
       "RankedList": {
         "additionalProperties": false,
         "properties": {
@@ -5550,6 +5767,73 @@
           "total"
         ],
         "title": "StudentPage",
+        "type": "object"
+      },
+      "StudentQuestion": {
+        "properties": {
+          "correct": {
+            "title": "Correct",
+            "type": "integer"
+          },
+          "last_at": {
+            "format": "date-time",
+            "title": "Last At",
+            "type": "string"
+          },
+          "mastered": {
+            "description": "Their latest answer is right",
+            "title": "Mastered",
+            "type": "boolean"
+          },
+          "question": {
+            "$ref": "#/components/schemas/AskedQuestion"
+          },
+          "wrong": {
+            "description": "Times this student answered it wrong",
+            "title": "Wrong",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "question",
+          "wrong",
+          "correct",
+          "mastered",
+          "last_at"
+        ],
+        "title": "StudentQuestion",
+        "type": "object"
+      },
+      "StudentQuestions": {
+        "properties": {
+          "items": {
+            "description": "Still wrong first, then the most often wrong",
+            "items": {
+              "$ref": "#/components/schemas/StudentQuestion"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "per_page": {
+            "title": "Per Page",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "per_page",
+          "total"
+        ],
+        "title": "StudentQuestions",
         "type": "object"
       },
       "StudentReports": {
@@ -7479,6 +7763,295 @@
           }
         ],
         "summary": "Import Run",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/insights/questions": {
+      "get": {
+        "description": "The questions students get wrong, or right, the most. Each student counts once per question, with their first\nanswer. Questions under review, or no longer in the current paper or bank, are left out.",
+        "operationId": "question_insights_api_v1_admin_insights_questions_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "source",
+            "required": false,
+            "schema": {
+              "default": "papers",
+              "enum": [
+                "papers",
+                "bank"
+              ],
+              "title": "Source",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "default": "hardest",
+              "enum": [
+                "hardest",
+                "easiest"
+              ],
+              "title": "Order",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "subject",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 60,
+                  "pattern": "^[A-Za-z0-9_\\-]+$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Subject"
+            }
+          },
+          {
+            "in": "query",
+            "name": "university",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 60,
+                  "pattern": "^[A-Za-z0-9_\\-]+$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "University"
+            }
+          },
+          {
+            "description": "Answered by at least this many students",
+            "in": "query",
+            "name": "at_least",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "description": "Answered by at least this many students",
+              "maximum": 100000,
+              "minimum": 1,
+              "title": "At Least",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 10000,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "per_page",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Per Page",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionInsights"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Question Insights",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/insights/students/{uid}/questions": {
+      "get": {
+        "description": "The questions one student has answered wrong, those still wrong first. An unknown student has none.",
+        "operationId": "student_questions_api_v1_admin_insights_students__uid__questions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "uid",
+            "required": true,
+            "schema": {
+              "maxLength": 100,
+              "minLength": 1,
+              "title": "Uid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "source",
+            "required": false,
+            "schema": {
+              "default": "papers",
+              "enum": [
+                "papers",
+                "bank"
+              ],
+              "title": "Source",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 10000,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "per_page",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Per Page",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentQuestions"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Student Questions",
         "tags": [
           "admin"
         ]
