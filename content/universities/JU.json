@@ -34,6 +34,141 @@
       "wikipedia"
     ]
   },
+  "units": [
+    {
+      "id": "A",
+      "name": {
+        "en": "Unit A (Mathematical and Physical Sciences; Institute of Information Technology)",
+        "bn": "এ ইউনিট (গাণিতিক ও পদার্থ বিষয়ক অনুষদ এবং ইনস্টিটিউট অব ইনফরমেশন টেকনোলজি)"
+      },
+      "session": "2026-27",
+      "sources": [
+        "ju-schedule",
+        "ju-circular"
+      ],
+      "exam_date": "2027-01-12",
+      "exam_note": {
+        "en": "Girls: 12 January, in shifts from 10:25 AM to 2:50 PM. Boys: 13 January, in shifts from 9:00 AM to 2:50 PM. Your roll number decides your shift.",
+        "bn": "ছাত্রী: ১২ জানুয়ারি, সকাল ১০:২৫ থেকে বেলা ২:৫০, শিফটে। ছাত্র: ১৩ জানুয়ারি, সকাল ৯:০০ থেকে বেলা ২:৫০, শিফটে। কোন শিফট, তা রোল নম্বর অনুযায়ী।"
+      },
+      "application_fee_bdt": 800,
+      "circular_url": "https://api.juadmission.org/storage/uploads/2026-2027/circular/notice_9_179787132419d0.pdf"
+    },
+    {
+      "id": "B",
+      "name": {
+        "en": "Unit B (Social Sciences; Law)",
+        "bn": "বি ইউনিট (সমাজবিজ্ঞান অনুষদ এবং আইন অনুষদ)"
+      },
+      "session": "2026-27",
+      "sources": [
+        "ju-schedule",
+        "ju-circular"
+      ],
+      "exam_date": "2027-01-14",
+      "exam_note": {
+        "en": "Girls: in shifts from 9:00 AM to 12:50 PM. Boys: in shifts from 1:50 to 4:15 PM. Your roll number decides your shift.",
+        "bn": "ছাত্রী: সকাল ৯:০০ থেকে দুপুর ১২:৫০, শিফটে। ছাত্র: বেলা ১:৫০ থেকে ৪:১৫, শিফটে। কোন শিফট, তা রোল নম্বর অনুযায়ী।"
+      },
+      "application_fee_bdt": 800,
+      "circular_url": "https://api.juadmission.org/storage/uploads/2026-2027/circular/notice_9_179787132419d0.pdf"
+    },
+    {
+      "id": "C",
+      "name": {
+        "en": "Unit C (Arts and Humanities; Institute of Comparative Literature and Culture)",
+        "bn": "সি ইউনিট (কলা ও মানবিকী অনুষদ এবং তুলনামূলক সাহিত্য ও সংস্কৃতি ইনস্টিটিউট)"
+      },
+      "session": "2026-27",
+      "sources": [
+        "ju-schedule",
+        "ju-circular"
+      ],
+      "exam_date": "2027-01-17",
+      "exam_note": {
+        "en": "Girls: 17 January, in shifts from 9:00 AM to 2:50 PM. Boys: 18 January, in shifts from 9:00 AM to 12:50 PM. Your roll number decides your shift.",
+        "bn": "ছাত্রী: ১৭ জানুয়ারি, সকাল ৯:০০ থেকে বেলা ২:৫০, শিফটে। ছাত্র: ১৮ জানুয়ারি, সকাল ৯:০০ থেকে দুপুর ১২:৫০, শিফটে। কোন শিফট, তা রোল নম্বর অনুযায়ী।"
+      },
+      "application_fee_bdt": 800,
+      "circular_url": "https://api.juadmission.org/storage/uploads/2026-2027/circular/notice_9_179787132419d0.pdf"
+    },
+    {
+      "id": "C1",
+      "name": {
+        "en": "Unit C1 (Drama and Dramatics; Fine Arts)",
+        "bn": "সি১ ইউনিট (নাটক ও নাট্যতত্ত্ব বিভাগ এবং চারুকলা বিভাগ)"
+      },
+      "session": "2026-27",
+      "sources": [
+        "ju-schedule",
+        "ju-circular"
+      ],
+      "exam_date": "2027-01-13",
+      "exam_note": {
+        "en": "MCQ, girls and boys: 3:15 to 4:15 PM. Practical test for those who pass: Drama 19 to 21 January, Fine Arts 21 January.",
+        "bn": "এমসিকিউ, ছাত্র ও ছাত্রী: বেলা ৩:১৫ থেকে ৪:১৫। উত্তীর্ণদের ব্যবহারিক পরীক্ষা: নাটক ও নাট্যতত্ত্ব ১৯ থেকে ২১ জানুয়ারি, চারুকলা ২১ জানুয়ারি।"
+      },
+      "application_fee_bdt": 600,
+      "circular_url": "https://api.juadmission.org/storage/uploads/2026-2027/circular/notice_9_179787132419d0.pdf"
+    },
+    {
+      "id": "D",
+      "name": {
+        "en": "Unit D (Biological Sciences)",
+        "bn": "ডি ইউনিট (জীববিজ্ঞান অনুষদ)"
+      },
+      "session": "2026-27",
+      "sources": [
+        "ju-schedule",
+        "ju-circular"
+      ],
+      "exam_date": "2027-01-10",
+      "exam_note": {
+        "en": "Girls: 10 January, in shifts from 9:00 AM to 2:50 PM. Boys: 11 January, in shifts from 9:00 AM to 12:50 PM. Your roll number decides your shift.",
+        "bn": "ছাত্রী: ১০ জানুয়ারি, সকাল ৯:০০ থেকে বেলা ২:৫০, শিফটে। ছাত্র: ১১ জানুয়ারি, সকাল ৯:০০ থেকে দুপুর ১২:৫০, শিফটে। কোন শিফট, তা রোল নম্বর অনুযায়ী।"
+      },
+      "application_fee_bdt": 800,
+      "circular_url": "https://api.juadmission.org/storage/uploads/2026-2027/circular/notice_9_179787132419d0.pdf"
+    },
+    {
+      "id": "E",
+      "name": {
+        "en": "Unit E (Business Studies)",
+        "bn": "ই ইউনিট (বিজনেস স্টাডিজ অনুষদ)"
+      },
+      "session": "2026-27",
+      "sources": [
+        "ju-schedule",
+        "ju-circular"
+      ],
+      "exam_date": "2027-01-11",
+      "exam_note": {
+        "en": "Girls: 1:50 to 2:50 PM. Boys: 3:15 to 4:15 PM.",
+        "bn": "ছাত্রী: বেলা ১:৫০ থেকে ২:৫০। ছাত্র: বেলা ৩:১৫ থেকে ৪:১৫।"
+      },
+      "application_fee_bdt": 700,
+      "circular_url": "https://api.juadmission.org/storage/uploads/2026-2027/circular/notice_9_179787132419d0.pdf"
+    },
+    {
+      "id": "IBA-JU",
+      "name": {
+        "en": "IBA-JU (Institute of Business Administration)",
+        "bn": "আইবিএ-জেইউ (ইনস্টিটিউট অব বিজনেস অ্যাডমিনিস্ট্রেশন)"
+      },
+      "session": "2026-27",
+      "sources": [
+        "ju-schedule",
+        "ju-circular"
+      ],
+      "exam_date": "2027-01-12",
+      "exam_note": {
+        "en": "Girls and boys: 9:00 to 10:00 AM.",
+        "bn": "ছাত্র ও ছাত্রী: সকাল ৯:০০ থেকে ১০:০০।"
+      },
+      "application_fee_bdt": 600,
+      "circular_url": "https://api.juadmission.org/storage/uploads/2026-2027/circular/notice_9_179787132419d0.pdf"
+    }
+  ],
   "sources": [
     {
       "id": "wikipedia",
@@ -52,6 +187,18 @@
       "title": "List of admission tests to colleges and universities - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_admission_tests_to_colleges_and_universities",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "ju-schedule",
+      "title": "JU first-year admission test schedule and instructions, 2026-27 (21 December 2026)",
+      "url": "https://api.juadmission.org/storage/uploads/2026-2027/circular/notice_9_179787132419d0.pdf",
+      "checked": "2027-01-02"
+    },
+    {
+      "id": "ju-circular",
+      "title": "JU first-year admission, revised circular, 2026-27",
+      "url": "https://api.juadmission.org/storage/uploads/2026-2027/circular/notice_1_1795929159993e.pdf",
+      "checked": "2027-01-02"
     }
   ]
 }

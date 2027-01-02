@@ -38,6 +38,29 @@
       "wikipedia"
     ]
   },
+  "units": [
+    {
+      "id": "BSC",
+      "name": {
+        "en": "BSc in Textile Engineering",
+        "bn": "বিএসসি ইন টেক্সটাইল ইঞ্জিনিয়ারিং"
+      },
+      "session": "2026-27",
+      "sources": [
+        "butex-circular"
+      ],
+      "exam_date": "2027-01-29",
+      "exam_note": {
+        "en": "Written, 10:00 AM to 12:00 noon. List of who may sit: 15 January; admit card: 17 to 24 January, 1,200 taka more.",
+        "bn": "লিখিত, সকাল ১০:০০ থেকে দুপুর ১২:০০। যোগ্য প্রার্থীর তালিকা: ১৫ জানুয়ারি; প্রবেশপত্র: ১৭ থেকে ২৪ জানুয়ারি, আরও ১,২০০ টাকা।"
+      },
+      "seats": 630,
+      "application_fee_bdt": 300,
+      "application_opens": "2026-12-01",
+      "application_closes": "2027-01-10",
+      "circular_url": "https://www.butex.edu.bd/wp-content/uploads/2026/11/20261119_%E0%A6%AD%E0%A6%B0%E0%A7%8D%E0%A6%A4%E0%A6%BF-%E0%A6%AC%E0%A6%BF%E0%A6%9C%E0%A7%8D%E0%A6%9E%E0%A6%AA%E0%A7%8D%E0%A6%A4%E0%A6%BF.pdf"
+    }
+  ],
   "sources": [
     {
       "id": "wikipedia",
@@ -50,6 +73,12 @@
       "title": "List of universities in Bangladesh - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "butex-circular",
+      "title": "BUTEX admission circular, 2026-27 (19 November 2026)",
+      "url": "https://www.butex.edu.bd/wp-content/uploads/2026/11/20261119_%E0%A6%AD%E0%A6%B0%E0%A7%8D%E0%A6%A4%E0%A6%BF-%E0%A6%AC%E0%A6%BF%E0%A6%9C%E0%A7%8D%E0%A6%9E%E0%A6%AA%E0%A7%8D%E0%A6%A4%E0%A6%BF.pdf",
+      "checked": "2027-01-02"
     }
   ]
 }

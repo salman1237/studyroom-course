@@ -1986,3 +1986,16 @@ The same delivery has a second file, 1988-2026: the 38,553 live questions with t
     would have hidden them. Each was read and solved by hand. The rule itself stays as strict for every other question.
   - **Four leave**: RU 2020-21 questions our own mocks hold under review since F122 (a held question of ours is held here too).
   *Revisit when* the data team has checked the keys before 2015 against printed papers.
+
+**D-097 (2027-01-02) Exam dates in the guide are read in the notice, not in the client's file (F125, the human's yes).** The client's
+v2.3 delivery has 74 schedule rows. Its seven JU dates were all wrong (Unit A on 10 January; the schedule says 12 and 13), so
+none of its rows is used as a source.
+  - **Read in the university's own document:** JU (schedule of 21 December), KUET, SUST, BUTEX, CU, KU (rescheduled) circulars, MIST's
+    portal. The PDFs are scans: read by eye. KUET's own site could not be opened, so its signed circular was read from a copy, and
+    the page links to KUET's portal.
+  - **Read in a news report that quotes the notice** (their sites refuse us): CUET and BUET (bdnews24), GST (Prothom Alo). The page names them.
+  - **A unit has one exam date**: the first day, with the other days, girls' and boys' shifts in the note (JU).
+  - **GST's A, B and C stand on the page of each of the 23 universities** the guide lists under GST (Q-36: that list is not official yet).
+  - **Left out:** JU's application window (closed, and two closing dates seen), KU's fee and CU's times (not in an official document we read),
+    ACAS and medical (held or not read).
+  *Revisit when* a university changes its schedule: nothing watches their sites.

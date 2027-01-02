@@ -68,6 +68,23 @@
       ]
     }
   ],
+  "units": [
+    {
+      "id": "BSC",
+      "name": {
+        "en": "Undergraduate admission test",
+        "bn": "স্নাতক ভর্তি পরীক্ষা"
+      },
+      "session": "2026-27",
+      "sources": [
+        "bdnews-buet"
+      ],
+      "exam_date": "2027-02-01",
+      "application_opens": "2026-12-01",
+      "application_closes": "2027-01-07",
+      "circular_url": "https://ugadmission.buet.ac.bd/"
+    }
+  ],
   "sources": [
     {
       "id": "wikipedia",
@@ -86,6 +103,12 @@
       "title": "List of admission tests to colleges and universities - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_admission_tests_to_colleges_and_universities",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "bdnews-buet",
+      "title": "bdnews24: BUET admission test on 1 February (23 November 2026)",
+      "url": "https://bangla.bdnews24.com/campus/vsvcep6g7u",
+      "checked": "2027-01-02"
     }
   ]
 }

@@ -40,6 +40,28 @@
       "wikipedia"
     ]
   },
+  "units": [
+    {
+      "id": "BSC",
+      "name": {
+        "en": "BSc Engineering, BURP and BArch",
+        "bn": "বিএসসি ইঞ্জিনিয়ারিং, বিইউআরপি ও বিআর্ক"
+      },
+      "session": "2026-27",
+      "sources": [
+        "kuet-circular"
+      ],
+      "exam_date": "2027-01-08",
+      "exam_note": {
+        "en": "MCQ, 9:30 AM to 12:30 PM, in Khulna, Dhaka and Rajshahi.",
+        "bn": "এমসিকিউ, সকাল ৯:৩০ থেকে দুপুর ১২:৩০; কেন্দ্র খুলনা, ঢাকা ও রাজশাহী।"
+      },
+      "seats": 1105,
+      "application_opens": "2026-11-10",
+      "application_closes": "2026-12-10",
+      "circular_url": "https://admission.kuet.ac.bd/"
+    }
+  ],
   "sources": [
     {
       "id": "wikipedia",
@@ -58,6 +80,12 @@
       "title": "List of admission tests to colleges and universities - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_admission_tests_to_colleges_and_universities",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "kuet-circular",
+      "title": "KUET first-year admission circular, 2026-27 (a copy of the signed notice)",
+      "url": "https://admissioncircular.bd/assets/uploads/circulars/kuet-admission-circular-2026-2027.pdf",
+      "checked": "2027-01-02"
     }
   ]
 }

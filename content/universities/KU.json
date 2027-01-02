@@ -34,6 +34,76 @@
       "wikipedia"
     ]
   },
+  "units": [
+    {
+      "id": "A",
+      "name": {
+        "en": "Unit A",
+        "bn": "এ ইউনিট"
+      },
+      "session": "2026-27",
+      "sources": [
+        "ku-schedule"
+      ],
+      "exam_date": "2027-02-04",
+      "exam_note": {
+        "en": "10:00 to 11:30 AM (be there at 9:30), in Khulna, Dhaka and Rajshahi. Drawing for Architecture: 11:40 AM to 12:40 PM.",
+        "bn": "সকাল ১০:০০ থেকে ১১:৩০ (৯:৩০-এ পরিচয় যাচাই); কেন্দ্র খুলনা, ঢাকা ও রাজশাহী। স্থাপত্যের ড্রইং: সকাল ১১:৪০ থেকে দুপুর ১২:৪০।"
+      },
+      "circular_url": "https://admission.ku.ac.bd/"
+    },
+    {
+      "id": "B",
+      "name": {
+        "en": "Unit B",
+        "bn": "বি ইউনিট"
+      },
+      "session": "2026-27",
+      "sources": [
+        "ku-schedule"
+      ],
+      "exam_date": "2027-02-04",
+      "exam_note": {
+        "en": "3:00 to 4:30 PM (be there at 2:30), in Khulna, Dhaka and Rajshahi.",
+        "bn": "বেলা ৩:০০ থেকে ৪:৩০ (২:৩০-এ পরিচয় যাচাই); কেন্দ্র খুলনা, ঢাকা ও রাজশাহী।"
+      },
+      "circular_url": "https://admission.ku.ac.bd/"
+    },
+    {
+      "id": "C",
+      "name": {
+        "en": "Unit C",
+        "bn": "সি ইউনিট"
+      },
+      "session": "2026-27",
+      "sources": [
+        "ku-schedule"
+      ],
+      "exam_date": "2027-02-05",
+      "exam_note": {
+        "en": "10:00 to 11:30 AM (be there at 9:30), in Khulna, Dhaka and Rajshahi. Drawing for Fine Arts: 11:40 AM to 12:40 PM.",
+        "bn": "সকাল ১০:০০ থেকে ১১:৩০ (৯:৩০-এ পরিচয় যাচাই); কেন্দ্র খুলনা, ঢাকা ও রাজশাহী। চারুকলার ড্রইং: সকাল ১১:৪০ থেকে দুপুর ১২:৪০।"
+      },
+      "circular_url": "https://admission.ku.ac.bd/"
+    },
+    {
+      "id": "D",
+      "name": {
+        "en": "Unit D",
+        "bn": "ডি ইউনিট"
+      },
+      "session": "2026-27",
+      "sources": [
+        "ku-schedule"
+      ],
+      "exam_date": "2027-02-05",
+      "exam_note": {
+        "en": "3:00 to 4:30 PM (be there at 2:30), in Khulna and Dhaka only.",
+        "bn": "বেলা ৩:০০ থেকে ৪:৩০ (২:৩০-এ পরিচয় যাচাই); কেন্দ্র শুধু খুলনা ও ঢাকা।"
+      },
+      "circular_url": "https://admission.ku.ac.bd/"
+    }
+  ],
   "sources": [
     {
       "id": "wikipedia",
@@ -52,6 +122,12 @@
       "title": "List of admission tests to colleges and universities - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_admission_tests_to_colleges_and_universities",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "ku-schedule",
+      "title": "Khulna University admission test dates and times, 2026-27 (rescheduled)",
+      "url": "https://admission.ku.ac.bd/api/public/notices/8/document",
+      "checked": "2027-01-02"
     }
   ]
 }

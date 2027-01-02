@@ -40,6 +40,132 @@
       "wikipedia"
     ]
   },
+  "units": [
+    {
+      "id": "A",
+      "name": {
+        "en": "Unit A (Science, Biological Sciences, Engineering, Marine Sciences and Fisheries)",
+        "bn": "এ ইউনিট (বিজ্ঞান, জীববিজ্ঞান, ইঞ্জিনিয়ারিং, মেরিন সায়েন্সেস অ্যান্ড ফিশারিজ)"
+      },
+      "session": "2026-27",
+      "sources": [
+        "cu-circular"
+      ],
+      "exam_date": "2027-01-30",
+      "application_fee_bdt": 1000,
+      "application_opens": "2026-12-10",
+      "application_closes": "2027-01-10",
+      "circular_url": "https://cu-admission.sgp1.digitaloceanspaces.com/storage/documents/AdmissionCircular_1796794481.pdf"
+    },
+    {
+      "id": "B",
+      "name": {
+        "en": "Unit B (Arts and Humanities)",
+        "bn": "বি ইউনিট (কলা ও মানববিদ্যা)"
+      },
+      "session": "2026-27",
+      "sources": [
+        "cu-circular"
+      ],
+      "exam_date": "2027-02-05",
+      "application_fee_bdt": 1000,
+      "application_opens": "2026-12-10",
+      "application_closes": "2027-01-10",
+      "circular_url": "https://cu-admission.sgp1.digitaloceanspaces.com/storage/documents/AdmissionCircular_1796794481.pdf"
+    },
+    {
+      "id": "B1",
+      "name": {
+        "en": "Sub-unit B1 (Dramatics, Fine Arts, Music)",
+        "bn": "বি১ উপ-ইউনিট (নাট্যকলা, চারুকলা, সংগীত)"
+      },
+      "session": "2026-27",
+      "sources": [
+        "cu-circular"
+      ],
+      "exam_date": "2027-02-03",
+      "exam_note": {
+        "en": "Only on the CU campus. Practical test: 14 to 16 February.",
+        "bn": "শুধু চবি ক্যাম্পাসে। ব্যবহারিক পরীক্ষা: ১৪ থেকে ১৬ ফেব্রুয়ারি।"
+      },
+      "application_fee_bdt": 1000,
+      "application_opens": "2026-12-10",
+      "application_closes": "2027-01-10",
+      "circular_url": "https://cu-admission.sgp1.digitaloceanspaces.com/storage/documents/AdmissionCircular_1796794481.pdf"
+    },
+    {
+      "id": "B2",
+      "name": {
+        "en": "Sub-unit B2 (Arabic, Islamic Studies, Pali)",
+        "bn": "বি২ উপ-ইউনিট (আরবি, ইসলামিক স্টাডিজ, পালি)"
+      },
+      "session": "2026-27",
+      "sources": [
+        "cu-circular"
+      ],
+      "exam_date": "2027-02-04",
+      "exam_note": {
+        "en": "Only on the CU campus.",
+        "bn": "শুধু চবি ক্যাম্পাসে।"
+      },
+      "application_fee_bdt": 1000,
+      "application_opens": "2026-12-10",
+      "application_closes": "2027-01-10",
+      "circular_url": "https://cu-admission.sgp1.digitaloceanspaces.com/storage/documents/AdmissionCircular_1796794481.pdf"
+    },
+    {
+      "id": "C",
+      "name": {
+        "en": "Unit C (Business Administration)",
+        "bn": "সি ইউনিট (ব্যবসায় প্রশাসন)"
+      },
+      "session": "2026-27",
+      "sources": [
+        "cu-circular"
+      ],
+      "exam_date": "2027-01-29",
+      "application_fee_bdt": 1000,
+      "application_opens": "2026-12-10",
+      "application_closes": "2027-01-10",
+      "circular_url": "https://cu-admission.sgp1.digitaloceanspaces.com/storage/documents/AdmissionCircular_1796794481.pdf"
+    },
+    {
+      "id": "D",
+      "name": {
+        "en": "Unit D (Social Sciences, Law, Education)",
+        "bn": "ডি ইউনিট (সমাজবিজ্ঞান, আইন, শিক্ষা)"
+      },
+      "session": "2026-27",
+      "sources": [
+        "cu-circular"
+      ],
+      "exam_date": "2027-02-06",
+      "application_fee_bdt": 1000,
+      "application_opens": "2026-12-10",
+      "application_closes": "2027-01-10",
+      "circular_url": "https://cu-admission.sgp1.digitaloceanspaces.com/storage/documents/AdmissionCircular_1796794481.pdf"
+    },
+    {
+      "id": "D1",
+      "name": {
+        "en": "Sub-unit D1 (Physical Education and Sports Science)",
+        "bn": "ডি১ উপ-ইউনিট (ফিজিক্যাল এডুকেশন অ্যান্ড স্পোর্টস সায়েন্স)"
+      },
+      "session": "2026-27",
+      "sources": [
+        "cu-circular"
+      ],
+      "exam_date": "2027-02-08",
+      "exam_note": {
+        "en": "Only on the CU campus. Practical test: 17 and 18 February.",
+        "bn": "শুধু চবি ক্যাম্পাসে। ব্যবহারিক পরীক্ষা: ১৭ ও ১৮ ফেব্রুয়ারি।"
+      },
+      "application_fee_bdt": 1000,
+      "application_opens": "2026-12-10",
+      "application_closes": "2027-01-10",
+      "circular_url": "https://cu-admission.sgp1.digitaloceanspaces.com/storage/documents/AdmissionCircular_1796794481.pdf"
+    }
+  ],
   "sources": [
     {
       "id": "wikipedia",
@@ -58,6 +184,12 @@
       "title": "List of admission tests to colleges and universities - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_admission_tests_to_colleges_and_universities",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "cu-circular",
+      "title": "CU first-year admission circular, 2026-27 (8 December 2026)",
+      "url": "https://cu-admission.sgp1.digitaloceanspaces.com/storage/documents/AdmissionCircular_1796794481.pdf",
+      "checked": "2027-01-02"
     }
   ]
 }

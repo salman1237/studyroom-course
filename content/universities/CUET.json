@@ -40,6 +40,27 @@
       "wikipedia"
     ]
   },
+  "units": [
+    {
+      "id": "BSC",
+      "name": {
+        "en": "Undergraduate admission test",
+        "bn": "স্নাতক ভর্তি পরীক্ষা"
+      },
+      "session": "2026-27",
+      "sources": [
+        "bdnews-cuet"
+      ],
+      "exam_date": "2027-01-23",
+      "exam_note": {
+        "en": "Who may sit: list on 17 January; admit card from 21 January, 10:00 AM.",
+        "bn": "যোগ্য প্রার্থীর তালিকা: ১৭ জানুয়ারি; প্রবেশপত্র: ২১ জানুয়ারি সকাল ১০:০০ থেকে।"
+      },
+      "application_opens": "2026-12-31",
+      "application_closes": "2027-01-13",
+      "circular_url": "https://admissioncuet.ac.bd/"
+    }
+  ],
   "sources": [
     {
       "id": "wikipedia",
@@ -58,6 +79,12 @@
       "title": "List of admission tests to colleges and universities - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_admission_tests_to_colleges_and_universities",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "bdnews-cuet",
+      "title": "bdnews24: CUET admission test on 23 January (29 December 2026)",
+      "url": "https://bangla.bdnews24.com/ctg/nli5ppnmw1",
+      "checked": "2027-01-02"
     }
   ]
 }

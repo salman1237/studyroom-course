@@ -39,6 +39,9 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   `bankVerifiedOf`, `bankNoneVerified`.
   Noticed: the chapter rows on the bank's setup page count all questions while the switch is on (the API has no verified count per
   chapter). No file says "62,000 MCQs", the number the human was told. Pictures: 508 questions have one, 232 are kept back only for it.
+- **F125 passing (2027-01-02, D-097): exam dates 2026-27 for 32 more universities**, each from its notice; a second reader compared every fact
+  with the scans: PASS. Content only, no app change. **BN to review:** the new exam notes. Next F126: the "Add" rows of the client's
+  profiles (places, Bangla names, directions, halls, introductions, IUT, NITER: the human's yes), then reminders every 3 hours (texts with the human).
 - **The client's 96 university profiles were compared with our guide, nothing merged (2027-01-02; waits for the human's yes):** 80 are ours
   too, 16 are exams, clusters or colleges. New: places of 36, Bangla names of 32, routes of 80, halls of 62. The file names no source per
   fact. **Its seven JU exam dates are wrong** (official schedule of 21 Dec: D 10-11, E 11, IBA 12, A 12-13, C1 13, B 14, C 17-18 January); GST,

@@ -2387,6 +2387,27 @@
         "dirty": true,
         "full_check": true
       }
+    },
+    {
+      "id": "F125",
+      "phase": "P1",
+      "module": "universities",
+      "app": "backend",
+      "behavior": "The admission guide has the 2026-27 exam dates of JU, KUET, SUST, BUTEX, CU, KU, MIST, CUET, BUET and the GST universities, each read in the university's own notice or a news report that quotes it, and named on the page",
+      "fr": "Exam dates checked against the notices (human request 2027-01-02, D-097)",
+      "verification": "python3 scripts/check_universities.py && cd apps/backend && uv run pytest tests/modules/universities -q",
+      "depends_on": [
+        "F075"
+      ],
+      "state": "passing",
+      "started_at": "2027-01-02T06:50:46",
+      "evidence": {
+        "verified_at": "2027-01-02T06:56:57",
+        "command": "python3 scripts/check_universities.py && cd apps/backend && uv run pytest tests/modules/universities -q",
+        "commit": "2633164",
+        "dirty": true,
+        "full_check": true
+      }
     }
   ]
 }

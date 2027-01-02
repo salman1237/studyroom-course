@@ -19,6 +19,86 @@
       "uni-list"
     ]
   },
+  "units": [
+    {
+      "id": "A",
+      "name": {
+        "en": "Unit A (Engineering, URP)",
+        "bn": "এ ইউনিট (ইঞ্জিনিয়ারিং, ইউআরপি)"
+      },
+      "session": "2026-27",
+      "sources": [
+        "mist-portal"
+      ],
+      "exam_date": "2027-02-06",
+      "exam_note": {
+        "en": "9:00 AM to 12:00 noon, in Dhaka.",
+        "bn": "সকাল ৯:০০ থেকে দুপুর ১২:০০, ঢাকায়।"
+      },
+      "application_fee_bdt": 1300,
+      "application_opens": "2026-12-21",
+      "application_closes": "2027-01-14",
+      "circular_url": "https://admission.mist.ac.bd/"
+    },
+    {
+      "id": "B",
+      "name": {
+        "en": "Unit B (Architecture)",
+        "bn": "বি ইউনিট (আর্কিটেকচার)"
+      },
+      "session": "2026-27",
+      "sources": [
+        "mist-portal"
+      ],
+      "exam_date": "2027-02-06",
+      "exam_note": {
+        "en": "9:00 AM to 12:00 noon and 2:00 to 4:00 PM, in Dhaka.",
+        "bn": "সকাল ৯:০০ থেকে দুপুর ১২:০০ এবং বেলা ২:০০ থেকে ৪:০০, ঢাকায়।"
+      },
+      "application_opens": "2026-12-21",
+      "application_closes": "2027-01-14",
+      "circular_url": "https://admission.mist.ac.bd/"
+    },
+    {
+      "id": "C",
+      "name": {
+        "en": "Unit C (Science)",
+        "bn": "সি ইউনিট (বিজ্ঞান)"
+      },
+      "session": "2026-27",
+      "sources": [
+        "mist-portal"
+      ],
+      "exam_date": "2027-02-05",
+      "exam_note": {
+        "en": "10:00 to 11:00 AM, in Dhaka.",
+        "bn": "সকাল ১০:০০ থেকে ১১:০০, ঢাকায়।"
+      },
+      "application_fee_bdt": 1100,
+      "application_opens": "2026-12-21",
+      "application_closes": "2027-01-14",
+      "circular_url": "https://admission.mist.ac.bd/"
+    },
+    {
+      "id": "D",
+      "name": {
+        "en": "Unit D (dual degree with Deakin University)",
+        "bn": "ডি ইউনিট (ডিকিন বিশ্ববিদ্যালয়ের সঙ্গে দ্বৈত ডিগ্রি)"
+      },
+      "session": "2026-27",
+      "sources": [
+        "mist-portal"
+      ],
+      "exam_date": "2027-02-06",
+      "exam_note": {
+        "en": "9:00 AM to 12:00 noon, in Dhaka.",
+        "bn": "সকাল ৯:০০ থেকে দুপুর ১২:০০, ঢাকায়।"
+      },
+      "application_opens": "2026-12-21",
+      "application_closes": "2027-01-14",
+      "circular_url": "https://admission.mist.ac.bd/"
+    }
+  ],
   "sources": [
     {
       "id": "wikipedia",
@@ -31,6 +111,12 @@
       "title": "List of universities in Bangladesh - Wikipedia",
       "url": "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh",
       "checked": "2026-12-25"
+    },
+    {
+      "id": "mist-portal",
+      "title": "MIST undergraduate admission portal, 2026-27",
+      "url": "https://admission.mist.ac.bd/",
+      "checked": "2027-01-02"
     }
   ]
 }
