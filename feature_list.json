@@ -2429,6 +2429,28 @@
         "dirty": true,
         "full_check": true
       }
+    },
+    {
+      "id": "F127",
+      "phase": "P1",
+      "module": "reminders",
+      "app": "mobile",
+      "behavior": "Reminders on the phone every 3 hours between 9 in the morning and 9 in the evening, on from the first launch (the phone's permission is asked once, after the introduction): about the next exam, the next last day to apply, and practice; Settings changes how often (1, 3, 6, 12 hours, once a day at a chosen time, off); none while the student has just practised; EN and BN",
+      "fr": "FR-9.2 as changed by the client (human request 2027-01-02, D-099)",
+      "verification": "cd apps/mobile && flutter test test/features/reminders test/features/settings test/app_smoke_test.dart test/features/onboarding",
+      "depends_on": [
+        "F059",
+        "F125"
+      ],
+      "state": "passing",
+      "started_at": "2027-01-02T07:14:15",
+      "evidence": {
+        "verified_at": "2027-01-02T07:52:25",
+        "command": "cd apps/mobile && flutter test test/features/reminders test/features/settings test/app_smoke_test.dart test/features/onboarding",
+        "commit": "33f5b45",
+        "dirty": true,
+        "full_check": true
+      }
     }
   ]
 }

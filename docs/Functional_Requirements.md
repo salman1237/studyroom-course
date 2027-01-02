@@ -80,7 +80,7 @@ Full rules: `docs/Exam_Engine_Spec.md`.
 | Id | Phase | Requirement |
 |---|---|---|
 | FR-9.1 | D | Language (বাংলা / English; Bangla until the student chooses, whatever the phone's language, D-095), theme (light / dark / system), change target, sign out, and About (version, disclaimer, sources). Since F099 (D-082) About is its own screen, opened from Profile; Settings keeps the rest. |
-| FR-9.2 | P1 | Daily study reminder (local notification, chosen time). |
+| FR-9.2 | P1 | Study reminders (local notifications, F127, D-099): every 3 hours from 9 to 21 by default, on from the first launch with the phone's permission asked once; about the next exam, the next last day to apply, and practice. Settings: every 1, 3, 6 or 12 hours, once a day at a chosen time, or off. |
 | FR-9.3 | P1 | Delete my course data (calls `DELETE /api/v1/me` on course-service). |
 | FR-9.4 | P1 | Delete my account: in the app (Settings) and on a public page without the app. The course data is deleted at once, staff have Campus365 delete the account and close the request in the console (F118, F119). |
 

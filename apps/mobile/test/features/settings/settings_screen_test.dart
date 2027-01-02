@@ -111,7 +111,7 @@ void main() {
     for (final heading in ['The colour of your sheet', 'Language', 'Light']) {
       expect(find.text(heading), findsOneWidget, reason: heading);
     }
-    await showText(tester, 'Daily reminder');
+    await showText(tester, 'Reminders');
     await showText(tester, 'Delete my course data');
     await showText(tester, 'Version $appVersion (build $appBuild)');
     expect(find.text('Version $appVersion (build $appBuild)'), findsOneWidget);

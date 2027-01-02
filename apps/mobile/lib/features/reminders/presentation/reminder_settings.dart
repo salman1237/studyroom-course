@@ -5,22 +5,70 @@ import '../../../app/theme/icons.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/l10n/digits.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/widgets/choice_row.dart';
 import '../../../core/widgets/nav_row.dart';
 import '../../../core/widgets/option_bubble.dart';
 import '../../../core/widgets/pill_button.dart';
 import '../../../core/widgets/switch_row.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../onboarding/data/onboarding_controller.dart';
+import '../../onboarding/data/target_controller.dart';
+import '../../universities/data/guide_repository.dart';
+import '../../universities/domain/guide.dart';
+import '../../universities/presentation/guide_text.dart';
 import '../data/reminder_controller.dart';
 import '../data/reminder_scheduler.dart';
+import '../domain/reminder_plan.dart';
 import '../domain/reminder_time.dart';
 
-/// The reminder's words in [l10n]'s language.
-ReminderText reminderText(AppLocalizations l10n) => (
-  title: l10n.reminderTitle,
-  body: l10n.reminderBody,
-  channel: l10n.reminderChannel,
-  channelDescription: l10n.reminderChannelDescription,
-);
+/// What each reminder says, in [l10n]'s language (F127).
+ReminderWords reminderWords(AppLocalizations l10n) {
+  final language = l10n.localeName;
+  String day(ReminderDate d) => guideDate(GuideDate(d.day.year, d.day.month, d.day.day), language);
+  return (
+    note: (message) => switch (message) {
+      ExamAhead(:final exam, days: 0) => (
+        title: l10n.reminderExamTodayTitle(exam.nameIn(language)),
+        body: l10n.reminderExamTodayBody,
+      ),
+      ExamAhead(:final exam, days: 1) => (
+        title: l10n.reminderExamTomorrowTitle(exam.nameIn(language)),
+        body: l10n.reminderExamTomorrowBody,
+      ),
+      ExamAhead(:final exam, :final days) => (
+        title: l10n.reminderExamTitle(exam.nameIn(language), days),
+        body: l10n.reminderExamBody(day(exam)),
+      ),
+      ExamComing(:final exam) => (
+        title: l10n.reminderExamComingTitle(exam.nameIn(language)),
+        body: l10n.reminderExamComingBody(day(exam)),
+      ),
+      FormCloses(:final form, days: 0) => (
+        title: l10n.reminderFormTodayTitle(form.nameIn(language)),
+        body: l10n.reminderFormTodayBody,
+      ),
+      FormCloses(:final form, :final days) => (
+        title: l10n.reminderFormTitle(form.nameIn(language), days),
+        body: l10n.reminderFormBody(day(form)),
+      ),
+      MistakesWait(:final count) => (title: l10n.reminderMistakesTitle(count), body: l10n.reminderMistakesBody),
+      StreakEnds(:final days) => (title: l10n.reminderStreakTitle(days), body: l10n.reminderStreakBody),
+      ComeBack() => (title: l10n.reminderComeBackTitle, body: l10n.reminderComeBackBody),
+      PracticeNow(variant: 0) => (title: l10n.reminderPractice0Title, body: l10n.reminderPractice0Body),
+      PracticeNow(variant: 2) => (title: l10n.reminderPractice2Title, body: l10n.reminderPractice2Body),
+      PracticeNow(variant: 3) => (title: l10n.reminderPractice3Title, body: l10n.reminderPractice3Body),
+      PracticeNow() => (title: l10n.reminderTitle, body: l10n.reminderBody),
+    },
+    channel: l10n.reminderChannel,
+    channelDescription: l10n.reminderChannelDescription,
+  );
+}
+
+/// "Every 3 hours", "Once a day": a choice of how often.
+String reminderOften(AppLocalizations l10n, ReminderFrequency frequency) => switch (frequency.hours) {
+  final hours? => l10n.reminderHours(hours),
+  null => frequency == ReminderFrequency.off ? l10n.reminderOff : l10n.reminderOnceADay,
+};
 
 /// "8:00 PM" (or "20:00" when the phone uses 24-hour time), in the display language's digits.
 String reminderTimeText(BuildContext context, ReminderTime time) {
@@ -31,8 +79,8 @@ String reminderTimeText(BuildContext context, ReminderTime time) {
   return localDigits(text, Localizations.localeOf(context).languageCode);
 }
 
-/// Settings → Reminder (FR-9.2, F059): the daily study reminder, off by default. Turning it on asks the phone for
-/// permission to notify, then offers 8 in the evening; the time can be changed. Outcomes in a snack bar.
+/// Settings → Reminders (FR-9.2, F059, F127): on, every three hours, from the first launch. How often can be changed, and
+/// the time of the once-a-day one. Turning them on again asks the phone for permission. Outcomes in a snack bar.
 class ReminderSettings extends ConsumerStatefulWidget {
   const ReminderSettings({super.key});
 
@@ -74,19 +122,30 @@ class _ReminderSettingsState extends ConsumerState<ReminderSettings> {
     if (message != null) messenger.showSnackBar(SnackBar(content: Text(message)));
   }
 
-  Future<void> _toggle(bool on) => _run(() async {
+  Future<String?> _set(ReminderSetting setting) async {
     final l10n = context.l10n;
-    final controller = ref.read(reminderProvider.notifier);
-    if (!on) {
-      await controller.turnOff();
-      return null;
-    }
-    const time = ReminderTime.evening;
-    final set = l10n.reminderSet(reminderTimeText(context, time));
-    if (!await controller.turnOn(time, reminderText(l10n))) return l10n.reminderDenied;
+    final said = switch (setting.frequency.hours) {
+      final hours? => l10n.reminderHoursSet(hours),
+      null => setting.on ? l10n.reminderSet(reminderTimeText(context, setting.time)) : null,
+    };
+    if (!await ref.read(reminderProvider.notifier).set(setting, reminderWords(l10n))) return l10n.reminderDenied;
     ref.invalidate(notificationsAllowedProvider);
-    return set;
-  });
+    return said;
+  }
+
+  Future<void> _toggle(bool on, ReminderSetting now) =>
+      _run(() => _set(ReminderSetting(on ? ReminderFrequency.threeHours : ReminderFrequency.off, time: now.time)));
+
+  Future<void> _often(ReminderSetting now) async {
+    final picked = await showModalBottomSheet<ReminderFrequency>(
+      context: context,
+      isScrollControlled: true,
+      useRootNavigator: true,
+      builder: (context) => _OftenSheet(now.frequency),
+    );
+    if (picked == null || picked == now.frequency || !mounted) return;
+    await _run(() => _set(ReminderSetting(picked, time: now.time)));
+  }
 
   Future<void> _pick(ReminderTime current) async {
     final choice = await showModalBottomSheet<(ReminderTime?,)>(
@@ -107,29 +166,28 @@ class _ReminderSettingsState extends ConsumerState<ReminderSettings> {
     }
     final chosen = time;
     if (chosen == current) return;
-    await _run(() async {
-      final l10n = context.l10n;
-      final set = l10n.reminderSet(reminderTimeText(context, chosen));
-      await ref.read(reminderProvider.notifier).changeTime(chosen, reminderText(l10n));
-      return set;
-    });
+    await _run(() => _set(ReminderSetting(ReminderFrequency.daily, time: chosen)));
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final time = ref.watch(reminderProvider).value;
+    final setting = ref.watch(reminderProvider).value ?? const ReminderSetting(ReminderFrequency.off);
+    final daily = setting.frequency == ReminderFrequency.daily;
     // On, but the phone's settings now stop it from showing: say so, under the switch.
-    final blocked = time != null && ref.watch(notificationsAllowedProvider).value == false;
+    final blocked = setting.on && ref.watch(notificationsAllowedProvider).value == false;
+    final often = daily
+        ? l10n.reminderEvery(reminderTimeText(context, setting.time))
+        : reminderOften(l10n, setting.frequency);
     return Column(
       children: [
         SwitchRow(
           key: const Key('reminder-switch'),
           icon: AppIcons.notifications,
           title: l10n.reminderDaily,
-          hint: time == null ? l10n.reminderOff : l10n.reminderEvery(reminderTimeText(context, time)),
-          value: time != null,
-          onChanged: _busy ? null : _toggle,
+          hint: often,
+          value: setting.on,
+          onChanged: _busy ? null : (on) => _toggle(on, setting),
         ),
         if (blocked) ...[
           const Divider(height: 1),
@@ -140,16 +198,58 @@ class _ReminderSettingsState extends ConsumerState<ReminderSettings> {
             title: l10n.reminderBlocked,
           ),
         ],
-        if (time != null) ...[
+        if (setting.on) ...[
+          const Divider(height: 1),
+          NavRow(
+            key: const Key('reminder-often'),
+            icon: AppIcons.replay,
+            title: l10n.reminderOften,
+            subtitle: daily ? l10n.reminderOnceADay : l10n.reminderHoursHint,
+            onTap: _busy ? null : () => _often(setting),
+          ),
+        ],
+        if (daily) ...[
           const Divider(height: 1),
           NavRow(
             icon: AppIcons.clock,
             title: l10n.reminderTime,
-            subtitle: reminderTimeText(context, time),
-            onTap: _busy ? null : () => _pick(time),
+            subtitle: reminderTimeText(context, setting.time),
+            onTap: _busy ? null : () => _pick(setting.time),
           ),
         ],
       ],
+    );
+  }
+}
+
+/// How often, one of five; a tap answers.
+class _OftenSheet extends StatelessWidget {
+  const _OftenSheet(this.current);
+
+  final ReminderFrequency current;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, AppSpacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Semantics(header: true, child: Text(l10n.reminderOften, style: Theme.of(context).textTheme.headlineMedium)),
+            const SizedBox(height: AppSpacing.md),
+            for (final f in ReminderFrequency.values)
+              if (f != ReminderFrequency.off)
+                ChoiceRow(
+                  key: ValueKey('reminder-often-${f.name}'),
+                  label: reminderOften(l10n, f),
+                  selected: f == current,
+                  onTap: () => Navigator.of(context).pop(f),
+                ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -239,8 +339,9 @@ class _TimeSheetState extends State<_TimeSheet> {
   }
 }
 
-/// Schedules a saved reminder again whenever the app's language is known or changes (and so at every launch), so
-/// the notification's words follow it. Sits below MaterialApp, where the strings are.
+/// Keeps the reminders planned (F127): once the introduction is seen it asks the phone for permission (the first time)
+/// and plans them; then again when the language changes, when the guide's dates arrive and each time the app is left, so
+/// they know what was just answered. Sits below MaterialApp, where the strings are.
 class ReminderSync extends ConsumerStatefulWidget {
   const ReminderSync({required this.child, super.key});
 
@@ -251,17 +352,53 @@ class ReminderSync extends ConsumerStatefulWidget {
 }
 
 class _ReminderSyncState extends ConsumerState<ReminderSync> {
-  Locale? _synced;
+  Locale? _locale;
+  var _started = false;
+  late final _lifecycle = AppLifecycleListener(onHide: _resync);
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle; // starts listening
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final locale = Localizations.localeOf(context);
-    if (locale == _synced) return;
-    _synced = locale;
-    ref.read(reminderProvider.notifier).resync(reminderText(context.l10n));
+    if (locale == _locale) return;
+    _locale = locale;
+    _resync();
+  }
+
+  void _resync() {
+    if (_started && mounted) ref.read(reminderProvider.notifier).resync(reminderWords(context.l10n));
+  }
+
+  void _start() {
+    if (_started || !mounted) return;
+    _started = true;
+    ref.read(reminderProvider.notifier).start(reminderWords(context.l10n));
   }
 
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) {
+    if (!_started && ref.watch(onboardingProvider).value == true) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _start());
+    }
+    ref.listen(targetProvider, (before, now) {
+      if (now.hasValue && before?.value != now.value) _resync();
+    });
+    // the exam and form dates: downloaded at launch, or the copy on the phone
+    ref.listen(guideProvider, (before, now) {
+      if (now.hasValue && before?.value != now.value) _resync();
+    });
+    return widget.child;
+  }
 }

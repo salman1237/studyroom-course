@@ -31,7 +31,7 @@ real exam works.
   founded, website and Wikipedia page; a map for 51 and the admission test for 45 of them; for DU, RU, JnU, RUET and
   BUP the units with their application and exam dates; every fact with its source and the date it was checked, plus an
   admission routine by date
-• Daily study reminder at the time you choose
+• Reminders of your next exam, form deadlines and practice, as often as you choose
 • Report a question you think is wrong; our team checks every report
 • Bangla and English, light and dark theme
 
@@ -62,7 +62,7 @@ Admission Aid হলো Campus365 StudyRoom-এর ভর্তি পরীক�
 • বিশ্ববিদ্যালয় ভর্তি গাইড: ১৭০টি বিশ্ববিদ্যালয় (৬২টি সরকারি, ১০৮টি বেসরকারি): ধরন, আর বেশিরভাগের প্রতিষ্ঠার বছর,
   ওয়েবসাইট ও উইকিপিডিয়া; ৫১টির মানচিত্র ও ৪৫টির ভর্তি পরীক্ষা; ঢাবি, রাবি, জবি, রুয়েট ও বিইউপির ইউনিট, আবেদন ও পরীক্ষার তারিখসহ;
   প্রতিটি তথ্যের উৎস ও যাচাইয়ের তারিখ, সঙ্গে তারিখ ধরে ভর্তির রুটিন
-• আপনার বেছে নেওয়া সময়ে প্রতিদিনের পড়ার রিমাইন্ডার
+• পরের পরীক্ষা, আবেদনের শেষ দিন ও অনুশীলনের রিমাইন্ডার, আপনার পছন্দমতো সময় পর পর
 • কোনো প্রশ্ন ভুল মনে হলে রিপোর্ট করুন; আমাদের দল প্রতিটি রিপোর্ট যাচাই করে
 • বাংলা ও ইংরেজি, লাইট ও ডার্ক থিম
 

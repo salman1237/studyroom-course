@@ -72,7 +72,7 @@ void main() {
       expect(find.text('May the app tell us when it breaks?'), findsNothing);
       await openSettings(tester);
       // the reminder is there, and it has no crash reports switch under it
-      await show(tester, find.text('Daily reminder'));
+      await show(tester, find.text('Reminders'));
       expect(find.byType(CrashReportsSetting), findsNothing);
       expect(find.text('Crash reports'), findsNothing);
     });

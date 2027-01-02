@@ -1,8 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Release builds call Campus365 and course-service (debug/profile manifests already add it). -->
     <uses-permission android:name="android.permission.INTERNET"/>
-    <!-- The daily study reminder (F059, Q-30): the plugin adds POST_NOTIFICATIONS (asked when the student turns the
-         reminder on); this lets it schedule the reminder again after a restart. No exact-alarm permission: the
+    <!-- The study reminders (F059, F127, Q-30): the plugin adds POST_NOTIFICATIONS (asked once after the introduction,
+         and when the student turns them on); this lets it schedule the reminder again after a restart. No exact-alarm permission: the
          reminder is inexact (a few minutes late at most). -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <!-- allowBackup=false (Android 11 and older) and dataExtractionRules (Android 12+, also device-to-device transfer):

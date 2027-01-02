@@ -1,7 +1,9 @@
 import 'package:studyroom_course/features/reminders/data/reminder_scheduler.dart';
-import 'package:studyroom_course/features/reminders/domain/reminder_time.dart';
 
-/// The phone's notifications, faked (F059): permission answers [granted]; every schedule and cancel is recorded.
+/// One plan handed to the phone: the reminders and the words of the channel.
+typedef FakePlan = ({List<(DateTime, ReminderNote)> notes, String channel});
+
+/// The phone's notifications, faked (F059, F127): permission answers [granted]; every plan and cancel is recorded.
 /// [onSchedule] can throw to fail one.
 class FakeReminderScheduler implements ReminderScheduler {
   bool granted = true;
@@ -10,12 +12,15 @@ class FakeReminderScheduler implements ReminderScheduler {
   bool allowed = true;
   var allowedReads = 0;
   var permissionAsks = 0;
-  final scheduled = <(ReminderTime, ReminderText)>[];
+  final plans = <FakePlan>[];
   var cancels = 0;
-  void Function(ReminderTime time) onSchedule = (_) {};
+  void Function() onSchedule = () {};
 
-  /// The time the phone would remind at now, or null (none scheduled since the last cancel).
-  ReminderTime? active;
+  /// The plan the phone follows now, or null (none since the last cancel).
+  FakePlan? active;
+
+  /// The times of the active plan's reminders.
+  List<DateTime> get times => [for (final (at, _) in active?.notes ?? const <(DateTime, ReminderNote)>[]) at];
 
   @override
   Future<bool> requestPermission() async {
@@ -31,11 +36,14 @@ class FakeReminderScheduler implements ReminderScheduler {
   }
 
   @override
-  Future<void> scheduleDaily(ReminderTime time, ReminderText text) async {
-    onSchedule(time);
-    scheduled.add((time, text));
-    active = time;
+  Future<void> schedule(List<(DateTime, ReminderNote)> notes, ReminderWords words) async {
+    onSchedule();
+    active = (notes: notes, channel: words.channel);
+    plans.add(active!);
   }
+
+  @override
+  Future<bool> planned() async => active?.notes.isNotEmpty ?? false;
 
   @override
   Future<void> cancel() async {

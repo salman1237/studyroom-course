@@ -2016,3 +2016,22 @@ none of its rows is used as a source.
     industry together; their introductions say so.
   - **GST's days are one line in the Dates list** for all its universities: F125 put them on 23 pages, and the list showed each 23 times.
   *Revisit when* the client sends real photos with the right to use them, or a source per fact.
+
+**D-099 (2027-01-02) Reminders every three hours, on from the first launch (F127, asked by the client; replaces D-052's "off by
+default, never asked at launch").**
+  - **Local notifications, no push server:** planned on the phone for a week ahead (three days when hourly), then one a day, sixty in all (iOS keeps 64): about a month for a
+    student who doesn't open the app, then silence. Each has its own date: a repeating one starts today whatever date it is given
+    (plugin 23.2.0). Planned again at every launch, when the app is left, when the guide arrives, when the target or the language changes;
+    while the guide is still on its way the plan that is there stays.
+  - **Hours:** from 9 in the morning to 9 in the evening, never at night. Every 3 hours is five a day; 1, 6 and 12 hours, once a day at
+    the student's own time, or off, in Settings. Each leaves the phone when the next one comes, so they never pile up.
+  - **Permission** is asked once by itself, after the introduction (Android 13+). A no is not asked again: Settings says what blocks it.
+  - **What they say:** the next exam from 30 days before (the target's; everyone's when it has none left), the next last day to apply
+    from 7 days before (everyone's: a student applies to many), and practice between them. Only the exam of the target's own unit (or of a
+    university with one test) is taken for the student's: the evening before, get ready and sleep; on its morning one, then silence. Any other is
+    "Next exam", no more. A streak about to end is spoken of that evening only. None within the step after an answer.
+  - **On the lock screen** a reminder may now show the exam, the streak's days or the number of mistakes (D-052: nothing about the
+    student). No name, mark or account is ever in it.
+  - **A daily reminder chosen before stays as it was.** One who had turned it off can't be told from one who never touched it: on.
+  - **Not built:** "admit card is out", "date changed", "result published", "new papers": the phone can't know them alone; they need a
+    push service (Firebase), the human's decision and account.

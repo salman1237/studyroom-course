@@ -98,9 +98,15 @@ enum Preference {
   /// The theme chosen in Settings (`light` / `dark`); none follows the phone. Kept at sign-out (not private).
   theme,
 
-  /// The daily study reminder's time (`20:00`, F059); none: off. A setting of this phone, kept at sign-out (not
-  /// private; the notification says nothing about the student).
+  /// The time of the once-a-day study reminder (`20:00`, F059). A setting of this phone, kept at sign-out (not private).
   reminderTime,
+
+  /// How often the study reminders come (a `ReminderFrequency` name, F127); none: every three hours, or daily when
+  /// only [reminderTime] is there (from before). A setting of this phone, kept at sign-out (not private).
+  reminderFrequency,
+
+  /// `yes` once the phone was asked for permission to notify (F127), so it is asked by itself only once.
+  reminderAsked,
 
   /// The student's answer to "send crash reports?" (`on` / `off`, F062); none: not asked yet, nothing sent. A setting
   /// of this phone, kept at sign-out (not private).

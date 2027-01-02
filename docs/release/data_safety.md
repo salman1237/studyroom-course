@@ -4,7 +4,7 @@ Answers for Play Console → App content → Data safety, checked against the co
 API_Design.md, D-061, the release manifest). They must match `privacy_policy.md`. Change both when what the app
 collects changes.
 
-Permissions in the release APK (`aapt2 dump badging`): `INTERNET`, `POST_NOTIFICATIONS` (daily reminder, F059),
+Permissions in the release APK (`aapt2 dump badging`): `INTERNET`, `POST_NOTIFICATIONS` (study reminders, F059, F127; asked once after the introduction),
 `RECEIVE_BOOT_COMPLETED` (re-creates the reminder after a restart), `VIBRATE`. No location, contacts, camera,
 microphone, storage or phone-state permission.
 

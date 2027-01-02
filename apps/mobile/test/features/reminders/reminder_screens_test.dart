@@ -11,11 +11,15 @@ import 'package:studyroom_course/features/course_home/data/course_home_data.dart
 import 'package:studyroom_course/features/course_home/presentation/course_home_screen.dart';
 import 'package:studyroom_course/features/progress/presentation/progress_screen.dart';
 import 'package:studyroom_course/features/reminders/data/streak_data.dart';
-import 'package:studyroom_course/features/reminders/domain/reminder_time.dart';
+import 'package:studyroom_course/features/onboarding/data/onboarding_controller.dart';
+import 'package:studyroom_course/features/reminders/domain/reminder_plan.dart';
 import 'package:studyroom_course/features/reminders/domain/streak.dart';
+import 'package:studyroom_course/features/reminders/presentation/reminder_settings.dart';
 import 'package:studyroom_course/features/settings/presentation/settings_screen.dart';
+import 'package:studyroom_course/l10n/generated/app_localizations.dart';
 
 import '../../helpers/app_harness.dart';
+import '../../helpers/auth_fakes.dart';
 import '../../helpers/exam_fakes.dart';
 import '../../helpers/reminder_fakes.dart';
 
@@ -48,7 +52,7 @@ void main() {
     await openProfile(tester, bn: bn);
     await tester.tap(find.byTooltip(bn ? 'সেটিংস' : 'Settings'));
     await tester.pumpAndSettle();
-    final row = find.text(bn ? 'রোজ পড়ার ডাক' : 'Daily reminder');
+    final row = find.text(bn ? 'রিমাইন্ডার' : 'Reminders');
     await tester.scrollUntilVisible(row, 200, scrollable: find.byType(Scrollable).last);
     await tester.pumpAndSettle();
   }
@@ -56,28 +60,61 @@ void main() {
   Finder reminderSwitch() => find.byKey(const Key('reminder-switch'));
 
   group('Settings → Reminder', () {
-    testWidgets('off by default; turning it on asks the phone, then reminds every day at 8 in the evening', (
+    testWidgets('on every three hours from the first launch, the phone asked once; off cancels; on again asks', (
       tester,
     ) async {
       await app(tester);
+      expect(phone.permissionAsks, 1, reason: 'after the introduction, by itself, once');
+      expect(phone.times.take(2), [DateTime(2026, 12, 25, 21), DateTime(2026, 12, 26, 9)]);
       await openReminderSettings(tester);
-      expect(find.text('Off'), findsOneWidget);
-      expect(tester.widget<SwitchRow>(reminderSwitch()).value, isFalse);
-      expect(phone.permissionAsks, 0, reason: 'never asked before the student turns it on');
+      expect(tester.widget<SwitchRow>(reminderSwitch()).value, isTrue);
+      expect(find.text('Every 3 hours'), findsOneWidget);
+      expect(find.text('From 9 in the morning to 9 in the evening'), findsOneWidget);
+      expect(find.text('Change the time'), findsNothing, reason: 'only the once-a-day one has a time');
       await tester.tap(reminderSwitch());
       await tester.pumpAndSettle();
-      expect(phone.permissionAsks, 1);
-      expect(phone.active, ReminderTime.evening);
-      expect(phone.scheduled.single.$2.title, 'Time to study');
-      expect(find.text('Every day at 8:00 PM'), findsOneWidget);
-      expect(find.text("We will remind you every day at 8:00 PM."), findsOneWidget);
-      expect(find.text('Change the time'), findsOneWidget);
-      expect(await tester.runAsync(() => db.preference(Preference.reminderTime)), '20:00');
+      expect((phone.cancels, phone.active), (1, null));
+      expect(find.text('Off'), findsOneWidget);
+      expect(find.byKey(const Key('reminder-often')), findsNothing);
+      await tester.tap(reminderSwitch());
+      await tester.pumpAndSettle();
+      expect(phone.permissionAsks, 2);
+      expect(find.text('We will remind you every 3 hours.'), findsOneWidget);
+      expect(await tester.runAsync(() => db.preference(Preference.reminderFrequency)), 'threeHours');
+    });
+
+    testWidgets('how often: five choices, the chosen one filled; a tap changes the plan', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await app(tester);
+      await openReminderSettings(tester);
+      await tester.tap(find.byKey(const Key('reminder-often')));
+      await tester.pumpAndSettle();
+      for (final (key, label, chosen) in [
+        ('hourly', 'Every hour', false),
+        ('threeHours', 'Every 3 hours', true),
+        ('sixHours', 'Every 6 hours', false),
+        ('twelveHours', 'Every 12 hours', false),
+        ('daily', 'Once a day', false),
+      ]) {
+        expect(
+          tester.getSemantics(find.byKey(ValueKey('reminder-often-$key'))),
+          isSemantics(label: label, isChecked: chosen, hasCheckedState: true),
+        );
+      }
+      await tester.tap(find.byKey(const ValueKey('reminder-often-sixHours')));
+      await tester.pumpAndSettle();
+      expect(find.text('Every 6 hours'), findsOneWidget);
+      expect(phone.times.take(3), [
+        DateTime(2026, 12, 25, 21), DateTime(2026, 12, 26, 9), DateTime(2026, 12, 26, 15), //
+      ]);
+      semantics.dispose();
     });
 
     testWidgets("the phone says no: it says how to allow notifications, and stays off", (tester) async {
+      await tester.runAsync(() => db.setPreference(Preference.reminderFrequency, 'off'));
       phone.granted = false;
       await app(tester);
+      expect(phone.permissionAsks, 0, reason: 'off: nothing to ask for');
       await openReminderSettings(tester);
       await tester.tap(reminderSwitch());
       await tester.pumpAndSettle();
@@ -102,10 +139,10 @@ void main() {
       await tester.tap(bubble(6));
       await tester.pumpAndSettle();
       expect(tester.getSemantics(bubble(6)), isSemantics(label: '6:00 AM', isChecked: true, hasCheckedState: true));
-      expect(phone.active, isNot(const ReminderTime(6, 0)), reason: 'nothing changes before the button');
+      expect(phone.times.first.hour, 20, reason: 'nothing changes before the button');
       await tester.tap(find.byKey(const Key('reminder-done')));
       await tester.pumpAndSettle();
-      expect(phone.active, const ReminderTime(6, 0));
+      expect(phone.times.first, DateTime(2026, 12, 26, 6));
       expect(find.text('Every day at 6:00 AM'), findsOneWidget);
       await tester.tap(find.text('Change the time'));
       await tester.pumpAndSettle();
@@ -119,7 +156,7 @@ void main() {
       await tester.tap(find.text('PM'));
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
-      expect(phone.active, const ReminderTime(18, 30));
+      expect(phone.times.first, DateTime(2026, 12, 25, 18, 30));
       expect(find.text('Every day at 6:30 PM'), findsOneWidget);
       expect(await tester.runAsync(() => db.preference(Preference.reminderTime)), '18:30');
       await tester.tap(reminderSwitch());
@@ -134,6 +171,7 @@ void main() {
       tester,
     ) async {
       await tester.runAsync(() => db.setPreference(Preference.reminderTime, '20:00'));
+      await tester.runAsync(() => db.setPreference(Preference.reminderAsked, 'yes')); // at an earlier launch
       phone.allowed = false;
       await app(tester);
       await openReminderSettings(tester);
@@ -155,6 +193,7 @@ void main() {
     });
 
     testWidgets('off, the blocked line never shows; turning on with a fresh grant clears it', (tester) async {
+      await tester.runAsync(() => db.setPreference(Preference.reminderFrequency, 'off'));
       phone.allowed = false;
       await app(tester);
       await openReminderSettings(tester);
@@ -162,12 +201,13 @@ void main() {
       expect(find.text(blocked), findsNothing);
       await tester.tap(reminderSwitch());
       await tester.pumpAndSettle();
-      expect(find.text('Every day at 8:00 PM'), findsOneWidget);
+      expect(find.text('Every 3 hours'), findsOneWidget);
       expect(find.text(blocked), findsNothing);
     });
 
     testWidgets("a change that fails says so", (tester) async {
-      phone.onSchedule = (_) => throw StateError('no alarms');
+      await tester.runAsync(() => db.setPreference(Preference.reminderFrequency, 'off'));
+      phone.onSchedule = () => throw StateError('no alarms');
       await app(tester);
       await openReminderSettings(tester);
       await tester.tap(reminderSwitch());
@@ -176,30 +216,73 @@ void main() {
       expect(tester.widget<SwitchRow>(reminderSwitch()).value, isFalse);
     });
 
-    testWidgets('Bangla: the words and the time in Bangla digits; the notification in Bangla', (tester) async {
+    testWidgets('Bangla: the words in Bangla digits; the notifications in Bangla', (tester) async {
       await app(tester, locale: const Locale('bn'));
       await openReminderSettings(tester, bn: true);
-      expect(find.text('বন্ধ'), findsOneWidget);
-      await tester.tap(reminderSwitch());
-      await tester.pumpAndSettle();
-      // Material's Bangla time format is 24-hour, as its time picker shows it
-      expect(find.text('প্রতিদিন ২০:০০'), findsOneWidget);
-      expect(phone.scheduled.last.$2.title, 'পড়ার সময় হয়েছে');
+      expect(find.text('প্রতি ৩ ঘণ্টায়'), findsOneWidget);
+      expect(find.text('সকাল ৯টা থেকে রাত ৯টা পর্যন্ত'), findsOneWidget);
+      expect(phone.active!.notes.map((n) => n.$2.title), contains('পড়ার সময় হয়েছে'));
+      expect(phone.active!.channel, 'পড়ার রিমাইন্ডার');
     });
 
-    testWidgets('a saved reminder is scheduled again at launch, and again in the new language when it changes', (
+    testWidgets('planned again in the new language when it changes, and when the app is left; asked only once', (
       tester,
     ) async {
-      await tester.runAsync(() => db.setPreference(Preference.reminderTime, '07:45'));
+      await tester.runAsync(() => db.setPreference(Preference.reminderTime, '07:45')); // chosen before F127
       await app(tester);
-      expect(phone.scheduled.last.$1, const ReminderTime(7, 45));
-      expect(phone.scheduled.last.$2.title, 'Time to study');
+      expect(phone.times.first, DateTime(2026, 12, 26, 7, 45));
+      expect(phone.active!.notes.map((n) => n.$2.title), contains('Time to study'));
       final container = ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
       await container.read(appLocaleProvider.notifier).set(const Locale('bn'));
       await tester.pumpAndSettle();
-      expect(phone.scheduled.last.$1, const ReminderTime(7, 45));
-      expect(phone.scheduled.last.$2.title, 'পড়ার সময় হয়েছে');
-      expect(phone.permissionAsks, 0);
+      expect(phone.times.first, DateTime(2026, 12, 26, 7, 45));
+      expect(phone.active!.notes.map((n) => n.$2.title), contains('পড়ার সময় হয়েছে'));
+      final plans = phone.plans.length;
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      await tester.pumpAndSettle();
+      expect(phone.plans.length, greaterThan(plans));
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(phone.permissionAsks, 1);
+    });
+
+    testWidgets('a fresh install: nothing is asked or planned before the introduction is over', (tester) async {
+      await pumpApp(tester, database: db, reminders: phone, onboarded: false, token: null, target: MemoryTargetStore());
+      expect((phone.permissionAsks, phone.plans.length), (0, 0));
+      final container = ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+      await tester.runAsync(() => container.read(onboardingProvider.notifier).markSeen());
+      await tester.pumpAndSettle();
+      expect(phone.permissionAsks, 1);
+      expect(phone.active, isNotNull);
+    });
+
+    testWidgets('every message has words in both languages, the days and dates in them', (tester) async {
+      final exam = ReminderDate(day: DateTime.utc(2027, 1, 10), en: 'JU Unit D', bn: 'জাবি ডি ইউনিট');
+      final en = reminderWords(lookupAppLocalizations(const Locale('en'))).note;
+      final bn = reminderWords(lookupAppLocalizations(const Locale('bn'))).note;
+      expect(en(ExamAhead(exam, 8)), (
+        title: 'JU Unit D: 8 days to go',
+        body: 'The exam is on 10 January 2027. Take a mock today.',
+      ));
+      expect(bn(ExamAhead(exam, 8)).title, 'জাবি ডি ইউনিট: আর ৮ দিন');
+      expect(bn(ExamAhead(exam, 8)).body, 'পরীক্ষা ১০ জানুয়ারী ২০২৭। আজ একটা মক দাও।');
+      expect(en(ExamAhead(exam, 1)).title, 'Exam tomorrow: JU Unit D');
+      expect(en(ExamAhead(exam, 0)).title, 'Exam today: JU Unit D');
+      expect(en(ExamComing(exam)), (
+        title: 'Next exam: JU Unit D',
+        body: 'It is on 10 January 2027. Sitting for it? Take a mock today.',
+      ));
+      expect(bn(ExamComing(exam)).title, 'সামনের পরীক্ষা: জাবি ডি ইউনিট');
+      expect(en(FormCloses(exam, 1)).title, 'JU Unit D: 1 day left to apply');
+      expect(bn(FormCloses(exam, 3)).title, 'জাবি ডি ইউনিট: আবেদনের আর ৩ দিন');
+      expect(bn(FormCloses(exam, 0)).title, 'আজ আবেদনের শেষ দিন: জাবি ডি ইউনিট');
+      expect(en(const MistakesWait(6)).title, '6 mistakes are waiting');
+      expect(bn(const StreakEnds(4)).title, 'টানা ৪ দিন চলছে');
+      final practice = {for (var v = 0; v < PracticeNow.variants; v++) bn(PracticeNow(v)).title};
+      expect(practice, hasLength(PracticeNow.variants));
+      expect(en(const ComeBack()).body, isNotEmpty);
     });
 
     for (final locale in const [Locale('en'), Locale('bn')]) {

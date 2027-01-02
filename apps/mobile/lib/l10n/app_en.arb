@@ -1810,9 +1810,150 @@
       }
     }
   },
-  "reminderDaily": "Daily reminder",
+  "reminderDaily": "Reminders",
   "@reminderDaily": {
-    "description": "Settings: the reminder switch"
+    "description": "Settings: the reminders switch"
+  },
+  "reminderHours": "{hours, plural, one{Every hour} other{Every {hours} hours}}",
+  "@reminderHours": {
+    "description": "Settings: how often the reminders come",
+    "placeholders": {"hours": {"type": "int", "format": "decimalPattern"}}
+  },
+  "reminderHoursHint": "From 9 in the morning to 9 in the evening",
+  "@reminderHoursHint": {
+    "description": "Settings, under how often: the hours of the day"
+  },
+  "reminderOnceADay": "Once a day",
+  "@reminderOnceADay": {
+    "description": "Settings: a choice of how often"
+  },
+  "reminderOften": "How often",
+  "@reminderOften": {
+    "description": "Settings: the row that changes how often"
+  },
+  "reminderHoursSet": "{hours, plural, one{We will remind you every hour.} other{We will remind you every {hours} hours.}}",
+  "@reminderHoursSet": {
+    "description": "Snack bar: the reminders are on",
+    "placeholders": {"hours": {"type": "int", "format": "decimalPattern"}}
+  },
+  "reminderExamTitle": "{name}: {days} days to go",
+  "@reminderExamTitle": {
+    "description": "Notification: an exam two days away or more",
+    "placeholders": {"name": {"type": "String"}, "days": {"type": "int", "format": "decimalPattern"}}
+  },
+  "reminderExamBody": "The exam is on {date}. Take a mock today.",
+  "@reminderExamBody": {
+    "description": "Notification text",
+    "placeholders": {"date": {"type": "String"}}
+  },
+  "reminderExamTomorrowTitle": "Exam tomorrow: {name}",
+  "@reminderExamTomorrowTitle": {
+    "description": "Notification, the evening before an exam",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "reminderExamTomorrowBody": "Put your admit card and papers together, and sleep early tonight.",
+  "@reminderExamTomorrowBody": {
+    "description": "Notification text"
+  },
+  "reminderExamTodayTitle": "Exam today: {name}",
+  "@reminderExamTodayTitle": {
+    "description": "Notification on the morning of an exam",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "reminderExamComingTitle": "Next exam: {name}",
+  "@reminderExamComingTitle": {
+    "description": "Notification: an exam to come that is not known to be the student's own",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "reminderExamComingBody": "It is on {date}. Sitting for it? Take a mock today.",
+  "@reminderExamComingBody": {
+    "description": "Notification text",
+    "placeholders": {"date": {"type": "String"}}
+  },
+  "reminderExamTodayBody": "Check your shift and leave with time in hand. Good luck!",
+  "@reminderExamTodayBody": {
+    "description": "Notification text"
+  },
+  "reminderFormTitle": "{days, plural, one{{name}: 1 day left to apply} other{{name}: {days} days left to apply}}",
+  "@reminderFormTitle": {
+    "description": "Notification: the last day to apply is near",
+    "placeholders": {"name": {"type": "String"}, "days": {"type": "int", "format": "decimalPattern"}}
+  },
+  "reminderFormBody": "The last day is {date}. Fill in the form if you want to sit for it.",
+  "@reminderFormBody": {
+    "description": "Notification text",
+    "placeholders": {"date": {"type": "String"}}
+  },
+  "reminderFormTodayTitle": "Last day to apply: {name}",
+  "@reminderFormTodayTitle": {
+    "description": "Notification on the last day to apply",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "reminderFormTodayBody": "If you haven't yet, send the form today.",
+  "@reminderFormTodayBody": {
+    "description": "Notification text"
+  },
+  "reminderPractice0Title": "Five minutes free?",
+  "@reminderPractice0Title": {
+    "description": "Notification: practice"
+  },
+  "reminderPractice0Body": "Answer ten questions.",
+  "@reminderPractice0Body": {
+    "description": "Notification text"
+  },
+  "reminderTitle": "Time to study",
+  "@reminderTitle": {
+    "description": "Notification: practice, the wording for any day"
+  },
+  "reminderBody": "Open the app and go on from where you stopped.",
+  "@reminderBody": {
+    "description": "Notification text"
+  },
+  "reminderPractice2Title": "Can you do the repeated ones?",
+  "@reminderPractice2Title": {
+    "description": "Notification: practice"
+  },
+  "reminderPractice2Body": "Some questions came in more than one test. Try them.",
+  "@reminderPractice2Body": {
+    "description": "Notification text"
+  },
+  "reminderPractice3Title": "How about a mock today?",
+  "@reminderPractice3Title": {
+    "description": "Notification: practice"
+  },
+  "reminderPractice3Body": "Take a real paper against the clock.",
+  "@reminderPractice3Body": {
+    "description": "Notification text"
+  },
+  "reminderMistakesTitle": "{count, plural, one{{count} mistake is waiting} other{{count} mistakes are waiting}}",
+  "@reminderMistakesTitle": {
+    "description": "Notification: questions answered wrong still to fix",
+    "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}
+  },
+  "reminderMistakesBody": "Look at them again now.",
+  "@reminderMistakesBody": {
+    "description": "Notification text"
+  },
+  "reminderStreakTitle": "{days, plural, one{{days} day in a row} other{{days} days in a row}}",
+  "@reminderStreakTitle": {
+    "description": "Notification in the evening when nothing was answered today",
+    "placeholders": {"days": {"type": "int", "format": "decimalPattern"}}
+  },
+  "reminderStreakBody": "One answer today keeps it going.",
+  "@reminderStreakBody": {
+    "description": "Notification text"
+  },
+  "reminderComeBackTitle": "We haven't seen you for a while",
+  "@reminderComeBackTitle": {
+    "description": "Notification after three days without an answer"
+  },
+  "reminderComeBackBody": "Start again with five easy questions.",
+  "@reminderComeBackBody": {
+    "description": "Notification text"
+  },
+  "reminderChannelDescription": "Exams, last days to apply and practice, as often as you chose in Settings.",
+  "@reminderChannelDescription": {
+    "description": "Android notification channel description"
   },
   "reminderOff": "Off",
   "@reminderOff": {
@@ -1852,21 +1993,9 @@
   "@reminderFailed": {
     "description": "Snack bar: the reminder couldn't be changed"
   },
-  "reminderTitle": "Time to study",
-  "@reminderTitle": {
-    "description": "The reminder notification's title"
-  },
-  "reminderBody": "A few answers today keep your streak going.",
-  "@reminderBody": {
-    "description": "The reminder notification's text"
-  },
   "reminderChannel": "Study reminder",
   "@reminderChannel": {
     "description": "Android notification channel name (shown in the phone's notification settings)"
-  },
-  "reminderChannelDescription": "A daily reminder at the time you chose in Settings.",
-  "@reminderChannelDescription": {
-    "description": "Android notification channel description"
   },
   "streakDays": "{count, plural, one{{count} day in a row} other{{count} days in a row}}",
   "@streakDays": {

@@ -41,8 +41,8 @@ and no analytics. We do not sell or share your data with anyone for advertising.
 ### On your phone
 Downloaded papers, the course list and the university guide are stored on the phone so they work offline. Your mocks,
 drills, results and reviews are kept on the phone, and sent to our server when you are online, until you sign out or
-delete your course data. Language, theme and the daily reminder time are settings on this phone; the reminder is
-created on the phone and is never sent anywhere. Signing out removes your sign-in token, your target and your mocks,
+delete your course data. Language, theme and how often to remind you are settings on this phone; the reminders are
+created on the phone and are never sent anywhere. Signing out removes your sign-in token, your target and your mocks,
 results and reviews from the phone (downloaded papers stay; they are public content).
 
 ### Who else is involved
@@ -117,7 +117,7 @@ If this policy changes, we update this page and its date. Questions: `{{CONTACT_
 ### আপনার ফোনে
 ডাউনলোড করা প্রশ্নপত্র, কোর্সের তালিকা ও বিশ্ববিদ্যালয় গাইড ফোনে রাখা হয়, যাতে অফলাইনে চলে। আপনার মক, ড্রিল, ফল ও রিভিউ
 ফোনে থাকে, আর অনলাইনে থাকলে আমাদের সার্ভারে পাঠানো হয়, যতক্ষণ না আপনি সাইন আউট করেন বা কোর্সের তথ্য মুছে ফেলেন। ভাষা,
-থিম ও প্রতিদিনের রিমাইন্ডারের সময় এই ফোনের সেটিং; রিমাইন্ডার ফোনেই তৈরি হয়, কোথাও পাঠানো হয় না। সাইন আউট করলে আপনার
+থিম ও কতক্ষণ পর পর রিমাইন্ডার আসবে, তা এই ফোনের সেটিং; রিমাইন্ডার ফোনেই তৈরি হয়, কোথাও পাঠানো হয় না। সাইন আউট করলে আপনার
 সাইন-ইন টোকেন, লক্ষ্য, আর মক, ফল ও রিভিউ ফোন থেকে মুছে যায় (ডাউনলোড করা প্রশ্নপত্র থাকে, সেগুলো সবার জন্য উন্মুক্ত)।
 
 ### আর কারা যুক্ত
