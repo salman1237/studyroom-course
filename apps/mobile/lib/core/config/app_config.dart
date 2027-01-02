@@ -25,8 +25,8 @@ class AppConfig {
   /// Where crash reports go (F062); empty (the default): none are sent and the student is never asked.
   final String sentryDsn;
 
-  /// The Admission Aid StudyRoom on Campus365 that an account made in this app joins (F128): its id, or the code of its
-  /// invite link (F131); empty (the default): none is
+  /// The Admission Aid StudyRoom on Campus365 that an account made in this app joins (F128): its id, the code of its
+  /// invite link (F131), or both with a comma, tried in that order (F136); empty (the default): none is
   /// joined and nothing is said of it.
   final String studyRoomId;
 }

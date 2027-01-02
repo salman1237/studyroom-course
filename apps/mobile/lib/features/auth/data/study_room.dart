@@ -19,28 +19,44 @@ class StudyRoom {
 
   /// [user] is signed in.
   Future<void> signedIn(Campus365User user) async {
-    final room = _ref.read(appConfigProvider).studyRoomId;
-    if (room.isEmpty) return; // the pages say nothing of a room
+    final ways = [
+      for (final way in _ref.read(appConfigProvider).studyRoomId.split(','))
+        if (way.trim().isNotEmpty) way.trim(),
+    ];
+    if (ways.isEmpty) return; // the pages say nothing of a room
     try {
       final db = _ref.read(appDatabaseProvider);
-      final me = _mark('$room ${user.uid}'); // another room is joined too
-      if (_joined(await db.preference(Preference.joinedRoom)).contains(me)) return;
+      // One mark for each way in: a way added later is the same room, and who left it isn't put back. Another room is joined
+      final me = [for (final way in ways) _mark('$way ${user.uid}')];
+      if (_joined(await db.preference(Preference.joinedRoom)).any(me.contains)) return;
       final held = await _ref.read(sessionProvider.notifier).currentToken();
       final now = _ref.read(sessionProvider).value;
       if (held == null || now is! SignedIn || now.user?.uid != user.uid) return;
-      try {
-        await _ref.read(campus365ApiProvider).joinStudyRoom(held.token, room);
-      } on Campus365RequestError catch (e) {
-        if (e.status != 409) rethrow; // 409: a member already
-      }
-      final all = [..._joined(await db.preference(Preference.joinedRoom)), me];
+      if (!await _join(held.token, ways)) return;
+      final all = [..._joined(await db.preference(Preference.joinedRoom)), ...me];
       await db.setPreference(
         Preference.joinedRoom,
-        jsonEncode(all.skip(all.length > 20 ? all.length - 20 : 0).toList()),
+        jsonEncode(all.skip(all.length > 40 ? all.length - 40 : 0).toList()),
       );
     } on Object {
       // next time
     }
+  }
+
+  /// Joins by the first of [ways] that works: the room's invite code and its id, one after the other (F136), so a reset
+  /// invite doesn't keep everyone out. False: none did. Throws when Campus365 can't be reached or the sign-in is over.
+  Future<bool> _join(String token, List<String> ways) async {
+    for (final way in ways) {
+      try {
+        await _ref.read(campus365ApiProvider).joinStudyRoom(token, way);
+        return true;
+      } on Campus365RequestError catch (e) {
+        if (e.status == 409) return true; // a member already
+      } on Campus365Unauthorized catch (e) {
+        if (e.status != 403) rethrow; // the token, not this way in
+      }
+    }
+    return false;
   }
 
   static List<String> _joined(String? stored) {

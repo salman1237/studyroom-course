@@ -54,12 +54,12 @@ jobs:
         run: flutter pub get
 
       # A wrong id would fail silently for every student (F128)
-      - name: Check the StudyRoom (empty, its id, or its invite link's code)
+      - name: Check the StudyRoom (empty, its id, its invite link's code, or both with a comma)
         env:
           C365_ROOM_ID: ${{ vars.C365_ROOM_ID }}
         run: |
-          [[ -z "$C365_ROOM_ID" || "$C365_ROOM_ID" =~ ^[A-Za-z0-9_-]{20,64}$ ]] \
-            || { echo "C365_ROOM_ID must be the room's id or the code at the end of its invite link, not a whole link"; exit 1; }
+          [[ -z "$C365_ROOM_ID" || "$C365_ROOM_ID" =~ ^[A-Za-z0-9_-]{20,64}(,[A-Za-z0-9_-]{20,64})?$ ]] \
+            || { echo "C365_ROOM_ID must be the room's id, the code at the end of its invite link, or both with a comma and no space; not a whole link"; exit 1; }
 
       - name: Build the release APK
         env:
@@ -68,7 +68,7 @@ jobs:
           COURSE_API_BASE: ${{ vars.COURSE_API_BASE || 'https://api-studyroom.salmandev.io' }}
           # F062: crash reports go to this Sentry project; unset: none are sent and the app never asks
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
-          # F128, F131: the Admission Aid StudyRoom's id or invite code; unset: no student joins one and the app says nothing of it
+          # F128, F131: the Admission Aid StudyRoom's id, invite code, or both with a comma (F136); unset: no student joins one and the app says nothing of it
           C365_ROOM_ID: ${{ vars.C365_ROOM_ID }}
         run: |
           flutter build apk --release \
@@ -88,7 +88,7 @@ jobs:
           C365_API_BASE: ${{ vars.C365_API_BASE || 'https://api.campus365.app' }}
           COURSE_API_BASE: ${{ vars.COURSE_API_BASE || 'https://api-studyroom.salmandev.io' }}
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
-          # F128, F131: the Admission Aid StudyRoom's id or invite code; unset: no student joins one and the app says nothing of it
+          # F128, F131: the Admission Aid StudyRoom's id, invite code, or both with a comma (F136); unset: no student joins one and the app says nothing of it
           C365_ROOM_ID: ${{ vars.C365_ROOM_ID }}
         run: |
           flutter build appbundle --release \

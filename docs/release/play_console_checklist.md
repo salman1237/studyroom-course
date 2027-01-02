@@ -16,7 +16,7 @@ an agent never signs in to Play Console or handles the key's passwords.
 - [ ] `{{SENTRY_DAYS}}`: the Sentry project's data retention (its plan), and in the project's settings turn on
       "Prevent storing of IP addresses" (the app already sends no personal data, D-061).
 - [x] Q-01: store builds use the main Campus365 API (`api.campus365.app`, F128).
-- [ ] The Admission Aid StudyRoom's id as the GitHub variable `C365_ROOM_ID` (or `--dart-define`), before the build that goes to Play.
+- [ ] The Admission Aid StudyRoom's invite code and id, with a comma, as the GitHub variable `C365_ROOM_ID` (or `--dart-define`), before the build that goes to Play.
 
 ## 1. Upload key (human, once)
 - [ ] Create the upload key on the human's own computer, kept outside the repo and backed up:
@@ -30,7 +30,7 @@ an agent never signs in to Play Console or handles the key's passwords.
 - The GitHub "latest" release holds this same build as `admission-aid-<sha>.aab` (D-094), but signed with the debug key:
   good for a look, refused by Play. Build it here with the key. Its version code is the workflow's run number.
 - [ ] Increase the build number for every upload (Play refuses a versionCode it has seen): `--build-number=<n>`.
-- [ ] `cd apps/mobile && flutter build appbundle --release --build-number=<n> --dart-define=C365_API_BASE=https://api.campus365.app --dart-define=C365_ROOM_ID=<id> --dart-define=COURSE_API_BASE=https://api-studyroom.salmandev.io`
+- [ ] `cd apps/mobile && flutter build appbundle --release --build-number=<n> --dart-define=C365_API_BASE=https://api.campus365.app --dart-define=C365_ROOM_ID=<invite code>,<id> --dart-define=COURSE_API_BASE=https://api-studyroom.salmandev.io`
       (no `DEMO_MODE`: the store build has no demo entry). Play takes the `.aab`, not the APK.
 - [ ] Check the signer is the upload key: `apksigner verify --print-certs` on an APK of the same build, or
       `jarsigner -verify -verbose -certs build/app/outputs/bundle/release/app-release.aab`.

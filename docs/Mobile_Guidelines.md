@@ -151,7 +151,7 @@ https://claude.ai/artifact/RGahfxroMHGczbeFzmXr8h). It replaces the Campus365 we
 - `--dart-define=COURSE_API_BASE=http://localhost:8100` on a **physical phone**, after `adb -s <id> reverse tcp:8100 tcp:8100`
   (`docs/Testing_Standards.md` §9).
 - `--dart-define=C365_API_BASE=https://api.campus365.app` (the default).
-- `--dart-define=C365_ROOM_ID=<id>`: the StudyRoom an account made here joins (F128); empty: none.
+- `--dart-define=C365_ROOM_ID=<invite code>,<id>`: the StudyRoom whoever signs in joins, by either (F128, F132, F136); empty: none.
 - `--dart-define=COURSE_API_BASE=https://api-studyroom.salmandev.io`: the deployed course-service (D-066); a phone
   reaches it directly, no tunnel needed.
 - Demo APK: `flutter build apk --release --dart-define=DEMO_MODE=true ...`. Release signing (F066, D-067): with an

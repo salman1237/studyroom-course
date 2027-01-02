@@ -2126,3 +2126,8 @@ open to all. *Revisit when* the room's id is known.
 by **today's** key, so a corrected key never shows a good question as hard; questions under review or gone from the current paper are left out, and so is an older release whose
 wording or options changed; staff accounts are not counted; a question printed in several papers is counted for each paper apart. No student is named in the questions' figures.
 *Scale:* read straight from the stored answers, fine for today's numbers. When it gets slow, a table of first answers filled at submit, and a statement timeout on this page.
+
+**D-107 (2027-01-02) Two ways into the StudyRoom (F136).** The human mailed the room's id beside its invite link. The invite is tried first: an invite is
+likely to work whatever the room's settings (assumed; Campus365 doesn't say). That turns D-102's order round, as the id is now there as well. When Campus365 refuses it (it was reset), the id is tried, so installed apps keep joining (D-102's worry). Read from Campus365's
+public page on that day: the room is active and free, and had one member, its owner.
+A phone remembers every way in it joined by, so adding or changing one doesn't put back a student who left the room.

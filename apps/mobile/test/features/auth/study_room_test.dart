@@ -18,6 +18,11 @@ const _withRoom = AppConfig(
   studyRoomId: 'room-1',
 );
 
+AppConfig _room(String ways) =>
+    AppConfig(courseApiBase: 'http://course.test', c365ApiBase: 'https://c365.test', demoMode: true, studyRoomId: ways);
+
+final _both = _room('invite,room-id');
+
 void main() {
   late FakeCampus365Api api;
   late MemoryTokenStore tokens;
@@ -155,6 +160,97 @@ void main() {
     await signIn(tester);
     await launch(tester);
     expect(joins(), hasLength(1));
+  });
+
+  testWidgets('two ways in: the second is tried when the first is refused, and only then', (tester) async {
+    await launch(tester, config: _both);
+    await signIn(tester);
+    expect(joins(), ['join invite test-token']);
+
+    for (final refusal in const <Campus365Exception>[
+      Campus365RequestError('join_room', 404),
+      Campus365Unauthorized('join_room', 403),
+    ]) {
+      db = memoryDatabase();
+      api.calls.clear();
+      tokens.token = null;
+      api.onJoin = () async {
+        if (api.calls.last.contains('invite')) throw refusal;
+      };
+      await launch(tester, config: _both);
+      await signIn(tester);
+      expect(joins(), ['join invite test-token', 'join room-id test-token'], reason: '$refusal');
+      await launch(tester, config: _both);
+      expect(joins(), hasLength(2));
+    }
+
+    db = memoryDatabase();
+    api.calls.clear();
+    tokens.token = null;
+    api.onJoin = () async => throw const Campus365Unavailable('join_room');
+    await launch(tester, config: _both);
+    await signIn(tester);
+    expect(joins(), ['join invite test-token'], reason: 'no connection: later, from the first again');
+    api.onJoin = () async {};
+    await launch(tester, config: _both);
+    expect(joins(), ['join invite test-token', 'join invite test-token']);
+  });
+
+  testWidgets('two ways in, none of them done: tried again at the next launch', (tester) async {
+    for (final (refusal, calls) in <(Campus365Exception, int)>[
+      (const Campus365RequestError('join_room', 404), 2),
+      (const Campus365Unauthorized('join_room', 403), 2),
+      (const Campus365Unauthorized('join_room', 401), 1), // the token is refused, not the way in
+    ]) {
+      db = memoryDatabase();
+      api.calls.clear();
+      tokens.token = null;
+      api.onJoin = () async => throw refusal;
+      await launch(tester, config: _both);
+      await signIn(tester);
+      expect(joins(), hasLength(calls), reason: '$refusal');
+      await launch(tester, config: _both);
+      expect(joins(), hasLength(calls * 2), reason: '$refusal');
+    }
+    db = memoryDatabase();
+    api.calls.clear();
+    tokens.token = null;
+    api.onJoin = () async => throw api.calls.last.contains('invite')
+        ? const Campus365RequestError('join_room', 404)
+        : const Campus365Unavailable('join_room');
+    await launch(tester, config: _both);
+    await signIn(tester);
+    await launch(tester, config: _both);
+    expect(joins(), hasLength(4), reason: 'refused, then no connection');
+  });
+
+  testWidgets('two ways in, a member already (409) by either: done', (tester) async {
+    for (final member in ['invite', 'room-id']) {
+      db = memoryDatabase();
+      api.calls.clear();
+      tokens.token = null;
+      api.onJoin = () async => throw Campus365RequestError('join_room', api.calls.last.contains(member) ? 409 : 404);
+      await launch(tester, config: _both);
+      await signIn(tester);
+      await launch(tester, config: _both);
+      expect(joins(), hasLength(member == 'invite' ? 1 : 2), reason: member);
+    }
+  });
+
+  testWidgets('joined before the second way was added, or after the first is gone: not joined again', (tester) async {
+    for (final (before, after) in [
+      (_room('invite'), _both),
+      (_both, _room('room-id')),
+      (_both, _room('new-invite,room-id')),
+    ]) {
+      db = memoryDatabase();
+      api.calls.clear();
+      tokens.token = null;
+      await launch(tester, config: before);
+      await signIn(tester);
+      await launch(tester, config: after);
+      expect(joins(), ['join invite test-token'], reason: after.studyRoomId);
+    }
   });
 
   testWidgets('a sign-in that is refused, and the demo, join nothing', (tester) async {

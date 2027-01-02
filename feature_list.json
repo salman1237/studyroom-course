@@ -2620,6 +2620,27 @@
         "dirty": true,
         "full_check": true
       }
+    },
+    {
+      "id": "F136",
+      "phase": "P1",
+      "module": "result",
+      "app": "mobile",
+      "behavior": "Whoever signs in joins the Admission Aid StudyRoom by its invite link, and by its id when Campus365 refuses the invite (it was reset): C365_ROOM_ID may hold both with a comma; who joined before, or left the room, is not joined again when a way in is added",
+      "fr": "FR-1, human request 2027-01-02 (the room by its invite, its id as the fallback)",
+      "verification": "cd apps/mobile && flutter test test/features/auth/study_room_test.dart",
+      "depends_on": [
+        "F132"
+      ],
+      "state": "passing",
+      "started_at": "2027-01-02T14:27:26",
+      "evidence": {
+        "verified_at": "2027-01-02T14:32:52",
+        "command": "cd apps/mobile && flutter test test/features/auth/study_room_test.dart",
+        "commit": "7c73392",
+        "dirty": true,
+        "full_check": true
+      }
     }
   ]
 }
