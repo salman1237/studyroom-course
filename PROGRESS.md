@@ -56,6 +56,18 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   (Firebase) for what the phone can't know alone (admit cards, changed dates, results, new papers).
 - **F129 passing (2027-01-02, D-100): XP and Admission Aid's own leaderboards on course-service** (the client's request: no AI). Bank practice is stored from now
   on. Reviewed: one blocker (XP cut by the daily limit was lost) and the other points fixed. Next: F130 (the app), F128 (main Campus365 server, StudyRoom).
+- **F130 passing (2027-01-02, D-100): the app's own leaderboard, bank practice handed in, XP shown.** Reviewed: one blocker (a practice on its way could go to
+  the next student's account) and the other points fixed. **Device check of F128 to F130, 2027-01-02:** TMRV07P5G / Android 16 (BS88823AA14C0601334), under
+  the shared phone lock, on a release-mode check copy with a made-up student: the sign-up page's StudyRoom line, the boards (everyone, my unit), the XP
+  rules with the switch, night + text 2.0; 0 Flutter errors, no crash; font 1.0, night off. Not seen there: the XP chips after a bank practice and a mock
+  (widget tests only). **BN to review:** `leaderboard…`, `xp…`, `bankEndBody`, `bankPracticeOnly`, `createAccountRoom`.
+- **F128 passing (2027-01-02, D-101): the main Campus365 server and the StudyRoom join.** Before it is pushed: the human's go (old APKs stop working, everyone signs in
+  again, `ADMIN_UIDS` may need the main server's uids) and the room's id (`C365_ROOM_ID`, a GitHub variable). Q-52.
+- **Not pushed yet: F128, F129, F130.** F129 and F130 work with the beta server and can go first (`1645c9f`). The check copy
+  `app.campus365.admissionaid.check` is still on the phone, with its files in `/data/local/tmp/zzp`.
+- **The publishing guide for the client's other IDE was mailed on the human's request (2027-01-02).** Waits for the human: section 3 of it (developer account, upload
+  key, publisher and contact, reviewers' account, room). Noticed: `docs/release/store_listing.md` is older than the texts in that guide; `CLAUDE.md` and
+  the campus365-call skill still name the beta address (the human edits them).
 - **GST today:** 2020-21 to 2025-26, units A-C, for practice; one mock (C 2020-21). C 2021-22 and C 2022-23 wait for their rules.
 - **Next: more mocks. The data team's form was checked on 2027-01-01:**
   - *The 50 new papers* are 47 (three come twice), exported from the same master SQL as our bank. By their own sheet most are
