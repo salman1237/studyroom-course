@@ -1554,6 +1554,10 @@
   "@leaderboardFirst": {
     "description": "Leaderboard: nobody is above the student."
   },
+  "leaderboardStart": "Practise to earn your first XP",
+  "@leaderboardStart": {
+    "description": "Leaderboard: over the place of a student with no XP yet"
+  },
   "leaderboardHidden": "You're hidden from the leaderboard. Your XP still counts.",
   "@leaderboardHidden": {
     "description": "Leaderboard: the student left the boards."

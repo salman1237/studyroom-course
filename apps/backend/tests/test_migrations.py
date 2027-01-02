@@ -41,6 +41,7 @@ DATA_MODEL_TABLES = {
     "bank_practice",
     "bank_practice_answer",
     "xp_event",
+    "learner_preferences",
 }
 
 

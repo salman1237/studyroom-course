@@ -2107,3 +2107,16 @@ open to all. *Revisit when* the room's id is known.
     practice on the day it reached course-service, so several done offline can count as one day.
   - **A target without mocks** had "practice isn't counted" on Progress; it now shows this summary, or says it needs the internet.
   *Revisit when* students have tens of thousands of answers: then keep the counts.
+
+**D-105 (2027-01-02) Everyone is on the leaderboard, and a student's choices are kept with their account (F134, asked by the client).**
+  - **Everyone who has signed in is listed,** with 0 XP until they earn some, by name among equals. Not the demo: it has no account. Console staff only once they
+    earned XP in the app. A unit's board stays with those who earned XP for that unit. A student can still leave the boards, as before (D-100).
+  - **Campus365's own StudyRoom leaderboard can't show our XP:** it counts only quizzes made inside the room.
+  - **Kept with the account:** the target, saved papers, language, light or dark, sheet colour and reminders, as plain text by the app's own names; course-service takes
+    no other name.
+  - **Only what a student changes while signed in is sent, name by name** (a PATCH; null is "back to the default"). Phones are shared: a setting left by the
+    one before is never taken for the next one's. At a sign-in the account's choices replace the phone's; an account that never saved any leaves the phone as it is.
+  - **Nothing is lost on the way:** the names still to send stay on the phone, with a one-way mark of whose they are, over a restart and an expired session.
+    When the account can't be read at a sign-in (at most four seconds are waited), a choice made meanwhile wins and saved papers are put together. Two phones in
+    use at once: the last change wins, and the other phone sees it at its next sign-in.
+  - **Not kept:** a mock or drill left open at a sign-out (the app warns first), and the question bank's last filters.

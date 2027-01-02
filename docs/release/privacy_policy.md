@@ -29,8 +29,10 @@ Effective `{{EFFECTIVE_DATE}}`.
   start it. We use this to show your results, reviews and progress, and to re-mark an attempt when an answer key is
   corrected.
 - **Practice from the question bank.** Which questions you answered, what you chose, and how long it took.
-- **XP and the leaderboard.** What you earned for your practice. Other students see your username and your XP on the
-  leaderboard, nothing else. You can leave the leaderboard at any time on its page; your XP then shows only to you.
+- **XP and the leaderboard.** What you earned for your practice. Everyone who signs in is on the leaderboard:
+  other students see your username and your XP there, nothing else. You can leave the leaderboard at any time on its page; your XP then shows only to you.
+- **Your choices in the app.** Your target, saved papers, language, colours and reminder times, so they are as you left them
+  when you sign in again.
 - **Questions you report.** When you report a question (for example a wrong answer key), we store the question, the
   reason you chose and the note you wrote, so our staff can check it.
 - **Crash reports, only if you say yes.** The app asks you first and sends nothing until you agree. If you agree, a
@@ -76,7 +78,7 @@ results and reviews from the phone (downloaded papers stay; they are public cont
 - **Your account, without the app:** https://admissionaid.salmandev.io/delete-account does the same, except that it can't
   reach your phone: sign out in the app or uninstall it to remove what is kept there.
 - **Only your course data, in the app:** Settings → *Delete my course data*. This deletes, on our server, every attempt you took (with your
-  answers and any re-marking, ranked mocks included), your question-bank practice, your XP, your reported questions and your user record, and deletes your
+  answers and any re-marking, ranked mocks included), your question-bank practice, your XP, the choices saved with your account, your reported questions and your user record, and deletes your
   mocks, results and progress from the phone. You stay signed in. It cannot be undone.
 - **Only your course data, without the app:** email `{{CONTACT_EMAIL}}` from the email address of your Campus365 account, with the subject
   "Delete my Admission Aid data" and your Campus365 username. We check with Campus365 that the account is yours
@@ -109,6 +111,8 @@ If this policy changes, we update this page and its date. Questions: `{{CONTACT_
   দিয়েছেন, আর আপনার নম্বর। র‍্যাঙ্কড মক শুরু করলে শুরুর সময় তখনই আমাদের সার্ভারে লেখা হয়। এগুলো দিয়ে আমরা আপনার ফল,
   রিভিউ ও অগ্রগতি দেখাই, আর কোনো উত্তরমালা সংশোধন হলে আবার নম্বর দিই।
 - **প্রশ্নব্যাংক থেকে অনুশীলন।** কোন প্রশ্নের উত্তর দিয়েছেন, কী বেছে নিয়েছেন, আর কত সময় লেগেছে।
+- **অ্যাপে আপনার পছন্দ।** আপনার লক্ষ্য, সেভ করা প্রশ্নপত্র, ভাষা, রং আর রিমাইন্ডারের সময়, যাতে আবার সাইন ইন করলে সব আগের
+  মতোই থাকে।
 - **XP ও লিডারবোর্ড।** অনুশীলন করে আপনি যা অর্জন করেছেন। লিডারবোর্ডে অন্য শিক্ষার্থীরা শুধু আপনার ইউজারনেম আর XP
   দেখে, আর কিছু নয়। লিডারবোর্ডের পাতা থেকে যেকোনো সময় নিজেকে সরিয়ে নিতে পারেন; তখন আপনার XP শুধু আপনিই দেখবেন।
 - **আপনি যে প্রশ্ন রিপোর্ট করেন।** কোনো প্রশ্ন রিপোর্ট করলে (যেমন ভুল উত্তর), আমরা প্রশ্নটি, আপনার বেছে নেওয়া কারণ ও
@@ -153,7 +157,7 @@ If this policy changes, we update this page and its date. Questions: `{{CONTACT_
 - **অ্যাকাউন্ট, অ্যাপ ছাড়া:** https://admissionaid.salmandev.io/delete-account একই কাজ করে, তবে এটা আপনার ফোন পর্যন্ত
   পৌঁছায় না: ফোনে যা আছে তা মুছতে অ্যাপে সাইন আউট করুন বা অ্যাপটা আনইনস্টল করুন।
 - **শুধু কোর্সের তথ্য, অ্যাপে:** সেটিংস → *আমার কোর্সের তথ্য মোছো*। এতে আমাদের সার্ভার থেকে আপনার দেওয়া সব পরীক্ষা (উত্তর ও
-  পুনর্মূল্যায়নসহ, র‍্যাঙ্কড মকও), প্রশ্নব্যাংকের অনুশীলন, XP, রিপোর্ট করা প্রশ্ন ও আপনার ইউজার রেকর্ড মুছে যায়, আর ফোন থেকেও আপনার মক, ফল ও অগ্রগতি
+  পুনর্মূল্যায়নসহ, র‍্যাঙ্কড মকও), প্রশ্নব্যাংকের অনুশীলন, XP, অ্যাকাউন্টে রাখা পছন্দ, রিপোর্ট করা প্রশ্ন ও আপনার ইউজার রেকর্ড মুছে যায়, আর ফোন থেকেও আপনার মক, ফল ও অগ্রগতি
   মুছে যায়। আপনি সাইন ইন থাকবেন। এটি আর ফেরানো যায় না।
 - **শুধু কোর্সের তথ্য, অ্যাপ ছাড়া:** আপনার Campus365 অ্যাকাউন্টের ইমেইল থেকে `{{CONTACT_EMAIL}}`-এ "Delete my Admission Aid data" বিষয়
   লিখে, আপনার Campus365 ইউজারনেমসহ ইমেইল করুন। কিছু মোছার আগে আমরা Campus365-এর কাছে যাচাই করি অ্যাকাউন্টটি আপনার কি

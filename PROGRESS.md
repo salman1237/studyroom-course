@@ -79,6 +79,10 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
 - **Seen by the human on 2027-01-02 with the `5e91d50` APK on the main server:** sign-in, a mock and its XP work; an account that was there before did not join the room (only
   accounts made in the app did): F132 joins everyone. The room's id is in a photo they sent, three characters unreadable: asked for, as it is safer than the invite.
 - **Asked by the human next (2027-01-02):** every account on the leaderboard, also with no XP yet; preferences kept over a sign-out; which MCQs students do well and badly on.
+- **F132 and F133 pushed and live (2027-01-02, `d1ffb8c`); CI and the release build passed.**
+- **F134 (2027-01-02, D-105, the client's request): every account on the leaderboard; a student's choices kept with their account.** Reviewed: four blockers (on a shared phone one
+  student's settings reached another's account, saved papers lost after a failed read, a deleted account's row made again at its sign-out) and the other points: that part
+  was written again around "only what this student changed". **BN to review:** `leaderboardStart`. Next: F135 (question insights), built in `/dev/shm/w135` meanwhile.
 - **The publishing guide for the client's other IDE was mailed on the human's request (2027-01-02).** Waits for the human: section 3 of it (developer account, upload
   key, publisher and contact, reviewers' account, room). Noticed: `docs/release/store_listing.md` is older than the texts in that guide; `CLAUDE.md` and
   the campus365-call skill still name the beta address (the human edits them).

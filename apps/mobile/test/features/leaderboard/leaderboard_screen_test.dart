@@ -144,6 +144,22 @@ void main() {
     expect(find.text("You're at the top!"), findsOneWidget);
   });
 
+  testWidgets('with no XP yet the student is on the board too, and hears how to start', (tester) async {
+    course.boards['weekly'] = () async => const XpBoard(
+      places: [
+        XpPlace(rank: 1, name: 'Test Learner 1', points: 12),
+        XpPlace(rank: 2, name: 'Test Student', points: 0, mine: true),
+      ],
+      me: XpPlace(rank: 2, name: 'Test Student', points: 0, mine: true),
+      total: 2,
+      toNext: 12,
+    );
+    await open(tester);
+    expect(row('Rank 2: you, 0 XP'), findsNWidgets(2));
+    expect(find.text('Practise to earn your first XP'), findsOneWidget);
+    expect(find.textContaining('more XP to reach'), findsNothing);
+  });
+
   testWidgets('my unit: asked for the chosen course; a target from the question bank has no unit', (tester) async {
     course.boards['weekly unit'] = () async => board(you: me, total: 4);
     await open(tester);

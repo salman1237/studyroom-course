@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import ColumnElement, func, select, update
+from sqlalchemy import ColumnElement, func, select, true, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -199,33 +199,45 @@ class Board:
     to_next: int | None
 
 
+def _a_student(staff: frozenset[str]) -> ColumnElement[bool]:
+    """Console staff have a learner row from their sign-in there: listed only once they earned XP in the app."""
+    if not staff:
+        return true()
+    return Learner.uid.not_in(staff) | select(XpEvent.ref).where(XpEvent.uid == Learner.uid).exists()
+
+
 async def board(
-    session: AsyncSession, uid: str, *, since: datetime | None, unit: str | None, offset: int, limit: int
-) -> Board:
-    """Students by the XP of a period, most first; equal XP shares a place. Only those who let themselves be shown.
-    One query: the period is summed once, for the page, the student's own place and the number of students."""
+    session: AsyncSession, uid: str, *, since: datetime | None, unit: str | None, staff: frozenset[str],
+    offset: int, limit: int,
+) -> Board:  # fmt: skip
+    """Students by the XP of a period, most first; equal XP shares a place. Everyone who ever signed in is there, with 0
+    until they earn some (F134); the board of a [unit] has those who earned XP for it. Only those who let themselves be
+    shown. One query: the period is summed once, for the page, the student's own place and the number of students."""
     where: list[ColumnElement[bool]] = []
     if since is not None:
         where.append(XpEvent.at >= since)
     if unit is not None:
         where.append(XpEvent.unit == unit)
-    sums = select(XpEvent.uid, func.sum(XpEvent.points).label("points")).where(*where).group_by(XpEvent.uid).subquery()
-    most_first = sums.c.points.desc()
-    ranked = (
-        select(
-            sums.c.uid,
-            Learner.username,
-            sums.c.points,
-            func.rank().over(order_by=most_first).label("rank"),
-            func.row_number().over(order_by=(most_first, Learner.username, sums.c.uid)).label("row"),
-            func.count().over().label("total"),
-            # the XP of the nearest student above
-            func.min(sums.c.points).over(order_by=most_first, groups=(None, -1)).label("above"),
-        )
-        .join(Learner, Learner.uid == sums.c.uid)
-        .where(Learner.on_board.is_(True), Learner.username.is_not(None))
+    earned = (
+        select(XpEvent.uid, func.sum(XpEvent.points).label("points")).where(*where).group_by(XpEvent.uid).subquery()
+    )
+    sums = (
+        select(Learner.uid, Learner.username, func.coalesce(earned.c.points, 0).label("points"))
+        .join(earned, earned.c.uid == Learner.uid, isouter=unit is None)
+        .where(Learner.on_board.is_(True), Learner.username.is_not(None), _a_student(staff))
         .subquery()
     )
+    most_first = sums.c.points.desc()
+    ranked = select(
+        sums.c.uid,
+        sums.c.username,
+        sums.c.points,
+        func.rank().over(order_by=most_first).label("rank"),
+        func.row_number().over(order_by=(most_first, sums.c.username, sums.c.uid)).label("row"),
+        func.count().over().label("total"),
+        # the XP of the nearest student above
+        func.min(sums.c.points).over(order_by=most_first, groups=(None, -1)).label("above"),
+    ).subquery()
     on_page = (ranked.c.row > offset) & (ranked.c.row <= offset + limit)
     # the first row too, so the number of students is known on a page past the last
     wanted = on_page | (ranked.c.uid == uid) | (ranked.c.row == 1)

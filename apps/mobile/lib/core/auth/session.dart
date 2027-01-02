@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/campus365_api.dart';
 import '../config/app_config.dart';
+import 'account_preferences.dart';
 import 'private_data.dart';
 import 'token_store.dart';
 
@@ -146,6 +147,7 @@ class SessionController extends AsyncNotifier<Session> {
   Future<void> _enter(String token, int generation) async {
     final user = await _api.me(token);
     if (_stale(generation)) return; // signed out (or in again) meanwhile
+    await ref.read(accountPreferencesProvider).signingIn(user.uid);
     await ref.read(privateDataProvider).forgetTarget();
     if (_stale(generation)) return;
     // No earlier token may sit beside this student's uid, even for a moment (a stored token whose clear failed at
@@ -155,6 +157,10 @@ class SessionController extends AsyncNotifier<Session> {
     await ref.read(privateDataProvider).signedInAs(user.uid);
     if (_stale(generation)) return;
     await _tokens.write(token);
+    await ref
+        .read(accountPreferencesProvider)
+        .signedIn(user.uid, token); // their target and settings, before the app shows (F134)
+    if (_stale(generation)) return;
     state = AsyncData(SignedIn(user: user));
   }
 
@@ -253,8 +259,9 @@ class SessionController extends AsyncNotifier<Session> {
   /// FR-1.4: logout (best effort, short timeout), then wipe the token and private data (Rule B6). The session ends
   /// even if the wipe fails; the error is rethrown so the screen can say so.
   Future<void> signOut() async {
-    ++_generation;
+    ++_generation; // first: whatever runs for this session stops here
     if (state.value is SignedIn) {
+      await ref.read(accountPreferencesProvider).signingOut(); // their last choices, with a token read anew (F134)
       final token = await _storedToken();
       if (token != null) {
         try {

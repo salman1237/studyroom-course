@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/theme/icons.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/l10n/digits.dart';
+import '../../../core/db/preference_revision.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/choice_row.dart';
 import '../../../core/widgets/nav_row.dart';
@@ -392,6 +393,7 @@ class _ReminderSyncState extends ConsumerState<ReminderSync> {
     if (!_started && ref.watch(onboardingProvider).value == true) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _start());
     }
+    ref.listen(preferenceRevisionProvider, (_, _) => _resync()); // another setting came with the account (F134)
     ref.listen(targetProvider, (before, now) {
       if (now.hasValue && before?.value != now.value) _resync();
     });

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/analytics/crash_reporting.dart';
+import '../core/auth/account_preferences.dart';
 import '../core/auth/session.dart';
 import '../features/auth/data/study_room.dart';
 import '../features/bank/data/bank_hand_in.dart';
@@ -49,6 +50,7 @@ class _AppState extends ConsumerState<App> {
     final corrections = ref.read(correctionSyncProvider);
     final history = ref.read(historySyncProvider); // what this phone doesn't have of them (F132)
     unawaited(ref.read(attemptSyncProvider).run().then((_) => corrections.run()).then((_) => history.run()));
+    unawaited(ref.read(accountPreferencesProvider).start()); // their choices, with the account (F134)
     ref.read(bankHandInProvider.notifier).retry(); // a practice that waits for its XP (F130)
   }
 

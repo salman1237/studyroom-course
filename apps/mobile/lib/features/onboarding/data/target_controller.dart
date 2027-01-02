@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/auth/session.dart';
+import '../../../core/db/preference_revision.dart';
 import '../../../core/db/target_store.dart';
 import '../domain/targets.dart';
 
@@ -9,6 +10,7 @@ import '../domain/targets.dart';
 class TargetController extends AsyncNotifier<String?> {
   @override
   Future<String?> build() async {
+    ref.watch(preferenceRevisionProvider); // it may come back with the account (F134)
     final session = ref.watch(sessionProvider).value;
     if (session == null || session is SignedOut) return null;
     try {

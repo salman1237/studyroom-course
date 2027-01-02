@@ -291,6 +291,7 @@ class _Next extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(4, 0, 4, AppSpacing.sm),
       child: Text(
         switch (board.toNext) {
+          _ when board.me!.points == 0 => l10n.leaderboardStart,
           final points? => l10n.leaderboardToNext(number.format(points)),
           null => l10n.leaderboardFirst,
         },

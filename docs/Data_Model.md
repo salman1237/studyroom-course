@@ -36,6 +36,7 @@ constraint names follow `NAMING_CONVENTION` in `app/core/db.py` (`ck_<table>_<na
 | `bank_practice` | `id` uuid PK (the app's), `uid` FK learner (cascade), `course_id` null (no FK), `seconds`, `created_at` | A practice from the question bank as handed in (F129). Never a mark, never readiness |
 | `bank_practice_answer` | (`practice_id` FK cascade, `question_id`) PK, `choice` null, `is_right` null, `verified` | Its answers, graded by course-service. No FK to `bank_question`: the bank is loaded again as a whole |
 | `xp_event` | (`uid` FK learner cascade, `ref`) PK, `kind` right/fixed/mock/mock_again/both, `points` > 0, `unit` null (`DU-A`), `source_id` uuid, `at` | What earned XP (F129, D-100). `ref` names the question, paper or day, so nothing earns twice. `at` is when course-service received it |
+| `learner_preferences` | `uid` PK, FK learner (cascade), `choices` jsonb (object), `updated_at` | A student's choices in the app, by the app's names and as it stores them (F134, D-105): target, saved papers, language, theme, sheet colour, reminders. Only these keys are taken |
 
 Indexes: `attempt(uid, note_code, submitted_at desc)`, `attempt(submitted_at)` (the console overview's 14 days, F082,
 migration `0009`), `attempt_answer(question_id)`, `question(subject_id)`, and one per

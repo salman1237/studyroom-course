@@ -38,6 +38,7 @@ void main() {
 
   /// [db]: the phone's storage (default: a fresh one in memory).
   Future<ProviderContainer> signedIn({BankRepository? bank, AppDatabase? db}) async {
+    final storage = db ?? memoryDatabase();
     final container = ProviderContainer(
       overrides: [
         campus365ApiProvider.overrideWithValue(c365),
@@ -45,7 +46,8 @@ void main() {
         tokenStoreProvider.overrideWithValue(tokens),
         uidStoreProvider.overrideWithValue(MemoryTokenStore()),
         privateDataProvider.overrideWithValue(SpyPrivateData(tokens)),
-        examStoreProvider.overrideWithValue(ExamStore(db ?? memoryDatabase())),
+        appDatabaseProvider.overrideWithValue(storage),
+        examStoreProvider.overrideWithValue(ExamStore(storage)),
         targetStoreProvider.overrideWithValue(MemoryTargetStore('DU-A-bn')),
         if (bank != null) bankRepositoryProvider.overrideWithValue(bank),
         bankSeedProvider.overrideWith((ref) {

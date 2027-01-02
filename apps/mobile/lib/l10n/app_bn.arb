@@ -311,6 +311,7 @@
   "leaderboardMyUnit": "আমার ইউনিট",
   "leaderboardToNext": "আর {points} XP পেলেই ঠিক উপরের জনকে ধরে ফেলবে",
   "leaderboardFirst": "তুমি সবার আগে!",
+  "leaderboardStart": "অনুশীলন করে প্রথম XP জিতে নাও",
   "leaderboardHidden": "লিডারবোর্ডে তোমাকে দেখানো হচ্ছে না। তোমার XP ঠিকই জমছে।",
   "leaderboardShowMe": "লিডারবোর্ডে আমাকে দেখাও",
   "leaderboardShowMeHint": "অন্যরা শুধু তোমার ইউজারনেম আর XP দেখে",

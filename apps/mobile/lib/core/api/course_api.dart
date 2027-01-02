@@ -85,6 +85,9 @@ final class GuideBody extends GuideResponse {
   final String? etag;
 }
 
+/// A student's choices as their account has them, by the app's names, and whether they ever saved one (F134).
+typedef AccountChoices = ({bool saved, Map<String, String> choices});
+
 final _headerSafe = RegExp(r'^[\x21-\x7E]+$');
 final _noteCode = RegExp(r'^[A-Za-z0-9_\-]+$');
 final _release = RegExp(r'^[A-Za-z0-9._\-]{1,64}$');
@@ -346,6 +349,31 @@ class CourseApi {
   Future<Performance> performance({required String token}) =>
       _parsed('performance', '/api/v1/me/performance', Performance.fromJson, token: token);
 
+  /// `GET /api/v1/me/preferences` (F134).
+  Future<AccountChoices> preferences({required String token}) => _parsed(
+    'preferences',
+    '/api/v1/me/preferences',
+    (json) => switch (json) {
+      {'saved': final bool saved, 'choices': final Map<Object?, Object?> choices} => (
+        saved: saved,
+        choices: {
+          for (final MapEntry(:key, :value) in choices.entries)
+            if (key is String && value is String) key: value,
+        },
+      ),
+      _ => throw const FormatException('preferences'),
+    },
+    token: token,
+  );
+
+  /// `PATCH /api/v1/me/preferences` (204, F134): only these change; null puts one back to its default.
+  Future<void> changePreferences(Map<String, String?> choices, {required String token}) async {
+    const endpoint = 'change_preferences';
+    final body = jsonEncode({'choices': choices});
+    final response = await _send(endpoint, '/api/v1/me/preferences', body: body, token: token, patch: true);
+    _check(endpoint, response.statusCode ?? 0);
+  }
+
   /// `POST /api/v1/me/leaderboard` (204, F129): be on the leaderboards or not.
   Future<void> showOnLeaderboard({required bool visible, required String token}) async {
     const endpoint = 'show_me';
@@ -400,6 +428,7 @@ class CourseApi {
     String? body,
     String? token,
     bool delete = false,
+    bool patch = false,
     bool public = false,
   }) async {
     if (public) {
@@ -426,11 +455,10 @@ class CourseApi {
       final headers = {'Authorization': 'Bearer $token', 'If-None-Match': ?ifNoneMatch};
       if (delete) return await _dio.delete<String>(path, options: Options(headers: headers));
       if (body != null) {
-        return await _dio.post<String>(
-          path,
-          data: body,
-          options: Options(headers: headers, contentType: Headers.jsonContentType),
-        );
+        final options = Options(headers: headers, contentType: Headers.jsonContentType);
+        return patch
+            ? await _dio.patch<String>(path, data: body, options: options)
+            : await _dio.post<String>(path, data: body, options: options);
       }
       return await _dio.get<String>(
         path,

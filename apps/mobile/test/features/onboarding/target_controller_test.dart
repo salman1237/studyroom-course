@@ -4,9 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:studyroom_course/app/router.dart';
 import 'package:studyroom_course/app/routes.dart';
 import 'package:studyroom_course/core/auth/session.dart';
+import 'package:studyroom_course/core/db/app_database.dart';
 import 'package:studyroom_course/core/db/target_store.dart';
 import 'package:studyroom_course/features/onboarding/data/target_controller.dart';
 
+import '../../helpers/app_harness.dart';
 import '../../helpers/auth_fakes.dart';
 
 class FixedSession extends SessionController {
@@ -28,6 +30,7 @@ void main() {
       overrides: [
         sessionProvider.overrideWith(() => FixedSession(session)),
         targetStoreProvider.overrideWithValue(store),
+        appDatabaseProvider.overrideWithValue(memoryDatabase()),
       ],
     );
     addTearDown(c.dispose);

@@ -147,9 +147,11 @@ async def _database() -> AsyncIterator[None]:
 
 class XpService:
     def __init__(
-        self, session: AsyncSession, ranked: RankedSets, clock: Callable[[], datetime] = lambda: datetime.now(UTC)
-    ) -> None:
+        self, session: AsyncSession, ranked: RankedSets, staff: frozenset[str] = frozenset(),
+        clock: Callable[[], datetime] = lambda: datetime.now(UTC),
+    ) -> None:  # fmt: skip
         self._session = session
+        self._staff = staff
         self._ranked = ranked
         self._clock = clock
 
@@ -215,7 +217,7 @@ class XpService:
             if unit is None:
                 raise CourseUnknownError(f"No course {course_id}.")
         found = await repo.board(
-            self._session, learner.uid, since=period_start(timeframe, self._clock()), unit=unit,
+            self._session, learner.uid, since=period_start(timeframe, self._clock()), unit=unit, staff=self._staff,
             offset=(page - 1) * per_page, limit=per_page,
         )  # fmt: skip
         return BoardOut(
@@ -253,7 +255,7 @@ def _entry(place: repo.Place) -> BoardEntry:
 
 
 def get_xp_service(request: Request, session: SessionDep) -> XpService:
-    return XpService(session, request.app.state.ranked_sets)
+    return XpService(session, request.app.state.ranked_sets, request.app.state.guide_admin_uids)  # with ADMIN_UIDS
 
 
 XpServiceDep = Annotated[XpService, Depends(get_xp_service)]

@@ -79,6 +79,7 @@ void main() {
         overrides: [
           sessionProvider.overrideWith(() => FixedSession(session)),
           savedPapersStoreProvider.overrideWithValue(store),
+          appDatabaseProvider.overrideWithValue(memoryDatabase()),
         ],
       );
       addTearDown(c.dispose);

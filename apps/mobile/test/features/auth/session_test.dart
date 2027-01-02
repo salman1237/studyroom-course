@@ -6,6 +6,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studyroom_course/core/api/campus365_api.dart';
+import 'package:studyroom_course/core/api/course_api.dart';
 import 'package:studyroom_course/core/auth/private_data.dart';
 import 'package:studyroom_course/core/auth/session.dart';
 import 'package:studyroom_course/core/auth/token_store.dart';
@@ -13,6 +14,8 @@ import 'package:studyroom_course/core/config/app_config.dart';
 import 'package:studyroom_course/core/db/app_database.dart';
 import 'package:studyroom_course/core/db/exam_store.dart';
 
+import '../../helpers/app_harness.dart';
+import '../../helpers/sync_fakes.dart';
 import '../../helpers/auth_fakes.dart';
 import '../../helpers/exam_fakes.dart';
 import '../../helpers/papers_fakes.dart';
@@ -29,6 +32,8 @@ void main() {
     final c = ProviderContainer(
       overrides: [
         campus365ApiProvider.overrideWithValue(api),
+        appDatabaseProvider.overrideWithValue(memoryDatabase()),
+        courseApiProvider.overrideWithValue(FakeCourseApi()), // the account's choices (F134)
         tokenStoreProvider.overrideWithValue(tokens),
         appConfigProvider.overrideWithValue(config),
         privateDataProvider.overrideWithValue(privateData),

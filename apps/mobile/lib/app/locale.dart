@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/db/app_database.dart';
+import '../core/db/preference_revision.dart';
 import 'theme/sheet.dart';
 
 /// A choice from Settings kept on the phone (a drift preference, Data_Model §2) and applied at once, without a restart
@@ -19,6 +20,10 @@ abstract class SavedChoice<T extends Object> extends Notifier<T?> {
 
   @override
   T? build() {
+    ref.listen(preferenceRevisionProvider, (_, _) {
+      _chosen = false; // the account's choice came back (F134)
+      unawaited(_load());
+    });
     unawaited(_load());
     return null;
   }

@@ -10,6 +10,7 @@ from typing import Any
 import httpx
 import pytest
 import respx
+from fastapi import FastAPI
 from sqlalchemy import func, select, update
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -263,11 +264,26 @@ async def test_the_boards_by_week_month_and_all_time(
 ) -> None:
     await give(db_session, "new", 30)
     await give(db_session, "old", 500, days_ago=40)
-    assert [(e["username"], e["total_points"]) for e in (await board(http))["entries"]] == [("new", 30)]
-    assert [e["username"] for e in (await board(http, timeframe="monthly"))["entries"]] == ["new"]
+    week = (await board(http))["entries"]
+    assert [(e["rank"], e["username"], e["total_points"]) for e in week] == [
+        (1, "new", 30), (2, "old", 0), (2, "test_student", 0),
+    ]  # fmt: skip
+    assert [e["total_points"] for e in (await board(http, timeframe="monthly"))["entries"]] == [30, 0, 0]
     everything = await board(http, timeframe="all")
-    assert [(e["rank"], e["username"]) for e in everything["entries"]] == [(1, "old"), (2, "new")]
-    assert everything["total_participants"] == 2 and everything["current_user_entry"] is None
+    assert [(e["rank"], e["username"]) for e in everything["entries"]] == [(1, "old"), (2, "new"), (3, "test_student")]
+    assert everything["total_participants"] == 3
+
+
+async def test_everyone_who_signed_in_is_listed_before_any_xp_and_sees_what_the_next_place_needs(
+    http: httpx.AsyncClient, db_session: AsyncSession, c365: respx.MockRouter
+) -> None:
+    await board(http, OTHER)  # signed in, and did nothing
+    await give(db_session, "busy", 12)
+    found = await board(http)
+    assert [(e["username"], e["total_points"]) for e in found["entries"]] == [
+        ("busy", 12), ("other", 0), ("test_student", 0),
+    ]  # fmt: skip
+    assert (found["current_user_entry"]["rank"], found["points_to_next"]) == (2, 12)
 
 
 async def test_equal_xp_shares_a_place_and_mine_says_how_far_the_next_is(
@@ -285,6 +301,16 @@ async def test_equal_xp_shares_a_place_and_mine_says_how_far_the_next_is(
     assert [(e["rank"], e["is_current_user"]) for e in second["entries"]] == [(2, False), (4, True)]
 
 
+async def test_console_staff_are_listed_only_once_they_earned_xp(
+    http: httpx.AsyncClient, db_session: AsyncSession, c365: respx.MockRouter, app: FastAPI, bank: None
+) -> None:
+    app.state.guide_admin_uids = frozenset({OTHER_UID})
+    await board(http, OTHER)  # has a learner row, as from a console sign-in
+    assert [e["username"] for e in (await board(http))["entries"]] == ["test_student"]
+    await practise(http, {"Q1": "B"}, OTHER)
+    assert [e["username"] for e in (await board(http))["entries"]] == ["other", "test_student"]
+
+
 async def test_the_board_of_a_unit_counts_only_its_own_xp(
     http: httpx.AsyncClient, db_session: AsyncSession, c365: respx.MockRouter, imported: None
 ) -> None:
@@ -300,10 +326,10 @@ async def test_a_student_can_leave_the_boards_and_come_back(
     http: httpx.AsyncClient, c365: respx.MockRouter, bank: None
 ) -> None:
     await practise(http, {"Q1": "B"})
-    assert (await board(http, OTHER))["total_participants"] == 1
+    assert [e["username"] for e in (await board(http, OTHER))["entries"]] == ["test_student", "other"]
     gone = await http.post("/api/v1/me/leaderboard", json={"visible": False}, headers=AUTH)
     assert gone.status_code == 204
-    assert (await board(http, OTHER))["entries"] == []
+    assert [e["username"] for e in (await board(http, OTHER))["entries"]] == ["other"]
     mine = await board(http)
     assert mine["current_user_entry"] is None and mine["visible"] is False
     assert (await http.get("/api/v1/me/xp", headers=AUTH)).json()["total"] == 2  # still counted for them

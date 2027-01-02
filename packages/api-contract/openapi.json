@@ -3984,6 +3984,84 @@
         "title": "Performance",
         "type": "object"
       },
+      "PreferenceChanges": {
+        "additionalProperties": false,
+        "description": "Only what the student changed. The others stay as they are.",
+        "properties": {
+          "choices": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "minLength": 1,
+                  "pattern": "^[^\\x00]*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "description": "null: back to the default",
+            "minProperties": 1,
+            "propertyNames": {
+              "enum": [
+                "targetCourseId",
+                "savedPapers",
+                "language",
+                "theme",
+                "sheetColor",
+                "reminderFrequency",
+                "reminderTime"
+              ]
+            },
+            "title": "Choices",
+            "type": "object"
+          }
+        },
+        "required": [
+          "choices"
+        ],
+        "title": "PreferenceChanges",
+        "type": "object"
+      },
+      "Preferences": {
+        "properties": {
+          "choices": {
+            "additionalProperties": {
+              "maxLength": 20000,
+              "minLength": 1,
+              "pattern": "^[^\\x00]*$",
+              "type": "string"
+            },
+            "description": "As the app stores them; one at its default is not here",
+            "propertyNames": {
+              "enum": [
+                "targetCourseId",
+                "savedPapers",
+                "language",
+                "theme",
+                "sheetColor",
+                "reminderFrequency",
+                "reminderTime"
+              ]
+            },
+            "title": "Choices",
+            "type": "object"
+          },
+          "saved": {
+            "description": "Whether this student ever saved a choice: if not, the phone's own stay",
+            "title": "Saved",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "saved",
+          "choices"
+        ],
+        "title": "Preferences",
+        "type": "object"
+      },
       "Profile": {
         "additionalProperties": false,
         "properties": {
@@ -9885,6 +9963,111 @@
         "summary": "My Performance",
         "tags": [
           "progress"
+        ]
+      }
+    },
+    "/api/v1/me/preferences": {
+      "get": {
+        "description": "My choices in the app, and whether I ever saved one.",
+        "operationId": "my_preferences_api_v1_me_preferences_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Preferences"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Preferences",
+        "tags": [
+          "preferences"
+        ]
+      },
+      "patch": {
+        "description": "Keep these changes; the other choices stay as they are. null puts one back to its default.",
+        "operationId": "change_my_preferences_api_v1_me_preferences_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreferenceChanges"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Change My Preferences",
+        "tags": [
+          "preferences"
         ]
       }
     },

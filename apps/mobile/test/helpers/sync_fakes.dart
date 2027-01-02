@@ -179,6 +179,26 @@ class FakeCourseApi implements CourseApi {
     return answer == null ? Future.error(const CourseApiRequestError('leaderboard', 422)) : answer();
   }
 
+  /// `GET` and `PATCH /me/preferences` (F134): what the account keeps (null: never saved any); each change is recorded.
+  Map<String, String>? keptChoices;
+  final changedChoices = <Map<String, String?>>[];
+  Future<void> Function() onChoices = () async {};
+
+  @override
+  Future<AccountChoices> preferences({required String token}) async {
+    await onChoices();
+    return (saved: keptChoices != null, choices: {...?keptChoices});
+  }
+
+  @override
+  Future<void> changePreferences(Map<String, String?> choices, {required String token}) async {
+    await onChoices();
+    changedChoices.add(choices);
+    keptChoices = {
+      for (final MapEntry(:key, :value) in {...?keptChoices, ...choices}.entries) key: ?value,
+    };
+  }
+
   /// `GET /me/performance` (F133): what it answers; by default there is none to show.
   Future<Performance> Function() onPerformance = () async =>
       const Performance(answered: 0, accuracy: null, minutes: 0, activeDays: 0, subjects: []);

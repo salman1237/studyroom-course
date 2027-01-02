@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/db/app_database.dart';
+import '../../../core/db/preference_revision.dart';
 import '../../course_home/data/course_home_data.dart';
 import '../domain/reminder_plan.dart';
 import '../domain/reminder_time.dart';
@@ -27,6 +28,7 @@ class ReminderController extends AsyncNotifier<ReminderSetting> {
 
   @override
   Future<ReminderSetting> build() async {
+    ref.watch(preferenceRevisionProvider); // it may come back with the account (F134)
     try {
       final saved = await _db.preference(Preference.reminderFrequency);
       final time = switch (await _db.preference(Preference.reminderTime)) {

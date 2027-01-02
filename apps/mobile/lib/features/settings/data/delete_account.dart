@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../bank/data/bank_hand_in.dart';
 import '../../../core/api/course_api.dart';
+import '../../../core/auth/account_preferences.dart';
 import '../../../core/auth/session.dart';
 import '../../result/data/attempt_sync.dart';
 import '../../result/data/history_sync.dart';
@@ -16,7 +17,13 @@ class PhoneNotCleared implements Exception {
 /// The attempt sync is held meanwhile, so nothing queued is sent after the deletion. A refused token is refreshed once
 /// (Rule I4). Asking twice is harmless: the first request stays.
 class DeleteAccount {
-  DeleteAccount({required this._api, required this._sync, required this._session, required this._quietly});
+  DeleteAccount({
+    required this._api,
+    required this._sync,
+    required this._session,
+    required this._quietly,
+    required this._forgetChoices,
+  });
 
   final CourseApi _api;
   final AttemptSync _sync;
@@ -24,6 +31,7 @@ class DeleteAccount {
 
   /// Runs the delete with no practice handed in and no history read back meanwhile (F132).
   final Future<void> Function(Future<void> Function() work) _quietly;
+  final Future<void> Function() _forgetChoices;
 
   /// Throws [CourseApiUnauthorized] when the session has ended, another [CourseApiException] or `Campus365Unavailable`
   /// when it wasn't asked (the student stays signed in and the phone keeps everything), [PhoneNotCleared] after it was.
@@ -44,6 +52,7 @@ class DeleteAccount {
         rethrow;
       }
     }
+    await _forgetChoices(); // else the sign-out would send them after the deletion (F134)
     try {
       await _session.signOut();
     } on Object {
@@ -57,6 +66,7 @@ final deleteAccountProvider = Provider<DeleteAccount>(
     api: ref.watch(courseApiProvider),
     sync: ref.watch(attemptSyncProvider),
     session: ref.read(sessionProvider.notifier),
+    forgetChoices: () => ref.read(accountPreferencesProvider).forget(),
     quietly: (work) => ref.read(historySyncProvider).hold(() => ref.read(bankHandInProvider.notifier).hold(work)),
   ),
 );

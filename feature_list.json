@@ -2578,6 +2578,40 @@
         "dirty": true,
         "full_check": true
       }
+    },
+    {
+      "id": "F134",
+      "phase": "P1",
+      "module": "preferences",
+      "app": "both",
+      "behavior": "Everyone who has signed in to the app is on the leaderboard from the start, with 0 XP until they earn some (never the demo; a student can still leave it). A signed-in student's choices (target, saved papers, language, light or dark, sheet colour, reminders) are kept on course-service with their account and come back at the next sign-in, on this phone or another, so they go on where they were",
+      "fr": "FR-8, FR-9, human request 2027-01-02 (everyone listed; preferences kept)",
+      "verification": "cd apps/backend && uv run pytest tests/modules/preferences tests/modules/xp -q && cd ../mobile && flutter test test/features/leaderboard test/features/settings test/features/auth test/features/onboarding test/core",
+      "depends_on": [
+        "F133"
+      ],
+      "state": "passing",
+      "started_at": "2027-01-02T13:54:57",
+      "evidence": {
+        "verified_at": "2027-01-02T14:17:57",
+        "command": "cd apps/backend && uv run pytest tests/modules/preferences tests/modules/xp -q && cd ../mobile && flutter test test/features/leaderboard test/features/settings test/features/auth test/features/onboarding test/core",
+        "commit": "d1ffb8c",
+        "dirty": true,
+        "full_check": true
+      }
+    },
+    {
+      "id": "F135",
+      "phase": "P1",
+      "module": "insights",
+      "app": "both",
+      "behavior": "Which questions students do well and badly on: staff see in the console each question of the papers and of the question bank with how many students answered it, the share right and the wrong option chosen most, hardest or easiest first, by subject and university, and for one student the questions they get wrong most; worked out from the stored answers, no AI; no student is named in the questions' figures",
+      "fr": "FR-7, human request 2027-01-02 (which MCQs go well and badly)",
+      "verification": "cd apps/backend && uv run pytest tests/modules/insights -q && cd ../admin && npx vitest run src/pages/insights.test.tsx",
+      "depends_on": [
+        "F133"
+      ],
+      "state": "not_started"
     }
   ]
 }

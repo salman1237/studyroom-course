@@ -127,6 +127,10 @@ enum Preference {
   /// Which accounts joined the StudyRoom from this phone (F132), as one-way marks in a JSON list, so each joins once and
   /// none is named. Kept at sign-out.
   joinedRoom,
+
+  /// Which of the signed-in student's choices course-service doesn't have yet (F134), as JSON, with a one-way mark of whose
+  /// they are. Stays when a session expires, so a change made offline is sent after they sign in again; cleared at sign-out.
+  choicesKept,
 }
 
 /// A mock as started on this phone (Exam_Engine_Spec §3, FR-4.4/4.5). Private: wiped at sign-out (Rule B6). At most
@@ -385,6 +389,8 @@ class AppDatabase extends _$AppDatabase {
   @override
   Future<void> close() async {
     await _bundlesChanged.close();
+    await _preferencesChanged.close();
+    await _preferencesRestored.close();
     return super.close();
   }
 
@@ -399,10 +405,40 @@ class AppDatabase extends _$AppDatabase {
   Future<String?> preference(Preference key) async =>
       (await (select(preferences)..where((p) => p.key.equals(key.name))).getSingleOrNull())?.value;
 
-  Future<void> setPreference(Preference key, String value) =>
-      into(preferences).insertOnConflictUpdate(PreferencesCompanion.insert(key: key.name, value: value));
+  Future<void> setPreference(Preference key, String value) async {
+    await into(preferences).insertOnConflictUpdate(PreferencesCompanion.insert(key: key.name, value: value));
+    if (!_preferencesChanged.isClosed) _preferencesChanged.add(key);
+  }
 
-  Future<void> clearPreference(Preference key) => (delete(preferences)..where((p) => p.key.equals(key.name))).go();
+  Future<void> clearPreference(Preference key) async {
+    await (delete(preferences)..where((p) => p.key.equals(key.name))).go();
+    if (!_preferencesChanged.isClosed) _preferencesChanged.add(key);
+  }
+
+  final _preferencesChanged = StreamController<Preference>.broadcast(sync: true);
+
+  /// Fires with each preference saved or cleared here, not for those that came from the account.
+  Stream<Preference> get preferencesChanged => _preferencesChanged.stream;
+
+  final _preferencesRestored = StreamController<void>.broadcast(sync: true);
+
+  /// Fires after [restorePreferences]: what shows a preference reads it again.
+  Stream<void> get preferencesRestored => _preferencesRestored.stream;
+
+  /// Stores what came back with the student's account (F134), together; null: back to the default.
+  Future<void> restorePreferences(Map<Preference, String?> values) async {
+    if (values.isEmpty) return;
+    await transaction(() async {
+      for (final MapEntry(:key, :value) in values.entries) {
+        if (value == null) {
+          await (delete(preferences)..where((p) => p.key.equals(key.name))).go();
+        } else {
+          await into(preferences).insertOnConflictUpdate(PreferencesCompanion.insert(key: key.name, value: value));
+        }
+      }
+    });
+    if (!_preferencesRestored.isClosed) _preferencesRestored.add(null);
+  }
 }
 
 final appDatabaseProvider = Provider<AppDatabase>((ref) {
