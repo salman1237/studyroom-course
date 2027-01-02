@@ -33,7 +33,9 @@ Keep it short: this is a handoff note, not a diary. Move older sessions to "Log"
   Drive folders are in `~/Downloads` (unpacked in `Campus365_v2.3_2027-01-01/extracted`). 51,351 questions, 42,876 ready by a dry
   run against the live papers; no live key changes. Both reviews' points fixed.
   **Device check 2027-01-02:** the same phone, check copy with made-up questions: the switch on at first with its count, BN, night, text 2.0; 0
-  Flutter errors; the copy removed. **Left: the live load** (backup: `~/Downloads/live_bank_backup_2027-01-02.sql.gz`). **BN to review:**
+  Flutter errors; the copy removed. **Loaded live 2027-01-02 06:16 UTC** and compared row
+  by row: 51,351 questions, 42,876 ready (16,929 verified), 2,417 repeated; no question gone, no key, option or stem changed; the four of F122 left
+  the view; our 11,802 paper questions and 13 attempts the same. Backup: `~/Downloads/live_bank_backup_2027-01-02.sql.gz`. **BN to review:**
   `bankVerifiedOf`, `bankNoneVerified`.
   Noticed: the chapter rows on the bank's setup page count all questions while the switch is on (the API has no verified count per
   chapter). No file says "62,000 MCQs", the number the human was told. Pictures: 508 questions have one, 232 are kept back only for it.
